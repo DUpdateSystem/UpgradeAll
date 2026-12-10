@@ -1,0 +1,197 @@
+import 'package:flutter/foundation.dart';
+
+/// Stable widget keys used by widget/integration tests and automation.
+class AppKeys {
+  static const homeRoute = ValueKey<String>('route.home');
+  static const appsRoute = ValueKey<String>('route.apps');
+  static const appDetailRoute = ValueKey<String>('route.app_detail');
+  static const repositoriesRoute = ValueKey<String>('route.repositories');
+  static const downloadsRoute = ValueKey<String>('route.downloads');
+  static const logsRoute = ValueKey<String>('route.logs');
+  static const settingsRoute = ValueKey<String>('route.settings');
+  static const migrationRoute = ValueKey<String>('route.migration');
+  static const installedAutogenRoute = ValueKey<String>(
+    'route.installed_autogen',
+  );
+
+  static const openApps = ValueKey<String>('action.open_apps');
+  static const openRepositories = ValueKey<String>('action.open_repositories');
+  static const openDownloads = ValueKey<String>('action.open_downloads');
+  static const openLogs = ValueKey<String>('action.open_logs');
+  static const openSettings = ValueKey<String>('action.open_settings');
+  static const openMigration = ValueKey<String>('action.open_migration');
+  static const openInstalledAutogen = ValueKey<String>(
+    'action.open_installed_autogen',
+  );
+  static const openFreshInstallSetup = ValueKey<String>(
+    'action.open_fresh_install_setup',
+  );
+  static const applyFreshInstallSetup = ValueKey<String>(
+    'action.apply_fresh_install_setup',
+  );
+  static ValueKey<String> setupCandidate(String packageId) =>
+      ValueKey<String>('setup.candidate.$packageId');
+  static const openFirstApp = ValueKey<String>('action.open_first_app');
+  static const startLegacyMigration = ValueKey<String>(
+    'action.start_legacy_migration',
+  );
+  static const previewInstalledAutogen = ValueKey<String>(
+    'action.preview_installed_autogen',
+  );
+  static const refreshDefaultFdroidCatalogCache = ValueKey<String>(
+    'action.refresh_default_fdroid_catalog_cache',
+  );
+  static const previewInstalledFdroidAutogen = ValueKey<String>(
+    'action.preview_installed_fdroid_autogen',
+  );
+  static const previewGithubAutogen = ValueKey<String>(
+    'action.preview_github_autogen',
+  );
+  static const applyInstalledAutogen = ValueKey<String>(
+    'action.apply_installed_autogen',
+  );
+  static const installedAutogenConfirmDialog = ValueKey<String>(
+    'dialog.installed_autogen_confirm',
+  );
+  static const cancelInstalledAutogenApply = ValueKey<String>(
+    'action.cancel_installed_autogen_apply',
+  );
+  static const confirmInstalledAutogenApply = ValueKey<String>(
+    'action.confirm_installed_autogen_apply',
+  );
+  static const githubAutogenOwnerField = ValueKey<String>(
+    'input.github_autogen_owner',
+  );
+  static const githubAutogenRepoField = ValueKey<String>(
+    'input.github_autogen_repo',
+  );
+  static const githubAutogenAndroidPackageField = ValueKey<String>(
+    'input.github_autogen_android_package',
+  );
+  static const githubAutogenDisplayNameField = ValueKey<String>(
+    'input.github_autogen_display_name',
+  );
+  static const updateCheckStatus = ValueKey<String>(
+    'state.update_check_status',
+  );
+  static const updateCheckError = ValueKey<String>('state.update_check_error');
+
+  static const updateSummary = ValueKey<String>('state.update_summary');
+  static const getterStatus = ValueKey<String>('state.getter_status');
+  static const appsList = ValueKey<String>('state.apps_list');
+  static const repositoriesList = ValueKey<String>('state.repositories_list');
+  static const downloadsList = ValueKey<String>('state.downloads_list');
+  static const downloadsEmpty = ValueKey<String>('state.downloads_empty');
+  static const taskEventsList = ValueKey<String>('state.task_events_list');
+  static const logsEmpty = ValueKey<String>('state.logs_empty');
+  static const settingsShell = ValueKey<String>('state.settings_shell');
+  static const migrationReady = ValueKey<String>('state.migration_ready');
+  static const migrationStatus = ValueKey<String>('state.migration_status');
+  static const migrationBridgeUnavailable = ValueKey<String>(
+    'state.migration_bridge_unavailable',
+  );
+  static const migrationImported = ValueKey<String>('state.migration_imported');
+  static const migrationError = ValueKey<String>('state.migration_error');
+  static const migrationReportsList = ValueKey<String>(
+    'state.migration_reports_list',
+  );
+  static const installedAutogenReady = ValueKey<String>(
+    'state.installed_autogen_ready',
+  );
+  static const installedAutogenBridgeUnavailable = ValueKey<String>(
+    'state.installed_autogen_bridge_unavailable',
+  );
+  static const installedAutogenPreview = ValueKey<String>(
+    'state.installed_autogen_preview',
+  );
+  static const installedAutogenCandidatesList = ValueKey<String>(
+    'state.installed_autogen_candidates_list',
+  );
+  static const installedAutogenSkipsList = ValueKey<String>(
+    'state.installed_autogen_skips_list',
+  );
+  static const installedAutogenDiagnosticsList = ValueKey<String>(
+    'state.installed_autogen_diagnostics_list',
+  );
+  static const installedAutogenScanStats = ValueKey<String>(
+    'state.installed_autogen_scan_stats',
+  );
+  static const fdroidCatalogRefreshStatus = ValueKey<String>(
+    'state.fdroid_catalog_refresh_status',
+  );
+  static const fdroidCatalogRefreshDiagnosticsList = ValueKey<String>(
+    'state.fdroid_catalog_refresh_diagnostics_list',
+  );
+  static const installedAutogenApplied = ValueKey<String>(
+    'state.installed_autogen_applied',
+  );
+  static const installedAutogenError = ValueKey<String>(
+    'state.installed_autogen_error',
+  );
+
+  static ValueKey<String> checkPackageUpdate(String packageId) =>
+      ValueKey<String>('action.check_update.$packageId');
+  static ValueKey<String> appRow(String packageId) =>
+      ValueKey<String>('state.app.$packageId');
+  static ValueKey<String> repoRow(String repositoryId) =>
+      ValueKey<String>('state.repository.$repositoryId');
+  static ValueKey<String> downloadTaskRow(String taskId) =>
+      ValueKey<String>('state.download_task.$taskId');
+  static ValueKey<String> taskEventRow(int cursor) =>
+      ValueKey<String>('state.task_event.$cursor');
+  static ValueKey<String> autogenCandidateRow(String packageId) =>
+      ValueKey<String>('state.autogen_candidate.$packageId');
+  static ValueKey<String> autogenConfirmCandidateRow(String packageId) =>
+      ValueKey<String>('state.autogen_confirm_candidate.$packageId');
+  static ValueKey<String> autogenSkipRow(String packageId) =>
+      ValueKey<String>('state.autogen_skip.$packageId');
+  static ValueKey<String> autogenDiagnosticRow(int index) =>
+      ValueKey<String>('state.autogen_diagnostic.$index');
+  static ValueKey<String> fdroidCatalogRefreshDiagnosticRow(int index) =>
+      ValueKey<String>('state.fdroid_catalog_refresh_diagnostic.$index');
+  static ValueKey<String> autogenAppliedRow(String packageId) =>
+      ValueKey<String>('state.autogen_applied.$packageId');
+
+  // --- MD3 shell (ui/md3-redesign) ---
+  static const shellNavigation = ValueKey<String>('shell.navigation');
+  static const openUpdates = ValueKey<String>('action.open_updates');
+  static const openAddPackage = ValueKey<String>('action.open_add_package');
+  static const addPackageRoute = ValueKey<String>('route.add_package');
+  static const addPackageInput = ValueKey<String>('input.add_package');
+  static const addPackageDetected = ValueKey<String>('state.add_package_detected');
+  static const updateAll = ValueKey<String>('action.update_all');
+  static const updateSelected = ValueKey<String>('action.update_selected');
+  static const selectPackages = ValueKey<String>('action.select_packages');
+  static const cancelSelection = ValueKey<String>('action.cancel_selection');
+  static const selectionBar = ValueKey<String>('state.selection_bar');
+  static const refreshUpdates = ValueKey<String>('action.refresh_updates');
+  static const updatesList = ValueKey<String>('state.updates_list');
+  static const updatesEmpty = ValueKey<String>('state.updates_empty');
+  static const librarySearch = ValueKey<String>('input.library_search');
+  static const libraryEmpty = ValueKey<String>('state.library_empty');
+  static const detailPane = ValueKey<String>('state.detail_pane');
+  static const detailPlaceholder = ValueKey<String>('state.detail_placeholder');
+  static const providersList = ValueKey<String>('state.providers_list');
+  static const cleanTasks = ValueKey<String>('action.clean_tasks');
+  static const themeModeTile = ValueKey<String>('settings.theme_mode');
+  static const dynamicColorSwitch = ValueKey<String>('settings.dynamic_color');
+  static const languageTile = ValueKey<String>('settings.language');
+  static ValueKey<String> updateRow(String packageId) =>
+      ValueKey<String>('state.update.$packageId');
+  static ValueKey<String> rowCheckbox(String packageId) =>
+      ValueKey<String>('action.row_checkbox.$packageId');
+  static ValueKey<String> rowStatus(String packageId) =>
+      ValueKey<String>('state.row_status.$packageId');
+  static ValueKey<String> deviceDivider(String deviceId) =>
+      ValueKey<String>('state.device_divider.$deviceId');
+  static ValueKey<String> platformFilter(String tag) =>
+      ValueKey<String>('action.platform_filter.$tag');
+  static ValueKey<String> platformTag(String packageId) =>
+      ValueKey<String>('state.platform_tag.$packageId');
+  static ValueKey<String> libraryFilter(String filter) =>
+      ValueKey<String>('action.library_filter.$filter');
+  static ValueKey<String> taskAction(String taskId, String action) =>
+      ValueKey<String>('action.task.$taskId.$action');
+  static ValueKey<String> providerRow(String providerId) =>
+      ValueKey<String>('state.provider.$providerId');
+}

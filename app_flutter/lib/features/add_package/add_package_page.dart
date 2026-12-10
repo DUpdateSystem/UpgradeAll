@@ -1,0 +1,189 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/app_keys.dart';
+import '../../app/services.dart';
+import '../../data/proposed_getter_api.dart';
+import '../../l10n/gen/app_localizations.dart';
+import '../../shared/widgets.dart';
+import '../autogen/installed_autogen_page.dart';
+import '../onboarding/migration_page.dart';
+
+/// Local, getter-independent guess so the field reacts while typing.
+/// The authoritative answer must come from getter (`package.resolve_input`).
+PackageInputResolution? guessPackageInput(String raw) {
+  final input = raw.trim();
+  if (input.isEmpty) return null;
+  final github = RegExp(
+    r'^(?:https?://)?(?:www\.)?github\.com/([\w.-]+)/([\w.-]+)',
+  ).firstMatch(input);
+  if (github != null) {
+    return PackageInputResolution(
+      providerId: 'github',
+      providerName: 'GitHub Releases',
+      packageId: 'github/${github.group(1)}/${github.group(2)}',
+    );
+  }
+  final fdroid = RegExp(
+    r'f-droid\.org/(?:[a-z_]+/)?packages/([\w.]+)',
+  ).firstMatch(input);
+  if (fdroid != null) {
+    return PackageInputResolution(
+      providerId: 'fdroid',
+      providerName: 'F-Droid',
+      packageId: 'android/app/${fdroid.group(1)}',
+    );
+  }
+  if (RegExp(r'^[a-z0-9_-]+(/[\w.@+-]+)+$').hasMatch(input)) {
+    return PackageInputResolution(
+      providerId: 'package_id',
+      providerName: 'Package ID',
+      packageId: input,
+    );
+  }
+  return null;
+}
+
+class AddPackagePage extends StatefulWidget {
+  const AddPackagePage({super.key});
+
+  @override
+  State<AddPackagePage> createState() => _AddPackagePageState();
+}
+
+class _AddPackagePageState extends State<AddPackagePage> {
+  final _controller = TextEditingController();
+  PackageInputResolution? _resolution;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _openAutogen() {
+    final getter = AppServices.of(context).getter;
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => InstalledAutogenPage(getter: getter),
+      ),
+    );
+  }
+
+  void _openMigration() {
+    final services = AppServices.of(context);
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => MigrationPage(
+          getter: services.getter,
+          legacyMigrationPlatform: services.legacyMigrationPlatform,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final resolution = _resolution;
+    return Scaffold(
+      key: AppKeys.addPackageRoute,
+      appBar: AppBar(title: Text(l10n.addPackage)),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: <Widget>[
+              TextField(
+                key: AppKeys.addPackageInput,
+                controller: _controller,
+                autofocus: true,
+                keyboardType: TextInputType.url,
+                decoration: InputDecoration(
+                  labelText: l10n.addPackageInputLabel,
+                  hintText: l10n.addPackageInputHint,
+                  prefixIcon: const Icon(Icons.link),
+                  suffixIcon: _controller.text.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: MaterialLocalizations.of(
+                            context,
+                          ).deleteButtonTooltip,
+                          icon: const Icon(Icons.clear),
+                          onPressed: () => setState(() {
+                            _controller.clear();
+                            _resolution = null;
+                          }),
+                        ),
+                ),
+                onChanged: (value) =>
+                    setState(() => _resolution = guessPackageInput(value)),
+              ),
+              const SizedBox(height: 12),
+              if (_controller.text.trim().isNotEmpty)
+                Card(
+                  key: AppKeys.addPackageDetected,
+                  color: resolution == null
+                      ? scheme.surfaceContainerHighest
+                      : scheme.secondaryContainer,
+                  child: ListTile(
+                    leading: Icon(
+                      resolution == null
+                          ? Icons.help_outline
+                          : Icons.check_circle_outline,
+                    ),
+                    title: Text(
+                      resolution == null
+                          ? l10n.addPackageUnknown
+                          : l10n.addPackageDetected(resolution.providerName),
+                    ),
+                    subtitle: resolution?.packageId == null
+                        ? Text(l10n.apiMissingBody('package.resolve_input'))
+                        : Text(resolution!.packageId!),
+                    trailing: resolution == null
+                        ? null
+                        : FilledButton(
+                            onPressed: _openAutogen,
+                            child: Text(l10n.addPackageContinue),
+                          ),
+                  ),
+                ),
+              SectionHeader(l10n.addPackageOtherWays),
+              Card(
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  children: <Widget>[
+                    ListTile(
+                      leading: const Icon(Icons.phone_android),
+                      title: Text(l10n.addScanInstalled),
+                      subtitle: Text(l10n.addScanInstalledBody),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: _openAutogen,
+                    ),
+                    const Divider(height: 1, indent: 56),
+                    ListTile(
+                      leading: const Icon(Icons.code),
+                      title: Text(l10n.addFromGithub),
+                      subtitle: Text(l10n.addFromGithubBody),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: _openAutogen,
+                    ),
+                    const Divider(height: 1, indent: 56),
+                    ListTile(
+                      leading: const Icon(Icons.move_down),
+                      title: Text(l10n.importLegacy),
+                      subtitle: Text(l10n.importLegacyBody),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: _openMigration,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

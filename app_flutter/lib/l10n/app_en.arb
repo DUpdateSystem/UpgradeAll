@@ -1,0 +1,267 @@
+{
+  "@@locale": "en",
+  "appTitle": "UpgradeAll",
+  "navUpdates": "Updates",
+  "navLibrary": "Library",
+  "navTasks": "Tasks",
+  "navSources": "Sources",
+  "settings": "Settings",
+  "addPackage": "Add package",
+  "updatesAvailable": "{count, plural, =0{All packages are up to date} =1{1 update available} other{{count} updates available}}",
+  "@updatesAvailable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "updateAll": "Update all",
+  "updateSelected": "Update ({count})",
+  "@updateSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectPackages": "Select packages",
+  "selectAll": "Select all",
+  "cancelSelection": "Cancel selection",
+  "selectedCount": "{count, plural, =0{Select packages} =1{1 selected} other{{count} selected}}",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "needsPermissions": "Needs permissions",
+  "needsPermissionsBody": "Update all skips these. Check them to include them.",
+  "permissionNew": "New permissions: {names}",
+  "@permissionNew": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "freeNetworkPermission": "Network access (allow_free_network)",
+  "autoSelected": "Auto-selected by Update all",
+  "checking": "Checking…",
+  "queued": "Queued",
+  "downloading": "Downloading",
+  "installing": "Installing",
+  "waitingUser": "Confirm install",
+  "done": "Done",
+  "failed": "Failed",
+  "cancelled": "Cancelled",
+  "percent": "{value}%",
+  "@percent": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "progressBytes": "{current} / {total}",
+  "@progressBytes": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "checkForUpdates": "Check for updates",
+  "sectionAvailable": "Available updates",
+  "sectionPinned": "Pinned",
+  "sectionAttention": "Needs attention",
+  "sectionUpToDate": "Up to date",
+  "showUpToDate": "{count, plural, =1{Show 1 up-to-date package} other{Show {count} up-to-date packages}}",
+  "@showUpToDate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "getterUnavailable": "Getter snapshot unavailable",
+  "startupDiagnostics": "Startup diagnostics",
+  "setUpInstalledApps": "Set up installed apps",
+  "setUpInstalledAppsBody": "Choose installed apps for UpgradeAll to track",
+  "importLegacy": "Import from UpgradeAll 0.x",
+  "importLegacyBody": "Bring over tracked apps and hub settings from the old app",
+  "searchPackages": "Search packages",
+  "filterAll": "All",
+  "filterUpdates": "Updates",
+  "filterPinned": "Pinned",
+  "filterNetwork": "Network",
+  "filterNotInstalled": "Not installed",
+  "platformFilter": "Platform",
+  "platformOther": "Other",
+  "localDevice": "This device",
+  "remoteDeviceOffline": "Offline",
+  "libraryEmpty": "No packages match",
+  "libraryEmptyBody": "Try another filter, or add a package.",
+  "installedVersionLine": "{installed} installed • {latest} available",
+  "@installedVersionLine": {
+    "placeholders": {
+      "installed": {
+        "type": "String"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "upToDateLine": "{installed} installed • up to date",
+  "@upToDateLine": {
+    "placeholders": {
+      "installed": {
+        "type": "String"
+      }
+    }
+  },
+  "noCandidatesLine": "{installed} installed • no update candidates",
+  "@noCandidatesLine": {
+    "placeholders": {
+      "installed": {
+        "type": "String"
+      }
+    }
+  },
+  "notInstalledLine": "Not installed",
+  "versionUnknown": "unknown",
+  "statusAvailable": "Update available",
+  "statusUpToDate": "Up to date",
+  "statusNoCandidates": "No candidates",
+  "statusNotInstalled": "Not installed",
+  "pinnedTo": "Pinned to {version}",
+  "@pinnedTo": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "installedLabel": "Installed",
+  "latestLabel": "Latest",
+  "repositoryLabel": "Repository",
+  "packageIdLabel": "Package ID",
+  "detailChangelog": "What's new",
+  "detailVersions": "Versions",
+  "detailSources": "Sources",
+  "detailDiagnostics": "Diagnostics",
+  "detailSecurity": "Security advisories",
+  "noAdvisories": "No known advisories for the installed version",
+  "networkAccessRequired": "Network access required",
+  "networkAccessRequiredBody": "This package's provider requests unrestricted network access (free_network).",
+  "update": "Update",
+  "checkUpdate": "Check update",
+  "pinVersion": "Pin version",
+  "unpinVersion": "Unpin",
+  "pinDialogTitle": "Pin to a version",
+  "pinDialogBody": "Getter will not offer updates beyond the pinned version.",
+  "noUpdateTask": "No update task available: {status}",
+  "@noUpdateTask": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "submittedTask": "Queued task {taskId}",
+  "@submittedTask": {
+    "placeholders": {
+      "taskId": {
+        "type": "String"
+      }
+    }
+  },
+  "apiMissing": "Not provided by getter yet",
+  "apiMissingBody": "Needs getter API: {api}",
+  "@apiMissingBody": {
+    "placeholders": {
+      "api": {
+        "type": "String"
+      }
+    }
+  },
+  "selectPackage": "Select a package to see details",
+  "tasksEmpty": "No tasks",
+  "tasksEmptyBody": "Downloads and installs started from Updates appear here.",
+  "tasksUnavailable": "Runtime tasks unavailable",
+  "tasksActive": "Active",
+  "tasksFinished": "Finished",
+  "cancel": "Cancel",
+  "pause": "Pause",
+  "resume": "Resume",
+  "retry": "Retry",
+  "clearFinished": "Clear finished",
+  "sourcesRepositories": "Repositories & overlays",
+  "sourcesRepositoriesBody": "When packages share an ID, the higher-priority repository wins.",
+  "priority": "Priority {value}",
+  "@priority": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "sourcesProviders": "Providers",
+  "sourcesProvidersBody": "Lua providers that know how to check a source.",
+  "sourcesGenerate": "Generate packages",
+  "sourcesGenerateBody": "Scan installed apps, F-Droid or GitHub and create package entries",
+  "repositoryLocal": "Your local overrides",
+  "repositoryOfficial": "Official package catalog",
+  "repositoryAutogen": "Generated from your device",
+  "repositoryOther": "Repository",
+  "loading": "Loading…",
+  "errorTitle": "Something went wrong",
+  "settingsAppearance": "Appearance",
+  "themeMode": "Theme",
+  "themeSystem": "Follow system",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "dynamicColor": "Dynamic color",
+  "dynamicColorBody": "Use wallpaper colors (Material You) when the platform provides them",
+  "language": "Language",
+  "languageSystem": "Follow system",
+  "settingsUpdates": "Updates",
+  "backgroundChecks": "Background checks",
+  "backgroundChecksBody": "Every 6 hours, on unmetered networks",
+  "notifyUpdates": "Notify about updates",
+  "settingsData": "Data & migration",
+  "logs": "Logs",
+  "logsEmpty": "No logs yet",
+  "settingsAbout": "About",
+  "aboutBody": "Package-manager style updater powered by getter",
+  "previewBadge": "Preview",
+  "addPackageInputLabel": "URL or package ID",
+  "addPackageInputHint": "https://github.com/owner/repo · android/app/org.fdroid.fdroid",
+  "addPackageDetected": "Detected provider: {provider}",
+  "@addPackageDetected": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "addPackageUnknown": "No provider recognises this yet",
+  "addPackageContinue": "Continue",
+  "addPackageOtherWays": "Other ways to add",
+  "addScanInstalled": "Scan installed apps",
+  "addScanInstalledBody": "Match apps on this device against F-Droid and other catalogs",
+  "addFromGithub": "From a GitHub repository",
+  "addFromGithubBody": "Track releases of owner/repo",
+  "devices": "Devices",
+  "devicesBody": "Each device is a getter endpoint: this device, or a remote getter (e.g. a PC) exposing its JSON-RPC over the network.",
+  "addDevice": "Add device",
+  "deviceName": "Device name",
+  "deviceRpcUrl": "Getter RPC URL",
+  "localEndpoint": "Local (in-process)",
+  "removeDevice": "Remove device",
+  "add": "Add"
+}

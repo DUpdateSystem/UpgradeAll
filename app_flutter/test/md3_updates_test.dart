@@ -1,0 +1,272 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:upgradeall/app/app.dart';
+import 'package:upgradeall/app/app_keys.dart';
+import 'package:upgradeall/data/proposed_getter_api.dart';
+import 'package:upgradeall/dev/demo_getter_adapter.dart';
+import 'package:upgradeall/shared/device_segments.dart';
+
+const fdroid = 'android/app/org.fdroid.fdroid';
+const termux = 'android/app/com.termux';
+const newpipe = 'android/app/org.schabi.newpipe';
+const messages = 'android/app/com.google.android.apps.messaging';
+
+Future<void> openShellDestination(WidgetTester tester, Key key) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byKey(AppKeys.shellNavigation),
+      matching: find.byKey(key),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// Pump fixed frames: running tasks animate indefinitely.
+/// Tap a widget, scrolling it into view first.
+Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+Future<void> pumpFrames(WidgetTester tester, [int ms = 1500]) async {
+  for (var t = 0; t < ms; t += 100) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+Checkbox checkboxOf(WidgetTester tester, String id) =>
+    tester.widget<Checkbox>(
+      find.descendant(
+        of: find.byKey(AppKeys.rowCheckbox(id)),
+        matching: find.byType(Checkbox),
+      ),
+    );
+
+DeviceRegistry registryWithRemote() => DeviceRegistry(
+  DeviceEndpoint(
+    device: const DeviceSummary(
+      id: kLocalDeviceId,
+      displayName: 'Pixel 8',
+      endpoint: 'local',
+      local: true,
+    ),
+    getter: DemoGetterAdapter(),
+  ),
+  remotes: <DeviceEndpoint>[
+    DeviceEndpoint(
+      device: const DeviceSummary(
+        id: 'pc-1',
+        displayName: 'xz-desktop',
+        endpoint: 'http://192.168.1.20:7420/rpc',
+        local: false,
+      ),
+      getter: DemoGetterAdapter(remote: true),
+    ),
+  ],
+);
+
+void main() {
+  Future<void> phoneTall(WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(900, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+  }
+
+  testWidgets('selection mode: checklist icon, checkboxes, Update (n)', (
+    tester,
+  ) async {
+    await phoneTall(tester);
+    await tester.pumpWidget(UpgradeAllApp(getter: DemoGetterAdapter()));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(AppKeys.rowCheckbox(fdroid)), findsNothing);
+    await tester.tap(find.byKey(AppKeys.selectPackages));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(AppKeys.selectionBar), findsOneWidget);
+    expect(find.text('Select packages'), findsOneWidget);
+    expect(checkboxOf(tester, fdroid).value, isFalse);
+    final updateButton = tester.widget<FloatingActionButton>(
+      find.byKey(AppKeys.updateSelected),
+    );
+    expect(updateButton.onPressed, isNull);
+
+    await tapVisible(tester, find.byKey(AppKeys.rowCheckbox(fdroid)));
+    await tester.pumpAndSettle();
+    expect(find.text('1 selected'), findsOneWidget);
+
+    await tester.tap(find.byKey(AppKeys.cancelSelection));
+    await tester.pumpAndSettle();
+    expect(find.byKey(AppKeys.selectionBar), findsNothing);
+    expect(find.byKey(AppKeys.rowCheckbox(fdroid)), findsNothing);
+    await pumpFrames(tester, 8000);
+  });
+
+  testWidgets(
+    'Update all auto-checks included rows in gray and excludes pinned and '
+    'needs-permissions rows; right side shows progress',
+    (tester) async {
+      await tester.pumpWidget(UpgradeAllApp(getter: DemoGetterAdapter()));
+      await tester.pumpAndSettle();
+
+      // Permission group is shown separately.
+      expect(find.text('Needs permissions'), findsOneWidget);
+
+      await tester.tap(find.byKey(AppKeys.updateAll));
+      await pumpFrames(tester, 400);
+
+      expect(find.text('Update all'), findsWidgets);
+      for (final id in <String>[fdroid, termux]) {
+        final box = checkboxOf(tester, id);
+        expect(box.value, isTrue, reason: id);
+        // Gray auto-selected style.
+        final scheme = Theme.of(
+          tester.element(find.byKey(AppKeys.rowCheckbox(id))),
+        ).colorScheme;
+        expect(box.fillColor!.resolve(<WidgetState>{}), scheme.outline);
+      }
+      // Needs-permissions rows are not auto-checked and show no checkbox.
+      expect(find.byKey(AppKeys.rowCheckbox(newpipe)), findsNothing);
+      expect(find.byKey(AppKeys.rowCheckbox(messages)), findsNothing);
+
+      // Right side: progress from the runtime.
+      await pumpFrames(tester, 2500);
+      expect(find.byKey(AppKeys.rowStatus(fdroid)), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(AppKeys.rowStatus(fdroid)),
+          matching: find.byType(CircularProgressIndicator),
+        ),
+        findsWidgets,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(AppKeys.rowStatus(fdroid)),
+          matching: find.textContaining('%'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(AppKeys.rowStatus(newpipe)), findsNothing);
+      await pumpFrames(tester, 8000);
+    },
+  );
+
+  testWidgets('manual check of permission items then Update runs them', (
+    tester,
+  ) async {
+    await phoneTall(tester);
+    await tester.pumpWidget(UpgradeAllApp(getter: DemoGetterAdapter()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(AppKeys.selectPackages));
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.byKey(AppKeys.rowCheckbox(newpipe)));
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.byKey(AppKeys.rowCheckbox(messages)));
+    await tester.pumpAndSettle();
+    expect(find.text('2 selected'), findsOneWidget);
+    expect(find.text('Update (2)'), findsOneWidget);
+
+    await tester.tap(find.byKey(AppKeys.updateSelected));
+    await pumpFrames(tester, 2500);
+
+    for (final id in <String>[newpipe, messages]) {
+      expect(checkboxOf(tester, id).value, isTrue, reason: id);
+      expect(find.byKey(AppKeys.rowStatus(id)), findsOneWidget, reason: id);
+    }
+    expect(find.byKey(AppKeys.rowCheckbox(fdroid)), findsNothing);
+    await pumpFrames(tester, 8000);
+  });
+
+  testWidgets('device segments: dashed dividers labelled with device names, '
+      'local first', (tester) async {
+    await phoneTall(tester);
+    await tester.pumpWidget(
+      UpgradeAllApp(getter: DemoGetterAdapter(), devices: registryWithRemote()),
+    );
+    await tester.pumpAndSettle();
+
+    final local = find.byKey(AppKeys.deviceDivider(kLocalDeviceId));
+    final remote = find.byKey(AppKeys.deviceDivider('pc-1'));
+    expect(local, findsWidgets);
+    expect(remote, findsWidgets);
+    expect(
+      find.descendant(of: local.first, matching: find.textContaining('Pixel 8')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: remote.first,
+        matching: find.textContaining('xz-desktop'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester.getTopLeft(local.first).dy,
+      lessThan(tester.getTopLeft(remote.first).dy),
+    );
+
+    // Library is segmented too (lazy list: scroll to the remote segment).
+    await openShellDestination(tester, AppKeys.openApps);
+    final remoteInLibrary = find.byKey(
+      AppKeys.deviceDivider('pc-1'),
+      skipOffstage: false,
+    );
+    await tester.scrollUntilVisible(
+      remoteInLibrary,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.byKey(AppKeys.deviceDivider('pc-1')), findsOneWidget);
+    expect(find.text('xz-desktop'), findsOneWidget);
+  });
+
+  testWidgets('single local device: no device divider', (tester) async {
+    await phoneTall(tester);
+    await tester.pumpWidget(UpgradeAllApp(getter: DemoGetterAdapter()));
+    await tester.pumpAndSettle();
+    expect(find.byKey(AppKeys.deviceDivider(kLocalDeviceId)), findsNothing);
+  });
+
+  testWidgets('platform filter chips in Library', (tester) async {
+    await phoneTall(tester);
+    await tester.pumpWidget(
+      UpgradeAllApp(getter: DemoGetterAdapter(), devices: registryWithRemote()),
+    );
+    await tester.pumpAndSettle();
+    await openShellDestination(tester, AppKeys.openApps);
+
+    final cliChip = find.byKey(AppKeys.platformFilter('cli'), skipOffstage: false);
+    expect(cliChip, findsOneWidget);
+    expect(find.byKey(AppKeys.appRow(fdroid)), findsOneWidget);
+    await Scrollable.ensureVisible(tester.element(cliChip));
+    await tester.pumpAndSettle();
+    await tester.tap(cliChip);
+    await tester.pumpAndSettle();
+    expect(find.byKey(AppKeys.appRow(fdroid)), findsNothing);
+    expect(find.byKey(AppKeys.appRow('cli/nvchecker/neovim')), findsOneWidget);
+  });
+
+  testWidgets('add device (name + RPC URL) is mocked in Sources', (
+    tester,
+  ) async {
+    await phoneTall(tester);
+    await tester.pumpWidget(UpgradeAllApp(getter: DemoGetterAdapter()));
+    await tester.pumpAndSettle();
+    await openShellDestination(tester, AppKeys.openRepositories);
+
+    await tester.tap(find.text('Add device'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), 'xz-desktop');
+    await tester.enterText(
+      find.byType(TextField).at(1),
+      'http://192.168.1.20:7420/rpc',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+    await tester.pumpAndSettle();
+    expect(find.text('xz-desktop'), findsOneWidget);
+    expect(find.text('http://192.168.1.20:7420/rpc'), findsOneWidget);
+  });
+}

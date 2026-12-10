@@ -1,0 +1,515 @@
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'UpgradeAll';
+
+  @override
+  String get navUpdates => 'Updates';
+
+  @override
+  String get navLibrary => 'Library';
+
+  @override
+  String get navTasks => 'Tasks';
+
+  @override
+  String get navSources => 'Sources';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get addPackage => 'Add package';
+
+  @override
+  String updatesAvailable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count updates available',
+      one: '1 update available',
+      zero: 'All packages are up to date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get updateAll => 'Update all';
+
+  @override
+  String updateSelected(int count) {
+    return 'Update ($count)';
+  }
+
+  @override
+  String get selectPackages => 'Select packages';
+
+  @override
+  String get selectAll => 'Select all';
+
+  @override
+  String get cancelSelection => 'Cancel selection';
+
+  @override
+  String selectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selected',
+      one: '1 selected',
+      zero: 'Select packages',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get needsPermissions => 'Needs permissions';
+
+  @override
+  String get needsPermissionsBody =>
+      'Update all skips these. Check them to include them.';
+
+  @override
+  String permissionNew(String names) {
+    return 'New permissions: $names';
+  }
+
+  @override
+  String get freeNetworkPermission => 'Network access (allow_free_network)';
+
+  @override
+  String get autoSelected => 'Auto-selected by Update all';
+
+  @override
+  String get checking => 'Checking…';
+
+  @override
+  String get queued => 'Queued';
+
+  @override
+  String get downloading => 'Downloading';
+
+  @override
+  String get installing => 'Installing';
+
+  @override
+  String get waitingUser => 'Confirm install';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get failed => 'Failed';
+
+  @override
+  String get cancelled => 'Cancelled';
+
+  @override
+  String percent(int value) {
+    return '$value%';
+  }
+
+  @override
+  String progressBytes(String current, String total) {
+    return '$current / $total';
+  }
+
+  @override
+  String get checkForUpdates => 'Check for updates';
+
+  @override
+  String get sectionAvailable => 'Available updates';
+
+  @override
+  String get sectionPinned => 'Pinned';
+
+  @override
+  String get sectionAttention => 'Needs attention';
+
+  @override
+  String get sectionUpToDate => 'Up to date';
+
+  @override
+  String showUpToDate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count up-to-date packages',
+      one: 'Show 1 up-to-date package',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get getterUnavailable => 'Getter snapshot unavailable';
+
+  @override
+  String get startupDiagnostics => 'Startup diagnostics';
+
+  @override
+  String get setUpInstalledApps => 'Set up installed apps';
+
+  @override
+  String get setUpInstalledAppsBody =>
+      'Choose installed apps for UpgradeAll to track';
+
+  @override
+  String get importLegacy => 'Import from UpgradeAll 0.x';
+
+  @override
+  String get importLegacyBody =>
+      'Bring over tracked apps and hub settings from the old app';
+
+  @override
+  String get searchPackages => 'Search packages';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterUpdates => 'Updates';
+
+  @override
+  String get filterPinned => 'Pinned';
+
+  @override
+  String get filterNetwork => 'Network';
+
+  @override
+  String get filterNotInstalled => 'Not installed';
+
+  @override
+  String get platformFilter => 'Platform';
+
+  @override
+  String get platformOther => 'Other';
+
+  @override
+  String get localDevice => 'This device';
+
+  @override
+  String get remoteDeviceOffline => 'Offline';
+
+  @override
+  String get libraryEmpty => 'No packages match';
+
+  @override
+  String get libraryEmptyBody => 'Try another filter, or add a package.';
+
+  @override
+  String installedVersionLine(String installed, String latest) {
+    return '$installed installed • $latest available';
+  }
+
+  @override
+  String upToDateLine(String installed) {
+    return '$installed installed • up to date';
+  }
+
+  @override
+  String noCandidatesLine(String installed) {
+    return '$installed installed • no update candidates';
+  }
+
+  @override
+  String get notInstalledLine => 'Not installed';
+
+  @override
+  String get versionUnknown => 'unknown';
+
+  @override
+  String get statusAvailable => 'Update available';
+
+  @override
+  String get statusUpToDate => 'Up to date';
+
+  @override
+  String get statusNoCandidates => 'No candidates';
+
+  @override
+  String get statusNotInstalled => 'Not installed';
+
+  @override
+  String pinnedTo(String version) {
+    return 'Pinned to $version';
+  }
+
+  @override
+  String get installedLabel => 'Installed';
+
+  @override
+  String get latestLabel => 'Latest';
+
+  @override
+  String get repositoryLabel => 'Repository';
+
+  @override
+  String get packageIdLabel => 'Package ID';
+
+  @override
+  String get detailChangelog => 'What\'s new';
+
+  @override
+  String get detailVersions => 'Versions';
+
+  @override
+  String get detailSources => 'Sources';
+
+  @override
+  String get detailDiagnostics => 'Diagnostics';
+
+  @override
+  String get detailSecurity => 'Security advisories';
+
+  @override
+  String get noAdvisories => 'No known advisories for the installed version';
+
+  @override
+  String get networkAccessRequired => 'Network access required';
+
+  @override
+  String get networkAccessRequiredBody =>
+      'This package\'s provider requests unrestricted network access (free_network).';
+
+  @override
+  String get update => 'Update';
+
+  @override
+  String get checkUpdate => 'Check update';
+
+  @override
+  String get pinVersion => 'Pin version';
+
+  @override
+  String get unpinVersion => 'Unpin';
+
+  @override
+  String get pinDialogTitle => 'Pin to a version';
+
+  @override
+  String get pinDialogBody =>
+      'Getter will not offer updates beyond the pinned version.';
+
+  @override
+  String noUpdateTask(String status) {
+    return 'No update task available: $status';
+  }
+
+  @override
+  String submittedTask(String taskId) {
+    return 'Queued task $taskId';
+  }
+
+  @override
+  String get apiMissing => 'Not provided by getter yet';
+
+  @override
+  String apiMissingBody(String api) {
+    return 'Needs getter API: $api';
+  }
+
+  @override
+  String get selectPackage => 'Select a package to see details';
+
+  @override
+  String get tasksEmpty => 'No tasks';
+
+  @override
+  String get tasksEmptyBody =>
+      'Downloads and installs started from Updates appear here.';
+
+  @override
+  String get tasksUnavailable => 'Runtime tasks unavailable';
+
+  @override
+  String get tasksActive => 'Active';
+
+  @override
+  String get tasksFinished => 'Finished';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get pause => 'Pause';
+
+  @override
+  String get resume => 'Resume';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get clearFinished => 'Clear finished';
+
+  @override
+  String get sourcesRepositories => 'Repositories & overlays';
+
+  @override
+  String get sourcesRepositoriesBody =>
+      'When packages share an ID, the higher-priority repository wins.';
+
+  @override
+  String priority(int value) {
+    return 'Priority $value';
+  }
+
+  @override
+  String get sourcesProviders => 'Providers';
+
+  @override
+  String get sourcesProvidersBody =>
+      'Lua providers that know how to check a source.';
+
+  @override
+  String get sourcesGenerate => 'Generate packages';
+
+  @override
+  String get sourcesGenerateBody =>
+      'Scan installed apps, F-Droid or GitHub and create package entries';
+
+  @override
+  String get repositoryLocal => 'Your local overrides';
+
+  @override
+  String get repositoryOfficial => 'Official package catalog';
+
+  @override
+  String get repositoryAutogen => 'Generated from your device';
+
+  @override
+  String get repositoryOther => 'Repository';
+
+  @override
+  String get loading => 'Loading…';
+
+  @override
+  String get errorTitle => 'Something went wrong';
+
+  @override
+  String get settingsAppearance => 'Appearance';
+
+  @override
+  String get themeMode => 'Theme';
+
+  @override
+  String get themeSystem => 'Follow system';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get dynamicColor => 'Dynamic color';
+
+  @override
+  String get dynamicColorBody =>
+      'Use wallpaper colors (Material You) when the platform provides them';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get languageSystem => 'Follow system';
+
+  @override
+  String get settingsUpdates => 'Updates';
+
+  @override
+  String get backgroundChecks => 'Background checks';
+
+  @override
+  String get backgroundChecksBody => 'Every 6 hours, on unmetered networks';
+
+  @override
+  String get notifyUpdates => 'Notify about updates';
+
+  @override
+  String get settingsData => 'Data & migration';
+
+  @override
+  String get logs => 'Logs';
+
+  @override
+  String get logsEmpty => 'No logs yet';
+
+  @override
+  String get settingsAbout => 'About';
+
+  @override
+  String get aboutBody => 'Package-manager style updater powered by getter';
+
+  @override
+  String get previewBadge => 'Preview';
+
+  @override
+  String get addPackageInputLabel => 'URL or package ID';
+
+  @override
+  String get addPackageInputHint =>
+      'https://github.com/owner/repo · android/app/org.fdroid.fdroid';
+
+  @override
+  String addPackageDetected(String provider) {
+    return 'Detected provider: $provider';
+  }
+
+  @override
+  String get addPackageUnknown => 'No provider recognises this yet';
+
+  @override
+  String get addPackageContinue => 'Continue';
+
+  @override
+  String get addPackageOtherWays => 'Other ways to add';
+
+  @override
+  String get addScanInstalled => 'Scan installed apps';
+
+  @override
+  String get addScanInstalledBody =>
+      'Match apps on this device against F-Droid and other catalogs';
+
+  @override
+  String get addFromGithub => 'From a GitHub repository';
+
+  @override
+  String get addFromGithubBody => 'Track releases of owner/repo';
+
+  @override
+  String get devices => 'Devices';
+
+  @override
+  String get devicesBody =>
+      'Each device is a getter endpoint: this device, or a remote getter (e.g. a PC) exposing its JSON-RPC over the network.';
+
+  @override
+  String get addDevice => 'Add device';
+
+  @override
+  String get deviceName => 'Device name';
+
+  @override
+  String get deviceRpcUrl => 'Getter RPC URL';
+
+  @override
+  String get localEndpoint => 'Local (in-process)';
+
+  @override
+  String get removeDevice => 'Remove device';
+
+  @override
+  String get add => 'Add';
+}
