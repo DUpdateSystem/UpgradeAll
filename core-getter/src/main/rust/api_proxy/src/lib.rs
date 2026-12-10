@@ -1311,6 +1311,7 @@ mod tests {
         let handoff = PlatformInstallHandoff {
             format: "getter-platform-install-handoff".into(),
             version: 1,
+            task_id: None,
             package_id: "android/app/com.example.app".parse().unwrap(),
             repository_id: "local".into(),
             package_version: "1.2.3".into(),
@@ -1702,7 +1703,7 @@ mod tests {
             })
             .to_string(),
             |options| {
-                scanned_options = Some(options.clone());
+                scanned_options = Some(options);
                 Ok(upgradeall_platform_adapter::InstalledInventoryScanResult {
                     inventory: upgradeall_platform_adapter::InstalledInventory::new(vec![
                         upgradeall_platform_adapter::InstalledInventoryItem::AndroidPackage {
@@ -1728,7 +1729,7 @@ mod tests {
         )
         .unwrap();
 
-        assert_eq!(scanned_options.unwrap().include_system_apps, true);
+        assert!(scanned_options.unwrap().include_system_apps);
         assert_eq!(snapshot["apps"][0]["installed_version"], "2.4.0");
         assert_eq!(
             snapshot["platform"]["inventory_scan"]["stats"]["returned"],
@@ -1960,6 +1961,7 @@ mod tests {
                     url,
                     file_name: "source.bin".to_owned(),
                 }],
+                android_apk_install: None,
                 lua_object: PackageVersionLuaObject {
                     object_id: "lua:generic/example".to_owned(),
                     dependency_digest: "sha256:test".to_owned(),
@@ -2005,6 +2007,7 @@ mod tests {
                     url,
                     file_name: "retry.bin".to_owned(),
                 }],
+                android_apk_install: None,
                 lua_object: PackageVersionLuaObject {
                     object_id: "lua:generic/example".to_owned(),
                     dependency_digest: "sha256:test".to_owned(),
@@ -2064,6 +2067,7 @@ mod tests {
                         file: "app.apk".to_owned(),
                     },
                 ],
+                android_apk_install: None,
                 lua_object: PackageVersionLuaObject {
                     object_id: "lua:android/org.fdroid.fdroid".to_owned(),
                     dependency_digest: "sha256:test".to_owned(),

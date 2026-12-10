@@ -40,21 +40,12 @@ impl PlatformAdapter for NoopPlatformAdapter {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct InstalledInventoryScanOptions {
     #[serde(default)]
     pub include_system_apps: bool,
     #[serde(default)]
     pub include_self: bool,
-}
-
-impl Default for InstalledInventoryScanOptions {
-    fn default() -> Self {
-        Self {
-            include_system_apps: false,
-            include_self: false,
-        }
-    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
