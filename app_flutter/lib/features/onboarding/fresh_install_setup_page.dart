@@ -1,7 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
+import '../../app/services.dart';
+import '../../data/source_permission_grants.dart';
 import '../../getter_adapter.dart';
+import '../../l10n/gen/app_localizations.dart';
+import '../sources/permission_grant_sheet.dart';
 
 class FreshInstallSetupPage extends StatefulWidget {
   const FreshInstallSetupPage({super.key, required this.getter});
@@ -15,6 +19,14 @@ class FreshInstallSetupPage extends StatefulWidget {
 class _FreshInstallSetupPageState extends State<FreshInstallSetupPage> {
   late final Future<FreshInstallSetupPreview> _preview = widget.getter
       .previewFreshInstallSetup();
+  Future<void>? _catalog;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final services = AppServices.of(context);
+    _catalog ??= services.grants.ensureCatalog(widget.getter);
+  }
   final Set<String> _selected = <String>{};
   bool _applying = false;
   String? _applyError;
@@ -64,6 +76,7 @@ class _FreshInstallSetupPageState extends State<FreshInstallSetupPage> {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: <Widget>[
+              _BuiltinSetupGrant(catalog: _catalog),
               if (_applyError != null)
                 ListTile(
                   leading: const Icon(Icons.error_outline),
@@ -117,6 +130,74 @@ class _FreshInstallSetupPageState extends State<FreshInstallSetupPage> {
             _selected.remove(candidate.packageId);
           }
         });
+      },
+    );
+  }
+}
+
+/// First-run grant for built-in sources. Starts empty; nothing is pre-granted.
+class _BuiltinSetupGrant extends StatelessWidget {
+  const _BuiltinSetupGrant({required this.catalog});
+
+  final Future<void>? catalog;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final grants = AppServices.of(context).grants;
+    return FutureBuilder<void>(
+      future: catalog,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const SizedBox.shrink();
+        }
+        return ListenableBuilder(
+          listenable: grants,
+          builder: (context, _) {
+            final builtin = grants.builtinProfiles
+                .where((profile) => profile.pending(grants).isNotEmpty)
+                .toList(growable: false);
+            if (builtin.isEmpty) return const SizedBox.shrink();
+            return Card(
+              margin: const EdgeInsets.only(bottom: 16),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      l10n.grantBuiltinSources,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(l10n.builtinSourcesBody),
+                    const SizedBox(height: 8),
+                    for (final profile in builtin)
+                      Text(
+                        '${profile.name}: ${profile.pending(grants).map((id) => permissionDisplayName(id, l10n)).join(', ')}',
+                      ),
+                    const SizedBox(height: 12),
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: FilledButton(
+                        key: AppKeys.grantBuiltinSources,
+                        onPressed: () async {
+                          final lines = grants.pendingForProfiles(builtin);
+                          final ok = await confirmPermissionGrants(
+                            context,
+                            lines,
+                          );
+                          if (ok) grants.apply(lines);
+                        },
+                        child: Text(l10n.grantAll),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
       },
     );
   }

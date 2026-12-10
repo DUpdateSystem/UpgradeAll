@@ -3,13 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/app_keys.dart';
 import '../../app/app_shell.dart';
 import '../../app/services.dart';
-import '../../data/proposed_getter_api.dart';
+import '../../data/source_permission_grants.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/device_segments.dart';
 import '../../shared/package_display.dart';
 import '../../shared/widgets.dart';
 import '../autogen/installed_autogen_page.dart';
+import 'permission_grant_sheet.dart';
 
 /// Devices (getter endpoints), repositories / overlays (priority-ordered)
 /// and providers.
@@ -21,15 +22,23 @@ class SourcesPage extends StatefulWidget {
 }
 
 class _SourcesPageState extends State<SourcesPage> {
-  Future<List<ProviderSummary>>? _providers;
+  Future<void>? _catalog;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final getter = AppServices.of(context).getter;
-    if (_providers == null && getter is ProviderCatalogSource) {
-      _providers = (getter as ProviderCatalogSource).listProviders();
-    }
+    final services = AppServices.of(context);
+    _catalog ??= services.grants.ensureCatalog(services.getter);
+  }
+
+  Future<void> _grant(
+    SourcePermissionGrantStore grants,
+    List<SourcePermissionProfile> profiles,
+  ) async {
+    final lines = grants.pendingForProfiles(profiles);
+    if (lines.isEmpty) return;
+    final ok = await confirmPermissionGrants(context, lines);
+    if (ok && mounted) grants.apply(lines);
   }
 
   @override
@@ -39,6 +48,7 @@ class _SourcesPageState extends State<SourcesPage> {
     final scheme = theme.colorScheme;
     final shell = ShellScope.of(context);
     final getter = AppServices.of(context).getter;
+    final grants = AppServices.of(context).grants;
     return Scaffold(
       key: AppKeys.repositoriesRoute,
       appBar: AppBar(
@@ -65,6 +75,7 @@ class _SourcesPageState extends State<SourcesPage> {
               padding: const EdgeInsets.only(bottom: 32),
               children: <Widget>[
                 const DevicesSection(),
+                _BuiltinGrantCard(catalog: _catalog, onGrant: _grant),
                 SectionHeader(l10n.sourcesRepositories),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -108,7 +119,24 @@ class _SourcesPageState extends State<SourcesPage> {
                     ),
                   ),
                 ),
-                SectionHeader(l10n.sourcesProviders),
+                ListenableBuilder(
+                  listenable: grants,
+                  builder: (context, _) {
+                    final pending = grants.profiles
+                        .where((profile) => profile.pending(grants).isNotEmpty)
+                        .toList(growable: false);
+                    return SectionHeader(
+                      l10n.sourcesProviders,
+                      trailing: pending.isEmpty
+                          ? null
+                          : TextButton(
+                              key: AppKeys.grantAllPending,
+                              onPressed: () => _grant(grants, pending),
+                              child: Text(l10n.grantAllPending),
+                            ),
+                    );
+                  },
+                ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                   child: Text(
@@ -118,45 +146,39 @@ class _SourcesPageState extends State<SourcesPage> {
                     ),
                   ),
                 ),
-                if (_providers == null)
-                  const ApiMissingTile(api: 'providers.list')
-                else
-                  FutureBuilder<List<ProviderSummary>>(
-                    future: _providers,
-                    builder: (context, providers) {
-                      final items = providers.data ?? const <ProviderSummary>[];
-                      return Column(
-                        key: AppKeys.providersList,
-                        children: <Widget>[
-                          for (final p in items)
-                            ListTile(
-                              key: AppKeys.providerRow(p.id),
-                              leading: Icon(switch (p.kind) {
-                                'builtin' => Icons.extension,
-                                'overlay' => Icons.layers,
-                                _ => Icons.code,
-                              }),
-                              title: Text(p.name),
-                              subtitle: Text(
-                                <String>[
-                                  p.id,
-                                  if (p.description != null) p.description!,
-                                ].join(' · '),
-                              ),
-                              trailing: Wrap(
-                                spacing: 6,
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                children: <Widget>[
-                                  if (p.hasCredentials)
-                                    const Icon(Icons.key, size: 18),
-                                  StatusBadge(label: '${p.packageCount}'),
-                                ],
-                              ),
-                            ),
-                        ],
+                FutureBuilder<void>(
+                  future: _catalog,
+                  builder: (context, catalog) {
+                    if (catalog.connectionState != ConnectionState.done) {
+                      return const Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Center(child: CircularProgressIndicator()),
                       );
-                    },
-                  ),
+                    }
+                    return ListenableBuilder(
+                      listenable: grants,
+                      builder: (context, _) {
+                        final items = grants.profiles;
+                        if (items.isEmpty) {
+                          return const ApiMissingTile(api: 'providers.list');
+                        }
+                        return Column(
+                          key: AppKeys.providersList,
+                          children: <Widget>[
+                            for (final profile in items)
+                              _SourcePermissionCard(
+                                profile: profile,
+                                grants: grants,
+                                onGrantAll: () => _grant(grants, <SourcePermissionProfile>[
+                                  profile,
+                                ]),
+                              ),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                ),
                 SectionHeader(l10n.sourcesGenerate),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -181,6 +203,150 @@ class _SourcesPageState extends State<SourcesPage> {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _BuiltinGrantCard extends StatelessWidget {
+  const _BuiltinGrantCard({required this.catalog, required this.onGrant});
+
+  final Future<void>? catalog;
+  final Future<void> Function(
+    SourcePermissionGrantStore grants,
+    List<SourcePermissionProfile> profiles,
+  )
+  onGrant;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final grants = AppServices.of(context).grants;
+    return FutureBuilder<void>(
+      future: catalog,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const SizedBox.shrink();
+        }
+        return ListenableBuilder(
+          listenable: grants,
+          builder: (context, _) {
+            final builtin = grants.builtinProfiles
+                .where((profile) => profile.pending(grants).isNotEmpty)
+                .toList(growable: false);
+            if (builtin.isEmpty) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Card(
+                color: Theme.of(context).colorScheme.tertiaryContainer,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        l10n.grantBuiltinSources,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(l10n.builtinSourcesBody),
+                      const SizedBox(height: 12),
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: FilledButton.tonalIcon(
+                          key: AppKeys.grantBuiltinSources,
+                          onPressed: () => onGrant(grants, builtin),
+                          icon: const Icon(Icons.verified_user_outlined),
+                          label: Text(l10n.grantAll),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _SourcePermissionCard extends StatelessWidget {
+  const _SourcePermissionCard({
+    required this.profile,
+    required this.grants,
+    required this.onGrantAll,
+  });
+
+  final SourcePermissionProfile profile;
+  final SourcePermissionGrantStore grants;
+  final VoidCallback onGrantAll;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final pending = profile.pending(grants);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Card(
+        key: AppKeys.providerRow(profile.id),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(profile.name, style: theme.textTheme.titleMedium),
+              Text(
+                '${profile.id} · ${profile.builtin ? l10n.sourceKindBuiltin : l10n.sourceKindExtra}',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.sourceRequestedPermissions,
+                style: theme.textTheme.labelLarge,
+              ),
+              for (final id in profile.requested)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  title: Text(permissionDisplayName(id, l10n)),
+                  trailing: grants.isSourceGranted(sourceId: profile.id, id: id)
+                      ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            StatusBadge(label: l10n.permissionGranted),
+                            IconButton(
+                              key: AppKeys.revokeSourcePermission(profile.id, id),
+                              tooltip: l10n.revokePermission(
+                                permissionDisplayName(id, l10n),
+                              ),
+                              icon: const Icon(Icons.close),
+                              onPressed: () => grants.revokeSource(
+                                sourceId: profile.id,
+                                permissionId: id,
+                              ),
+                            ),
+                          ],
+                        )
+                      : StatusBadge(label: l10n.permissionPending),
+                ),
+              if (pending.isNotEmpty)
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton(
+                    key: AppKeys.sourceGrantAll(profile.id),
+                    onPressed: onGrantAll,
+                    child: Text(l10n.grantAll),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

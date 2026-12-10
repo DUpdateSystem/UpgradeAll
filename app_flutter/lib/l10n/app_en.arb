@@ -265,5 +265,23 @@
   "removeDevice": "Remove device",
   "add": "Add",
   "deviceCount": "{count, plural, =1{1 device} other{{count} devices}}",
-  "@deviceCount": {"placeholders": {"count": {"type": "int"}}}
+  "@deviceCount": {"placeholders": {"count": {"type": "int"}}},
+  "grantAll": "Grant all",
+  "grantAllPending": "Grant all pending",
+  "authorizeAndUpdate": "Authorize and update",
+  "grantConfirmTitle": "Grant these permissions?",
+  "grantConfirmBody": "Nothing is granted until you confirm. Built-in sources are not pre-authorized.",
+  "permissionGranted": "Granted",
+  "permissionPending": "Pending",
+  "revokePermission": "Revoke {name}",
+  "@revokePermission": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "grantBuiltinSources": "Grant built-in sources",
+  "builtinSourcesBody": "GitHub and F-Droid need the same permission grant as any other source. They are not pre-authorized.",
+  "sourceRequestedPermissions": "Requested permissions",
+  "sourceKindBuiltin": "Built-in",
+  "sourceKindExtra": "Extra"
 }

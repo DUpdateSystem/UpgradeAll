@@ -33,10 +33,11 @@ Start here:
 13. `architecture/adr/0012-getter-owned-provider-modules-and-autogen-refresh.md` — draft live provider design for getter-owned F-Droid autogen, standard GitHub/F-Droid Lua modules, provider cache refresh, and stale-cache semantics.
 14. `architecture/adr/0013-artifact-staging-and-package-declared-installers.md` — accepted content-verified multi-artifact staging and structured package-version installer commands.
 15. `architecture/adr/0014-prepare-only-android-apk-install-handoff.md` — accepted Getter-owned, prepare-only Android APK handoff transported through JNI/Kotlin/Dart.
-16. `lua-api/` — practical Lua package authoring docs, including offline `repo validate` diagnostics.
-17. `migration/legacy-room-mapping.md` — old data mapping rules.
-18. `app/flutter-ui-feature-parity-and-testing.md` — Flutter feature parity and BDD/TDD test boundary.
-19. `implementation/coding-agent-handoff.md` — coding-agent / pi-agent handoff instructions.
+16. `architecture/adr/0015-no-source-permission-exemption.md` — no source, including built-in GitHub and F-Droid, is exempt from requested permissions.
+17. `lua-api/` — practical Lua package authoring docs, including offline `repo validate` diagnostics.
+18. `migration/legacy-room-mapping.md` — old data mapping rules.
+19. `app/flutter-ui-feature-parity-and-testing.md` — Flutter feature parity and BDD/TDD test boundary.
+20. `implementation/coding-agent-handoff.md` — coding-agent / pi-agent handoff instructions.
 
 Canonical architecture ADRs live in `docs/architecture/adr/*`. The `docs/adr/*` directory is kept for historical/refactor-phase ADRs and transition notes.
 

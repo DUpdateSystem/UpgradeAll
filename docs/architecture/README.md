@@ -20,6 +20,7 @@ Canonical ADRs:
 - `adr/0010-package-metadata-cache-and-version-baseline.md`
 - `adr/0011-lua-update-runtime-side-effects-and-events.md`
 - `adr/0012-getter-owned-provider-modules-and-autogen-refresh.md`
+- `adr/0015-no-source-permission-exemption.md`
 
 Documentation policy:
 

@@ -176,8 +176,37 @@ class DemoGetterAdapter extends FakeGetterAdapter
 
   @override
   Future<Map<String, PackageFacts>> loadPackageFacts() async {
-    if (remote) return const <String, PackageFacts>{};
+    if (remote) {
+      return <String, PackageFacts>{
+        for (final app in _remoteApps)
+          app.id: PackageFacts(
+            packageId: app.id,
+            sourceId: 'github',
+            requiresFreeNetwork: app.updateStatus == 'available',
+          ),
+      };
+    }
     return const <String, PackageFacts>{
+      'android/app/org.fdroid.fdroid': PackageFacts(
+        packageId: 'android/app/org.fdroid.fdroid',
+        sourceId: 'fdroid',
+        requiresFreeNetwork: true,
+      ),
+      'android/app/com.termux': PackageFacts(
+        packageId: 'android/app/com.termux',
+        sourceId: 'github',
+        requiresFreeNetwork: true,
+      ),
+      'android/app/org.schabi.newpipe': PackageFacts(
+        packageId: 'android/app/org.schabi.newpipe',
+        sourceId: 'fdroid',
+        requiresFreeNetwork: true,
+      ),
+      'android/app/org.mozilla.fennec_fdroid': PackageFacts(
+        packageId: 'android/app/org.mozilla.fennec_fdroid',
+        sourceId: 'fdroid',
+        requiresFreeNetwork: true,
+      ),
       'android/app/com.google.android.apps.messaging': PackageFacts(
         packageId: 'android/app/com.google.android.apps.messaging',
         installPermissions: <PermissionDelta>[

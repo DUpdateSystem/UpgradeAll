@@ -39,18 +39,22 @@ Secondary pages: package detail, add package, settings, logs, migration, install
 
 Sections, in order:
 1. **Available updates**
-2. **Needs permissions** — updates that would add new install permissions, or that need the
-   network permission (`allow_free_network`). Subtitle: "Update all skips these. Check them to
-   include them."
+2. **Needs permissions** — updates that would add new install permissions, or whose
+   source still has a pending requested permission (including network /
+   `allow_free_network`). Built-in GitHub and F-Droid sources are not exempt
+   (ADR-0015). Subtitle: "Update all skips these. Check them to include them."
+   The section also offers **Authorize and update**: one confirmation sheet lists
+   exactly what will be granted, per source, then those updates start.
 3. **Needs attention** (no candidates / diagnostics)
 4. **Pinned**
 5. **Up to date** (collapsible)
 
 ### 4.1 Update all (owner decision)
 
-- "Update all" **skips pinned packages and updates that need new permissions**. Sources that
-  require the network permission (`allow_free_network` etc.) belong to the
-  "needs new permissions" group, so they are skipped too.
+- "Update all" **skips pinned packages and updates that need new permissions**. A source
+  that still has a pending requested permission (network included) puts its packages in
+  the "needs new permissions" group, so they are skipped too. Built-in sources are not
+  pre-granted.
 - After tapping Update all:
   - every *included* updatable row shows an automatically checked checkbox rendered in a
     gray/disabled style (fill = `colorScheme.outline`, check = `surface`);
@@ -77,6 +81,20 @@ Sections, in order:
 Eligibility is computed in `lib/shared/update_eligibility.dart`:
 `includedInUpdateAll = updatable && !pinned && !needsPermissions`,
 `selectable = updatable && !pinned`.
+A granted source permission (app store `SourcePermissionGrantStore`, until getter
+exposes grant/revoke) removes that permission from the group. Revoke is per permission.
+
+### 4.3 One-click grant (owner decision, ADR-0015)
+
+- No source is exempt, including built-in GitHub and F-Droid.
+- **Sources:** each source shows requested versus granted permissions, one **Grant all**
+  action, and the page offers **Grant all pending** for every source that still has a
+  pending permission. Both open one confirmation sheet that lists the permissions per source.
+- **Updates:** **Authorize and update** on the needs-permissions group uses that same sheet,
+  then starts the updates. Update all does not include those rows until the grants exist.
+- **First run:** setup offers the same one-click grant for built-in sources only. Grants
+  start empty.
+- Individual permissions can be revoked without clearing the rest.
 
 ## 5. Device‑segmented lists (owner decision)
 

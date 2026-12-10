@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/source_permission_grants.dart';
 import '../getter_adapter.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../legacy_migration_platform.dart';
@@ -18,6 +19,7 @@ class UpgradeAllApp extends StatefulWidget {
     this.legacyMigrationPlatform = const NoopLegacyMigrationPlatform(),
     this.settings,
     this.devices,
+    this.grants,
     this.initialDestination = ShellDestination.updates,
     this.navigatorKey,
     this.initialFocusPackageId,
@@ -31,6 +33,10 @@ class UpgradeAllApp extends StatefulWidget {
 
   /// Optional device registry (remote getter endpoints).
   final DeviceRegistry? devices;
+
+  /// Optional grant store (tests). Defaults to an empty store: nothing is
+  /// pre-granted, including built-in sources.
+  final SourcePermissionGrantStore? grants;
 
   final ShellDestination initialDestination;
   final GlobalKey<NavigatorState>? navigatorKey;
@@ -52,6 +58,8 @@ class _UpgradeAllAppState extends State<UpgradeAllApp> {
   );
   late final RuntimeTasksStore _tasks = RuntimeTasksStore(widget.getter)
     ..start();
+  late final SourcePermissionGrantStore _grants =
+      widget.grants ?? SourcePermissionGrantStore();
 
   @override
   void didUpdateWidget(UpgradeAllApp oldWidget) {
@@ -62,6 +70,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp> {
   @override
   void dispose() {
     if (widget.settings == null) _settings.dispose();
+    if (widget.grants == null) _grants.dispose();
     _shell.dispose();
     _tasks.dispose();
     super.dispose();
@@ -73,6 +82,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp> {
       getter: widget.getter,
       legacyMigrationPlatform: widget.legacyMigrationPlatform,
       tasks: _tasks,
+      grants: _grants,
       child: AppSettingsScope(
         settings: _settings,
         child: ShellScope(

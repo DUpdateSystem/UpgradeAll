@@ -503,4 +503,45 @@ class AppLocalizationsZh extends AppLocalizations {
   String deviceCount(int count) {
     return '$count 台设备';
   }
+
+  @override
+  String get grantAll => '全部授予';
+
+  @override
+  String get grantAllPending => '授予全部待处理权限';
+
+  @override
+  String get authorizeAndUpdate => '授权并更新';
+
+  @override
+  String get grantConfirmTitle => '授予这些权限？';
+
+  @override
+  String get grantConfirmBody => '确认之后才会授予。内置源也不会预先授权。';
+
+  @override
+  String get permissionGranted => '已授予';
+
+  @override
+  String get permissionPending => '待授予';
+
+  @override
+  String revokePermission(String name) {
+    return '撤销$name';
+  }
+
+  @override
+  String get grantBuiltinSources => '授予内置源';
+
+  @override
+  String get builtinSourcesBody => 'GitHub 与 F-Droid 和其他源一样需要授权，不会预先授予。';
+
+  @override
+  String get sourceRequestedPermissions => '请求的权限';
+
+  @override
+  String get sourceKindBuiltin => '内置';
+
+  @override
+  String get sourceKindExtra => '第三方';
 }

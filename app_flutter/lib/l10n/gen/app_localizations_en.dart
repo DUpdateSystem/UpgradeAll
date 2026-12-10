@@ -523,4 +523,47 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get grantAll => 'Grant all';
+
+  @override
+  String get grantAllPending => 'Grant all pending';
+
+  @override
+  String get authorizeAndUpdate => 'Authorize and update';
+
+  @override
+  String get grantConfirmTitle => 'Grant these permissions?';
+
+  @override
+  String get grantConfirmBody =>
+      'Nothing is granted until you confirm. Built-in sources are not pre-authorized.';
+
+  @override
+  String get permissionGranted => 'Granted';
+
+  @override
+  String get permissionPending => 'Pending';
+
+  @override
+  String revokePermission(String name) {
+    return 'Revoke $name';
+  }
+
+  @override
+  String get grantBuiltinSources => 'Grant built-in sources';
+
+  @override
+  String get builtinSourcesBody =>
+      'GitHub and F-Droid need the same permission grant as any other source. They are not pre-authorized.';
+
+  @override
+  String get sourceRequestedPermissions => 'Requested permissions';
+
+  @override
+  String get sourceKindBuiltin => 'Built-in';
+
+  @override
+  String get sourceKindExtra => 'Extra';
 }

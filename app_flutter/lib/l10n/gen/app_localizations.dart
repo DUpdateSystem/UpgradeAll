@@ -977,6 +977,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 device} other{{count} devices}}'**
   String deviceCount(int count);
+
+  /// No description provided for @grantAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant all'**
+  String get grantAll;
+
+  /// No description provided for @grantAllPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant all pending'**
+  String get grantAllPending;
+
+  /// No description provided for @authorizeAndUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Authorize and update'**
+  String get authorizeAndUpdate;
+
+  /// No description provided for @grantConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant these permissions?'**
+  String get grantConfirmTitle;
+
+  /// No description provided for @grantConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is granted until you confirm. Built-in sources are not pre-authorized.'**
+  String get grantConfirmBody;
+
+  /// No description provided for @permissionGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Granted'**
+  String get permissionGranted;
+
+  /// No description provided for @permissionPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get permissionPending;
+
+  /// No description provided for @revokePermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke {name}'**
+  String revokePermission(String name);
+
+  /// No description provided for @grantBuiltinSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant built-in sources'**
+  String get grantBuiltinSources;
+
+  /// No description provided for @builtinSourcesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub and F-Droid need the same permission grant as any other source. They are not pre-authorized.'**
+  String get builtinSourcesBody;
+
+  /// No description provided for @sourceRequestedPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested permissions'**
+  String get sourceRequestedPermissions;
+
+  /// No description provided for @sourceKindBuiltin.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in'**
+  String get sourceKindBuiltin;
+
+  /// No description provided for @sourceKindExtra.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra'**
+  String get sourceKindExtra;
 }
 
 class _AppLocalizationsDelegate

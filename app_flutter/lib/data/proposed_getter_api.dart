@@ -84,11 +84,16 @@ class PackageFacts {
   const PackageFacts({
     required this.packageId,
     this.platform,
+    this.sourceId,
     this.installPermissions = const <PermissionDelta>[],
     this.requiresFreeNetwork = false,
   });
 
   final String packageId;
+
+  /// Provider/source that serves this package (`github`, `fdroid`, …).
+  /// Used to match source-level permission grants. Not an exemption.
+  final String? sourceId;
 
   /// Platform tag: `android`, `cli`, `pc`, `linux`, ...
   /// Falls back to the package-id prefix when absent.

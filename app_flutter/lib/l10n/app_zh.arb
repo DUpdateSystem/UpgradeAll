@@ -147,5 +147,18 @@
   "removeDevice": "移除设备",
   "add": "添加",
   "deviceCount": "{count} 台设备",
-  "@deviceCount": {"placeholders": {"count": {"type": "int"}}}
+  "@deviceCount": {"placeholders": {"count": {"type": "int"}}},
+  "grantAll": "全部授予",
+  "grantAllPending": "授予全部待处理权限",
+  "authorizeAndUpdate": "授权并更新",
+  "grantConfirmTitle": "授予这些权限？",
+  "grantConfirmBody": "确认之后才会授予。内置源也不会预先授权。",
+  "permissionGranted": "已授予",
+  "permissionPending": "待授予",
+  "revokePermission": "撤销{name}",
+  "grantBuiltinSources": "授予内置源",
+  "builtinSourcesBody": "GitHub 与 F-Droid 和其他源一样需要授权，不会预先授予。",
+  "sourceRequestedPermissions": "请求的权限",
+  "sourceKindBuiltin": "内置",
+  "sourceKindExtra": "第三方"
 }

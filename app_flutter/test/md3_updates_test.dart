@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:upgradeall/app/app.dart';
 import 'package:upgradeall/app/app_keys.dart';
 import 'package:upgradeall/data/proposed_getter_api.dart';
+import 'package:upgradeall/data/source_permission_grants.dart';
 import 'package:upgradeall/dev/demo_getter_adapter.dart';
 import 'package:upgradeall/shared/device_segments.dart';
 
@@ -44,6 +45,25 @@ Checkbox checkboxOf(WidgetTester tester, String id) =>
         matching: find.byType(Checkbox),
       ),
     );
+
+/// GitHub and F-Droid network already granted, so their packages can be
+/// included in Update all. Install permissions stay ungranted.
+SourcePermissionGrantStore grantedNetworkSources() {
+  final store = SourcePermissionGrantStore();
+  store.apply(const <PendingGrant>[
+    PendingGrant(
+      sectionId: 'github',
+      sectionTitle: 'GitHub',
+      permissionId: SourcePermissionIds.network,
+    ),
+    PendingGrant(
+      sectionId: 'fdroid',
+      sectionTitle: 'F-Droid',
+      permissionId: SourcePermissionIds.network,
+    ),
+  ]);
+  return store;
+}
 
 DeviceRegistry registryWithRemote() => DeviceRegistry(
   DeviceEndpoint(
@@ -116,17 +136,22 @@ void main() {
     'Update all auto-checks included rows in gray and excludes pinned and '
     'needs-permissions rows; right side shows progress',
     (tester) async {
-      await tester.pumpWidget(UpgradeAllApp(getter: DemoGetterAdapter()));
+      await tester.pumpWidget(
+        UpgradeAllApp(
+          getter: DemoGetterAdapter(),
+          grants: grantedNetworkSources(),
+        ),
+      );
       await tester.pumpAndSettle();
 
-      // Permission group is shown separately.
+      // Permission group is shown separately (install permissions still pending).
       expect(find.text('Needs permissions'), findsOneWidget);
 
       await tester.tap(find.byKey(AppKeys.updateAll));
       await pumpFrames(tester, 400);
 
       expect(find.text('Update all'), findsWidgets);
-      for (final id in <String>[fdroid, termux]) {
+      for (final id in <String>[fdroid, termux, newpipe]) {
         final box = checkboxOf(tester, id);
         expect(box.value, isTrue, reason: id);
         // Gray auto-selected style.
@@ -135,8 +160,7 @@ void main() {
         ).colorScheme;
         expect(box.fillColor!.resolve(<WidgetState>{}), scheme.outline);
       }
-      // Needs-permissions rows are not auto-checked and show no checkbox.
-      expect(find.byKey(AppKeys.rowCheckbox(newpipe)), findsNothing);
+      // Install-permission rows stay out until that permission is granted.
       expect(find.byKey(AppKeys.rowCheckbox(messages)), findsNothing);
 
       // Right side: progress from the runtime.
@@ -156,7 +180,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.byKey(AppKeys.rowStatus(newpipe)), findsNothing);
+      expect(find.byKey(AppKeys.rowStatus(messages)), findsNothing);
       expect(
         find.descendant(
           of: find.byKey(AppKeys.rowStatus(fdroid)),
@@ -377,7 +401,12 @@ void main() {
   testWidgets('row ring: indeterminate while checking, determinate once '
       'progress is known; no linear bar', (tester) async {
     await phoneTall(tester);
-    await tester.pumpWidget(UpgradeAllApp(getter: DemoGetterAdapter()));
+    await tester.pumpWidget(
+      UpgradeAllApp(
+        getter: DemoGetterAdapter(),
+        grants: grantedNetworkSources(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(AppKeys.updateAll));

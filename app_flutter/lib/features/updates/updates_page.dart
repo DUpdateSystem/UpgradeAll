@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
 import '../../data/proposed_getter_api.dart';
+import '../../data/source_permission_grants.dart';
 import '../../app/app_shell.dart';
 import '../../app/runtime_tasks_store.dart';
 import '../../app/services.dart';
@@ -19,6 +20,7 @@ import '../onboarding/fresh_install_setup_page.dart';
 import '../onboarding/migration_page.dart';
 import '../package_detail/package_detail_page.dart';
 
+import '../sources/permission_grant_sheet.dart';
 import 'update_selection.dart';
 
 part 'update_row.dart';
@@ -66,6 +68,19 @@ class _UpdatesPageState extends State<UpdatesPage> {
     );
   }
 
+  Future<void> _authorizeAndUpdate(
+    List<AppSummary> apps,
+    UpdateEligibilityIndex eligibility,
+  ) async {
+    final grants = AppServices.of(context).grants;
+    final lines = eligibility.pendingGrantsFor(apps);
+    final ok = await confirmPermissionGrants(context, lines);
+    if (!ok || !mounted) return;
+    grants.apply(lines);
+    _selection.beginManualUpdate(<String>[for (final app in apps) app.id]);
+    await _startUpdates(apps);
+  }
+
   Future<void> _startUpdates(List<AppSummary> apps) async {
     final getter = _getter;
     final tasks = AppServices.of(context).tasks;
@@ -107,12 +122,14 @@ class _UpdatesPageState extends State<UpdatesPage> {
     final l10n = AppLocalizations.of(context);
     final shell = ShellScope.of(context);
     final tasksStore = AppServices.of(context).tasks;
+    final grants = AppServices.of(context).grants;
 
     return ListenableBuilder(
-      listenable: Listenable.merge(<Listenable>[_selection, tasksStore]),
+      listenable: Listenable.merge(<Listenable>[_selection, tasksStore, grants]),
       builder: (context, _) {
         return FutureBuilder<(GetterSnapshot, SegmentContext)>(
           future: () async {
+            await grants.ensureCatalog(_getter);
             final snapshot = await shell.snapshot;
             final segments = await shell.segmentContext;
             return (snapshot, segments);
@@ -120,7 +137,13 @@ class _UpdatesPageState extends State<UpdatesPage> {
           builder: (context, snap) {
             final data = snap.data?.$1;
             final segments = snap.data?.$2 ?? const SegmentContext();
-            final eligibility = UpdateEligibilityIndex(segments.facts);
+            final eligibility = UpdateEligibilityIndex(
+              segments.facts,
+              grants: grants,
+              sources: <String, SourcePermissionProfile>{
+                for (final profile in grants.profiles) profile.id: profile,
+              },
+            );
             final apps = data?.apps ?? const <AppSummary>[];
 
             final available = <AppSummary>[];
@@ -285,6 +308,14 @@ class _UpdatesPageState extends State<UpdatesPage> {
                             eligibility,
                             tasksStore,
                             subtitle: l10n.needsPermissionsBody,
+                            trailing: TextButton(
+                              key: AppKeys.authorizeAndUpdate,
+                              onPressed: () => _authorizeAndUpdate(
+                                permissionGroup,
+                                eligibility,
+                              ),
+                              child: Text(l10n.authorizeAndUpdate),
+                            ),
                           ),
                           ..._section(
                             l10n.sectionAttention,
@@ -393,10 +424,11 @@ class _UpdatesPageState extends State<UpdatesPage> {
     UpdateEligibilityIndex eligibility,
     RuntimeTasksStore tasksStore, {
     String? subtitle,
+    Widget? trailing,
   }) {
     if (apps.isEmpty) return const <Widget>[];
     return <Widget>[
-      SectionHeader(title, subtitle: subtitle),
+      SectionHeader(title, subtitle: subtitle, trailing: trailing),
       ..._rows(apps, segments, eligibility, tasksStore),
     ];
   }

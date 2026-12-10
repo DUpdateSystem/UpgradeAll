@@ -80,7 +80,9 @@ class UpdateRow extends StatelessWidget {
                 label: eligibility.permissionLabels.isEmpty
                     ? l10n.freeNetworkPermission
                     : l10n.permissionNew(
-                        eligibility.permissionLabels.join(', '),
+                        eligibility.permissionLabels
+                            .map((id) => permissionDisplayName(id, l10n))
+                            .join(', '),
                       ),
                 tone: StatusTone.tertiary,
               ),

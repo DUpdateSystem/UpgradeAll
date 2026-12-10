@@ -200,4 +200,22 @@ class AppKeys {
       ValueKey<String>('action.task.$taskId.$action');
   static ValueKey<String> providerRow(String providerId) =>
       ValueKey<String>('state.provider.$providerId');
+  static const grantConfirmSheet = ValueKey<String>(
+    'dialog.grant_permissions',
+  );
+  static const confirmGrant = ValueKey<String>('action.confirm_grant');
+  static const cancelGrant = ValueKey<String>('action.cancel_grant');
+  static const grantAllPending = ValueKey<String>('action.grant_all_pending');
+  static const authorizeAndUpdate = ValueKey<String>(
+    'action.authorize_and_update',
+  );
+  static const grantBuiltinSources = ValueKey<String>(
+    'action.grant_builtin_sources',
+  );
+  static ValueKey<String> sourceGrantAll(String sourceId) =>
+      ValueKey<String>('action.grant_all.$sourceId');
+  static ValueKey<String> revokeSourcePermission(
+    String sourceId,
+    String permissionId,
+  ) => ValueKey<String>('action.revoke.$sourceId.$permissionId');
 }

@@ -3,6 +3,8 @@
 > Status: Draft
 > Date: 2026-06-25
 > Project: UpgradeAll rewrite — Flutter APP + Rust getter core + Lua package repository model
+>
+> ADR-0015 supersedes any proposal to exempt built-in GitHub or F-Droid sources from script permissions such as `allow_free_network`. No source is pre-granted.
 
 ## Context
 

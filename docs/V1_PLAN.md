@@ -182,7 +182,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing. Sizes are rough (S < 300 LOC, M
   - F-Droid supports submodules.
   - A cargo git dependency would need vendoring for F-Droid.
   - Submodule bumps can be automated with Renovate.
-- **D2 – network permission for first-party provider modules.** Converted packages declare `allow_free_network`, so every app shows the network-permission badge and is skipped by "Update all" (UI spec §4.1). The alternative is to exempt getter-owned luaclass providers: their fetches are verified by getter (signed index, API). Recommendation: exempt them, which needs an ADR 0012 amendment.
+- **D2 – decided (ADR-0015).** No source is exempt from requested permissions, including built-in GitHub and F-Droid. The exemption proposal is dropped. The user grants every permission a source requests in one confirmation (network included). Revocation stays per permission. Update all still skips packages with a pending grant. Getter at master `11e877c` has no grant/revoke operation (same tree as `089876e`); the app records grants in `SourcePermissionGrantStore` until getter grows `permissions.grant` / `permissions.revoke` for the same script permission ids, with built-in modules not implicitly granted.
 - **D3 – official Lua package repository.** Recommendation: reuse `UpgradeAll-rules`, with a new `packages/` tree and the old `rules/` frozen. The alternative is a new repo.
 - **D4 – alpha scope.** Ship without Google Play, CoolApk and Magisk? Migrated apps from those hubs would show as "no package script".
 - **D5 – Flutter version policy.** Pin 3.50.x, or follow stable? Following stable keeps forcing AGP/KGP/material_ui bumps.

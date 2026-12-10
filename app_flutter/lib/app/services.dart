@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/proposed_getter_api.dart';
+import '../data/source_permission_grants.dart';
 import '../getter_adapter.dart';
 import '../legacy_migration_platform.dart';
 import '../shared/device_segments.dart';
@@ -14,12 +15,14 @@ class AppServices extends InheritedWidget {
     required this.getter,
     required this.legacyMigrationPlatform,
     required this.tasks,
+    required this.grants,
     required super.child,
   });
 
   final GetterAdapter getter;
   final LegacyMigrationPlatform legacyMigrationPlatform;
   final RuntimeTasksStore tasks;
+  final SourcePermissionGrantStore grants;
 
   static AppServices of(BuildContext context) {
     final services = context.dependOnInheritedWidgetOfExactType<AppServices>();
@@ -31,7 +34,8 @@ class AppServices extends InheritedWidget {
   bool updateShouldNotify(AppServices oldWidget) =>
       getter != oldWidget.getter ||
       legacyMigrationPlatform != oldWidget.legacyMigrationPlatform ||
-      tasks != oldWidget.tasks;
+      tasks != oldWidget.tasks ||
+      grants != oldWidget.grants;
 }
 
 enum ShellDestination { updates, library, tasks, sources }
