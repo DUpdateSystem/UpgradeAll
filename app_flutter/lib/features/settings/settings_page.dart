@@ -1,0 +1,176 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/app_keys.dart';
+import '../../app/app_settings.dart';
+import '../../app/services.dart';
+import '../../l10n/gen/app_localizations.dart';
+import '../../shared/widgets.dart';
+import '../autogen/installed_autogen_page.dart';
+import '../onboarding/migration_page.dart';
+import '../sources/sources_page.dart';
+import 'logs_page.dart';
+
+class SettingsPage extends StatelessWidget {
+  const SettingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final settings = AppSettingsScope.of(context);
+    final services = AppServices.of(context);
+    final locale = settings.localeOverride;
+    final localeLabel = locale == null
+        ? l10n.languageSystem
+        : locale.languageCode == 'zh'
+        ? '简体中文'
+        : 'English';
+
+    void push(Widget page) => Navigator.of(
+      context,
+    ).push<void>(MaterialPageRoute<void>(builder: (_) => page));
+
+    return Scaffold(
+      key: AppKeys.settingsRoute,
+      appBar: AppBar(title: Text(l10n.settings)),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 840),
+          child: ListView(
+            key: AppKeys.settingsShell,
+            padding: const EdgeInsets.only(bottom: 32),
+            children: <Widget>[
+              SectionHeader(l10n.settingsAppearance),
+              ListTile(
+                key: AppKeys.themeModeTile,
+                leading: const Icon(Icons.brightness_6_outlined),
+                title: Text(l10n.themeMode),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: SegmentedButton<ThemeMode>(
+                    showSelectedIcon: false,
+                    segments: <ButtonSegment<ThemeMode>>[
+                      ButtonSegment<ThemeMode>(
+                        value: ThemeMode.system,
+                        label: Text(l10n.themeSystem),
+                        icon: const Icon(Icons.brightness_auto),
+                      ),
+                      ButtonSegment<ThemeMode>(
+                        value: ThemeMode.light,
+                        label: Text(l10n.themeLight),
+                        icon: const Icon(Icons.light_mode_outlined),
+                      ),
+                      ButtonSegment<ThemeMode>(
+                        value: ThemeMode.dark,
+                        label: Text(l10n.themeDark),
+                        icon: const Icon(Icons.dark_mode_outlined),
+                      ),
+                    ],
+                    selected: <ThemeMode>{settings.themeMode},
+                    onSelectionChanged: (value) =>
+                        settings.setThemeMode(value.first),
+                  ),
+                ),
+              ),
+              SwitchListTile(
+                key: AppKeys.dynamicColorSwitch,
+                secondary: const Icon(Icons.palette_outlined),
+                title: Text(l10n.dynamicColor),
+                subtitle: Text(l10n.dynamicColorBody),
+                value: settings.useDynamicColor,
+                onChanged: settings.setUseDynamicColor,
+              ),
+              ListTile(
+                key: AppKeys.languageTile,
+                leading: const Icon(Icons.translate),
+                title: Text(l10n.language),
+                subtitle: Text(localeLabel),
+                onTap: () async {
+                  final choice = await showDialog<String>(
+                    context: context,
+                    builder: (context) => SimpleDialog(
+                      title: Text(l10n.language),
+                      children: <Widget>[
+                        for (final (value, label) in <(String, String)>[
+                          ('system', l10n.languageSystem),
+                          ('en', 'English'),
+                          ('zh', '简体中文'),
+                        ])
+                          SimpleDialogOption(
+                            onPressed: () => Navigator.pop(context, value),
+                            child: Text(label),
+                          ),
+                      ],
+                    ),
+                  );
+                  if (choice == null) return;
+                  settings.setLocaleOverride(
+                    choice == 'system' ? null : Locale(choice),
+                  );
+                },
+              ),
+              SectionHeader(l10n.settingsUpdates),
+              SwitchListTile(
+                secondary: const Icon(Icons.schedule),
+                title: Row(
+                  children: <Widget>[
+                    Flexible(child: Text(l10n.backgroundChecks)),
+                    const SizedBox(width: 8),
+                    StatusBadge(
+                      label: l10n.previewBadge,
+                      tone: StatusTone.tertiary,
+                    ),
+                  ],
+                ),
+                subtitle: Text(l10n.backgroundChecksBody),
+                value: true,
+                onChanged: null,
+              ),
+              SwitchListTile(
+                secondary: const Icon(Icons.notifications_outlined),
+                title: Text(l10n.notifyUpdates),
+                subtitle: Text(
+                  l10n.apiMissingBody('scheduler / notifications'),
+                ),
+                value: true,
+                onChanged: null,
+              ),
+              const DevicesSection(),
+              SectionHeader(l10n.settingsData),
+              ListTile(
+                key: AppKeys.openMigration,
+                leading: const Icon(Icons.move_down),
+                title: Text(l10n.importLegacy),
+                subtitle: Text(l10n.importLegacyBody),
+                onTap: () => push(
+                  MigrationPage(
+                    getter: services.getter,
+                    legacyMigrationPlatform: services.legacyMigrationPlatform,
+                  ),
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.auto_fix_high),
+                title: Text(l10n.sourcesGenerate),
+                subtitle: Text(l10n.sourcesGenerateBody),
+                onTap: () =>
+                    push(InstalledAutogenPage(getter: services.getter)),
+              ),
+              ListTile(
+                key: AppKeys.openLogs,
+                leading: const Icon(Icons.receipt_long_outlined),
+                title: Text(l10n.logs),
+                onTap: () => push(const LogsPage()),
+              ),
+              SectionHeader(l10n.settingsAbout),
+              ListTile(
+                leading: const Icon(Icons.info_outline),
+                title: Text(l10n.appTitle),
+                subtitle: Text('0.20.0-alpha.4 · ${l10n.aboutBody}'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

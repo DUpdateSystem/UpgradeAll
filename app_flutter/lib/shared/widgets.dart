@@ -1,0 +1,385 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../app/app_keys.dart';
+import '../data/proposed_getter_api.dart';
+import '../l10n/gen/app_localizations.dart';
+
+/// Centered empty / error / loading state following M3 guidance:
+/// icon, headline, supporting text, optional action.
+class StateView extends StatelessWidget {
+  const StateView({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.body,
+    this.action,
+    this.textKey,
+  });
+
+  const StateView.loading({super.key, this.textKey})
+    : icon = null,
+      title = null,
+      body = null,
+      action = null;
+
+  final IconData? icon;
+  final String? title;
+  final String? body;
+  final Widget? action;
+  final Key? textKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    if (icon == null) {
+      return Center(
+        child: Semantics(
+          label: AppLocalizations.of(context).loading,
+          child: const CircularProgressIndicator(),
+        ),
+      );
+    }
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(icon, size: 48, color: theme.colorScheme.onSurfaceVariant),
+              const SizedBox(height: 16),
+              Text(
+                title!,
+                key: textKey,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium,
+              ),
+              if (body != null) ...<Widget>[
+                const SizedBox(height: 8),
+                Text(
+                  body!,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+              if (action != null) ...<Widget>[
+                const SizedBox(height: 20),
+                action!,
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Letter avatar used until getter exposes package icons.
+class PackageAvatar extends StatelessWidget {
+  const PackageAvatar({super.key, required this.name, this.size = 40});
+
+  final String name;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final palette = <(Color, Color)>[
+      (scheme.primaryContainer, scheme.onPrimaryContainer),
+      (scheme.secondaryContainer, scheme.onSecondaryContainer),
+      (scheme.tertiaryContainer, scheme.onTertiaryContainer),
+    ];
+    final (bg, fg) = palette[name.hashCode.abs() % palette.length];
+    final letter = name.isEmpty ? '?' : name.characters.first.toUpperCase();
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(size * 0.3),
+        ),
+        child: Text(
+          letter,
+          style: TextStyle(
+            color: fg,
+            fontSize: size * 0.45,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+enum StatusTone { primary, tertiary, error, neutral }
+
+class StatusBadge extends StatelessWidget {
+  const StatusBadge({
+    super.key,
+    required this.label,
+    this.tone = StatusTone.neutral,
+    this.icon,
+  });
+
+  final String label;
+  final StatusTone tone;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final (bg, fg) = switch (tone) {
+      StatusTone.primary => (
+        scheme.primaryContainer,
+        scheme.onPrimaryContainer,
+      ),
+      StatusTone.tertiary => (
+        scheme.tertiaryContainer,
+        scheme.onTertiaryContainer,
+      ),
+      StatusTone.error => (scheme.errorContainer, scheme.onErrorContainer),
+      StatusTone.neutral => (
+        scheme.surfaceContainerHighest,
+        scheme.onSurfaceVariant,
+      ),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (icon != null) ...<Widget>[
+            Icon(icon, size: 14, color: fg),
+            const SizedBox(width: 4),
+          ],
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(
+                context,
+              ).textTheme.labelMedium?.copyWith(color: fg),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Small outlined tag for a platform (android / cli / pc ...).
+class PlatformTag extends StatelessWidget {
+  const PlatformTag({super.key, required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+        border: Border.all(color: scheme.outlineVariant),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: scheme.onSurfaceVariant,
+          fontFamily: 'monospace',
+        ),
+      ),
+    );
+  }
+}
+
+class SectionHeader extends StatelessWidget {
+  const SectionHeader(this.title, {super.key, this.trailing, this.subtitle});
+
+  final String title;
+  final Widget? trailing;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                ),
+                if (subtitle != null)
+                  Text(
+                    subtitle!,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          ?trailing,
+        ],
+      ),
+    );
+  }
+}
+
+/// Dashed divider with a centered device/host display name:
+/// `┄┄┄┄  xz-desktop  ┄┄┄┄`.
+class DeviceDivider extends StatelessWidget {
+  const DeviceDivider({super.key, required this.device});
+
+  final DeviceSummary device;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
+    final name = device.displayName.isEmpty
+        ? l10n.localDevice
+        : device.displayName;
+    final label = device.local ? '$name · ${l10n.localDevice}' : name;
+    final offline = device.connection == DeviceConnectionState.offline;
+    return Semantics(
+      header: true,
+      label: label,
+      excludeSemantics: true,
+      child: Padding(
+        key: AppKeys.deviceDivider(device.id),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+        child: Row(
+          children: <Widget>[
+            Expanded(child: _DashedLine(color: scheme.outlineVariant)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Icon(
+                    device.local
+                        ? Icons.smartphone
+                        : offline
+                        ? Icons.cloud_off_outlined
+                        : Icons.devices_outlined,
+                    size: 16,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    label,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(child: _DashedLine(color: scheme.outlineVariant)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DashedLine extends StatelessWidget {
+  const _DashedLine({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      size: const Size(double.infinity, 2),
+      painter: _DashedLinePainter(color),
+    );
+  }
+}
+
+class _DashedLinePainter extends CustomPainter {
+  _DashedLinePainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round;
+    const dash = 6.0;
+    const gap = 5.0;
+    var x = 0.0;
+    while (x < size.width) {
+      final end = (x + dash).clamp(0.0, size.width);
+      canvas.drawLine(Offset(x, 1), Offset(end, 1), paint);
+      x += dash + gap;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedLinePainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+/// Inline marker for UI that is designed but waits on a getter API.
+class ApiMissingTile extends StatelessWidget {
+  const ApiMissingTile({super.key, required this.api});
+
+  final String api;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return ListTile(
+      leading: Icon(Icons.construction_outlined, color: scheme.outline),
+      title: Text(l10n.apiMissing),
+      subtitle: Text(l10n.apiMissingBody(api)),
+    );
+  }
+}
+
+/// Keeps single-pane content at a readable measure on wide windows
+/// (M3 layout: body region with margins on expanded+ widths).
+class ReadableWidth extends StatelessWidget {
+  const ReadableWidth({super.key, required this.child, this.maxWidth = 960});
+
+  final Widget child;
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: child,
+      ),
+    );
+  }
+}

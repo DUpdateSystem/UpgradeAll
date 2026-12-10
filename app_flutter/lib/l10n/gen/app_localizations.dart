@@ -1,0 +1,1092 @@
+// ignore_for_file: deprecated_member_use
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_zh.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'gen/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('zh'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'UpgradeAll'**
+  String get appTitle;
+
+  /// No description provided for @navUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get navUpdates;
+
+  /// No description provided for @navLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get navLibrary;
+
+  /// No description provided for @navTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get navTasks;
+
+  /// No description provided for @navSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources'**
+  String get navSources;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @addPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add package'**
+  String get addPackage;
+
+  /// No description provided for @updatesAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{All packages are up to date} =1{1 update available} other{{count} updates available}}'**
+  String updatesAvailable(int count);
+
+  /// No description provided for @updateAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Update all'**
+  String get updateAll;
+
+  /// No description provided for @updateSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Update ({count})'**
+  String updateSelected(int count);
+
+  /// No description provided for @selectPackages.
+  ///
+  /// In en, this message translates to:
+  /// **'Select packages'**
+  String get selectPackages;
+
+  /// No description provided for @selectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get selectAll;
+
+  /// No description provided for @cancelSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel selection'**
+  String get cancelSelection;
+
+  /// No description provided for @selectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Select packages} =1{1 selected} other{{count} selected}}'**
+  String selectedCount(int count);
+
+  /// No description provided for @needsPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs permissions'**
+  String get needsPermissions;
+
+  /// No description provided for @needsPermissionsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Update all skips these. Check them to include them.'**
+  String get needsPermissionsBody;
+
+  /// No description provided for @permissionNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New permissions: {names}'**
+  String permissionNew(String names);
+
+  /// No description provided for @freeNetworkPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Network access (allow_free_network)'**
+  String get freeNetworkPermission;
+
+  /// No description provided for @autoSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-selected by Update all'**
+  String get autoSelected;
+
+  /// No description provided for @checking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get checking;
+
+  /// No description provided for @queued.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get queued;
+
+  /// No description provided for @downloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading'**
+  String get downloading;
+
+  /// No description provided for @installing.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing'**
+  String get installing;
+
+  /// No description provided for @waitingUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm install'**
+  String get waitingUser;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get failed;
+
+  /// No description provided for @cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get cancelled;
+
+  /// No description provided for @percent.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String percent(int value);
+
+  /// No description provided for @progressBytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} / {total}'**
+  String progressBytes(String current, String total);
+
+  /// No description provided for @checkForUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get checkForUpdates;
+
+  /// No description provided for @sectionAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available updates'**
+  String get sectionAvailable;
+
+  /// No description provided for @sectionPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get sectionPinned;
+
+  /// No description provided for @sectionAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get sectionAttention;
+
+  /// No description provided for @sectionUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get sectionUpToDate;
+
+  /// No description provided for @showUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 up-to-date package} other{Show {count} up-to-date packages}}'**
+  String showUpToDate(int count);
+
+  /// No description provided for @getterUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Getter snapshot unavailable'**
+  String get getterUnavailable;
+
+  /// No description provided for @startupDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Startup diagnostics'**
+  String get startupDiagnostics;
+
+  /// No description provided for @setUpInstalledApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up installed apps'**
+  String get setUpInstalledApps;
+
+  /// No description provided for @setUpInstalledAppsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose installed apps for UpgradeAll to track'**
+  String get setUpInstalledAppsBody;
+
+  /// No description provided for @importLegacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from UpgradeAll 0.x'**
+  String get importLegacy;
+
+  /// No description provided for @importLegacyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring over tracked apps and hub settings from the old app'**
+  String get importLegacyBody;
+
+  /// No description provided for @searchPackages.
+  ///
+  /// In en, this message translates to:
+  /// **'Search packages'**
+  String get searchPackages;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @filterUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get filterUpdates;
+
+  /// No description provided for @filterPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get filterPinned;
+
+  /// No description provided for @filterNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Network'**
+  String get filterNetwork;
+
+  /// No description provided for @filterNotInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not installed'**
+  String get filterNotInstalled;
+
+  /// No description provided for @platformFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform'**
+  String get platformFilter;
+
+  /// No description provided for @platformOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get platformOther;
+
+  /// No description provided for @localDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get localDevice;
+
+  /// No description provided for @remoteDeviceOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get remoteDeviceOffline;
+
+  /// No description provided for @libraryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No packages match'**
+  String get libraryEmpty;
+
+  /// No description provided for @libraryEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another filter, or add a package.'**
+  String get libraryEmptyBody;
+
+  /// No description provided for @installedVersionLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{installed} installed • {latest} available'**
+  String installedVersionLine(String installed, String latest);
+
+  /// No description provided for @upToDateLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{installed} installed • up to date'**
+  String upToDateLine(String installed);
+
+  /// No description provided for @noCandidatesLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{installed} installed • no update candidates'**
+  String noCandidatesLine(String installed);
+
+  /// No description provided for @notInstalledLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Not installed'**
+  String get notInstalledLine;
+
+  /// No description provided for @versionUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown'**
+  String get versionUnknown;
+
+  /// No description provided for @statusAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get statusAvailable;
+
+  /// No description provided for @statusUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get statusUpToDate;
+
+  /// No description provided for @statusNoCandidates.
+  ///
+  /// In en, this message translates to:
+  /// **'No candidates'**
+  String get statusNoCandidates;
+
+  /// No description provided for @statusNotInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not installed'**
+  String get statusNotInstalled;
+
+  /// No description provided for @pinnedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned to {version}'**
+  String pinnedTo(String version);
+
+  /// No description provided for @installedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get installedLabel;
+
+  /// No description provided for @latestLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get latestLabel;
+
+  /// No description provided for @repositoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Repository'**
+  String get repositoryLabel;
+
+  /// No description provided for @packageIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Package ID'**
+  String get packageIdLabel;
+
+  /// No description provided for @detailChangelog.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get detailChangelog;
+
+  /// No description provided for @detailVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'Versions'**
+  String get detailVersions;
+
+  /// No description provided for @detailSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources'**
+  String get detailSources;
+
+  /// No description provided for @detailDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics'**
+  String get detailDiagnostics;
+
+  /// No description provided for @detailSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security advisories'**
+  String get detailSecurity;
+
+  /// No description provided for @noAdvisories.
+  ///
+  /// In en, this message translates to:
+  /// **'No known advisories for the installed version'**
+  String get noAdvisories;
+
+  /// No description provided for @networkAccessRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Network access required'**
+  String get networkAccessRequired;
+
+  /// No description provided for @networkAccessRequiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This package\'s provider requests unrestricted network access (free_network).'**
+  String get networkAccessRequiredBody;
+
+  /// No description provided for @update.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get update;
+
+  /// No description provided for @checkUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Check update'**
+  String get checkUpdate;
+
+  /// No description provided for @pinVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin version'**
+  String get pinVersion;
+
+  /// No description provided for @unpinVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get unpinVersion;
+
+  /// No description provided for @pinDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to a version'**
+  String get pinDialogTitle;
+
+  /// No description provided for @pinDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Getter will not offer updates beyond the pinned version.'**
+  String get pinDialogBody;
+
+  /// No description provided for @noUpdateTask.
+  ///
+  /// In en, this message translates to:
+  /// **'No update task available: {status}'**
+  String noUpdateTask(String status);
+
+  /// No description provided for @submittedTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued task {taskId}'**
+  String submittedTask(String taskId);
+
+  /// No description provided for @apiMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not provided by getter yet'**
+  String get apiMissing;
+
+  /// No description provided for @apiMissingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs getter API: {api}'**
+  String apiMissingBody(String api);
+
+  /// No description provided for @selectPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a package to see details'**
+  String get selectPackage;
+
+  /// No description provided for @tasksEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks'**
+  String get tasksEmpty;
+
+  /// No description provided for @tasksEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads and installs started from Updates appear here.'**
+  String get tasksEmptyBody;
+
+  /// No description provided for @tasksUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Runtime tasks unavailable'**
+  String get tasksUnavailable;
+
+  /// No description provided for @tasksActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get tasksActive;
+
+  /// No description provided for @tasksFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get tasksFinished;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @pause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pause;
+
+  /// No description provided for @resume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get resume;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @clearFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear finished'**
+  String get clearFinished;
+
+  /// No description provided for @sourcesRepositories.
+  ///
+  /// In en, this message translates to:
+  /// **'Repositories & overlays'**
+  String get sourcesRepositories;
+
+  /// No description provided for @sourcesRepositoriesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When packages share an ID, the higher-priority repository wins.'**
+  String get sourcesRepositoriesBody;
+
+  /// No description provided for @priority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority {value}'**
+  String priority(int value);
+
+  /// No description provided for @sourcesProviders.
+  ///
+  /// In en, this message translates to:
+  /// **'Providers'**
+  String get sourcesProviders;
+
+  /// No description provided for @sourcesProvidersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Lua providers that know how to check a source.'**
+  String get sourcesProvidersBody;
+
+  /// No description provided for @sourcesGenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate packages'**
+  String get sourcesGenerate;
+
+  /// No description provided for @sourcesGenerateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan installed apps, F-Droid or GitHub and create package entries'**
+  String get sourcesGenerateBody;
+
+  /// No description provided for @repositoryLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Your local overrides'**
+  String get repositoryLocal;
+
+  /// No description provided for @repositoryOfficial.
+  ///
+  /// In en, this message translates to:
+  /// **'Official package catalog'**
+  String get repositoryOfficial;
+
+  /// No description provided for @repositoryAutogen.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated from your device'**
+  String get repositoryAutogen;
+
+  /// No description provided for @repositoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Repository'**
+  String get repositoryOther;
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get loading;
+
+  /// No description provided for @errorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get errorTitle;
+
+  /// No description provided for @settingsAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsAppearance;
+
+  /// No description provided for @themeMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get themeMode;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow system'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @dynamicColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Dynamic color'**
+  String get dynamicColor;
+
+  /// No description provided for @dynamicColorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use wallpaper colors (Material You) when the platform provides them'**
+  String get dynamicColorBody;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow system'**
+  String get languageSystem;
+
+  /// No description provided for @settingsUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get settingsUpdates;
+
+  /// No description provided for @backgroundChecks.
+  ///
+  /// In en, this message translates to:
+  /// **'Background checks'**
+  String get backgroundChecks;
+
+  /// No description provided for @backgroundChecksBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 6 hours, on unmetered networks'**
+  String get backgroundChecksBody;
+
+  /// No description provided for @notifyUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify about updates'**
+  String get notifyUpdates;
+
+  /// No description provided for @settingsData.
+  ///
+  /// In en, this message translates to:
+  /// **'Data & migration'**
+  String get settingsData;
+
+  /// No description provided for @logs.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs'**
+  String get logs;
+
+  /// No description provided for @logsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No logs yet'**
+  String get logsEmpty;
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsAbout;
+
+  /// No description provided for @aboutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Package-manager style updater powered by getter'**
+  String get aboutBody;
+
+  /// No description provided for @previewBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get previewBadge;
+
+  /// No description provided for @addPackageInputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'URL or package ID'**
+  String get addPackageInputLabel;
+
+  /// No description provided for @addPackageInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'https://github.com/owner/repo · android/app/org.fdroid.fdroid'**
+  String get addPackageInputHint;
+
+  /// No description provided for @addPackageDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected provider: {provider}'**
+  String addPackageDetected(String provider);
+
+  /// No description provided for @addPackageUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No provider recognises this yet'**
+  String get addPackageUnknown;
+
+  /// No description provided for @addPackageContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get addPackageContinue;
+
+  /// No description provided for @addPackageOtherWays.
+  ///
+  /// In en, this message translates to:
+  /// **'Other ways to add'**
+  String get addPackageOtherWays;
+
+  /// No description provided for @addScanInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan installed apps'**
+  String get addScanInstalled;
+
+  /// No description provided for @addScanInstalledBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Match apps on this device against F-Droid and other catalogs'**
+  String get addScanInstalledBody;
+
+  /// No description provided for @addFromGithub.
+  ///
+  /// In en, this message translates to:
+  /// **'From a GitHub repository'**
+  String get addFromGithub;
+
+  /// No description provided for @addFromGithubBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Track releases of owner/repo'**
+  String get addFromGithubBody;
+
+  /// No description provided for @devices.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices'**
+  String get devices;
+
+  /// No description provided for @devicesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each device is a getter endpoint: this device, or a remote getter (e.g. a PC) exposing its JSON-RPC over the network.'**
+  String get devicesBody;
+
+  /// No description provided for @addDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Add device'**
+  String get addDevice;
+
+  /// No description provided for @deviceName.
+  ///
+  /// In en, this message translates to:
+  /// **'Device name'**
+  String get deviceName;
+
+  /// No description provided for @deviceRpcUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Getter RPC URL'**
+  String get deviceRpcUrl;
+
+  /// No description provided for @localEndpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Local (in-process)'**
+  String get localEndpoint;
+
+  /// No description provided for @removeDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove device'**
+  String get removeDevice;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @deviceCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 device} other{{count} devices}}'**
+  String deviceCount(int count);
+
+  /// No description provided for @grantAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant all'**
+  String get grantAll;
+
+  /// No description provided for @grantAllPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant all pending'**
+  String get grantAllPending;
+
+  /// No description provided for @authorizeAndUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Authorize and update'**
+  String get authorizeAndUpdate;
+
+  /// No description provided for @grantConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant these permissions?'**
+  String get grantConfirmTitle;
+
+  /// No description provided for @grantConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is granted until you confirm. Built-in sources are not pre-authorized.'**
+  String get grantConfirmBody;
+
+  /// No description provided for @permissionGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Granted'**
+  String get permissionGranted;
+
+  /// No description provided for @permissionPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get permissionPending;
+
+  /// No description provided for @revokePermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke {name}'**
+  String revokePermission(String name);
+
+  /// No description provided for @grantBuiltinSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant built-in sources'**
+  String get grantBuiltinSources;
+
+  /// No description provided for @builtinSourcesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub and F-Droid need the same permission grant as any other source. They are not pre-authorized.'**
+  String get builtinSourcesBody;
+
+  /// No description provided for @sourceRequestedPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested permissions'**
+  String get sourceRequestedPermissions;
+
+  /// No description provided for @sourceKindBuiltin.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in'**
+  String get sourceKindBuiltin;
+
+  /// No description provided for @sourceKindExtra.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra'**
+  String get sourceKindExtra;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'zh'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'zh':
+      return AppLocalizationsZh();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

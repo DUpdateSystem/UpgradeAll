@@ -1,0 +1,126 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../data/source_permission_grants.dart';
+import '../getter_adapter.dart';
+import '../l10n/gen/app_localizations.dart';
+import '../legacy_migration_platform.dart';
+import '../shared/device_segments.dart';
+import 'app_settings.dart';
+import 'app_shell.dart';
+import 'dynamic_color_scope.dart';
+import 'runtime_tasks_store.dart';
+import 'services.dart';
+import 'theme.dart';
+
+class UpgradeAllApp extends StatefulWidget {
+  const UpgradeAllApp({
+    super.key,
+    this.getter = const FakeGetterAdapter(),
+    this.legacyMigrationPlatform = const NoopLegacyMigrationPlatform(),
+    this.settings,
+    this.devices,
+    this.grants,
+    this.initialDestination = ShellDestination.updates,
+    this.navigatorKey,
+    this.initialFocusPackageId,
+  });
+
+  final GetterAdapter getter;
+  final LegacyMigrationPlatform legacyMigrationPlatform;
+
+  /// Optional externally owned settings (tests, demo entrypoint).
+  final AppSettings? settings;
+
+  /// Optional device registry (remote getter endpoints).
+  final DeviceRegistry? devices;
+
+  /// Optional grant store (tests). Defaults to an empty store: nothing is
+  /// pre-granted, including built-in sources.
+  final SourcePermissionGrantStore? grants;
+
+  final ShellDestination initialDestination;
+  final GlobalKey<NavigatorState>? navigatorKey;
+
+  /// Package to pre-select in the Library list–detail pane.
+  final String? initialFocusPackageId;
+
+  @override
+  State<UpgradeAllApp> createState() => _UpgradeAllAppState();
+}
+
+class _UpgradeAllAppState extends State<UpgradeAllApp> {
+  late final AppSettings _settings = widget.settings ?? AppSettings();
+  late final ShellController _shell = ShellController(
+    widget.getter,
+    initial: widget.initialDestination,
+    focusPackageId: widget.initialFocusPackageId,
+    devices: widget.devices,
+  );
+  late final RuntimeTasksStore _tasks = RuntimeTasksStore(widget.getter)
+    ..start();
+  late final SourcePermissionGrantStore _grants =
+      widget.grants ?? SourcePermissionGrantStore();
+
+  @override
+  void didUpdateWidget(UpgradeAllApp oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _tasks.updateGetter(widget.getter);
+  }
+
+  @override
+  void dispose() {
+    if (widget.settings == null) _settings.dispose();
+    if (widget.grants == null) _grants.dispose();
+    _shell.dispose();
+    _tasks.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppServices(
+      getter: widget.getter,
+      legacyMigrationPlatform: widget.legacyMigrationPlatform,
+      tasks: _tasks,
+      grants: _grants,
+      child: AppSettingsScope(
+        settings: _settings,
+        child: ShellScope(
+          controller: _shell,
+          child: DynamicColorScope(
+            builder: (context, dynamicLight, dynamicDark) {
+              return ListenableBuilder(
+                listenable: _settings,
+                builder: (context, _) {
+                  final useDynamic = _settings.useDynamicColor;
+                  return MaterialApp(
+                    navigatorKey: widget.navigatorKey,
+                    onGenerateTitle: (context) =>
+                        AppLocalizations.of(context).appTitle,
+                    debugShowCheckedModeBanner: false,
+                    theme: buildUpgradeAllTheme(
+                      brightness: Brightness.light,
+                      dynamicScheme: useDynamic ? dynamicLight : null,
+                    ),
+                    darkTheme: buildUpgradeAllTheme(
+                      brightness: Brightness.dark,
+                      dynamicScheme: useDynamic ? dynamicDark : null,
+                    ),
+                    themeMode: _settings.themeMode,
+                    locale: _settings.localeOverride,
+                    localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+                      AppLocalizations.delegate,
+                      ...GlobalMaterialLocalizations.delegates,
+                    ],
+                    supportedLocales: AppLocalizations.supportedLocales,
+                    home: const AppShell(),
+                  );
+                },
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}

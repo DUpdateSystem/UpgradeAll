@@ -14,11 +14,6 @@ on:
       - '**.md'
       - 'fastlane/**'
   workflow_dispatch:
-    inputs:
-      official_release:
-        description: Build a release APK with the exact Gradle version name
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -29,7 +24,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NDK_VERSION: 29.0.14206865
-      BUILD_TOOLS_VERSION: 36.0.0
 
     steps:
       - name: Setup Repo
@@ -44,101 +38,183 @@ jobs:
           distribution: 'temurin'
           java-version: 21
 
+      - name: Install Linux host build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib g++-multilib
+
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: platform-tools platforms;android-37.0 build-tools;36.0.0
           log-accepted-android-sdk-licenses: false
 
-      - name: Install NDK
-        run: |
-          sdkmanager --install "ndk;$NDK_VERSION"
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+      - name: Install Android SDK packages
+        run: yes | sdkmanager --install "platforms;android-36" "build-tools;36.0.0" "platform-tools" "ndk;${{ env.NDK_VERSION }}"
 
-      - name: Install Cargo with aarch64-linux-android
+      - name: Add Android tools to environment
+        shell: bash
+        run: |
+          BUILD_TOOL_VERSION=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)
+          echo "BUILD_TOOL_VERSION=$BUILD_TOOL_VERSION" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/build-tools/$BUILD_TOOL_VERSION" >> "$GITHUB_PATH"
+          NDK_HOME="$ANDROID_HOME/ndk/$NDK_VERSION"
+          echo "ANDROID_NDK_HOME=$NDK_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$NDK_HOME" >> "$GITHUB_ENV"
+          echo "CC_aarch64_linux_android=$NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android23-clang" >> "$GITHUB_ENV"
+          echo "AR_aarch64_linux_android=$NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar" >> "$GITHUB_ENV"
+          echo "Android build tools: $BUILD_TOOL_VERSION"
+          echo "Android NDK: $NDK_HOME"
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.2
+          channel: stable
+          cache: true
+
+      - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android
+          components: clippy, rustfmt
 
-      - name: Add Rust target architectures
-        run: rustup target add i686-linux-android x86_64-linux-android armv7-linux-androideabi
+      - name: Install Android Rust targets
+        run: rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
 
-      - name: Retrieve version
-        run: echo "VERSION=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
-
-      # Split due https://github.com/mozilla/rust-android-gradle/issues/38
-      - name: Build with Gradle (debug) and run unit tests
-        run: ./gradlew "-PappVerName=$VERSION" :app:assembleDebug testDebugUnitTest
-
-      - name: Build with Gradle (release)
-        if: ${{ !github.event.pull_request }}
-        env:
-          OFFICIAL_RELEASE: ${{ inputs.official_release }}
+      - name: Install just
         run: |
-          if [[ "$OFFICIAL_RELEASE" == true ]]; then
-            ./gradlew :app:assembleRelease
-          else
-            ./gradlew "-PappVerName=$VERSION" :app:assembleRelease
+          if ! command -v just >/dev/null 2>&1; then
+            cargo install just --locked
           fi
 
-      - name: Sign Android release
-        if: ${{ !github.event.pull_request }}
-        id: sign
+      - name: Retrieve version
+        shell: bash
+        run: |
+          VERSION=$(git rev-parse --short HEAD)
+          APP_VERSION=$(awk '/^version:/ {print $2}' app_flutter/pubspec.yaml)
+          UPGRADEALL_BASE_VERSION="${APP_VERSION%%+*}"
+          UPGRADEALL_BUILD_NUMBER="${APP_VERSION##*+}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          # Flutter reserves FLUTTER_BUILD_NAME / FLUTTER_BUILD_NUMBER and
+          # refuses to run tests when those variables are set in the environment.
+          echo "UPGRADEALL_BUILD_NAME=${UPGRADEALL_BASE_VERSION}_${VERSION}" >> "$GITHUB_ENV"
+          echo "UPGRADEALL_BUILD_NUMBER=$UPGRADEALL_BUILD_NUMBER" >> "$GITHUB_ENV"
+
+      - name: Run rewrite validation
+        run: just verify
+
+      - name: Build Android Rust bridge libraries
+        run: ./gradlew --no-daemon ':core-getter:buildDebugApi_proxyRust[arm64-v8a]' ':core-getter:buildDebugApi_proxyRust[armeabi-v7a]' ':core-getter:buildDebugApi_proxyRust[x86_64]'
+
+      - name: Configure Flutter release signing
+        if: ${{ github.event_name != 'pull_request' }}
+        shell: bash
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-          KEY_ALIAS: ${{ secrets.ALIAS }}
           KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ALIAS }}
         run: |
-          apks=(app/build/outputs/apk/release/*.apk)
-          [[ ${#apks[@]} -eq 1 && -f "${apks[0]}" ]]
-          keystore=$(mktemp "$RUNNER_TEMP/upgradeall-keystore.XXXXXXXX")
-          trap 'rm -f "$keystore"' EXIT
-          printf '%s' "$SIGNING_KEY" | base64 --decode > "$keystore"
-          tools="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION"
-          signed="app/build/outputs/apk/release-signed/$(basename "${apks[0]}")"
-          mkdir -p "$(dirname "$signed")"
-          "$tools/zipalign" -c -P 16 4 "${apks[0]}"
-          "$tools/apksigner" sign --ks "$keystore" --ks-key-alias "$KEY_ALIAS" \
-            --ks-pass env:KEY_STORE_PASSWORD --key-pass env:KEY_PASSWORD \
-            --v4-signing-enabled false --out "$signed" "${apks[0]}"
-          "$tools/apksigner" verify "$signed"
-          echo "signedReleaseFile=$signed" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          : "${SIGNING_KEY:?SIGNING_KEY secret is required}"
+          : "${KEY_STORE_PASSWORD:?KEY_STORE_PASSWORD secret is required}"
+          : "${KEY_PASSWORD:?KEY_PASSWORD secret is required}"
+          : "${KEY_ALIAS:?ALIAS secret is required}"
+          printf '%s' "$SIGNING_KEY" | base64 --decode > app_flutter/android/upload-keystore.jks
+          {
+            printf 'storePassword=%s\n' "$KEY_STORE_PASSWORD"
+            printf 'keyPassword=%s\n' "$KEY_PASSWORD"
+            printf 'keyAlias=%s\n' "$KEY_ALIAS"
+            printf 'storeFile=../upload-keystore.jks\n'
+          } > app_flutter/android/key.properties
 
-      - name: Upload debug apk
-        uses: actions/upload-artifact@v7
-        if: ${{ !github.event.pull_request }}
-        with:
-          path: './app/build/outputs/apk/debug/*.apk'
-          name: build_debug_${{ env.VERSION }}
-
-      - name: Upload release apk
-        uses: actions/upload-artifact@v7
-        if: ${{ !github.event.pull_request }}
-        with:
-          path: ${{ steps.sign.outputs.signedReleaseFile }}
-          name: build_release_${{ env.VERSION }}
-          if-no-files-found: error
-
-      - name: Find debug APK
-        if: ${{ !github.event.pull_request && !inputs.official_release }}
+      - name: Build Flutter APK artifacts
+        shell: bash
         run: |
-          apks=(app/build/outputs/apk/debug/*.apk)
-          [[ ${#apks[@]} -eq 1 && -f "${apks[0]}" ]]
-          echo "DEBUG_APK=${apks[0]}" >> "$GITHUB_ENV"
+          cd app_flutter
+          flutter build apk --debug --build-name "$UPGRADEALL_BUILD_NAME" --build-number "$UPGRADEALL_BUILD_NUMBER"
+          flutter build apk --release --build-name "$UPGRADEALL_BUILD_NAME" --build-number "$UPGRADEALL_BUILD_NUMBER"
+
+      - name: Locate Flutter APK artifacts
+        shell: bash
+        run: |
+          DEBUG_APK="app_flutter/build/app/outputs/flutter-apk/app-debug.apk"
+          RELEASE_APK="app_flutter/build/app/outputs/flutter-apk/app-release.apk"
+          test -f "$DEBUG_APK"
+          test -f "$RELEASE_APK"
+          echo "DEBUG_APK=$DEBUG_APK" >> "$GITHUB_ENV"
+          echo "RELEASE_APK=$RELEASE_APK" >> "$GITHUB_ENV"
+
+      - name: Verify Flutter APK identity and signature
+        shell: bash
+        env:
+          EXPECTED_SIGNING_CERT_SHA256: ${{ secrets.EXPECTED_SIGNING_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          aapt dump badging "$DEBUG_APK" | tee /tmp/upgradeall-debug-badging.txt
+          aapt dump badging "$RELEASE_APK" | tee /tmp/upgradeall-release-badging.txt
+          grep -F "package: name='net.xzos.upgradeall.debug'" /tmp/upgradeall-debug-badging.txt
+          grep -F "versionCode='$UPGRADEALL_BUILD_NUMBER'" /tmp/upgradeall-debug-badging.txt
+          grep -F "versionName='$UPGRADEALL_BUILD_NAME'" /tmp/upgradeall-debug-badging.txt
+          grep -F "package: name='net.xzos.upgradeall'" /tmp/upgradeall-release-badging.txt
+          grep -F "versionCode='$UPGRADEALL_BUILD_NUMBER'" /tmp/upgradeall-release-badging.txt
+          grep -F "versionName='$UPGRADEALL_BUILD_NAME'" /tmp/upgradeall-release-badging.txt
+          apksigner verify --print-certs "$RELEASE_APK" | tee /tmp/upgradeall-release-certs.txt
+          if [[ "${{ github.event_name }}" != "pull_request" ]] && grep -q "CN=Android Debug" /tmp/upgradeall-release-certs.txt; then
+            echo "::error::Flutter release APK is debug-signed; CI release signing did not take effect"
+            exit 1
+          fi
+          actual_sha256=$(awk -F': ' '/Signer #1 certificate SHA-256 digest/ { gsub(":", "", $2); print toupper($2); exit }' /tmp/upgradeall-release-certs.txt)
+          expected_sha256=$(printf '%s' "$EXPECTED_SIGNING_CERT_SHA256" | tr -d ':[:space:]' | tr '[:lower:]' '[:upper:]')
+          if [[ -n "$expected_sha256" && "$actual_sha256" != "$expected_sha256" ]]; then
+            echo "::error::Flutter release APK signer SHA-256 does not match EXPECTED_SIGNING_CERT_SHA256"
+            exit 1
+          fi
+          if [[ "${{ github.event_name }}" != "pull_request" && -z "$expected_sha256" ]]; then
+            echo "::warning::EXPECTED_SIGNING_CERT_SHA256 is not set; release signer identity was not pinned"
+          fi
+
+      - name: Upload Flutter debug apk
+        uses: actions/upload-artifact@v6
+        if: ${{ github.event_name != 'pull_request' }}
+        with:
+          path: ${{ env.DEBUG_APK }}
+          name: build_flutter_debug_${{ env.VERSION }}
+
+      - name: Upload Flutter release apk
+        uses: actions/upload-artifact@v6
+        if: ${{ github.event_name != 'pull_request' }}
+        with:
+          path: ${{ env.RELEASE_APK }}
+          name: build_flutter_release_${{ env.VERSION }}
+
+      - name: Get apk info
+        if: ${{ github.event_name != 'pull_request' }}
+        id: apk-info
+        uses: hkusu/apk-info-action@v1
+        with:
+          apk-path: ${{ env.RELEASE_APK }}
+
+#      - name: Upload mappings with App Center CLI
+#        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+#        uses: zhaobozhen/AppCenter-Github-Action@1.0.1
+#        with:
+#          command: appcenter crashes upload-mappings --mapping app_flutter/build/app/outputs/mapping/release/mapping.txt --version-name ${{ steps.apk-info.outputs.version-name }} --version-code ${{ steps.apk-info.outputs.version-code }} --app DUpdateSystem/UpgradeAll
+#          token: ${{secrets.APP_CENTER_TOKEN}}
 
       - name: Generate Commit Message
-        if: ${{ !github.event.pull_request && !inputs.official_release }}
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
         run: |
           COMMIT_MESSAGE=$(git log -1 --pretty=format:%s)
           AUTHOR_NAME=$(git log -1 --pretty=format:%an)
-          COMMIT_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$VERSION"
+          REMOTE_URL=$(git remote get-url origin)
+          HOME_URL=$(echo $REMOTE_URL | sed -E "s|git@github.com:|https://github.com/|" | sed -E "s|\.git$||")
+          COMMIT_URL=$HOME_URL/commit/${{ env.VERSION }}
 
           TELEGRAM_MESSAGE="New push to Github!
           \`\`\`$COMMIT_MESSAGE\`\`\`
           by \`$AUTHOR_NAME\`
           See commit detail [Here]($COMMIT_URL)
-          Snapshot apk is attached"
+          Flutter snapshot apk is attached"
 
           {
             echo 'TELEGRAM_MESSAGE<<EOF'
@@ -147,7 +223,7 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Send commit to Telegram
-        if: ${{ !github.event.pull_request && !inputs.official_release }}
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
         continue-on-error: true
         uses: xz-dev/TelegramFileUploader@v1
         env:
@@ -158,5 +234,6 @@ jobs:
           to-who: ${{ secrets.TELEGRAM_TO }}
           message: ${{ env.TELEGRAM_MESSAGE }}
           files: |
-            /github/workspace/${{ steps.sign.outputs.signedReleaseFile }}
+            /github/workspace/${{ env.RELEASE_APK }}
             /github/workspace/${{ env.DEBUG_APK }}
+

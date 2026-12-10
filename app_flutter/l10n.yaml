@@ -1,0 +1,8 @@
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-dir: lib/l10n/gen
+nullable-getter: false
+# Flutter 3.50 gen-l10n still imports flutter_localizations; see
+# https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui
+header: '// ignore_for_file: deprecated_member_use'
