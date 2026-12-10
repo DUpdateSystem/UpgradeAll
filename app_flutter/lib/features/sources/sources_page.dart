@@ -82,7 +82,11 @@ class _SourcesPageState extends State<SourcesPage> {
                     child: Column(
                       key: AppKeys.repositoriesList,
                       children: <Widget>[
-                        for (var i = 0; i < repositories.length; i++) ...<Widget>[
+                        for (
+                          var i = 0;
+                          i < repositories.length;
+                          i++
+                        ) ...<Widget>[
                           if (i > 0) const Divider(height: 1, indent: 72),
                           ListTile(
                             key: AppKeys.repoRow(repositories[i].id),

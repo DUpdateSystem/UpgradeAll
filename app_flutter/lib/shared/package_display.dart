@@ -19,10 +19,12 @@ String appSummaryLine(AppSummary app, AppLocalizations l10n) =>
         displayVersion(app.installedVersion, l10n),
         displayVersion(app.latestVersion, l10n),
       ),
-      'up_to_date' =>
-        l10n.upToDateLine(displayVersion(app.installedVersion, l10n)),
-      'no_candidates' =>
-        l10n.noCandidatesLine(displayVersion(app.installedVersion, l10n)),
+      'up_to_date' => l10n.upToDateLine(
+        displayVersion(app.installedVersion, l10n),
+      ),
+      'no_candidates' => l10n.noCandidatesLine(
+        displayVersion(app.installedVersion, l10n),
+      ),
       'not_installed' => l10n.notInstalledLine,
       _ => throw StateError(
         'Unsupported getter update status: ${app.updateStatus}',

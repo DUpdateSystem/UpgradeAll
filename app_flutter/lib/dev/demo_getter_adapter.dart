@@ -160,8 +160,8 @@ class DemoGetterAdapter extends FakeGetterAdapter
     final apps = _currentApps;
     return GetterSnapshot(
       status: remote
-          ? 'xz-desktop · getter RPC · checked 2 min ago'
-          : 'Pixel 8 · getter 0.1 · checked 5 min ago',
+          ? 'getter RPC · checked 2 min ago'
+          : 'getter 0.1 · checked 5 min ago',
       updateCount: apps
           .where((a) => a.updateStatus == 'available' && a.pinVersion == null)
           .length,
@@ -230,7 +230,10 @@ class DemoGetterAdapter extends FakeGetterAdapter
   Future<RuntimeTaskSnapshot> submitRuntimeAction(String actionId) async {
     final packageId = actionId.replaceFirst('action-', '');
     _tasks.removeWhere((t) => t.packageId == packageId);
-    final task = _DemoTask(id: 'task-${_tasks.length + 1}-$packageId', packageId: packageId);
+    final task = _DemoTask(
+      id: 'task-${_tasks.length + 1}-$packageId',
+      packageId: packageId,
+    );
     _tasks.add(task);
     _startTicking();
     return RuntimeTaskSnapshot.fromJson(task.toJson(++_tick));

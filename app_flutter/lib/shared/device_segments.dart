@@ -94,12 +94,8 @@ class SegmentContext {
 
   DeviceSummary device(String id) => devices.firstWhere(
     (d) => d.id == id,
-    orElse: () => DeviceSummary(
-      id: id,
-      displayName: id,
-      endpoint: id,
-      local: false,
-    ),
+    orElse: () =>
+        DeviceSummary(id: id, displayName: id, endpoint: id, local: false),
   );
 }
 

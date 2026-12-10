@@ -100,13 +100,12 @@ class _LibraryPageState extends State<LibraryPage> {
             ..sort(
               (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
             );
-          final platforms = <String>{
-            for (final a in apps) segments.platformOf(a),
-          }.toList()
-            ..sort((a, b) {
-              final o = platformTagOrder(a).compareTo(platformTagOrder(b));
-              return o != 0 ? o : a.compareTo(b);
-            });
+          final platforms =
+              <String>{for (final a in apps) segments.platformOf(a)}.toList()
+                ..sort((a, b) {
+                  final o = platformTagOrder(a).compareTo(platformTagOrder(b));
+                  return o != 0 ? o : a.compareTo(b);
+                });
           final list = _buildList(context, visible, segments, platforms, split);
           if (!split) return list;
           AppSummary? selected;
@@ -229,7 +228,9 @@ class _LibraryPageState extends State<LibraryPage> {
                 )
               : ListView(
                   key: AppKeys.appsList,
-                  padding: const EdgeInsets.only(bottom: 96),
+                  padding: EdgeInsets.only(
+                    bottom: listBottomPaddingForFab(context),
+                  ),
                   children: children,
                 ),
         ),

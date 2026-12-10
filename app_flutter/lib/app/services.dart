@@ -120,8 +120,8 @@ class ShellController extends ChangeNotifier {
       deviceList.add(e.device);
       try {
         await snapshot; // make sure the merged snapshot started loading
-        final endpointSnapshot = await (_endpointSnapshots[e.device.id] ??
-            e.getter.loadSnapshot());
+        final endpointSnapshot =
+            await (_endpointSnapshots[e.device.id] ?? e.getter.loadSnapshot());
         for (final app in endpointSnapshot.apps) {
           packageDevice[app.id] = e.device.id;
         }

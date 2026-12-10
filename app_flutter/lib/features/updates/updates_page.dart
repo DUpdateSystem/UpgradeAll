@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
+import '../../data/proposed_getter_api.dart';
 import '../../app/app_shell.dart';
 import '../../app/runtime_tasks_store.dart';
 import '../../app/services.dart';
@@ -13,6 +14,7 @@ import '../../shared/package_display.dart';
 import '../../shared/package_platform.dart';
 import '../../shared/update_eligibility.dart';
 import '../../shared/widgets.dart';
+import '../../shared/window_size.dart';
 import '../onboarding/fresh_install_setup_page.dart';
 import '../onboarding/migration_page.dart';
 import '../package_detail/package_detail_page.dart';
@@ -96,11 +98,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
       _selection.setLocalPhase(app.id, LocalUpdatePhase.queued);
       await tasks.refresh();
     } catch (error) {
-      _selection.setLocalPhase(
-        app.id,
-        LocalUpdatePhase.error,
-        error: '$error',
-      );
+      _selection.setLocalPhase(app.id, LocalUpdatePhase.error, error: '$error');
     }
   }
 
@@ -171,13 +169,14 @@ class _UpdatesPageState extends State<UpdatesPage> {
                       actions: <Widget>[
                         if (_selection.mode == SelectionMode.manual)
                           TextButton(
-                            onPressed: () => _selection.selectAllManual(<String>[
-                              for (final a in <AppSummary>[
-                                ...available,
-                                ...permissionGroup,
-                              ])
-                                a.id,
-                            ]),
+                            onPressed: () =>
+                                _selection.selectAllManual(<String>[
+                                  for (final a in <AppSummary>[
+                                    ...available,
+                                    ...permissionGroup,
+                                  ])
+                                    a.id,
+                                ]),
                             child: Text(l10n.selectAll),
                           ),
                       ],
@@ -210,8 +209,8 @@ class _UpdatesPageState extends State<UpdatesPage> {
                         status: snap.hasError
                             ? l10n.getterUnavailable
                             : data?.status ?? l10n.loading,
-                        loading:
-                            snap.connectionState != ConnectionState.done,
+                        deviceLines: _deviceStatusLines(l10n, apps, segments),
+                        loading: snap.connectionState != ConnectionState.done,
                         showUpdateAll:
                             _selection.mode != SelectionMode.updateAll &&
                             updateAllCount > 0,
@@ -313,7 +312,10 @@ class _UpdatesPageState extends State<UpdatesPage> {
                                 tasksStore,
                               ),
                             ),
-                          const SizedBox(height: 120),
+                          SizedBox(
+                            key: AppKeys.listBottomSpacer,
+                            height: listBottomPaddingForFab(context),
+                          ),
                         ],
                       ),
                     ),
@@ -347,6 +349,41 @@ class _UpdatesPageState extends State<UpdatesPage> {
         );
       },
     );
+  }
+
+  /// One status line per connected getter endpoint (local first), used by the
+  /// overview card when remote devices exist.
+  List<_DeviceLine> _deviceStatusLines(
+    AppLocalizations l10n,
+    List<AppSummary> apps,
+    SegmentContext segments,
+  ) {
+    if (!segments.hasRemoteHosts) return const <_DeviceLine>[];
+    final ordered = <DeviceSummary>[
+      ...segments.devices.where((d) => d.local),
+      ...segments.devices.where((d) => !d.local),
+    ];
+    final lines = <_DeviceLine>[];
+    for (final device in ordered) {
+      final count = apps
+          .where(
+            (a) =>
+                segments.deviceIdOf(a) == device.id &&
+                a.updateStatus == 'available' &&
+                a.pinVersion == null,
+          )
+          .length;
+      final name = device.displayName.isEmpty
+          ? l10n.localDevice
+          : device.displayName;
+      lines.add(
+        _DeviceLine(
+          local: device.local,
+          text: <String>[name, l10n.updatesAvailable(count)].join(' · '),
+        ),
+      );
+    }
+    return lines;
   }
 
   List<Widget> _section(
@@ -394,7 +431,6 @@ class _UpdatesPageState extends State<UpdatesPage> {
   }
 }
 
-
 class _SummaryCard extends StatelessWidget {
   const _SummaryCard({
     required this.updateCount,
@@ -402,13 +438,18 @@ class _SummaryCard extends StatelessWidget {
     required this.loading,
     required this.showUpdateAll,
     required this.onUpdateAll,
+    this.deviceLines = const <_DeviceLine>[],
   });
+
+  /// Per-device status lines; when non-empty they replace [status] and the
+  /// title gets a "· N devices" suffix.
 
   final int updateCount;
   final String status;
   final bool loading;
   final bool showUpdateAll;
   final VoidCallback onUpdateAll;
+  final List<_DeviceLine> deviceLines;
 
   @override
   Widget build(BuildContext context) {
@@ -439,7 +480,10 @@ class _SummaryCard extends StatelessWidget {
                   const SizedBox(width: 16),
                   Expanded(
                     child: Text(
-                      l10n.updatesAvailable(updateCount),
+                      deviceLines.isEmpty
+                          ? l10n.updatesAvailable(updateCount)
+                          : '${l10n.updatesAvailable(updateCount)} · '
+                                '${l10n.deviceCount(deviceLines.length)}',
                       style: theme.textTheme.titleLarge?.copyWith(
                         color: hasUpdates ? scheme.onPrimaryContainer : null,
                       ),
@@ -460,12 +504,44 @@ class _SummaryCard extends StatelessWidget {
                       ),
                     ),
                   Flexible(
-                    child: Text(
-                      status,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: onContainer,
-                      ),
-                    ),
+                    child: deviceLines.isEmpty
+                        ? Text(
+                            status,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: onContainer,
+                            ),
+                          )
+                        : Column(
+                            key: AppKeys.summaryDeviceLines,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              for (var i = 0; i < deviceLines.length; i++)
+                                Padding(
+                                  padding: EdgeInsets.only(top: i == 0 ? 0 : 4),
+                                  child: Row(
+                                    children: <Widget>[
+                                      Icon(
+                                        deviceLines[i].local
+                                            ? Icons.smartphone
+                                            : Icons.desktop_windows_outlined,
+                                        size: 16,
+                                        color: onContainer,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Expanded(
+                                        child: Text(
+                                          deviceLines[i].text,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: theme.textTheme.bodyMedium
+                                              ?.copyWith(color: onContainer),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                            ],
+                          ),
                   ),
                 ],
               ),
@@ -487,6 +563,13 @@ class _SummaryCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _DeviceLine {
+  const _DeviceLine({required this.local, required this.text});
+
+  final bool local;
+  final String text;
 }
 
 class _BannerCard extends StatelessWidget {

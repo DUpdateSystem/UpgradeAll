@@ -38,6 +38,7 @@ final _theme = _env['DEMO_THEME'] ?? '';
 final _remote = (_env['DEMO_REMOTE'] ?? '') == '1';
 final _state = _env['DEMO_STATE'] ?? '';
 final _waitMs = int.tryParse(_env['DEMO_WAIT_MS'] ?? '') ?? 0;
+final _scroll = double.tryParse(_env['DEMO_SCROLL'] ?? '') ?? 0;
 
 Future<void> _wait(int ms) => Future<void>.delayed(Duration(milliseconds: ms));
 
@@ -69,6 +70,23 @@ Element? _findByKey(Key key) {
 
   WidgetsBinding.instance.rootElement?.visitChildren(visit);
   return found;
+}
+
+Future<void> _drag(Offset start, Offset delta) async {
+  final binding = GestureBinding.instance;
+  binding.handlePointerEvent(PointerDownEvent(position: start));
+  const steps = 10;
+  for (var i = 1; i <= steps; i++) {
+    binding.handlePointerEvent(
+      PointerMoveEvent(
+        position: start + delta * (i / steps),
+        delta: delta / steps.toDouble(),
+      ),
+    );
+    await _wait(16);
+  }
+  binding.handlePointerEvent(PointerUpEvent(position: start + delta));
+  await _wait(600);
 }
 
 Future<void> main() async {
@@ -168,6 +186,14 @@ Future<void> main() async {
         AppKeys.rowCheckbox('android/app/com.google.android.apps.messaging'),
       );
       await _tap(AppKeys.rowCheckbox('android/app/org.fdroid.fdroid'));
+  }
+
+  if (_scroll > 0) {
+    final start = Offset(
+      _width > 0 ? _width / 2 : 200,
+      (_height > 0 ? _height : 900) * 0.7,
+    );
+    await _drag(start, Offset(0, -_scroll));
   }
 
   if (_shot.isNotEmpty) {

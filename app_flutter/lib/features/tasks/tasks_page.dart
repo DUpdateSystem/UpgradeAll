@@ -92,9 +92,7 @@ class _TasksPageState extends State<TasksPage> {
               body: l10n.tasksEmptyBody,
             );
           }
-          final active = tasks
-              .where((t) => !isTaskFinished(t.status))
-              .toList();
+          final active = tasks.where((t) => !isTaskFinished(t.status)).toList();
           final finished = tasks
               .where((t) => isTaskFinished(t.status))
               .toList();

@@ -23,3 +23,14 @@ extension WindowSizeClassX on WindowSizeClass {
       this == WindowSizeClass.large ||
       this == WindowSizeClass.extraLarge;
 }
+
+/// Bottom padding for scrollable lists on pages that show the extended
+/// "Add package" FAB, so the last rows / device dividers can scroll clear of it.
+///
+/// FAB height (56) + FAB margin (16) + gap (16) + bottom safe-area inset.
+/// On wider windows the FAB lives in the rail, so only a small gap is needed.
+double listBottomPaddingForFab(BuildContext context) {
+  final safe = MediaQuery.paddingOf(context).bottom;
+  if (windowSizeClassOf(context) != WindowSizeClass.compact) return 32 + safe;
+  return 56 + 16 + 16 + safe;
+}

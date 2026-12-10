@@ -57,8 +57,8 @@ class UpdateEligibilityIndex {
         }
       }
     }
-    final freeNetwork = app.hasFreeNetworkWarning ||
-        (f?.requiresFreeNetwork ?? false);
+    final freeNetwork =
+        app.hasFreeNetworkWarning || (f?.requiresFreeNetwork ?? false);
     if (freeNetwork && app.updateStatus == 'available') {
       reasons.add(UpdateBlockReason.needsPermissions);
     }

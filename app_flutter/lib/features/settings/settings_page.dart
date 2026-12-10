@@ -128,7 +128,9 @@ class SettingsPage extends StatelessWidget {
               SwitchListTile(
                 secondary: const Icon(Icons.notifications_outlined),
                 title: Text(l10n.notifyUpdates),
-                subtitle: Text(l10n.apiMissingBody('scheduler / notifications')),
+                subtitle: Text(
+                  l10n.apiMissingBody('scheduler / notifications'),
+                ),
                 value: true,
                 onChanged: null,
               ),
@@ -150,7 +152,8 @@ class SettingsPage extends StatelessWidget {
                 leading: const Icon(Icons.auto_fix_high),
                 title: Text(l10n.sourcesGenerate),
                 subtitle: Text(l10n.sourcesGenerateBody),
-                onTap: () => push(InstalledAutogenPage(getter: services.getter)),
+                onTap: () =>
+                    push(InstalledAutogenPage(getter: services.getter)),
               ),
               ListTile(
                 key: AppKeys.openLogs,

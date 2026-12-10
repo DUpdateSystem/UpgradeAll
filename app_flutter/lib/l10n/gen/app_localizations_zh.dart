@@ -498,4 +498,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get add => '添加';
+
+  @override
+  String deviceCount(int count) {
+    return '$count 台设备';
+  }
 }

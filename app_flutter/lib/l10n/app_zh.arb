@@ -145,5 +145,7 @@
   "deviceRpcUrl": "Getter RPC 地址",
   "localEndpoint": "本机（进程内）",
   "removeDevice": "移除设备",
-  "add": "添加"
+  "add": "添加",
+  "deviceCount": "{count} 台设备",
+  "@deviceCount": {"placeholders": {"count": {"type": "int"}}}
 }

@@ -130,4 +130,21 @@ device name = endpoint/config. `DeviceCatalogSource`/`DeviceSummary` are app‑s
 | `09-phone-sources-devices-light-zh.png` | Sources: Devices section + Add device |
 | `11-phone-detail-light-en.png` | Package detail |
 | `12-tablet-updates-light-en.png` | Tablet |
+| `14-phone-updates-devices-scrolled-light-en.png` | Updates scrolled to the end: bottom padding clears the FAB |
+| `15-phone-library-devices-scrolled-light-en.png` | Library scrolled to the end: xz-desktop segment clears the FAB |
+| `16-phone-update-all-checking-light-en.png` | Update all, initial request phase: indeterminate ring |
 | `00-overview.png` | Composite |
+
+## 8. Follow-up fixes
+
+- **FAB overlap:** Updates and Library lists get bottom padding = extended FAB height (56) + FAB
+  margin (16) + gap (16) + bottom safe-area inset (`listBottomPaddingForFab`), so the last rows
+  and device dividers can scroll clear of the "Add package" FAB. Wider windows (FAB in the rail)
+  use 32 + safe area.
+- **Overview card with remote devices:** the title becomes "N updates available · M devices" and
+  one line per connected endpoint (local first) shows "<device> · K updates available". With a
+  single device the card is unchanged.
+- **Row progress ring:** the ring is indeterminate only during the initial data request (no
+  progress known). Once progress data arrives it switches to a determinate circular indicator in
+  the same position and size (animated, 300 ms). The linear progress bar was removed from rows.
+  A small "%" is shown to the left of the ring in a fixed-width slot so the ring does not move.

@@ -153,12 +153,18 @@ class AppKeys {
       ValueKey<String>('state.autogen_applied.$packageId');
 
   // --- MD3 shell (ui/md3-redesign) ---
+  static const listBottomSpacer = ValueKey<String>('state.list_bottom_spacer');
+  static const summaryDeviceLines = ValueKey<String>(
+    'state.summary_device_lines',
+  );
   static const shellNavigation = ValueKey<String>('shell.navigation');
   static const openUpdates = ValueKey<String>('action.open_updates');
   static const openAddPackage = ValueKey<String>('action.open_add_package');
   static const addPackageRoute = ValueKey<String>('route.add_package');
   static const addPackageInput = ValueKey<String>('input.add_package');
-  static const addPackageDetected = ValueKey<String>('state.add_package_detected');
+  static const addPackageDetected = ValueKey<String>(
+    'state.add_package_detected',
+  );
   static const updateAll = ValueKey<String>('action.update_all');
   static const updateSelected = ValueKey<String>('action.update_selected');
   static const selectPackages = ValueKey<String>('action.select_packages');

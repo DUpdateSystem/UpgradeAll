@@ -57,7 +57,9 @@ class _PackageDetailViewState extends State<PackageDetailView> {
 
   PackageInsightSource? get _insightSource {
     final getter = AppServices.of(context).getter;
-    return getter is PackageInsightSource ? getter as PackageInsightSource : null;
+    return getter is PackageInsightSource
+        ? getter as PackageInsightSource
+        : null;
   }
 
   @override
@@ -452,7 +454,10 @@ class _InsightSections extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(latest!.version, style: theme.textTheme.titleSmall),
+                        Text(
+                          latest!.version,
+                          style: theme.textTheme.titleSmall,
+                        ),
                         const SizedBox(height: 8),
                         Text(latest.changelog!),
                       ],

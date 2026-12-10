@@ -147,9 +147,7 @@ class _SelectionCheckbox extends StatelessWidget {
     final box = Checkbox(
       value: value,
       onChanged: enabled ? (_) => onChanged?.call() : null,
-      fillColor: auto
-          ? WidgetStatePropertyAll<Color>(scheme.outline)
-          : null,
+      fillColor: auto ? WidgetStatePropertyAll<Color>(scheme.outline) : null,
       checkColor: auto ? scheme.surface : null,
       side: auto ? BorderSide(color: scheme.outline, width: 2) : null,
     );
@@ -178,7 +176,7 @@ class _RowProgress extends StatelessWidget {
     );
 
     Widget spinner([double? value]) => SizedBox.square(
-      dimension: 20,
+      dimension: 28,
       child: CircularProgressIndicator(strokeWidth: 2.5, value: value),
     );
 
@@ -199,18 +197,7 @@ class _RowProgress extends StatelessWidget {
             text(l10n.failed, color: scheme.error),
           ],
         ),
-        LocalUpdatePhase.queued => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[spinner(), const SizedBox(width: 8), text(l10n.queued)],
-        ),
-        _ => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            spinner(),
-            const SizedBox(width: 8),
-            text(l10n.checking),
-          ],
-        ),
+        _ => spinner(),
       };
     }
 
@@ -247,39 +234,34 @@ class _RowProgress extends StatelessWidget {
     final fraction = progress != null && total != null && total > 0
         ? (progress.current / total).clamp(0.0, 1.0)
         : null;
-    final phaseLabel = switch (t.phase.category) {
-      'install' => l10n.installing,
-      'download' => l10n.downloading,
-      _ => t.status == 'waiting_user' ? l10n.waitingUser : l10n.queued,
-    };
-    final detail = fraction != null
-        ? '${l10n.percent((fraction * 100).floor())} · $phaseLabel'
-        : phaseLabel;
-    return SizedBox(
-      width: 132,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: <Widget>[
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              spinner(fraction),
-              const SizedBox(width: 8),
-              Flexible(child: text(detail)),
-            ],
-          ),
-          if (fraction != null) ...<Widget>[
-            const SizedBox(height: 4),
-            LinearProgressIndicator(
-              value: fraction,
-              minHeight: 4,
-              borderRadius: BorderRadius.circular(2),
+    // Active task. The ring is indeterminate only while no progress data is
+    // known (initial data request); once a fraction is known it becomes a
+    // determinate ring in the same position and size. A small % sits to the
+    // left of the ring (fixed width so the ring never moves).
+    final percent = fraction == null ? null : (fraction * 100).floor();
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        SizedBox(
+          width: 40,
+          child: percent == null
+              ? null
+              : Text('$percent%', textAlign: TextAlign.end, style: textStyle),
+        ),
+        const SizedBox(width: 8),
+        SizedBox.square(
+          dimension: 28,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween<double>(end: fraction ?? 0),
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOut,
+            builder: (context, animated, _) => CircularProgressIndicator(
+              strokeWidth: 3,
+              value: fraction == null ? null : animated,
             ),
-          ],
-        ],
-      ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -69,8 +69,16 @@ DeviceRegistry registryWithRemote() => DeviceRegistry(
 );
 
 void main() {
-  Future<void> phoneTall(WidgetTester tester) async {
-    await tester.binding.setSurfaceSize(const Size(900, 1600));
+  /// 412x1600 logical phone: set the test view itself (setSurfaceSize does not
+  /// change MediaQuery.size, which drives the window size class).
+  Future<void> compactPhone(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(599, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
+
+  Future<void> phoneTall(WidgetTester tester, {Size size = const Size(900, 1600)}) async {
+    await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
   }
 
@@ -149,6 +157,13 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(AppKeys.rowStatus(newpipe)), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(AppKeys.rowStatus(fdroid)),
+          matching: find.byType(LinearProgressIndicator),
+        ),
+        findsNothing,
+      );
       await pumpFrames(tester, 8000);
     },
   );
@@ -268,5 +283,136 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('xz-desktop'), findsOneWidget);
     expect(find.text('http://192.168.1.20:7420/rpc'), findsOneWidget);
+  });
+
+  testWidgets('overview card lists every device when remotes exist', (
+    tester,
+  ) async {
+    await phoneTall(tester);
+    await tester.pumpWidget(
+      UpgradeAllApp(getter: DemoGetterAdapter(), devices: registryWithRemote()),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('7 updates available · 2 devices'), findsOneWidget);
+    final lines = find.byKey(AppKeys.summaryDeviceLines);
+    expect(lines, findsOneWidget);
+    final texts = tester
+        .widgetList<Text>(find.descendant(of: lines, matching: find.byType(Text)))
+        .map((t) => t.data)
+        .toList();
+    expect(texts, <String>[
+      'Pixel 8 · 4 updates available',
+      'xz-desktop · 3 updates available',
+    ]);
+  });
+
+  testWidgets('overview card shows only the getter status for one device', (
+    tester,
+  ) async {
+    await phoneTall(tester);
+    await tester.pumpWidget(UpgradeAllApp(getter: DemoGetterAdapter()));
+    await tester.pumpAndSettle();
+    expect(find.byKey(AppKeys.summaryDeviceLines), findsNothing);
+    expect(find.textContaining('devices'), findsNothing);
+    expect(find.text('getter 0.1 · checked 5 min ago'), findsOneWidget);
+  });
+
+  testWidgets('Updates list bottom spacer clears the FAB', (tester) async {
+    await compactPhone(tester);
+    await tester.pumpWidget(UpgradeAllApp(getter: DemoGetterAdapter()));
+    await tester.pumpAndSettle();
+    final scrollable = find.byType(Scrollable).first;
+    final spacer = find.byKey(AppKeys.listBottomSpacer, skipOffstage: false);
+    await tester.scrollUntilVisible(spacer, 400, scrollable: scrollable);
+    await tester.pumpAndSettle();
+
+    // Compact: extended FAB 56 + margin 16 + gap 16 (+ safe area 0 here).
+    expect(tester.getSize(spacer).height, 88);
+    final fab = tester.getRect(find.byKey(AppKeys.openAddPackage));
+    // Spacer bottom == end of list content; it ends at/above the FAB top.
+    expect(tester.getRect(spacer).bottom, lessThanOrEqualTo(fab.top));
+  });
+
+  testWidgets('Library list bottom padding clears the FAB', (tester) async {
+    await compactPhone(tester);
+    await tester.pumpWidget(
+      UpgradeAllApp(getter: DemoGetterAdapter(), devices: registryWithRemote()),
+    );
+    await tester.pumpAndSettle();
+    await openShellDestination(tester, AppKeys.openApps);
+
+    final list = tester.widget<ListView>(find.byKey(AppKeys.appsList));
+    expect((list.padding! as EdgeInsets).bottom, 88);
+
+    final remote = find.byKey(AppKeys.deviceDivider('pc-1'), skipOffstage: false);
+    await tester.scrollUntilVisible(
+      remote,
+      300,
+      scrollable: find.descendant(
+        of: find.byKey(AppKeys.appsList),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    // Drag to the very end.
+    await tester.drag(find.byKey(AppKeys.appsList), const Offset(0, -3000));
+    await tester.pumpAndSettle();
+    final fab = tester.getRect(find.byKey(AppKeys.openAddPackage));
+    final lastRowBottom = tester
+        .getRect(find.byKey(AppKeys.appsList))
+        .bottom;
+    expect(lastRowBottom, greaterThan(0));
+    // The remote divider and the last row are fully above the FAB.
+    expect(tester.getRect(remote).bottom, lessThanOrEqualTo(fab.top));
+  });
+
+  CircularProgressIndicator ringOf(WidgetTester tester, String id) =>
+      tester.widget<CircularProgressIndicator>(
+        find.descendant(
+          of: find.byKey(AppKeys.rowStatus(id)),
+          matching: find.byType(CircularProgressIndicator),
+        ),
+      );
+
+  testWidgets('row ring: indeterminate while checking, determinate once '
+      'progress is known; no linear bar', (tester) async {
+    await phoneTall(tester);
+    await tester.pumpWidget(UpgradeAllApp(getter: DemoGetterAdapter()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(AppKeys.updateAll));
+    // Initial data request (demo check takes 600 ms): indeterminate ring.
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(ringOf(tester, fdroid).value, isNull);
+    final sizeBefore = tester.getSize(
+      find.descendant(
+        of: find.byKey(AppKeys.rowStatus(fdroid)),
+        matching: find.byType(CircularProgressIndicator),
+      ),
+    );
+
+    // Progress data arrived: determinate ring, same size/position, % inside.
+    await pumpFrames(tester, 2000);
+    final ring = ringOf(tester, fdroid);
+    expect(ring.value, isNotNull);
+    expect(ring.value, greaterThan(0));
+    expect(
+      tester.getSize(
+        find.descendant(
+          of: find.byKey(AppKeys.rowStatus(fdroid)),
+          matching: find.byType(CircularProgressIndicator),
+        ),
+      ),
+      sizeBefore,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(AppKeys.rowStatus(fdroid)),
+        matching: find.textContaining('%'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    await pumpFrames(tester, 8000);
   });
 }
