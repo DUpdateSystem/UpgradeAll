@@ -160,8 +160,8 @@ class DemoGetterAdapter extends FakeGetterAdapter
     final apps = _currentApps;
     return GetterSnapshot(
       status: remote
-          ? 'getter RPC · checked 2 min ago'
-          : 'getter 0.1 · checked 5 min ago',
+          ? 'xz-desktop · getter RPC · checked 2 min ago'
+          : 'Pixel 8 · getter 0.1 · checked 5 min ago',
       updateCount: apps
           .where((a) => a.updateStatus == 'available' && a.pinVersion == null)
           .length,

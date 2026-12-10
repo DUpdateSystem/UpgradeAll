@@ -315,7 +315,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(AppKeys.summaryDeviceLines), findsNothing);
     expect(find.textContaining('devices'), findsNothing);
-    expect(find.text('getter 0.1 · checked 5 min ago'), findsOneWidget);
+    expect(find.text('Pixel 8 · getter 0.1 · checked 5 min ago'), findsOneWidget);
   });
 
   testWidgets('Updates list bottom spacer clears the FAB', (tester) async {
