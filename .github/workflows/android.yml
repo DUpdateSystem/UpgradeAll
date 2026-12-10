@@ -4,8 +4,19 @@ on:
   push:
     branches:
       - master
+    paths-ignore:
+      - 'source/**'
+      - '**.md'
+      - 'fastlane/**'
   pull_request:
+    paths-ignore:
+      - 'source/**'
+      - '**.md'
+      - 'fastlane/**'
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -33,7 +44,9 @@ jobs:
           sudo apt-get install -y gcc-multilib g++-multilib
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          log-accepted-android-sdk-licenses: false
 
       - name: Install Android SDK packages
         run: yes | sdkmanager --install "platforms;android-36" "build-tools;36.0.0" "platform-tools" "ndk;${{ env.NDK_VERSION }}"
@@ -200,12 +213,15 @@ jobs:
           See commit detail [Here]($COMMIT_URL)
           Flutter snapshot apk is attached"
 
-          echo "TELEGRAM_MESSAGE<<EOF" >> $GITHUB_ENV
-          echo "$TELEGRAM_MESSAGE" >> $GITHUB_ENV
-          echo "EOF" >> $GITHUB_ENV
+          {
+            echo 'TELEGRAM_MESSAGE<<EOF'
+            echo "$TELEGRAM_MESSAGE"
+            echo 'EOF'
+          } >> "$GITHUB_ENV"
 
       - name: Send commit to Telegram
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+        continue-on-error: true
         uses: xz-dev/TelegramFileUploader@v1
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
@@ -218,10 +234,3 @@ jobs:
             /github/workspace/${{ env.RELEASE_APK }}
             /github/workspace/${{ env.DEBUG_APK }}
 
-      - name: Delete workflow runs
-        uses: Mattraks/delete-workflow-runs@main
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          repository: ${{ github.repository }}
-          retain_days: 0
-          keep_minimum_runs: 2
