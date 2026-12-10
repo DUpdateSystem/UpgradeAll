@@ -68,6 +68,7 @@ jobs:
       - name: Install Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: 3.50.2
           channel: stable
           cache: true
 
@@ -90,11 +91,13 @@ jobs:
         run: |
           VERSION=$(git rev-parse --short HEAD)
           APP_VERSION=$(awk '/^version:/ {print $2}' app_flutter/pubspec.yaml)
-          FLUTTER_BASE_VERSION="${APP_VERSION%%+*}"
-          FLUTTER_BUILD_NUMBER="${APP_VERSION##*+}"
+          UPGRADEALL_BASE_VERSION="${APP_VERSION%%+*}"
+          UPGRADEALL_BUILD_NUMBER="${APP_VERSION##*+}"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-          echo "FLUTTER_BUILD_NAME=${FLUTTER_BASE_VERSION}_${VERSION}" >> "$GITHUB_ENV"
-          echo "FLUTTER_BUILD_NUMBER=$FLUTTER_BUILD_NUMBER" >> "$GITHUB_ENV"
+          # Flutter reserves FLUTTER_BUILD_NAME / FLUTTER_BUILD_NUMBER and
+          # refuses to run tests when those variables are set in the environment.
+          echo "UPGRADEALL_BUILD_NAME=${UPGRADEALL_BASE_VERSION}_${VERSION}" >> "$GITHUB_ENV"
+          echo "UPGRADEALL_BUILD_NUMBER=$UPGRADEALL_BUILD_NUMBER" >> "$GITHUB_ENV"
 
       - name: Run rewrite validation
         run: just verify
@@ -128,8 +131,8 @@ jobs:
         shell: bash
         run: |
           cd app_flutter
-          flutter build apk --debug --build-name "$FLUTTER_BUILD_NAME" --build-number "$FLUTTER_BUILD_NUMBER"
-          flutter build apk --release --build-name "$FLUTTER_BUILD_NAME" --build-number "$FLUTTER_BUILD_NUMBER"
+          flutter build apk --debug --build-name "$UPGRADEALL_BUILD_NAME" --build-number "$UPGRADEALL_BUILD_NUMBER"
+          flutter build apk --release --build-name "$UPGRADEALL_BUILD_NAME" --build-number "$UPGRADEALL_BUILD_NUMBER"
 
       - name: Locate Flutter APK artifacts
         shell: bash
@@ -150,11 +153,11 @@ jobs:
           aapt dump badging "$DEBUG_APK" | tee /tmp/upgradeall-debug-badging.txt
           aapt dump badging "$RELEASE_APK" | tee /tmp/upgradeall-release-badging.txt
           grep -F "package: name='net.xzos.upgradeall.debug'" /tmp/upgradeall-debug-badging.txt
-          grep -F "versionCode='$FLUTTER_BUILD_NUMBER'" /tmp/upgradeall-debug-badging.txt
-          grep -F "versionName='$FLUTTER_BUILD_NAME'" /tmp/upgradeall-debug-badging.txt
+          grep -F "versionCode='$UPGRADEALL_BUILD_NUMBER'" /tmp/upgradeall-debug-badging.txt
+          grep -F "versionName='$UPGRADEALL_BUILD_NAME'" /tmp/upgradeall-debug-badging.txt
           grep -F "package: name='net.xzos.upgradeall'" /tmp/upgradeall-release-badging.txt
-          grep -F "versionCode='$FLUTTER_BUILD_NUMBER'" /tmp/upgradeall-release-badging.txt
-          grep -F "versionName='$FLUTTER_BUILD_NAME'" /tmp/upgradeall-release-badging.txt
+          grep -F "versionCode='$UPGRADEALL_BUILD_NUMBER'" /tmp/upgradeall-release-badging.txt
+          grep -F "versionName='$UPGRADEALL_BUILD_NAME'" /tmp/upgradeall-release-badging.txt
           apksigner verify --print-certs "$RELEASE_APK" | tee /tmp/upgradeall-release-certs.txt
           if [[ "${{ github.event_name }}" != "pull_request" ]] && grep -q "CN=Android Debug" /tmp/upgradeall-release-certs.txt; then
             echo "::error::Flutter release APK is debug-signed; CI release signing did not take effect"

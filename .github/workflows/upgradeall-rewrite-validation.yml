@@ -1,5 +1,8 @@
 name: UpgradeAll Rewrite Validation
 
+# `push` listens only to master. `pull_request` runs against the merge ref, and
+# GitHub skips that event entirely while the pull request conflicts with its
+# base. A conflicted push to rewrite/flutter-getter-spine therefore starts no run.
 on:
   pull_request:
   push:
@@ -32,10 +35,10 @@ jobs:
           sudo apt-get install -y gcc-multilib g++-multilib
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Install Android SDK packages
-        run: sdkmanager --install "platforms;android-36" "build-tools;36.0.0" "platform-tools" "ndk;${{ env.NDK_VERSION }}"
+        run: yes | sdkmanager --install "platforms;android-36" "build-tools;36.0.0" "platform-tools" "ndk;${{ env.NDK_VERSION }}"
 
       - name: Add Android NDK to environment
         run: |
@@ -48,6 +51,7 @@ jobs:
       - name: Install Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: 3.50.2
           channel: stable
           cache: true
 

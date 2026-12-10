@@ -1,17 +1,5 @@
 import groovy.json.JsonSlurper
 
-buildscript {
-    ext.kotlin_version = '2.4.21'
-    repositories {
-        google()
-        mavenCentral()
-    }
-
-    dependencies {
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
-    }
-}
-
 String findRustlsPlatformVerifierProject() {
     def apiProxyManifest = file('../../core-getter/src/main/rust/api_proxy/Cargo.toml')
     def dependencyText = providers.exec {

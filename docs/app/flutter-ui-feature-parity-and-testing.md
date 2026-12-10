@@ -6,7 +6,7 @@
 
 ## Toolchain baseline
 
-The rewrite's Flutter UI/test baseline is Flutter stable `>=3.44.4` with Dart `>=3.12.2 <4.0.0`. The Android build baseline is Gradle `9.3.1`, Android Gradle Plugin `9.0.1`, and Kotlin Gradle Plugin `2.3.20`. Local validation should use the same current-stable Flutter generation as CI; older Flutter tester/Impeller builds are not an acceptable validation baseline for this rewrite. The Flutter product APK's Android `minSdkVersion` follows the active stable Flutter SDK's `flutter.minSdkVersion` (Flutter 3.44 currently uses API 24), rather than pinning an older product APK baseline below Flutter's supported default.
+The rewrite's Flutter UI/test baseline is Flutter `3.50.2` (pinned in CI) with Dart `>=3.12.2 <4.0.0`. `pubspec.yaml` still accepts Flutter `>=3.44.4`. The `app_flutter` Android build baseline is Gradle `9.4.1`, Android Gradle Plugin `9.2.1`, and AGP built-in Kotlin (`android.builtInKotlin=true`); `getter_bridge` does not apply the Kotlin Gradle plugin. Local validation should use the same Flutter version CI pins. The Flutter product APK's Android `minSdkVersion` follows the active Flutter SDK's `flutter.minSdkVersion`, rather than pinning an older product APK baseline below Flutter's supported default.
 
 ## UI feature parity
 

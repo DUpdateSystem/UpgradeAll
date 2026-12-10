@@ -10,9 +10,10 @@ This documentation set records the design decisions for the UpgradeAll rewrite. 
 
 The rewrite should be validated on current stable toolchains, not old local SDKs:
 
-- Flutter stable `>=3.44.4` with Dart `>=3.12.2 <4.0.0`.
-- Rust stable; latest local validated baseline is `rustc 1.96.0` / `cargo 1.96.0`.
-- Android Gradle Plugin `9.0.1`, Gradle `9.3.1`, Kotlin Gradle Plugin `2.3.20`.
+- Flutter `3.50.2` is pinned in CI (`.github/workflows/android.yml` and `upgradeall-rewrite-validation.yml`). `app_flutter/pubspec.yaml` still allows Flutter `>=3.44.4` and Dart `>=3.12.2 <4.0.0`.
+- Rust stable. The getter submodule tracks getter `master`.
+- `app_flutter` Android: Gradle `9.4.1`, Android Gradle Plugin `9.2.1`, AGP built-in Kotlin (`android.builtInKotlin=true`). `getter_bridge` does not apply the Kotlin Gradle plugin.
+- The legacy root Gradle catalog (still used by `:core-getter`) follows `master`: AGP `9.2.1`, Kotlin `2.4.21`.
 - Android product APK `minSdkVersion` follows the active stable Flutter SDK's `flutter.minSdkVersion`.
 
 Start here:

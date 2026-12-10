@@ -1,6 +1,6 @@
 # UpgradeAll v1 plan (refactor branch → one super-PR)
 
-Status: living document on `rewrite/flutter-getter-spine`. Last updated 2026-12-09 (PST).
+Status: living document on `rewrite/flutter-getter-spine`. Last updated 2026-12-10.
 
 ## 0. Branch and repository model (owner decisions)
 
@@ -9,7 +9,7 @@ Status: living document on `rewrite/flutter-getter-spine`. Last updated 2026-12-
 | `DUpdateSystem/getter` | **directly on `master`**. The rewrite (#54, `rewrite/package-cli-spine`) is merged into master; getter is effectively a new library, with no "v1" branch. | Normal pushes/PRs to master. |
 | `DUpdateSystem/UpgradeAll` | **`rewrite/flutter-getter-spine`** (the #514 line). "v1" = this branch. | Lands as **one big PR into `master`** once M5 is done. No legacy maintenance branch, no master-replacement scheme. |
 
-- UpgradeAll consumes getter as the git submodule `core-getter/src/main/rust/getter`, **tracking getter `master`**.
+- UpgradeAll consumes getter as the git submodule `core-getter/src/main/rust/getter`. It currently points at getter PR #64 head `089876e` (workspace CI on top of master `03ae333`). If #64 merges, move the pointer to getter `master`.
 - Keeping the refactor branch current is part of the job, not an afterthought:
   - merge `origin/master` into `rewrite/flutter-getter-spine` at least weekly, and always after a user-visible master fix;
   - port master-only fixes to the new code paths in the same week. For getter, port legacy `src/` fixes into `crates/`. For UpgradeAll, port Kotlin app fixes to Flutter, the bridge or getter;
@@ -41,7 +41,8 @@ UpgradeAll `rewrite/flutter-getter-spine` (on top of `8dff8719`, which already i
 | `290ffa6d` | Commit `core-getter/src/main/rust/api_proxy/Cargo.lock`, seeded from getter's lock (un-ignored in `.gitignore`). |
 | `540c320c` | `tools/legacy_rules/convert_legacy_rules.py`. |
 | `9afe9216` | app_flutter AGP 9.2.1 / KGP 2.4.21 / Gradle 9.4.1 + regenerated Linux plugin registrant (`dynamic_color`). |
-| (this commit) | `docs/V1_PLAN.md`. |
+| `97ae8529` | `docs/V1_PLAN.md`. |
+| (this commit) | Submodule → getter PR #64 `089876e` (CI scripts only; library tree is `03ae333`). Pin Flutter 3.50.2, `setup-android@v4`, rename `FLUTTER_BUILD_*` env vars, built-in Kotlin for `getter_bridge`. |
 
 ### 1.2 Build and test results (box: Rust 1.100.1, Flutter 3.50.2 / Dart 3.14.2, JDK 21, NDK 29.0.14206865, android-36)
 
@@ -52,7 +53,7 @@ UpgradeAll `rewrite/flutter-getter-spine` (on top of `8dff8719`, which already i
 | getter `cargo test --workspace --all-features` | ✅ 352 passed, 0 failed, 2 ignored (live) |
 | getter `cargo test --workspace` (default features) | ✅ 329 passed, 0 failed, 2 ignored |
 | getter live tests (`-- --ignored`, Izzy entry.jar + index-v2.json) | ✅ 2/2 |
-| getter `tests/script/cargo_test.sh` (what CI runs) | ✅, but it runs **0 tests**: plain `cargo test` at the workspace root only tests the root facade crate. Fix in M0. |
+| getter `tests/script/cargo_test.sh` (what CI runs) | At `03ae333` this ran **0** crate tests (`cargo test` only hits the root facade). PR #64 (`089876e`) passes `--workspace`. |
 | api_proxy `cargo test` / clippy / fmt | ✅ 22 passed / clean |
 | platform_adapter `cargo test` / clippy | ✅ 5 passed / clean |
 | `flutter analyze` | ✅ No issues found |
@@ -65,9 +66,18 @@ Fixes needed for the APK build:
 1. Flutter 3.50 requires AGP ≥ 9.1.1 and KGP ≥ 2.4.10, so `app_flutter/android` moves to AGP 9.2.1, KGP 2.4.21 and Gradle 9.4.1.
 2. The armv7 LuaJIT host build (`HOST_CC="cc -m32"`) needs `gcc-multilib g++-multilib` on the host. CI already installs them. Local and F-Droid builds must install them too.
 
-Remaining warnings:
-- Gradle 9.4.1 and AGP 9.2.1 support will "soon be dropped". Flutter wants Gradle ≥ 9.5.0 and AGP ≥ 9.3.1.
-- `getter_bridge` applies KGP and must migrate to Built-in Kotlin before a future Flutter release.
+CI on `97ae8529` (after this branch became mergeable again):
+
+- `UpgradeAll Rewrite Validation` did not run on the earlier push of `8dff8719`. The workflow's `push` trigger is `master` only, and GitHub does not run `pull_request` workflows while the PR conflicts with its base (it cannot build the merge ref). #514 was conflicted at `8dff8719`, so neither trigger fired. The merge in `90c95ae8` made the PR mergeable, and the `97ae8529` push did start both workflows.
+- That rewrite-validation run then failed in `android-actions/setup-android@v3`, which still installs the removed SDK package `tools`. Android CI uses `@v4` and got past SDK setup.
+- Android CI failed later in `just verify` → `flutter test` with `FLUTTER_BUILD_NAME is used by the framework and cannot be set in the environment`. The version step exported that name before `flutter test`.
+
+This commit pins Flutter `3.50.2`, switches the rewrite workflow to `setup-android@v4`, exports `UPGRADEALL_BUILD_NAME` / `UPGRADEALL_BUILD_NUMBER`, and turns on `android.builtInKotlin` so `getter_bridge` no longer applies the Kotlin Gradle plugin. Built-in Kotlin does not compile `.kt` files that are only on `java.srcDirs`, so `InstalledInventoryProvider.kt` is also on `kotlin.srcDirs`.
+
+Re-checked on this tree (getter `089876e`, Rust 1.100.1, Flutter 3.50.2): `api_proxy` 22 tests, `platform_adapter` 5 tests, `flutter analyze` clean, `flutter test` 58 passed, debug APK contains `libapi_proxy.so` for arm64-v8a, armeabi-v7a, and x86_64 plus `NativeLib` and `InstalledInventoryProvider`. The getter library tree is unchanged from `03ae333`, so the workspace numbers above still describe that code.
+
+Remaining warning:
+- Gradle 9.4.1 and AGP 9.2.1 support will "soon be dropped". Flutter wants Gradle ≥ 9.5.0 and AGP ≥ 9.3.1. The versions in tree already meet the hard floor (AGP ≥ 9.1.1, Kotlin ≥ 2.4.10) and are what this APK build uses.
 
 Not run here: the full `just verify` (it duplicates the checks above plus a second APK build; skipped because box disk was nearly full) and any on-device or emulator run.
 
@@ -158,7 +168,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing. Sizes are rough (S < 300 LOC, M
 
 | M | Scope | Exit criteria | Est. |
 | --- | --- | --- | --- |
-| **M0 Sync & hygiene** | Push getter master (closes #54) and this branch. Make getter CI test the workspace (`cargo test --workspace --all-features`). Pin the Flutter version in CI. Migrate `getter_bridge` to Built-in Kotlin. Move AGP/Gradle to the versions Flutter no longer warns about. Split the ADRs (§3). Set up a weekly master→refactor merge routine. | Both CIs green on pushed SHAs | ~1 wk |
+| **M0 Sync & hygiene** | Getter master already contains #54 (`03ae333`). Flutter `3.50.2` is pinned in CI and `getter_bridge` uses built-in Kotlin. Still open: getter CI should test the workspace (`cargo test --workspace --all-features`), move app_flutter to the AGP/Gradle versions Flutter no longer warns about (≥ 9.3.1 / ≥ 9.5.0), split the ADRs (§3), and keep the weekly master→refactor merge. | Both CIs green on pushed SHAs | ~1 wk |
 | **M1 Providers** | Known F-Droid endpoints in the Lua host + autogen (Izzy). Live refresh on cache miss. GitHub token/mirror. GitLab and LSPosed providers. Offline `repo validate` with stub hosts. Publish the converted 204 packages as the official Lua repo. | `repo validate` passes on converted rules; Izzy app updates end to end | 2 wk |
 | **M2 Download + install loop** | Resume/retry downloads. PackageInstaller session installer + result back to getter. SAF, Shizuku and root installers. Artifact cleanup. | Instrumented E2E: add → check → download → install → installed version updates | 2–3 wk |
 | **M3 Background** | WorkManager periodic check, notifications, foreground download service. | Device test with a fake provider: notification appears; settings toggles are live | ~1 wk |

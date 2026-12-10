@@ -39,7 +39,6 @@ pluginManagement {
     plugins {
         id "dev.flutter.flutter-gradle-plugin" version "1.0.0" apply false
         id "com.android.library" version "9.2.1" apply false
-        id "org.jetbrains.kotlin.android" version "2.4.21" apply false
         id "io.github.MatrixDev.android-rust" version "0.6.0" apply false
     }
 }

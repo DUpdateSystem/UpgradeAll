@@ -1,6 +1,5 @@
 plugins {
     id "com.android.library"
-    id "org.jetbrains.kotlin.android"
     id "io.github.MatrixDev.android-rust"
 }
 
@@ -36,16 +35,21 @@ android {
     }
 
     sourceSets {
-        main.java.srcDirs += file("../../../core-getter/src/main/java/net/xzos/upgradeall/getter/platform")
+        def platformSources = file("../../../core-getter/src/main/java/net/xzos/upgradeall/getter/platform")
+        // Built-in Kotlin does not compile .kt files that are only on java.srcDirs.
+        main.java.srcDirs += platformSources
+        main.kotlin.srcDirs += platformSources
     }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
 
-    kotlinOptions {
-        jvmTarget = "17"
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
 }
 
