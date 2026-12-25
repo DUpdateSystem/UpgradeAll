@@ -153,6 +153,14 @@ class MainActivity : FlutterActivity() {
                     nativeLib.runtimeOperation(runtimeOperationRequest(call))
                 }
 
+                "jsonRpc" -> runGetterBridge(result) {
+                    val args = call.arguments as? Map<*, *>
+                        ?: throw IllegalArgumentException("jsonRpc arguments are required")
+                    val request = args["request"] as? String
+                        ?: throw IllegalArgumentException("request is required")
+                    nativeLib.jsonRpc(getterDataDir().absolutePath, request)
+                }
+
                 else -> result.notImplemented()
             }
         }

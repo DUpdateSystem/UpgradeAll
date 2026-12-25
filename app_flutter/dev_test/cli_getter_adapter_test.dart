@@ -116,6 +116,21 @@ void main() {
         contains('android/org.fdroid.fdroid'),
       );
 
+      final ungrantedSnapshot = await adapter.loadSnapshot();
+      final ungrantedApp = ungrantedSnapshot.apps.singleWhere(
+        (app) => app.id == 'android/org.fdroid.fdroid',
+      );
+      expect(
+        ungrantedApp.diagnostics.map((d) => d.code),
+        contains('permission_required'),
+      );
+
+      _runGetter(getterCli, dataDir.path, <String>[
+        'permissions',
+        'grant',
+        'allow_free_network',
+      ]);
+
       final snapshot = await adapter.loadSnapshot();
       expect(snapshot.status, 'Getter already initialized');
       expect(
@@ -189,7 +204,7 @@ import sys
 path = sys.argv[1]
 conn = sqlite3.connect(path)
 conn.execute('PRAGMA user_version = 17')
-conn.execute('CREATE TABLE app (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, app_id TEXT NOT NULL, ignore_version_number TEXT, star INTEGER)')
+conn.execute('CREATE TABLE app (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, app_id TEXT NOT NULL, ignore_version_number TEXT, star INTEGER, enable_hub_list TEXT)')
 conn.execute('CREATE TABLE extra_app (id INTEGER PRIMARY KEY AUTOINCREMENT, app_id TEXT NOT NULL, mark_version_number TEXT)')
 app_id = '{"android_app_package":"org.fdroid.fdroid"}'
 conn.execute(

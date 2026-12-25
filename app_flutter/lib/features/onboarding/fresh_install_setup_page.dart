@@ -187,7 +187,15 @@ class _BuiltinSetupGrant extends StatelessWidget {
                             context,
                             lines,
                           );
-                          if (ok) grants.apply(lines);
+                          if (!ok || !context.mounted) return;
+                          try {
+                            await grants.apply(lines);
+                          } catch (error) {
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('$error')),
+                            );
+                          }
                         },
                         child: Text(l10n.grantAll),
                       ),

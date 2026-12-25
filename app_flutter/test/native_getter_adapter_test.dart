@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:upgradeall/data/getter_rpc.dart';
 import 'package:upgradeall/getter_adapter.dart';
 import 'package:upgradeall/native_getter_adapter.dart';
 
@@ -893,6 +894,112 @@ void main() {
       );
     },
   );
+
+  test('jsonRpc sends JSON-RPC 2.0 envelope and decodes result', () async {
+    MethodCall? captured;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          captured = call;
+          final args = (call.arguments as Map).cast<String, Object?>();
+          final req = jsonDecode(args['request'] as String) as Map<String, Object?>;
+          expect(req['jsonrpc'], '2.0');
+          expect(req['id'], isA<int>());
+          expect(req['method'], 'permissions.list');
+          expect(req['params'], <String, Object?>{'source': 'github'});
+          return jsonEncode(<String, Object?>{
+            'jsonrpc': '2.0',
+            'id': req['id'],
+            'result': <String, Object?>{
+              'permissions': <Object?>[],
+              'pending': <Object?>['source:github'],
+            },
+          });
+        });
+
+    const adapter = MethodChannelGetterAdapter(channel: channel);
+    final result = await adapter.jsonRpcMap(
+      'permissions.list',
+      const <String, Object?>{'source': 'github'},
+    );
+
+    expect(captured!.method, 'jsonRpc');
+    expect(result['pending'], <Object?>['source:github']);
+  });
+
+  test('jsonRpc throws structured GetterRpcException on RPC error', () async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          return jsonEncode(<String, Object?>{
+            'jsonrpc': '2.0',
+            'id': 1,
+            'error': <String, Object?>{
+              'code': -32602,
+              'message': 'invalid params',
+              'data': <String, Object?>{'field': 'id'},
+            },
+          });
+        });
+
+    const adapter = MethodChannelGetterAdapter(channel: channel);
+    await expectLater(
+      adapter.jsonRpc('permissions.grant', const <String, Object?>{}),
+      throwsA(
+        isA<GetterRpcException>()
+            .having((e) => e.code, 'code', -32602)
+            .having((e) => e.message, 'message', 'invalid params')
+            .having((e) => e.data, 'data', <String, Object?>{'field': 'id'}),
+      ),
+    );
+  });
+
+  test('jsonRpc throws GetterRpcException on empty, malformed, and platform errors', () async {
+    const adapter = MethodChannelGetterAdapter(channel: channel);
+
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async => '');
+    await expectLater(
+      adapter.jsonRpc('permissions.list'),
+      throwsA(isA<GetterRpcException>().having((e) => e.code, 'code', -32603)),
+    );
+
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async => '{not-json');
+    await expectLater(
+      adapter.jsonRpc('permissions.list'),
+      throwsA(isA<GetterRpcException>().having((e) => e.code, 'code', -32700)),
+    );
+
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          channel,
+          (call) async => throw PlatformException(
+            code: 'bridge.native_unavailable',
+            message: 'unavailable',
+          ),
+        );
+    await expectLater(
+      adapter.jsonRpc('permissions.list'),
+      throwsA(
+        isA<GetterRpcException>()
+            .having((e) => e.code, 'code', -32603)
+            .having((e) => e.message, 'message', 'unavailable'),
+      ),
+    );
+
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          channel,
+          (call) async => jsonEncode(<String, Object?>{
+            'jsonrpc': '2.0',
+            'id': 1,
+            'result': <Object?>['not', 'a', 'map'],
+          }),
+        );
+    await expectLater(
+      adapter.jsonRpcMap('permissions.list'),
+      throwsA(isA<GetterRpcException>().having((e) => e.code, 'code', -32603)),
+    );
+  });
 }
 
 Map<String, Object?> _runtimeTaskJson(
