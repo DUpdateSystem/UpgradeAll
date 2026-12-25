@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/host_bridge_client.dart';
 import '../data/proposed_getter_api.dart';
 import '../data/source_permission_grants.dart';
 import '../getter_adapter.dart';
@@ -16,6 +17,7 @@ class AppServices extends InheritedWidget {
     required this.legacyMigrationPlatform,
     required this.tasks,
     required this.grants,
+    this.hostBridge = const MethodChannelHostBridgeClient(),
     required super.child,
   });
 
@@ -23,6 +25,9 @@ class AppServices extends InheritedWidget {
   final LegacyMigrationPlatform legacyMigrationPlatform;
   final RuntimeTasksStore tasks;
   final SourcePermissionGrantStore grants;
+
+  /// Android host bridge (installers, SAF export, Play/root setup).
+  final HostBridgeClient hostBridge;
 
   static AppServices of(BuildContext context) {
     final services = context.dependOnInheritedWidgetOfExactType<AppServices>();

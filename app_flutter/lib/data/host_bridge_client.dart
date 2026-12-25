@@ -49,6 +49,34 @@ abstract interface class HostBridgeClient {
   Future<Map<String, Object?>> playReset();
   Future<Map<String, Object?>> rootDetect({bool forceRefresh = false});
   Future<Map<String, Object?>> rootListModules();
+
+  /// Starts an Android PackageInstaller session for one APK or split APKs and
+  /// completes with the terminal install result.
+  Future<Map<String, Object?>> installApkSession({
+    required List<String> apkPaths,
+    String? taskId,
+    String? packageName,
+  });
+
+  /// Installs a Magisk/KernelSU/APatch module zip through the root bridge.
+  Future<Map<String, Object?>> installMagiskModule({
+    required String zipPath,
+    String? manager,
+    String? taskId,
+  });
+
+  /// Lets the user save a staged artifact through the SAF document picker.
+  Future<Map<String, Object?>> installExportSaf({
+    required String path,
+    String? suggestedName,
+    String? mimeType,
+  });
+
+  /// Opens a staged artifact with an external app through a FileProvider URI.
+  Future<Map<String, Object?>> installOpenExternal({
+    required String path,
+    String? mimeType,
+  });
 }
 
 /// Default [MethodChannel]-backed implementation talking to
@@ -93,14 +121,55 @@ class MethodChannelHostBridgeClient implements HostBridgeClient {
 
   @override
   Future<Map<String, Object?>> rootDetect({bool forceRefresh = false}) =>
-      _invokeJson(
-        'root.detect',
-        <String, Object?>{'force_refresh': forceRefresh},
-      );
+      _invokeJson('root.detect', <String, Object?>{
+        'force_refresh': forceRefresh,
+      });
 
   @override
   Future<Map<String, Object?>> rootListModules() =>
       _invokeJson('root.listModules');
+
+  @override
+  Future<Map<String, Object?>> installApkSession({
+    required List<String> apkPaths,
+    String? taskId,
+    String? packageName,
+  }) => _invokeJson('install.apkSession', <String, Object?>{
+    'apk_paths': apkPaths,
+    'task_id': ?taskId,
+    'package_name': ?packageName,
+  });
+
+  @override
+  Future<Map<String, Object?>> installMagiskModule({
+    required String zipPath,
+    String? manager,
+    String? taskId,
+  }) => _invokeJson('install.magiskModule', <String, Object?>{
+    'zip_path': zipPath,
+    'manager': ?manager,
+    'task_id': ?taskId,
+  });
+
+  @override
+  Future<Map<String, Object?>> installExportSaf({
+    required String path,
+    String? suggestedName,
+    String? mimeType,
+  }) => _invokeJson('install.exportSaf', <String, Object?>{
+    'path': path,
+    'suggested_name': ?suggestedName,
+    'mime_type': ?mimeType,
+  });
+
+  @override
+  Future<Map<String, Object?>> installOpenExternal({
+    required String path,
+    String? mimeType,
+  }) => _invokeJson('install.openExternal', <String, Object?>{
+    'path': path,
+    'mime_type': ?mimeType,
+  });
 
   Future<Map<String, Object?>> _invokeJson(
     String method, [

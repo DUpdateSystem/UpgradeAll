@@ -991,6 +991,15 @@ fn runtime_operation_with_runtime(
         request.payload.to_string()
     };
     match request.operation.as_str() {
+        "task_prepare_install" => {
+            let data_dir = request.data_dir.as_ref().ok_or_else(|| {
+                BridgeOperationError::InvalidRequest(
+                    "data_dir is required for task install preparation".to_owned(),
+                )
+            })?;
+            return task_prepare_install(runtime, data_dir, &payload);
+        }
+        "task_install_result" => return task_install_result_json(runtime, &payload),
         "update_check_offline_issue_action" => {
             runtime_operations::issue_action_from_offline_update_check_json(runtime, &payload)
         }
@@ -1042,6 +1051,86 @@ fn runtime_operation_with_runtime(
         )),
     }
     .map_err(BridgeOperationError::Runtime)
+}
+
+#[derive(Debug, Deserialize)]
+struct TaskPrepareInstallPayload {
+    task_id: String,
+}
+
+/// Returns the verified platform install handoff (Android APK or Magisk module)
+/// for a runtime task that is waiting at the install handoff step.
+fn task_prepare_install(
+    runtime: &getter::core::runtime::GetterRuntime,
+    data_dir: &Path,
+    payload: &str,
+) -> Result<Value, BridgeOperationError> {
+    let request: TaskPrepareInstallPayload = serde_json::from_str(payload)
+        .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
+    if request.task_id.trim().is_empty() {
+        return Err(BridgeOperationError::InvalidRequest(
+            "task_id is required".to_owned(),
+        ));
+    }
+    let handoff = getter::operations::app::prepare_platform_install_for_task(
+        runtime,
+        data_dir,
+        &request.task_id,
+    )
+    .map_err(BridgeOperationError::App)?;
+    serde_json::to_value(handoff)
+        .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))
+}
+
+#[derive(Debug, Deserialize)]
+struct TaskInstallResultPayload {
+    task_id: String,
+    status: String,
+    #[serde(default)]
+    message: Option<String>,
+}
+
+/// Records the platform install outcome for a task waiting at the install
+/// handoff: `succeeded` completes the task, `failed` / `canceled` mark it
+/// failed with the platform message so it can be retried.
+fn task_install_result_json(
+    runtime: &mut getter::core::runtime::GetterRuntime,
+    payload: &str,
+) -> Result<Value, BridgeOperationError> {
+    let request: TaskInstallResultPayload = serde_json::from_str(payload)
+        .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
+    let (result, default_reason) = match request.status.as_str() {
+        "succeeded" | "success" => (getter::core::runtime::UserResult::Accepted, None),
+        "canceled" | "cancelled" | "aborted" => (
+            getter::core::runtime::UserResult::Rejected,
+            Some("Install was cancelled"),
+        ),
+        "failed" | "failure" => (
+            getter::core::runtime::UserResult::Rejected,
+            Some("Install failed"),
+        ),
+        other => {
+            return Err(BridgeOperationError::InvalidRequest(format!(
+                "unsupported install result status '{other}'"
+            )))
+        }
+    };
+    let reason = request
+        .message
+        .as_deref()
+        .filter(|message| !message.trim().is_empty())
+        .or(default_reason);
+    let user_payload = json!({
+        "task_id": request.task_id,
+        "result": match result {
+            getter::core::runtime::UserResult::Accepted => "accepted",
+            getter::core::runtime::UserResult::Rejected => "rejected",
+        },
+        "reason": reason,
+    })
+    .to_string();
+    runtime_operations::task_user_result_json(runtime, &user_payload)
+        .map_err(BridgeOperationError::Runtime)
 }
 
 impl ApplyAutogenAcceptance {
@@ -2466,12 +2555,37 @@ mod tests {
     }
 
     #[test]
+    fn runtime_dispatcher_records_install_results() {
+        let mut runtime = getter::core::runtime::GetterRuntime::new();
+        let error = runtime_operation_with_runtime(
+            &mut runtime,
+            &json!({ "operation": "task_install_result", "payload": { "task_id": "missing", "status": "succeeded" } }).to_string(),
+        )
+        .unwrap_err();
+        let (_, _, detail) = error.parts();
+        assert!(!detail
+            .unwrap_or_default()
+            .contains("unsupported runtime operation"));
+
+        let invalid = runtime_operation_with_runtime(
+            &mut runtime,
+            &json!({ "operation": "task_install_result", "payload": { "task_id": "missing", "status": "pending" } }).to_string(),
+        )
+        .unwrap_err();
+        let (code, _, detail) = invalid.parts();
+        assert_eq!(code, "bridge.invalid_request");
+        assert!(detail
+            .unwrap()
+            .contains("unsupported install result status"));
+    }
+
+    #[test]
     fn runtime_dispatcher_rejects_unknown_operation() {
         let mut runtime = getter::core::runtime::GetterRuntime::new();
 
         let error = runtime_operation_with_runtime(
             &mut runtime,
-            &json!({ "operation": "task_install_result", "payload": {} }).to_string(),
+            &json!({ "operation": "task_install_unknown", "payload": {} }).to_string(),
         )
         .unwrap_err();
 

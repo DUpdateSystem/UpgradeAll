@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/host_bridge_client.dart';
 import '../data/source_permission_grants.dart';
 import '../getter_adapter.dart';
 import '../l10n/gen/app_localizations.dart';
@@ -20,6 +21,7 @@ class UpgradeAllApp extends StatefulWidget {
     this.settings,
     this.devices,
     this.grants,
+    this.hostBridge = const MethodChannelHostBridgeClient(),
     this.initialDestination = ShellDestination.updates,
     this.navigatorKey,
     this.initialFocusPackageId,
@@ -37,6 +39,9 @@ class UpgradeAllApp extends StatefulWidget {
   /// Optional grant store (tests). Defaults to an empty store: nothing is
   /// pre-granted, including built-in sources.
   final SourcePermissionGrantStore? grants;
+
+  /// Android host bridge used by install actions.
+  final HostBridgeClient hostBridge;
 
   final ShellDestination initialDestination;
   final GlobalKey<NavigatorState>? navigatorKey;
@@ -83,6 +88,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp> {
       legacyMigrationPlatform: widget.legacyMigrationPlatform,
       tasks: _tasks,
       grants: _grants,
+      hostBridge: widget.hostBridge,
       child: AppSettingsScope(
         settings: _settings,
         child: ShellScope(

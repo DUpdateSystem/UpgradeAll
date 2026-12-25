@@ -22,6 +22,9 @@ class MainActivity : FlutterActivity() {
     private var runtimeEventSink: EventChannel.EventSink? = null
     private val nativeLib by lazy { NativeLib() }
     private var hostBridgeHandler: HostBridgeChannelHandler? = null
+    private var pendingSafExport: PendingSafExport? = null
+
+    private class PendingSafExport(val sourcePath: String, val result: MethodChannel.Result)
     @Volatile
     private var pendingPlayWebLoginResult: MethodChannel.Result? = null
     @Volatile
@@ -29,7 +32,11 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        val bridgeHandler = HostBridgeChannelHandler(applicationContext) { result -> launchPlayWebLogin(result) }
+        val bridgeHandler = HostBridgeChannelHandler(
+            applicationContext,
+            { result -> launchPlayWebLogin(result) },
+            { intent, sourcePath, result -> launchSafExport(intent, sourcePath, result) },
+        )
         bridgeHandler.register(flutterEngine.dartExecutor.binaryMessenger)
         hostBridgeHandler = bridgeHandler
         EventChannel(
@@ -226,8 +233,50 @@ class MainActivity : FlutterActivity() {
         )
     }
 
+    private fun launchSafExport(intent: Intent, sourcePath: String, result: MethodChannel.Result) {
+        if (pendingSafExport != null) {
+            result.success(
+                InstallLogic.installResultJson(
+                    installer = "saf_export",
+                    status = "failure",
+                    message = "Another export is already open.",
+                    errorCode = "already_in_progress",
+                ).toString(),
+            )
+            return
+        }
+        pendingSafExport = PendingSafExport(sourcePath, result)
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(intent, REQUEST_SAF_EXPORT)
+        } catch (e: Exception) {
+            pendingSafExport = null
+            result.success(
+                InstallLogic.installResultJson(
+                    installer = "saf_export",
+                    status = "failure",
+                    message = e.message ?: "Cannot open the document picker",
+                    errorCode = "unavailable",
+                ).toString(),
+            )
+        }
+    }
+
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == REQUEST_SAF_EXPORT) {
+            val pending = pendingSafExport
+            pendingSafExport = null
+            if (pending != null) {
+                val handler = hostBridgeHandler
+                if (handler != null) {
+                    handler.completeSafExport(pending.sourcePath, resultCode, data?.data, pending.result)
+                } else {
+                    pending.result.success(ArtifactExport.exportCancelledJson().toString())
+                }
+            }
+            return
+        }
         if (requestCode == REQUEST_PLAY_WEB_LOGIN) {
             val pending = pendingPlayWebLoginResult
             pendingPlayWebLoginResult = null
@@ -265,6 +314,10 @@ class MainActivity : FlutterActivity() {
                     .put("message", "Host activity was destroyed.")
                     .toString(),
             )
+        }
+        pendingSafExport?.let { pending ->
+            pendingSafExport = null
+            pending.result.success(ArtifactExport.exportCancelledJson().toString())
         }
         hostBridgeHandler?.dispose()
         hostBridgeHandler = null
@@ -444,5 +497,6 @@ class MainActivity : FlutterActivity() {
         const val LEGACY_MIGRATION_CHANNEL = "net.xzos.upgradeall/legacy_migration"
         const val LEGACY_ROOM_DB_NAME = "app_metadata_database.db"
         const val REQUEST_PLAY_WEB_LOGIN = 4091
+        const val REQUEST_SAF_EXPORT = 4092
     }
 }

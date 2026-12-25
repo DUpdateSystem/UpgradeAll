@@ -1,0 +1,255 @@
+/// M2 install loop: getter task install handoffs and platform install results.
+///
+/// Getter verifies the staged artifact for a runtime task waiting at the
+/// install handoff (task_prepare_install) and records the platform outcome
+/// (task_install_result). The Android host bridge performs the actual
+/// PackageInstaller session, root Magisk module install, SAF export or
+/// external open.
+library;
+
+import '../getter_adapter.dart';
+import 'host_bridge_client.dart';
+
+enum TaskInstallKind { androidApk, magiskModule }
+
+/// Verified install handoff for one runtime task.
+class TaskInstallHandoff {
+  const TaskInstallHandoff({
+    required this.kind,
+    required this.taskId,
+    required this.packageId,
+    required this.packageVersion,
+    required this.artifactPath,
+    required this.artifactFileName,
+    this.targetName,
+  });
+
+  factory TaskInstallHandoff.fromJson(
+    Map<String, Object?> json, {
+    String? fallbackTaskId,
+  }) {
+    final request = json['request'];
+    if (request is! Map) {
+      throw const FormatException('task install handoff has no request');
+    }
+    final kindName = request['kind'];
+    final kind = switch (kindName) {
+      'android_apk' => TaskInstallKind.androidApk,
+      'magisk_module' => TaskInstallKind.magiskModule,
+      _ => throw FormatException('unsupported task install kind "$kindName"'),
+    };
+    final artifact = request['artifact'];
+    if (artifact is! Map || artifact['path'] is! String) {
+      throw const FormatException('task install handoff has no artifact path');
+    }
+    final target = request['target'];
+    String? targetName;
+    if (target is Map) {
+      final name = target['package_name'] ?? target['module_id'];
+      if (name is String) targetName = name;
+    }
+    final path = artifact['path']! as String;
+    final taskId = json['task_id'];
+    return TaskInstallHandoff(
+      kind: kind,
+      taskId: taskId is String ? taskId : (fallbackTaskId ?? ''),
+      packageId: json['package_id'] is String
+          ? json['package_id']! as String
+          : '',
+      packageVersion: json['package_version'] is String
+          ? json['package_version']! as String
+          : '',
+      artifactPath: path,
+      artifactFileName: path.split('/').last,
+      targetName: targetName,
+    );
+  }
+
+  final TaskInstallKind kind;
+  final String taskId;
+  final String packageId;
+  final String packageVersion;
+  final String artifactPath;
+  final String artifactFileName;
+  final String? targetName;
+}
+
+/// Getter runtime operations for the install loop.
+abstract interface class TaskInstallGateway {
+  Future<TaskInstallHandoff> prepareTaskInstall(String taskId);
+
+  /// [status] is succeeded, failed or canceled.
+  Future<RuntimeTaskSnapshot> recordTaskInstallResult(
+    String taskId,
+    String status, {
+    String? message,
+  });
+}
+
+/// Runtime operations exposed by the native getter adapter.
+abstract interface class RuntimeOperationInvoker {
+  Future<Map<String, Object?>> invokeRuntimeOperation(
+    String operation, {
+    Map<String, Object?> payload,
+  });
+}
+
+class AdapterTaskInstallGateway implements TaskInstallGateway {
+  const AdapterTaskInstallGateway(this.invoker);
+
+  final RuntimeOperationInvoker invoker;
+
+  @override
+  Future<TaskInstallHandoff> prepareTaskInstall(String taskId) async {
+    final data = await invoker.invokeRuntimeOperation(
+      'task_prepare_install',
+      payload: <String, Object?>{'task_id': taskId},
+    );
+    return TaskInstallHandoff.fromJson(data, fallbackTaskId: taskId);
+  }
+
+  @override
+  Future<RuntimeTaskSnapshot> recordTaskInstallResult(
+    String taskId,
+    String status, {
+    String? message,
+  }) async {
+    final data = await invoker.invokeRuntimeOperation(
+      'task_install_result',
+      payload: <String, Object?>{
+        'task_id': taskId,
+        'status': status,
+        'message': ?message,
+      },
+    );
+    return RuntimeTaskSnapshot.fromJson(data);
+  }
+}
+
+/// Returns a gateway for [getter], or null when it cannot run runtime operations.
+TaskInstallGateway? taskInstallGatewayFor(GetterAdapter getter) {
+  if (getter is RuntimeOperationInvoker) {
+    return AdapterTaskInstallGateway(getter as RuntimeOperationInvoker);
+  }
+  return null;
+}
+
+/// Platform install result returned by the Android host bridge.
+class PlatformInstallResult {
+  const PlatformInstallResult({
+    required this.status,
+    required this.installer,
+    this.message,
+    this.errorCode,
+    this.raw = const <String, Object?>{},
+  });
+
+  factory PlatformInstallResult.fromJson(Map<String, Object?> json) {
+    return PlatformInstallResult(
+      status: json['status'] is String ? json['status']! as String : 'failure',
+      installer: json['installer'] is String
+          ? json['installer']! as String
+          : 'unknown',
+      message: json['message'] is String ? json['message']! as String : null,
+      errorCode: json['error_code'] is String
+          ? json['error_code']! as String
+          : null,
+      raw: json,
+    );
+  }
+
+  final String status;
+  final String installer;
+  final String? message;
+  final String? errorCode;
+  final Map<String, Object?> raw;
+
+  bool get succeeded => status == 'success';
+
+  /// Getter task_install_result status, or null when getter should not change
+  /// (cancelled export, external hand-off, pending confirmation).
+  String? get getterStatus => switch (status) {
+    'success' => 'succeeded',
+    'aborted' || 'cancelled' || 'canceled' => 'canceled',
+    'failure' || 'failed' => 'failed',
+    _ => null,
+  };
+}
+
+/// What the user chose to do with a downloaded artifact.
+enum InstallAction { install, exportSaf, openExternal }
+
+/// Coordinates getter handoff, Android installer and getter install result.
+class TaskInstallCoordinator {
+  const TaskInstallCoordinator({
+    required this.gateway,
+    required this.hostBridge,
+  });
+
+  final TaskInstallGateway gateway;
+  final HostBridgeClient hostBridge;
+
+  Future<PlatformInstallResult> run(
+    RuntimeTaskSnapshot task,
+    InstallAction action,
+  ) async {
+    final TaskInstallHandoff handoff;
+    try {
+      handoff = await gateway.prepareTaskInstall(task.taskId);
+    } catch (error) {
+      return PlatformInstallResult(
+        status: 'failure',
+        installer: 'getter',
+        message: '$error',
+        errorCode: 'handoff_failed',
+      );
+    }
+    final Map<String, Object?> response;
+    switch (action) {
+      case InstallAction.exportSaf:
+        response = await hostBridge.installExportSaf(
+          path: handoff.artifactPath,
+          suggestedName: handoff.artifactFileName,
+        );
+      case InstallAction.openExternal:
+        response = await hostBridge.installOpenExternal(
+          path: handoff.artifactPath,
+        );
+      case InstallAction.install:
+        if (handoff.kind == TaskInstallKind.magiskModule) {
+          response = await hostBridge.installMagiskModule(
+            zipPath: handoff.artifactPath,
+            taskId: task.taskId,
+          );
+        } else {
+          response = await hostBridge.installApkSession(
+            apkPaths: <String>[handoff.artifactPath],
+            taskId: task.taskId,
+            packageName: handoff.targetName,
+          );
+        }
+    }
+    final result = PlatformInstallResult.fromJson(response);
+    final getterStatus = action == InstallAction.install
+        ? result.getterStatus
+        : null;
+    if (getterStatus != null) {
+      try {
+        await gateway.recordTaskInstallResult(
+          task.taskId,
+          getterStatus,
+          message: result.message,
+        );
+      } catch (_) {
+        // Still show the platform result if getter rejected the record.
+      }
+    }
+    return result;
+  }
+}
+
+/// True when [task] is waiting for the install handoff confirmation.
+bool isTaskWaitingForInstall(RuntimeTaskSnapshot task) =>
+    task.status == 'running' &&
+    task.phase.category == 'waiting_user' &&
+    task.downloadedFile != null;
