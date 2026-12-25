@@ -37,6 +37,7 @@ class HostBridgeChannelHandler(
 ) : MethodChannel.MethodCallHandler {
     private val secretStore = HostSecretStore(context.applicationContext)
     private val playBridgeClient = PlayBridgeClient(secretStore)
+    private val installPreferences = InstallPreferences(context.applicationContext)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mainHandler = Handler(Looper.getMainLooper())
     private var channel: MethodChannel? = null
@@ -236,6 +237,34 @@ class HostBridgeChannelHandler(
 
             "install.apkSession" -> installApkSession(args, result)
 
+            "install.rootApk" -> privilegedApkInstall(args, result, PrivilegedInstallLogic.KIND_ROOT_APK)
+
+            "install.shizukuApk" -> privilegedApkInstall(args, result, PrivilegedInstallLogic.KIND_SHIZUKU_APK)
+
+            "install.preferences" -> runAsync(result, "install.preferences_failed") {
+                installPreferences.toJson().toString()
+            }
+
+            "install.setPreferences" -> runAsync(result, "install.preferences_failed") {
+                val method = args["installer_method"] as? String
+                val autoDelete = args["auto_delete_staged_artifact"] as? Boolean
+                installPreferences.update(method, autoDelete).toString()
+            }
+
+            "install.deleteStagedArtifact" -> runAsync(result, "install.cleanup_failed") {
+                val path = requireStringArg(args, "path")
+                val roots = PrivilegedInstallLogic.stagingRoots(java.io.File(context.applicationContext.filesDir, "getter"))
+                PrivilegedInstallLogic.deleteStagedArtifact(path, roots).toJson().toString()
+            }
+
+            "shizuku.status" -> runAsync(result, "shizuku.status_failed") {
+                ShizukuSupport.status(context).toJson().toString()
+            }
+
+            "shizuku.requestPermission" -> runAsync(result, "shizuku.permission_failed") {
+                ShizukuSupport.requestPermission(context).toString()
+            }
+
             "install.magiskModule" -> runAsync(result, "install.magisk_failed") {
                 val zipPath = requireStringArg(args, "zip_path")
                 val manager = args["manager"] as? String
@@ -244,8 +273,10 @@ class HostBridgeChannelHandler(
                 if (!manager.isNullOrBlank()) {
                     request.put("manager", manager)
                 }
-                InstallLogic.magiskResultJson(RootModulesBridge.installModule(request.toString()), taskId)
-                    .toString()
+                installPreferences.cleanupAfterInstall(
+                    InstallLogic.magiskResultJson(RootModulesBridge.installModule(request.toString()), taskId),
+                    listOf(zipPath),
+                ).toString()
             }
 
             "install.exportSaf" -> {
@@ -312,6 +343,55 @@ class HostBridgeChannelHandler(
         }
     }
 
+    private fun collectApkPaths(args: Map<*, *>): MutableList<String> {
+        val paths = mutableListOf<String>()
+        (args["apk_paths"] as? List<*>)?.forEach { item ->
+            if (item is String && item.isNotBlank()) paths.add(item)
+        }
+        (args["apk_path"] as? String)?.takeIf { it.isNotBlank() }?.let { paths.add(it) }
+        return paths
+    }
+
+    /** Root / Shizuku APK install; replies with the terminal install result. */
+    private fun privilegedApkInstall(args: Map<*, *>, result: MethodChannel.Result, kind: String) {
+        val paths = collectApkPaths(args)
+        val taskId = args["task_id"] as? String
+        val packageName = args["package_name"] as? String
+        if (paths.isEmpty()) {
+            mainHandler.post {
+                result.success(
+                    InstallLogic.installResultJson(
+                        installer = kind,
+                        status = "failure",
+                        taskId = taskId,
+                        message = "apk_path is required",
+                        errorCode = "invalid_artifact",
+                    ).toString(),
+                )
+            }
+            return
+        }
+        scope.launch {
+            val json = try {
+                val installed = if (kind == PrivilegedInstallLogic.KIND_ROOT_APK) {
+                    RootApkInstaller(context).install(paths, taskId, packageName)
+                } else {
+                    ShizukuApkInstaller(context).install(paths, taskId, packageName)
+                }
+                installPreferences.cleanupAfterInstall(installed, paths)
+            } catch (e: Exception) {
+                InstallLogic.installResultJson(
+                    installer = kind,
+                    status = "failure",
+                    taskId = taskId,
+                    message = e.message ?: "Install failed",
+                    errorCode = "session_failed",
+                )
+            }
+            mainHandler.post { result.success(json.toString()) }
+        }
+    }
+
     private fun installApkSession(args: Map<*, *>, result: MethodChannel.Result) {
         val paths = mutableListOf<String>()
         (args["apk_paths"] as? List<*>)?.forEach { item ->
@@ -323,7 +403,14 @@ class HostBridgeChannelHandler(
         val replied = java.util.concurrent.atomic.AtomicBoolean(false)
         fun reply(json: JSONObject) {
             if (replied.compareAndSet(false, true)) {
-                mainHandler.post { result.success(json.toString()) }
+                scope.launch {
+                    val cleaned = try {
+                        installPreferences.cleanupAfterInstall(json, paths)
+                    } catch (_: Exception) {
+                        json
+                    }
+                    mainHandler.post { result.success(cleaned.toString()) }
+                }
             }
         }
         if (paths.isEmpty()) {

@@ -110,6 +110,7 @@ class _RecordingHostBridge implements HostBridgeClient {
   _RecordingHostBridge({this.installStatus = 'success'});
 
   final String installStatus;
+  String installerMethod = 'system';
   final List<String> calls = <String>[];
   Map<String, Object?>? lastArgs;
 
@@ -167,6 +168,68 @@ class _RecordingHostBridge implements HostBridgeClient {
     calls.add('install.openExternal');
     return _result('external_open', 'handed_off');
   }
+
+  Map<String, Object?> _apkResult(
+    String installer,
+    List<String> apkPaths,
+    String? taskId,
+    String? packageName,
+  ) {
+    lastArgs = <String, Object?>{
+      'apk_paths': apkPaths,
+      'task_id': taskId,
+      'package_name': packageName,
+    };
+    return _result(installer, installStatus);
+  }
+
+  @override
+  Future<Map<String, Object?>> installRootApk({
+    required List<String> apkPaths,
+    String? taskId,
+    String? packageName,
+  }) async {
+    calls.add('install.rootApk');
+    return _apkResult('root_apk', apkPaths, taskId, packageName);
+  }
+
+  @override
+  Future<Map<String, Object?>> installShizukuApk({
+    required List<String> apkPaths,
+    String? taskId,
+    String? packageName,
+  }) async {
+    calls.add('install.shizukuApk');
+    return _apkResult('shizuku_apk', apkPaths, taskId, packageName);
+  }
+
+  @override
+  Future<Map<String, Object?>> installPreferences() async {
+    calls.add('install.preferences');
+    return <String, Object?>{
+      'installer_method': installerMethod,
+      'auto_delete_staged_artifact': false,
+    };
+  }
+
+  @override
+  Future<Map<String, Object?>> setInstallPreferences({
+    String? installerMethod,
+    bool? autoDeleteStagedArtifact,
+  }) async {
+    if (installerMethod != null) this.installerMethod = installerMethod;
+    return installPreferences();
+  }
+
+  @override
+  Future<Map<String, Object?>> shizukuStatus() async => const <String, Object?>{
+    'state': 'ready',
+    'ready': true,
+  };
+
+  @override
+  Future<Map<String, Object?>> shizukuRequestPermission() async =>
+      shizukuStatus();
 
   @override
   Future<bool> hasSecret(String ref) async => false;
@@ -324,7 +387,7 @@ void main() {
     await tester.tap(install);
     await tester.pumpAndSettle();
 
-    expect(host.calls, <String>['install.apkSession']);
+    expect(host.calls, <String>['install.preferences', 'install.apkSession']);
     expect(host.lastArgs!['apk_paths'], <String>[
       '/data/getter/downloads/task-apk/F-Droid.apk',
     ]);

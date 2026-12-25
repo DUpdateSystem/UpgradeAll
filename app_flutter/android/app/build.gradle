@@ -91,6 +91,9 @@ dependencies {
     implementation project(':getter_bridge')
     implementation "androidx.core:core:1.16.0"
     implementation "com.auroraoss:gplayapi:4.0.1"
+    // Shizuku APK installer (M2, gap #12); same version as legacy core-installer.
+    implementation "dev.rikka.shizuku:api:13.1.5"
+    implementation "dev.rikka.shizuku:provider:13.1.5"
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0"
     testImplementation "junit:junit:4.13.2"
     testImplementation "org.json:json:20250517"

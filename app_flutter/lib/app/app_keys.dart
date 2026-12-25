@@ -182,6 +182,23 @@ class AppKeys {
   static const themeModeTile = ValueKey<String>('settings.theme_mode');
   static const dynamicColorSwitch = ValueKey<String>('settings.dynamic_color');
   static const languageTile = ValueKey<String>('settings.language');
+  static const installationSettings = ValueKey<String>('settings.installation');
+  static const installerMethodTile = ValueKey<String>(
+    'settings.installer_method',
+  );
+  static const installerWarning = ValueKey<String>(
+    'settings.installer_warning',
+  );
+  static const shizukuStatusTile = ValueKey<String>('settings.shizuku_status');
+  static const shizukuStatusBadge = ValueKey<String>('settings.shizuku_badge');
+  static const shizukuRequestPermission = ValueKey<String>(
+    'settings.shizuku_request_permission',
+  );
+  static const rootStatusTile = ValueKey<String>('settings.root_status');
+  static const rootStatusBadge = ValueKey<String>('settings.root_badge');
+  static const autoDeleteStagedSwitch = ValueKey<String>(
+    'settings.auto_delete_staged',
+  );
   static ValueKey<String> updateRow(String packageId) =>
       ValueKey<String>('state.update.$packageId');
   static ValueKey<String> rowCheckbox(String packageId) =>

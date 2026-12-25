@@ -77,6 +77,36 @@ abstract interface class HostBridgeClient {
     required String path,
     String? mimeType,
   });
+
+  /// Installs one APK or split APKs through root (`su` + `pm install-*`).
+  Future<Map<String, Object?>> installRootApk({
+    required List<String> apkPaths,
+    String? taskId,
+    String? packageName,
+  });
+
+  /// Installs one APK or split APKs through the Shizuku shell.
+  Future<Map<String, Object?>> installShizukuApk({
+    required List<String> apkPaths,
+    String? taskId,
+    String? packageName,
+  });
+
+  /// Persisted installer preferences: `installer_method`
+  /// (`system` / `shizuku` / `root`) and `auto_delete_staged_artifact`.
+  Future<Map<String, Object?>> installPreferences();
+
+  Future<Map<String, Object?>> setInstallPreferences({
+    String? installerMethod,
+    bool? autoDeleteStagedArtifact,
+  });
+
+  /// Shizuku state: `state` (ready / permission_required / permission_denied /
+  /// not_running / not_installed), `ready`, `binder_alive`, ...
+  Future<Map<String, Object?>> shizukuStatus();
+
+  /// Asks the user for Shizuku permission and returns the resulting status.
+  Future<Map<String, Object?>> shizukuRequestPermission();
 }
 
 /// Default [MethodChannel]-backed implementation talking to
@@ -170,6 +200,48 @@ class MethodChannelHostBridgeClient implements HostBridgeClient {
     'path': path,
     'mime_type': ?mimeType,
   });
+
+  @override
+  Future<Map<String, Object?>> installRootApk({
+    required List<String> apkPaths,
+    String? taskId,
+    String? packageName,
+  }) => _invokeJson('install.rootApk', <String, Object?>{
+    'apk_paths': apkPaths,
+    'task_id': ?taskId,
+    'package_name': ?packageName,
+  });
+
+  @override
+  Future<Map<String, Object?>> installShizukuApk({
+    required List<String> apkPaths,
+    String? taskId,
+    String? packageName,
+  }) => _invokeJson('install.shizukuApk', <String, Object?>{
+    'apk_paths': apkPaths,
+    'task_id': ?taskId,
+    'package_name': ?packageName,
+  });
+
+  @override
+  Future<Map<String, Object?>> installPreferences() =>
+      _invokeJson('install.preferences');
+
+  @override
+  Future<Map<String, Object?>> setInstallPreferences({
+    String? installerMethod,
+    bool? autoDeleteStagedArtifact,
+  }) => _invokeJson('install.setPreferences', <String, Object?>{
+    'installer_method': ?installerMethod,
+    'auto_delete_staged_artifact': ?autoDeleteStagedArtifact,
+  });
+
+  @override
+  Future<Map<String, Object?>> shizukuStatus() => _invokeJson('shizuku.status');
+
+  @override
+  Future<Map<String, Object?>> shizukuRequestPermission() =>
+      _invokeJson('shizuku.requestPermission');
 
   Future<Map<String, Object?>> _invokeJson(
     String method, [

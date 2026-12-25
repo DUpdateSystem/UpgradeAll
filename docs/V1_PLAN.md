@@ -19,7 +19,7 @@ Status: living document on `rewrite/flutter-getter-spine`. Last updated 2026-12-
 
 ## 1. Current state
 
-`rewrite/flutter-getter-spine` is at `c699df5d` (#564), up to date with `origin/master`. Super-PR #514 stays open and unmerged until M5 and owner review.
+`rewrite/flutter-getter-spine` is at `ba68b538` (#565), up to date with `origin/master`. Super-PR #514 stays open and unmerged until M5 and owner review.
 
 ### 1.1 Merged slices
 
@@ -35,6 +35,7 @@ Status: living document on `rewrite/flutter-getter-spine`. Last updated 2026-12-
 | #562 | `4b10eae1` | `gplayapi` 4.0.1 `PlayBridgeClient` (anonymous-first) and Keystore-backed `HostSecretStore`. |
 | #563 | `a9db2818` | Submodule → getter `6840cdb1` (32-bit `mlua::Integer` fix); Play / Keystore / Magisk root-module host bridges (`RootModulesBridge`, `HostBridgeChannelHandler`). |
 | #564 | `c699df5d` | Unified provider setup UI (declarative setup steps) and Play WebView login. |
+| #565 | `ba68b538` | M2 first install loop: Android `PackageInstaller` session for single/split APKs with result callback, SAF export, external open, Magisk/KernelSU/APatch module install through `RootModulesBridge`, Tasks page install actions, api_proxy `task_prepare_install` / `task_install_result`. |
 
 Earlier in this branch: `origin/master` merge (`90c95ae8`), legacy rule converter (`540c320c`), committed api_proxy `Cargo.lock` (`290ffa6d`), and this plan (`97ae8529`).
 
@@ -87,8 +88,8 @@ Legend: ✅ done · 🟡 partial · ❌ missing. Sizes are rough (S < 300 LOC, M
 | 9 | Download (background, resume) | 🟡 | getter `download.rs` (runtime task, foreground) | Range/resume, retries, Android foreground service/WorkManager, external downloader option | M–L |
 | 10 | Installer: normal (PackageInstaller session) | 🟡 | `ApkSessionInstaller.kt`, `PackageInstallerStatusReceiver.kt`, `InstallLogic.kt`; api_proxy `task_prepare_install` / `task_install_result`; Tasks page Install action | Device/emulator install test; unknown-sources permission prompt UI; Shizuku/root APK installers | M |
 | 11 | Installer: SAF / external file | ✅ | `ArtifactExport.kt` (`install.exportSaf` via `ACTION_CREATE_DOCUMENT`, `install.openExternal` via `FileProvider`); Tasks page “Save to…” / “Open with another app” | — | S |
-| 12 | Installer: Shizuku | ❌ | legacy `core-installer/.../ApkShizukuInstaller.kt` | Port to bridge | M |
-| 13 | Installer: root | ❌ | legacy `core-shell`, `ApkSystemInstaller.kt` | Port to bridge | S–M |
+| 12 | Installer: Shizuku | ✅ | `ShizukuApkInstaller.kt` (Shizuku 13.1.5 public AIDL `IShizukuService.newProcess`, `pm install-*` sessions), `shizuku.status` / `shizuku.requestPermission`, Settings Shizuku badge | Device test with Shizuku running | M |
+| 13 | Installer: root | ✅ | `RootApkInstaller.kt` (`su -c` + `pm install-create` / `install-write` / `install-commit`, abandon on failure) for single and split APKs | Device test on a rooted device | S–M |
 | 14 | Background checks | ❌ | Settings shows a disabled "preview" switch | WorkManager periodic job calling getter startup/check; battery/network constraints | M |
 | 15 | Notifications | ❌ | Settings shows `apiMissingBody('scheduler / notifications')` | Update-available + download/install progress notifications; channels | S–M |
 | 16 | UI parity (main screens) | 🟡 | MD3 UI (`app_flutter/lib/features/*`) per `UI_MD3_SPEC.md` | see §2.1 | M–L |
@@ -119,8 +120,8 @@ Legend: ✅ done · 🟡 partial · ❌ missing. Sizes are rough (S < 300 LOC, M
 | --- | --- |
 | `language_locale_code`, `locale_custom` | ✅ language setting |
 | `background_sync_time`, `auto_start_update` | M3 (WorkManager) |
-| `auto_install`, `install_apk_api` | M2 (installer choice: system / Shizuku / root) |
-| `auto_delete_file`, `auto_dump_download_file` | M2 (staged artifact cleanup) |
+| `auto_install`, `install_apk_api` | 🟡 `install_apk_api`: Settings → Installation installer choice (system / Shizuku / root), persisted in host SharedPreferences and used by Tasks install routing; `auto_install` still M2 |
+| `auto_delete_file`, `auto_dump_download_file` | 🟡 `auto_delete_file`: Settings toggle (default off); after a successful install the host deletes only staged files inside getter staging (`getter/var/cache/distfiles`, legacy `getter/downloads`); `auto_dump_download_file` still M2 |
 | `download_max_task_num`, `download_thread_num`, `download_auto_retry_max_attempts` | M2 (getter runtime limits) |
 | `enforce_use_external_downloader`, `external_downloader_package_name` | M4 (optional) |
 | `applications_ignore_system_app` | ✅ scan option `include_system_apps` |
