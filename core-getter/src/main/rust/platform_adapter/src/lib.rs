@@ -13,6 +13,25 @@ pub mod android;
 pub const INSTALLED_INVENTORY_FORMAT: &str = "upgradeall-installed-inventory";
 pub const INSTALLED_INVENTORY_VERSION: u32 = 1;
 
+/// Integer status codes returned by Kotlin `SecretStoreBridge`.
+pub const SECRET_BRIDGE_RESULT_OK: i32 = 0;
+pub const SECRET_BRIDGE_RESULT_FALSE: i32 = 0;
+pub const SECRET_BRIDGE_RESULT_TRUE: i32 = 1;
+pub const SECRET_BRIDGE_RESULT_UNAVAILABLE: i32 = -1;
+pub const SECRET_BRIDGE_RESULT_INVALID_REF: i32 = -2;
+pub const SECRET_BRIDGE_RESULT_ERROR: i32 = -3;
+
+/// Error returned when calling the Android host secret store bridge.
+///
+/// Messages intentionally never include raw credential values.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum SecretBridgeError {
+    #[error("invalid secret_ref")]
+    InvalidRef,
+    #[error("secret store bridge unavailable: {0}")]
+    Unavailable(String),
+}
+
 /// A small Rust-owned interface for platform capabilities.
 ///
 /// Implementations return platform facts only. Callers must not infer getter
@@ -46,6 +65,8 @@ pub struct InstalledInventoryScanOptions {
     pub include_system_apps: bool,
     #[serde(default)]
     pub include_self: bool,
+    #[serde(default)]
+    pub include_magisk_modules: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -76,10 +97,9 @@ impl InstalledInventory {
 
 /// Getter-compatible installed inventory facts produced by platform code.
 ///
-/// Android platform adapters emit raw package names and metadata only. They do
-/// not normalize to `android/<package>` package ids. Magisk facts are excluded
-/// from this PackageManager adapter surface and need a separate capability
-/// decision.
+/// Android platform adapters emit raw package/module identifiers and metadata
+/// only. They do not normalize to `android/<package>` or `magisk/<id>` package
+/// ids.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum InstalledInventoryItem {
@@ -87,6 +107,15 @@ pub enum InstalledInventoryItem {
         package_name: String,
         #[serde(default)]
         label: Option<String>,
+        #[serde(default)]
+        version_name: Option<String>,
+        #[serde(default)]
+        version_code: Option<i64>,
+    },
+    MagiskModule {
+        module_id: String,
+        #[serde(default)]
+        name: Option<String>,
         #[serde(default)]
         version_name: Option<String>,
         #[serde(default)]
@@ -108,6 +137,70 @@ pub struct PlatformDiagnostic {
     pub message: String,
     #[serde(default)]
     pub detail: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DetectedRootManager {
+    pub kind: String,
+    pub binary_path: String,
+    #[serde(default)]
+    pub version: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RootDetectResult {
+    #[serde(default)]
+    pub root: bool,
+    #[serde(default)]
+    pub detected: bool,
+    #[serde(default)]
+    pub manager: Option<String>,
+    #[serde(default)]
+    pub managers: Vec<DetectedRootManager>,
+    #[serde(default)]
+    pub error: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RootModuleRecord {
+    #[serde(default)]
+    pub kind: String,
+    pub module_id: String,
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub version_name: Option<String>,
+    #[serde(default)]
+    pub version_code: Option<i64>,
+    #[serde(default)]
+    pub enabled: bool,
+    #[serde(default)]
+    pub pending_reboot: bool,
+    #[serde(default)]
+    pub remove_marked: bool,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RootModuleListResult {
+    pub status: String,
+    #[serde(default)]
+    pub modules: Vec<RootModuleRecord>,
+    #[serde(default)]
+    pub error: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RootModuleInstallResult {
+    pub status: String,
+    #[serde(default)]
+    pub manager: Option<String>,
+    pub exit_code: i32,
+    #[serde(default)]
+    pub stdout: String,
+    #[serde(default)]
+    pub stderr: String,
+    #[serde(default)]
+    pub error: Option<String>,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -132,10 +225,12 @@ mod tests {
 
         assert!(!options.include_system_apps);
         assert!(!options.include_self);
+        assert!(!options.include_magisk_modules);
 
         let json = serde_json::to_value(options).expect("serialize options");
         assert_eq!(json["include_system_apps"], false);
         assert_eq!(json["include_self"], false);
+        assert_eq!(json["include_magisk_modules"], false);
     }
 
     #[test]
@@ -154,6 +249,75 @@ mod tests {
         assert_eq!(json["items"][0]["kind"], "android_package");
         assert_eq!(json["items"][0]["package_name"], "org.fdroid.fdroid");
         assert!(json["items"][0].get("package_id").is_none());
+    }
+
+    #[test]
+    fn inventory_serializes_magisk_module_compatible_with_getter_core() {
+        let inventory = InstalledInventory::new(vec![InstalledInventoryItem::MagiskModule {
+            module_id: "zygisk_lsposed".to_owned(),
+            name: Some("LSPosed".to_owned()),
+            version_name: Some("v1.9.2".to_owned()),
+            version_code: Some(7024),
+        }]);
+
+        let json = serde_json::to_string(&inventory).expect("serialize magisk inventory");
+        let getter_inventory: getter_core::autogen::InstalledInventory =
+            serde_json::from_str(&json).expect("getter-core should accept magisk_module");
+        getter_core::autogen::validate_installed_inventory(&getter_inventory)
+            .expect("inventory format/version should match getter core");
+        assert_eq!(getter_inventory.items.len(), 1);
+    }
+
+    #[test]
+    fn root_bridge_payloads_deserialize_cleanly() {
+        let detect: RootDetectResult = serde_json::from_str(
+            r#"{
+              "root": true,
+              "detected": true,
+              "manager": "kernelsu",
+              "managers": [{"kind":"kernelsu","binary_path":"/data/adb/ksud","version":"ksud 3.3.2"}],
+              "error": null
+            }"#,
+        )
+        .expect("deserialize detect");
+        assert!(detect.detected);
+        assert_eq!(detect.manager.as_deref(), Some("kernelsu"));
+        assert_eq!(detect.managers.len(), 1);
+
+        let list: RootModuleListResult = serde_json::from_str(
+            r#"{
+              "status": "ok",
+              "modules": [{
+                "kind": "magisk_module",
+                "module_id": "zygisk_sui",
+                "name": "Sui",
+                "version_name": "v13.6.0",
+                "version_code": 13600,
+                "enabled": true,
+                "pending_reboot": true,
+                "remove_marked": false
+              }],
+              "error": null
+            }"#,
+        )
+        .expect("deserialize module list");
+        assert_eq!(list.status, "ok");
+        assert!(list.modules[0].pending_reboot);
+        assert_eq!(list.modules[0].version_code, Some(13600));
+
+        let install: RootModuleInstallResult = serde_json::from_str(
+            r#"{
+              "status": "ok",
+              "manager": "magisk",
+              "exit_code": 0,
+              "stdout": "done",
+              "stderr": "",
+              "error": null
+            }"#,
+        )
+        .expect("deserialize install result");
+        assert_eq!(install.exit_code, 0);
+        assert_eq!(install.manager.as_deref(), Some("magisk"));
     }
 
     #[test]

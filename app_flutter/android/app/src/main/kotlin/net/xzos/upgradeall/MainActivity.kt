@@ -20,6 +20,8 @@ class MainActivity : FlutterActivity() {
     private var runtimeEventSink: EventChannel.EventSink? = null
     private val nativeLib by lazy { NativeLib() }
     private var hostBridgeHandler: HostBridgeChannelHandler? = null
+    @Volatile
+    private var bridgeInitialized = false
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -48,7 +50,9 @@ class MainActivity : FlutterActivity() {
         ).setMethodCallHandler { call, result ->
             when (call.method) {
                 "initializeBridge" -> runGetterBridge(result) {
-                    nativeLib.initializeBridge(applicationContext)
+                    val response = nativeLib.initializeBridge(applicationContext)
+                    bridgeInitialized = true
+                    response
                 }
 
                 "prepareInstall" -> runGetterBridge(result) {
@@ -140,6 +144,7 @@ class MainActivity : FlutterActivity() {
                 }
 
                 "startup" -> runGetterBridge(result) {
+                    bridgeInitialized = true
                     nativeLib.startup(
                         applicationContext,
                         GetterBridgeRequestBuilder.startupRequest(
@@ -154,6 +159,7 @@ class MainActivity : FlutterActivity() {
                 }
 
                 "runtimeOperation" -> runGetterBridge(result, emitRuntimeNotifications = true) {
+                    ensureBridgeInitialized()
                     nativeLib.runtimeOperation(runtimeOperationRequest(call))
                 }
 
@@ -162,6 +168,7 @@ class MainActivity : FlutterActivity() {
                         ?: throw IllegalArgumentException("jsonRpc arguments are required")
                     val request = args["request"] as? String
                         ?: throw IllegalArgumentException("request is required")
+                    ensureBridgeInitialized()
                     nativeLib.jsonRpc(getterDataDir().absolutePath, request)
                 }
 
@@ -343,6 +350,13 @@ class MainActivity : FlutterActivity() {
             emptyList()
         } catch (_: Exception) {
             emptyList()
+        }
+    }
+
+    private fun ensureBridgeInitialized() {
+        if (!bridgeInitialized) {
+            nativeLib.initializeBridge(applicationContext)
+            bridgeInitialized = true
         }
     }
 

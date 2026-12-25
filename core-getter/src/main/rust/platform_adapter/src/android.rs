@@ -6,15 +6,21 @@
 
 use crate::{
     InstalledInventoryScanOptions, InstalledInventoryScanResult, PlatformAdapter,
-    PlatformAdapterError,
+    PlatformAdapterError, RootDetectResult, RootModuleInstallResult, RootModuleListResult,
+    SecretBridgeError, SECRET_BRIDGE_RESULT_FALSE, SECRET_BRIDGE_RESULT_INVALID_REF,
+    SECRET_BRIDGE_RESULT_OK, SECRET_BRIDGE_RESULT_TRUE, SECRET_BRIDGE_RESULT_UNAVAILABLE,
 };
 use jni::objects::{GlobalRef, JClass, JObject, JString, JValue};
 use jni::{JNIEnv, JavaVM};
 use once_cell::sync::OnceCell;
+use serde_json::json;
 
 static RUNTIME: OnceCell<AndroidRuntime> = OnceCell::new();
 const INSTALLED_INVENTORY_PROVIDER_CLASS: &str =
     "net.xzos.upgradeall.getter.platform.InstalledInventoryProvider";
+const SECRET_STORE_BRIDGE_CLASS: &str = "net.xzos.upgradeall.getter.platform.SecretStoreBridge";
+const GOOGLE_PLAY_BRIDGE_CLASS: &str = "net.xzos.upgradeall.getter.platform.GooglePlayBridge";
+const ROOT_MODULES_BRIDGE_CLASS: &str = "net.xzos.upgradeall.getter.platform.RootModulesBridge";
 
 struct AndroidRuntime {
     java_vm: JavaVM,
@@ -80,7 +86,7 @@ fn runtime_from_env(
     })
 }
 
-/// Android implementation placeholder for platform capabilities.
+/// Android implementation of platform capabilities.
 #[derive(Debug, Default)]
 pub struct AndroidPlatformAdapter;
 
@@ -117,7 +123,10 @@ impl PlatformAdapter for AndroidPlatformAdapter {
                     &[JValue::Object(&context), JValue::Object(&options_json)],
                 )
                 .and_then(|value| value.l())
-                .map_err(|error| PlatformAdapterError::Jni(error.to_string()))?;
+                .map_err(|error| {
+                    clear_pending_exception(env);
+                    PlatformAdapterError::Jni(error.to_string())
+                })?;
             let result_json = java_string(env, result)?;
 
             serde_json::from_str(&result_json).map_err(|error| {
@@ -126,6 +135,268 @@ impl PlatformAdapter for AndroidPlatformAdapter {
                 ))
             })
         })
+    }
+}
+
+pub fn secret_store_is_registered() -> bool {
+    with_attached_env(|env, runtime| {
+        let bridge_class = JClass::from(load_class(env, runtime, SECRET_STORE_BRIDGE_CLASS)?);
+        let registered = env
+            .call_static_method(bridge_class, "isRegistered", "()Z", &[])
+            .and_then(|value| value.z())
+            .map_err(|error| {
+                clear_pending_exception(env);
+                PlatformAdapterError::Jni(error.to_string())
+            })?;
+        Ok(registered)
+    })
+    .unwrap_or(false)
+}
+
+pub fn secret_store_has(secret_ref: &str) -> Result<bool, SecretBridgeError> {
+    let code = with_attached_env(|env, runtime| {
+        let bridge_class = JClass::from(load_class(env, runtime, SECRET_STORE_BRIDGE_CLASS)?);
+        let ref_obj = JObject::from(
+            env.new_string(secret_ref)
+                .map_err(|error| PlatformAdapterError::Jni(error.to_string()))?,
+        );
+        env.call_static_method(
+            bridge_class,
+            "has",
+            "(Ljava/lang/String;)I",
+            &[JValue::Object(&ref_obj)],
+        )
+        .and_then(|value| value.i())
+        .map_err(|error| {
+            clear_pending_exception(env);
+            PlatformAdapterError::Jni(error.to_string())
+        })
+    })
+    .map_err(|error| SecretBridgeError::Unavailable(error.to_string()))?;
+
+    match code {
+        SECRET_BRIDGE_RESULT_TRUE => Ok(true),
+        SECRET_BRIDGE_RESULT_FALSE => Ok(false),
+        SECRET_BRIDGE_RESULT_INVALID_REF => Err(SecretBridgeError::InvalidRef),
+        SECRET_BRIDGE_RESULT_UNAVAILABLE => {
+            Err(SecretBridgeError::Unavailable("not registered".to_owned()))
+        }
+        _ => Err(SecretBridgeError::Unavailable(
+            "store read failed".to_owned(),
+        )),
+    }
+}
+
+pub fn secret_store_put(secret_ref: &str, value: &str) -> Result<(), SecretBridgeError> {
+    let code = with_attached_env(|env, runtime| {
+        let bridge_class = JClass::from(load_class(env, runtime, SECRET_STORE_BRIDGE_CLASS)?);
+        let ref_obj = JObject::from(
+            env.new_string(secret_ref)
+                .map_err(|error| PlatformAdapterError::Jni(error.to_string()))?,
+        );
+        let val_obj = JObject::from(
+            env.new_string(value)
+                .map_err(|error| PlatformAdapterError::Jni(error.to_string()))?,
+        );
+        env.call_static_method(
+            bridge_class,
+            "put",
+            "(Ljava/lang/String;Ljava/lang/String;)I",
+            &[JValue::Object(&ref_obj), JValue::Object(&val_obj)],
+        )
+        .and_then(|res| res.i())
+        .map_err(|error| {
+            clear_pending_exception(env);
+            PlatformAdapterError::Jni(error.to_string())
+        })
+    })
+    .map_err(|_| SecretBridgeError::Unavailable("JNI call failed".to_owned()))?;
+
+    match code {
+        SECRET_BRIDGE_RESULT_OK => Ok(()),
+        SECRET_BRIDGE_RESULT_INVALID_REF => Err(SecretBridgeError::InvalidRef),
+        SECRET_BRIDGE_RESULT_UNAVAILABLE => {
+            Err(SecretBridgeError::Unavailable("not registered".to_owned()))
+        }
+        _ => Err(SecretBridgeError::Unavailable(
+            "store write failed".to_owned(),
+        )),
+    }
+}
+
+pub fn secret_store_delete(secret_ref: &str) -> Result<bool, SecretBridgeError> {
+    let code = with_attached_env(|env, runtime| {
+        let bridge_class = JClass::from(load_class(env, runtime, SECRET_STORE_BRIDGE_CLASS)?);
+        let ref_obj = JObject::from(
+            env.new_string(secret_ref)
+                .map_err(|error| PlatformAdapterError::Jni(error.to_string()))?,
+        );
+        env.call_static_method(
+            bridge_class,
+            "delete",
+            "(Ljava/lang/String;)I",
+            &[JValue::Object(&ref_obj)],
+        )
+        .and_then(|value| value.i())
+        .map_err(|error| {
+            clear_pending_exception(env);
+            PlatformAdapterError::Jni(error.to_string())
+        })
+    })
+    .map_err(|error| SecretBridgeError::Unavailable(error.to_string()))?;
+
+    match code {
+        SECRET_BRIDGE_RESULT_TRUE => Ok(true),
+        SECRET_BRIDGE_RESULT_FALSE => Ok(false),
+        SECRET_BRIDGE_RESULT_INVALID_REF => Err(SecretBridgeError::InvalidRef),
+        SECRET_BRIDGE_RESULT_UNAVAILABLE => {
+            Err(SecretBridgeError::Unavailable("not registered".to_owned()))
+        }
+        _ => Err(SecretBridgeError::Unavailable(
+            "store delete failed".to_owned(),
+        )),
+    }
+}
+
+/// Host-only secret read across JNI. Returned value must never be logged or
+/// passed to Lua or RPC responses.
+pub fn secret_store_get_for_host(secret_ref: &str) -> Result<Option<String>, SecretBridgeError> {
+    with_attached_env(|env, runtime| {
+        let bridge_class = JClass::from(load_class(env, runtime, SECRET_STORE_BRIDGE_CLASS)?);
+        let ref_obj = JObject::from(
+            env.new_string(secret_ref)
+                .map_err(|error| PlatformAdapterError::Jni(error.to_string()))?,
+        );
+        let result = env
+            .call_static_method(
+                bridge_class,
+                "getForHost",
+                "(Ljava/lang/String;)Ljava/lang/String;",
+                &[JValue::Object(&ref_obj)],
+            )
+            .and_then(|value| value.l())
+            .map_err(|error| {
+                clear_pending_exception(env);
+                PlatformAdapterError::Jni(error.to_string())
+            })?;
+        if result.is_null() {
+            return Ok(None);
+        }
+        java_string(env, result).map(Some)
+    })
+    .map_err(|_| SecretBridgeError::Unavailable("JNI call failed".to_owned()))
+}
+
+pub fn google_play_is_available() -> bool {
+    with_attached_env(|env, runtime| {
+        let bridge_class = JClass::from(load_class(env, runtime, GOOGLE_PLAY_BRIDGE_CLASS)?);
+        let available = env
+            .call_static_method(bridge_class, "isAvailable", "()Z", &[])
+            .and_then(|value| value.z())
+            .map_err(|error| {
+                clear_pending_exception(env);
+                PlatformAdapterError::Jni(error.to_string())
+            })?;
+        Ok(available)
+    })
+    .unwrap_or(false)
+}
+
+pub fn google_play_probe_anonymous() -> Result<String, PlatformAdapterError> {
+    call_static_string_no_arg(GOOGLE_PLAY_BRIDGE_CLASS, "probeAnonymous")
+}
+
+pub fn google_play_fetch_release(request_json: &str) -> Result<String, PlatformAdapterError> {
+    call_static_string_one_arg(GOOGLE_PLAY_BRIDGE_CLASS, "fetchRelease", request_json)
+}
+
+pub fn root_modules_detect(force_refresh: bool) -> Result<RootDetectResult, PlatformAdapterError> {
+    let method = if force_refresh {
+        "detectForce"
+    } else {
+        "detect"
+    };
+    let raw = call_static_string_no_arg(ROOT_MODULES_BRIDGE_CLASS, method)?;
+    serde_json::from_str(&raw).map_err(|error| {
+        PlatformAdapterError::MalformedResponse(format!(
+            "Android root modules bridge returned invalid detect JSON: {error}"
+        ))
+    })
+}
+
+pub fn root_modules_list() -> Result<RootModuleListResult, PlatformAdapterError> {
+    let raw = call_static_string_no_arg(ROOT_MODULES_BRIDGE_CLASS, "listModules")?;
+    serde_json::from_str(&raw).map_err(|error| {
+        PlatformAdapterError::MalformedResponse(format!(
+            "Android root modules bridge returned invalid module list JSON: {error}"
+        ))
+    })
+}
+
+pub fn root_modules_install(
+    zip_path: &str,
+    manager: Option<&str>,
+) -> Result<RootModuleInstallResult, PlatformAdapterError> {
+    let payload = json!({
+        "zip_path": zip_path,
+        "manager": manager,
+    })
+    .to_string();
+    let raw = call_static_string_one_arg(ROOT_MODULES_BRIDGE_CLASS, "installModule", &payload)?;
+    serde_json::from_str(&raw).map_err(|error| {
+        PlatformAdapterError::MalformedResponse(format!(
+            "Android root modules bridge returned invalid install JSON: {error}"
+        ))
+    })
+}
+
+fn call_static_string_no_arg(
+    class_name: &str,
+    method_name: &str,
+) -> Result<String, PlatformAdapterError> {
+    with_attached_env(|env, runtime| {
+        let class = JClass::from(load_class(env, runtime, class_name)?);
+        let result = env
+            .call_static_method(class, method_name, "()Ljava/lang/String;", &[])
+            .and_then(|value| value.l())
+            .map_err(|error| {
+                clear_pending_exception(env);
+                PlatformAdapterError::Jni(error.to_string())
+            })?;
+        java_string(env, result)
+    })
+}
+
+fn call_static_string_one_arg(
+    class_name: &str,
+    method_name: &str,
+    arg: &str,
+) -> Result<String, PlatformAdapterError> {
+    with_attached_env(|env, runtime| {
+        let class = JClass::from(load_class(env, runtime, class_name)?);
+        let arg_obj = JObject::from(
+            env.new_string(arg)
+                .map_err(|error| PlatformAdapterError::Jni(error.to_string()))?,
+        );
+        let result = env
+            .call_static_method(
+                class,
+                method_name,
+                "(Ljava/lang/String;)Ljava/lang/String;",
+                &[JValue::Object(&arg_obj)],
+            )
+            .and_then(|value| value.l())
+            .map_err(|error| {
+                clear_pending_exception(env);
+                PlatformAdapterError::Jni(error.to_string())
+            })?;
+        java_string(env, result)
+    })
+}
+
+fn clear_pending_exception(env: &mut JNIEnv<'_>) {
+    if matches!(env.exception_check(), Ok(true)) {
+        let _ = env.exception_clear();
     }
 }
 
@@ -158,7 +429,10 @@ fn load_class<'local>(
             &[jni::objects::JValue::Object(&JObject::from(name))],
         )
         .and_then(|value| value.l())
-        .map_err(|error| PlatformAdapterError::Jni(error.to_string()))?;
+        .map_err(|error| {
+            clear_pending_exception(env);
+            PlatformAdapterError::Jni(error.to_string())
+        })?;
     Ok(class)
 }
 
