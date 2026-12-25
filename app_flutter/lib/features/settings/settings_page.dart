@@ -6,6 +6,9 @@ import '../../app/services.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets.dart';
 import '../autogen/installed_autogen_page.dart';
+import '../config/config_overview_page.dart';
+import '../config/config_widgets.dart';
+import '../config/hooks_page.dart';
 import '../onboarding/migration_page.dart';
 import '../sources/sources_page.dart';
 import 'logs_page.dart';
@@ -135,6 +138,29 @@ class SettingsPage extends StatelessWidget {
                 onChanged: null,
               ),
               const DevicesSection(),
+              SectionHeader(l10n.settingsConfiguration),
+              ListTile(
+                key: AppKeys.openConfiguration,
+                leading: const Icon(Icons.tune_outlined),
+                title: Text(l10n.configurationTitle),
+                subtitle: Text(l10n.configurationBody),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => push(const ConfigOverviewPage()),
+              ),
+              ListTile(
+                leading: const Icon(Icons.webhook_outlined),
+                title: Text(l10n.configHooksTitle),
+                subtitle: Text(l10n.configHooksBody),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () {
+                  final client = configRpcClientFor(services.getter);
+                  if (client == null) {
+                    push(const ConfigOverviewPage());
+                    return;
+                  }
+                  push(HooksPage(client: client));
+                },
+              ),
               SectionHeader(l10n.settingsData),
               ListTile(
                 key: AppKeys.openMigration,

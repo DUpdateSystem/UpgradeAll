@@ -200,9 +200,7 @@ class AppKeys {
       ValueKey<String>('action.task.$taskId.$action');
   static ValueKey<String> providerRow(String providerId) =>
       ValueKey<String>('state.provider.$providerId');
-  static const grantConfirmSheet = ValueKey<String>(
-    'dialog.grant_permissions',
-  );
+  static const grantConfirmSheet = ValueKey<String>('dialog.grant_permissions');
   static const confirmGrant = ValueKey<String>('action.confirm_grant');
   static const cancelGrant = ValueKey<String>('action.cancel_grant');
   static const grantAllPending = ValueKey<String>('action.grant_all_pending');
@@ -218,4 +216,64 @@ class AppKeys {
     String sourceId,
     String permissionId,
   ) => ValueKey<String>('action.revoke.$sourceId.$permissionId');
+  // --- Slice 2a: config / entries / hooks / raw editor / repo sync ---
+  static const configRoute = ValueKey<String>('route.config');
+  static const configRawFileRoute = ValueKey<String>('route.config_raw_file');
+  static const configEntriesRoute = ValueKey<String>('route.config_entries');
+  static const hooksRoute = ValueKey<String>('route.hooks');
+  static const openConfiguration = ValueKey<String>(
+    'action.open_configuration',
+  );
+  static const openHooks = ValueKey<String>('action.open_hooks');
+  static const configSimpleControls = ValueKey<String>(
+    'state.config_simple_controls',
+  );
+  static const configAdvancedCard = ValueKey<String>(
+    'state.config_advanced_card',
+  );
+  static const configMakeOptsSlider = ValueKey<String>(
+    'input.config_makeopts_slider',
+  );
+  static const configMakeOptsValue = ValueKey<String>(
+    'state.config_makeopts_value',
+  );
+  static const configMakeOptsPreservedNotice = ValueKey<String>(
+    'state.config_makeopts_preserved',
+  );
+  static const configHttpProxyField = ValueKey<String>(
+    'input.config_http_proxy',
+  );
+  static const configHttpsProxyField = ValueKey<String>(
+    'input.config_https_proxy',
+  );
+  static const configSaveProxy = ValueKey<String>('action.config_save_proxy');
+  static const configConflictBanner = ValueKey<String>(
+    'state.config_conflict_banner',
+  );
+  static const configReloadButton = ValueKey<String>('action.config_reload');
+  static const configRawEditorField = ValueKey<String>(
+    'input.config_raw_editor',
+  );
+  static const configRawSaveButton = ValueKey<String>('action.config_raw_save');
+  static const configAddEntryButton = ValueKey<String>(
+    'action.config_add_entry',
+  );
+  static const repoSyncButton = ValueKey<String>('action.repo_sync');
+  static const repoSyncSheet = ValueKey<String>('dialog.repo_sync');
+  static ValueKey<String> repoSyncRow(String repo) =>
+      ValueKey<String>('state.repo_sync.$repo');
+  static ValueKey<String> hookFileSwitch(String file) =>
+      ValueKey<String>('action.hook_file_switch.$file');
+  static ValueKey<String> hookFunctionSwitch(String file, String fn) =>
+      ValueKey<String>('action.hook_fn_switch.$file.$fn');
+  static ValueKey<String> hookOpenEditor(String file) =>
+      ValueKey<String>('action.hook_open_editor.$file');
+  static ValueKey<String> configFileTile(String path) =>
+      ValueKey<String>('state.config_file.$path');
+  static ValueKey<String> configEntryCard(int line) =>
+      ValueKey<String>('state.config_entry.$line');
+  static ValueKey<String> configEntryPinBadge(int line) =>
+      ValueKey<String>('state.config_entry_pin.$line');
+  static ValueKey<String> configEntryVersionBadge(int line) =>
+      ValueKey<String>('state.config_entry_version.$line');
 }
