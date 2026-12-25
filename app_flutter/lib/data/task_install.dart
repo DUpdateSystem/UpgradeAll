@@ -179,6 +179,49 @@ class PlatformInstallResult {
 /// What the user chose to do with a downloaded artifact.
 enum InstallAction { install, exportSaf, openExternal }
 
+/// APK installer selected in Settings (legacy `install_apk_api`).
+enum InstallerMethod {
+  system,
+  shizuku,
+  root;
+
+  String get wireName => name;
+
+  String get label => switch (this) {
+    InstallerMethod.system => 'System',
+    InstallerMethod.shizuku => 'Shizuku',
+    InstallerMethod.root => 'Root',
+  };
+
+  /// Accepts current and legacy persisted values; unknown values use system.
+  static InstallerMethod parse(Object? value) {
+    final normalized = value is String ? value.trim().toLowerCase() : '';
+    return switch (normalized) {
+      'shizuku' => InstallerMethod.shizuku,
+      'root' => InstallerMethod.root,
+      _ => InstallerMethod.system,
+    };
+  }
+}
+
+/// Installer preferences persisted by the Android host.
+class InstallPreferences {
+  const InstallPreferences({
+    this.installerMethod = InstallerMethod.system,
+    this.autoDeleteStagedArtifact = false,
+  });
+
+  factory InstallPreferences.fromJson(Map<String, Object?> json) {
+    return InstallPreferences(
+      installerMethod: InstallerMethod.parse(json['installer_method']),
+      autoDeleteStagedArtifact: json['auto_delete_staged_artifact'] == true,
+    );
+  }
+
+  final InstallerMethod installerMethod;
+  final bool autoDeleteStagedArtifact;
+}
+
 /// Coordinates getter handoff, Android installer and getter install result.
 class TaskInstallCoordinator {
   const TaskInstallCoordinator({
@@ -188,6 +231,15 @@ class TaskInstallCoordinator {
 
   final TaskInstallGateway gateway;
   final HostBridgeClient hostBridge;
+
+  /// Reads persisted installer preferences, defaulting to the system installer.
+  Future<InstallPreferences> loadPreferences() async {
+    try {
+      return InstallPreferences.fromJson(await hostBridge.installPreferences());
+    } catch (_) {
+      return const InstallPreferences();
+    }
+  }
 
   Future<PlatformInstallResult> run(
     RuntimeTaskSnapshot task,
@@ -222,11 +274,25 @@ class TaskInstallCoordinator {
             taskId: task.taskId,
           );
         } else {
-          response = await hostBridge.installApkSession(
-            apkPaths: <String>[handoff.artifactPath],
-            taskId: task.taskId,
-            packageName: handoff.targetName,
-          );
+          final preferences = await loadPreferences();
+          final apkPaths = <String>[handoff.artifactPath];
+          response = switch (preferences.installerMethod) {
+            InstallerMethod.system => await hostBridge.installApkSession(
+              apkPaths: apkPaths,
+              taskId: task.taskId,
+              packageName: handoff.targetName,
+            ),
+            InstallerMethod.shizuku => await hostBridge.installShizukuApk(
+              apkPaths: apkPaths,
+              taskId: task.taskId,
+              packageName: handoff.targetName,
+            ),
+            InstallerMethod.root => await hostBridge.installRootApk(
+              apkPaths: apkPaths,
+              taskId: task.taskId,
+              packageName: handoff.targetName,
+            ),
+          };
         }
     }
     final result = PlatformInstallResult.fromJson(response);

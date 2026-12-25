@@ -11,6 +11,7 @@ import '../config/config_widgets.dart';
 import '../config/hooks_page.dart';
 import '../onboarding/migration_page.dart';
 import '../sources/sources_page.dart';
+import 'installation_settings_section.dart';
 import 'logs_page.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -138,6 +139,7 @@ class SettingsPage extends StatelessWidget {
                 onChanged: null,
               ),
               const DevicesSection(),
+              InstallationSettingsSection(hostBridge: services.hostBridge),
               SectionHeader(l10n.settingsConfiguration),
               ListTile(
                 key: AppKeys.openConfiguration,

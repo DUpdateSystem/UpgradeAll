@@ -91,6 +91,41 @@ class _FakeHostBridge implements HostBridgeClient {
     required String path,
     String? mimeType,
   }) async => const <String, Object?>{'status': 'handed_off'};
+
+  @override
+  Future<Map<String, Object?>> installRootApk({
+    required List<String> apkPaths,
+    String? taskId,
+    String? packageName,
+  }) async => const <String, Object?>{'status': 'success'};
+  @override
+  Future<Map<String, Object?>> installShizukuApk({
+    required List<String> apkPaths,
+    String? taskId,
+    String? packageName,
+  }) async => const <String, Object?>{'status': 'success'};
+  @override
+  Future<Map<String, Object?>> installPreferences() async =>
+      const <String, Object?>{
+        'installer_method': 'system',
+        'auto_delete_staged_artifact': false,
+      };
+  @override
+  Future<Map<String, Object?>> setInstallPreferences({
+    String? installerMethod,
+    bool? autoDeleteStagedArtifact,
+  }) async => <String, Object?>{
+    'installer_method': installerMethod ?? 'system',
+    'auto_delete_staged_artifact': autoDeleteStagedArtifact ?? false,
+  };
+  @override
+  Future<Map<String, Object?>> shizukuStatus() async => const <String, Object?>{
+    'state': 'not_installed',
+    'ready': false,
+  };
+  @override
+  Future<Map<String, Object?>> shizukuRequestPermission() async =>
+      const <String, Object?>{'state': 'not_installed', 'ready': false};
 }
 
 class _FakeSetupRpc implements GetterRpcClient {
