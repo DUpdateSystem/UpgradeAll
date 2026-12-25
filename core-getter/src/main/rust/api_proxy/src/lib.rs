@@ -1106,11 +1106,29 @@ fn init_android_integrations(env: &mut JNIEnv<'_>, context: &JObject<'_>) -> Res
     // https://github.com/rustls/rustls-platform-verifier/tree/3edb4d278215a8603020351b8b519d907a26041f?tab=readme-ov-file#crate-initialization
     #[cfg(target_os = "android")]
     {
-        let rustls_context = env
-            .new_local_ref(context)
-            .map_err(|e| format!("Error creating rustls context ref: {e}"))?;
-        rustls_platform_verifier::android::init_hosted(env, rustls_context)
-            .map_err(|e| format!("Error initializing certificate verifier: {e}"))?;
+        // rustls-platform-verifier 0.7 dropped `init_hosted`; `init_with_env` takes
+        // jni 0.22 `Env`/`JObject` values. api_proxy stays on jni 0.21, so wrap the
+        // same raw JNI pointers in the jni 0.22 types. Neither wrapper deletes the
+        // local reference or detaches the thread on drop.
+        let raw_env = env.get_raw() as *mut jni_0_22::sys::JNIEnv;
+        let raw_context: jni_0_22::sys::jobject = context.as_raw();
+        // Safety: `raw_env` is the JNIEnv of the current native call on this thread.
+        let mut verifier_env = unsafe { jni_0_22::EnvUnowned::from_raw(raw_env) };
+        let outcome = verifier_env.with_env(|verifier_env| {
+            // Safety: `raw_context` is a valid local reference in this JNI frame.
+            let rustls_context =
+                unsafe { jni_0_22::objects::JObject::from_raw(verifier_env, raw_context) };
+            rustls_platform_verifier::android::init_with_env(verifier_env, rustls_context)
+        });
+        match outcome.into_outcome() {
+            jni_0_22::Outcome::Ok(()) => {}
+            jni_0_22::Outcome::Err(e) => {
+                return Err(format!("Error initializing certificate verifier: {e}"));
+            }
+            jni_0_22::Outcome::Panic(_) => {
+                return Err("Error initializing certificate verifier: panic".to_owned());
+            }
+        }
 
         let platform_context = env
             .new_local_ref(context)

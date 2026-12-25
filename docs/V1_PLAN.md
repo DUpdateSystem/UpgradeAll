@@ -10,7 +10,7 @@ Status: living document on `rewrite/flutter-getter-spine`. Last updated 2026-12-
 | `DUpdateSystem/UpgradeAll` | **`rewrite/flutter-getter-spine`** (the #514 line). "v1" = this branch. | Lands as **one big PR into `master`** once M5 is done. No legacy maintenance branch, no master-replacement scheme. |
 | `DUpdateSystem/UpgradeAll-rules` | Official Lua packages live on the new branch `lua-packages-v1` (`packages/` tree); `master` keeps serving the legacy `rules/`. | `lua-packages-v1` merges into `master` only after the official v1 release (D3). |
 
-- UpgradeAll consumes getter as the git submodule `core-getter/src/main/rust/getter`, tracking getter `master` (D1). It currently points at getter `master` `61f77a2`.
+- UpgradeAll consumes getter as the git submodule `core-getter/src/main/rust/getter`, tracking getter `master` (D1). It currently points at getter `master` `0e396c7e`.
 - Keeping the refactor branch current is part of the job, not an afterthought:
   - merge `origin/master` into `rewrite/flutter-getter-spine` at least weekly, and always after a user-visible master fix;
   - port master-only fixes to the new code paths in the same week. For getter, port legacy `src/` fixes into `crates/`. For UpgradeAll, port Kotlin app fixes to Flutter, the bridge or getter;
@@ -62,7 +62,7 @@ Skipped:
 | Z直播 | 1 |
 | duplicate package id | 1 |
 
-Per D4, the Google Play, CoolApk and Magisk rules are **required** for alpha, so they need providers and converted packages before release. `getter repo validate` reports `package.lua_runtime` for all 204, because offline validation does not install `getter.provider.*` hosts. This is a getter gap (M1), not a converter bug.
+Per D4, the Google Play, CoolApk and Magisk rules are **required** for alpha, so they need providers and converted packages before release. Since getter `0e396c7e` (getter #93), offline `getter repo validate` installs stub `getter.provider.*` hosts, and all **204/204** converted packages on `UpgradeAll-rules` `lua-packages-v1` pass validation.
 
 ## 2. Gap list
 
@@ -75,7 +75,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing. Sizes are rough (S < 300 LOC, M
 | 3 | IzzyOnDroid | 🟡 | `KNOWN_FDROID_ENDPOINTS`, v2 entry.jar verify, `parse_fdroid_index_v2_json` (this pass) | Wire known endpoints into the Lua host + autogen (`endpoint_id = "izzyondroid"`), Sources UI entry | S–M |
 | 4 | GitLab provider | ❌ | legacy only (`src/websdk/.../gitlab.rs` deleted in merge) | `luaclass.gitlab_android_apk` + host + autogen | M |
 | 5 | LSPosed repo provider | ❌ | legacy only | provider + luaclass + deterministic fixture tests | M |
-| 6 | Old rules import | 🟡 | `tools/legacy_rules/convert_legacy_rules.py` | Official Lua package repo to publish them; offline validate with stub hosts; GitLab/Magisk after providers | S |
+| 6 | Old rules import | 🟡 | `tools/legacy_rules/convert_legacy_rules.py` | Official Lua package repo to publish them; offline validate with stub hosts done (getter `0e396c7e`, 204/204); GitLab/Magisk after providers | S |
 | 7 | Room migration | 🟡 | getter `legacy_room.rs` (ops + storage), app `migration_page.dart`, `LegacyRoomImportPreparer.kt` | On-device upgrade test from 0.20.x; mapping of hub-specific settings; ignore lists | M |
 | 8 | Installed-app scan | ✅/🟡 | platform_adapter `InstalledInventoryScanOptions`, `installed_autogen_page.dart` | Magisk module inventory; package-visibility UX on Android 11+ | S |
 | 9 | Download (background, resume) | 🟡 | getter `download.rs` (runtime task, foreground) | Range/resume, retries, Android foreground service/WorkManager, external downloader option | M–L |
@@ -134,8 +134,8 @@ Legend: ✅ done · 🟡 partial · ❌ missing. Sizes are rough (S < 300 LOC, M
 
 | M | Scope | Exit criteria | Est. |
 | --- | --- | --- | --- |
-| **M0 Sync & hygiene** | Done: submodule at getter `61f77a2`; getter CI runs `cargo test --workspace` (`tests/script/cargo_test.sh`); CI follows Flutter stable (`3.50.4`); `app_flutter` on Gradle `9.5.1` / AGP `9.3.3`; `getter_bridge` uses built-in Kotlin; this plan refreshed with D1–D5. Still open: split the ADRs (§3), and keep the weekly master→refactor merge. | Both CIs green on pushed SHAs | ~1 wk |
-| **M1 Providers** | Known F-Droid endpoints in the Lua host + autogen (Izzy). Live refresh on cache miss. GitHub token/mirror. GitLab and LSPosed providers. **Google Play, CoolApk and Magisk providers and packages (required for alpha, D4).** Offline `repo validate` with stub hosts. Publish the converted packages, including Play/CoolApk/Magisk, on `UpgradeAll-rules` branch `lua-packages-v1`. | `repo validate` passes on converted rules; Izzy app updates end to end; Google Play, CoolApk and Magisk apps check and update end to end through the bridge | 2–3 wk |
+| **M0 Sync & hygiene** | Done: submodule at getter `0e396c7e`; getter CI runs `cargo test --workspace` (`tests/script/cargo_test.sh`); CI follows Flutter stable (`3.50.4`); `app_flutter` on Gradle `9.5.1` / AGP `9.3.3`; `getter_bridge` uses built-in Kotlin; this plan refreshed with D1–D5. Still open: split the ADRs (§3), and keep the weekly master→refactor merge. | Both CIs green on pushed SHAs | ~1 wk |
+| **M1 Providers** | Known F-Droid endpoints in the Lua host + autogen (Izzy). Live refresh on cache miss. GitHub token/mirror. GitLab and LSPosed providers. **Google Play, CoolApk and Magisk providers and packages (required for alpha, D4).** Offline `repo validate` with stub hosts (done in getter `0e396c7e`, 204/204 pass). Publish the converted packages, including Play/CoolApk/Magisk, on `UpgradeAll-rules` branch `lua-packages-v1`. | `repo validate` passes on converted rules; Izzy app updates end to end; Google Play, CoolApk and Magisk apps check and update end to end through the bridge | 2–3 wk |
 | **M2 Download + install loop** | Resume/retry downloads. PackageInstaller session installer + result back to getter. SAF, Shizuku and root installers. Magisk module install path. Artifact cleanup. | Instrumented E2E: add → check → download → install → installed version updates, including a Google Play, a CoolApk and a Magisk target | 2–3 wk |
 | **M3 Background** | WorkManager periodic check, notifications, foreground download service. | Device test with a fake provider: notification appears; settings toggles are live | ~1 wk |
 | **M4 Parity** | Logs page, per-package settings, Discover/official repo browser, backup/restore (WebDAV), devices (remote getter RPC per UI spec §5). On-device upgrade test 0.20.x → v1 with Room import. | §2.1/§2.2 rows ✅ or explicitly dropped | 2–3 wk |
@@ -144,7 +144,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing. Sizes are rough (S < 300 LOC, M
 ## 5. Owner decisions
 
 - **D1 – decided (2026-12-26): keep the git submodule.** `core-getter/src/main/rust/getter` stays a git submodule tracking `DUpdateSystem/getter` `master`.
-- **D2 – decided (ADR-0015).** No source is exempt from requested permissions, including built-in GitHub and F-Droid. The exemption proposal is dropped. The user grants every permission a source requests in one confirmation (network included). Revocation stays per permission. Update all still skips packages with a pending grant. Getter (now at `61f77a2`) exposes `permissions.list`, `permissions.grant`, `permissions.revoke`, and `permissions.grantAllPending` backed by `etc/permissions`; `SourcePermissionGrantStore` routes reads and mutations through `NativeLib.jsonRpc` (`GetterRpcClient`) with no second local authority and no implicit grant for built-in modules.
+- **D2 – decided (ADR-0015).** No source is exempt from requested permissions, including built-in GitHub and F-Droid. The exemption proposal is dropped. The user grants every permission a source requests in one confirmation (network included). Revocation stays per permission. Update all still skips packages with a pending grant. Getter (now at `0e396c7e`) exposes `permissions.list`, `permissions.grant`, `permissions.revoke`, and `permissions.grantAllPending` backed by `etc/permissions`; `SourcePermissionGrantStore` routes reads and mutations through `NativeLib.jsonRpc` (`GetterRpcClient`) with no second local authority and no implicit grant for built-in modules.
 - **D3 – decided (2026-12-26): reuse `UpgradeAll-rules` on a new branch.** The official Lua package repository reuses `DUpdateSystem/UpgradeAll-rules` with a new `packages/` tree on a new branch (`lua-packages-v1`). The branch is merged into `master` only after the official v1 release.
 - **D4 – decided (2026-12-26): alpha must include Google Play, CoolApk and Magisk.** They stay in alpha scope as proof that the bridge works properly; migrated apps from those hubs must not ship as "no package script".
 - **D5 – decided (2026-12-26): follow Flutter stable.** CI tracks the latest stable release, and other updatable dependencies (Gradle, AGP, pub packages) are kept current where compatible.

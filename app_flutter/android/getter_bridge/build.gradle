@@ -72,5 +72,5 @@ androidRust {
 }
 
 dependencies {
-    implementation "rustls:rustls-platform-verifier:latest.release"
+    implementation "org.rustls:rustls-platform-verifier:latest.release"
 }

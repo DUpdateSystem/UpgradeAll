@@ -14,6 +14,11 @@ serde_json = "1.0.145"
 thiserror = "1"
 tokio = { version = "1.48.0", features = ["rt-multi-thread"] }
 
+[target.'cfg(target_os = "android")'.dependencies]
+# rustls-platform-verifier 0.7 (via getter) uses jni 0.22 types; api_proxy keeps jni 0.21
+# for its own entrypoints and only borrows the raw JNI pointers for init_with_env.
+jni-0-22 = { package = "jni", version = "0.22" }
+
 [dev-dependencies]
 tempfile = "3"
 
