@@ -1055,6 +1055,426 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Extra'**
   String get sourceKindExtra;
+
+  /// No description provided for @settingsConfiguration.
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration & hooks'**
+  String get settingsConfiguration;
+
+  /// No description provided for @configurationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration'**
+  String get configurationTitle;
+
+  /// No description provided for @configurationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Schema-driven settings for make.conf, text-state lists, and hooks.'**
+  String get configurationBody;
+
+  /// No description provided for @configRpcUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Getter RPC unavailable'**
+  String get configRpcUnavailableTitle;
+
+  /// No description provided for @configRpcUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to a live getter backend to edit configuration, hooks, or sync repositories.'**
+  String get configRpcUnavailableBody;
+
+  /// No description provided for @configModeSimple.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple'**
+  String get configModeSimple;
+
+  /// No description provided for @configModeAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get configModeAdvanced;
+
+  /// No description provided for @configReadonly.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only'**
+  String get configReadonly;
+
+  /// No description provided for @configAdvancedCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced mode'**
+  String get configAdvancedCardTitle;
+
+  /// No description provided for @configAdvancedCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{path} does not match the simple template. Simple controls are hidden to keep your Lua intact.'**
+  String configAdvancedCardBody(String path);
+
+  /// No description provided for @configOpenRawFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in editor'**
+  String get configOpenRawFile;
+
+  /// No description provided for @configOpenFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open file'**
+  String get configOpenFile;
+
+  /// No description provided for @configConflictBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'This file changed on disk (base_hash mismatch). Reload before saving.'**
+  String get configConflictBanner;
+
+  /// No description provided for @configReload.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload'**
+  String get configReload;
+
+  /// No description provided for @configSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get configSave;
+
+  /// No description provided for @configSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {path}'**
+  String configSaved(String path);
+
+  /// No description provided for @configRawEditorSlice2bNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain-text editor with base_hash conflict checking. Syntax highlighting & diagnostics arrive in the next editor upgrade.'**
+  String get configRawEditorSlice2bNote;
+
+  /// No description provided for @configValidationErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Validation diagnostics'**
+  String get configValidationErrors;
+
+  /// No description provided for @configMakeConfSection.
+  ///
+  /// In en, this message translates to:
+  /// **'make.conf.lua'**
+  String get configMakeConfSection;
+
+  /// No description provided for @configFilesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Files & text state'**
+  String get configFilesSection;
+
+  /// No description provided for @configAcceptKeywords.
+  ///
+  /// In en, this message translates to:
+  /// **'Channels (ACCEPT_KEYWORDS)'**
+  String get configAcceptKeywords;
+
+  /// No description provided for @configFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Features (FEATURES)'**
+  String get configFeatures;
+
+  /// No description provided for @configFeatureLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked on by getter'**
+  String get configFeatureLocked;
+
+  /// No description provided for @configMakeOpts.
+  ///
+  /// In en, this message translates to:
+  /// **'Concurrency (MAKEOPTS)'**
+  String get configMakeOpts;
+
+  /// No description provided for @configMakeOptsOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Current value {raw} exceeds slider max {max} and is preserved untouched until you change it.'**
+  String configMakeOptsOutOfRange(String raw, int max);
+
+  /// No description provided for @configMakeOptsCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current: {raw}'**
+  String configMakeOptsCurrent(String raw);
+
+  /// No description provided for @configMirrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirrors (GENTOO_MIRRORS)'**
+  String get configMirrors;
+
+  /// No description provided for @configAddMirror.
+  ///
+  /// In en, this message translates to:
+  /// **'Add mirror URL'**
+  String get configAddMirror;
+
+  /// No description provided for @configProxySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy'**
+  String get configProxySection;
+
+  /// No description provided for @configHttpProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'http_proxy'**
+  String get configHttpProxy;
+
+  /// No description provided for @configHttpsProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'https_proxy'**
+  String get configHttpsProxy;
+
+  /// No description provided for @configSaveProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Save proxy'**
+  String get configSaveProxy;
+
+  /// No description provided for @configHooksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hooks'**
+  String get configHooksTitle;
+
+  /// No description provided for @configHooksBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hook files always open in the editor. Toggle whole files or individual functions.'**
+  String get configHooksBody;
+
+  /// No description provided for @configHooksExposedPhases.
+  ///
+  /// In en, this message translates to:
+  /// **'Exposed phases'**
+  String get configHooksExposedPhases;
+
+  /// No description provided for @configHooksEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No hook files found.'**
+  String get configHooksEmpty;
+
+  /// No description provided for @configHooksFileEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'File enabled'**
+  String get configHooksFileEnabled;
+
+  /// No description provided for @configHooksFileHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled (dot-prefix)'**
+  String get configHooksFileHidden;
+
+  /// No description provided for @configHooksMayAbort.
+  ///
+  /// In en, this message translates to:
+  /// **'May abort'**
+  String get configHooksMayAbort;
+
+  /// No description provided for @configEntriesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries yet.'**
+  String get configEntriesEmpty;
+
+  /// No description provided for @configAddAtom.
+  ///
+  /// In en, this message translates to:
+  /// **'Add atom'**
+  String get configAddAtom;
+
+  /// No description provided for @configAddSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Add set'**
+  String get configAddSet;
+
+  /// No description provided for @configSetName.
+  ///
+  /// In en, this message translates to:
+  /// **'Set name'**
+  String get configSetName;
+
+  /// No description provided for @configAtomLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Atom (e.g. app/example)'**
+  String get configAtomLabel;
+
+  /// No description provided for @configTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get configTags;
+
+  /// No description provided for @configAddTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Add tag'**
+  String get configAddTag;
+
+  /// No description provided for @configTagFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite'**
+  String get configTagFavorite;
+
+  /// No description provided for @configNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get configNotes;
+
+  /// No description provided for @configEditNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get configEditNote;
+
+  /// No description provided for @configNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to clear note lines'**
+  String get configNoteHint;
+
+  /// No description provided for @configEntryVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version: {version}'**
+  String configEntryVersion(String version);
+
+  /// No description provided for @configEntryPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned: {version}'**
+  String configEntryPinned(String version);
+
+  /// No description provided for @configMaskNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Mask rules block package versions and are separate from version pins.'**
+  String get configMaskNotice;
+
+  /// No description provided for @configWorld.
+  ///
+  /// In en, this message translates to:
+  /// **'World'**
+  String get configWorld;
+
+  /// No description provided for @configWorldSets.
+  ///
+  /// In en, this message translates to:
+  /// **'World sets'**
+  String get configWorldSets;
+
+  /// No description provided for @configWorldSetsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups tracked as @set entries in world_sets.'**
+  String get configWorldSetsHint;
+
+  /// No description provided for @configRepoSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync repositories'**
+  String get configRepoSync;
+
+  /// No description provided for @configRepoSyncRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing repositories…'**
+  String get configRepoSyncRunning;
+
+  /// No description provided for @configRepoSyncDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced {synced} · Skipped {skipped} · Failed {failed}'**
+  String configRepoSyncDone(int synced, int skipped, int failed);
+
+  /// No description provided for @configRepoSyncPartialFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Some repositories failed to sync'**
+  String get configRepoSyncPartialFailure;
+
+  /// No description provided for @configRepoSyncSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced'**
+  String get configRepoSyncSynced;
+
+  /// No description provided for @configRepoSyncSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get configRepoSyncSkipped;
+
+  /// No description provided for @configRepoSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get configRepoSyncFailed;
+
+  /// No description provided for @configRepoSyncChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed'**
+  String get configRepoSyncChanged;
+
+  /// No description provided for @configRepoSyncEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No repositories processed.'**
+  String get configRepoSyncEmpty;
+
+  /// No description provided for @configLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load: {error}'**
+  String configLoadFailed(String error);
+
+  /// No description provided for @configClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get configClose;
+
+  /// No description provided for @configCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get configCancel;
+
+  /// No description provided for @configDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get configDelete;
+
+  /// No description provided for @configLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {line}'**
+  String configLine(int line);
 }
 
 class _AppLocalizationsDelegate

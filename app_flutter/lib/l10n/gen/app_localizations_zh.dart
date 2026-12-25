@@ -544,4 +544,233 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sourceKindExtra => '第三方';
+
+  @override
+  String get settingsConfiguration => '配置与钩子';
+
+  @override
+  String get configurationTitle => '配置';
+
+  @override
+  String get configurationBody => '基于 schema 的 make.conf、纯文本状态列表与钩子管理。';
+
+  @override
+  String get configRpcUnavailableTitle => 'Getter RPC 不可用';
+
+  @override
+  String get configRpcUnavailableBody => '请连接实时 getter 后端以编辑配置、管理钩子或同步仓库。';
+
+  @override
+  String get configModeSimple => '简单';
+
+  @override
+  String get configModeAdvanced => '高级';
+
+  @override
+  String get configReadonly => '只读';
+
+  @override
+  String get configAdvancedCardTitle => '高级模式';
+
+  @override
+  String configAdvancedCardBody(String path) {
+    return '$path 不再符合简单模板，已隐藏简单控件以保留原有 Lua 内容。';
+  }
+
+  @override
+  String get configOpenRawFile => '在编辑器中打开';
+
+  @override
+  String get configOpenFile => '打开文件';
+
+  @override
+  String get configConflictBanner => '文件已在磁盘上发生变化（base_hash 不匹配），请先重新加载再保存。';
+
+  @override
+  String get configReload => '重新加载';
+
+  @override
+  String get configSave => '保存';
+
+  @override
+  String configSaved(String path) {
+    return '已保存 $path';
+  }
+
+  @override
+  String get configRawEditorSlice2bNote =>
+      '纯文本编辑器（带 base_hash 冲突检测）；语法高亮与诊断将在下一版编辑器升级中提供。';
+
+  @override
+  String get configValidationErrors => '校验诊断';
+
+  @override
+  String get configMakeConfSection => 'make.conf.lua';
+
+  @override
+  String get configFilesSection => '配置文件与文本状态';
+
+  @override
+  String get configAcceptKeywords => '通道（ACCEPT_KEYWORDS）';
+
+  @override
+  String get configFeatures => '特性（FEATURES）';
+
+  @override
+  String get configFeatureLocked => '由 getter 强制开启';
+
+  @override
+  String get configMakeOpts => '并发数（MAKEOPTS）';
+
+  @override
+  String configMakeOptsOutOfRange(String raw, int max) {
+    return '当前值 $raw 超过滑块上限 $max，在您主动调整前将原样保留。';
+  }
+
+  @override
+  String configMakeOptsCurrent(String raw) {
+    return '当前值：$raw';
+  }
+
+  @override
+  String get configMirrors => '镜像（GENTOO_MIRRORS）';
+
+  @override
+  String get configAddMirror => '添加镜像 URL';
+
+  @override
+  String get configProxySection => '代理';
+
+  @override
+  String get configHttpProxy => 'http_proxy';
+
+  @override
+  String get configHttpsProxy => 'https_proxy';
+
+  @override
+  String get configSaveProxy => '保存代理';
+
+  @override
+  String get configHooksTitle => '钩子';
+
+  @override
+  String get configHooksBody => '钩子文件始终在编辑器中打开，可分别开关整个文件或单个函数。';
+
+  @override
+  String get configHooksExposedPhases => '已开放阶段';
+
+  @override
+  String get configHooksEmpty => '未找到钩子文件。';
+
+  @override
+  String get configHooksFileEnabled => '文件已启用';
+
+  @override
+  String get configHooksFileHidden => '已禁用（点前缀）';
+
+  @override
+  String get configHooksMayAbort => '可中止';
+
+  @override
+  String get configEntriesEmpty => '暂无条目。';
+
+  @override
+  String get configAddAtom => '添加 atom';
+
+  @override
+  String get configAddSet => '添加集合';
+
+  @override
+  String get configSetName => '集合名称';
+
+  @override
+  String get configAtomLabel => 'Atom（如 app/example）';
+
+  @override
+  String get configTags => '标签';
+
+  @override
+  String get configAddTag => '添加标签';
+
+  @override
+  String get configTagFavorite => '收藏';
+
+  @override
+  String get configNotes => '备注';
+
+  @override
+  String get configEditNote => '编辑备注';
+
+  @override
+  String get configNoteHint => '留空可清除 # note: 备注行';
+
+  @override
+  String configEntryVersion(String version) {
+    return '版本：$version';
+  }
+
+  @override
+  String configEntryPinned(String version) {
+    return '固定版本：$version';
+  }
+
+  @override
+  String get configMaskNotice => '屏蔽规则（package.mask）与固定版本（pin_version）相互独立。';
+
+  @override
+  String get configWorld => 'World';
+
+  @override
+  String get configWorldSets => 'World 集合';
+
+  @override
+  String get configWorldSetsHint => '在 world_sets 中以 @集合 名记录。';
+
+  @override
+  String get configRepoSync => '同步仓库';
+
+  @override
+  String get configRepoSyncRunning => '正在同步仓库…';
+
+  @override
+  String configRepoSyncDone(int synced, int skipped, int failed) {
+    return '成功 $synced · 跳过 $skipped · 失败 $failed';
+  }
+
+  @override
+  String get configRepoSyncPartialFailure => '部分仓库同步失败';
+
+  @override
+  String get configRepoSyncSynced => '成功';
+
+  @override
+  String get configRepoSyncSkipped => '跳过';
+
+  @override
+  String get configRepoSyncFailed => '失败';
+
+  @override
+  String get configRepoSyncChanged => '有更新';
+
+  @override
+  String get configRepoSyncEmpty => '未处理任何仓库。';
+
+  @override
+  String configLoadFailed(String error) {
+    return '加载失败：$error';
+  }
+
+  @override
+  String get configClose => '关闭';
+
+  @override
+  String get configCancel => '取消';
+
+  @override
+  String get configDelete => '删除';
+
+  @override
+  String configLine(int line) {
+    return '第 $line 行';
+  }
 }

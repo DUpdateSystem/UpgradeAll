@@ -10,6 +10,8 @@ import '../../shared/device_segments.dart';
 import '../../shared/package_display.dart';
 import '../../shared/widgets.dart';
 import '../autogen/installed_autogen_page.dart';
+import '../config/config_widgets.dart';
+import '../config/repo_sync_sheet.dart';
 import 'permission_grant_sheet.dart';
 
 /// Devices (getter endpoints), repositories / overlays (priority-ordered)
@@ -43,9 +45,9 @@ class _SourcesPageState extends State<SourcesPage> {
       await grants.apply(lines);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$error')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('$error')));
     }
   }
 
@@ -85,6 +87,22 @@ class _SourcesPageState extends State<SourcesPage> {
                 const DevicesSection(),
                 _BuiltinGrantCard(catalog: _catalog, onGrant: _grant),
                 SectionHeader(l10n.sourcesRepositories),
+                if (configRpcClientFor(getter) != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: FilledButton.tonalIcon(
+                        key: AppKeys.repoSyncButton,
+                        onPressed: () => showRepoSyncSheet(
+                          context,
+                          client: configRpcClientFor(getter)!,
+                        ),
+                        icon: const Icon(Icons.sync),
+                        label: Text(l10n.configRepoSync),
+                      ),
+                    ),
+                  ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                   child: Text(
@@ -177,9 +195,10 @@ class _SourcesPageState extends State<SourcesPage> {
                               _SourcePermissionCard(
                                 profile: profile,
                                 grants: grants,
-                                onGrantAll: () => _grant(grants, <SourcePermissionProfile>[
-                                  profile,
-                                ]),
+                                onGrantAll: () => _grant(
+                                  grants,
+                                  <SourcePermissionProfile>[profile],
+                                ),
                               ),
                           ],
                         );
@@ -329,7 +348,10 @@ class _SourcePermissionCard extends StatelessWidget {
                           children: <Widget>[
                             StatusBadge(label: l10n.permissionGranted),
                             IconButton(
-                              key: AppKeys.revokeSourcePermission(profile.id, id),
+                              key: AppKeys.revokeSourcePermission(
+                                profile.id,
+                                id,
+                              ),
                               tooltip: l10n.revokePermission(
                                 permissionDisplayName(id, l10n),
                               ),

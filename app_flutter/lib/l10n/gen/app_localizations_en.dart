@@ -566,4 +566,239 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sourceKindExtra => 'Extra';
+
+  @override
+  String get settingsConfiguration => 'Configuration & hooks';
+
+  @override
+  String get configurationTitle => 'Configuration';
+
+  @override
+  String get configurationBody =>
+      'Schema-driven settings for make.conf, text-state lists, and hooks.';
+
+  @override
+  String get configRpcUnavailableTitle => 'Getter RPC unavailable';
+
+  @override
+  String get configRpcUnavailableBody =>
+      'Connect to a live getter backend to edit configuration, hooks, or sync repositories.';
+
+  @override
+  String get configModeSimple => 'Simple';
+
+  @override
+  String get configModeAdvanced => 'Advanced';
+
+  @override
+  String get configReadonly => 'Read-only';
+
+  @override
+  String get configAdvancedCardTitle => 'Advanced mode';
+
+  @override
+  String configAdvancedCardBody(String path) {
+    return '$path does not match the simple template. Simple controls are hidden to keep your Lua intact.';
+  }
+
+  @override
+  String get configOpenRawFile => 'Open in editor';
+
+  @override
+  String get configOpenFile => 'Open file';
+
+  @override
+  String get configConflictBanner =>
+      'This file changed on disk (base_hash mismatch). Reload before saving.';
+
+  @override
+  String get configReload => 'Reload';
+
+  @override
+  String get configSave => 'Save';
+
+  @override
+  String configSaved(String path) {
+    return 'Saved $path';
+  }
+
+  @override
+  String get configRawEditorSlice2bNote =>
+      'Plain-text editor with base_hash conflict checking. Syntax highlighting & diagnostics arrive in the next editor upgrade.';
+
+  @override
+  String get configValidationErrors => 'Validation diagnostics';
+
+  @override
+  String get configMakeConfSection => 'make.conf.lua';
+
+  @override
+  String get configFilesSection => 'Files & text state';
+
+  @override
+  String get configAcceptKeywords => 'Channels (ACCEPT_KEYWORDS)';
+
+  @override
+  String get configFeatures => 'Features (FEATURES)';
+
+  @override
+  String get configFeatureLocked => 'Locked on by getter';
+
+  @override
+  String get configMakeOpts => 'Concurrency (MAKEOPTS)';
+
+  @override
+  String configMakeOptsOutOfRange(String raw, int max) {
+    return 'Current value $raw exceeds slider max $max and is preserved untouched until you change it.';
+  }
+
+  @override
+  String configMakeOptsCurrent(String raw) {
+    return 'Current: $raw';
+  }
+
+  @override
+  String get configMirrors => 'Mirrors (GENTOO_MIRRORS)';
+
+  @override
+  String get configAddMirror => 'Add mirror URL';
+
+  @override
+  String get configProxySection => 'Proxy';
+
+  @override
+  String get configHttpProxy => 'http_proxy';
+
+  @override
+  String get configHttpsProxy => 'https_proxy';
+
+  @override
+  String get configSaveProxy => 'Save proxy';
+
+  @override
+  String get configHooksTitle => 'Hooks';
+
+  @override
+  String get configHooksBody =>
+      'Hook files always open in the editor. Toggle whole files or individual functions.';
+
+  @override
+  String get configHooksExposedPhases => 'Exposed phases';
+
+  @override
+  String get configHooksEmpty => 'No hook files found.';
+
+  @override
+  String get configHooksFileEnabled => 'File enabled';
+
+  @override
+  String get configHooksFileHidden => 'Disabled (dot-prefix)';
+
+  @override
+  String get configHooksMayAbort => 'May abort';
+
+  @override
+  String get configEntriesEmpty => 'No entries yet.';
+
+  @override
+  String get configAddAtom => 'Add atom';
+
+  @override
+  String get configAddSet => 'Add set';
+
+  @override
+  String get configSetName => 'Set name';
+
+  @override
+  String get configAtomLabel => 'Atom (e.g. app/example)';
+
+  @override
+  String get configTags => 'Tags';
+
+  @override
+  String get configAddTag => 'Add tag';
+
+  @override
+  String get configTagFavorite => 'Favorite';
+
+  @override
+  String get configNotes => 'Notes';
+
+  @override
+  String get configEditNote => 'Edit note';
+
+  @override
+  String get configNoteHint => 'Leave empty to clear note lines';
+
+  @override
+  String configEntryVersion(String version) {
+    return 'Version: $version';
+  }
+
+  @override
+  String configEntryPinned(String version) {
+    return 'Pinned: $version';
+  }
+
+  @override
+  String get configMaskNotice =>
+      'Mask rules block package versions and are separate from version pins.';
+
+  @override
+  String get configWorld => 'World';
+
+  @override
+  String get configWorldSets => 'World sets';
+
+  @override
+  String get configWorldSetsHint =>
+      'Groups tracked as @set entries in world_sets.';
+
+  @override
+  String get configRepoSync => 'Sync repositories';
+
+  @override
+  String get configRepoSyncRunning => 'Syncing repositories…';
+
+  @override
+  String configRepoSyncDone(int synced, int skipped, int failed) {
+    return 'Synced $synced · Skipped $skipped · Failed $failed';
+  }
+
+  @override
+  String get configRepoSyncPartialFailure => 'Some repositories failed to sync';
+
+  @override
+  String get configRepoSyncSynced => 'Synced';
+
+  @override
+  String get configRepoSyncSkipped => 'Skipped';
+
+  @override
+  String get configRepoSyncFailed => 'Failed';
+
+  @override
+  String get configRepoSyncChanged => 'Changed';
+
+  @override
+  String get configRepoSyncEmpty => 'No repositories processed.';
+
+  @override
+  String configLoadFailed(String error) {
+    return 'Failed to load: $error';
+  }
+
+  @override
+  String get configClose => 'Close';
+
+  @override
+  String get configCancel => 'Cancel';
+
+  @override
+  String get configDelete => 'Delete';
+
+  @override
+  String configLine(int line) {
+    return 'Line $line';
+  }
 }
