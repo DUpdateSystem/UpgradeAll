@@ -196,6 +196,9 @@ class AppKeys {
       ValueKey<String>('state.platform_tag.$packageId');
   static ValueKey<String> libraryFilter(String filter) =>
       ValueKey<String>('action.library_filter.$filter');
+  static ValueKey<String> taskInstallStatus(String taskId) =>
+      ValueKey<String>('task-install-status-$taskId');
+
   static ValueKey<String> taskAction(String taskId, String action) =>
       ValueKey<String>('action.task.$taskId.$action');
   static ValueKey<String> providerRow(String providerId) =>
@@ -310,18 +313,38 @@ class AppKeys {
   static ValueKey<String> configEntryVersionBadge(int line) =>
       ValueKey<String>('state.config_entry_version.$line');
 
-  static const providerSetupSection = ValueKey<String>('section.provider_setup');
+  static const providerSetupSection = ValueKey<String>(
+    'section.provider_setup',
+  );
   static const providerSetupList = ValueKey<String>('list.provider_setup');
   static const providerSetupSheet = ValueKey<String>('sheet.provider_setup');
-  static const providerSetupSubmit = ValueKey<String>('action.provider_setup.submit');
-  static const providerSetupCancel = ValueKey<String>('action.provider_setup.cancel');
-  static const providerSetupRetry = ValueKey<String>('action.provider_setup.retry');
-  static const providerSetupFallback = ValueKey<String>('action.provider_setup.fallback');
-  static const providerSetupCopyCode = ValueKey<String>('action.provider_setup.copy_code');
-  static const providerSetupOpenWeb = ValueKey<String>('action.provider_setup.open_web');
-  static const providerSetupProbeHost = ValueKey<String>('action.provider_setup.probe_host');
-  static const providerSetupDoneReset = ValueKey<String>('action.provider_setup.done_reset');
-  static const providerSetupDoneSwitchMode = ValueKey<String>('action.provider_setup.done_switch_mode');
+  static const providerSetupSubmit = ValueKey<String>(
+    'action.provider_setup.submit',
+  );
+  static const providerSetupCancel = ValueKey<String>(
+    'action.provider_setup.cancel',
+  );
+  static const providerSetupRetry = ValueKey<String>(
+    'action.provider_setup.retry',
+  );
+  static const providerSetupFallback = ValueKey<String>(
+    'action.provider_setup.fallback',
+  );
+  static const providerSetupCopyCode = ValueKey<String>(
+    'action.provider_setup.copy_code',
+  );
+  static const providerSetupOpenWeb = ValueKey<String>(
+    'action.provider_setup.open_web',
+  );
+  static const providerSetupProbeHost = ValueKey<String>(
+    'action.provider_setup.probe_host',
+  );
+  static const providerSetupDoneReset = ValueKey<String>(
+    'action.provider_setup.done_reset',
+  );
+  static const providerSetupDoneSwitchMode = ValueKey<String>(
+    'action.provider_setup.done_switch_mode',
+  );
   static ValueKey<String> providerSetupCard(String id) =>
       ValueKey<String>('state.provider_setup.$id');
   static ValueKey<String> providerSetupQuickStart(String id) =>
@@ -330,8 +353,10 @@ class AppKeys {
       ValueKey<String>('action.provider_setup.configure.$id');
   static ValueKey<String> providerSetupReset(String id) =>
       ValueKey<String>('action.provider_setup.reset.$id');
-  static ValueKey<String> providerSetupModeChip(String providerId, String modeId) =>
-      ValueKey<String>('action.provider_setup.mode.$providerId.$modeId');
+  static ValueKey<String> providerSetupModeChip(
+    String providerId,
+    String modeId,
+  ) => ValueKey<String>('action.provider_setup.mode.$providerId.$modeId');
   static ValueKey<String> providerSetupStep(String kind) =>
       ValueKey<String>('state.provider_setup.step.$kind');
   static ValueKey<String> providerSetupField(String id) =>

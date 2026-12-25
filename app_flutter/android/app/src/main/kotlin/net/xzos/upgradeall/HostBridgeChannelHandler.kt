@@ -2,6 +2,7 @@ package net.xzos.upgradeall
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import io.flutter.plugin.common.BinaryMessenger
@@ -30,8 +31,9 @@ import org.json.JSONObject
  * Raw secret reads (e.g. `secrets.get`) are intentionally never exposed to Flutter.
  */
 class HostBridgeChannelHandler(
-    context: Context,
+    private val context: Context,
     private val webLoginLauncher: ((MethodChannel.Result) -> Unit)? = null,
+    private val safExportLauncher: ((Intent, String, MethodChannel.Result) -> Unit)? = null,
 ) : MethodChannel.MethodCallHandler {
     private val secretStore = HostSecretStore(context.applicationContext)
     private val playBridgeClient = PlayBridgeClient(secretStore)
@@ -232,6 +234,69 @@ class HostBridgeChannelHandler(
                 RootModulesBridge.listModules()
             }
 
+            "install.apkSession" -> installApkSession(args, result)
+
+            "install.magiskModule" -> runAsync(result, "install.magisk_failed") {
+                val zipPath = requireStringArg(args, "zip_path")
+                val manager = args["manager"] as? String
+                val taskId = args["task_id"] as? String
+                val request = JSONObject().put("zip_path", zipPath)
+                if (!manager.isNullOrBlank()) {
+                    request.put("manager", manager)
+                }
+                InstallLogic.magiskResultJson(RootModulesBridge.installModule(request.toString()), taskId)
+                    .toString()
+            }
+
+            "install.exportSaf" -> {
+                val launcher = safExportLauncher
+                val path = args["path"] as? String ?: ""
+                val intent = try {
+                    ArtifactExport.createDocumentIntent(
+                        path,
+                        args["suggested_name"] as? String,
+                        args["mime_type"] as? String,
+                    )
+                } catch (e: IllegalArgumentException) {
+                    null
+                }
+                mainHandler.post {
+                    when {
+                        intent == null -> result.success(
+                            InstallLogic.installResultJson(
+                                installer = "saf_export",
+                                status = "failure",
+                                message = "File does not exist: $path",
+                                errorCode = "invalid_artifact",
+                            ).toString(),
+                        )
+                        launcher == null -> result.success(
+                            InstallLogic.installResultJson(
+                                installer = "saf_export",
+                                status = "failure",
+                                message = "SAF export requires an active Activity",
+                                errorCode = "unavailable",
+                            ).toString(),
+                        )
+                        else -> launcher(intent, path, result)
+                    }
+                }
+            }
+
+            "install.openExternal" -> runAsync(result, "install.open_failed") {
+                val path = requireStringArg(args, "path")
+                try {
+                    ArtifactExport.openExternal(context, path, args["mime_type"] as? String).toString()
+                } catch (e: IllegalArgumentException) {
+                    InstallLogic.installResultJson(
+                        installer = "external_open",
+                        status = "failure",
+                        message = e.message,
+                        errorCode = "invalid_artifact",
+                    ).toString()
+                }
+            }
+
             "root.installModule" -> runAsync(result, "root.install_failed") {
                 val zipPath = requireStringArg(args, "zip_path")
                 val manager = args["manager"] as? String
@@ -244,6 +309,72 @@ class HostBridgeChannelHandler(
 
             // Intentionally never expose secrets.get or list values.
             else -> result.notImplemented()
+        }
+    }
+
+    private fun installApkSession(args: Map<*, *>, result: MethodChannel.Result) {
+        val paths = mutableListOf<String>()
+        (args["apk_paths"] as? List<*>)?.forEach { item ->
+            if (item is String && item.isNotBlank()) paths.add(item)
+        }
+        (args["apk_path"] as? String)?.takeIf { it.isNotBlank() }?.let { paths.add(it) }
+        val taskId = args["task_id"] as? String
+        val packageName = args["package_name"] as? String
+        val replied = java.util.concurrent.atomic.AtomicBoolean(false)
+        fun reply(json: JSONObject) {
+            if (replied.compareAndSet(false, true)) {
+                mainHandler.post { result.success(json.toString()) }
+            }
+        }
+        if (paths.isEmpty()) {
+            reply(
+                InstallLogic.installResultJson(
+                    installer = InstallLogic.KIND_PACKAGE_INSTALLER,
+                    status = "failure",
+                    taskId = taskId,
+                    message = "apk_path is required",
+                    errorCode = "invalid_artifact",
+                ),
+            )
+            return
+        }
+        scope.launch {
+            try {
+                val immediate = ApkSessionInstaller(context).install(paths, taskId, packageName) { json ->
+                    reply(json)
+                }
+                if (immediate != null) reply(immediate)
+            } catch (e: Exception) {
+                reply(
+                    InstallLogic.installResultJson(
+                        installer = InstallLogic.KIND_PACKAGE_INSTALLER,
+                        status = "failure",
+                        taskId = taskId,
+                        message = e.message ?: "Install failed",
+                        errorCode = "session_failed",
+                    ),
+                )
+            }
+        }
+    }
+
+    /** Completes a pending `install.exportSaf` call with the SAF picker result. */
+    fun completeSafExport(sourcePath: String, resultCode: Int, uri: android.net.Uri?, result: MethodChannel.Result) {
+        if (resultCode != Activity.RESULT_OK || uri == null) {
+            mainHandler.post { result.success(ArtifactExport.exportCancelledJson().toString()) }
+            return
+        }
+        runAsync(result, "install.export_failed") {
+            try {
+                ArtifactExport.copyToDocument(context, sourcePath, uri).toString()
+            } catch (e: Exception) {
+                InstallLogic.installResultJson(
+                    installer = "saf_export",
+                    status = "failure",
+                    message = e.message ?: "Export failed",
+                    errorCode = "export_failed",
+                ).toString()
+            }
         }
     }
 

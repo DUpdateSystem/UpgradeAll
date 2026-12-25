@@ -46,12 +46,14 @@ class _FakeHostBridge implements HostBridgeClient {
       const <String, Object?>{'ok': true};
 
   @override
-  Future<Map<String, Object?>> playReset() async =>
-      const <String, Object?>{'ok': true};
+  Future<Map<String, Object?>> playReset() async => const <String, Object?>{
+    'ok': true,
+  };
 
   @override
-  Future<Map<String, Object?>> playStatus() async =>
-      const <String, Object?>{'ok': true};
+  Future<Map<String, Object?>> playStatus() async => const <String, Object?>{
+    'ok': true,
+  };
 
   @override
   Future<Map<String, Object?>> rootDetect({bool forceRefresh = false}) async {
@@ -62,6 +64,33 @@ class _FakeHostBridge implements HostBridgeClient {
   @override
   Future<Map<String, Object?>> rootListModules() async =>
       const <String, Object?>{'ok': true, 'modules': <Object?>[]};
+
+  @override
+  Future<Map<String, Object?>> installApkSession({
+    required List<String> apkPaths,
+    String? taskId,
+    String? packageName,
+  }) async => const <String, Object?>{'status': 'success'};
+
+  @override
+  Future<Map<String, Object?>> installMagiskModule({
+    required String zipPath,
+    String? manager,
+    String? taskId,
+  }) async => const <String, Object?>{'status': 'success'};
+
+  @override
+  Future<Map<String, Object?>> installExportSaf({
+    required String path,
+    String? suggestedName,
+    String? mimeType,
+  }) async => const <String, Object?>{'status': 'success'};
+
+  @override
+  Future<Map<String, Object?>> installOpenExternal({
+    required String path,
+    String? mimeType,
+  }) async => const <String, Object?>{'status': 'handed_off'};
 }
 
 class _FakeSetupRpc implements GetterRpcClient {

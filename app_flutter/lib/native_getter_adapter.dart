@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import 'data/getter_rpc.dart';
+import 'data/task_install.dart';
 import 'getter_adapter.dart';
 
 int _nextJsonRpcId = 1;
@@ -15,7 +16,7 @@ int _nextJsonRpcId = 1;
 /// but does not scan PackageManager, resolve repositories, evaluate Lua, or make
 /// autogen/update/runtime decisions.
 class MethodChannelGetterAdapter extends FakeGetterAdapter
-    implements GetterRpcClient {
+    implements GetterRpcClient, RuntimeOperationInvoker {
   // Keep public parameter names stable for tests and injected bridges.
   const MethodChannelGetterAdapter({
     MethodChannel channel = const MethodChannel(
@@ -298,6 +299,7 @@ class MethodChannelGetterAdapter extends FakeGetterAdapter
     return runtimeNotifications().map(RuntimeNotificationEnvelope.fromJson);
   }
 
+  @override
   Future<Map<String, Object?>> invokeRuntimeOperation(
     String operation, {
     Map<String, Object?> payload = const <String, Object?>{},
