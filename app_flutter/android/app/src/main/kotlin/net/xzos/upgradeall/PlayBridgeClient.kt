@@ -9,7 +9,9 @@ import com.aurora.gplayapi.model.App
 import com.aurora.gplayapi.model.AppFile
 import com.aurora.gplayapi.model.Delivery
 import com.aurora.gplayapi.session.AnonymousSession
+import com.aurora.gplayapi.session.AuthService
 import com.aurora.gplayapi.session.AuthenticatedSession
+import com.aurora.gplayapi.session.CheckinService
 import com.aurora.gplayapi.session.DefaultPlaySessions
 import com.aurora.gplayapi.session.SessionFactory
 import com.aurora.gplayapi.session.TokenType
@@ -357,6 +359,49 @@ class PlayBridgeClient(
             throw e
         } catch (e: Exception) {
             PlayFormatters.errorToJson(e, normalizedMode)
+        }
+    }
+
+    /**
+     * Exchanges an `oauth_token` captured from Google's `EmbeddedSetup`
+     * WebView flow into an AAS token via [AuthService.aasToken], then validates
+     * and persists the account credentials inside [HostSecretStore].
+     *
+     * Raw tokens are never returned or logged.
+     */
+    suspend fun authenticateWithOAuthToken(email: String, oauthToken: String): JSONObject {
+        val trimmedEmail = email.trim()
+        val trimmedOAuth = oauthToken.trim()
+        require(trimmedEmail.isNotEmpty()) { "email must not be empty" }
+        require(trimmedOAuth.isNotEmpty()) { "oauth_token must not be empty" }
+        return try {
+            val device = deviceProvider()
+            val locale = localeProvider()
+            val additionalLocales = additionalLocalesProvider()
+            val checkin = CheckinService(engine).checkin(
+                device = device,
+                locale = locale,
+            )
+            val preSession = AuthenticatedSession(
+                email = trimmedEmail,
+                authToken = "",
+                aasToken = "",
+                device = device,
+                locale = locale,
+                additionalLocales = additionalLocales,
+                gsfId = checkin.gsfId,
+                checkinConsistencyToken = checkin.consistencyToken,
+            )
+            val aasToken = AuthService(engine).aasToken(
+                session = preSession,
+                email = trimmedEmail,
+                oauthToken = trimmedOAuth,
+            )
+            authenticateWithAas(trimmedEmail, aasToken)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            PlayFormatters.errorToJson(e, MODE_ACCOUNT)
         }
     }
 

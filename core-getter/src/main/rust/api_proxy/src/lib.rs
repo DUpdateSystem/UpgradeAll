@@ -1274,7 +1274,7 @@ impl HostCapabilityProvider for AndroidHostCapabilities {
             "play.anonymous_checkin" => {
                 upgradeall_platform_adapter::android::google_play_is_available()
             }
-            "play.webview_login" => false,
+            "play.webview_login" => true,
             "root.detect_module_manager" => true,
             _ => DefaultHostCapabilities.has_capability(capability_id),
         }

@@ -911,4 +911,192 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get speedStalled => 'Waiting for data…';
+
+  @override
+  String get setupSectionTitle => 'Provider setup';
+
+  @override
+  String get setupSectionBody =>
+      'All built-in and third-party Lua sources share the same privacy-first setup flow. Secrets stay in host secure storage.';
+
+  @override
+  String get setupPrivacyNone => 'No account';
+
+  @override
+  String get setupPrivacyAnonymous => 'Anonymous';
+
+  @override
+  String get setupPrivacyAccount => 'Account';
+
+  @override
+  String get setupStateReady => 'Ready';
+
+  @override
+  String get setupStateUnconfigured => 'Needs setup';
+
+  @override
+  String get setupStateNeedsReauth => 'Needs sign-in';
+
+  @override
+  String get setupStateRateLimited => 'Rate limited';
+
+  @override
+  String get setupStateNeedsRoot => 'Needs root';
+
+  @override
+  String get setupStateUnavailable => 'Unavailable';
+
+  @override
+  String get setupStateError => 'Error';
+
+  @override
+  String setupRetryAfter(int seconds) {
+    return 'Retry in ${seconds}s';
+  }
+
+  @override
+  String get setupRecommended => 'Recommended';
+
+  @override
+  String get setupQuickStart => 'Quick enable';
+
+  @override
+  String get setupConfigure => 'Configure';
+
+  @override
+  String get setupSwitchMode => 'Switch mode';
+
+  @override
+  String get setupReset => 'Reset';
+
+  @override
+  String setupResetConfirmTitle(String provider) {
+    return 'Reset $provider?';
+  }
+
+  @override
+  String get setupResetConfirmBody =>
+      'Clears stored credentials and resets the provider setup state.';
+
+  @override
+  String setupResetDone(String provider) {
+    return '$provider reset';
+  }
+
+  @override
+  String setupQuickStartDone(String provider) {
+    return '$provider is ready';
+  }
+
+  @override
+  String get setupThirdPartyBadge => 'Lua module';
+
+  @override
+  String get setupEmpty => 'No setup providers reported by getter.';
+
+  @override
+  String setupLoadFailed(String error) {
+    return 'Failed to load setup providers: $error';
+  }
+
+  @override
+  String setupStepRunning(String action) {
+    return 'Running $action…';
+  }
+
+  @override
+  String get setupStepRun => 'Run';
+
+  @override
+  String get setupFieldRequired => 'This field is required.';
+
+  @override
+  String get setupFieldInvalidPattern =>
+      'Value does not match the required format.';
+
+  @override
+  String get setupFieldHelpLink => 'Help link';
+
+  @override
+  String get setupCopy => 'Copy';
+
+  @override
+  String get setupCopied => 'Copied';
+
+  @override
+  String get setupCopyUrl => 'Copy URL';
+
+  @override
+  String get setupOpenWebSignIn => 'Open sign-in';
+
+  @override
+  String get setupWebLoginCancelled =>
+      'Sign-in was cancelled. You can retry anytime.';
+
+  @override
+  String get setupWebLoginUnavailable =>
+      'In-app WebView login is not available on this host. Copy the URL to finish externally, then continue.';
+
+  @override
+  String get setupDeviceCodeLabel => 'Verification code';
+
+  @override
+  String setupDeviceExpiresIn(int seconds) {
+    return 'Expires in ${seconds}s';
+  }
+
+  @override
+  String setupDevicePollInterval(int seconds) {
+    return 'Checks every ${seconds}s';
+  }
+
+  @override
+  String get setupHostCapabilityOptional => 'Optional';
+
+  @override
+  String get setupHostCapabilityCheck => 'Check capability';
+
+  @override
+  String get setupHostCapabilityGranted => 'Available on this host';
+
+  @override
+  String get setupHostCapabilityMissing => 'Not available on this host';
+
+  @override
+  String get setupChoiceRequired => 'Select an option to continue.';
+
+  @override
+  String get setupRetry => 'Retry';
+
+  @override
+  String setupUseFallback(String mode) {
+    return 'Switch to $mode';
+  }
+
+  @override
+  String get setupDone => 'Done';
+
+  @override
+  String get setupClose => 'Close';
+
+  @override
+  String get setupPreferences => 'Preferences';
+
+  @override
+  String get setupCapabilities => 'Capabilities';
+
+  @override
+  String get setupActiveMode => 'Active mode';
+
+  @override
+  String setupErrorCode(String code) {
+    return 'Error code: $code';
+  }
+
+  @override
+  String get setupStoredSecretsNotice =>
+      'Credentials are sent straight to secure host storage and never exposed to Lua.';
+
+  @override
+  String get setupRefresh => 'Refresh';
 }

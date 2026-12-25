@@ -1,5 +1,6 @@
 package net.xzos.upgradeall
 
+import android.app.Activity
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -28,7 +29,10 @@ import org.json.JSONObject
  * (getter) can access Keystore secrets and Play release resolution directly.
  * Raw secret reads (e.g. `secrets.get`) are intentionally never exposed to Flutter.
  */
-class HostBridgeChannelHandler(context: Context) : MethodChannel.MethodCallHandler {
+class HostBridgeChannelHandler(
+    context: Context,
+    private val webLoginLauncher: ((MethodChannel.Result) -> Unit)? = null,
+) : MethodChannel.MethodCallHandler {
     private val secretStore = HostSecretStore(context.applicationContext)
     private val playBridgeClient = PlayBridgeClient(secretStore)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -96,6 +100,47 @@ class HostBridgeChannelHandler(context: Context) : MethodChannel.MethodCallHandl
         channel = methodChannel
     }
 
+    /**
+     * Completes a pending `play.launchWebLogin` call with the Activity result
+     * from [PlayWebLoginActivity]. Exchanges the transient `oauth_token` into
+     * an AAS token and stores credentials directly in [HostSecretStore].
+     */
+    fun completePlayWebLogin(
+        resultCode: Int,
+        email: String?,
+        oauthToken: String?,
+        result: MethodChannel.Result,
+    ) {
+        if (resultCode != Activity.RESULT_OK) {
+            mainHandler.post {
+                result.success(
+                    JSONObject()
+                        .put("ok", false)
+                        .put("cancelled", true)
+                        .put("error_code", "cancelled")
+                        .put("message", "Google sign-in was cancelled.")
+                        .toString(),
+                )
+            }
+            return
+        }
+        if (email.isNullOrBlank() || oauthToken.isNullOrBlank()) {
+            mainHandler.post {
+                result.success(
+                    JSONObject()
+                        .put("ok", false)
+                        .put("error_code", "missing_token")
+                        .put("message", "Google sign-in did not return an email and OAuth token.")
+                        .toString(),
+                )
+            }
+            return
+        }
+        runAsync(result, "play.web_login_failed") {
+            playBridgeClient.authenticateWithOAuthToken(email, oauthToken).toString()
+        }
+    }
+
     fun dispose() {
         SecretStoreBridge.unregisterIfSame(secretStoreCallback)
         GooglePlayBridge.unregisterIfSame(googlePlayCallback)
@@ -155,6 +200,23 @@ class HostBridgeChannelHandler(context: Context) : MethodChannel.MethodCallHandl
                 val email = requireStringArg(args, "email")
                 val aasToken = requireStringArg(args, "aas_token")
                 playBridgeClient.authenticateWithAas(email, aasToken).toString()
+            }
+
+            "play.launchWebLogin" -> {
+                val launcher = webLoginLauncher
+                if (launcher == null) {
+                    mainHandler.post {
+                        result.success(
+                            JSONObject()
+                                .put("ok", false)
+                                .put("error_code", "unavailable")
+                                .put("message", "WebView login requires an active Activity")
+                                .toString(),
+                        )
+                    }
+                } else {
+                    mainHandler.post { launcher(result) }
+                }
             }
 
             "play.reset" -> runAsync(result, "play.reset_failed") {

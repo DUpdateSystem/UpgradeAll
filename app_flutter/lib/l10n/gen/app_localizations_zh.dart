@@ -871,4 +871,186 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get speedStalled => '等待数据…';
+
+  @override
+  String get setupSectionTitle => '来源配置';
+
+  @override
+  String get setupSectionBody => '所有内置与第三方 Lua 来源均使用同一套匿名优先配置流程，凭据仅保存在宿主安全存储中。';
+
+  @override
+  String get setupPrivacyNone => '免账号';
+
+  @override
+  String get setupPrivacyAnonymous => '匿名';
+
+  @override
+  String get setupPrivacyAccount => '登录';
+
+  @override
+  String get setupStateReady => '已就绪';
+
+  @override
+  String get setupStateUnconfigured => '待配置';
+
+  @override
+  String get setupStateNeedsReauth => '需重新登录';
+
+  @override
+  String get setupStateRateLimited => '已限流';
+
+  @override
+  String get setupStateNeedsRoot => '需要 Root';
+
+  @override
+  String get setupStateUnavailable => '不可用';
+
+  @override
+  String get setupStateError => '错误';
+
+  @override
+  String setupRetryAfter(int seconds) {
+    return '$seconds 秒后重试';
+  }
+
+  @override
+  String get setupRecommended => '推荐';
+
+  @override
+  String get setupQuickStart => '一键启用';
+
+  @override
+  String get setupConfigure => '配置';
+
+  @override
+  String get setupSwitchMode => '切换模式';
+
+  @override
+  String get setupReset => '重置';
+
+  @override
+  String setupResetConfirmTitle(String provider) {
+    return '重置 $provider？';
+  }
+
+  @override
+  String get setupResetConfirmBody => '将清除已保存的凭据并重置该来源的配置状态。';
+
+  @override
+  String setupResetDone(String provider) {
+    return '已重置 $provider';
+  }
+
+  @override
+  String setupQuickStartDone(String provider) {
+    return '$provider 已就绪';
+  }
+
+  @override
+  String get setupThirdPartyBadge => 'Lua 模块';
+
+  @override
+  String get setupEmpty => 'getter 未返回任何可配置来源。';
+
+  @override
+  String setupLoadFailed(String error) {
+    return '加载来源配置失败：$error';
+  }
+
+  @override
+  String setupStepRunning(String action) {
+    return '正在执行 $action…';
+  }
+
+  @override
+  String get setupStepRun => '执行';
+
+  @override
+  String get setupFieldRequired => '此项为必填。';
+
+  @override
+  String get setupFieldInvalidPattern => '输入格式不符合要求。';
+
+  @override
+  String get setupFieldHelpLink => '帮助链接';
+
+  @override
+  String get setupCopy => '复制';
+
+  @override
+  String get setupCopied => '已复制';
+
+  @override
+  String get setupCopyUrl => '复制链接';
+
+  @override
+  String get setupOpenWebSignIn => '打开登录';
+
+  @override
+  String get setupWebLoginCancelled => '已取消登录，可随时重试。';
+
+  @override
+  String get setupWebLoginUnavailable => '当前宿主不支持内嵌 WebView 登录，请复制链接在外部完成后继续。';
+
+  @override
+  String get setupDeviceCodeLabel => '验证码';
+
+  @override
+  String setupDeviceExpiresIn(int seconds) {
+    return '$seconds 秒后过期';
+  }
+
+  @override
+  String setupDevicePollInterval(int seconds) {
+    return '每 $seconds 秒检查';
+  }
+
+  @override
+  String get setupHostCapabilityOptional => '可选';
+
+  @override
+  String get setupHostCapabilityCheck => '检测宿主能力';
+
+  @override
+  String get setupHostCapabilityGranted => '当前宿主已支持';
+
+  @override
+  String get setupHostCapabilityMissing => '当前宿主未提供';
+
+  @override
+  String get setupChoiceRequired => '请先选择一项再继续。';
+
+  @override
+  String get setupRetry => '重试';
+
+  @override
+  String setupUseFallback(String mode) {
+    return '切换至 $mode';
+  }
+
+  @override
+  String get setupDone => '完成';
+
+  @override
+  String get setupClose => '关闭';
+
+  @override
+  String get setupPreferences => '偏好设置';
+
+  @override
+  String get setupCapabilities => '可用能力';
+
+  @override
+  String get setupActiveMode => '当前模式';
+
+  @override
+  String setupErrorCode(String code) {
+    return '错误码：$code';
+  }
+
+  @override
+  String get setupStoredSecretsNotice => '凭据直达宿主安全存储，不会暴露给 Lua 或明文配置。';
+
+  @override
+  String get setupRefresh => '刷新';
 }

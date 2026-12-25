@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/app_keys.dart';
 import '../../app/app_shell.dart';
 import '../../app/services.dart';
+import '../../data/provider_setup_rpc.dart';
 import '../../data/source_permission_grants.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -13,6 +14,7 @@ import '../autogen/installed_autogen_page.dart';
 import '../config/config_widgets.dart';
 import '../config/repo_sync_sheet.dart';
 import 'permission_grant_sheet.dart';
+import 'provider_setup_section.dart';
 
 /// Devices (getter endpoints), repositories / overlays (priority-ordered)
 /// and providers.
@@ -86,6 +88,10 @@ class _SourcesPageState extends State<SourcesPage> {
               children: <Widget>[
                 const DevicesSection(),
                 _BuiltinGrantCard(catalog: _catalog, onGrant: _grant),
+                if (providerSetupRpcClientFor(getter) != null)
+                  ProviderSetupSection(
+                    client: providerSetupRpcClientFor(getter)!,
+                  ),
                 SectionHeader(l10n.sourcesRepositories),
                 if (configRpcClientFor(getter) != null)
                   Padding(

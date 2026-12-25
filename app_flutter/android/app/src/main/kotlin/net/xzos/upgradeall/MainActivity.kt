@@ -1,5 +1,7 @@
 package net.xzos.upgradeall
 
+import android.app.Activity
+import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import io.flutter.embedding.android.FlutterActivity
@@ -21,11 +23,13 @@ class MainActivity : FlutterActivity() {
     private val nativeLib by lazy { NativeLib() }
     private var hostBridgeHandler: HostBridgeChannelHandler? = null
     @Volatile
+    private var pendingPlayWebLoginResult: MethodChannel.Result? = null
+    @Volatile
     private var bridgeInitialized = false
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        val bridgeHandler = HostBridgeChannelHandler(applicationContext)
+        val bridgeHandler = HostBridgeChannelHandler(applicationContext) { result -> launchPlayWebLogin(result) }
         bridgeHandler.register(flutterEngine.dartExecutor.binaryMessenger)
         hostBridgeHandler = bridgeHandler
         EventChannel(
@@ -203,7 +207,65 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    private fun launchPlayWebLogin(result: MethodChannel.Result) {
+        if (pendingPlayWebLoginResult != null) {
+            result.success(
+                JSONObject()
+                    .put("ok", false)
+                    .put("error_code", "already_in_progress")
+                    .put("message", "Google sign-in is already open.")
+                    .toString(),
+            )
+            return
+        }
+        pendingPlayWebLoginResult = result
+        @Suppress("DEPRECATION")
+        startActivityForResult(
+            Intent(this, PlayWebLoginActivity::class.java),
+            REQUEST_PLAY_WEB_LOGIN,
+        )
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == REQUEST_PLAY_WEB_LOGIN) {
+            val pending = pendingPlayWebLoginResult
+            pendingPlayWebLoginResult = null
+            if (pending != null) {
+                val email = data?.getStringExtra(PlayWebLoginActivity.EXTRA_EMAIL)
+                val oauthToken = data?.getStringExtra(PlayWebLoginActivity.EXTRA_OAUTH_TOKEN)
+                val handler = hostBridgeHandler
+                if (handler != null) {
+                    handler.completePlayWebLogin(resultCode, email, oauthToken, pending)
+                } else {
+                    pending.success(
+                        JSONObject()
+                            .put("ok", false)
+                            .put("cancelled", resultCode != Activity.RESULT_OK)
+                            .put("error_code", "unavailable")
+                            .put("message", "Host bridge is no longer active.")
+                            .toString(),
+                    )
+                }
+            }
+            return
+        }
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+    }
+
     override fun onDestroy() {
+        pendingPlayWebLoginResult?.let { pending ->
+            pendingPlayWebLoginResult = null
+            pending.success(
+                JSONObject()
+                    .put("ok", false)
+                    .put("cancelled", true)
+                    .put("error_code", "cancelled")
+                    .put("message", "Host activity was destroyed.")
+                    .toString(),
+            )
+        }
         hostBridgeHandler?.dispose()
         hostBridgeHandler = null
         legacyMigrationExecutor.shutdown()
@@ -381,5 +443,6 @@ class MainActivity : FlutterActivity() {
         const val RUNTIME_NOTIFICATION_CHANNEL = "net.xzos.upgradeall/runtime_notifications"
         const val LEGACY_MIGRATION_CHANNEL = "net.xzos.upgradeall/legacy_migration"
         const val LEGACY_ROOM_DB_NAME = "app_metadata_database.db"
+        const val REQUEST_PLAY_WEB_LOGIN = 4091
     }
 }
