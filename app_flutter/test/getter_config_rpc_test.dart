@@ -476,4 +476,132 @@ void main() {
       );
     },
   );
+
+  test('editorDiagnostics parses response and sends path + bytes', () async {
+    final rpc = _RecordingRpcClient(
+      (method, params) async => <String, Object?>{
+        'path': 'etc/portage/make.conf.lua',
+        'kind': 'make.conf',
+        'mode': 'simple',
+        'valid': false,
+        'diagnostics': <Object?>[
+          <String, Object?>{
+            'line': 1,
+            'column': 12,
+            'end_line': 1,
+            'end_column': 15,
+            'severity': 'error',
+            'message_i18n': 'config.syntax_error',
+            'args': <String, Object?>{'token': 'end'},
+          },
+        ],
+      },
+    );
+    final client = GetterConfigRpcClient(rpc);
+    final res = await client.editorDiagnostics(
+      path: 'etc/portage/make.conf.lua',
+      bytes: 'MAKEOPTS = end\n',
+    );
+    expect(rpc.calls.single.$1, 'editor.diagnostics');
+    expect(rpc.calls.single.$2, <String, Object?>{
+      'path': 'etc/portage/make.conf.lua',
+      'bytes': 'MAKEOPTS = end\n',
+    });
+    expect(res.path, 'etc/portage/make.conf.lua');
+    expect(res.kind, 'make.conf');
+    expect(res.mode, ConfigMode.simple);
+    expect(res.valid, isFalse);
+    expect(res.diagnostics, hasLength(1));
+    expect(res.diagnostics.single.line, 1);
+    expect(res.diagnostics.single.column, 12);
+    expect(res.diagnostics.single.severity, ConfigDiagnosticSeverity.error);
+    expect(res.diagnostics.single.messageI18n, 'config.syntax_error');
+    expect(res.diagnostics.single.args, <String, String>{'token': 'end'});
+  });
+
+  test('editorComplete parses items and omits bytes when null', () async {
+    final rpc = _RecordingRpcClient(
+      (method, params) async => <String, Object?>{
+        'path': 'etc/portage/make.conf.lua',
+        'kind': 'make.conf',
+        'items': <Object?>[
+          <String, Object?>{
+            'label': 'FEATURES',
+            'kind': 'variable',
+            'detail_i18n': 'config.features.description',
+            'insert': 'FEATURES = ',
+          },
+          <String, Object?>{
+            'label': 'MAKEOPTS',
+            'kind': 'variable',
+            'detail_i18n': 'config.makeopts.description',
+            'insert': 'MAKEOPTS = ',
+          },
+        ],
+      },
+    );
+    final client = GetterConfigRpcClient(rpc);
+    final res = await client.editorComplete(
+      path: 'etc/portage/make.conf.lua',
+      line: 2,
+      column: 5,
+    );
+    expect(rpc.calls.single.$1, 'editor.complete');
+    expect(rpc.calls.single.$2, <String, Object?>{
+      'path': 'etc/portage/make.conf.lua',
+      'line': 2,
+      'column': 5,
+    });
+    expect(res.items, hasLength(2));
+    expect(res.items.first.label, 'FEATURES');
+    expect(res.items.first.kind, 'variable');
+    expect(res.items.first.detailI18n, 'config.features.description');
+    expect(res.items.first.insert, 'FEATURES = ');
+  });
+
+  test(
+    'editorHover parses info object and returns null when unknown',
+    () async {
+      final rpcInfo = _RecordingRpcClient(
+        (method, params) async => <String, Object?>{
+          'title': 'FEATURES',
+          'description_i18n': 'config.features.description',
+          'kind': 'variable',
+          'value_type': 'incremental_list',
+          'default': 'userpriv',
+          'invariants': <String>['C7'],
+        },
+      );
+      final clientInfo = GetterConfigRpcClient(rpcInfo);
+      final info = await clientInfo.editorHover(
+        path: 'etc/portage/make.conf.lua',
+        line: 1,
+        column: 3,
+        bytes: 'FEATURES = "userpriv"\n',
+      );
+      expect(rpcInfo.calls.single.$1, 'editor.hover');
+      expect(rpcInfo.calls.single.$2, <String, Object?>{
+        'path': 'etc/portage/make.conf.lua',
+        'line': 1,
+        'column': 3,
+        'bytes': 'FEATURES = "userpriv"\n',
+      });
+      expect(info, isNotNull);
+      expect(info!.title, 'FEATURES');
+      expect(info.descriptionI18n, 'config.features.description');
+      expect(info.kind, 'variable');
+      expect(info.valueType, 'incremental_list');
+      expect(info.defaultValue, 'userpriv');
+      expect(info.invariants, <String>['C7']);
+
+      final rpcNull = _RecordingRpcClient((method, params) async => null);
+      final clientNull = GetterConfigRpcClient(rpcNull);
+      final missing = await clientNull.editorHover(
+        path: 'etc/portage/make.conf.lua',
+        line: 99,
+        column: 1,
+      );
+      expect(missing, isNull);
+    },
+  );
 }

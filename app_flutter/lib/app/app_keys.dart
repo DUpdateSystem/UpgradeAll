@@ -255,6 +255,39 @@ class AppKeys {
     'input.config_raw_editor',
   );
   static const configRawSaveButton = ValueKey<String>('action.config_raw_save');
+  static const configCodeEditor = ValueKey<String>('input.config_code_editor');
+  static const configEditorUndo = ValueKey<String>('action.config_editor_undo');
+  static const configEditorRedo = ValueKey<String>('action.config_editor_redo');
+  static const configEditorWrapToggle = ValueKey<String>(
+    'action.config_editor_wrap',
+  );
+  static const configEditorComplete = ValueKey<String>(
+    'action.config_editor_complete',
+  );
+  static const configEditorHover = ValueKey<String>(
+    'action.config_editor_hover',
+  );
+  static const configEditorCheck = ValueKey<String>(
+    'action.config_editor_check',
+  );
+  static const configEditorFormatInfo = ValueKey<String>(
+    'action.config_editor_format_info',
+  );
+  static const configEditorDiagnosticsBanner = ValueKey<String>(
+    'state.config_editor_diagnostics_banner',
+  );
+  static const configEditorAutocompletePopup = ValueKey<String>(
+    'state.config_editor_autocomplete_popup',
+  );
+  static const configEditorHoverSheet = ValueKey<String>(
+    'sheet.config_editor_hover',
+  );
+  static const configEditorSyntaxBadge = ValueKey<String>(
+    'state.config_editor_syntax',
+  );
+  static const configEditorCursorPosition = ValueKey<String>(
+    'state.config_editor_cursor',
+  );
   static const configAddEntryButton = ValueKey<String>(
     'action.config_add_entry',
   );

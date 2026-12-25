@@ -1475,6 +1475,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Line {line}'**
   String configLine(int line);
+
+  /// No description provided for @configSavedFormatted.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved and formatted {path}'**
+  String configSavedFormatted(String path);
+
+  /// No description provided for @configEditorUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get configEditorUndo;
+
+  /// No description provided for @configEditorRedo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get configEditorRedo;
+
+  /// No description provided for @configEditorWrap.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap'**
+  String get configEditorWrap;
+
+  /// No description provided for @configEditorComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get configEditorComplete;
+
+  /// No description provided for @configEditorDocs.
+  ///
+  /// In en, this message translates to:
+  /// **'Docs'**
+  String get configEditorDocs;
+
+  /// No description provided for @configEditorCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get configEditorCheck;
+
+  /// No description provided for @configEditorFormatOnSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Format (U8)'**
+  String get configEditorFormatOnSave;
+
+  /// No description provided for @configEditorFormatOnSaveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Canonical U8 Lua formatting (2-space indent, 100 columns, double quotes, call parens, LF) is applied by getter on Save.'**
+  String get configEditorFormatOnSaveNote;
+
+  /// No description provided for @configEditorNoDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'No issues'**
+  String get configEditorNoDiagnostics;
+
+  /// No description provided for @configEditorErrorCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 error} other{{count} errors}}'**
+  String configEditorErrorCount(int count);
+
+  /// No description provided for @configEditorWarningCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 warning} other{{count} warnings}}'**
+  String configEditorWarningCount(int count);
+
+  /// No description provided for @configEditorCursorPos.
+  ///
+  /// In en, this message translates to:
+  /// **'Ln {line}, Col {column}'**
+  String configEditorCursorPos(int line, int column);
+
+  /// No description provided for @configEditorNoCompletions.
+  ///
+  /// In en, this message translates to:
+  /// **'No suggestions at cursor.'**
+  String get configEditorNoCompletions;
+
+  /// No description provided for @configEditorNoHover.
+  ///
+  /// In en, this message translates to:
+  /// **'No docs for token at cursor.'**
+  String get configEditorNoHover;
+
+  /// No description provided for @configEditorHoverType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get configEditorHoverType;
+
+  /// No description provided for @configEditorHoverDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get configEditorHoverDefault;
+
+  /// No description provided for @configEditorHoverInvariants.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get configEditorHoverInvariants;
+
+  /// No description provided for @configEditorSyntaxLua.
+  ///
+  /// In en, this message translates to:
+  /// **'Lua'**
+  String get configEditorSyntaxLua;
+
+  /// No description provided for @configEditorSyntaxIni.
+  ///
+  /// In en, this message translates to:
+  /// **'INI'**
+  String get configEditorSyntaxIni;
+
+  /// No description provided for @configEditorSyntaxDiff.
+  ///
+  /// In en, this message translates to:
+  /// **'Diff'**
+  String get configEditorSyntaxDiff;
+
+  /// No description provided for @configEditorSyntaxPortage.
+  ///
+  /// In en, this message translates to:
+  /// **'Portage'**
+  String get configEditorSyntaxPortage;
+
+  /// No description provided for @configEditorSyntaxPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain text'**
+  String get configEditorSyntaxPlain;
 }
 
 class _AppLocalizationsDelegate

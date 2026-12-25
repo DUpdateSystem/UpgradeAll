@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:re_editor/re_editor.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:upgradeall/app/app.dart';
 import 'package:upgradeall/app/app_keys.dart';
@@ -397,10 +398,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.enterText(
-        find.byKey(AppKeys.configRawEditorField),
-        'MAKEOPTS = "-j8"\n',
+      final codeEditor = tester.widget<CodeEditor>(
+        find.byKey(AppKeys.configCodeEditor),
       );
+      codeEditor.controller!.text = 'MAKEOPTS = "-j8"\n';
       await tester.pump();
       await tester.tap(find.byKey(AppKeys.configRawSaveButton));
       await tester.pumpAndSettle();
