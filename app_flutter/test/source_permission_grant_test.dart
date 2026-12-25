@@ -14,10 +14,8 @@ import 'package:upgradeall/shared/update_eligibility.dart';
 import 'md3_updates_test.dart';
 
 class _FakePermissionRpcClient implements GetterRpcClient {
-  _FakePermissionRpcClient({
-    Set<String>? initialGranted,
-    this.failGrantFor,
-  }) : granted = <String>{...?initialGranted};
+  _FakePermissionRpcClient({Set<String>? initialGranted, this.failGrantFor})
+    : granted = <String>{...?initialGranted};
 
   final Set<String> granted;
   final List<(String, Map<String, Object?>)> calls =
@@ -112,166 +110,180 @@ class _RpcGetterAdapter extends FakeGetterAdapter implements GetterRpcClient {
 }
 
 void main() {
-  test('builtin sources start with nothing granted (in-memory test mode)', () async {
-    final store = SourcePermissionGrantStore();
-    const github = SourcePermissionProfile(
-      id: 'github',
-      name: 'GitHub',
-      builtin: true,
-      requested: <String>[SourcePermissionIds.network],
-    );
-    expect(github.pending(store), <String>[SourcePermissionIds.network]);
-    expect(
-      store.isSourceGranted(
-        sourceId: 'github',
-        id: SourcePermissionIds.network,
-      ),
-      isFalse,
-    );
-    await store.apply(<PendingGrant>[
-      const PendingGrant(
-        sectionId: 'github',
-        sectionTitle: 'GitHub',
-        permissionId: SourcePermissionIds.network,
-      ),
-    ]);
-    expect(github.pending(store), isEmpty);
-    await store.revokeSource(
-      sourceId: 'github',
-      permissionId: SourcePermissionIds.network,
-    );
-    expect(
-      store.isSourceGranted(
-        sourceId: 'github',
-        id: SourcePermissionIds.network,
-      ),
-      isFalse,
-    );
-  });
-
-  test('RPC-backed store persists solely via permissions.* RPC and enforces ADR-0015', () async {
-    final rpc = _FakePermissionRpcClient();
-    final getter = _RpcGetterAdapter(rpc);
-    final store = SourcePermissionGrantStore();
-
-    await store.ensureCatalog(getter);
-    expect(store.hasRpc, isTrue);
-    expect(store.permissionsFilePath, '/tmp/getter/etc/permissions');
-    expect(store.hasPending, isTrue);
-    expect(store.builtinHasPending, isTrue);
-
-    final github = store.profileFor('github')!;
-    expect(github.builtin, isTrue);
-    expect(github.requestsNetwork, isTrue);
-    expect(
-      github.requested,
-      containsAll(<String>['source:github', 'network:host:api.github.com']),
-    );
-    expect(
-      store.isSourceGranted(sourceId: 'github', id: 'source:github'),
-      isFalse,
-    );
-
-    const app = AppSummary(
-      id: 'android/com.example',
-      name: 'Example',
-      installedVersion: '1.0.0',
-      latestVersion: '2.0.0',
-      hasFreeNetworkWarning: false,
-      updateStatus: 'available',
-    );
-    final index = UpdateEligibilityIndex(
-      <String, PackageFacts>{
-        app.id: const PackageFacts(
-          packageId: 'android/com.example',
+  test(
+    'builtin sources start with nothing granted (in-memory test mode)',
+    () async {
+      final store = SourcePermissionGrantStore();
+      const github = SourcePermissionProfile(
+        id: 'github',
+        name: 'GitHub',
+        builtin: true,
+        requested: <String>[SourcePermissionIds.network],
+      );
+      expect(github.pending(store), <String>[SourcePermissionIds.network]);
+      expect(
+        store.isSourceGranted(
           sourceId: 'github',
+          id: SourcePermissionIds.network,
         ),
-      },
-      grants: store,
-      sources: <String, SourcePermissionProfile>{
-        for (final p in store.profiles) p.id: p,
-      },
-    );
-    expect(index.of(app).needsPermissions, isTrue);
-    expect(index.of(app).includedInUpdateAll, isFalse);
-
-    final lines = store.pendingForProfiles(<SourcePermissionProfile>[github]);
-    await store.apply(lines);
-    expect(store.isSourceGranted(sourceId: 'github', id: 'source:github'), isTrue);
-    expect(
-      store.isSourceGranted(
+        isFalse,
+      );
+      await store.apply(<PendingGrant>[
+        const PendingGrant(
+          sectionId: 'github',
+          sectionTitle: 'GitHub',
+          permissionId: SourcePermissionIds.network,
+        ),
+      ]);
+      expect(github.pending(store), isEmpty);
+      await store.revokeSource(
         sourceId: 'github',
-        id: 'network:host:api.github.com',
-      ),
-      isTrue,
-    );
-    expect(
-      store.isSourceGranted(
-        sourceId: 'github:accelerator',
-        id: 'network:host:api.github.com',
-      ),
-      isTrue,
-    );
-    expect(
-      store.isSourceGranted(
-        sourceId: 'github:accelerator',
-        id: 'source:github:accelerator',
-      ),
-      isFalse,
-    );
-    expect(index.of(app).needsPermissions, isFalse);
-    expect(index.of(app).includedInUpdateAll, isTrue);
+        permissionId: SourcePermissionIds.network,
+      );
+      expect(
+        store.isSourceGranted(
+          sourceId: 'github',
+          id: SourcePermissionIds.network,
+        ),
+        isFalse,
+      );
+    },
+  );
 
-    await store.revokeSource(
-      sourceId: 'github',
-      permissionId: 'network:host:api.github.com',
-    );
-    expect(
-      store.isSourceGranted(
+  test(
+    'RPC-backed store persists solely via permissions.* RPC and enforces ADR-0015',
+    () async {
+      final rpc = _FakePermissionRpcClient();
+      final getter = _RpcGetterAdapter(rpc);
+      final store = SourcePermissionGrantStore();
+
+      await store.ensureCatalog(getter);
+      expect(store.hasRpc, isTrue);
+      expect(store.permissionsFilePath, '/tmp/getter/etc/permissions');
+      expect(store.hasPending, isTrue);
+      expect(store.builtinHasPending, isTrue);
+
+      final github = store.profileFor('github')!;
+      expect(github.builtin, isTrue);
+      expect(github.requestsNetwork, isTrue);
+      expect(
+        github.requested,
+        containsAll(<String>['source:github', 'network:host:api.github.com']),
+      );
+      expect(
+        store.isSourceGranted(sourceId: 'github', id: 'source:github'),
+        isFalse,
+      );
+
+      const app = AppSummary(
+        id: 'android/com.example',
+        name: 'Example',
+        installedVersion: '1.0.0',
+        latestVersion: '2.0.0',
+        hasFreeNetworkWarning: false,
+        updateStatus: 'available',
+      );
+      final index = UpdateEligibilityIndex(
+        <String, PackageFacts>{
+          app.id: const PackageFacts(
+            packageId: 'android/com.example',
+            sourceId: 'github',
+          ),
+        },
+        grants: store,
+        sources: <String, SourcePermissionProfile>{
+          for (final p in store.profiles) p.id: p,
+        },
+      );
+      expect(index.of(app).needsPermissions, isTrue);
+      expect(index.of(app).includedInUpdateAll, isFalse);
+
+      final lines = store.pendingForProfiles(<SourcePermissionProfile>[github]);
+      await store.apply(lines);
+      expect(
+        store.isSourceGranted(sourceId: 'github', id: 'source:github'),
+        isTrue,
+      );
+      expect(
+        store.isSourceGranted(
+          sourceId: 'github',
+          id: 'network:host:api.github.com',
+        ),
+        isTrue,
+      );
+      expect(
+        store.isSourceGranted(
+          sourceId: 'github:accelerator',
+          id: 'network:host:api.github.com',
+        ),
+        isTrue,
+      );
+      expect(
+        store.isSourceGranted(
+          sourceId: 'github:accelerator',
+          id: 'source:github:accelerator',
+        ),
+        isFalse,
+      );
+      expect(index.of(app).needsPermissions, isFalse);
+      expect(index.of(app).includedInUpdateAll, isTrue);
+
+      await store.revokeSource(
         sourceId: 'github',
-        id: 'network:host:api.github.com',
-      ),
-      isFalse,
-    );
-    expect(
-      store.isSourceGranted(
-        sourceId: 'github:accelerator',
-        id: 'network:host:api.github.com',
-      ),
-      isFalse,
-    );
-    expect(index.of(app).needsPermissions, isTrue);
+        permissionId: 'network:host:api.github.com',
+      );
+      expect(
+        store.isSourceGranted(
+          sourceId: 'github',
+          id: 'network:host:api.github.com',
+        ),
+        isFalse,
+      );
+      expect(
+        store.isSourceGranted(
+          sourceId: 'github:accelerator',
+          id: 'network:host:api.github.com',
+        ),
+        isFalse,
+      );
+      expect(index.of(app).needsPermissions, isTrue);
 
-    await store.grantAllPending();
-    expect(store.pendingIds, isEmpty);
-    expect(store.hasPending, isFalse);
-    expect(
-      rpc.calls.map((c) => c.$1),
-      containsAll(<String>[
-        'permissions.list',
-        'permissions.grant',
-        'permissions.revoke',
-        'permissions.grantAllPending',
-      ]),
-    );
-  });
+      await store.grantAllPending();
+      expect(store.pendingIds, isEmpty);
+      expect(store.hasPending, isFalse);
+      expect(
+        rpc.calls.map((c) => c.$1),
+        containsAll(<String>[
+          'permissions.list',
+          'permissions.grant',
+          'permissions.revoke',
+          'permissions.grantAllPending',
+        ]),
+      );
+    },
+  );
 
-  test('RPC grant failure throws and never optimistically marks granted', () async {
-    final rpc = _FakePermissionRpcClient(failGrantFor: 'source:github');
-    final store = SourcePermissionGrantStore(rpcClient: rpc);
-    await store.refresh();
+  test(
+    'RPC grant failure throws and never optimistically marks granted',
+    () async {
+      final rpc = _FakePermissionRpcClient(failGrantFor: 'source:github');
+      final store = SourcePermissionGrantStore(rpcClient: rpc);
+      await store.refresh();
 
-    final github = store.profileFor('github')!;
-    final lines = store.pendingForProfiles(<SourcePermissionProfile>[github]);
-    await expectLater(
-      store.apply(lines),
-      throwsA(isA<GetterRpcException>().having((e) => e.code, 'code', -32603)),
-    );
-    expect(
-      store.isSourceGranted(sourceId: 'github', id: 'source:github'),
-      isFalse,
-    );
-  });
+      final github = store.profileFor('github')!;
+      final lines = store.pendingForProfiles(<SourcePermissionProfile>[github]);
+      await expectLater(
+        store.apply(lines),
+        throwsA(
+          isA<GetterRpcException>().having((e) => e.code, 'code', -32603),
+        ),
+      );
+      expect(
+        store.isSourceGranted(sourceId: 'github', id: 'source:github'),
+        isFalse,
+      );
+    },
+  );
 
   testWidgets('Sources lists requested vs granted and revokes one permission', (
     tester,
@@ -383,9 +395,7 @@ void main() {
     addTearDown(tester.view.reset);
     final nav = GlobalKey<NavigatorState>();
     final getter = DemoGetterAdapter();
-    await tester.pumpWidget(
-      UpgradeAllApp(getter: getter, navigatorKey: nav),
-    );
+    await tester.pumpWidget(UpgradeAllApp(getter: getter, navigatorKey: nav));
     await tester.pumpAndSettle();
     nav.currentState!.push(
       MaterialPageRoute<void>(

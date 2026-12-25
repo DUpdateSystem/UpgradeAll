@@ -27,6 +27,7 @@ class _FreshInstallSetupPageState extends State<FreshInstallSetupPage> {
     final services = AppServices.of(context);
     _catalog ??= services.grants.ensureCatalog(widget.getter);
   }
+
   final Set<String> _selected = <String>{};
   bool _applying = false;
   String? _applyError;
@@ -192,9 +193,9 @@ class _BuiltinSetupGrant extends StatelessWidget {
                             await grants.apply(lines);
                           } catch (error) {
                             if (!context.mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('$error')),
-                            );
+                            ScaffoldMessenger.of(
+                              context,
+                            ).showSnackBar(SnackBar(content: Text('$error')));
                           }
                         },
                         child: Text(l10n.grantAll),

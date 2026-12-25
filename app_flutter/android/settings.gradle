@@ -38,14 +38,14 @@ pluginManagement {
 
     plugins {
         id "dev.flutter.flutter-gradle-plugin" version "1.0.0" apply false
-        id "com.android.library" version "9.2.1" apply false
+        id "com.android.library" version "9.3.3" apply false
         id "io.github.MatrixDev.android-rust" version "0.6.0" apply false
     }
 }
 
 plugins {
     id "dev.flutter.flutter-plugin-loader" version "1.0.0"
-    id "com.android.application" version "9.2.1" apply false
+    id "com.android.application" version "9.3.3" apply false
 }
 
 include ":app"

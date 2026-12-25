@@ -68,10 +68,7 @@ class MethodChannelGetterAdapter extends FakeGetterAdapter
     try {
       envelope = _asMap(jsonDecode(response), 'getter JSON-RPC response');
     } on FormatException catch (error) {
-      throw GetterRpcException(
-        code: -32700,
-        message: error.message,
-      );
+      throw GetterRpcException(code: -32700, message: error.message);
     }
     final rawError = envelope['error'];
     if (rawError != null) {
@@ -80,8 +77,9 @@ class MethodChannelGetterAdapter extends FakeGetterAdapter
         final rawCode = error['code'];
         final code = rawCode is num ? rawCode.toInt() : -32603;
         final rawMessage = error['message'];
-        final message =
-            rawMessage is String ? rawMessage : 'Getter JSON-RPC error';
+        final message = rawMessage is String
+            ? rawMessage
+            : 'Getter JSON-RPC error';
         throw GetterRpcException(
           code: code,
           message: message,

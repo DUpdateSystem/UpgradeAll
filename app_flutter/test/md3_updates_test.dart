@@ -38,13 +38,12 @@ Future<void> pumpFrames(WidgetTester tester, [int ms = 1500]) async {
   }
 }
 
-Checkbox checkboxOf(WidgetTester tester, String id) =>
-    tester.widget<Checkbox>(
-      find.descendant(
-        of: find.byKey(AppKeys.rowCheckbox(id)),
-        matching: find.byType(Checkbox),
-      ),
-    );
+Checkbox checkboxOf(WidgetTester tester, String id) => tester.widget<Checkbox>(
+  find.descendant(
+    of: find.byKey(AppKeys.rowCheckbox(id)),
+    matching: find.byType(Checkbox),
+  ),
+);
 
 /// GitHub and F-Droid network already granted, so their packages can be
 /// included in Update all. Install permissions stay ungranted.
@@ -97,7 +96,10 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  Future<void> phoneTall(WidgetTester tester, {Size size = const Size(900, 1600)}) async {
+  Future<void> phoneTall(
+    WidgetTester tester, {
+    Size size = const Size(900, 1600),
+  }) async {
     await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
   }
@@ -232,7 +234,10 @@ void main() {
     expect(local, findsWidgets);
     expect(remote, findsWidgets);
     expect(
-      find.descendant(of: local.first, matching: find.textContaining('Pixel 8')),
+      find.descendant(
+        of: local.first,
+        matching: find.textContaining('Pixel 8'),
+      ),
       findsOneWidget,
     );
     expect(
@@ -277,7 +282,10 @@ void main() {
     await tester.pumpAndSettle();
     await openShellDestination(tester, AppKeys.openApps);
 
-    final cliChip = find.byKey(AppKeys.platformFilter('cli'), skipOffstage: false);
+    final cliChip = find.byKey(
+      AppKeys.platformFilter('cli'),
+      skipOffstage: false,
+    );
     expect(cliChip, findsOneWidget);
     expect(find.byKey(AppKeys.appRow(fdroid)), findsOneWidget);
     await Scrollable.ensureVisible(tester.element(cliChip));
@@ -322,7 +330,9 @@ void main() {
     final lines = find.byKey(AppKeys.summaryDeviceLines);
     expect(lines, findsOneWidget);
     final texts = tester
-        .widgetList<Text>(find.descendant(of: lines, matching: find.byType(Text)))
+        .widgetList<Text>(
+          find.descendant(of: lines, matching: find.byType(Text)),
+        )
         .map((t) => t.data)
         .toList();
     expect(texts, <String>[
@@ -339,7 +349,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(AppKeys.summaryDeviceLines), findsNothing);
     expect(find.textContaining('devices'), findsNothing);
-    expect(find.text('Pixel 8 · getter 0.1 · checked 5 min ago'), findsOneWidget);
+    expect(
+      find.text('Pixel 8 · getter 0.1 · checked 5 min ago'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Updates list bottom spacer clears the FAB', (tester) async {
@@ -369,7 +382,10 @@ void main() {
     final list = tester.widget<ListView>(find.byKey(AppKeys.appsList));
     expect((list.padding! as EdgeInsets).bottom, 88);
 
-    final remote = find.byKey(AppKeys.deviceDivider('pc-1'), skipOffstage: false);
+    final remote = find.byKey(
+      AppKeys.deviceDivider('pc-1'),
+      skipOffstage: false,
+    );
     await tester.scrollUntilVisible(
       remote,
       300,
@@ -382,9 +398,7 @@ void main() {
     await tester.drag(find.byKey(AppKeys.appsList), const Offset(0, -3000));
     await tester.pumpAndSettle();
     final fab = tester.getRect(find.byKey(AppKeys.openAddPackage));
-    final lastRowBottom = tester
-        .getRect(find.byKey(AppKeys.appsList))
-        .bottom;
+    final lastRowBottom = tester.getRect(find.byKey(AppKeys.appsList)).bottom;
     expect(lastRowBottom, greaterThan(0));
     // The remote divider and the last row are fully above the FAB.
     expect(tester.getRect(remote).bottom, lessThanOrEqualTo(fab.top));

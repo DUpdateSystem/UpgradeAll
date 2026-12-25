@@ -115,9 +115,7 @@ class UpdateEligibilityIndex {
       final eligibility = of(app);
       if (!eligibility.needsPermissions) continue;
       final facts = this.facts[app.id];
-      final source = facts?.sourceId == null
-          ? null
-          : sources[facts!.sourceId!];
+      final source = facts?.sourceId == null ? null : sources[facts!.sourceId!];
       for (final id in eligibility.permissionLabels) {
         final sourceLevel =
             id == SourcePermissionIds.network ||
