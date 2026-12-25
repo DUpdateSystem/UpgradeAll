@@ -1649,6 +1649,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Waiting for data…'**
   String get speedStalled;
+
+  /// No description provided for @setupSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider setup'**
+  String get setupSectionTitle;
+
+  /// No description provided for @setupSectionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All built-in and third-party Lua sources share the same privacy-first setup flow. Secrets stay in host secure storage.'**
+  String get setupSectionBody;
+
+  /// No description provided for @setupPrivacyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No account'**
+  String get setupPrivacyNone;
+
+  /// No description provided for @setupPrivacyAnonymous.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous'**
+  String get setupPrivacyAnonymous;
+
+  /// No description provided for @setupPrivacyAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get setupPrivacyAccount;
+
+  /// No description provided for @setupStateReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get setupStateReady;
+
+  /// No description provided for @setupStateUnconfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs setup'**
+  String get setupStateUnconfigured;
+
+  /// No description provided for @setupStateNeedsReauth.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs sign-in'**
+  String get setupStateNeedsReauth;
+
+  /// No description provided for @setupStateRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate limited'**
+  String get setupStateRateLimited;
+
+  /// No description provided for @setupStateNeedsRoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs root'**
+  String get setupStateNeedsRoot;
+
+  /// No description provided for @setupStateUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get setupStateUnavailable;
+
+  /// No description provided for @setupStateError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get setupStateError;
+
+  /// No description provided for @setupRetryAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry in {seconds}s'**
+  String setupRetryAfter(int seconds);
+
+  /// No description provided for @setupRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get setupRecommended;
+
+  /// No description provided for @setupQuickStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick enable'**
+  String get setupQuickStart;
+
+  /// No description provided for @setupConfigure.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure'**
+  String get setupConfigure;
+
+  /// No description provided for @setupSwitchMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch mode'**
+  String get setupSwitchMode;
+
+  /// No description provided for @setupReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get setupReset;
+
+  /// No description provided for @setupResetConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset {provider}?'**
+  String setupResetConfirmTitle(String provider);
+
+  /// No description provided for @setupResetConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Clears stored credentials and resets the provider setup state.'**
+  String get setupResetConfirmBody;
+
+  /// No description provided for @setupResetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{provider} reset'**
+  String setupResetDone(String provider);
+
+  /// No description provided for @setupQuickStartDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{provider} is ready'**
+  String setupQuickStartDone(String provider);
+
+  /// No description provided for @setupThirdPartyBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Lua module'**
+  String get setupThirdPartyBadge;
+
+  /// No description provided for @setupEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No setup providers reported by getter.'**
+  String get setupEmpty;
+
+  /// No description provided for @setupLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load setup providers: {error}'**
+  String setupLoadFailed(String error);
+
+  /// No description provided for @setupStepRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running {action}…'**
+  String setupStepRunning(String action);
+
+  /// No description provided for @setupStepRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run'**
+  String get setupStepRun;
+
+  /// No description provided for @setupFieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required.'**
+  String get setupFieldRequired;
+
+  /// No description provided for @setupFieldInvalidPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Value does not match the required format.'**
+  String get setupFieldInvalidPattern;
+
+  /// No description provided for @setupFieldHelpLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Help link'**
+  String get setupFieldHelpLink;
+
+  /// No description provided for @setupCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get setupCopy;
+
+  /// No description provided for @setupCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get setupCopied;
+
+  /// No description provided for @setupCopyUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy URL'**
+  String get setupCopyUrl;
+
+  /// No description provided for @setupOpenWebSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Open sign-in'**
+  String get setupOpenWebSignIn;
+
+  /// No description provided for @setupWebLoginCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in was cancelled. You can retry anytime.'**
+  String get setupWebLoginCancelled;
+
+  /// No description provided for @setupWebLoginUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'In-app WebView login is not available on this host. Copy the URL to finish externally, then continue.'**
+  String get setupWebLoginUnavailable;
+
+  /// No description provided for @setupDeviceCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code'**
+  String get setupDeviceCodeLabel;
+
+  /// No description provided for @setupDeviceExpiresIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires in {seconds}s'**
+  String setupDeviceExpiresIn(int seconds);
+
+  /// No description provided for @setupDevicePollInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Checks every {seconds}s'**
+  String setupDevicePollInterval(int seconds);
+
+  /// No description provided for @setupHostCapabilityOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get setupHostCapabilityOptional;
+
+  /// No description provided for @setupHostCapabilityCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check capability'**
+  String get setupHostCapabilityCheck;
+
+  /// No description provided for @setupHostCapabilityGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Available on this host'**
+  String get setupHostCapabilityGranted;
+
+  /// No description provided for @setupHostCapabilityMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available on this host'**
+  String get setupHostCapabilityMissing;
+
+  /// No description provided for @setupChoiceRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an option to continue.'**
+  String get setupChoiceRequired;
+
+  /// No description provided for @setupRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get setupRetry;
+
+  /// No description provided for @setupUseFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to {mode}'**
+  String setupUseFallback(String mode);
+
+  /// No description provided for @setupDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get setupDone;
+
+  /// No description provided for @setupClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get setupClose;
+
+  /// No description provided for @setupPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get setupPreferences;
+
+  /// No description provided for @setupCapabilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Capabilities'**
+  String get setupCapabilities;
+
+  /// No description provided for @setupActiveMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Active mode'**
+  String get setupActiveMode;
+
+  /// No description provided for @setupErrorCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Error code: {code}'**
+  String setupErrorCode(String code);
+
+  /// No description provided for @setupStoredSecretsNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Credentials are sent straight to secure host storage and never exposed to Lua.'**
+  String get setupStoredSecretsNotice;
+
+  /// No description provided for @setupRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get setupRefresh;
 }
 
 class _AppLocalizationsDelegate
