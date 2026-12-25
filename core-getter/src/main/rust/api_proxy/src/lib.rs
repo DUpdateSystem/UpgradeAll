@@ -1191,6 +1191,8 @@ enum BridgeOperationError {
     Repository(String),
     #[error("autogen error: {0}")]
     Autogen(String),
+    #[error(transparent)]
+    Permission(#[from] getter::operations::permissions::PermissionError),
     #[error("F-Droid catalog provider error: {0}")]
     ProviderCatalog(String),
     #[error("migration error: {0}")]
@@ -1266,6 +1268,20 @@ impl BridgeOperationError {
                 "Getter repository operation failed",
                 Some(detail),
             ),
+            Self::Permission(getter::operations::permissions::PermissionError::Required(
+                required,
+            )) => (
+                "getter.permission_required",
+                "Getter permission grant is required",
+                Some(getter::operations::permissions::format_permission_required(
+                    &required.missing,
+                )),
+            ),
+            Self::Permission(error) => (
+                "bridge.permission_error",
+                "Getter permission check failed",
+                Some(error.to_string()),
+            ),
             Self::Autogen(detail) => (
                 "autogen.error",
                 "Getter autogen operation failed",
@@ -1320,6 +1336,7 @@ impl From<AutogenOperationError> for BridgeOperationError {
                 Self::Autogen(value.to_string())
             }
             AutogenOperationError::Autogen(detail) => Self::Autogen(detail),
+            AutogenOperationError::Permission(error) => Self::Permission(error),
         }
     }
 }
