@@ -7,7 +7,6 @@ import 'package:upgradeall/getter_adapter.dart';
 import 'package:upgradeall/legacy_migration_platform.dart';
 import 'package:upgradeall/main.dart';
 
-
 Future<void> openShellDestination(WidgetTester tester, Key key) async {
   await tester.tap(
     find.descendant(
@@ -29,10 +28,7 @@ Future<void> scrollToKey(WidgetTester tester, Key key) async {
   if (target.evaluate().isEmpty) {
     await tester.scrollUntilVisible(target, 300, scrollable: scrollable);
   }
-  await Scrollable.ensureVisible(
-    tester.element(target),
-    alignment: 0.5,
-  );
+  await Scrollable.ensureVisible(tester.element(target), alignment: 0.5);
   await tester.pumpAndSettle();
 }
 
@@ -279,10 +275,7 @@ void main() {
       find.byKey(AppKeys.downloadTaskRow('task-downloaded')),
       findsOneWidget,
     );
-    expect(
-      find.text('completed • completed • app.apk (12 B)'),
-      findsOneWidget,
-    );
+    expect(find.text('completed • completed • app.apk (12 B)'), findsOneWidget);
   });
 
   testWidgets('downloads route exposes getter empty task state', (

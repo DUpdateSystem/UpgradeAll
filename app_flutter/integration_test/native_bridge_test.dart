@@ -10,8 +10,9 @@ import 'package:upgradeall/native_getter_adapter.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('native bridge imports a copied legacy Room database',
-      (tester) async {
+  testWidgets('native bridge imports a copied legacy Room database', (
+    tester,
+  ) async {
     await _resetAppData();
     await _installLegacyRoomFixture();
 
@@ -24,8 +25,9 @@ void main() {
     expect(File(candidate.databasePath!).existsSync(), isTrue);
 
     const adapter = MethodChannelGetterAdapter();
-    final result =
-        await adapter.importLegacyRoomDatabase(candidate.databasePath!);
+    final result = await adapter.importLegacyRoomDatabase(
+      candidate.databasePath!,
+    );
 
     expect(result.alreadyImported, isFalse);
     expect(result.importedRecords, 1);
@@ -38,11 +40,14 @@ void main() {
 
     final reports = await adapter.readMigrationReports();
     expect(
-        reports.map((report) => report.code), contains('migration.imported'));
+      reports.map((report) => report.code),
+      contains('migration.imported'),
+    );
   });
 
-  testWidgets('native bridge previews and applies installed autogen for self',
-      (tester) async {
+  testWidgets('native bridge previews and applies installed autogen for self', (
+    tester,
+  ) async {
     await _resetAppData();
 
     const adapter = MethodChannelGetterAdapter();
@@ -104,8 +109,9 @@ Future<void> _resetAppData() async {
 Future<void> _installLegacyRoomFixture() async {
   await _databasesDir.create(recursive: true);
   for (final suffix in <String>['', '-wal', '-shm']) {
-    final asset =
-        await rootBundle.load('$_legacyFixtureDir/$_legacyDbName$suffix');
+    final asset = await rootBundle.load(
+      '$_legacyFixtureDir/$_legacyDbName$suffix',
+    );
     await File('${_legacyDatabase.path}$suffix').writeAsBytes(
       asset.buffer.asUint8List(asset.offsetInBytes, asset.lengthInBytes),
       flush: true,
