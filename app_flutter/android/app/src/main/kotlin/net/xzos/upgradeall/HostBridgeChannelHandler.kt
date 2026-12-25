@@ -34,10 +34,12 @@ class HostBridgeChannelHandler(
     private val context: Context,
     private val webLoginLauncher: ((MethodChannel.Result) -> Unit)? = null,
     private val safExportLauncher: ((Intent, String, MethodChannel.Result) -> Unit)? = null,
+    private val notificationPermissionRequester: ((MethodChannel.Result) -> Unit)? = null,
 ) : MethodChannel.MethodCallHandler {
     private val secretStore = HostSecretStore(context.applicationContext)
     private val playBridgeClient = PlayBridgeClient(secretStore)
     private val installPreferences = InstallPreferences(context.applicationContext)
+    private val backgroundCheckPreferences = BackgroundCheckPreferences(context.applicationContext)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mainHandler = Handler(Looper.getMainLooper())
     private var channel: MethodChannel? = null
@@ -338,8 +340,65 @@ class HostBridgeChannelHandler(
                 RootModulesBridge.installModule(request.toString())
             }
 
+            "backgroundCheck.config" -> runAsync(result, "background_check.config_failed") {
+                backgroundCheckConfigJson()
+            }
+
+            "backgroundCheck.setConfig" -> runAsync(result, "background_check.config_failed") {
+                val next = backgroundCheckPreferences.update(args.entries.associate { it.key.toString() to it.value })
+                BackgroundCheckScheduler.apply(context, next)
+                backgroundCheckConfigJson()
+            }
+
+            "backgroundCheck.runNow" -> runAsync(result, "background_check.run_failed") {
+                BackgroundCheckScheduler.runNow(context)
+                JSONObject().put("scheduled", true).put("trigger", BackgroundCheckScheduler.TRIGGER_MANUAL).toString()
+            }
+
+            "notifications.permissionStatus" -> runAsync(result, "notifications.status_failed") {
+                UpdateNotifications.permissionStatusJson(context).toString()
+            }
+
+            "notifications.requestPermission" -> {
+                val requester = notificationPermissionRequester
+                if (requester == null || UpdateNotifications.permissionGranted(context)) {
+                    runAsync(result, "notifications.request_failed") {
+                        UpdateNotifications.permissionStatusJson(context, requested = false).toString()
+                    }
+                } else {
+                    mainHandler.post { requester(result) }
+                }
+            }
+
+            "foregroundService.sync" -> runAsync(result, "foreground_service.sync_failed") {
+                DownloadForegroundService.sync(context, ForegroundTaskState.fromArgs(args)).toString()
+            }
+
+            "foregroundService.status" -> runAsync(result, "foreground_service.status_failed") {
+                DownloadForegroundService.statusJson().toString()
+            }
+
+            "backgroundCheck.consumeLaunchDestination" -> runAsync(result, "background_check.launch_failed") {
+                JSONObject().put("destination", LaunchDestination.consume() ?: JSONObject.NULL).toString()
+            }
+
             // Intentionally never expose secrets.get or list values.
             else -> result.notImplemented()
+        }
+    }
+
+    private fun backgroundCheckConfigJson(): String {
+        val json = backgroundCheckPreferences.load().toJson()
+        val last = backgroundCheckPreferences.lastResultJson()
+        json.put("last_result", last ?: JSONObject.NULL)
+        json.put("notifications", UpdateNotifications.permissionStatusJson(context))
+        return json.toString()
+    }
+
+    /** Completes `notifications.requestPermission` after the runtime permission dialog. */
+    fun completeNotificationPermissionRequest(result: MethodChannel.Result) {
+        runAsync(result, "notifications.request_failed") {
+            UpdateNotifications.permissionStatusJson(context, requested = true).toString()
         }
     }
 

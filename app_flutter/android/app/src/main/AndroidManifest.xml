@@ -10,6 +10,11 @@
     <!-- PackageInstaller session installs (M2, gap #10) need the user-granted
          "install unknown apps" permission on Android 8+. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Background update checks, notifications and the download foreground
+         service (M3). POST_NOTIFICATIONS is requested at runtime on Android 13+. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <application
         android:label="UpgradeAll"
@@ -43,6 +48,10 @@
             android:exported="false"
             android:theme="@android:style/Theme.Material.Light.NoActionBar"
             android:windowSoftInputMode="adjustResize" />
+        <service
+            android:name=".DownloadForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
         <receiver
             android:name=".PackageInstallerStatusReceiver"
             android:exported="false" />

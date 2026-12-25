@@ -107,6 +107,44 @@ abstract interface class HostBridgeClient {
 
   /// Asks the user for Shizuku permission and returns the resulting status.
   Future<Map<String, Object?>> shizukuRequestPermission();
+
+  /// Background update check preferences (M3): `enabled`, `interval_hours`,
+  /// `wifi_only`, `charging_only`, `require_battery_not_low`,
+  /// `notify_updates`, `interval_options_hours`, `last_result`,
+  /// `notifications`.
+  Future<Map<String, Object?>> backgroundCheckConfig();
+
+  /// Saves a partial background check config and reschedules WorkManager.
+  Future<Map<String, Object?>> setBackgroundCheckConfig({
+    bool? enabled,
+    int? intervalHours,
+    bool? wifiOnly,
+    bool? chargingOnly,
+    bool? requireBatteryNotLow,
+    bool? notifyUpdates,
+  });
+
+  /// Enqueues an immediate one-shot background update check.
+  Future<Map<String, Object?>> runBackgroundCheckNow();
+
+  /// Notification permission: `granted`, `runtime_permission_required`,
+  /// `can_request`.
+  Future<Map<String, Object?>> notificationPermissionStatus();
+
+  /// Shows the Android 13+ notification permission dialog when needed.
+  Future<Map<String, Object?>> requestNotificationPermission();
+
+  /// Starts, updates or stops the download/install foreground service.
+  Future<Map<String, Object?>> syncForegroundDownloadService({
+    required int activeCount,
+    int? percent,
+    List<String> labels = const <String>[],
+  });
+
+  Future<Map<String, Object?>> foregroundDownloadServiceStatus();
+
+  /// Destination (`updates` / `tasks`) requested by a notification tap, once.
+  Future<String?> consumeLaunchDestination();
 }
 
 /// Default [MethodChannel]-backed implementation talking to
@@ -242,6 +280,61 @@ class MethodChannelHostBridgeClient implements HostBridgeClient {
   @override
   Future<Map<String, Object?>> shizukuRequestPermission() =>
       _invokeJson('shizuku.requestPermission');
+
+  @override
+  Future<Map<String, Object?>> backgroundCheckConfig() =>
+      _invokeJson('backgroundCheck.config');
+
+  @override
+  Future<Map<String, Object?>> setBackgroundCheckConfig({
+    bool? enabled,
+    int? intervalHours,
+    bool? wifiOnly,
+    bool? chargingOnly,
+    bool? requireBatteryNotLow,
+    bool? notifyUpdates,
+  }) => _invokeJson('backgroundCheck.setConfig', <String, Object?>{
+    'enabled': ?enabled,
+    'interval_hours': ?intervalHours,
+    'wifi_only': ?wifiOnly,
+    'charging_only': ?chargingOnly,
+    'require_battery_not_low': ?requireBatteryNotLow,
+    'notify_updates': ?notifyUpdates,
+  });
+
+  @override
+  Future<Map<String, Object?>> runBackgroundCheckNow() =>
+      _invokeJson('backgroundCheck.runNow');
+
+  @override
+  Future<Map<String, Object?>> notificationPermissionStatus() =>
+      _invokeJson('notifications.permissionStatus');
+
+  @override
+  Future<Map<String, Object?>> requestNotificationPermission() =>
+      _invokeJson('notifications.requestPermission');
+
+  @override
+  Future<Map<String, Object?>> syncForegroundDownloadService({
+    required int activeCount,
+    int? percent,
+    List<String> labels = const <String>[],
+  }) => _invokeJson('foregroundService.sync', <String, Object?>{
+    'active_count': activeCount,
+    'percent': ?percent,
+    'labels': labels,
+  });
+
+  @override
+  Future<Map<String, Object?>> foregroundDownloadServiceStatus() =>
+      _invokeJson('foregroundService.status');
+
+  @override
+  Future<String?> consumeLaunchDestination() async {
+    final json = await _invokeJson('backgroundCheck.consumeLaunchDestination');
+    final destination = json['destination'];
+    return destination is String && destination.isNotEmpty ? destination : null;
+  }
 
   Future<Map<String, Object?>> _invokeJson(
     String method, [

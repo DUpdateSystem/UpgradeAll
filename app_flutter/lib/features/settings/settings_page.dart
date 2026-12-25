@@ -11,6 +11,7 @@ import '../config/config_widgets.dart';
 import '../config/hooks_page.dart';
 import '../onboarding/migration_page.dart';
 import '../sources/sources_page.dart';
+import 'background_settings_section.dart';
 import 'installation_settings_section.dart';
 import 'logs_page.dart';
 
@@ -112,32 +113,7 @@ class SettingsPage extends StatelessWidget {
                   );
                 },
               ),
-              SectionHeader(l10n.settingsUpdates),
-              SwitchListTile(
-                secondary: const Icon(Icons.schedule),
-                title: Row(
-                  children: <Widget>[
-                    Flexible(child: Text(l10n.backgroundChecks)),
-                    const SizedBox(width: 8),
-                    StatusBadge(
-                      label: l10n.previewBadge,
-                      tone: StatusTone.tertiary,
-                    ),
-                  ],
-                ),
-                subtitle: Text(l10n.backgroundChecksBody),
-                value: true,
-                onChanged: null,
-              ),
-              SwitchListTile(
-                secondary: const Icon(Icons.notifications_outlined),
-                title: Text(l10n.notifyUpdates),
-                subtitle: Text(
-                  l10n.apiMissingBody('scheduler / notifications'),
-                ),
-                value: true,
-                onChanged: null,
-              ),
+              BackgroundSettingsSection(hostBridge: services.hostBridge),
               const DevicesSection(),
               InstallationSettingsSection(hostBridge: services.hostBridge),
               SectionHeader(l10n.settingsConfiguration),
