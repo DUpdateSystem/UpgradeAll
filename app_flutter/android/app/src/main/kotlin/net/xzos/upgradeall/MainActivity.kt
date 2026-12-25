@@ -19,9 +19,13 @@ class MainActivity : FlutterActivity() {
     @Volatile
     private var runtimeEventSink: EventChannel.EventSink? = null
     private val nativeLib by lazy { NativeLib() }
+    private var hostBridgeHandler: HostBridgeChannelHandler? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        val bridgeHandler = HostBridgeChannelHandler(applicationContext)
+        bridgeHandler.register(flutterEngine.dartExecutor.binaryMessenger)
+        hostBridgeHandler = bridgeHandler
         EventChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             RUNTIME_NOTIFICATION_CHANNEL,
@@ -193,6 +197,8 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        hostBridgeHandler?.dispose()
+        hostBridgeHandler = null
         legacyMigrationExecutor.shutdown()
         getterBridgeExecutor.shutdown()
         super.onDestroy()
