@@ -544,6 +544,25 @@ pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_readOperation<'local
     java_string_or_fallback(&mut env, response)
 }
 
+#[no_mangle]
+pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_jsonRpc<'local>(
+    mut env: JNIEnv<'local>,
+    _: JObject<'local>,
+    data_dir: JString<'local>,
+    request: JString<'local>,
+) -> JString<'local> {
+    let response = match (
+        jstring_to_string(&mut env, &data_dir),
+        jstring_to_string(&mut env, &request),
+    ) {
+        (Ok(data_dir), Ok(request)) => json_rpc(&data_dir, &request),
+        (Err(error), _) | (_, Err(error)) => {
+            json_rpc_error_envelope(-32603, &format!("JNI string conversion failed: {error}"))
+        }
+    };
+    java_string_or_fallback(&mut env, response)
+}
+
 fn preview_fresh_install_setup(
     env: &mut JNIEnv<'_>,
     context: &JObject<'_>,
@@ -1018,6 +1037,35 @@ impl ApplyAutogenAcceptance {
     }
 }
 
+fn json_rpc(data_dir: &str, request: &str) -> String {
+    let trimmed = data_dir.trim();
+    if trimmed.is_empty() {
+        return json_rpc_error_envelope(-32602, "data_dir is required");
+    }
+    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        getter::operations::handle_json_rpc_at(Path::new(trimmed), request)
+    }));
+    match result {
+        Ok(response) => response,
+        Err(_) => json_rpc_error_envelope(-32603, "getter JSON-RPC panicked"),
+    }
+}
+
+fn json_rpc_error_envelope(code: i64, message: &str) -> String {
+    json!({
+        "jsonrpc": "2.0",
+        "id": Value::Null,
+        "error": {
+            "code": code,
+            "message": message,
+        },
+    })
+    .to_string()
+}
+
+// Compatibility handle only: getter 61f77a2 stores authoritative state in
+// Portage-style text files, while a few getter::operations entrypoints still
+// accept an unused &MainDb parameter.
 fn open_main_db(data_dir: &Path) -> Result<getter::storage::MainDb, BridgeOperationError> {
     std::fs::create_dir_all(data_dir)
         .map_err(|source| BridgeOperationError::Storage(source.to_string()))?;
@@ -1355,7 +1403,7 @@ mod tests {
     }
     use getter::core::{
         autogen::{FDROID_AUTOGEN_GENERATOR, GITHUB_AUTOGEN_GENERATOR},
-        repository::{RepositoryMetadata, RepositoryPackageDirectoryLayout, REPO_API_VERSION_V1},
+        repository::RepositoryPackageDirectoryLayout,
         runtime::{PackageVersionLuaObject, SealedActionPlan},
         RepositoryPriority, UpdateAction,
     };
@@ -1672,27 +1720,29 @@ mod tests {
         let data_dir = temp.path().join("data");
         let repo_root = temp.path().join("repo");
         write_static_update_repo(&repo_root);
-        let db = open_main_db(&data_dir).unwrap();
+        startup_operations::bootstrap_data_dir(&data_dir).unwrap();
         let repository_id: getter::core::RepositoryId = "official".parse().unwrap();
-        db.upsert_repository(
-            &RepositoryMetadata {
-                id: repository_id.clone(),
-                name: "Official".to_owned(),
-                priority: RepositoryPriority::DEFAULT,
-                api_version: REPO_API_VERSION_V1.to_owned(),
-            },
+        getter::operations::text_state_store::upsert_repository(
+            &data_dir,
+            &repository_id,
             Some(&repo_root),
+            Some(RepositoryPriority::DEFAULT),
             None,
+            false,
         )
         .unwrap();
-        db.upsert_tracked_package(&getter::storage::TrackedPackageUpsert {
-            package_id: "android/org.fdroid.fdroid".parse().unwrap(),
-            enabled: true,
-            favorite: false,
-            pin_version: None,
-            repository_id: Some(repository_id),
-            package_resolution: getter::storage::StoredPackageResolution::OfficialRepositoryPackage,
-        })
+        getter::operations::text_state_store::upsert_tracked_package(
+            &data_dir,
+            &getter::storage::TrackedPackageUpsert {
+                package_id: "android/org.fdroid.fdroid".parse().unwrap(),
+                enabled: true,
+                favorite: false,
+                pin_version: None,
+                repository_id: Some(repository_id),
+                package_resolution:
+                    getter::storage::StoredPackageResolution::OfficialRepositoryPackage,
+            },
+        )
         .unwrap();
         let mut scanned_options = None;
 
@@ -1825,16 +1875,14 @@ mod tests {
         let data_dir = temp.path().join("data");
         let repo_root = temp.path().join("repo");
         write_static_update_repo(&repo_root);
-        let db = open_main_db(&data_dir).unwrap();
-        db.upsert_repository(
-            &RepositoryMetadata {
-                id: "official".parse().unwrap(),
-                name: "Official".to_owned(),
-                priority: RepositoryPriority::new(0),
-                api_version: REPO_API_VERSION_V1.to_owned(),
-            },
+        let repository_id: getter::core::RepositoryId = "official".parse().unwrap();
+        getter::operations::text_state_store::upsert_repository(
+            &data_dir,
+            &repository_id,
             Some(&repo_root),
+            Some(RepositoryPriority::new(0)),
             None,
+            false,
         )
         .unwrap();
 
@@ -1867,16 +1915,14 @@ mod tests {
         let data_dir = temp.path().join("data");
         let repo_root = temp.path().join("repo");
         write_static_update_repo(&repo_root);
-        let db = open_main_db(&data_dir).unwrap();
-        db.upsert_repository(
-            &RepositoryMetadata {
-                id: "official".parse().unwrap(),
-                name: "Official".to_owned(),
-                priority: RepositoryPriority::new(0),
-                api_version: REPO_API_VERSION_V1.to_owned(),
-            },
+        let repository_id: getter::core::RepositoryId = "official".parse().unwrap();
+        getter::operations::text_state_store::upsert_repository(
+            &data_dir,
+            &repository_id,
             Some(&repo_root),
+            Some(RepositoryPriority::new(0)),
             None,
+            false,
         )
         .unwrap();
         let mut runtime = getter::core::runtime::GetterRuntime::new();
@@ -2241,6 +2287,61 @@ return package_version {
         )
         .unwrap();
         stream.write_all(body).unwrap();
+    }
+
+    #[test]
+    fn json_rpc_handles_permissions_and_error_envelopes() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("data");
+        std::fs::create_dir_all(&data_dir).unwrap();
+        let data_dir_str = data_dir.to_string_lossy().into_owned();
+
+        let empty_dir: Value = serde_json::from_str(&json_rpc(
+            "   ",
+            r#"{"jsonrpc":"2.0","id":1,"method":"permissions.list","params":{}}"#,
+        ))
+        .unwrap();
+        assert_eq!(empty_dir["error"]["code"], -32602);
+        assert_eq!(empty_dir["id"], Value::Null);
+
+        let parse_err: Value = serde_json::from_str(&json_rpc(&data_dir_str, "{not-json")).unwrap();
+        assert_eq!(parse_err["error"]["code"], -32700);
+
+        let listed: Value = serde_json::from_str(&json_rpc(
+            &data_dir_str,
+            r#"{"jsonrpc":"2.0","id":2,"method":"permissions.list","params":{"source":"github"}}"#,
+        ))
+        .unwrap();
+        assert_eq!(listed["id"], 2);
+        assert!(listed["result"]["pending"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v == "source:github"));
+
+        let granted: Value = serde_json::from_str(&json_rpc(
+            &data_dir_str,
+            r#"{"jsonrpc":"2.0","id":3,"method":"permissions.grant","params":{"id":"source:github"}}"#,
+        ))
+        .unwrap();
+        assert_eq!(granted["result"]["granted"], true);
+
+        let revoked: Value = serde_json::from_str(&json_rpc(
+            &data_dir_str,
+            r#"{"jsonrpc":"2.0","id":4,"method":"permissions.revoke","params":{"id":"source:github"}}"#,
+        ))
+        .unwrap();
+        assert_eq!(revoked["result"]["granted"], false);
+
+        let granted_all: Value = serde_json::from_str(&json_rpc(
+            &data_dir_str,
+            r#"{"jsonrpc":"2.0","id":5,"method":"permissions.grantAllPending","params":{}}"#,
+        ))
+        .unwrap();
+        assert_eq!(
+            granted_all["result"]["pending"].as_array().unwrap().len(),
+            0
+        );
     }
 
     #[test]

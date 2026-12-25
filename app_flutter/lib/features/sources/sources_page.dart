@@ -38,7 +38,15 @@ class _SourcesPageState extends State<SourcesPage> {
     final lines = grants.pendingForProfiles(profiles);
     if (lines.isEmpty) return;
     final ok = await confirmPermissionGrants(context, lines);
-    if (ok && mounted) grants.apply(lines);
+    if (!ok || !mounted) return;
+    try {
+      await grants.apply(lines);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('$error')),
+      );
+    }
   }
 
   @override
@@ -326,10 +334,19 @@ class _SourcePermissionCard extends StatelessWidget {
                                 permissionDisplayName(id, l10n),
                               ),
                               icon: const Icon(Icons.close),
-                              onPressed: () => grants.revokeSource(
-                                sourceId: profile.id,
-                                permissionId: id,
-                              ),
+                              onPressed: () async {
+                                try {
+                                  await grants.revokeSource(
+                                    sourceId: profile.id,
+                                    permissionId: id,
+                                  );
+                                } catch (error) {
+                                  if (!context.mounted) return;
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text('$error')),
+                                  );
+                                }
+                              },
                             ),
                           ],
                         )

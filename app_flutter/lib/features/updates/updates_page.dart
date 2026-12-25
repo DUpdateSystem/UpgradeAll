@@ -76,7 +76,16 @@ class _UpdatesPageState extends State<UpdatesPage> {
     final lines = eligibility.pendingGrantsFor(apps);
     final ok = await confirmPermissionGrants(context, lines);
     if (!ok || !mounted) return;
-    grants.apply(lines);
+    try {
+      await grants.apply(lines);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('$error')),
+      );
+      return;
+    }
+    if (!mounted) return;
     _selection.beginManualUpdate(<String>[for (final app in apps) app.id]);
     await _startUpdates(apps);
   }

@@ -71,10 +71,18 @@ class UpdateEligibilityIndex {
       }
     }
     final source = f?.sourceId == null ? null : sources[f!.sourceId!];
+    if (source != null && updatable) {
+      for (final id in source.requested) {
+        final granted =
+            grants?.isSourceGranted(sourceId: source.id, id: id) ?? false;
+        if (!granted) {
+          reasons.add(UpdateBlockReason.needsPermissions);
+          if (!labels.contains(id)) labels.add(id);
+        }
+      }
+    }
     final freeNetwork =
-        app.hasFreeNetworkWarning ||
-        (f?.requiresFreeNetwork ?? false) ||
-        (source?.requestsNetwork ?? false);
+        app.hasFreeNetworkWarning || (f?.requiresFreeNetwork ?? false);
     if (freeNetwork && updatable) {
       final sourceId = f?.sourceId;
       final granted =
@@ -111,12 +119,14 @@ class UpdateEligibilityIndex {
           ? null
           : sources[facts!.sourceId!];
       for (final id in eligibility.permissionLabels) {
-        final network = id == SourcePermissionIds.network;
+        final sourceLevel =
+            id == SourcePermissionIds.network ||
+            (source?.requested.contains(id) ?? false);
         final line = PendingGrant(
           sectionId: source?.id ?? app.id,
           sectionTitle: source?.name ?? app.name,
           permissionId: id,
-          packageId: network ? null : app.id,
+          packageId: sourceLevel ? null : app.id,
         );
         if (seen.add(line.dedupeKey)) lines.add(line);
       }

@@ -4,14 +4,18 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import 'data/getter_rpc.dart';
 import 'getter_adapter.dart';
+
+int _nextJsonRpcId = 1;
 
 /// Android production getter bridge.
 ///
 /// The bridge returns getter-owned JSON envelopes; Dart parses and renders them
 /// but does not scan PackageManager, resolve repositories, evaluate Lua, or make
 /// autogen/update/runtime decisions.
-class MethodChannelGetterAdapter extends FakeGetterAdapter {
+class MethodChannelGetterAdapter extends FakeGetterAdapter
+    implements GetterRpcClient {
   // Keep public parameter names stable for tests and injected bridges.
   const MethodChannelGetterAdapter({
     MethodChannel channel = const MethodChannel(
@@ -28,6 +32,70 @@ class MethodChannelGetterAdapter extends FakeGetterAdapter {
 
   @override
   bool get supportsLegacyRoomImport => true;
+
+  @override
+  Future<Object?> jsonRpc(
+    String method, [
+    Map<String, Object?> params = const <String, Object?>{},
+  ]) async {
+    final id = _nextJsonRpcId++;
+    final request = jsonEncode(<String, Object?>{
+      'jsonrpc': '2.0',
+      'id': id,
+      'method': method,
+      'params': params,
+    });
+    final String? response;
+    try {
+      response = await _channel.invokeMethod<String>(
+        'jsonRpc',
+        <String, Object?>{'request': request},
+      );
+    } on PlatformException catch (error) {
+      throw GetterRpcException(
+        code: -32603,
+        message: error.message ?? 'Getter JSON-RPC bridge call failed',
+        data: error.details ?? error.code,
+      );
+    }
+    if (response == null || response.isEmpty) {
+      throw const GetterRpcException(
+        code: -32603,
+        message: 'Getter JSON-RPC returned an empty response',
+      );
+    }
+    final Map<String, Object?> envelope;
+    try {
+      envelope = _asMap(jsonDecode(response), 'getter JSON-RPC response');
+    } on FormatException catch (error) {
+      throw GetterRpcException(
+        code: -32700,
+        message: error.message,
+      );
+    }
+    final rawError = envelope['error'];
+    if (rawError != null) {
+      if (rawError is Map) {
+        final error = rawError.cast<String, Object?>();
+        final rawCode = error['code'];
+        final code = rawCode is num ? rawCode.toInt() : -32603;
+        final rawMessage = error['message'];
+        final message =
+            rawMessage is String ? rawMessage : 'Getter JSON-RPC error';
+        throw GetterRpcException(
+          code: code,
+          message: message,
+          data: error['data'],
+        );
+      }
+      throw GetterRpcException(
+        code: -32603,
+        message: 'Getter JSON-RPC returned a malformed error',
+        data: rawError,
+      );
+    }
+    return envelope['result'];
+  }
 
   @override
   bool get supportsInstalledAutogen => true;
