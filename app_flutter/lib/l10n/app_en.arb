@@ -389,5 +389,12 @@
   "configEditorSyntaxIni": "INI",
   "configEditorSyntaxDiff": "Diff",
   "configEditorSyntaxPortage": "Portage",
-  "configEditorSyntaxPlain": "Plain text"
+  "configEditorSyntaxPlain": "Plain text",
+  "pending": "Pending…",
+  "preparing": "Preparing…",
+  "verifying": "Verifying…",
+  "paused": "Paused",
+  "etaRemaining": "{eta} left",
+  "@etaRemaining": {"placeholders": {"eta": {"type": "String"}}},
+  "speedStalled": "Waiting for data…"
 }

@@ -1613,6 +1613,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Plain text'**
   String get configEditorSyntaxPlain;
+
+  /// No description provided for @pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending…'**
+  String get pending;
+
+  /// No description provided for @preparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing…'**
+  String get preparing;
+
+  /// No description provided for @verifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying…'**
+  String get verifying;
+
+  /// No description provided for @paused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get paused;
+
+  /// No description provided for @etaRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{eta} left'**
+  String etaRemaining(String eta);
+
+  /// No description provided for @speedStalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for data…'**
+  String get speedStalled;
 }
 
 class _AppLocalizationsDelegate

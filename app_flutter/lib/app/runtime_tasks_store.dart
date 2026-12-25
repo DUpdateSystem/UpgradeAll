@@ -3,14 +3,18 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../getter_adapter.dart';
+import '../shared/download_speed_estimator.dart';
 
 /// Shared view of getter runtime tasks, kept fresh through
-/// `runtimeNotificationEnvelopes()`. Used by the Tasks page and by the
-/// Updates rows to mirror per-package task state (spinner / progress).
+/// `runtimeNotificationEnvelopes()`. Used by the Tasks page, Package Detail
+/// hero, and Updates rows to mirror per-package task state, progress, and
+/// client-estimated download throughput.
 class RuntimeTasksStore extends ChangeNotifier {
-  RuntimeTasksStore(this._getter);
+  RuntimeTasksStore(this._getter, {DownloadSpeedEstimator? speedEstimator})
+    : _speedEstimator = speedEstimator ?? DownloadSpeedEstimator();
 
   GetterAdapter _getter;
+  final DownloadSpeedEstimator _speedEstimator;
   StreamSubscription<RuntimeNotificationEnvelope>? _subscription;
   List<RuntimeTaskSnapshot> _tasks = const <RuntimeTaskSnapshot>[];
   bool _loaded = false;
@@ -20,6 +24,7 @@ class RuntimeTasksStore extends ChangeNotifier {
   List<RuntimeTaskSnapshot> get tasks => _tasks;
   bool get loaded => _loaded;
   Object? get error => _error;
+  DownloadSpeedEstimator get speedEstimator => _speedEstimator;
 
   void start() {
     _subscribe();
@@ -29,6 +34,7 @@ class RuntimeTasksStore extends ChangeNotifier {
   void updateGetter(GetterAdapter getter) {
     if (identical(getter, _getter)) return;
     _getter = getter;
+    _speedEstimator.clear();
     _subscribe();
     refresh();
   }
@@ -48,6 +54,12 @@ class RuntimeTasksStore extends ChangeNotifier {
       final tasks = await _getter.listRuntimeTasks();
       if (generation != _generation) return;
       _tasks = tasks;
+      final activeIds = <String>{};
+      for (final task in tasks) {
+        activeIds.add(task.taskId);
+        _speedEstimator.record(task);
+      }
+      _speedEstimator.prune(activeIds);
       _error = null;
     } catch (error) {
       if (generation != _generation) return;
@@ -65,6 +77,17 @@ class RuntimeTasksStore extends ChangeNotifier {
       if (best == null || task.updatedAt >= best.updatedAt) best = task;
     }
     return best;
+  }
+
+  /// Latest estimated download speed sample for [taskId].
+  DownloadSpeedSample? speedForTask(String taskId) =>
+      _speedEstimator.estimateFor(taskId);
+
+  /// Latest estimated download speed sample for the latest task of [packageId].
+  DownloadSpeedSample? speedForPackage(String packageId) {
+    final task = taskForPackage(packageId);
+    if (task == null) return null;
+    return _speedEstimator.estimateFor(task.taskId);
   }
 
   int get activeCount => _tasks.where((t) => !isTaskFinished(t.status)).length;
