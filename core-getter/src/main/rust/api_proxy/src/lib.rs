@@ -1,12 +1,26 @@
 extern crate jni;
 
+#[cfg(target_os = "android")]
+use getter::core::provider_setup::{SecretStore, SecretStoreError};
 use getter::operations::autogen::{self, AutogenAcceptance, AutogenOperationError};
 use getter::operations::fdroid_autogen;
 use getter::operations::fdroid_catalog::{self, FdroidEndpointConfig};
 use getter::operations::github_autogen;
+#[cfg(any(target_os = "android", test))]
+use getter::operations::google_play::{self, GooglePlayBridgeError, GooglePlayBridgeResponse};
+#[cfg(target_os = "android")]
+use getter::operations::google_play::{GooglePlayBridgeRequest, GooglePlayBridgeTransport};
 use getter::operations::legacy_room::{self, LegacyRoomOperationError};
 use getter::operations::onboarding::{self, SetupAcceptance, SetupPreview};
 use getter::operations::provider_cache::{ProviderCacheMode, ProviderCacheSource};
+#[cfg(target_os = "android")]
+use getter::operations::provider_secrets;
+use getter::operations::provider_setup_host::ProviderSetupHost;
+#[cfg(target_os = "android")]
+use getter::operations::provider_setup_host::{
+    DefaultHostCapabilities, DefaultSetupActionHandler, HostCapabilityProvider, SetupActionHandler,
+};
+use getter::operations::provider_setup_rpc;
 use getter::operations::read_model::{self, ReadModelOperationError};
 use getter::operations::runtime as runtime_operations;
 use getter::operations::startup as startup_operations;
@@ -17,10 +31,10 @@ use jni::objects::{JObject, JString, JValue};
 use jni::JNIEnv;
 use serde::Deserialize;
 use serde_json::{json, Value};
-use std::collections::VecDeque;
+use std::collections::{BTreeMap, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::channel;
-use std::sync::{Mutex, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock, RwLock};
 use std::thread;
 use upgradeall_platform_adapter::InstalledInventoryScanOptions;
 #[cfg(target_os = "android")]
@@ -903,6 +917,7 @@ where
 {
     let request: StartupRequest = serde_json::from_str(request_json)
         .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
+    ensure_host_secret_store_registered(&request.data_dir);
     let scan = scanner(request.scan_options)?;
     let inventory = serde_json::to_value(&scan.inventory)
         .and_then(serde_json::from_value)
@@ -929,6 +944,7 @@ where
 fn prepare_install(request_json: String) -> Result<Value, BridgeOperationError> {
     let request: PrepareInstallRequest = serde_json::from_str(&request_json)
         .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
+    ensure_host_secret_store_registered(&request.data_dir);
     let handoff =
         getter::operations::app::prepare_platform_install(&request.data_dir, &request.package_id)
             .map_err(BridgeOperationError::App)?;
@@ -984,6 +1000,7 @@ fn runtime_operation_with_runtime(
                     "data_dir is required for package update checks".to_owned(),
                 )
             })?;
+            ensure_host_secret_store_registered(data_dir);
             let db = open_main_db(data_dir)?;
             runtime_operations::issue_action_from_registered_package_json(
                 runtime, data_dir, &db, &payload,
@@ -991,6 +1008,7 @@ fn runtime_operation_with_runtime(
         }
         "task_submit" => {
             if let Some(data_dir) = request.data_dir.as_ref() {
+                ensure_host_secret_store_registered(data_dir);
                 runtime_operations::submit_action_and_download_json(runtime, data_dir, &payload)
             } else {
                 runtime_operations::submit_action_json(runtime, &payload)
@@ -1011,6 +1029,7 @@ fn runtime_operation_with_runtime(
         "task_cancel" => runtime_operations::task_cancel_json(runtime, &payload),
         "task_retry" => {
             if let Some(data_dir) = request.data_dir.as_ref() {
+                ensure_host_secret_store_registered(data_dir);
                 runtime_operations::task_retry_download_json(runtime, data_dir, &payload)
             } else {
                 runtime_operations::task_retry_json(runtime, &payload)
@@ -1042,8 +1061,24 @@ fn json_rpc(data_dir: &str, request: &str) -> String {
     if trimmed.is_empty() {
         return json_rpc_error_envelope(-32602, "data_dir is required");
     }
+    let data_dir_path = Path::new(trimmed);
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        getter::operations::handle_json_rpc_at(Path::new(trimmed), request)
+        ensure_host_secret_store_registered(data_dir_path);
+        let is_provider_setup = serde_json::from_str::<Value>(request)
+            .ok()
+            .and_then(|value| {
+                value
+                    .get("method")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned)
+            })
+            .is_some_and(|method| method.starts_with("provider.setup."));
+        if is_provider_setup {
+            let host = provider_setup_host_for_data_dir(data_dir_path);
+            provider_setup_rpc::handle_json_rpc_with_host(&host, request)
+        } else {
+            getter::operations::handle_json_rpc_at(data_dir_path, request)
+        }
     }));
     match result {
         Ok(response) => response,
@@ -1086,9 +1121,50 @@ fn scan_installed_inventory(
 ) -> Result<upgradeall_platform_adapter::InstalledInventoryScanResult, BridgeOperationError> {
     #[cfg(target_os = "android")]
     {
-        upgradeall_platform_adapter::android::AndroidPlatformAdapter
+        let include_magisk = options.include_magisk_modules;
+        let mut result = upgradeall_platform_adapter::android::AndroidPlatformAdapter
             .scan_installed_inventory(options)
-            .map_err(BridgeOperationError::Platform)
+            .map_err(BridgeOperationError::Platform)?;
+        if include_magisk {
+            match upgradeall_platform_adapter::android::root_modules_list() {
+                Ok(list) if list.status == "ok" => {
+                    let added = list.modules.len() as u32;
+                    for module in list.modules {
+                        result.inventory.items.push(
+                            upgradeall_platform_adapter::InstalledInventoryItem::MagiskModule {
+                                module_id: module.module_id,
+                                name: module.name,
+                                version_name: module.version_name,
+                                version_code: module.version_code,
+                            },
+                        );
+                    }
+                    result.stats.total_seen += added;
+                    result.stats.returned += added;
+                }
+                Ok(list) => {
+                    result
+                        .diagnostics
+                        .push(upgradeall_platform_adapter::PlatformDiagnostic {
+                            code: "magisk.root_unavailable".to_owned(),
+                            message: list
+                                .error
+                                .unwrap_or_else(|| "Root module scan unavailable".to_owned()),
+                            detail: Some(list.status),
+                        });
+                }
+                Err(error) => {
+                    result
+                        .diagnostics
+                        .push(upgradeall_platform_adapter::PlatformDiagnostic {
+                            code: "magisk.root_scan_failed".to_owned(),
+                            message: error.to_string(),
+                            detail: None,
+                        });
+                }
+            }
+        }
+        Ok(result)
     }
     #[cfg(not(target_os = "android"))]
     {
@@ -1099,6 +1175,193 @@ fn scan_installed_inventory(
             },
         ))
     }
+}
+
+static SETUP_HOSTS_BY_DATA_DIR: OnceLock<RwLock<BTreeMap<PathBuf, Arc<ProviderSetupHost>>>> =
+    OnceLock::new();
+
+fn normalized_data_dir_key(data_dir: &Path) -> PathBuf {
+    let absolute = std::path::absolute(data_dir).unwrap_or_else(|_| data_dir.to_path_buf());
+    let mut normalized = PathBuf::new();
+    for component in absolute.components() {
+        match component {
+            std::path::Component::CurDir => {}
+            std::path::Component::ParentDir => {
+                normalized.pop();
+            }
+            other => normalized.push(other.as_os_str()),
+        }
+    }
+    normalized
+}
+
+#[cfg(target_os = "android")]
+#[derive(Debug, Default)]
+struct AndroidSecretStore;
+
+#[cfg(target_os = "android")]
+impl SecretStore for AndroidSecretStore {
+    fn has(&self, secret_ref: &str) -> Result<bool, SecretStoreError> {
+        upgradeall_platform_adapter::android::secret_store_has(secret_ref)
+            .map_err(map_secret_bridge_error(secret_ref))
+    }
+
+    fn put(&self, secret_ref: &str, value: &str) -> Result<(), SecretStoreError> {
+        upgradeall_platform_adapter::android::secret_store_put(secret_ref, value)
+            .map_err(map_secret_bridge_error(secret_ref))
+    }
+
+    fn delete(&self, secret_ref: &str) -> Result<bool, SecretStoreError> {
+        upgradeall_platform_adapter::android::secret_store_delete(secret_ref)
+            .map_err(map_secret_bridge_error(secret_ref))
+    }
+
+    fn get_for_host(&self, secret_ref: &str) -> Result<Option<String>, SecretStoreError> {
+        upgradeall_platform_adapter::android::secret_store_get_for_host(secret_ref)
+            .map_err(map_secret_bridge_error(secret_ref))
+    }
+}
+
+#[cfg(target_os = "android")]
+fn map_secret_bridge_error(
+    secret_ref: &str,
+) -> impl FnOnce(upgradeall_platform_adapter::SecretBridgeError) -> SecretStoreError + '_ {
+    move |error| match error {
+        upgradeall_platform_adapter::SecretBridgeError::InvalidRef => {
+            SecretStoreError::InvalidRef(secret_ref.to_owned(), "invalid format")
+        }
+        upgradeall_platform_adapter::SecretBridgeError::Unavailable(message) => {
+            SecretStoreError::Unavailable(message)
+        }
+    }
+}
+
+#[cfg(target_os = "android")]
+#[derive(Debug, Default)]
+struct AndroidGooglePlayBridge;
+
+#[cfg(target_os = "android")]
+impl GooglePlayBridgeTransport for AndroidGooglePlayBridge {
+    fn fetch_release(
+        &self,
+        request: &GooglePlayBridgeRequest,
+    ) -> Result<GooglePlayBridgeResponse, GooglePlayBridgeError> {
+        let request_json = serde_json::to_string(request)
+            .map_err(|error| GooglePlayBridgeError::new(format!("encode request: {error}")))?;
+        let response_json =
+            upgradeall_platform_adapter::android::google_play_fetch_release(&request_json)
+                .map_err(|error| GooglePlayBridgeError::new(error.to_string()))?;
+        parse_google_play_bridge_response(&response_json)
+    }
+}
+
+#[cfg(any(target_os = "android", test))]
+fn parse_google_play_bridge_response(
+    response_json: &str,
+) -> Result<GooglePlayBridgeResponse, GooglePlayBridgeError> {
+    serde_json::from_str(response_json)
+        .map_err(|error| GooglePlayBridgeError::new(format!("decode response: {error}")))
+}
+
+#[cfg(target_os = "android")]
+#[derive(Debug, Default)]
+struct AndroidHostCapabilities;
+
+#[cfg(target_os = "android")]
+impl HostCapabilityProvider for AndroidHostCapabilities {
+    fn has_capability(&self, capability_id: &str) -> bool {
+        match capability_id {
+            "play.anonymous_checkin" => {
+                upgradeall_platform_adapter::android::google_play_is_available()
+            }
+            "play.webview_login" => false,
+            "root.detect_module_manager" => true,
+            _ => DefaultHostCapabilities.has_capability(capability_id),
+        }
+    }
+}
+
+#[cfg(target_os = "android")]
+#[derive(Debug, Default)]
+struct AndroidSetupActionHandler;
+
+#[cfg(target_os = "android")]
+impl SetupActionHandler for AndroidSetupActionHandler {
+    fn run_action(&self, data_dir: Option<&Path>, action_id: &str, params: &Value) -> Value {
+        match action_id {
+            "play.anonymous_checkin" => {
+                match upgradeall_platform_adapter::android::google_play_probe_anonymous() {
+                    Ok(raw) => serde_json::from_str(&raw).unwrap_or_else(|error| {
+                        json!({
+                            "ok": false,
+                            "message": format!("Invalid Play probe response: {error}"),
+                        })
+                    }),
+                    Err(error) => json!({
+                        "ok": false,
+                        "message": error.to_string(),
+                    }),
+                }
+            }
+            "root.detect_module_manager" => {
+                match upgradeall_platform_adapter::android::root_modules_detect(false) {
+                    Ok(result) => serde_json::to_value(result).unwrap_or_else(|error| {
+                        json!({
+                            "root": false,
+                            "detected": false,
+                            "error": error.to_string(),
+                        })
+                    }),
+                    Err(error) => json!({
+                        "root": false,
+                        "detected": false,
+                        "error": error.to_string(),
+                    }),
+                }
+            }
+            _ => DefaultSetupActionHandler.run_action(data_dir, action_id, params),
+        }
+    }
+}
+
+#[cfg(target_os = "android")]
+fn host_secret_store() -> Arc<dyn SecretStore> {
+    static STORE: OnceLock<Arc<dyn SecretStore>> = OnceLock::new();
+    Arc::clone(STORE.get_or_init(|| Arc::new(AndroidSecretStore)))
+}
+
+fn ensure_host_secret_store_registered(data_dir: &Path) {
+    #[cfg(target_os = "android")]
+    {
+        provider_secrets::register_secret_store_for_data_dir(data_dir, host_secret_store());
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let _ = data_dir;
+    }
+}
+
+fn provider_setup_host_for_data_dir(data_dir: &Path) -> Arc<ProviderSetupHost> {
+    let key = normalized_data_dir_key(data_dir);
+    let map = SETUP_HOSTS_BY_DATA_DIR.get_or_init(|| RwLock::new(BTreeMap::new()));
+    if let Ok(read) = map.read() {
+        if let Some(host) = read.get(&key) {
+            return Arc::clone(host);
+        }
+    }
+    #[cfg(target_os = "android")]
+    let created = Arc::new(ProviderSetupHost::with_services(
+        Some(data_dir.to_path_buf()),
+        host_secret_store(),
+        Arc::new(AndroidHostCapabilities),
+        Arc::new(AndroidSetupActionHandler),
+    ));
+    #[cfg(not(target_os = "android"))]
+    let created = Arc::new(ProviderSetupHost::new(Some(data_dir.to_path_buf())));
+    if let Ok(mut write) = map.write() {
+        return Arc::clone(write.entry(key).or_insert(created));
+    }
+    created
 }
 
 fn init_android_integrations(env: &mut JNIEnv<'_>, context: &JObject<'_>) -> Result<(), String> {
@@ -1135,6 +1398,7 @@ fn init_android_integrations(env: &mut JNIEnv<'_>, context: &JObject<'_>) -> Res
             .map_err(|e| format!("Error creating platform adapter context ref: {e}"))?;
         upgradeall_platform_adapter::android::init_with_env(env, platform_context)
             .map_err(|e| format!("Error initializing platform adapter: {e}"))?;
+        google_play::register_google_play_bridge(Some(Arc::new(AndroidGooglePlayBridge)));
     }
     #[cfg(not(target_os = "android"))]
     {
@@ -2043,6 +2307,7 @@ mod tests {
                     file_name: "source.bin".to_owned(),
                 }],
                 android_apk_install: None,
+                magisk_module_install: None,
                 lua_object: PackageVersionLuaObject {
                     object_id: "lua:generic/example".to_owned(),
                     dependency_digest: "sha256:test".to_owned(),
@@ -2089,6 +2354,7 @@ mod tests {
                     file_name: "retry.bin".to_owned(),
                 }],
                 android_apk_install: None,
+                magisk_module_install: None,
                 lua_object: PackageVersionLuaObject {
                     object_id: "lua:generic/example".to_owned(),
                     dependency_digest: "sha256:test".to_owned(),
@@ -2149,6 +2415,7 @@ mod tests {
                     },
                 ],
                 android_apk_install: None,
+                magisk_module_install: None,
                 lua_object: PackageVersionLuaObject {
                     object_id: "lua:android/org.fdroid.fdroid".to_owned(),
                     dependency_digest: "sha256:test".to_owned(),
@@ -2408,5 +2675,122 @@ return package_version {
         assert_eq!(notifications.last().unwrap()["task"]["task_id"], "task-64");
         let empty = drain_runtime_notifications().expect("drain empty queue");
         assert_eq!(empty["notifications"].as_array().unwrap().len(), 0);
+    }
+
+    #[test]
+    fn json_rpc_dispatches_provider_setup_methods() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("setup_data");
+        std::fs::create_dir_all(&data_dir).unwrap();
+        let data_dir_str = data_dir.to_string_lossy().into_owned();
+
+        let listed: Value = serde_json::from_str(&json_rpc(
+            &data_dir_str,
+            r#"{"jsonrpc":"2.0","id":10,"method":"provider.setup.list","params":{}}"#,
+        ))
+        .unwrap();
+        assert_eq!(listed["id"], 10);
+        let providers = listed["result"]["providers"]
+            .as_array()
+            .expect("providers array");
+        let ids: Vec<&str> = providers
+            .iter()
+            .filter_map(|p| p["provider_id"].as_str())
+            .collect();
+        for expected in [
+            "github",
+            "gitlab",
+            "coolapk",
+            "fdroid",
+            "google_play",
+            "magisk",
+        ] {
+            assert!(
+                ids.contains(&expected),
+                "missing provider '{expected}' in {ids:?}"
+            );
+        }
+
+        let described: Value = serde_json::from_str(&json_rpc(
+            &data_dir_str,
+            r#"{"jsonrpc":"2.0","id":11,"method":"provider.setup.describe","params":{"provider_id":"google_play"}}"#,
+        ))
+        .unwrap();
+        assert_eq!(described["result"]["provider_id"], "google_play");
+
+        let status: Value = serde_json::from_str(&json_rpc(
+            &data_dir_str,
+            r#"{"jsonrpc":"2.0","id":12,"method":"provider.setup.status","params":{"provider_id":"magisk"}}"#,
+        ))
+        .unwrap();
+        assert_eq!(status["result"]["provider_id"], "magisk");
+
+        let started: Value = serde_json::from_str(&json_rpc(
+            &data_dir_str,
+            r#"{"jsonrpc":"2.0","id":13,"method":"provider.setup.start","params":{"provider_id":"github","mode":"token"}}"#,
+        ))
+        .unwrap();
+        let session_id = started["result"]["session_id"]
+            .as_str()
+            .expect("session_id for github token flow");
+        let cancelled: Value = serde_json::from_str(&json_rpc(
+            &data_dir_str,
+            &json!({
+                "jsonrpc": "2.0",
+                "id": 14,
+                "method": "provider.setup.cancel",
+                "params": { "session_id": session_id }
+            })
+            .to_string(),
+        ))
+        .unwrap();
+        assert_eq!(cancelled["result"]["cancelled"], true);
+    }
+
+    #[test]
+    fn google_play_bridge_response_parses_files_and_error_statuses() {
+        let ok = parse_google_play_bridge_response(
+            r#"{
+              "status": "ok",
+              "title": "Demo",
+              "version_name": "2.0",
+              "version_code": 200,
+              "files": [
+                {"name": "base.apk", "url": "https://example.invalid/base.apk", "kind": "base", "size": 100},
+                {"name": "split_arm64.apk", "url": "https://example.invalid/split.apk", "kind": "split"},
+                {"name": "main.obb", "url": "https://example.invalid/main.obb", "kind": "obb"},
+                {"name": "patch.obb", "url": "https://example.invalid/patch.obb", "kind": "patch"}
+              ]
+            }"#,
+        )
+        .expect("parse ok response");
+        assert_eq!(ok.status, google_play::GooglePlayBridgeStatus::Ok);
+        assert_eq!(ok.files.len(), 4);
+        assert_eq!(ok.files[0].kind, google_play::GooglePlayFileKind::Base);
+        assert_eq!(ok.files[1].kind, google_play::GooglePlayFileKind::Split);
+        assert_eq!(ok.files[2].kind, google_play::GooglePlayFileKind::Obb);
+        assert_eq!(ok.files[3].kind, google_play::GooglePlayFileKind::Patch);
+
+        for (raw, expected) in [
+            (
+                r#"{"status":"not_found"}"#,
+                google_play::GooglePlayBridgeStatus::NotFound,
+            ),
+            (
+                r#"{"status":"requires_account","message":"paid"}"#,
+                google_play::GooglePlayBridgeStatus::RequiresAccount,
+            ),
+            (
+                r#"{"status":"rate_limited"}"#,
+                google_play::GooglePlayBridgeStatus::RateLimited,
+            ),
+            (
+                r#"{"status":"unavailable","message":"offline"}"#,
+                google_play::GooglePlayBridgeStatus::Unavailable,
+            ),
+        ] {
+            let parsed = parse_google_play_bridge_response(raw).expect("parse status");
+            assert_eq!(parsed.status, expected);
+        }
     }
 }

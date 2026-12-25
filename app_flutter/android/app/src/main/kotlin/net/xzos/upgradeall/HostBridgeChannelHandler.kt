@@ -12,12 +12,21 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import net.xzos.upgradeall.getter.platform.GooglePlayBridge
+import net.xzos.upgradeall.getter.platform.GooglePlayBridgeCallback
+import net.xzos.upgradeall.getter.platform.HostSecretStoreCallback
+import net.xzos.upgradeall.getter.platform.RootModulesBridge
+import net.xzos.upgradeall.getter.platform.SecretStoreBridge
+import org.json.JSONObject
 
 /**
  * Registers the narrow host bridge [MethodChannel] for Keystore-backed secret
- * slots and the anonymous-first [PlayBridgeClient].
+ * slots, the anonymous-first [PlayBridgeClient], and root module management.
  *
- * Raw secret reads (e.g. `secrets.get`) are intentionally never exposed.
+ * Also wires [SecretStoreBridge] and [GooglePlayBridge] JNI callbacks so Rust
+ * (getter) can access Keystore secrets and Play release resolution directly.
+ * Raw secret reads (e.g. `secrets.get`) are intentionally never exposed to Flutter.
  */
 class HostBridgeChannelHandler(context: Context) : MethodChannel.MethodCallHandler {
     private val secretStore = HostSecretStore(context.applicationContext)
@@ -26,13 +35,70 @@ class HostBridgeChannelHandler(context: Context) : MethodChannel.MethodCallHandl
     private val mainHandler = Handler(Looper.getMainLooper())
     private var channel: MethodChannel? = null
 
+    private val secretStoreCallback = object : HostSecretStoreCallback {
+        override fun has(ref: String): Boolean = secretStore.has(ref)
+
+        override fun put(ref: String, value: String) {
+            secretStore.put(ref, value)
+            if (isPlayCredentialRef(ref)) {
+                playBridgeClient.invalidateAccountSession()
+            }
+        }
+
+        override fun delete(ref: String): Boolean {
+            val deleted = secretStore.delete(ref)
+            if (isPlayCredentialRef(ref)) {
+                playBridgeClient.invalidateAccountSession()
+            }
+            return deleted
+        }
+
+        override fun getForHost(ref: String): String? = secretStore.get(ref)
+    }
+
+    private val googlePlayCallback = object : GooglePlayBridgeCallback {
+        override fun probeAnonymousJson(): String {
+            if (Looper.myLooper() == Looper.getMainLooper()) {
+                return JSONObject()
+                    .put("ok", false)
+                    .put("message", "Google Play bridge cannot run on the Android main thread")
+                    .toString()
+            }
+            return runBlocking(Dispatchers.IO) {
+                playBridgeClient.probeAnonymous().toString()
+            }
+        }
+
+        override fun fetchReleaseJson(requestJson: String): String {
+            if (Looper.myLooper() == Looper.getMainLooper()) {
+                return PlayBridgeResponseMapper
+                    .unavailableResponse("Google Play bridge cannot run on the Android main thread")
+                    .toString()
+            }
+            val request = PlayBridgeResponseMapper.parseReleaseRequest(requestJson)
+            val clientJson = runBlocking(Dispatchers.IO) {
+                playBridgeClient.resolveDownload(
+                    packageName = request.packageName,
+                    versionCode = null,
+                    offerType = null,
+                    preferredMode = PlayBridgeClient.MODE_ANONYMOUS,
+                )
+            }
+            return PlayBridgeResponseMapper.toGetterBridgeResponse(clientJson).toString()
+        }
+    }
+
     fun register(messenger: BinaryMessenger) {
+        SecretStoreBridge.register(secretStoreCallback)
+        GooglePlayBridge.register(googlePlayCallback)
         val methodChannel = MethodChannel(messenger, CHANNEL_NAME)
         methodChannel.setMethodCallHandler(this)
         channel = methodChannel
     }
 
     fun dispose() {
+        SecretStoreBridge.unregisterIfSame(secretStoreCallback)
+        GooglePlayBridge.unregisterIfSame(googlePlayCallback)
         channel?.setMethodCallHandler(null)
         channel = null
         scope.cancel()
@@ -49,20 +115,13 @@ class HostBridgeChannelHandler(context: Context) : MethodChannel.MethodCallHandl
             "secrets.put" -> runBlockingSecretOp(result) {
                 val ref = requireStringArg(args, "ref")
                 val value = requireStringArg(args, "value")
-                secretStore.put(ref, value)
-                if (isPlayCredentialRef(ref)) {
-                    playBridgeClient.invalidateAccountSession()
-                }
+                secretStoreCallback.put(ref, value)
                 true
             }
 
             "secrets.delete" -> runBlockingSecretOp(result) {
                 val ref = requireStringArg(args, "ref")
-                val deleted = secretStore.delete(ref)
-                if (isPlayCredentialRef(ref)) {
-                    playBridgeClient.invalidateAccountSession()
-                }
-                deleted
+                secretStoreCallback.delete(ref)
             }
 
             "play.status" -> runAsync(result, "play.status_failed") {
@@ -100,6 +159,25 @@ class HostBridgeChannelHandler(context: Context) : MethodChannel.MethodCallHandl
 
             "play.reset" -> runAsync(result, "play.reset_failed") {
                 playBridgeClient.reset().toString()
+            }
+
+            "root.detect" -> runAsync(result, "root.detect_failed") {
+                val forceRefresh = args["force_refresh"] as? Boolean ?: false
+                if (forceRefresh) RootModulesBridge.detectForce() else RootModulesBridge.detect()
+            }
+
+            "root.listModules" -> runAsync(result, "root.list_failed") {
+                RootModulesBridge.listModules()
+            }
+
+            "root.installModule" -> runAsync(result, "root.install_failed") {
+                val zipPath = requireStringArg(args, "zip_path")
+                val manager = args["manager"] as? String
+                val request = JSONObject().put("zip_path", zipPath)
+                if (!manager.isNullOrBlank()) {
+                    request.put("manager", manager)
+                }
+                RootModulesBridge.installModule(request.toString())
             }
 
             // Intentionally never expose secrets.get or list values.
@@ -146,7 +224,7 @@ class HostBridgeChannelHandler(context: Context) : MethodChannel.MethodCallHandl
                 }
             } catch (e: Exception) {
                 mainHandler.post {
-                    result.error(errorCode, e.message ?: "Play bridge call failed", null)
+                    result.error(errorCode, e.message ?: "Host bridge call failed", null)
                 }
             }
         }
