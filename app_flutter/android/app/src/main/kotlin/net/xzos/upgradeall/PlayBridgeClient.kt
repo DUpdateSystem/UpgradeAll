@@ -9,9 +9,7 @@ import com.aurora.gplayapi.model.App
 import com.aurora.gplayapi.model.AppFile
 import com.aurora.gplayapi.model.Delivery
 import com.aurora.gplayapi.session.AnonymousSession
-import com.aurora.gplayapi.session.AuthService
 import com.aurora.gplayapi.session.AuthenticatedSession
-import com.aurora.gplayapi.session.CheckinService
 import com.aurora.gplayapi.session.DefaultPlaySessions
 import com.aurora.gplayapi.session.SessionFactory
 import com.aurora.gplayapi.session.TokenType
@@ -21,7 +19,9 @@ import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import okhttp3.FormBody
 import okhttp3.OkHttpClient
+import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -131,6 +131,20 @@ object PlayFormatters {
             .put("artifacts", artifacts)
     }
 
+    /**
+     * Extracts the `Token` value from a key=value Google `/auth` response
+     * without logging or returning unrelated fields.
+     */
+    fun parseAuthTokenResponse(body: String): String? {
+        for (rawLine in body.lineSequence()) {
+            val line = rawLine.trim()
+            if (line.startsWith("Token=")) {
+                return line.substringAfter("Token=").trim().ifEmpty { null }
+            }
+        }
+        return null
+    }
+
     fun mapErrorCode(error: Throwable): String = when (error) {
         is PlayException.RequiresAccount -> "requires_account"
         is PlayException.AppNotPurchased -> "app_not_purchased"
@@ -193,7 +207,7 @@ object PlayFormatters {
  */
 class PlayBridgeClient(
     private val secretStore: HostSecretStore,
-    httpClient: OkHttpClient = defaultHttpClient(),
+    private val httpClient: OkHttpClient = defaultHttpClient(),
     private val deviceProvider: () -> DeviceProfile = { DeviceRegistry.default },
     private val localeProvider: () -> Locale = { Locale.getDefault() },
     private val additionalLocalesProvider: () -> List<Locale> = { emptyList() },
@@ -364,8 +378,9 @@ class PlayBridgeClient(
 
     /**
      * Exchanges an `oauth_token` captured from Google's `EmbeddedSetup`
-     * WebView flow into an AAS token via [AuthService.aasToken], then validates
-     * and persists the account credentials inside [HostSecretStore].
+     * WebView flow into an AAS token against Google's standard `/auth`
+     * endpoint, then validates and persists the resulting account credentials
+     * through [authenticateWithAas] inside [HostSecretStore].
      *
      * Raw tokens are never returned or logged.
      */
@@ -375,33 +390,65 @@ class PlayBridgeClient(
         require(trimmedEmail.isNotEmpty()) { "email must not be empty" }
         require(trimmedOAuth.isNotEmpty()) { "oauth_token must not be empty" }
         return try {
-            val device = deviceProvider()
-            val locale = localeProvider()
-            val additionalLocales = additionalLocalesProvider()
-            val checkin = CheckinService(engine).checkin(
-                device = device,
-                locale = locale,
-            )
-            val preSession = AuthenticatedSession(
-                email = trimmedEmail,
-                authToken = "",
-                aasToken = "",
-                device = device,
-                locale = locale,
-                additionalLocales = additionalLocales,
-                gsfId = checkin.gsfId,
-                checkinConsistencyToken = checkin.consistencyToken,
-            )
-            val aasToken = AuthService(engine).aasToken(
-                session = preSession,
+            val anonSession = anonymousSessions.session()
+            val aasToken = exchangeOAuthForAas(
                 email = trimmedEmail,
                 oauthToken = trimmedOAuth,
+                gsfId = anonSession.gsfId,
+                device = anonSession.device,
+                locale = anonSession.locale,
             )
             authenticateWithAas(trimmedEmail, aasToken)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             PlayFormatters.errorToJson(e, MODE_ACCOUNT)
+        }
+    }
+
+    private fun exchangeOAuthForAas(
+        email: String,
+        oauthToken: String,
+        gsfId: String,
+        device: DeviceProfile,
+        locale: Locale,
+    ): String {
+        val sdkVersion = device.properties["Build.VERSION.SDK_INT"] ?: "33"
+        val gmsVersion = device.properties["GSF.version"] ?: "241016025"
+        val formBody = FormBody.Builder()
+            .add("androidId", gsfId)
+            .add("sdk_version", sdkVersion)
+            .add("Email", email)
+            .add("google_play_services_version", gmsVersion)
+            .add("device_country", locale.country.lowercase(Locale.ROOT))
+            .add("lang", locale.language.lowercase(Locale.ROOT))
+            .add("callerSig", GMS_CALLER_SIG)
+            .add("app", GMS_PACKAGE)
+            .add("client_sig", GMS_CALLER_SIG)
+            .add("callerPkg", GMS_PACKAGE)
+            .add("Token", oauthToken)
+            .add("service", "ac2dm")
+            .add("ACCESS_TOKEN", "1")
+            .add("add_account", "1")
+            .add("get_accountid", "1")
+            .add("check_email", "1")
+            .add("oauth2_foreground", "1")
+            .add("system_partition", "1")
+            .add("token_request_options", "CAA4AVAB")
+            .add("droidguard_results", "null")
+            .build()
+        val request = Request.Builder()
+            .url(GOOGLE_AUTH_URL)
+            .header("User-Agent", "GoogleAuth/1.4")
+            .post(formBody)
+            .build()
+        httpClient.newCall(request).execute().use { response ->
+            val body = response.body?.string().orEmpty()
+            if (!response.isSuccessful) {
+                throw IOException("Google /auth exchange failed with HTTP ${response.code}")
+            }
+            return PlayFormatters.parseAuthTokenResponse(body)
+                ?: throw PlayException.Unauthorized(response.code, "Could not obtain AAS token")
         }
     }
 
@@ -617,6 +664,9 @@ class PlayBridgeClient(
         const val REF_AAS_TOKEN: String = "google_play.aas_token"
         const val MODE_ANONYMOUS: String = "anonymous"
         const val MODE_ACCOUNT: String = "account"
+        private const val GOOGLE_AUTH_URL: String = "https://android.clients.google.com/auth"
+        private const val GMS_PACKAGE: String = "com.google.android.gms"
+        private const val GMS_CALLER_SIG: String = "38918a453d07199354f8b19af05ec6562ced5788"
 
         fun defaultHttpClient(): OkHttpClient = OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)

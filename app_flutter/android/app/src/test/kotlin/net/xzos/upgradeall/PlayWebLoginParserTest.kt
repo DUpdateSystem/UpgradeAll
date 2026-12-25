@@ -33,6 +33,16 @@ class PlayWebLoginParserTest {
     }
 
     @Test
+    fun parsesAasTokenFromGoogleAuthResponse() {
+        assertEquals(
+            "aas_et/test_value",
+            PlayFormatters.parseAuthTokenResponse("SID=abc\nToken=aas_et/test_value\nAuth=xyz"),
+        )
+        assertNull(PlayFormatters.parseAuthTokenResponse("Error=BadAuthentication"))
+        assertNull(PlayFormatters.parseAuthTokenResponse("Token=   "))
+    }
+
+    @Test
     fun allowsOnlyHttpsGoogleOrigins() {
         assertTrue(PlayWebLoginParser.isAllowedNavigation("https", "accounts.google.com"))
         assertTrue(PlayWebLoginParser.isAllowedNavigation("https", "ssl.gstatic.com"))
