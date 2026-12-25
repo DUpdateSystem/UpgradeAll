@@ -2049,7 +2049,7 @@ mod tests {
         assert_eq!(completed["downloaded_file"]["size_bytes"], 12);
         let local_path = completed["downloaded_file"]["local_path"].as_str().unwrap();
         assert_eq!(fs::read(local_path).unwrap(), b"bridge bytes");
-        assert!(local_path.contains("downloads/task-1/source.bin"));
+        assert!(local_path.contains("var/cache/distfiles/task-1/source.bin"));
         assert!(handle
             .join()
             .unwrap()
