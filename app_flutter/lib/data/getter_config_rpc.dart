@@ -10,8 +10,7 @@
 /// - `repo.sync`
 /// - `file.read`, `file.write`
 ///
-/// Slice 2b will layer `editor.diagnostics`, `editor.complete`, and
-/// `editor.hover` on top of the same [GetterRpcClient].
+/// - `editor.diagnostics`, `editor.complete`, `editor.hover`
 library;
 
 import 'getter_rpc.dart';
@@ -1473,6 +1472,164 @@ class GetterConfigRpcClient {
   Future<RepoSyncReport> repoSync({List<String>? repos}) async =>
       RepoSyncReport.fromJson(
         await rpc.jsonRpcMap('repo.sync', <String, Object?>{'repos': ?repos}),
+      );
+
+  /// Runs getter's in-memory Save validation pipeline on [bytes] without
+  /// writing to disk.
+  Future<EditorDiagnosticsResult> editorDiagnostics({
+    required String path,
+    required String bytes,
+  }) async => EditorDiagnosticsResult.fromJson(
+    await rpc.jsonRpcMap('editor.diagnostics', <String, Object?>{
+      'path': path,
+      'bytes': bytes,
+    }),
+  );
+
+  /// Requests context-aware completion items at 1-based ([line], [column]).
+  Future<EditorCompleteResult> editorComplete({
+    required String path,
+    required int line,
+    required int column,
+    String? bytes,
+  }) async => EditorCompleteResult.fromJson(
+    await rpc.jsonRpcMap('editor.complete', <String, Object?>{
+      'path': path,
+      'line': line,
+      'column': column,
+      'bytes': ?bytes,
+    }),
+  );
+
+  /// Requests hover documentation for the token at 1-based ([line], [column]).
+  /// Returns `null` when getter has no metadata for that token.
+  Future<EditorHoverInfo?> editorHover({
+    required String path,
+    required int line,
+    required int column,
+    String? bytes,
+  }) async {
+    final raw = await rpc.jsonRpc('editor.hover', <String, Object?>{
+      'path': path,
+      'line': line,
+      'column': column,
+      'bytes': ?bytes,
+    });
+    if (raw == null) return null;
+    if (raw is Map<String, Object?>) return EditorHoverInfo.fromJson(raw);
+    if (raw is Map) {
+      return EditorHoverInfo.fromJson(raw.cast<String, Object?>());
+    }
+    throw GetterRpcException(
+      code: -32603,
+      message: 'Getter JSON-RPC editor.hover returned a non-object result',
+      data: raw,
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Slice 2b: Editor intelligence (`editor.*`)
+// ---------------------------------------------------------------------------
+
+/// Result payload of `editor.diagnostics`.
+class EditorDiagnosticsResult {
+  const EditorDiagnosticsResult({
+    required this.path,
+    required this.kind,
+    required this.mode,
+    required this.valid,
+    required this.diagnostics,
+  });
+
+  final String path;
+  final String kind;
+  final ConfigMode mode;
+  final bool valid;
+  final List<ConfigDiagnostic> diagnostics;
+
+  factory EditorDiagnosticsResult.fromJson(Map<String, Object?> json) =>
+      EditorDiagnosticsResult(
+        path: json['path'] as String? ?? '',
+        kind: json['kind'] as String? ?? '',
+        mode: ConfigMode.fromWire(json['mode']),
+        valid: json['valid'] as bool? ?? false,
+        diagnostics: _parseObjectList(
+          json['diagnostics'],
+          ConfigDiagnostic.fromJson,
+        ),
+      );
+}
+
+/// Single completion item returned by `editor.complete`.
+class EditorCompletionItem {
+  const EditorCompletionItem({
+    required this.label,
+    required this.kind,
+    required this.detailI18n,
+    required this.insert,
+  });
+
+  final String label;
+  final String kind;
+  final String detailI18n;
+  final String insert;
+
+  factory EditorCompletionItem.fromJson(Map<String, Object?> json) =>
+      EditorCompletionItem(
+        label: json['label'] as String? ?? '',
+        kind: json['kind'] as String? ?? '',
+        detailI18n: json['detail_i18n'] as String? ?? '',
+        insert: json['insert'] as String? ?? '',
+      );
+}
+
+/// Result payload of `editor.complete`.
+class EditorCompleteResult {
+  const EditorCompleteResult({
+    required this.path,
+    required this.kind,
+    required this.items,
+  });
+
+  final String path;
+  final String kind;
+  final List<EditorCompletionItem> items;
+
+  factory EditorCompleteResult.fromJson(Map<String, Object?> json) =>
+      EditorCompleteResult(
+        path: json['path'] as String? ?? '',
+        kind: json['kind'] as String? ?? '',
+        items: _parseObjectList(json['items'], EditorCompletionItem.fromJson),
+      );
+}
+
+/// Structured hover documentation returned by `editor.hover`.
+class EditorHoverInfo {
+  const EditorHoverInfo({
+    required this.title,
+    required this.descriptionI18n,
+    required this.kind,
+    this.valueType,
+    this.defaultValue,
+    this.invariants = const <String>[],
+  });
+
+  final String title;
+  final String descriptionI18n;
+  final String kind;
+  final String? valueType;
+  final String? defaultValue;
+  final List<String> invariants;
+
+  factory EditorHoverInfo.fromJson(Map<String, Object?> json) =>
+      EditorHoverInfo(
+        title: json['title'] as String? ?? '',
+        descriptionI18n: json['description_i18n'] as String? ?? '',
+        kind: json['kind'] as String? ?? '',
+        valueType: json['value_type'] as String?,
+        defaultValue: json['default'] as String?,
+        invariants: _asStringList(json['invariants']),
       );
 }
 

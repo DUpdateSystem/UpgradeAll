@@ -801,4 +801,94 @@ class AppLocalizationsEn extends AppLocalizations {
   String configLine(int line) {
     return 'Line $line';
   }
+
+  @override
+  String configSavedFormatted(String path) {
+    return 'Saved and formatted $path';
+  }
+
+  @override
+  String get configEditorUndo => 'Undo';
+
+  @override
+  String get configEditorRedo => 'Redo';
+
+  @override
+  String get configEditorWrap => 'Wrap';
+
+  @override
+  String get configEditorComplete => 'Complete';
+
+  @override
+  String get configEditorDocs => 'Docs';
+
+  @override
+  String get configEditorCheck => 'Check';
+
+  @override
+  String get configEditorFormatOnSave => 'Format (U8)';
+
+  @override
+  String get configEditorFormatOnSaveNote =>
+      'Canonical U8 Lua formatting (2-space indent, 100 columns, double quotes, call parens, LF) is applied by getter on Save.';
+
+  @override
+  String get configEditorNoDiagnostics => 'No issues';
+
+  @override
+  String configEditorErrorCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count errors',
+      one: '1 error',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String configEditorWarningCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count warnings',
+      one: '1 warning',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String configEditorCursorPos(int line, int column) {
+    return 'Ln $line, Col $column';
+  }
+
+  @override
+  String get configEditorNoCompletions => 'No suggestions at cursor.';
+
+  @override
+  String get configEditorNoHover => 'No docs for token at cursor.';
+
+  @override
+  String get configEditorHoverType => 'Type';
+
+  @override
+  String get configEditorHoverDefault => 'Default';
+
+  @override
+  String get configEditorHoverInvariants => 'Rules';
+
+  @override
+  String get configEditorSyntaxLua => 'Lua';
+
+  @override
+  String get configEditorSyntaxIni => 'INI';
+
+  @override
+  String get configEditorSyntaxDiff => 'Diff';
+
+  @override
+  String get configEditorSyntaxPortage => 'Portage';
+
+  @override
+  String get configEditorSyntaxPlain => 'Plain text';
 }

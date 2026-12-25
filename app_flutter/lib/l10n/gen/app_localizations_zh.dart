@@ -773,4 +773,82 @@ class AppLocalizationsZh extends AppLocalizations {
   String configLine(int line) {
     return '第 $line 行';
   }
+
+  @override
+  String configSavedFormatted(String path) {
+    return '已保存并格式化 $path';
+  }
+
+  @override
+  String get configEditorUndo => '撤销';
+
+  @override
+  String get configEditorRedo => '重做';
+
+  @override
+  String get configEditorWrap => '换行';
+
+  @override
+  String get configEditorComplete => '补全';
+
+  @override
+  String get configEditorDocs => '文档';
+
+  @override
+  String get configEditorCheck => '检查';
+
+  @override
+  String get configEditorFormatOnSave => '格式化 (U8)';
+
+  @override
+  String get configEditorFormatOnSaveNote =>
+      '保存时由 getter 自动执行规范 U8 Lua 格式化（2 空格缩进、100 列、双引号、强制调用括号、LF 换行）。';
+
+  @override
+  String get configEditorNoDiagnostics => '无问题';
+
+  @override
+  String configEditorErrorCount(int count) {
+    return '$count 个错误';
+  }
+
+  @override
+  String configEditorWarningCount(int count) {
+    return '$count 个警告';
+  }
+
+  @override
+  String configEditorCursorPos(int line, int column) {
+    return '第 $line 行，第 $column 列';
+  }
+
+  @override
+  String get configEditorNoCompletions => '当前位置无补全建议。';
+
+  @override
+  String get configEditorNoHover => '当前光标处无文档说明。';
+
+  @override
+  String get configEditorHoverType => '类型';
+
+  @override
+  String get configEditorHoverDefault => '默认值';
+
+  @override
+  String get configEditorHoverInvariants => '规则';
+
+  @override
+  String get configEditorSyntaxLua => 'Lua';
+
+  @override
+  String get configEditorSyntaxIni => 'INI';
+
+  @override
+  String get configEditorSyntaxDiff => 'Diff';
+
+  @override
+  String get configEditorSyntaxPortage => 'Portage';
+
+  @override
+  String get configEditorSyntaxPlain => '纯文本';
 }
