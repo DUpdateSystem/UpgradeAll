@@ -851,4 +851,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get configEditorSyntaxPlain => '纯文本';
+
+  @override
+  String get pending => '等待中…';
+
+  @override
+  String get preparing => '准备中…';
+
+  @override
+  String get verifying => '校验中…';
+
+  @override
+  String get paused => '已暂停';
+
+  @override
+  String etaRemaining(String eta) {
+    return '剩余 $eta';
+  }
+
+  @override
+  String get speedStalled => '等待数据…';
 }

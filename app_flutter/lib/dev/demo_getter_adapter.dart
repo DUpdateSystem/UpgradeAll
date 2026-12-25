@@ -393,10 +393,13 @@ class _DemoTask {
     } else if (step <= 4) {
       status = 'running';
       phase = 'download';
+      // Mirror Rust getter's RuntimeFileDownloadSink: unit "bit" carries
+      // real bits (bytes * 8).
+      final currentBytes = (total * step / 4).round();
       progress = <String, Object?>{
-        'unit': 'bytes',
-        'current': (total * step / 4).round(),
-        'total': total,
+        'unit': 'bit',
+        'current': currentBytes * 8,
+        'total': total * 8,
       };
     } else if (step == 5) {
       status = 'running';

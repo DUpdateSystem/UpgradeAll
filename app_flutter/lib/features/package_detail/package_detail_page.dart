@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
+import '../../app/runtime_tasks_store.dart';
 import '../../app/services.dart';
 import '../../data/proposed_getter_api.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/download_speed_estimator.dart';
+import '../../shared/expressive_progress.dart';
 import '../../shared/package_display.dart';
 import '../../shared/widgets.dart';
 
@@ -173,178 +176,315 @@ class _PackageDetailViewState extends State<PackageDetailView> {
         : null;
     final available = app.updateStatus == 'available' && _pin == null;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(0, 8, 0, 32),
-      children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              PackageAvatar(name: app.name, size: 64),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    if (widget.showHeader)
-                      Text(app.name, style: theme.textTheme.headlineSmall),
-                    SelectableText(
-                      app.id,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                        fontFamily: 'monospace',
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
+    final tasksStore = AppServices.of(context).tasks;
+    return ListenableBuilder(
+      listenable: tasksStore,
+      builder: (context, _) {
+        final task = tasksStore.taskForPackage(app.id);
+        final activeTask = task != null && !isTaskFinished(task.status)
+            ? task
+            : null;
+        final normalized = normalizeTaskProgress(activeTask?.progress);
+        final visualPhase = activeTask != null
+            ? resolveTaskVisualPhase(activeTask)
+            : (_checkingUpdate ? TaskVisualPhase.preparing : null);
+        final speed = activeTask != null
+            ? tasksStore.speedForTask(activeTask.taskId)
+            : null;
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(0, 8, 0, 32),
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  PlayStoreAvatarProgress(
+                    size: 64,
+                    phase: visualPhase,
+                    progress: normalized?.fraction,
+                    child: PackageAvatar(name: app.name, size: 64),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        StatusBadge(
-                          label: displayUpdateStatus(app.updateStatus, l10n),
-                          tone: available
-                              ? StatusTone.primary
-                              : StatusTone.neutral,
+                        if (widget.showHeader)
+                          Text(app.name, style: theme.textTheme.headlineSmall),
+                        SelectableText(
+                          app.id,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            fontFamily: 'monospace',
+                          ),
                         ),
-                        if (app.repositoryId != null)
-                          StatusBadge(
-                            icon: Icons.layers_outlined,
-                            label: app.repositoryId!,
-                          ),
-                        if (_pin != null)
-                          StatusBadge(
-                            icon: Icons.push_pin_outlined,
-                            label: l10n.pinnedTo(_pin!),
-                            tone: StatusTone.tertiary,
-                          ),
-                        if (app.hasFreeNetworkWarning)
-                          StatusBadge(
-                            icon: Icons.public,
-                            label: l10n.filterNetwork,
-                            tone: StatusTone.tertiary,
-                          ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: <Widget>[
+                            StatusBadge(
+                              label: displayUpdateStatus(
+                                app.updateStatus,
+                                l10n,
+                              ),
+                              tone: available
+                                  ? StatusTone.primary
+                                  : StatusTone.neutral,
+                            ),
+                            if (app.repositoryId != null)
+                              StatusBadge(
+                                icon: Icons.layers_outlined,
+                                label: app.repositoryId!,
+                              ),
+                            if (_pin != null)
+                              StatusBadge(
+                                icon: Icons.push_pin_outlined,
+                                label: l10n.pinnedTo(_pin!),
+                                tone: StatusTone.tertiary,
+                              ),
+                            if (app.hasFreeNetworkWarning)
+                              StatusBadge(
+                                icon: Icons.public,
+                                label: l10n.filterNetwork,
+                                tone: StatusTone.tertiary,
+                              ),
+                          ],
+                        ),
                       ],
                     ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 20),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: <Widget>[
-              FilledButton.icon(
-                key: AppKeys.checkPackageUpdate(app.id),
-                onPressed: _checkingUpdate ? null : _checkForUpdate,
-                icon: Icon(available ? Icons.download : Icons.refresh),
-                label: Text(
-                  _checkingUpdate
-                      ? l10n.checking
-                      : available
-                      ? l10n.update
-                      : l10n.checkUpdate,
-                ),
-              ),
-              Tooltip(
-                message: pinWriter == null
-                    ? l10n.apiMissingBody('tracked.set_policy')
-                    : '',
-                child: OutlinedButton.icon(
-                  onPressed: pinWriter == null
-                      ? null
-                      : () => _togglePin(pinWriter),
-                  icon: Icon(
-                    _pin == null ? Icons.push_pin_outlined : Icons.push_pin,
-                  ),
-                  label: Text(
-                    _pin == null ? l10n.pinVersion : l10n.unpinVersion,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (_status != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: Text(key: AppKeys.updateCheckStatus, _status!),
-          ),
-        if (_error != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: Text(
-              key: AppKeys.updateCheckError,
-              _error!,
-              style: TextStyle(color: scheme.error),
-            ),
-          ),
-        const SizedBox(height: 12),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Row(
-                children: <Widget>[
-                  _VersionCell(
-                    label: l10n.installedLabel,
-                    value: displayVersion(app.installedVersion, l10n),
-                  ),
-                  Icon(Icons.arrow_forward, color: scheme.outline),
-                  _VersionCell(
-                    label: l10n.latestLabel,
-                    value: displayVersion(app.latestVersion, l10n),
-                    highlight: available,
                   ),
                 ],
               ),
             ),
-          ),
-        ),
-        if (app.hasFreeNetworkWarning)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Card(
-              color: scheme.tertiaryContainer,
-              child: ListTile(
-                leading: Icon(Icons.public, color: scheme.onTertiaryContainer),
-                title: Text(l10n.networkAccessRequired),
-                subtitle: Text(l10n.networkAccessRequiredBody),
-                textColor: scheme.onTertiaryContainer,
+            const SizedBox(height: 20),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: <Widget>[
+                  FilledButton.icon(
+                    key: AppKeys.checkPackageUpdate(app.id),
+                    onPressed: _checkingUpdate ? null : _checkForUpdate,
+                    icon: Icon(available ? Icons.download : Icons.refresh),
+                    label: Text(
+                      _checkingUpdate
+                          ? l10n.checking
+                          : available
+                          ? l10n.update
+                          : l10n.checkUpdate,
+                    ),
+                  ),
+                  Tooltip(
+                    message: pinWriter == null
+                        ? l10n.apiMissingBody('tracked.set_policy')
+                        : '',
+                    child: OutlinedButton.icon(
+                      onPressed: pinWriter == null
+                          ? null
+                          : () => _togglePin(pinWriter),
+                      icon: Icon(
+                        _pin == null ? Icons.push_pin_outlined : Icons.push_pin,
+                      ),
+                      label: Text(
+                        _pin == null ? l10n.pinVersion : l10n.unpinVersion,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
-        if (app.diagnostics.isNotEmpty) ...<Widget>[
-          SectionHeader(l10n.detailDiagnostics),
-          for (final diagnostic in app.diagnostics)
+            if (_status != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: Text(key: AppKeys.updateCheckStatus, _status!),
+              ),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: Text(
+                  key: AppKeys.updateCheckError,
+                  _error!,
+                  style: TextStyle(color: scheme.error),
+                ),
+              ),
+            if (activeTask != null && visualPhase != null)
+              _ActiveTaskCard(
+                task: activeTask,
+                visualPhase: visualPhase,
+                normalized: normalized,
+                speed: speed,
+              ),
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Row(
+                    children: <Widget>[
+                      _VersionCell(
+                        label: l10n.installedLabel,
+                        value: displayVersion(app.installedVersion, l10n),
+                      ),
+                      Icon(Icons.arrow_forward, color: scheme.outline),
+                      _VersionCell(
+                        label: l10n.latestLabel,
+                        value: displayVersion(app.latestVersion, l10n),
+                        highlight: available,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            if (app.hasFreeNetworkWarning)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Card(
+                  color: scheme.tertiaryContainer,
+                  child: ListTile(
+                    leading: Icon(
+                      Icons.public,
+                      color: scheme.onTertiaryContainer,
+                    ),
+                    title: Text(l10n.networkAccessRequired),
+                    subtitle: Text(l10n.networkAccessRequiredBody),
+                    textColor: scheme.onTertiaryContainer,
+                  ),
+                ),
+              ),
+            if (app.diagnostics.isNotEmpty) ...<Widget>[
+              SectionHeader(l10n.detailDiagnostics),
+              for (final diagnostic in app.diagnostics)
+                ListTile(
+                  leading: Icon(Icons.warning_amber, color: scheme.error),
+                  title: Text(diagnostic.message),
+                  subtitle: Text(diagnostic.code),
+                ),
+            ],
+            _InsightSections(insight: _insight, app: app),
+            SectionHeader(l10n.packageIdLabel),
             ListTile(
-              leading: Icon(Icons.warning_amber, color: scheme.error),
-              title: Text(diagnostic.message),
-              subtitle: Text(diagnostic.code),
+              leading: const Icon(Icons.tag),
+              title: Text(l10n.packageIdLabel),
+              subtitle: Text(app.id),
             ),
-        ],
-        _InsightSections(insight: _insight, app: app),
-        SectionHeader(l10n.packageIdLabel),
-        ListTile(
-          leading: const Icon(Icons.tag),
-          title: Text(l10n.packageIdLabel),
-          subtitle: Text(app.id),
-        ),
-        if (app.repositoryId != null)
-          ListTile(
-            leading: const Icon(Icons.layers_outlined),
-            title: Text(l10n.repositoryLabel),
-            subtitle: Text(
-              '${app.repositoryId} · ${repositoryDisplayName(app.repositoryId!, l10n)}',
-            ),
+            if (app.repositoryId != null)
+              ListTile(
+                leading: const Icon(Icons.layers_outlined),
+                title: Text(l10n.repositoryLabel),
+                subtitle: Text(
+                  '${app.repositoryId} · ${repositoryDisplayName(app.repositoryId!, l10n)}',
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ActiveTaskCard extends StatelessWidget {
+  const _ActiveTaskCard({
+    required this.task,
+    required this.visualPhase,
+    required this.normalized,
+    required this.speed,
+  });
+
+  final RuntimeTaskSnapshot task;
+  final TaskVisualPhase visualPhase;
+  final NormalizedTaskProgress? normalized;
+  final DownloadSpeedSample? speed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final percent = normalized?.percent;
+    final isIndeterminate = isTaskVisualPhaseIndeterminate(visualPhase);
+    final isPaused = visualPhase == TaskVisualPhase.paused;
+    final metrics = visualPhase == TaskVisualPhase.downloading
+        ? formatTransferMetrics(
+            normalized: normalized,
+            l10n: l10n,
+            bytesPerSecond: speed?.bytesPerSecond,
+            eta: speed?.eta,
+          )
+        : null;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Card(
+        color: scheme.surfaceContainerHigh,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      taskVisualPhaseLabel(visualPhase, l10n),
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                  ),
+                  if (percent != null)
+                    Text(
+                      l10n.percent(percent),
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: scheme.primary,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
+                      ),
+                    ),
+                  if (task.capabilities.cancel)
+                    IconButton(
+                      tooltip: l10n.cancel,
+                      icon: const Icon(Icons.close, size: 20),
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () async {
+                        final services = AppServices.of(context);
+                        await services.getter.cancelRuntimeTask(task.taskId);
+                        await services.tasks.refresh();
+                      },
+                    ),
+                ],
+              ),
+              if (metrics != null) ...<Widget>[
+                const SizedBox(height: 2),
+                Text(
+                  metrics,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    fontFeatures: const <FontFeature>[
+                      FontFeature.tabularFigures(),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 8),
+              ExpressiveLinearProgress(
+                value: isIndeterminate ? null : normalized?.fraction,
+                animate:
+                    !isPaused &&
+                    visualPhase != TaskVisualPhase.queued &&
+                    visualPhase != TaskVisualPhase.waitingUser,
+                color: isPaused ? scheme.outline : scheme.primary,
+              ),
+            ],
           ),
-      ],
+        ),
+      ),
     );
   }
 }

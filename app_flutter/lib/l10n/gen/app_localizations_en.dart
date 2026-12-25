@@ -891,4 +891,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get configEditorSyntaxPlain => 'Plain text';
+
+  @override
+  String get pending => 'Pending…';
+
+  @override
+  String get preparing => 'Preparing…';
+
+  @override
+  String get verifying => 'Verifying…';
+
+  @override
+  String get paused => 'Paused';
+
+  @override
+  String etaRemaining(String eta) {
+    return '$eta left';
+  }
+
+  @override
+  String get speedStalled => 'Waiting for data…';
 }

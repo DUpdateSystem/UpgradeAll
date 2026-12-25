@@ -11,6 +11,8 @@ import '../../app/services.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/device_segments.dart';
+import '../../shared/download_speed_estimator.dart';
+import '../../shared/expressive_progress.dart';
 import '../../shared/package_display.dart';
 import '../../shared/package_platform.dart';
 import '../../shared/update_eligibility.dart';
@@ -80,9 +82,9 @@ class _UpdatesPageState extends State<UpdatesPage> {
       await grants.apply(lines);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$error')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('$error')));
       return;
     }
     if (!mounted) return;
@@ -134,7 +136,11 @@ class _UpdatesPageState extends State<UpdatesPage> {
     final grants = AppServices.of(context).grants;
 
     return ListenableBuilder(
-      listenable: Listenable.merge(<Listenable>[_selection, tasksStore, grants]),
+      listenable: Listenable.merge(<Listenable>[
+        _selection,
+        tasksStore,
+        grants,
+      ]),
       builder: (context, _) {
         return FutureBuilder<(GetterSnapshot, SegmentContext)>(
           future: () async {
@@ -463,6 +469,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
             eligibility: eligibility.of(app),
             selection: _selection,
             task: tasksStore.taskForPackage(app.id),
+            speed: tasksStore.speedForPackage(app.id),
             platformTag: segments.platformOf(app),
           ),
         );

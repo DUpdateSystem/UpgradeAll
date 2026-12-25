@@ -8,6 +8,7 @@ class UpdateRow extends StatelessWidget {
     required this.eligibility,
     required this.selection,
     required this.task,
+    this.speed,
     required this.platformTag,
   });
 
@@ -15,6 +16,7 @@ class UpdateRow extends StatelessWidget {
   final UpdateEligibility eligibility;
   final UpdateSelectionController selection;
   final RuntimeTaskSnapshot? task;
+  final DownloadSpeedSample? speed;
   final String platformTag;
 
   @override
@@ -40,9 +42,40 @@ class UpdateRow extends StatelessWidget {
       subtitle = appSummaryLine(app, l10n);
     }
 
+    final localPhase = selection.localPhase[app.id];
+    final showProgress =
+        selection.autoSelected.contains(app.id) || localPhase != null;
+    final activeTask = task != null && !isTaskFinished(task!.status)
+        ? task
+        : null;
+    final normalized = normalizeTaskProgress(activeTask?.progress);
+    final visualPhase = (activeTask != null || showProgress)
+        ? resolveTaskVisualPhase(
+            activeTask,
+            checkingLocally:
+                localPhase == LocalUpdatePhase.checking ||
+                localPhase == LocalUpdatePhase.queued,
+            failedLocally: localPhase == LocalUpdatePhase.error,
+          )
+        : null;
+    final showAvatarRing =
+        visualPhase != null && isTaskVisualPhaseActive(visualPhase);
+
+    final transferSubtitle = _activeTransferLine(
+      l10n: l10n,
+      visualPhase: visualPhase,
+      normalized: normalized,
+      speed: speed,
+    );
+
     final Widget? leading;
     if (checkbox == null) {
-      leading = PackageAvatar(name: app.name);
+      leading = PlayStoreAvatarProgress(
+        size: 40,
+        phase: showAvatarRing ? visualPhase : null,
+        progress: normalized?.fraction,
+        child: PackageAvatar(name: app.name, size: 40),
+      );
     } else {
       leading = _SelectionCheckbox(
         key: AppKeys.rowCheckbox(app.id),
@@ -72,6 +105,21 @@ class UpdateRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
+          if (transferSubtitle != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                transferSubtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: scheme.primary,
+                  fontFeatures: const <FontFeature>[
+                    FontFeature.tabularFigures(),
+                  ],
+                ),
+              ),
+            ),
           if (eligibility.needsPermissions && eligibility.updatable)
             Padding(
               padding: const EdgeInsets.only(top: 4),
@@ -99,6 +147,34 @@ class UpdateRow extends StatelessWidget {
     );
   }
 
+  String? _activeTransferLine({
+    required AppLocalizations l10n,
+    required TaskVisualPhase? visualPhase,
+    required NormalizedTaskProgress? normalized,
+    required DownloadSpeedSample? speed,
+  }) {
+    if (visualPhase == null || !isTaskVisualPhaseActive(visualPhase)) {
+      return null;
+    }
+    if (visualPhase == TaskVisualPhase.downloading) {
+      final metrics = formatTransferMetrics(
+        normalized: normalized,
+        l10n: l10n,
+        bytesPerSecond: speed?.bytesPerSecond,
+        eta: speed?.eta,
+      );
+      if (metrics != null) {
+        if (speed?.isStalled == true) {
+          return '$metrics • ${l10n.speedStalled}';
+        }
+        return metrics;
+      }
+      if (speed?.isStalled == true) return l10n.speedStalled;
+      return l10n.downloading;
+    }
+    return taskVisualPhaseLabel(visualPhase, l10n);
+  }
+
   Widget? _trailing(
     BuildContext context,
     AppLocalizations l10n,
@@ -110,6 +186,7 @@ class UpdateRow extends StatelessWidget {
         key: AppKeys.rowStatus(app.id),
         localPhase: selection.localPhase[app.id],
         task: task,
+        speed: speed,
       );
     }
     if (app.updateStatus == 'available' && app.pinVersion == null) {
@@ -160,13 +237,19 @@ class _SelectionCheckbox extends StatelessWidget {
   }
 }
 
-/// Right-hand side of a row while an update runs: spinner → progress /
-/// percentage → done / failed. Task state comes from the runtime store.
+/// Right-hand side of a row while an update runs: preparing ring → determinate
+/// progress + explicit percentage (& speed when known) → done / failed.
 class _RowProgress extends StatelessWidget {
-  const _RowProgress({super.key, required this.localPhase, required this.task});
+  const _RowProgress({
+    super.key,
+    required this.localPhase,
+    required this.task,
+    this.speed,
+  });
 
   final LocalUpdatePhase? localPhase;
   final RuntimeTaskSnapshot? task;
+  final DownloadSpeedSample? speed;
 
   @override
   Widget build(BuildContext context) {
@@ -175,17 +258,24 @@ class _RowProgress extends StatelessWidget {
     final scheme = theme.colorScheme;
     final textStyle = theme.textTheme.labelMedium?.copyWith(
       color: scheme.onSurfaceVariant,
+      fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
     );
 
     Widget spinner([double? value]) => SizedBox.square(
       dimension: 28,
-      child: CircularProgressIndicator(strokeWidth: 2.5, value: value),
+      child: CircularProgressIndicator(
+        strokeWidth: 3,
+        strokeCap: StrokeCap.round,
+        value: value,
+      ),
     );
 
     Widget text(String label, {Color? color}) => Text(
       label,
       style: textStyle?.copyWith(color: color),
       textAlign: TextAlign.end,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
     );
 
     final t = task;
@@ -199,7 +289,17 @@ class _RowProgress extends StatelessWidget {
             text(l10n.failed, color: scheme.error),
           ],
         ),
-        _ => spinner(),
+        _ => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 72),
+              child: text(l10n.preparing),
+            ),
+            const SizedBox(width: 8),
+            spinner(),
+          ],
+        ),
       };
     }
 
@@ -231,24 +331,53 @@ class _RowProgress extends StatelessWidget {
       );
     }
 
-    final progress = t.progress;
-    final total = progress?.total;
-    final fraction = progress != null && total != null && total > 0
-        ? (progress.current / total).clamp(0.0, 1.0)
+    final normalized = normalizeTaskProgress(t.progress);
+    final fraction = normalized?.fraction;
+    final percent = normalized?.percent;
+    final visualPhase = resolveTaskVisualPhase(t);
+    final bps = speed?.bytesPerSecond;
+    final speedLabel = (bps != null && bps.isFinite && bps > 0)
+        ? formatSpeed(bps)
         : null;
-    // Active task. The ring is indeterminate only while no progress data is
-    // known (initial data request); once a fraction is known it becomes a
-    // determinate ring in the same position and size. A small % sits to the
-    // left of the ring (fixed width so the ring never moves).
-    final percent = fraction == null ? null : (fraction * 100).floor();
+
+    // Active task. The ring stays a fixed 28×28 CircularProgressIndicator so
+    // layout never jumps when transitioning from indeterminate preparing to
+    // determinate downloading. Exact % sits to its left; real measured speed
+    // appears below % when byte/bit progress provides throughput.
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        SizedBox(
-          width: 40,
+        ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 44, maxWidth: 80),
           child: percent == null
-              ? null
-              : Text('$percent%', textAlign: TextAlign.end, style: textStyle),
+              ? text(taskVisualPhaseLabel(visualPhase, l10n))
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: <Widget>[
+                    Text(
+                      l10n.percent(percent),
+                      textAlign: TextAlign.end,
+                      style: textStyle?.copyWith(
+                        color: scheme.onSurface,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (speedLabel != null)
+                      Text(
+                        speedLabel,
+                        textAlign: TextAlign.end,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
         ),
         const SizedBox(width: 8),
         SizedBox.square(
@@ -259,6 +388,7 @@ class _RowProgress extends StatelessWidget {
             curve: Curves.easeOut,
             builder: (context, animated, _) => CircularProgressIndicator(
               strokeWidth: 3,
+              strokeCap: StrokeCap.round,
               value: fraction == null ? null : animated,
             ),
           ),

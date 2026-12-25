@@ -266,5 +266,12 @@
   "configEditorSyntaxIni": "INI",
   "configEditorSyntaxDiff": "Diff",
   "configEditorSyntaxPortage": "Portage",
-  "configEditorSyntaxPlain": "纯文本"
+  "configEditorSyntaxPlain": "纯文本",
+  "pending": "等待中…",
+  "preparing": "准备中…",
+  "verifying": "校验中…",
+  "paused": "已暂停",
+  "etaRemaining": "剩余 {eta}",
+  "@etaRemaining": {"placeholders": {"eta": {"type": "String"}}},
+  "speedStalled": "等待数据…"
 }
