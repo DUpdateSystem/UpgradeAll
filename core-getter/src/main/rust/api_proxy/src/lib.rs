@@ -1110,8 +1110,8 @@ fn init_android_integrations(env: &mut JNIEnv<'_>, context: &JObject<'_>) -> Res
         // jni 0.22 `Env`/`JObject` values. api_proxy stays on jni 0.21, so wrap the
         // same raw JNI pointers in the jni 0.22 types. Neither wrapper deletes the
         // local reference or detaches the thread on drop.
-        let raw_env = env.get_raw().cast::<jni_0_22::sys::JNIEnv>();
-        let raw_context = context.as_raw().cast::<jni_0_22::sys::jobject>();
+        let raw_env = env.get_raw() as *mut jni_0_22::sys::JNIEnv;
+        let raw_context: jni_0_22::sys::jobject = context.as_raw();
         // Safety: `raw_env` is the JNIEnv of the current native call on this thread.
         let mut verifier_env = unsafe { jni_0_22::EnvUnowned::from_raw(raw_env) };
         let outcome = verifier_env.with_env(|verifier_env| {
