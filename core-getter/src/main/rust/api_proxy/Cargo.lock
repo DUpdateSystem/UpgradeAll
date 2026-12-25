@@ -38,6 +38,7 @@ version = "0.1.0"
 dependencies = [
  "getter",
  "jni 0.21.1",
+ "jni 0.22.5",
  "serde",
  "serde_json",
  "tempfile",
