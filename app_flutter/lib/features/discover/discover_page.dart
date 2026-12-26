@@ -639,6 +639,8 @@ class _RepositoryStatusList extends StatelessWidget {
                               l10n.discoverRepoBranch(repo.checkedOutBranch!)
                             else if (repo.syncGitBranch != null)
                               l10n.discoverRepoBranch(repo.syncGitBranch!),
+                            if (repo.packagesSubdir != null)
+                              'packages-subdir ${repo.packagesSubdir}',
                             l10n.discoverRepoPackageCount(repo.packageCount),
                           ].join(' · '),
                           style: theme.textTheme.bodySmall?.copyWith(

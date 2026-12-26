@@ -360,7 +360,8 @@ void main() {
       reposConf:
           '[rules]\nsync-type = git\n'
           'sync-uri = https://github.com/DUpdateSystem/UpgradeAll-rules\n'
-          'sync-git-branch = lua-packages-v1\n',
+          'sync-git-branch = lua-packages-v1\n'
+          'packages-subdir = packages\n',
     );
     final again = await OfficialRepositoryPreset(
       GetterConfigRpcClient(configured),
@@ -573,6 +574,111 @@ void main() {
       dir.members[OfficialLuaRepository.reposConfMemberPath],
       contains('sync-git-branch = lua-packages-v1'),
     );
+    expect(
+      dir.members[OfficialLuaRepository.reposConfMemberPath],
+      contains('packages-subdir = packages'),
+    );
+  });
+
+  test('official preset writes packages-subdir = packages', () async {
+    final backend = _Backend();
+    await OfficialRepositoryPreset(GetterConfigRpcClient(backend)).addAndSync();
+    expect(
+      OfficialLuaRepository.sectionPackagesSubdir(
+        backend.reposConf,
+        'upgradeall-official',
+      ),
+      'packages',
+    );
+    expect(
+      backend.reposConf,
+      contains(
+        'sync-git-branch = lua-packages-v1\n'
+        'packages-subdir = packages\n',
+      ),
+    );
+  });
+
+  test('official preset adds packages-subdir to a pre-existing section', () async {
+    // Configured with the branch (#572) but before packages-subdir existed.
+    final backend = _Backend(
+      reposConf:
+          '[rules]\nsync-type = git\n'
+          'sync-uri = https://github.com/DUpdateSystem/UpgradeAll-rules.git\n'
+          'sync-git-branch = lua-packages-v1\n'
+          '\n[other]\nsync-type = git\n',
+    );
+    final result = await OfficialRepositoryPreset(
+      GetterConfigRpcClient(backend),
+    ).addAndSync();
+    expect(result.alias, 'rules');
+    expect(
+      backend.reposConf,
+      '[rules]\nsync-type = git\n'
+      'sync-uri = https://github.com/DUpdateSystem/UpgradeAll-rules.git\n'
+      'sync-git-branch = lua-packages-v1\n'
+      'packages-subdir = packages\n'
+      '\n[other]\nsync-type = git\n',
+    );
+    final methods = backend.methods();
+    expect(
+      methods.indexOf('file.write') < methods.indexOf('repo.sync'),
+      isTrue,
+    );
+
+    // Neither default present: both are added.
+    const bare =
+        '[rules]\nsync-uri = https://github.com/DUpdateSystem/UpgradeAll-rules\n';
+    expect(
+      OfficialLuaRepository.ensureSectionDefaults(bare, 'rules'),
+      '[rules]\nsync-uri = https://github.com/DUpdateSystem/UpgradeAll-rules\n'
+      'sync-git-branch = lua-packages-v1\n'
+      'packages-subdir = packages\n',
+    );
+
+    // A section that sets its own packages-subdir is left alone.
+    const custom =
+        '[rules]\nsync-uri = https://github.com/DUpdateSystem/UpgradeAll-rules\n'
+        'sync-git-branch = lua-packages-v1\n'
+        'packages-subdir = vendor/packages\n';
+    expect(
+      OfficialLuaRepository.ensureSectionDefaults(custom, 'rules'),
+      custom,
+    );
+    expect(
+      OfficialLuaRepository.sectionPackagesSubdir(custom, 'rules'),
+      'vendor/packages',
+    );
+    final customBackend = _Backend(reposConf: custom);
+    await OfficialRepositoryPreset(
+      GetterConfigRpcClient(customBackend),
+    ).addAndSync();
+    expect(customBackend.reposConf, custom);
+    expect(customBackend.methods(), isNot(contains('file.write')));
+  });
+
+  test('parseRepoPackages reads optional packages_subdir', () {
+    final catalog = parseRepoPackages(<String, Object?>{
+      'repos': <Object?>[
+        <String, Object?>{
+          'repo': 'upgradeall-official',
+          'synced': true,
+          'package_count': 344,
+          'sync_git_branch': 'lua-packages-v1',
+          'checked_out_branch': 'lua-packages-v1',
+          'packages_subdir': 'packages',
+        },
+        <String, Object?>{'repo': 'plain', 'synced': true, 'package_count': 0},
+      ],
+      'packages': <Object?>[],
+      'invalid_packages': <Object?>[],
+    });
+    expect(catalog.repositories.first.packagesSubdir, 'packages');
+    expect(
+      catalog.repositories.first.copyWith(packageCount: 1).packagesSubdir,
+      'packages',
+    );
+    expect(catalog.repositories.last.packagesSubdir, isNull);
   });
 
   test('official preset pins branch on a pre-existing section', () async {
@@ -591,6 +697,7 @@ void main() {
       '[rules]\nsync-type = git\n'
       'sync-uri = https://github.com/DUpdateSystem/UpgradeAll-rules.git\n'
       'sync-git-branch = lua-packages-v1\n'
+      'packages-subdir = packages\n'
       '\n[other]\nsync-type = git\n',
     );
     final methods = backend.methods();
@@ -689,6 +796,7 @@ void main() {
             'package_count': 1,
             'sync_git_branch': 'lua-packages-v1',
             'checked_out_branch': 'lua-packages-v1',
+            'packages_subdir': 'packages',
           },
           <String, Object?>{
             'repo': 'other',
@@ -724,6 +832,13 @@ void main() {
       find.descendant(
         of: find.byKey(AppKeys.discoverRepoStatusRow('upgradeall-official')),
         matching: find.textContaining('branch lua-packages-v1'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(AppKeys.discoverRepoStatusRow('upgradeall-official')),
+        matching: find.textContaining('packages-subdir packages'),
       ),
       findsOneWidget,
     );

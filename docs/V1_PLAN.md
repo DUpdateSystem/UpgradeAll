@@ -44,7 +44,8 @@ Status: living document on `rewrite/flutter-getter-spine`. Last updated 2026-12-
 | #570 | `b2ef4f15` | M4 Discover repository browser, official Lua repository preset, IzzyOnDroid/LSPosed Sources entries. |
 | #571 | `e4e0dc7f` | M4 Settings → Data backup & restore (local SAF + WebDAV); remote getter devices. |
 | #572 | `cd244d93` | M4 submodule → getter `35f504d8`; official preset writes `sync-git-branch = lua-packages-v1`; Discover uses `repo.packages` with the Android `repository_package_list` fallback for the `packages/` layout. |
-| M5 | this PR | M5 release preparation: legacy module audit and cutover list (`docs/M5_RELEASE_CHECKLIST.md`), fdroiddata recipe draft, v1 changelog, device verification checklist (`docs/release/`); `versionCode` 105 → 108 so v1 installs over legacy 0.20.1 (107). |
+| #573 | `b2dfe758` | M5 release preparation: legacy module audit and cutover list (`docs/M5_RELEASE_CHECKLIST.md`), fdroiddata recipe draft, v1 changelog, device verification checklist (`docs/release/`); `versionCode` 105 → 108 so v1 installs over legacy 0.20.1 (107). |
+| this PR | — | M5 submodule → getter `b4b77df9` (getter #110, `packages-subdir`); official preset writes `packages-subdir = packages` and adds it to an official section configured earlier without one; Discover shows `packages-subdir` in the repository status. |
 
 Earlier in this branch: `origin/master` merge (`90c95ae8`), legacy rule converter (`540c320c`), committed api_proxy `Cargo.lock` (`290ffa6d`), and this plan (`97ae8529`).
 
@@ -154,16 +155,18 @@ Legend: ✅ done · 🟡 partial · ❌ missing. Sizes are rough (S < 300 LOC, M
 | **M1 Providers** | Status: implemented (providers merged in getter through `35f504d8`; Play/CoolApk/Magisk host bridges #562–#564; `lua-packages-v1` 344/344 validated). Device end-to-end checks pending. | Known F-Droid endpoints in the Lua host + autogen (Izzy). Live refresh on cache miss. GitHub token/mirror. GitLab and LSPosed providers. **Google Play, CoolApk and Magisk providers and packages (required for alpha, D4).** Offline `repo validate` with stub hosts (done in getter `0e396c7e`, 204/204 pass). Publish the converted packages, including Play/CoolApk/Magisk, on `UpgradeAll-rules` branch `lua-packages-v1`. | `repo validate` passes on converted rules; Izzy app updates end to end; Google Play, CoolApk and Magisk apps check and update end to end through the bridge | 2–3 wk |
 | **M2 Download + install loop** | Status: implemented (#565, #566: resume/retry, session/SAF/external, Shizuku, root, module install, cleanup). Device/emulator install E2E pending; `auto_install` not carried over. | Resume/retry downloads. PackageInstaller session installer + result back to getter (first slice: session installer for single/split APKs, SAF export, external open, Magisk/KernelSU/APatch module install through `RootModulesBridge`, results recorded via `task_install_result`). Shizuku and root APK installers. Artifact cleanup. | Instrumented E2E: add → check → download → install → installed version updates, including a Google Play, a CoolApk and a Magisk target | 2–3 wk |
 | **M3 Background** | Status: implemented (#567). Device test pending. | WorkManager periodic check, notifications, foreground download service. | Device test with a fake provider: notification appears; settings toggles are live | ~1 wk |
-| **M4 Parity** | Status: implemented (#568–#572: Logs, per-package settings, Magisk library, Discover, backup/restore + WebDAV, remote devices). Pending: on-device upgrade test 0.20.x → v1, and getter `packages-subdir` wire-up for Discover on non-Android getter devices. | Logs page, per-package settings, Discover/official repo browser, backup/restore (WebDAV), devices (remote getter RPC per UI spec §5). On-device upgrade test 0.20.x → v1 with Room import. | §2.1/§2.2 rows ✅ or explicitly dropped | 2–3 wk |
-| **M5 Super-PR** | Status: release preparation done (legacy modules audited and intentionally retained until post-v1 cutover, see `docs/M5_RELEASE_CHECKLIST.md`; fdroiddata draft, changelog, verification checklist; `versionCode` 108). Pending: owner device testing, getter `packages-subdir` wire-up, owner review and merge of #514. | Remove legacy Kotlin modules from the build (`app`, `core-*`, `app-backup`) or move them under `legacy/`. Same `applicationId` and signing for an in-place upgrade. fdroiddata recipe. Changelog. Open the PR `rewrite/flutter-getter-spine` → `master`. | PR green; owner review; alpha release **with Google Play, CoolApk and Magisk support** (D4) | ~1 wk |
+| **M4 Parity** | Status: implemented (#568–#572: Logs, per-package settings, Magisk library, Discover, backup/restore + WebDAV, remote devices). Pending: on-device upgrade test 0.20.x → v1. getter `packages-subdir` wire-up for Discover done (getter `b4b77df9`). | Logs page, per-package settings, Discover/official repo browser, backup/restore (WebDAV), devices (remote getter RPC per UI spec §5). On-device upgrade test 0.20.x → v1 with Room import. | §2.1/§2.2 rows ✅ or explicitly dropped | 2–3 wk |
+| **M5 Super-PR** | Status: release preparation done (legacy modules audited and intentionally retained until post-v1 cutover, see `docs/M5_RELEASE_CHECKLIST.md`; fdroiddata draft, changelog, verification checklist; `versionCode` 108). getter `packages-subdir` wire-up done (getter `b4b77df9` + `packages-subdir = packages`). Pending: owner device testing, owner review and merge of #514. | Remove legacy Kotlin modules from the build (`app`, `core-*`, `app-backup`) or move them under `legacy/`. Same `applicationId` and signing for an in-place upgrade. fdroiddata recipe. Changelog. Open the PR `rewrite/flutter-getter-spine` → `master`. | PR green; owner review; alpha release **with Google Play, CoolApk and Magisk support** (D4) | ~1 wk |
 
 ## 4.1 Remaining pre-merge gate for Super PR #514
 
 1. Owner device testing: in-place upgrade from 0.20.x with Room import, D4 bridges, installers,
    background checks, WebDAV and remote devices (`docs/release/V1_VERIFICATION_CHECKLIST.md`).
-2. getter `packages-subdir` support and its wire-up in Discover (`repo.packages` currently reads
-   the checkout root, so the official `packages/<kind>/…` layout needs the Android bridge fallback).
-3. Final owner review and merge of Super PR #514 (`rewrite/flutter-getter-spine` → `master`).
+2. Final owner review and merge of Super PR #514 (`rewrite/flutter-getter-spine` → `master`).
+
+Closed: getter `packages-subdir` support (getter #110, `b4b77df9`) is wired into Discover. The
+official preset writes `packages-subdir = packages` next to `sync-git-branch = lua-packages-v1`,
+so `repo.packages` lists the official `packages/<kind>/…` layout on every platform.
 
 ## 5. Owner decisions
 

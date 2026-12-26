@@ -72,6 +72,12 @@ Build under test: Android CI release artifact of the merge commit on
 
 - [ ] Sources → Discover: add the official repository preset; sync checks out `lua-packages-v1`
       and lists the official packages; Track / Untrack updates Library.
+- [ ] The official section in `etc/portage/repos.conf` contains `sync-git-branch =
+      lua-packages-v1` and `packages-subdir = packages`; the Discover repository status shows
+      `packages-subdir packages`, all official packages (344 on `lua-packages-v1`) are listed and
+      no `unsupported package kind 'packages'` diagnostics appear.
+- [ ] An official section added by an earlier build without `packages-subdir`: tapping the
+      official preset sync adds `packages-subdir = packages` before syncing.
 - [ ] Search and provider chips filter the list; invalid package diagnostics are readable.
 
 ## Sign-off
