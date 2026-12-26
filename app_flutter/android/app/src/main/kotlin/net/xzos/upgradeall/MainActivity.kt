@@ -36,7 +36,15 @@ class MainActivity : FlutterActivity() {
             applicationContext,
             { result -> launchPlayWebLogin(result) },
             { intent, sourcePath, result -> launchSafExport(intent, sourcePath, result) },
+            { result -> requestNotificationPermission(result) },
         )
+        LaunchDestination.record(intent)
+        UpdateNotifications.ensureChannels(applicationContext)
+        try {
+            BackgroundCheckScheduler.apply(applicationContext, BackgroundCheckPreferences(applicationContext).load())
+        } catch (e: Exception) {
+            android.util.Log.w("UpgradeAllBgCheck", "cannot apply background check schedule", e)
+        }
         bridgeHandler.register(flutterEngine.dartExecutor.binaryMessenger)
         hostBridgeHandler = bridgeHandler
         EventChannel(
@@ -260,6 +268,52 @@ class MainActivity : FlutterActivity() {
                 ).toString(),
             )
         }
+    }
+
+    private var pendingNotificationPermission: MethodChannel.Result? = null
+
+    private fun requestNotificationPermission(result: MethodChannel.Result) {
+        if (android.os.Build.VERSION.SDK_INT < 33 || UpdateNotifications.permissionGranted(this)) {
+            result.success(UpdateNotifications.permissionStatusJson(this, requested = false).toString())
+            return
+        }
+        pendingNotificationPermission?.success(
+            UpdateNotifications.permissionStatusJson(this, requested = false).toString(),
+        )
+        pendingNotificationPermission = result
+        try {
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), REQUEST_POST_NOTIFICATIONS)
+        } catch (e: Exception) {
+            pendingNotificationPermission = null
+            result.success(UpdateNotifications.permissionStatusJson(this, requested = false).toString())
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        if (requestCode == REQUEST_POST_NOTIFICATIONS) {
+            val pending = pendingNotificationPermission
+            pendingNotificationPermission = null
+            if (pending != null) {
+                val handler = hostBridgeHandler
+                if (handler != null) {
+                    handler.completeNotificationPermissionRequest(pending)
+                } else {
+                    pending.success(UpdateNotifications.permissionStatusJson(this, requested = true).toString())
+                }
+            }
+            return
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        LaunchDestination.record(intent)
     }
 
     @Deprecated("Deprecated in Java")
@@ -498,5 +552,6 @@ class MainActivity : FlutterActivity() {
         const val LEGACY_ROOM_DB_NAME = "app_metadata_database.db"
         const val REQUEST_PLAY_WEB_LOGIN = 4091
         const val REQUEST_SAF_EXPORT = 4092
+        const val REQUEST_POST_NOTIFICATIONS = 4093
     }
 }

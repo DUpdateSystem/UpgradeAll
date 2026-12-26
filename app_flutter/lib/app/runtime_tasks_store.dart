@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../data/host_bridge_client.dart';
 import '../getter_adapter.dart';
 import '../shared/download_speed_estimator.dart';
 
@@ -10,8 +11,22 @@ import '../shared/download_speed_estimator.dart';
 /// hero, and Updates rows to mirror per-package task state, progress, and
 /// client-estimated download throughput.
 class RuntimeTasksStore extends ChangeNotifier {
-  RuntimeTasksStore(this._getter, {DownloadSpeedEstimator? speedEstimator})
-    : _speedEstimator = speedEstimator ?? DownloadSpeedEstimator();
+  RuntimeTasksStore(
+    this._getter, {
+    DownloadSpeedEstimator? speedEstimator,
+    this._hostBridge,
+  }) : _speedEstimator = speedEstimator ?? DownloadSpeedEstimator();
+
+  /// Android host bridge used to keep the download foreground service in
+  /// sync with active tasks (M3). Null disables the sync (tests, desktop).
+  HostBridgeClient? _hostBridge;
+  String? _lastForegroundSync;
+  Future<void> _foregroundSyncChain = Future<void>.value();
+
+  set hostBridge(HostBridgeClient? hostBridge) {
+    _hostBridge = hostBridge;
+    _lastForegroundSync = null;
+  }
 
   GetterAdapter _getter;
   final DownloadSpeedEstimator _speedEstimator;
@@ -66,8 +81,58 @@ class RuntimeTasksStore extends ChangeNotifier {
       _error = error;
     }
     _loaded = true;
+    _syncForegroundService();
     notifyListeners();
   }
+
+  /// Reports active download/install tasks to the Android foreground service.
+  ///
+  /// Sends an update only when the summarized state changed, and always sends
+  /// the first idle state so a stale service from a previous UI session stops.
+  void _syncForegroundService() {
+    final host = _hostBridge;
+    if (host == null) return;
+    final active = _tasks.where((t) => !isTaskFinished(t.status)).toList();
+    int? percent;
+    if (active.isNotEmpty) {
+      var current = 0;
+      var total = 0;
+      var known = true;
+      for (final task in active) {
+        final progress = task.progress;
+        final size = progress?.total;
+        if (progress == null || size == null || size <= 0) {
+          known = false;
+          break;
+        }
+        current += progress.current.clamp(0, size);
+        total += size;
+      }
+      if (known && total > 0) percent = (current * 100) ~/ total;
+    }
+    final labels = <String>[
+      for (final task in active) task.packageId.split('/').last,
+    ];
+    final signature = '${active.length}|$percent|${labels.join(',')}';
+    if (signature == _lastForegroundSync) return;
+    _lastForegroundSync = signature;
+    final count = active.length;
+    _foregroundSyncChain = _foregroundSyncChain.then((_) async {
+      try {
+        await host.syncForegroundDownloadService(
+          activeCount: count,
+          percent: percent,
+          labels: labels,
+        );
+      } catch (_) {
+        // Non-Android hosts and tests simply have no foreground service.
+      }
+    });
+  }
+
+  /// Completes when pending foreground-service sync calls have finished.
+  @visibleForTesting
+  Future<void> get foregroundSyncDone => _foregroundSyncChain;
 
   /// Latest task for [packageId] (by `updatedAt`), if any.
   RuntimeTaskSnapshot? taskForPackage(String packageId) {

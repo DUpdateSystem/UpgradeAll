@@ -182,6 +182,37 @@ class AppKeys {
   static const themeModeTile = ValueKey<String>('settings.theme_mode');
   static const dynamicColorSwitch = ValueKey<String>('settings.dynamic_color');
   static const languageTile = ValueKey<String>('settings.language');
+  static const backgroundSettings = ValueKey<String>('settings.background');
+  static const backgroundChecksSwitch = ValueKey<String>(
+    'settings.background_checks',
+  );
+  static const backgroundIntervalTile = ValueKey<String>(
+    'settings.background_interval',
+  );
+  static const backgroundIntervalDropdown = ValueKey<String>(
+    'settings.background_interval_dropdown',
+  );
+  static const backgroundWifiOnlySwitch = ValueKey<String>(
+    'settings.background_wifi_only',
+  );
+  static const backgroundChargingOnlySwitch = ValueKey<String>(
+    'settings.background_charging_only',
+  );
+  static const notifyUpdatesSwitch = ValueKey<String>(
+    'settings.notify_updates',
+  );
+  static const notificationPermissionTile = ValueKey<String>(
+    'settings.notification_permission',
+  );
+  static const notificationPermissionBadge = ValueKey<String>(
+    'settings.notification_permission_badge',
+  );
+  static const notificationPermissionGrant = ValueKey<String>(
+    'settings.notification_permission_grant',
+  );
+  static const backgroundRunNow = ValueKey<String>(
+    'settings.background_run_now',
+  );
   static const installationSettings = ValueKey<String>('settings.installation');
   static const installerMethodTile = ValueKey<String>(
     'settings.installer_method',

@@ -126,6 +126,39 @@ class _FakeHostBridge implements HostBridgeClient {
   @override
   Future<Map<String, Object?>> shizukuRequestPermission() async =>
       const <String, Object?>{'state': 'not_installed', 'ready': false};
+
+  @override
+  Future<Map<String, Object?>> backgroundCheckConfig() async =>
+      const <String, Object?>{'ok': false, 'error_code': 'unavailable'};
+  @override
+  Future<Map<String, Object?>> setBackgroundCheckConfig({
+    bool? enabled,
+    int? intervalHours,
+    bool? wifiOnly,
+    bool? chargingOnly,
+    bool? requireBatteryNotLow,
+    bool? notifyUpdates,
+  }) => backgroundCheckConfig();
+  @override
+  Future<Map<String, Object?>> runBackgroundCheckNow() async =>
+      const <String, Object?>{'scheduled': false};
+  @override
+  Future<Map<String, Object?>> notificationPermissionStatus() async =>
+      const <String, Object?>{'granted': true};
+  @override
+  Future<Map<String, Object?>> requestNotificationPermission() =>
+      notificationPermissionStatus();
+  @override
+  Future<Map<String, Object?>> syncForegroundDownloadService({
+    required int activeCount,
+    int? percent,
+    List<String> labels = const <String>[],
+  }) async => <String, Object?>{'running': activeCount > 0};
+  @override
+  Future<Map<String, Object?>> foregroundDownloadServiceStatus() async =>
+      const <String, Object?>{'running': false};
+  @override
+  Future<String?> consumeLaunchDestination() async => null;
 }
 
 class _FakeSetupRpc implements GetterRpcClient {

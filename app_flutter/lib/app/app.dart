@@ -53,7 +53,8 @@ class UpgradeAllApp extends StatefulWidget {
   State<UpgradeAllApp> createState() => _UpgradeAllAppState();
 }
 
-class _UpgradeAllAppState extends State<UpgradeAllApp> {
+class _UpgradeAllAppState extends State<UpgradeAllApp>
+    with WidgetsBindingObserver {
   late final AppSettings _settings = widget.settings ?? AppSettings();
   late final ShellController _shell = ShellController(
     widget.getter,
@@ -61,19 +62,54 @@ class _UpgradeAllAppState extends State<UpgradeAllApp> {
     focusPackageId: widget.initialFocusPackageId,
     devices: widget.devices,
   );
-  late final RuntimeTasksStore _tasks = RuntimeTasksStore(widget.getter)
-    ..start();
+  late final RuntimeTasksStore _tasks = RuntimeTasksStore(
+    widget.getter,
+    hostBridge: widget.hostBridge,
+  )..start();
   late final SourcePermissionGrantStore _grants =
       widget.grants ?? SourcePermissionGrantStore();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _applyLaunchDestination();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _applyLaunchDestination();
+  }
+
+  /// Switches to the tab requested by a notification tap (M3).
+  Future<void> _applyLaunchDestination() async {
+    String? destination;
+    try {
+      destination = await widget.hostBridge.consumeLaunchDestination();
+    } catch (_) {
+      return;
+    }
+    if (!mounted || destination == null) return;
+    switch (destination) {
+      case 'updates':
+        _shell.select(ShellDestination.updates);
+      case 'tasks':
+        _shell.select(ShellDestination.tasks);
+    }
+  }
 
   @override
   void didUpdateWidget(UpgradeAllApp oldWidget) {
     super.didUpdateWidget(oldWidget);
     _tasks.updateGetter(widget.getter);
+    if (oldWidget.hostBridge != widget.hostBridge) {
+      _tasks.hostBridge = widget.hostBridge;
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     if (widget.settings == null) _settings.dispose();
     if (widget.grants == null) _grants.dispose();
     _shell.dispose();
