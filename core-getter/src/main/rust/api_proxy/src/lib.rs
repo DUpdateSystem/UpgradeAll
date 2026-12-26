@@ -2432,6 +2432,16 @@ mod tests {
     fn runtime_dispatcher_retry_with_data_dir_downloads_failed_task_again() {
         let temp = tempfile::tempdir().unwrap();
         let data_dir = temp.path().join("data");
+        // This test covers the manual `task_retry` operation, so disable getter's
+        // automatic download retries (#105); otherwise the first submit would
+        // already retry into the server's successful second response.
+        let etc_portage = data_dir.join("etc/portage");
+        fs::create_dir_all(&etc_portage).unwrap();
+        fs::write(
+            etc_portage.join("make.conf.lua"),
+            "DOWNLOAD_AUTO_RETRY_MAX_ATTEMPTS = \"0\"\n",
+        )
+        .unwrap();
         let (url, handle) = serve_failing_then_successful_download_response(b"retry bytes");
         let mut runtime = getter::core::runtime::GetterRuntime::new();
         let action = runtime_operations::issue_action(
@@ -2668,9 +2678,12 @@ return package_version {
             let (first, mut first_stream) = accept_request(&listener);
             write!(
                 first_stream,
-                "HTTP/1.1 500 Internal Server Error\r\nContent-Length: 0\r\n\r\n"
+                "HTTP/1.1 500 Internal Server Error\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
             )
             .unwrap();
+            // Close so an automatic retry (getter #105) opens a new connection
+            // instead of reusing a kept-alive one this server never reads again.
+            let _ = first_stream.shutdown(std::net::Shutdown::Both);
             let (second, mut second_stream) = accept_request(&listener);
             write_success_response(&mut second_stream, body);
             vec![first, second]
@@ -2698,7 +2711,7 @@ return package_version {
     fn write_success_response(stream: &mut std::net::TcpStream, body: &[u8]) {
         write!(
             stream,
-            "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nContent-Type: application/octet-stream\r\n\r\n",
+            "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nContent-Type: application/octet-stream\r\nConnection: close\r\n\r\n",
             body.len()
         )
         .unwrap();

@@ -1973,6 +1973,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Refresh'**
   String get setupRefresh;
+
+  /// No description provided for @logsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Runtime logs from getter appear here after checks, downloads and syncs.'**
+  String get logsEmptyBody;
+
+  /// No description provided for @logsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Runtime logs need a getter connection that supports runtime.logs.'**
+  String get logsUnavailable;
+
+  /// No description provided for @logsRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload logs'**
+  String get logsRefresh;
+
+  /// No description provided for @logsTail.
+  ///
+  /// In en, this message translates to:
+  /// **'Load new logs'**
+  String get logsTail;
+
+  /// No description provided for @logsCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy logs'**
+  String get logsCopy;
+
+  /// No description provided for @logsClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear logs'**
+  String get logsClear;
+
+  /// No description provided for @logsClearConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear runtime logs?'**
+  String get logsClearConfirmTitle;
+
+  /// No description provided for @logsClearConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes every entry from getter\'s in-memory log buffer.'**
+  String get logsClearConfirmBody;
+
+  /// No description provided for @logsCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get logsCancel;
+
+  /// No description provided for @logsCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared {count} log entries'**
+  String logsCleared(int count);
+
+  /// No description provided for @logsCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied {count} log entries'**
+  String logsCopied(int count);
+
+  /// No description provided for @logsLevelAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get logsLevelAll;
+
+  /// No description provided for @logsLevelInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Info+'**
+  String get logsLevelInfo;
+
+  /// No description provided for @logsLevelWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'Warn+'**
+  String get logsLevelWarn;
+
+  /// No description provided for @logsLevelError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get logsLevelError;
+
+  /// No description provided for @logsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by target, message or fields'**
+  String get logsSearchHint;
+
+  /// No description provided for @logsStats.
+  ///
+  /// In en, this message translates to:
+  /// **'{buffered} of {capacity} buffered'**
+  String logsStats(int buffered, int capacity);
+
+  /// No description provided for @logsDropped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} dropped since last poll'**
+  String logsDropped(int count);
+
+  /// No description provided for @logsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load logs'**
+  String get logsLoadFailed;
+
+  /// No description provided for @logsRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get logsRetry;
+
+  /// No description provided for @logsNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No logs match the current filters'**
+  String get logsNoMatch;
 }
 
 class _AppLocalizationsDelegate

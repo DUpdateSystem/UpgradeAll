@@ -1053,4 +1053,75 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get setupRefresh => '刷新';
+
+  @override
+  String get logsEmptyBody => '检查更新、下载和同步后，getter 的运行日志会显示在这里。';
+
+  @override
+  String get logsUnavailable => '运行日志需要支持 runtime.logs 的 getter 连接。';
+
+  @override
+  String get logsRefresh => '重新加载日志';
+
+  @override
+  String get logsTail => '加载新日志';
+
+  @override
+  String get logsCopy => '复制日志';
+
+  @override
+  String get logsClear => '清空日志';
+
+  @override
+  String get logsClearConfirmTitle => '清空运行日志？';
+
+  @override
+  String get logsClearConfirmBody => '这会删除 getter 内存日志缓冲区中的所有条目。';
+
+  @override
+  String get logsCancel => '取消';
+
+  @override
+  String logsCleared(int count) {
+    return '已清空 $count 条日志';
+  }
+
+  @override
+  String logsCopied(int count) {
+    return '已复制 $count 条日志';
+  }
+
+  @override
+  String get logsLevelAll => '全部';
+
+  @override
+  String get logsLevelInfo => 'Info+';
+
+  @override
+  String get logsLevelWarn => 'Warn+';
+
+  @override
+  String get logsLevelError => 'Error';
+
+  @override
+  String get logsSearchHint => '按目标、消息或字段筛选';
+
+  @override
+  String logsStats(int buffered, int capacity) {
+    return '已缓冲 $buffered / $capacity 条';
+  }
+
+  @override
+  String logsDropped(int count) {
+    return '上次拉取后丢失 $count 条';
+  }
+
+  @override
+  String get logsLoadFailed => '无法加载日志';
+
+  @override
+  String get logsRetry => '重试';
+
+  @override
+  String get logsNoMatch => '没有符合当前筛选条件的日志';
 }

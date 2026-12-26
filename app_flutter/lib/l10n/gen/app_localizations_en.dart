@@ -1099,4 +1099,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupRefresh => 'Refresh';
+
+  @override
+  String get logsEmptyBody =>
+      'Runtime logs from getter appear here after checks, downloads and syncs.';
+
+  @override
+  String get logsUnavailable =>
+      'Runtime logs need a getter connection that supports runtime.logs.';
+
+  @override
+  String get logsRefresh => 'Reload logs';
+
+  @override
+  String get logsTail => 'Load new logs';
+
+  @override
+  String get logsCopy => 'Copy logs';
+
+  @override
+  String get logsClear => 'Clear logs';
+
+  @override
+  String get logsClearConfirmTitle => 'Clear runtime logs?';
+
+  @override
+  String get logsClearConfirmBody =>
+      'This removes every entry from getter\'s in-memory log buffer.';
+
+  @override
+  String get logsCancel => 'Cancel';
+
+  @override
+  String logsCleared(int count) {
+    return 'Cleared $count log entries';
+  }
+
+  @override
+  String logsCopied(int count) {
+    return 'Copied $count log entries';
+  }
+
+  @override
+  String get logsLevelAll => 'All';
+
+  @override
+  String get logsLevelInfo => 'Info+';
+
+  @override
+  String get logsLevelWarn => 'Warn+';
+
+  @override
+  String get logsLevelError => 'Error';
+
+  @override
+  String get logsSearchHint => 'Filter by target, message or fields';
+
+  @override
+  String logsStats(int buffered, int capacity) {
+    return '$buffered of $capacity buffered';
+  }
+
+  @override
+  String logsDropped(int count) {
+    return '$count dropped since last poll';
+  }
+
+  @override
+  String get logsLoadFailed => 'Could not load logs';
+
+  @override
+  String get logsRetry => 'Retry';
+
+  @override
+  String get logsNoMatch => 'No logs match the current filters';
 }

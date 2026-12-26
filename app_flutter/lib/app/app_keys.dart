@@ -411,4 +411,22 @@ class AppKeys {
       ValueKey<String>('input.provider_setup.field.$id');
   static ValueKey<String> providerSetupChoice(String id) =>
       ValueKey<String>('action.provider_setup.choice.$id');
+  static const logsRefresh = ValueKey<String>('action.logs_refresh');
+  static const logsTail = ValueKey<String>('action.logs_tail');
+  static const logsCopy = ValueKey<String>('action.logs_copy');
+  static const logsClear = ValueKey<String>('action.logs_clear');
+  static const logsClearDialog = ValueKey<String>('dialog.logs_clear');
+  static const logsClearConfirm = ValueKey<String>('action.logs_clear_confirm');
+  static const logsSearch = ValueKey<String>('input.logs_search');
+  static const logsLevelAll = ValueKey<String>('action.logs_level_all');
+  static const logsLevelInfo = ValueKey<String>('action.logs_level_info');
+  static const logsLevelWarn = ValueKey<String>('action.logs_level_warn');
+  static const logsLevelError = ValueKey<String>('action.logs_level_error');
+  static const logsStats = ValueKey<String>('state.logs_stats');
+  static const logsError = ValueKey<String>('state.logs_error');
+  static const logsList = ValueKey<String>('state.logs_list');
+  static ValueKey<String> logsEntry(int id) =>
+      ValueKey<String>('state.logs_entry.$id');
+  static ValueKey<String> logsEntryFields(int id) =>
+      ValueKey<String>('state.logs_entry_fields.$id');
 }

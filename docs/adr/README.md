@@ -1,15 +1,18 @@
-# Architecture Decision Records
+# Architecture Decision Records (archived)
 
-ADRs in this directory explain decisions that are costly to reverse, surprising without context, and the result of real trade-offs.
+The ADRs that used to live directly in this directory are **archived and superseded**. They were moved to [`archive/`](archive/) unchanged:
 
-This directory is historical/refactor-phase material. The canonical architecture ADR set lives under `docs/architecture/adr/*`.
+- [archive/0001: Flutter shell with getter-owned product logic](archive/0001-flutter-shell-rust-core.md)
+- [archive/0002: Rust-managed SQLite storage](archive/0002-rust-sqlite-storage.md)
+- [archive/0003: Source-level page customization](archive/0003-source-level-page-customization.md)
+- [archive/0004: First-class legacy Room migration](archive/0004-legacy-room-migration.md)
+- [archive/0005: TDD and Cucumber behavior coverage policy](archive/0005-tdd-bdd-cucumber-policy.md)
+- [archive/0006: Getter as both library and CLI](archive/0006-getter-library-and-cli.md)
+- [archive/0007: Getter CLI command contract](archive/0007-getter-cli-command-contract.md)
 
-Current refactor ADRs:
+They are kept only as historical/refactor-phase context. Current decisions live in:
 
-- [0001: Flutter shell with getter-owned product logic](0001-flutter-shell-rust-core.md)
-- [0002: Rust-managed SQLite storage](0002-rust-sqlite-storage.md)
-- [0003: Source-level page customization](0003-source-level-page-customization.md)
-- [0004: First-class legacy Room migration](0004-legacy-room-migration.md)
-- [0005: TDD and Cucumber behavior coverage policy](0005-tdd-bdd-cucumber-policy.md)
-- [0006: Getter as both library and CLI](0006-getter-library-and-cli.md)
-- [0007: Getter CLI command contract](0007-getter-cli-command-contract.md)
+- [`docs/architecture/adr/`](../architecture/adr/) — the canonical architecture ADR set for UpgradeAll (app, bridge and Android platform decisions);
+- [`DUpdateSystem/getter` `docs/adr/`](https://github.com/DUpdateSystem/getter/blob/master/docs/adr/README.md) — getter-owned ADRs (library and Lua contract, package/repository model, provider modules, runtime, storage, CLI contract), per [`docs/V1_PLAN.md` §3](../V1_PLAN.md#3-documentation-ownership).
+
+Note that the numbering here differs from `docs/architecture/adr/`; do not mix the two.
