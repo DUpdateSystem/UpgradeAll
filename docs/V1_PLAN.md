@@ -81,9 +81,9 @@ Legend: ✅ done · 🟡 partial · ❌ missing. Sizes are rough (S < 300 LOC, M
 | --- | --- | --- | --- | --- | --- |
 | 1 | GitHub provider | ✅ | getter `github_releases.rs`, `github_autogen.rs`, `luaclass/github_android_apk.lua`; GitHub/GitLab PAT secret lookup (#101); download mirrors and structured rate-limit handling (#106) | Getter side done (token/auth, 403/429 rate-limit diagnostics with `suggest_pat` and stale-cache fallback, `github` mirror prefixes). Asset filter UI remains a UI item | S |
 | 2 | F-Droid provider | ✅ | `fdroid_catalog.rs`, `fdroid_signed_index.rs`, `fdroid_autogen.rs`, `luaclass/fdroid_android.lua`; live refresh on cache miss (getter #103) | Getter side done | S |
-| 3 | IzzyOnDroid | ✅/🟡 | `KNOWN_FDROID_ENDPOINTS` wired into the Lua host + autogen (getter #103) | Sources UI entry for IzzyOnDroid | S |
+| 3 | IzzyOnDroid | ✅/🟡 | `KNOWN_FDROID_ENDPOINTS` wired into the Lua host + autogen (getter #103) | ✅ Sources UI: IzzyOnDroid setup card (`provider.setup.*`) with privacy/status/capabilities and ADR-0015 permission grant entry | S |
 | 4 | GitLab provider | ✅ | getter `luaclass.gitlab_android_apk` + host + autogen (#94) | — | M |
-| 5 | LSPosed repo provider | ✅ | getter LSPosed modules repository Lua host and luaclass (#104) | — | M |
+| 5 | LSPosed repo provider | ✅ | getter LSPosed modules repository Lua host and luaclass (#104); Sources UI setup card with status, capabilities and ADR-0015 permission grant entry | — | M |
 | 6 | Old rules import | 🟡 | `tools/legacy_rules/convert_legacy_rules.py` | Official Lua package repo to publish them; offline validate with stub hosts done (getter `0e396c7e`, 204/204); GitLab/Magisk after providers | S |
 | 7 | Room migration | 🟡 | getter `legacy_room.rs` (ops + storage), app `migration_page.dart`, `LegacyRoomImportPreparer.kt` | On-device upgrade test from 0.20.x; mapping of hub-specific settings; ignore lists | M |
 | 8 | Installed-app scan | ✅/🟡 | platform_adapter `InstalledInventoryScanOptions`, `installed_autogen_page.dart`; Library `magisk` filter lists installed modules via `root.listModules` | Package-visibility UX on Android 11+; device test of the Magisk inventory on a rooted device | S |
@@ -108,7 +108,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing. Sizes are rough (S < 300 LOC, M
 | `MagiskModuleActivity` | Library filter `magisk` | ✅ (Library `magisk` chip: tracked `magisk/…` packages plus installed modules from `root.listModules`, matched modules link to detail, unavailable state without root) |
 | `AppDetailActivity` | `package_detail_page.dart` | 🟡 (insight/release notes API proposed) |
 | `AppSettingActivity` (per-app) | detail → tracking options | ✅ (`TrackingOptionsSection`: `# pin-version:` baseline via `file.read`/`file.write`, `~beta`/`~prerelease` in `package.accept_keywords`, `package.mask` ignore via `atom.add`/`atom.remove`, tags/notes via `tags.set`/`notes.set`; advanced files offer the Lua editor) |
-| `DiscoverActivity` (cloud rules) | Add package / Sources → official repo | ❌ (needs official Lua repo) |
+| `DiscoverActivity` (cloud rules) | Add package / Sources → official repo | ✅ (`DiscoverPage`: official `UpgradeAll-rules` preset written via `file.read`/`file.write` on `etc/portage/repos.conf` then `repo.sync`; repository package list, live search, provider chips, Track/Untrack via `world.list` + `atom.add`/`atom.remove`; reachable from Sources and Add package) |
 | `HubManagerActivity` | Sources | 🟡 |
 | `FileManagementActivity` (downloads) | Tasks | 🟡 |
 | `LogActivity` | Settings → Logs | ✅ |

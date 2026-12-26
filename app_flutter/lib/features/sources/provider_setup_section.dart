@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
+import '../../app/services.dart';
+import '../../data/source_permission_grants.dart';
+import 'permission_grant_sheet.dart';
 import '../../data/host_bridge_client.dart';
 import '../../data/provider_setup_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -68,10 +71,7 @@ class _ProviderSetupSectionState extends State<ProviderSetupSection> {
           }
           _selectedModes.putIfAbsent(
             providers[i].providerId,
-            () =>
-                status?.activeMode ??
-                providers[i].preferredMode?.id ??
-                '',
+            () => status?.activeMode ?? providers[i].preferredMode?.id ?? '',
           );
         }
         _loading = false;
@@ -227,6 +227,72 @@ class _ProviderSetupSectionState extends State<ProviderSetupSection> {
     }
   }
 
+  /// ADR-0015 permission source id for a setup provider id.
+  static String permissionSourceIdFor(String providerId) =>
+      providerId == 'izzyondroid' ? 'fdroid:izzyondroid' : providerId;
+
+  SourcePermissionGrantStore? get _grants => context
+      .dependOnInheritedWidgetOfExactType<AppServices>()
+      ?.grants;
+
+  SourcePermissionProfile? _permissionProfile(String providerId) =>
+      _grants?.profileFor(permissionSourceIdFor(providerId));
+
+  int _pendingPermissionCount(String providerId) {
+    final grants = _grants;
+    if (grants == null) return 0;
+    return _permissionProfile(providerId)?.pending(grants).length ?? 0;
+  }
+
+  Future<void> _reviewPermissions(String providerId) async {
+    final grants = _grants;
+    if (grants == null) return;
+    final profile = _permissionProfile(providerId);
+    if (profile == null) return;
+    final lines = grants.pendingForProfiles(<SourcePermissionProfile>[profile]);
+    if (lines.isEmpty) {
+      if (!mounted) return;
+      await showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        builder: (context) => SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              ListTile(
+                title: Text(profile.name),
+                subtitle: Text(
+                  '${profile.id} · '
+                  '${AppLocalizations.of(context).setupPermissionsGranted}',
+                ),
+              ),
+              for (final id in profile.requested)
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.verified_user_outlined),
+                  title: Text(
+                    permissionDisplayName(id, AppLocalizations.of(context)),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+      return;
+    }
+    final ok = await confirmPermissionGrants(context, lines);
+    if (!ok || !mounted) return;
+    try {
+      await grants.apply(lines);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('$error')));
+    }
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -304,6 +370,11 @@ class _ProviderSetupSectionState extends State<ProviderSetupSection> {
                   onQuickStart: (mode) => _quickStart(descriptor, mode),
                   onConfigure: (modeId) => _openSheet(descriptor, modeId),
                   onReset: () => _reset(descriptor),
+                  permissionProfile: _permissionProfile(descriptor.providerId),
+                  pendingPermissions:
+                      _pendingPermissionCount(descriptor.providerId),
+                  onReviewPermissions: () =>
+                      _reviewPermissions(descriptor.providerId),
                 ),
             ],
           ),
@@ -322,6 +393,9 @@ class _ProviderSetupCard extends StatelessWidget {
     required this.onQuickStart,
     required this.onConfigure,
     required this.onReset,
+    this.permissionProfile,
+    this.pendingPermissions = 0,
+    this.onReviewPermissions,
   });
 
   final SetupDescriptor descriptor;
@@ -332,6 +406,9 @@ class _ProviderSetupCard extends StatelessWidget {
   final ValueChanged<SetupModeDescriptor> onQuickStart;
   final ValueChanged<String> onConfigure;
   final VoidCallback onReset;
+  final SourcePermissionProfile? permissionProfile;
+  final int pendingPermissions;
+  final VoidCallback? onReviewPermissions;
 
   @override
   Widget build(BuildContext context) {
@@ -462,9 +539,7 @@ class _ProviderSetupCard extends StatelessWidget {
                               ? '${mode.title} · ${l10n.setupRecommended}'
                               : mode.title,
                         ),
-                        onSelected: busy
-                            ? null
-                            : (_) => onSelectMode(mode.id),
+                        onSelected: busy ? null : (_) => onSelectMode(mode.id),
                       ),
                   ],
                 ),
@@ -486,6 +561,42 @@ class _ProviderSetupCard extends StatelessWidget {
                   children: <Widget>[
                     for (final cap in capabilities)
                       StatusBadge(label: cap, tone: StatusTone.neutral),
+                  ],
+                ),
+              ],
+              if (permissionProfile != null) ...<Widget>[
+                const SizedBox(height: 6),
+                Row(
+                  children: <Widget>[
+                    Icon(
+                      pendingPermissions == 0
+                          ? Icons.verified_user_outlined
+                          : Icons.gpp_maybe_outlined,
+                      size: 18,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        pendingPermissions == 0
+                            ? l10n.setupPermissionsGranted
+                            : l10n.setupPermissionsPending(pendingPermissions),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      key: AppKeys.providerSetupPermissions(
+                        descriptor.providerId,
+                      ),
+                      onPressed: onReviewPermissions,
+                      child: Text(
+                        pendingPermissions == 0
+                            ? l10n.setupReviewPermissions
+                            : l10n.grantAll,
+                      ),
+                    ),
                   ],
                 ),
               ],

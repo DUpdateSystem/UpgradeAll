@@ -13,6 +13,7 @@ import '../../shared/widgets.dart';
 import '../autogen/installed_autogen_page.dart';
 import '../config/config_widgets.dart';
 import '../config/repo_sync_sheet.dart';
+import '../discover/discover_page.dart';
 import 'permission_grant_sheet.dart';
 import 'provider_setup_section.dart';
 
@@ -89,8 +90,11 @@ class _SourcesPageState extends State<SourcesPage> {
                 const DevicesSection(),
                 _BuiltinGrantCard(catalog: _catalog, onGrant: _grant),
                 if (providerSetupRpcClientFor(getter) != null)
-                  ProviderSetupSection(
-                    client: providerSetupRpcClientFor(getter)!,
+                  ListenableBuilder(
+                    listenable: grants,
+                    builder: (context, _) => ProviderSetupSection(
+                      client: providerSetupRpcClientFor(getter)!,
+                    ),
                   ),
                 SectionHeader(l10n.sourcesRepositories),
                 if (configRpcClientFor(getter) != null)
@@ -148,6 +152,22 @@ class _SourcesPageState extends State<SourcesPage> {
                           ),
                         ],
                       ],
+                    ),
+                  ),
+                ),
+                SectionHeader(l10n.discoverTitle),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Card(
+                    color: scheme.secondaryContainer,
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      key: AppKeys.sourcesOpenDiscover,
+                      leading: const Icon(Icons.travel_explore),
+                      title: Text(l10n.discoverBrowse),
+                      subtitle: Text(l10n.discoverBrowseBody),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => openDiscoverPage(context),
                     ),
                   ),
                 ),

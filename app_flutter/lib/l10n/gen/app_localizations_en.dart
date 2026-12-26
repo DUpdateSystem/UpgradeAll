@@ -1312,4 +1312,118 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get trackingAdvancedBody =>
       'Simple controls are hidden for advanced files. Edit it in the Lua editor.';
+
+  @override
+  String get discoverTitle => 'Discover packages';
+
+  @override
+  String get discoverReload => 'Reload';
+
+  @override
+  String get discoverSearchHint => 'Search repository packages';
+
+  @override
+  String get discoverCategoryCoolapk => 'CoolApk';
+
+  @override
+  String get discoverTrack => 'Track';
+
+  @override
+  String get discoverUntrack => 'Untrack';
+
+  @override
+  String get discoverTrackedBadge => 'Tracked';
+
+  @override
+  String discoverTracked(String name) {
+    return 'Now tracking $name';
+  }
+
+  @override
+  String discoverUntracked(String name) {
+    return 'Stopped tracking $name';
+  }
+
+  @override
+  String discoverResultCount(int visible, int total) {
+    return '$visible of $total packages';
+  }
+
+  @override
+  String get discoverNoMatches => 'No packages match';
+
+  @override
+  String get discoverEmptyTitle => 'No repository packages yet';
+
+  @override
+  String get discoverEmptyBody =>
+      'Add and sync the official Lua package repository to browse its packages.';
+
+  @override
+  String get discoverEmptyConfiguredBody =>
+      'The official repository is configured, but no packages were found. Sync it, then reload.';
+
+  @override
+  String get discoverUnavailableTitle => 'Repository browsing unavailable';
+
+  @override
+  String get discoverUnavailableBody =>
+      'This getter connection cannot list repository packages.';
+
+  @override
+  String get discoverLoadFailed => 'Could not load repository packages';
+
+  @override
+  String get discoverOfficialTitle => 'Official Lua package repository';
+
+  @override
+  String get discoverOfficialBody =>
+      'Add DUpdateSystem/UpgradeAll-rules to etc/portage/repos.conf and sync it.';
+
+  @override
+  String get discoverOfficialConfigured => 'Configured';
+
+  @override
+  String discoverOfficialConfiguredBody(String alias) {
+    return 'Configured as repository $alias.';
+  }
+
+  @override
+  String get discoverOfficialAdd => 'Add & sync';
+
+  @override
+  String get discoverOfficialSync => 'Sync';
+
+  @override
+  String discoverOfficialAdded(String alias) {
+    return 'Added and synced $alias';
+  }
+
+  @override
+  String discoverOfficialSynced(String alias) {
+    return 'Synced $alias';
+  }
+
+  @override
+  String discoverOfficialSyncFailed(String alias, String error) {
+    return 'Sync of $alias failed: $error';
+  }
+
+  @override
+  String get discoverBrowse => 'Browse repository packages';
+
+  @override
+  String get discoverBrowseBody =>
+      'Discover packages from configured Lua repositories and track them.';
+
+  @override
+  String get setupPermissionsGranted => 'Permissions granted';
+
+  @override
+  String setupPermissionsPending(int count) {
+    return '$count permissions pending';
+  }
+
+  @override
+  String get setupReviewPermissions => 'Review permissions';
 }
