@@ -10,7 +10,7 @@ Status: living document on `rewrite/flutter-getter-spine`. Last updated 2026-12-
 | `DUpdateSystem/UpgradeAll` | **`rewrite/flutter-getter-spine`** (the #514 line). "v1" = this branch. | Lands as **one big PR into `master`** once M5 is done. No legacy maintenance branch, no master-replacement scheme. |
 | `DUpdateSystem/UpgradeAll-rules` | Official Lua packages live on the new branch `lua-packages-v1` (`packages/` tree); `master` keeps serving the legacy `rules/`. | `lua-packages-v1` merges into `master` only after the official v1 release (D3). |
 
-- UpgradeAll consumes getter as the git submodule `core-getter/src/main/rust/getter`, tracking getter `master` (D1). It currently points at getter `master` `6840cdb1`.
+- UpgradeAll consumes getter as the git submodule `core-getter/src/main/rust/getter`, tracking getter `master` (D1). It currently points at getter `master` `98b8aeec`.
 - Keeping the refactor branch current is part of the job, not an afterthought:
   - merge `origin/master` into `rewrite/flutter-getter-spine` at least weekly, and always after a user-visible master fix;
   - port master-only fixes to the new code paths in the same week. For getter, port legacy `src/` fixes into `crates/`. For UpgradeAll, port Kotlin app fixes to Flutter, the bridge or getter;
@@ -19,7 +19,7 @@ Status: living document on `rewrite/flutter-getter-spine`. Last updated 2026-12-
 
 ## 1. Current state
 
-`rewrite/flutter-getter-spine` is at `ba68b538` (#565), up to date with `origin/master`. Super-PR #514 stays open and unmerged until M5 and owner review.
+`rewrite/flutter-getter-spine` is at `692e56b8` (#567), up to date with `origin/master`. Super-PR #514 stays open and unmerged until M5 and owner review.
 
 ### 1.1 Merged slices
 
@@ -36,6 +36,8 @@ Status: living document on `rewrite/flutter-getter-spine`. Last updated 2026-12-
 | #563 | `a9db2818` | Submodule → getter `6840cdb1` (32-bit `mlua::Integer` fix); Play / Keystore / Magisk root-module host bridges (`RootModulesBridge`, `HostBridgeChannelHandler`). |
 | #564 | `c699df5d` | Unified provider setup UI (declarative setup steps) and Play WebView login. |
 | #565 | `ba68b538` | M2 first install loop: Android `PackageInstaller` session for single/split APKs with result callback, SAF export, external open, Magisk/KernelSU/APatch module install through `RootModulesBridge`, Tasks page install actions, api_proxy `task_prepare_install` / `task_install_result`. |
+| #566 | `9fb14c69` | M2 root and Shizuku APK installers (`RootApkInstaller`, `ShizukuApkInstaller`) for single/split APKs, `shizuku.status` / `shizuku.requestPermission`, Settings → Installation installer choice (system / Shizuku / root) and auto-delete toggle, Tasks install routing by preference, and path-confined staged artifact cleanup after successful installs. |
+| #567 | `692e56b8` | M3 background update checks, notifications and download foreground service: WorkManager `BackgroundUpdateCheckWorker`, `BackgroundCheckScheduler` periodic work with constraints, `updates_available` / `download_progress` notification channels, `DownloadForegroundService`, notification taps open Updates / Tasks, and a live Settings → Background & notifications section. |
 
 Earlier in this branch: `origin/master` merge (`90c95ae8`), legacy rule converter (`540c320c`), committed api_proxy `Cargo.lock` (`290ffa6d`), and this plan (`97ae8529`).
 
@@ -51,7 +53,7 @@ Earlier in this branch: `origin/master` merge (`90c95ae8`), legacy rule converte
 
 Flutter 3.50 wants Gradle ≥ 9.5.0 and AGP ≥ 9.3.1 to avoid its "support will soon be dropped" warning. AGP 9.4 and 9.5 require Gradle ≥ 9.6.0, so AGP stays on the 9.3 line that Flutter 3.50 ships as its template default.
 
-Local checks on this tree (Flutter 3.50.4): `flutter analyze` no issues, `flutter test` 134/134 after the M2 installer slice. Four provider-setup files merged in #564 are not `dart format` clean; CI does not run `dart format`. The box has no JDK or Android SDK, so the Gradle/AGP bump and the APK builds are verified by CI.
+Local checks on this tree (Flutter 3.50.4): `flutter analyze` no issues, `flutter test` 168/168 after the M4 Logs slice. Four provider-setup files merged in #564 are not `dart format` clean; CI does not run `dart format`. The box has no JDK or Android SDK, so the Gradle/AGP bump and the APK builds are verified by CI.
 
 ### 1.3 Legacy rule conversion
 
@@ -77,24 +79,24 @@ Legend: ✅ done · 🟡 partial · ❌ missing. Sizes are rough (S < 300 LOC, M
 
 | # | Area | Status | Where (today) | What is missing | Size |
 | --- | --- | --- | --- | --- | --- |
-| 1 | GitHub provider | 🟡 | getter `github_releases.rs`, `github_autogen.rs`, `luaclass/github_android_apk.lua` | Token/auth and rate-limit handling, GitHub mirror/proxy (legacy "GitHub加速"), asset filter UI | M |
-| 2 | F-Droid provider | 🟡 | `fdroid_catalog.rs`, `fdroid_signed_index.rs`, `fdroid_autogen.rs`, `luaclass/fdroid_android.lua` | Lua host: live refresh on cache miss; autogen only accepts the official endpoint | M |
-| 3 | IzzyOnDroid | 🟡 | `KNOWN_FDROID_ENDPOINTS`, v2 entry.jar verify, `parse_fdroid_index_v2_json` (this pass) | Wire known endpoints into the Lua host + autogen (`endpoint_id = "izzyondroid"`), Sources UI entry | S–M |
-| 4 | GitLab provider | ❌ | legacy only (`src/websdk/.../gitlab.rs` deleted in merge) | `luaclass.gitlab_android_apk` + host + autogen | M |
-| 5 | LSPosed repo provider | ❌ | legacy only | provider + luaclass + deterministic fixture tests | M |
+| 1 | GitHub provider | ✅ | getter `github_releases.rs`, `github_autogen.rs`, `luaclass/github_android_apk.lua`; GitHub/GitLab PAT secret lookup (#101); download mirrors and structured rate-limit handling (#106) | Getter side done (token/auth, 403/429 rate-limit diagnostics with `suggest_pat` and stale-cache fallback, `github` mirror prefixes). Asset filter UI remains a UI item | S |
+| 2 | F-Droid provider | ✅ | `fdroid_catalog.rs`, `fdroid_signed_index.rs`, `fdroid_autogen.rs`, `luaclass/fdroid_android.lua`; live refresh on cache miss (getter #103) | Getter side done | S |
+| 3 | IzzyOnDroid | ✅/🟡 | `KNOWN_FDROID_ENDPOINTS` wired into the Lua host + autogen (getter #103) | Sources UI entry for IzzyOnDroid | S |
+| 4 | GitLab provider | ✅ | getter `luaclass.gitlab_android_apk` + host + autogen (#94) | — | M |
+| 5 | LSPosed repo provider | ✅ | getter LSPosed modules repository Lua host and luaclass (#104) | — | M |
 | 6 | Old rules import | 🟡 | `tools/legacy_rules/convert_legacy_rules.py` | Official Lua package repo to publish them; offline validate with stub hosts done (getter `0e396c7e`, 204/204); GitLab/Magisk after providers | S |
 | 7 | Room migration | 🟡 | getter `legacy_room.rs` (ops + storage), app `migration_page.dart`, `LegacyRoomImportPreparer.kt` | On-device upgrade test from 0.20.x; mapping of hub-specific settings; ignore lists | M |
 | 8 | Installed-app scan | ✅/🟡 | platform_adapter `InstalledInventoryScanOptions`, `installed_autogen_page.dart` | Magisk module inventory; package-visibility UX on Android 11+ | S |
-| 9 | Download (background, resume) | 🟡 | getter `download.rs` (runtime task, foreground) | Range/resume, retries, Android foreground service/WorkManager, external downloader option | M–L |
-| 10 | Installer: normal (PackageInstaller session) | 🟡 | `ApkSessionInstaller.kt`, `PackageInstallerStatusReceiver.kt`, `InstallLogic.kt`; api_proxy `task_prepare_install` / `task_install_result`; Tasks page Install action | Device/emulator install test; unknown-sources permission prompt UI; Shizuku/root APK installers | M |
+| 9 | Download (background, resume) | ✅/🟡 | getter HTTP Range resume and automatic retry (#105); Android `DownloadForegroundService` (#567) | External downloader option (optional, M4) | S |
+| 10 | Installer: normal (PackageInstaller session) | 🟡 | `ApkSessionInstaller.kt`, `PackageInstallerStatusReceiver.kt`, `InstallLogic.kt`; api_proxy `task_prepare_install` / `task_install_result`; Tasks page Install action | Device/emulator install test; unknown-sources permission prompt UI | S–M |
 | 11 | Installer: SAF / external file | ✅ | `ArtifactExport.kt` (`install.exportSaf` via `ACTION_CREATE_DOCUMENT`, `install.openExternal` via `FileProvider`); Tasks page “Save to…” / “Open with another app” | — | S |
 | 12 | Installer: Shizuku | ✅ | `ShizukuApkInstaller.kt` (Shizuku 13.1.5 public AIDL `IShizukuService.newProcess`, `pm install-*` sessions), `shizuku.status` / `shizuku.requestPermission`, Settings Shizuku badge | Device test with Shizuku running | M |
 | 13 | Installer: root | ✅ | `RootApkInstaller.kt` (`su -c` + `pm install-create` / `install-write` / `install-commit`, abandon on failure) for single and split APKs | Device test on a rooted device | S–M |
-| 14 | Background checks | ❌ | Settings shows a disabled "preview" switch | WorkManager periodic job calling getter startup/check; battery/network constraints | M |
-| 15 | Notifications | ❌ | Settings shows `apiMissingBody('scheduler / notifications')` | Update-available + download/install progress notifications; channels | S–M |
+| 14 | Background checks | ✅/🟡 | WorkManager `BackgroundUpdateCheckWorker` + `BackgroundCheckScheduler`, Settings → Background & notifications (#567) | Device test | S |
+| 15 | Notifications | ✅/🟡 | `updates_available` and `download_progress` channels, Android 13+ `POST_NOTIFICATIONS` handling (#567) | Device test | S |
 | 16 | UI parity (main screens) | 🟡 | MD3 UI (`app_flutter/lib/features/*`) per `UI_MD3_SPEC.md` | see §2.1 | M–L |
 | 17 | Settings | 🟡 | `settings_page.dart` (appearance, language, devices, data) | see §2.2 | M |
-| 18 | Logs | ❌ | `logs_page.dart` placeholder (`runtime.logs / diagnostics stream`) | getter log/diagnostic stream API + page | S–M |
+| 18 | Logs | ✅ | `logs_page.dart` on getter `runtime.logs` / `runtime.logs.clear` (#107): level chips, target/text search, reload, incremental `since_id` tail, copy, clear with confirmation, buffer stats | — | S–M |
 | 19 | F-Droid buildability | 🟡 | api_proxy `Cargo.lock` committed (this pass) | fdroiddata recipe for Flutter + Rust + NDK + `gcc-multilib`; srclibs for Flutter; offline cargo vendor; reproducible version code | M |
 
 ### 2.1 Old screens → Flutter routes
@@ -109,7 +111,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing. Sizes are rough (S < 300 LOC, M
 | `DiscoverActivity` (cloud rules) | Add package / Sources → official repo | ❌ (needs official Lua repo) |
 | `HubManagerActivity` | Sources | 🟡 |
 | `FileManagementActivity` (downloads) | Tasks | 🟡 |
-| `LogActivity` | Settings → Logs | ❌ |
+| `LogActivity` | Settings → Logs | ✅ |
 | `SettingsActivity` | Settings | 🟡 |
 | `AboutActivity` | Settings → About | 🟡 |
 | `RestoreActivity` (backup/restore, WebDAV) | Settings → Data | ❌ |
@@ -135,13 +137,13 @@ Legend: ✅ done · 🟡 partial · ❌ missing. Sizes are rough (S < 300 LOC, M
 - **getter repo** owns everything about the library and Lua contract: `docs/lua-api/*`, the package/repository model, provider modules, runtime, and storage ADRs. In UpgradeAll's numbering these are ADR 0001, 0004, 0005, 0006, 0010, 0011, 0012 and 0013. Move them to getter in M0 and keep stubs here that link to them.
 - **UpgradeAll** keeps the app/bridge ADRs: 0002 (getter↔Flutter platform boundary), 0007 (bridge contract), 0008 (Flutter product APK), 0009 (Android adapter / package visibility) and 0014 (prepare-only APK handoff). It also keeps `docs/app/*`, `app_flutter/docs/UI_MD3_SPEC.md` and this plan. ADR 0003 (legacy Room migration) is split: the mapping goes to getter, the device flow stays here. ADR 0015 (no source permission exemption, D2) is not assigned yet; it spans getter `permissions.*` and the app grant UI.
 - The older `docs/adr/0001–0007` set is superseded by `docs/architecture/adr`. Archive it in M0 so there is one numbering.
-- Status: not started; planned as its own M0 slice.
+- Status: done. getter #108 imported the getter-owned ADRs into getter `docs/adr/`; UpgradeAll replaced 0001, 0004, 0005, 0006 and 0010–0013 with stubs linking to `https://github.com/DUpdateSystem/getter/blob/master/docs/adr/<file>`, kept the UpgradeAll/Android device-flow half of 0003 with a split note linking to the getter half, and archived the old `docs/adr/0001–0007` set under `docs/adr/archive/`.
 
 ## 4. Milestones to a mergeable super-PR
 
 | M | Scope | Exit criteria | Est. |
 | --- | --- | --- | --- |
-| **M0 Sync & hygiene** | Done: submodule at getter `0e396c7e`; getter CI runs `cargo test --workspace` (`tests/script/cargo_test.sh`); CI follows Flutter stable (`3.50.4`); `app_flutter` on Gradle `9.5.1` / AGP `9.3.3`; `getter_bridge` uses built-in Kotlin; this plan refreshed with D1–D5. Still open: split the ADRs (§3), and keep the weekly master→refactor merge. | Both CIs green on pushed SHAs | ~1 wk |
+| **M0 Sync & hygiene** | Done: submodule at getter `0e396c7e`; getter CI runs `cargo test --workspace` (`tests/script/cargo_test.sh`); CI follows Flutter stable (`3.50.4`); `app_flutter` on Gradle `9.5.1` / AGP `9.3.3`; `getter_bridge` uses built-in Kotlin; this plan refreshed with D1–D5. ADR split (§3) done; still open: keep the weekly master→refactor merge. | Both CIs green on pushed SHAs | ~1 wk |
 | **M1 Providers** | Known F-Droid endpoints in the Lua host + autogen (Izzy). Live refresh on cache miss. GitHub token/mirror. GitLab and LSPosed providers. **Google Play, CoolApk and Magisk providers and packages (required for alpha, D4).** Offline `repo validate` with stub hosts (done in getter `0e396c7e`, 204/204 pass). Publish the converted packages, including Play/CoolApk/Magisk, on `UpgradeAll-rules` branch `lua-packages-v1`. | `repo validate` passes on converted rules; Izzy app updates end to end; Google Play, CoolApk and Magisk apps check and update end to end through the bridge | 2–3 wk |
 | **M2 Download + install loop** | Resume/retry downloads. PackageInstaller session installer + result back to getter (first slice: session installer for single/split APKs, SAF export, external open, Magisk/KernelSU/APatch module install through `RootModulesBridge`, results recorded via `task_install_result`). Shizuku and root APK installers. Artifact cleanup. | Instrumented E2E: add → check → download → install → installed version updates, including a Google Play, a CoolApk and a Magisk target | 2–3 wk |
 | **M3 Background** | WorkManager periodic check, notifications, foreground download service. | Device test with a fake provider: notification appears; settings toggles are live | ~1 wk |
