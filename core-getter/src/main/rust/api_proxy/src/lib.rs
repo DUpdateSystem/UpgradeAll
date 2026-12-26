@@ -952,6 +952,76 @@ fn prepare_install(request_json: String) -> Result<Value, BridgeOperationError> 
         .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))
 }
 
+/// Lists every package directory (`metadata.jsonc`) in each configured
+/// repository, using getter's own `RepositoryPackageDirectoryLayout` loader.
+///
+/// Repository roots follow getter: the `location` from `repos.conf` (relative
+/// locations resolve against `data_dir`), otherwise `{data_dir}/repo/<alias>`.
+/// When the checkout keeps its Lua packages under a `packages/` tree (the
+/// official `UpgradeAll-rules` `lua-packages-v1` layout) and the checkout root
+/// itself holds no package directories, `packages/` is used as the package root.
+fn repository_package_list_json(data_dir: &Path) -> Result<Value, ReadModelOperationError> {
+    use getter::core::repository::{RepositoryPackageDirectoryLayout, REPOSITORY_ROOT_DIR};
+
+    let repos = read_model::repository_list_json(data_dir)?;
+    let mut repositories = Vec::new();
+    let mut packages = Vec::new();
+    for repo in repos["repositories"].as_array().into_iter().flatten() {
+        let Some(id) = repo["id"].as_str() else {
+            continue;
+        };
+        let configured = repo["path"].as_str().filter(|p| !p.trim().is_empty());
+        let root = match configured {
+            Some(path) if Path::new(path).is_absolute() => PathBuf::from(path),
+            Some(path) => data_dir.join(path),
+            None => data_dir.join(REPOSITORY_ROOT_DIR).join(id),
+        };
+        let synced = root.is_dir();
+        let mut count = 0usize;
+        let mut package_root = root.clone();
+        if synced {
+            let mut layout = RepositoryPackageDirectoryLayout::load(&root)
+                .map_err(|e| ReadModelOperationError::Repository(e))?;
+            let nested = root.join("packages");
+            if layout.packages.is_empty() && nested.is_dir() {
+                layout = RepositoryPackageDirectoryLayout::load(&nested)
+                    .map_err(|e| ReadModelOperationError::Repository(e))?;
+                package_root = nested;
+            }
+            for package in &layout.packages {
+                let metadata = layout.package_metadata(package).ok();
+                let display_name = metadata
+                    .as_ref()
+                    .map(|m| m.display_name_for(&package.id))
+                    .unwrap_or_else(|| package.id.to_string());
+                let package_type = metadata.as_ref().map(|m| match &m.package {
+                    getter::core::repository::PackageTypeMetadata::AndroidApp { .. } => "android:app",
+                    getter::core::repository::PackageTypeMetadata::MagiskModule { .. } => {
+                        "magisk:module"
+                    }
+                    getter::core::repository::PackageTypeMetadata::Generic { .. } => "generic",
+                });
+                packages.push(json!({
+                    "repository_id": id,
+                    "package_id": package.id.to_string(),
+                    "display_name": display_name,
+                    "type": package_type,
+                }));
+                count += 1;
+            }
+        }
+        repositories.push(json!({
+            "id": id,
+            "priority": repo["priority"],
+            "path": root.to_string_lossy(),
+            "package_root": package_root.to_string_lossy(),
+            "synced": synced,
+            "package_count": count,
+        }));
+    }
+    Ok(json!({ "repositories": repositories, "packages": packages }))
+}
+
 fn read_operation(request_json: String) -> Result<Value, BridgeOperationError> {
     let request: ReadOperationRequest = serde_json::from_str(&request_json)
         .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
@@ -964,6 +1034,7 @@ fn read_operation(request_json: String) -> Result<Value, BridgeOperationError> {
         "repository_list" => read_model::repository_list_json(&request.data_dir),
         "tracked_package_list" => read_model::tracked_package_list_json(&request.data_dir),
         "package_eval" => read_model::package_eval_json(&request.data_dir, &payload),
+        "repository_package_list" => repository_package_list_json(&request.data_dir),
         other => Err(ReadModelOperationError::InvalidRequest(format!(
             "unsupported read operation '{other}'"
         ))),

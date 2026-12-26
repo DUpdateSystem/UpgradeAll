@@ -1255,4 +1255,114 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trackingAdvancedBody => '高级文件会隐藏简单控件，请在 Lua 编辑器中修改。';
+
+  @override
+  String get discoverTitle => '发现软件包';
+
+  @override
+  String get discoverReload => '重新加载';
+
+  @override
+  String get discoverSearchHint => '搜索仓库中的软件包';
+
+  @override
+  String get discoverCategoryCoolapk => '酷安';
+
+  @override
+  String get discoverTrack => '追踪';
+
+  @override
+  String get discoverUntrack => '取消追踪';
+
+  @override
+  String get discoverTrackedBadge => '已追踪';
+
+  @override
+  String discoverTracked(String name) {
+    return '已开始追踪 $name';
+  }
+
+  @override
+  String discoverUntracked(String name) {
+    return '已取消追踪 $name';
+  }
+
+  @override
+  String discoverResultCount(int visible, int total) {
+    return '$visible / $total 个软件包';
+  }
+
+  @override
+  String get discoverNoMatches => '没有匹配的软件包';
+
+  @override
+  String get discoverEmptyTitle => '仓库中还没有软件包';
+
+  @override
+  String get discoverEmptyBody => '添加并同步官方 Lua 软件包仓库后即可浏览其中的软件包。';
+
+  @override
+  String get discoverEmptyConfiguredBody => '官方仓库已配置，但没有找到软件包。请同步后重新加载。';
+
+  @override
+  String get discoverUnavailableTitle => '无法浏览仓库';
+
+  @override
+  String get discoverUnavailableBody => '当前 getter 连接无法列出仓库中的软件包。';
+
+  @override
+  String get discoverLoadFailed => '无法加载仓库软件包';
+
+  @override
+  String get discoverOfficialTitle => '官方 Lua 软件包仓库';
+
+  @override
+  String get discoverOfficialBody =>
+      '将 DUpdateSystem/UpgradeAll-rules 添加到 etc/portage/repos.conf 并同步。';
+
+  @override
+  String get discoverOfficialConfigured => '已配置';
+
+  @override
+  String discoverOfficialConfiguredBody(String alias) {
+    return '已配置为仓库 $alias。';
+  }
+
+  @override
+  String get discoverOfficialAdd => '添加并同步';
+
+  @override
+  String get discoverOfficialSync => '同步';
+
+  @override
+  String discoverOfficialAdded(String alias) {
+    return '已添加并同步 $alias';
+  }
+
+  @override
+  String discoverOfficialSynced(String alias) {
+    return '已同步 $alias';
+  }
+
+  @override
+  String discoverOfficialSyncFailed(String alias, String error) {
+    return '同步 $alias 失败：$error';
+  }
+
+  @override
+  String get discoverBrowse => '浏览仓库软件包';
+
+  @override
+  String get discoverBrowseBody => '发现已配置 Lua 仓库中的软件包并进行追踪。';
+
+  @override
+  String get setupPermissionsGranted => '权限已授予';
+
+  @override
+  String setupPermissionsPending(int count) {
+    return '$count 项权限待授予';
+  }
+
+  @override
+  String get setupReviewPermissions => '查看权限';
 }

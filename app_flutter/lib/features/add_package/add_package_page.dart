@@ -6,6 +6,7 @@ import '../../data/proposed_getter_api.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets.dart';
 import '../autogen/installed_autogen_page.dart';
+import '../discover/discover_page.dart';
 import '../onboarding/migration_page.dart';
 
 /// Local, getter-independent guess so the field reacts while typing.
@@ -154,6 +155,15 @@ class _AddPackagePageState extends State<AddPackagePage> {
                 clipBehavior: Clip.antiAlias,
                 child: Column(
                   children: <Widget>[
+                    ListTile(
+                      key: AppKeys.addPackageDiscover,
+                      leading: const Icon(Icons.travel_explore),
+                      title: Text(l10n.discoverBrowse),
+                      subtitle: Text(l10n.discoverBrowseBody),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => openDiscoverPage(context),
+                    ),
+                    const Divider(height: 1, indent: 56),
                     ListTile(
                       leading: const Icon(Icons.phone_android),
                       title: Text(l10n.addScanInstalled),

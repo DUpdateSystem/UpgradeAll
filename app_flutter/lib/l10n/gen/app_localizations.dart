@@ -2345,6 +2345,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Simple controls are hidden for advanced files. Edit it in the Lua editor.'**
   String get trackingAdvancedBody;
+
+  /// No description provided for @discoverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover packages'**
+  String get discoverTitle;
+
+  /// No description provided for @discoverReload.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload'**
+  String get discoverReload;
+
+  /// No description provided for @discoverSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search repository packages'**
+  String get discoverSearchHint;
+
+  /// No description provided for @discoverCategoryCoolapk.
+  ///
+  /// In en, this message translates to:
+  /// **'CoolApk'**
+  String get discoverCategoryCoolapk;
+
+  /// No description provided for @discoverTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Track'**
+  String get discoverTrack;
+
+  /// No description provided for @discoverUntrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Untrack'**
+  String get discoverUntrack;
+
+  /// No description provided for @discoverTrackedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracked'**
+  String get discoverTrackedBadge;
+
+  /// No description provided for @discoverTracked.
+  ///
+  /// In en, this message translates to:
+  /// **'Now tracking {name}'**
+  String discoverTracked(String name);
+
+  /// No description provided for @discoverUntracked.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped tracking {name}'**
+  String discoverUntracked(String name);
+
+  /// No description provided for @discoverResultCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{visible} of {total} packages'**
+  String discoverResultCount(int visible, int total);
+
+  /// No description provided for @discoverNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No packages match'**
+  String get discoverNoMatches;
+
+  /// No description provided for @discoverEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No repository packages yet'**
+  String get discoverEmptyTitle;
+
+  /// No description provided for @discoverEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add and sync the official Lua package repository to browse its packages.'**
+  String get discoverEmptyBody;
+
+  /// No description provided for @discoverEmptyConfiguredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The official repository is configured, but no packages were found. Sync it, then reload.'**
+  String get discoverEmptyConfiguredBody;
+
+  /// No description provided for @discoverUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repository browsing unavailable'**
+  String get discoverUnavailableTitle;
+
+  /// No description provided for @discoverUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This getter connection cannot list repository packages.'**
+  String get discoverUnavailableBody;
+
+  /// No description provided for @discoverLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load repository packages'**
+  String get discoverLoadFailed;
+
+  /// No description provided for @discoverOfficialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Official Lua package repository'**
+  String get discoverOfficialTitle;
+
+  /// No description provided for @discoverOfficialBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add DUpdateSystem/UpgradeAll-rules to etc/portage/repos.conf and sync it.'**
+  String get discoverOfficialBody;
+
+  /// No description provided for @discoverOfficialConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Configured'**
+  String get discoverOfficialConfigured;
+
+  /// No description provided for @discoverOfficialConfiguredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Configured as repository {alias}.'**
+  String discoverOfficialConfiguredBody(String alias);
+
+  /// No description provided for @discoverOfficialAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add & sync'**
+  String get discoverOfficialAdd;
+
+  /// No description provided for @discoverOfficialSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get discoverOfficialSync;
+
+  /// No description provided for @discoverOfficialAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added and synced {alias}'**
+  String discoverOfficialAdded(String alias);
+
+  /// No description provided for @discoverOfficialSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced {alias}'**
+  String discoverOfficialSynced(String alias);
+
+  /// No description provided for @discoverOfficialSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync of {alias} failed: {error}'**
+  String discoverOfficialSyncFailed(String alias, String error);
+
+  /// No description provided for @discoverBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse repository packages'**
+  String get discoverBrowse;
+
+  /// No description provided for @discoverBrowseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover packages from configured Lua repositories and track them.'**
+  String get discoverBrowseBody;
+
+  /// No description provided for @setupPermissionsGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions granted'**
+  String get setupPermissionsGranted;
+
+  /// No description provided for @setupPermissionsPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} permissions pending'**
+  String setupPermissionsPending(int count);
+
+  /// No description provided for @setupReviewPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Review permissions'**
+  String get setupReviewPermissions;
 }
 
 class _AppLocalizationsDelegate

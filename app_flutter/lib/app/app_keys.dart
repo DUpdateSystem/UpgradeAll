@@ -455,4 +455,41 @@ class AppKeys {
       ValueKey<String>('state.logs_entry.$id');
   static ValueKey<String> logsEntryFields(int id) =>
       ValueKey<String>('state.logs_entry_fields.$id');
+  static const discoverRoute = ValueKey<String>('route.discover');
+  static const discoverReload = ValueKey<String>('action.discover_reload');
+  static const discoverSearch = ValueKey<String>('input.discover_search');
+  static const discoverList = ValueKey<String>('state.discover_list');
+  static const discoverEmpty = ValueKey<String>('state.discover_empty');
+  static const discoverUnavailable = ValueKey<String>(
+    'state.discover_unavailable',
+  );
+  static const discoverNoMatches = ValueKey<String>(
+    'state.discover_no_matches',
+  );
+  static const discoverResultCount = ValueKey<String>('state.discover_count');
+  static const discoverOfficialCard = ValueKey<String>(
+    'card.discover_official',
+  );
+  static const discoverOfficialAdd = ValueKey<String>(
+    'action.discover_official_add',
+  );
+  static const discoverOfficialConfigured = ValueKey<String>(
+    'state.discover_official_configured',
+  );
+  static const sourcesOpenDiscover = ValueKey<String>(
+    'action.sources_discover',
+  );
+  static const addPackageDiscover = ValueKey<String>(
+    'action.add_package_discover',
+  );
+  static ValueKey<String> discoverFilter(String category) =>
+      ValueKey<String>('action.discover_filter.$category');
+  static ValueKey<String> discoverRow(String repo, String packageId) =>
+      ValueKey<String>('row.discover.$repo.$packageId');
+  static ValueKey<String> discoverTrackToggle(String packageId) =>
+      ValueKey<String>('action.discover_track.$packageId');
+  static ValueKey<String> discoverTrackedBadge(String packageId) =>
+      ValueKey<String>('state.discover_tracked.$packageId');
+  static ValueKey<String> providerSetupPermissions(String providerId) =>
+      ValueKey<String>('action.provider_setup_permissions.$providerId');
 }
