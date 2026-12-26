@@ -299,6 +299,10 @@ class _DiscoverPageState extends State<DiscoverPage> {
             available: _config != null,
             onAdd: _addOfficial,
           ),
+          if (catalog != null && catalog.repositories.isNotEmpty)
+            _RepositoryStatusList(repositories: catalog.repositories),
+          if (catalog != null && catalog.invalidPackages.isNotEmpty)
+            _InvalidPackagesNotice(invalid: catalog.invalidPackages),
           if (catalog == null)
             Expanded(
               child: StateView(
@@ -582,6 +586,127 @@ class _DiscoverPackageTile extends StatelessWidget {
               child: Text(l10n.discoverTrack),
             ),
       onTap: onOpen,
+    );
+  }
+}
+
+class _RepositoryStatusList extends StatelessWidget {
+  const _RepositoryStatusList({required this.repositories});
+
+  final List<RepositoryCatalogRepository> repositories;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+      child: Column(
+        key: AppKeys.discoverRepoStatus,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (final repo in repositories)
+            Padding(
+              key: AppKeys.discoverRepoStatusRow(repo.id),
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Icon(
+                    repo.error != null
+                        ? Icons.error_outline
+                        : repo.synced
+                        ? Icons.folder_outlined
+                        : Icons.cloud_off_outlined,
+                    size: 18,
+                    color: repo.error != null
+                        ? scheme.error
+                        : scheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          <String>[
+                            repo.id,
+                            repo.synced
+                                ? l10n.discoverRepoSynced
+                                : l10n.discoverRepoNotSynced,
+                            if (repo.checkedOutBranch != null)
+                              l10n.discoverRepoBranch(repo.checkedOutBranch!)
+                            else if (repo.syncGitBranch != null)
+                              l10n.discoverRepoBranch(repo.syncGitBranch!),
+                            l10n.discoverRepoPackageCount(repo.packageCount),
+                          ].join(' · '),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                        if (repo.branchMismatch)
+                          Text(
+                            l10n.discoverRepoBranchMismatch(
+                              repo.checkedOutBranch!,
+                              repo.syncGitBranch!,
+                            ),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: scheme.error,
+                            ),
+                          ),
+                        if (repo.error != null)
+                          Text(
+                            repo.error!,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: scheme.error,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InvalidPackagesNotice extends StatelessWidget {
+  const _InvalidPackagesNotice({required this.invalid});
+
+  final List<RepositoryInvalidPackage> invalid;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: ExpansionTile(
+        key: AppKeys.discoverInvalidPackages,
+        leading: Icon(Icons.warning_amber_outlined, color: scheme.error),
+        title: Text(l10n.discoverInvalidPackages(invalid.length)),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        children: <Widget>[
+          for (final item in invalid)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Text(
+                  '${item.repositoryId}: ${item.path}\n${item.reason}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontFamily: 'monospace',
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
