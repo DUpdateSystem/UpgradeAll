@@ -482,6 +482,14 @@ class AppKeys {
   static const addPackageDiscover = ValueKey<String>(
     'action.add_package_discover',
   );
+  static const discoverRepoStatus = ValueKey<String>(
+    'state.discover_repo_status',
+  );
+  static ValueKey<String> discoverRepoStatusRow(String repo) =>
+      ValueKey<String>('state.discover_repo_status.$repo');
+  static const discoverInvalidPackages = ValueKey<String>(
+    'state.discover_invalid_packages',
+  );
   static ValueKey<String> discoverFilter(String category) =>
       ValueKey<String>('action.discover_filter.$category');
   static ValueKey<String> discoverRow(String repo, String packageId) =>

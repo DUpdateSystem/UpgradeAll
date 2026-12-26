@@ -44,10 +44,62 @@ abstract final class OfficialLuaRepository {
     multiLine: true,
   ).hasMatch(reposConfText);
 
+  /// `sync-git-branch` of section [alias], or `null` when unset.
+  static String? sectionBranch(String reposConfText, String alias) {
+    var inSection = false;
+    for (final raw in reposConfText.split('\n')) {
+      final line = raw.trim();
+      if (line.startsWith('#')) continue;
+      final header = RegExp(r'^\[([^\]]+)\]$').firstMatch(line);
+      if (header != null) {
+        inSection = header.group(1) == alias;
+        continue;
+      }
+      if (!inSection) continue;
+      final branch = RegExp(r'^sync-git-branch\s*=\s*(\S+)').firstMatch(line);
+      if (branch != null) return branch.group(1);
+    }
+    return null;
+  }
+
+  /// Returns [reposConfText] with `sync-git-branch = lua-packages-v1` added to
+  /// section [alias] when that section does not set a branch yet. Sections
+  /// that already pin any branch are left untouched.
+  static String ensureSectionBranch(String reposConfText, String alias) {
+    if (sectionBranch(reposConfText, alias) != null) return reposConfText;
+    final lines = reposConfText.split('\n');
+    final out = <String>[];
+    var inSection = false;
+    var inserted = false;
+    void insert() {
+      if (inSection && !inserted) {
+        // Insert after the last non-blank line of the section.
+        var at = out.length;
+        while (at > 0 && out[at - 1].trim().isEmpty) {
+          at--;
+        }
+        out.insert(at, 'sync-git-branch = $branch');
+        inserted = true;
+      }
+    }
+
+    for (final raw in lines) {
+      final header = RegExp(r'^\s*\[([^\]]+)\]\s*$').firstMatch(raw);
+      if (header != null) {
+        insert();
+        inSection = header.group(1) == alias;
+      }
+      out.add(raw);
+    }
+    insert();
+    return out.join('\n');
+  }
+
   static String sectionText(String alias) =>
       '[$alias]\n'
       'sync-type = git\n'
       'sync-uri = $syncUri\n'
+      'sync-git-branch = $branch\n'
       'auto-sync = yes\n';
 }
 
@@ -136,8 +188,34 @@ class OfficialRepositoryPreset {
     return '${existing.trimRight()}\n\n$addition';
   }
 
+  Future<void> _pinBranch(_ReposConfState state, String alias) async {
+    final paths = state.isDirectory
+        ? state.members
+        : <String>[OfficialLuaRepository.reposConfPath];
+    for (final path in paths) {
+      final current = await client.fileRead(path);
+      if (!current.exists ||
+          OfficialLuaRepository.configuredAlias(current.bytes) != alias) {
+        continue;
+      }
+      final updated = OfficialLuaRepository.ensureSectionBranch(
+        current.bytes,
+        alias,
+      );
+      if (updated != current.bytes) {
+        await client.fileWrite(
+          path: path,
+          bytes: updated,
+          baseHash: current.baseHash,
+        );
+      }
+      return;
+    }
+  }
+
   /// Adds the official repository when it is not configured yet, then syncs it
-  /// with `repo.sync`.
+  /// with `repo.sync`. An official section that predates `sync-git-branch`
+  /// gets `sync-git-branch = lua-packages-v1` added before syncing.
   Future<OfficialRepositoryAddResult> addAndSync() async {
     final state = await _read();
     final existing = OfficialLuaRepository.configuredAlias(state.text);
@@ -180,6 +258,10 @@ class OfficialRepositoryPreset {
           baseHash: current.baseHash,
         );
       }
+    } else if (OfficialLuaRepository.sectionBranch(state.text, alias) == null) {
+      // Configured before `sync-git-branch` existed: pin lua-packages-v1 so
+      // repo.sync stops checking out the default branch (`master`).
+      await _pinBranch(state, alias);
     }
     final sync = await client.repoSync(repos: <String>[alias]);
     return OfficialRepositoryAddResult(
@@ -253,35 +335,104 @@ class RepositoryCatalogRepository {
     required this.id,
     required this.synced,
     required this.packageCount,
+    this.location,
+    this.syncGitBranch,
+    this.checkedOutBranch,
+    this.revision,
+    this.error,
   });
 
   final String id;
   final bool synced;
   final int packageCount;
+  final String? location;
 
+  /// `sync-git-branch` configured in `repos.conf`, if any.
+  final String? syncGitBranch;
+
+  /// Branch currently checked out in the git work tree, if any.
+  final String? checkedOutBranch;
+  final String? revision;
+  final String? error;
+
+  /// True when a branch is configured and the checkout is on another branch.
+  bool get branchMismatch =>
+      synced &&
+      syncGitBranch != null &&
+      checkedOutBranch != null &&
+      syncGitBranch != checkedOutBranch;
+
+  RepositoryCatalogRepository copyWith({int? packageCount}) =>
+      RepositoryCatalogRepository(
+        id: id,
+        synced: synced,
+        packageCount: packageCount ?? this.packageCount,
+        location: location,
+        syncGitBranch: syncGitBranch,
+        checkedOutBranch: checkedOutBranch,
+        revision: revision,
+        error: error,
+      );
+
+  /// Parses one `repo.packages` `repos[]` entry.
   factory RepositoryCatalogRepository.fromJson(Map<String, Object?> json) =>
       RepositoryCatalogRepository(
-        id: json['id'] as String? ?? '',
+        id: json['repo'] as String? ?? json['id'] as String? ?? '',
         synced: json['synced'] as bool? ?? false,
         packageCount: (json['package_count'] as num?)?.toInt() ?? 0,
+        location: json['location'] as String?,
+        syncGitBranch: json['sync_git_branch'] as String?,
+        checkedOutBranch: json['checked_out_branch'] as String?,
+        revision: json['revision'] as String?,
+        error: json['error'] as String?,
+      );
+}
+
+/// One `repo.packages` `invalid_packages[]` diagnostic.
+class RepositoryInvalidPackage {
+  const RepositoryInvalidPackage({
+    required this.repositoryId,
+    required this.path,
+    required this.reason,
+    this.packageId,
+  });
+
+  final String repositoryId;
+  final String path;
+  final String reason;
+  final String? packageId;
+
+  /// True when the package sits under the official `packages/` tree, which
+  /// getter's loader reads as package kind `packages`.
+  bool get isPackagesTree => path == 'packages' || path.startsWith('packages/');
+
+  factory RepositoryInvalidPackage.fromJson(Map<String, Object?> json) =>
+      RepositoryInvalidPackage(
+        repositoryId: json['repo'] as String? ?? '',
+        path: json['path'] as String? ?? '',
+        reason: json['reason'] as String? ?? '',
+        packageId: json['id'] as String?,
       );
 }
 
 class RepositoryCatalog {
-  const RepositoryCatalog({required this.repositories, required this.packages});
+  const RepositoryCatalog({
+    required this.repositories,
+    required this.packages,
+    this.invalidPackages = const <RepositoryInvalidPackage>[],
+  });
 
   final List<RepositoryCatalogRepository> repositories;
   final List<RepositoryPackageEntry> packages;
+  final List<RepositoryInvalidPackage> invalidPackages;
 
   bool get hasPackages => packages.isNotEmpty;
 }
 
 /// Source of repository package listings.
 ///
-/// On Android this is backed by the bridge read operation
-/// `repository_package_list`, which walks each configured repository with
-/// getter's own `RepositoryPackageDirectoryLayout` loader. Getter `98b8aeec`
-/// exposes no `package.list`-style JSON-RPC method.
+/// Backed by getter's cross-platform read-only `repo.packages` JSON-RPC
+/// method (getter `35f504d8`), available on Android and remote devices.
 abstract interface class RepositoryCatalogSource {
   Future<RepositoryCatalog> listRepositoryPackages();
 }
@@ -290,36 +441,121 @@ RepositoryCatalogSource? repositoryCatalogSourceFor(Object getter) {
   if (getter is RepositoryCatalogSource) {
     return getter;
   }
-  if (getter is MethodChannelGetterAdapter) {
-    return _BridgeRepositoryCatalog(getter);
+  if (getter is GetterRpcClient) {
+    return RpcRepositoryCatalog(
+      getter,
+      nestedPackagesFallback: getter is MethodChannelGetterAdapter
+          ? () async => parseRepositoryCatalog(
+              await getter.invokeReadOperation(
+                'repository_package_list',
+              ),
+            )
+          : null,
+    );
   }
   return null;
 }
 
-class _BridgeRepositoryCatalog implements RepositoryCatalogSource {
-  const _BridgeRepositoryCatalog(this.adapter);
+/// Lists repository packages with getter `repo.packages`.
+///
+/// getter `35f504d8` discovers packages from the checkout root, so the
+/// official `lua-packages-v1` layout (`packages/<kind>/...`) comes back as
+/// invalid packages (`unsupported package kind 'packages'`). The Android
+/// bridge read operation `repository_package_list` reads that `packages/`
+/// tree as the package root, so on Android it fills in repositories whose
+/// `repo.packages` result is empty while reporting such diagnostics.
+class RpcRepositoryCatalog implements RepositoryCatalogSource {
+  const RpcRepositoryCatalog(this.rpc, {this.nestedPackagesFallback});
 
-  final MethodChannelGetterAdapter adapter;
+  final GetterRpcClient rpc;
+  final Future<RepositoryCatalog> Function()? nestedPackagesFallback;
 
   @override
   Future<RepositoryCatalog> listRepositoryPackages() async {
-    final data = await adapter.invokeReadOperation('repository_package_list');
-    return parseRepositoryCatalog(data);
+    final catalog = parseRepoPackages(await rpc.jsonRpcMap('repo.packages'));
+    final fallback = nestedPackagesFallback;
+    if (fallback == null) return catalog;
+    final listed = catalog.packages.map((p) => p.repositoryId).toSet();
+    final nestedRepos = <String>{
+      for (final invalid in catalog.invalidPackages)
+        if (invalid.isPackagesTree && !listed.contains(invalid.repositoryId))
+          invalid.repositoryId,
+    };
+    if (nestedRepos.isEmpty) return catalog;
+    final RepositoryCatalog bridge;
+    try {
+      bridge = await fallback();
+    } catch (_) {
+      return catalog;
+    }
+    final added = bridge.packages
+        .where((p) => nestedRepos.contains(p.repositoryId))
+        .toList(growable: false);
+    if (added.isEmpty) return catalog;
+    final counts = <String, int>{};
+    for (final p in added) {
+      counts[p.repositoryId] = (counts[p.repositoryId] ?? 0) + 1;
+    }
+    return RepositoryCatalog(
+      repositories: <RepositoryCatalogRepository>[
+        for (final repo in catalog.repositories)
+          counts.containsKey(repo.id)
+              ? repo.copyWith(packageCount: counts[repo.id])
+              : repo,
+      ],
+      packages: <RepositoryPackageEntry>[...catalog.packages, ...added],
+      invalidPackages: catalog.invalidPackages
+          .where(
+            (invalid) =>
+                !(invalid.isPackagesTree &&
+                    counts.containsKey(invalid.repositoryId)),
+          )
+          .toList(growable: false),
+    );
   }
 }
 
-RepositoryCatalog parseRepositoryCatalog(Map<String, Object?> data) {
-  List<Map<String, Object?>> maps(Object? raw) => raw is List
-      ? <Map<String, Object?>>[
-          for (final item in raw)
-            if (item is Map) item.cast<String, Object?>(),
-        ]
-      : const <Map<String, Object?>>[];
+List<Map<String, Object?>> _maps(Object? raw) => raw is List
+    ? <Map<String, Object?>>[
+        for (final item in raw)
+          if (item is Map) item.cast<String, Object?>(),
+      ]
+    : const <Map<String, Object?>>[];
+
+/// Parses a getter `repo.packages` result.
+RepositoryCatalog parseRepoPackages(Map<String, Object?> data) {
   return RepositoryCatalog(
-    repositories: maps(
-      data['repositories'],
+    repositories: _maps(
+      data['repos'],
     ).map(RepositoryCatalogRepository.fromJson).toList(growable: false),
-    packages: maps(
+    packages: <RepositoryPackageEntry>[
+      for (final json in _maps(data['packages']))
+        RepositoryPackageEntry(
+          repositoryId: json['repo'] as String? ?? '',
+          packageId: json['id'] as String? ?? '',
+          displayName:
+              json['display_name'] as String? ?? json['id'] as String? ?? '',
+          type: json['type'] as String?,
+        ),
+    ],
+    invalidPackages: _maps(
+      data['invalid_packages'],
+    ).map(RepositoryInvalidPackage.fromJson).toList(growable: false),
+  );
+}
+
+/// Parses the Android bridge `repository_package_list` payload.
+RepositoryCatalog parseRepositoryCatalog(Map<String, Object?> data) {
+  return RepositoryCatalog(
+    repositories: <RepositoryCatalogRepository>[
+      for (final json in _maps(data['repositories']))
+        RepositoryCatalogRepository(
+          id: json['id'] as String? ?? '',
+          synced: json['synced'] as bool? ?? false,
+          packageCount: (json['package_count'] as num?)?.toInt() ?? 0,
+        ),
+    ],
+    packages: _maps(
       data['packages'],
     ).map(RepositoryPackageEntry.fromJson).toList(growable: false),
   );

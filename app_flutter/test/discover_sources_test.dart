@@ -24,6 +24,7 @@ class _Backend implements GetterRpcClient {
   final List<(String, Map<String, Object?>)> calls =
       <(String, Map<String, Object?>)>[];
   int _hash = 0;
+  Map<String, Object?>? repoPackages;
 
   @override
   Future<Object?> jsonRpc(
@@ -84,6 +85,13 @@ class _Backend implements GetterRpcClient {
           'bytes': bytes,
           'base_hash': 'h$_hash',
         };
+      case 'repo.packages':
+        return repoPackages ??
+            <String, Object?>{
+              'repos': <Object?>[],
+              'packages': <Object?>[],
+              'invalid_packages': <Object?>[],
+            };
       case 'repo.sync':
         final repos = (params['repos'] as List?)?.cast<String>() ?? <String>[];
         return <String, Object?>{
@@ -239,6 +247,26 @@ class _Getter extends FakeGetterAdapter
   );
 }
 
+class _RpcGetter extends FakeGetterAdapter implements GetterRpcClient {
+  _RpcGetter(this.backend);
+
+  final _Backend backend;
+
+  @override
+  Future<Object?> jsonRpc(
+    String method, [
+    Map<String, Object?> params = const <String, Object?>{},
+  ]) => backend.jsonRpc(method, params);
+
+  @override
+  Future<GetterSnapshot> loadSnapshot() async => const GetterSnapshot(
+    status: 'ready',
+    updateCount: 0,
+    apps: <AppSummary>[],
+    repositories: <RepositorySummary>[],
+  );
+}
+
 const List<RepositoryPackageEntry> _packages = <RepositoryPackageEntry>[
   RepositoryPackageEntry(
     repositoryId: 'upgradeall-official',
@@ -331,7 +359,8 @@ void main() {
     final configured = _Backend(
       reposConf:
           '[rules]\nsync-type = git\n'
-          'sync-uri = https://github.com/DUpdateSystem/UpgradeAll-rules\n',
+          'sync-uri = https://github.com/DUpdateSystem/UpgradeAll-rules\n'
+          'sync-git-branch = lua-packages-v1\n',
     );
     final again = await OfficialRepositoryPreset(
       GetterConfigRpcClient(configured),
@@ -525,5 +554,194 @@ void main() {
     });
     expect(catalog.repositories.single.packageCount, 1);
     expect(catalog.packages.single.displayName, 'Termux');
+  });
+
+  test('official preset writes sync-git-branch = lua-packages-v1', () async {
+    final backend = _Backend();
+    await OfficialRepositoryPreset(GetterConfigRpcClient(backend)).addAndSync();
+    expect(
+      OfficialLuaRepository.sectionBranch(
+        backend.reposConf,
+        'upgradeall-official',
+      ),
+      'lua-packages-v1',
+    );
+
+    final dir = _Backend(reposConfIsDirectory: true);
+    await OfficialRepositoryPreset(GetterConfigRpcClient(dir)).addAndSync();
+    expect(
+      dir.members[OfficialLuaRepository.reposConfMemberPath],
+      contains('sync-git-branch = lua-packages-v1'),
+    );
+  });
+
+  test('official preset pins branch on a pre-existing section', () async {
+    final backend = _Backend(
+      reposConf:
+          '[rules]\nsync-type = git\n'
+          'sync-uri = https://github.com/DUpdateSystem/UpgradeAll-rules.git\n'
+          '\n[other]\nsync-type = git\n',
+    );
+    final result = await OfficialRepositoryPreset(
+      GetterConfigRpcClient(backend),
+    ).addAndSync();
+    expect(result.alias, 'rules');
+    expect(
+      backend.reposConf,
+      '[rules]\nsync-type = git\n'
+      'sync-uri = https://github.com/DUpdateSystem/UpgradeAll-rules.git\n'
+      'sync-git-branch = lua-packages-v1\n'
+      '\n[other]\nsync-type = git\n',
+    );
+    final methods = backend.methods();
+    expect(
+      methods.indexOf('file.write') < methods.indexOf('repo.sync'),
+      isTrue,
+    );
+
+    // A section that pins another branch is left alone.
+    const custom =
+        '[rules]\nsync-uri = https://github.com/DUpdateSystem/UpgradeAll-rules\n'
+        'sync-git-branch = custom\n';
+    expect(OfficialLuaRepository.ensureSectionBranch(custom, 'rules'), custom);
+  });
+
+  test('parseRepoPackages reads repos, packages and diagnostics', () {
+    final catalog = parseRepoPackages(<String, Object?>{
+      'repos': <Object?>[
+        <String, Object?>{
+          'repo': 'lua',
+          'location': '/data/repo/lua',
+          'synced': true,
+          'package_count': 1,
+          'sync_git_branch': 'lua-packages-v1',
+          'checked_out_branch': 'master',
+          'revision': 'abc',
+        },
+      ],
+      'packages': <Object?>[
+        <String, Object?>{
+          'repo': 'lua',
+          'id': _termux,
+          'kind': 'android',
+          'name': 'f-droid/app/com.termux',
+          'display_name': 'Termux',
+          'type': 'android:app',
+          'platform_id': 'com.termux',
+          'version_scripts': <String>['1.0.lua'],
+        },
+      ],
+      'invalid_packages': <Object?>[
+        <String, Object?>{
+          'repo': 'lua',
+          'id': null,
+          'path': 'packages/android/coolapk/app.intra',
+          'reason': "unsupported package kind 'packages'",
+        },
+      ],
+    });
+    final repo = catalog.repositories.single;
+    expect(repo.id, 'lua');
+    expect(repo.syncGitBranch, 'lua-packages-v1');
+    expect(repo.checkedOutBranch, 'master');
+    expect(repo.branchMismatch, isTrue);
+    expect(catalog.packages.single.packageId, _termux);
+    expect(catalog.packages.single.repositoryId, 'lua');
+    expect(catalog.packages.single.category, 'fdroid');
+    expect(catalog.invalidPackages.single.isPackagesTree, isTrue);
+  });
+
+  test('repo.packages source lists through JSON-RPC', () async {
+    final backend = _Backend()
+      ..repoPackages = <String, Object?>{
+        'repos': <Object?>[
+          <String, Object?>{'repo': 'lua', 'synced': true, 'package_count': 1},
+        ],
+        'packages': <Object?>[
+          <String, Object?>{
+            'repo': 'lua',
+            'id': _newpipe,
+            'display_name': 'NewPipe',
+            'type': 'android:app',
+          },
+        ],
+        'invalid_packages': <Object?>[],
+      };
+    final source = repositoryCatalogSourceFor(_RpcGetter(backend));
+    expect(source, isA<RpcRepositoryCatalog>());
+    final catalog = await source!.listRepositoryPackages();
+    expect(backend.methods(), contains('repo.packages'));
+    expect(catalog.packages.single.displayName, 'NewPipe');
+  });
+
+  testWidgets('Discover shows repo branch status and invalid diagnostics', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final backend = _Backend()
+      ..repoPackages = <String, Object?>{
+        'repos': <Object?>[
+          <String, Object?>{
+            'repo': 'upgradeall-official',
+            'synced': true,
+            'package_count': 1,
+            'sync_git_branch': 'lua-packages-v1',
+            'checked_out_branch': 'lua-packages-v1',
+          },
+          <String, Object?>{
+            'repo': 'other',
+            'synced': false,
+            'package_count': 0,
+          },
+        ],
+        'packages': <Object?>[
+          <String, Object?>{
+            'repo': 'upgradeall-official',
+            'id': _termux,
+            'display_name': 'Termux',
+            'type': 'android:app',
+          },
+        ],
+        'invalid_packages': <Object?>[
+          <String, Object?>{
+            'repo': 'upgradeall-official',
+            'path': 'android/app/broken',
+            'reason': 'invalid metadata',
+          },
+        ],
+      };
+    await tester.pumpWidget(
+      UpgradeAllApp(
+        getter: _RpcGetter(backend),
+        initialDestination: ShellDestination.sources,
+      ),
+    );
+    await _openDiscover(tester);
+    expect(find.byKey(AppKeys.discoverRepoStatus), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(AppKeys.discoverRepoStatusRow('upgradeall-official')),
+        matching: find.textContaining('branch lua-packages-v1'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(AppKeys.discoverRepoStatusRow('other')),
+        matching: find.textContaining('not synced'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(AppKeys.discoverRow('upgradeall-official', _termux)),
+      findsOneWidget,
+    );
+    expect(find.byKey(AppKeys.discoverInvalidPackages), findsOneWidget);
+    expect(find.text('1 invalid packages'), findsOneWidget);
+    await tester.tap(find.byKey(AppKeys.discoverInvalidPackages));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('android/app/broken'), findsOneWidget);
   });
 }

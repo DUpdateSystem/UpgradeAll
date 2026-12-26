@@ -1350,6 +1350,32 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get discoverRepoSynced => '已同步';
+
+  @override
+  String get discoverRepoNotSynced => '未同步';
+
+  @override
+  String discoverRepoBranch(String branch) {
+    return '分支 $branch';
+  }
+
+  @override
+  String discoverRepoBranchMismatch(String actual, String expected) {
+    return '当前检出 $actual，但 sync-git-branch 为 $expected。请同步以切换。';
+  }
+
+  @override
+  String discoverRepoPackageCount(int count) {
+    return '$count 个软件包';
+  }
+
+  @override
+  String discoverInvalidPackages(int count) {
+    return '$count 个无效软件包';
+  }
+
+  @override
   String get discoverBrowse => '浏览仓库软件包';
 
   @override

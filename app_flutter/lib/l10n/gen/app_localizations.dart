@@ -2502,6 +2502,42 @@ abstract class AppLocalizations {
   /// **'Sync of {alias} failed: {error}'**
   String discoverOfficialSyncFailed(String alias, String error);
 
+  /// No description provided for @discoverRepoSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'synced'**
+  String get discoverRepoSynced;
+
+  /// No description provided for @discoverRepoNotSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'not synced'**
+  String get discoverRepoNotSynced;
+
+  /// No description provided for @discoverRepoBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'branch {branch}'**
+  String discoverRepoBranch(String branch);
+
+  /// No description provided for @discoverRepoBranchMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked out {actual}, but sync-git-branch is {expected}. Sync to switch.'**
+  String discoverRepoBranchMismatch(String actual, String expected);
+
+  /// No description provided for @discoverRepoPackageCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} packages'**
+  String discoverRepoPackageCount(int count);
+
+  /// No description provided for @discoverInvalidPackages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} invalid packages'**
+  String discoverInvalidPackages(int count);
+
   /// No description provided for @discoverBrowse.
   ///
   /// In en, this message translates to:

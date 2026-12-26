@@ -1410,6 +1410,32 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get discoverRepoSynced => 'synced';
+
+  @override
+  String get discoverRepoNotSynced => 'not synced';
+
+  @override
+  String discoverRepoBranch(String branch) {
+    return 'branch $branch';
+  }
+
+  @override
+  String discoverRepoBranchMismatch(String actual, String expected) {
+    return 'Checked out $actual, but sync-git-branch is $expected. Sync to switch.';
+  }
+
+  @override
+  String discoverRepoPackageCount(int count) {
+    return '$count packages';
+  }
+
+  @override
+  String discoverInvalidPackages(int count) {
+    return '$count invalid packages';
+  }
+
+  @override
   String get discoverBrowse => 'Browse repository packages';
 
   @override
