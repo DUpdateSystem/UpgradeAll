@@ -9,6 +9,10 @@ abstract final class OfficialLuaRepository {
   static const String syncUri =
       'https://github.com/DUpdateSystem/UpgradeAll-rules.git';
   static const String branch = 'lua-packages-v1';
+
+  /// Lua packages live under `packages/` on `lua-packages-v1`; getter
+  /// `b4b77df9` reads `<location>/<packages-subdir>` as the package root.
+  static const String packagesSubdir = 'packages';
   static const String reposConfPath = 'etc/portage/repos.conf';
   static const String reposConfMemberPath =
       'etc/portage/repos.conf/upgradeall-official.conf';
@@ -44,9 +48,10 @@ abstract final class OfficialLuaRepository {
     multiLine: true,
   ).hasMatch(reposConfText);
 
-  /// `sync-git-branch` of section [alias], or `null` when unset.
-  static String? sectionBranch(String reposConfText, String alias) {
+  /// Value of [key] in section [alias], or `null` when unset.
+  static String? _sectionValue(String reposConfText, String alias, String key) {
     var inSection = false;
+    final pattern = RegExp('^${RegExp.escape(key)}${r'\s*=\s*(\S+)'}');
     for (final raw in reposConfText.split('\n')) {
       final line = raw.trim();
       if (line.startsWith('#')) continue;
@@ -56,17 +61,26 @@ abstract final class OfficialLuaRepository {
         continue;
       }
       if (!inSection) continue;
-      final branch = RegExp(r'^sync-git-branch\s*=\s*(\S+)').firstMatch(line);
-      if (branch != null) return branch.group(1);
+      final match = pattern.firstMatch(line);
+      if (match != null) return match.group(1);
     }
     return null;
   }
 
-  /// Returns [reposConfText] with `sync-git-branch = lua-packages-v1` added to
-  /// section [alias] when that section does not set a branch yet. Sections
-  /// that already pin any branch are left untouched.
-  static String ensureSectionBranch(String reposConfText, String alias) {
-    if (sectionBranch(reposConfText, alias) != null) return reposConfText;
+  /// `sync-git-branch` of section [alias], or `null` when unset.
+  static String? sectionBranch(String reposConfText, String alias) =>
+      _sectionValue(reposConfText, alias, 'sync-git-branch');
+
+  /// `packages-subdir` of section [alias], or `null` when unset.
+  static String? sectionPackagesSubdir(String reposConfText, String alias) =>
+      _sectionValue(reposConfText, alias, 'packages-subdir');
+
+  /// Returns [reposConfText] with [line] added at the end of section [alias].
+  static String _insertIntoSection(
+    String reposConfText,
+    String alias,
+    String line,
+  ) {
     final lines = reposConfText.split('\n');
     final out = <String>[];
     var inSection = false;
@@ -78,7 +92,7 @@ abstract final class OfficialLuaRepository {
         while (at > 0 && out[at - 1].trim().isEmpty) {
           at--;
         }
-        out.insert(at, 'sync-git-branch = $branch');
+        out.insert(at, line);
         inserted = true;
       }
     }
@@ -95,11 +109,54 @@ abstract final class OfficialLuaRepository {
     return out.join('\n');
   }
 
+  /// Returns [reposConfText] with `sync-git-branch = lua-packages-v1` added to
+  /// section [alias] when that section does not set a branch yet. Sections
+  /// that already pin any branch are left untouched.
+  static String ensureSectionBranch(String reposConfText, String alias) {
+    if (sectionBranch(reposConfText, alias) != null) return reposConfText;
+    return _insertIntoSection(
+      reposConfText,
+      alias,
+      'sync-git-branch = $branch',
+    );
+  }
+
+  /// Returns [reposConfText] with `packages-subdir = packages` added to
+  /// section [alias] when that section does not set `packages-subdir` yet.
+  /// Sections that already set any `packages-subdir` are left untouched.
+  static String ensureSectionPackagesSubdir(
+    String reposConfText,
+    String alias,
+  ) {
+    if (sectionPackagesSubdir(reposConfText, alias) != null) {
+      return reposConfText;
+    }
+    return _insertIntoSection(
+      reposConfText,
+      alias,
+      'packages-subdir = $packagesSubdir',
+    );
+  }
+
+  /// Adds the official `sync-git-branch` and `packages-subdir` defaults to
+  /// section [alias] where they are missing.
+  static String ensureSectionDefaults(String reposConfText, String alias) =>
+      ensureSectionPackagesSubdir(
+        ensureSectionBranch(reposConfText, alias),
+        alias,
+      );
+
+  /// True when section [alias] lacks the official branch or packages subdir.
+  static bool sectionNeedsDefaults(String reposConfText, String alias) =>
+      sectionBranch(reposConfText, alias) == null ||
+      sectionPackagesSubdir(reposConfText, alias) == null;
+
   static String sectionText(String alias) =>
       '[$alias]\n'
       'sync-type = git\n'
       'sync-uri = $syncUri\n'
       'sync-git-branch = $branch\n'
+      'packages-subdir = $packagesSubdir\n'
       'auto-sync = yes\n';
 }
 
@@ -198,7 +255,7 @@ class OfficialRepositoryPreset {
           OfficialLuaRepository.configuredAlias(current.bytes) != alias) {
         continue;
       }
-      final updated = OfficialLuaRepository.ensureSectionBranch(
+      final updated = OfficialLuaRepository.ensureSectionDefaults(
         current.bytes,
         alias,
       );
@@ -214,8 +271,9 @@ class OfficialRepositoryPreset {
   }
 
   /// Adds the official repository when it is not configured yet, then syncs it
-  /// with `repo.sync`. An official section that predates `sync-git-branch`
-  /// gets `sync-git-branch = lua-packages-v1` added before syncing.
+  /// with `repo.sync`. An official section that predates `sync-git-branch` or
+  /// `packages-subdir` gets `sync-git-branch = lua-packages-v1` and/or
+  /// `packages-subdir = packages` added before syncing.
   Future<OfficialRepositoryAddResult> addAndSync() async {
     final state = await _read();
     final existing = OfficialLuaRepository.configuredAlias(state.text);
@@ -258,9 +316,11 @@ class OfficialRepositoryPreset {
           baseHash: current.baseHash,
         );
       }
-    } else if (OfficialLuaRepository.sectionBranch(state.text, alias) == null) {
-      // Configured before `sync-git-branch` existed: pin lua-packages-v1 so
-      // repo.sync stops checking out the default branch (`master`).
+    } else if (OfficialLuaRepository.sectionNeedsDefaults(state.text, alias)) {
+      // Configured before `sync-git-branch` / `packages-subdir` existed: pin
+      // lua-packages-v1 so repo.sync stops checking out the default branch
+      // (`master`), and read packages from `packages/` so getter's loader and
+      // `repo.packages` find the official `packages/<kind>/...` layout.
       await _pinBranch(state, alias);
     }
     final sync = await client.repoSync(repos: <String>[alias]);
@@ -338,6 +398,7 @@ class RepositoryCatalogRepository {
     this.location,
     this.syncGitBranch,
     this.checkedOutBranch,
+    this.packagesSubdir,
     this.revision,
     this.error,
   });
@@ -352,6 +413,10 @@ class RepositoryCatalogRepository {
 
   /// Branch currently checked out in the git work tree, if any.
   final String? checkedOutBranch;
+
+  /// `packages-subdir` configured in `repos.conf`, if any (getter `b4b77df9`
+  /// scans `<location>/<packages-subdir>` for packages).
+  final String? packagesSubdir;
   final String? revision;
   final String? error;
 
@@ -370,6 +435,7 @@ class RepositoryCatalogRepository {
         location: location,
         syncGitBranch: syncGitBranch,
         checkedOutBranch: checkedOutBranch,
+        packagesSubdir: packagesSubdir,
         revision: revision,
         error: error,
       );
@@ -383,6 +449,7 @@ class RepositoryCatalogRepository {
         location: json['location'] as String?,
         syncGitBranch: json['sync_git_branch'] as String?,
         checkedOutBranch: json['checked_out_branch'] as String?,
+        packagesSubdir: json['packages_subdir'] as String?,
         revision: json['revision'] as String?,
         error: json['error'] as String?,
       );

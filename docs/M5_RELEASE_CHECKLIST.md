@@ -68,7 +68,8 @@ would only risk CI for no product benefit.
 ## Remaining pre-merge gate for Super PR #514
 
 1. Owner device testing per `docs/release/V1_VERIFICATION_CHECKLIST.md`.
-2. getter `packages-subdir` support and its wire-up in Discover, so `repo.packages` lists the
-   official `packages/<kind>/…` layout on every platform (today only the Android bridge fallback
-   `repository_package_list` does).
-3. Final owner review and merge of Super PR #514 (`rewrite/flutter-getter-spine` → `master`).
+2. Final owner review and merge of Super PR #514 (`rewrite/flutter-getter-spine` → `master`).
+
+Closed: getter `packages-subdir` (getter #110, `b4b77df9`) is wired into the official preset
+(`packages-subdir = packages`), so `repo.packages` lists the official `packages/<kind>/…` layout
+on every platform.

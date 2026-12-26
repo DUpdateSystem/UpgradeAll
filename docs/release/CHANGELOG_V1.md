@@ -33,7 +33,7 @@ Applies to `rewrite/flutter-getter-spine` (Super PR #514 → `master`). The last
 - **Parity (M4).** Logs page (`runtime.logs`), Library Magisk filter with installed module
   inventory, per-package tracking options (pin version, beta/prerelease, ignore, tags, notes),
   Discover repository browser with the official repository preset (`sync-git-branch =
-  lua-packages-v1`, `repo.packages`), Settings → Data backup & restore (local SAF bundle and
+  lua-packages-v1`, `packages-subdir = packages`, `repo.packages`), Settings → Data backup & restore (local SAF bundle and
   WebDAV), remote getter devices with per-device segments.
 - **Migration.** Onboarding import of the legacy Room database
   (`app_metadata_database.db`) through getter's legacy Room importer.
@@ -43,10 +43,10 @@ Applies to `rewrite/flutter-getter-spine` (Super PR #514 → `master`). The last
 - Not yet verified on a physical device: in-place upgrade from 0.20.x, installers
   (system/Shizuku/root), background checks and notifications, Play/CoolApk/Magisk bridges,
   WebDAV against a real server, remote getter devices. See `V1_VERIFICATION_CHECKLIST.md`.
-- Discover: getter `35f504d8` `repo.packages` reads packages from the checkout root, so the
-  official `packages/<kind>/…` layout is only listed through the Android bridge fallback
-  `repository_package_list`. Remote getter devices cannot browse that layout until getter gains a
-  `packages-subdir` option and the app wires it up.
+- Discover: an official repository configured by an earlier build without `packages-subdir`
+  gets `packages-subdir = packages` the next time the official preset is added or synced. Until
+  then, Android still lists its packages through the bridge fallback `repository_package_list`;
+  on remote getter devices, re-run the official preset sync.
 - Backup restore writes files incrementally and does not delete files absent from the backup.
   Secrets (Keystore) are never part of a backup.
 - Remote devices list tracked packages only.
