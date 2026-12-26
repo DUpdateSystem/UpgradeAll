@@ -2099,6 +2099,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No logs match the current filters'**
   String get logsNoMatch;
+
+  /// No description provided for @filterMagisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Magisk'**
+  String get filterMagisk;
+
+  /// No description provided for @magiskTrackedHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracked Magisk modules'**
+  String get magiskTrackedHeader;
+
+  /// No description provided for @magiskInstalledHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed modules not tracked'**
+  String get magiskInstalledHeader;
+
+  /// No description provided for @magiskNoTracked.
+  ///
+  /// In en, this message translates to:
+  /// **'No tracked Magisk modules.'**
+  String get magiskNoTracked;
+
+  /// No description provided for @magiskRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh installed modules'**
+  String get magiskRefresh;
+
+  /// No description provided for @magiskUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed modules unavailable'**
+  String get magiskUnavailableTitle;
+
+  /// No description provided for @magiskUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed Magisk/KernelSU/APatch modules can only be listed on a rooted Android device with a module manager. Tracked Magisk packages are still shown above.'**
+  String get magiskUnavailableBody;
+
+  /// No description provided for @magiskInstalledEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No Magisk modules are installed.'**
+  String get magiskInstalledEmpty;
+
+  /// No description provided for @magiskAllInstalledTracked.
+  ///
+  /// In en, this message translates to:
+  /// **'Every installed module is already tracked.'**
+  String get magiskAllInstalledTracked;
+
+  /// No description provided for @magiskInstalledOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get magiskInstalledOnDevice;
+
+  /// No description provided for @magiskEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get magiskEnabled;
+
+  /// No description provided for @magiskDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get magiskDisabled;
+
+  /// No description provided for @magiskPendingReboot.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending reboot'**
+  String get magiskPendingReboot;
+
+  /// No description provided for @magiskRemoveMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked for removal'**
+  String get magiskRemoveMarked;
+
+  /// No description provided for @magiskNotTracked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not tracked by getter'**
+  String get magiskNotTracked;
+
+  /// No description provided for @trackingOptionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracking options'**
+  String get trackingOptionsTitle;
+
+  /// No description provided for @trackingUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracking options need getter\'s configuration RPC, which this getter connection does not provide.'**
+  String get trackingUnavailable;
+
+  /// No description provided for @trackingLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load tracking options'**
+  String get trackingLoadFailed;
+
+  /// No description provided for @trackingNotTracked.
+  ///
+  /// In en, this message translates to:
+  /// **'This package is not in world or a selected set, so it has no tracking options.'**
+  String get trackingNotTracked;
+
+  /// No description provided for @trackingSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save: {error}'**
+  String trackingSaveFailed(String error);
+
+  /// No description provided for @trackingPinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin local baseline version'**
+  String get trackingPinTitle;
+
+  /// No description provided for @trackingPinBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Writes # pin-version on the tracked entry. It overrides the local version used as the comparison baseline; it does not lock updates to that version.'**
+  String get trackingPinBody;
+
+  /// No description provided for @trackingPinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Baseline version'**
+  String get trackingPinLabel;
+
+  /// No description provided for @trackingPinSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set baseline'**
+  String get trackingPinSet;
+
+  /// No description provided for @trackingPinClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear baseline'**
+  String get trackingPinClear;
+
+  /// No description provided for @trackingPinInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a version without spaces.'**
+  String get trackingPinInvalid;
+
+  /// No description provided for @trackingEntryMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The tracked entry could not be located in world or sets.'**
+  String get trackingEntryMissing;
+
+  /// No description provided for @trackingBetaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept beta versions (~beta)'**
+  String get trackingBetaTitle;
+
+  /// No description provided for @trackingBetaBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds ~beta to package.accept_keywords for this package.'**
+  String get trackingBetaBody;
+
+  /// No description provided for @trackingPrereleaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept prereleases (~prerelease)'**
+  String get trackingPrereleaseTitle;
+
+  /// No description provided for @trackingPrereleaseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds ~prerelease to package.accept_keywords for this package. Beta and prerelease are separate keywords.'**
+  String get trackingPrereleaseBody;
+
+  /// No description provided for @trackingMaskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignore updates (package.mask)'**
+  String get trackingMaskTitle;
+
+  /// No description provided for @trackingMaskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Masks this package in package.mask so its versions are ignored. This is different from pinning a baseline.'**
+  String get trackingMaskBody;
+
+  /// No description provided for @trackingMaskInherited.
+  ///
+  /// In en, this message translates to:
+  /// **'This package is masked by a rule that is not a package.mask entry for it; edit package.mask in the editor.'**
+  String get trackingMaskInherited;
+
+  /// No description provided for @trackingTagsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get trackingTagsLabel;
+
+  /// No description provided for @trackingTagsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Comma-separated tags on the world entry (# tags:).'**
+  String get trackingTagsHelp;
+
+  /// No description provided for @trackingNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get trackingNoteLabel;
+
+  /// No description provided for @trackingSaveTagsNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Save tags & note'**
+  String get trackingSaveTagsNotes;
+
+  /// No description provided for @trackingOpenInEditor.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Lua editor'**
+  String get trackingOpenInEditor;
+
+  /// No description provided for @trackingAdvancedFile.
+  ///
+  /// In en, this message translates to:
+  /// **'{path} is an advanced file'**
+  String trackingAdvancedFile(String path);
+
+  /// No description provided for @trackingAdvancedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple controls are hidden for advanced files. Edit it in the Lua editor.'**
+  String get trackingAdvancedBody;
 }
 
 class _AppLocalizationsDelegate

@@ -378,3 +378,105 @@ class MethodChannelHostBridgeClient implements HostBridgeClient {
     }
   }
 }
+
+/// One installed Magisk/KernelSU/APatch module reported by
+/// `root.listModules` (`RootModulesBridge.listModules`).
+class RootModuleInventoryItem {
+  const RootModuleInventoryItem({
+    required this.moduleId,
+    this.name,
+    this.versionName,
+    this.versionCode,
+    this.author,
+    this.description,
+    this.enabled = true,
+    this.pendingReboot = false,
+    this.removeMarked = false,
+  });
+
+  final String moduleId;
+  final String? name;
+  final String? versionName;
+  final int? versionCode;
+
+  /// `module.prop` `author`, when the host reports it.
+  final String? author;
+
+  /// `module.prop` `description`, when the host reports it.
+  final String? description;
+  final bool enabled;
+  final bool pendingReboot;
+  final bool removeMarked;
+
+  String get displayName =>
+      name == null || name!.trim().isEmpty ? moduleId : name!;
+
+  factory RootModuleInventoryItem.fromJson(Map<String, Object?> json) {
+    String? str(Object? v) => v is String && v.trim().isNotEmpty ? v : null;
+    final code = json['version_code'];
+    return RootModuleInventoryItem(
+      moduleId: str(json['module_id']) ?? '',
+      name: str(json['name']),
+      versionName: str(json['version_name']),
+      versionCode: code is int
+          ? code
+          : code is num
+          ? code.toInt()
+          : code is String
+          ? int.tryParse(code)
+          : null,
+      author: str(json['author']),
+      description: str(json['description']),
+      enabled: json['enabled'] != false,
+      pendingReboot: json['pending_reboot'] == true,
+      removeMarked: json['remove_marked'] == true,
+    );
+  }
+}
+
+/// Result of listing installed root modules.
+class RootModulesInventory {
+  const RootModulesInventory({
+    required this.status,
+    this.modules = const <RootModuleInventoryItem>[],
+    this.error,
+  });
+
+  /// `ok`, `root_unavailable`, or a host bridge error code.
+  final String status;
+  final List<RootModuleInventoryItem> modules;
+  final String? error;
+
+  bool get available => status == 'ok';
+
+  factory RootModulesInventory.fromJson(Map<String, Object?> json) {
+    final rawModules = json['modules'];
+    final modules = <RootModuleInventoryItem>[
+      if (rawModules is List)
+        for (final item in rawModules)
+          if (item is Map)
+            RootModuleInventoryItem.fromJson(item.cast<String, Object?>()),
+    ]..removeWhere((m) => m.moduleId.isEmpty);
+    final status = json['status'];
+    final error = json['error'] ?? json['message'];
+    return RootModulesInventory(
+      status: status is String
+          ? status
+          : json['ok'] == false
+          ? (json['error_code'] as String? ?? 'unavailable')
+          : 'ok',
+      modules: modules,
+      error: error is String && error.isNotEmpty ? error : null,
+    );
+  }
+}
+
+/// Typed wrapper over the existing `root.listModules` host bridge route.
+/// Never throws: transport failures become an unavailable inventory.
+Future<RootModulesInventory> listRootModules(HostBridgeClient client) async {
+  try {
+    return RootModulesInventory.fromJson(await client.rootListModules());
+  } catch (error) {
+    return RootModulesInventory(status: 'unavailable', error: error.toString());
+  }
+}

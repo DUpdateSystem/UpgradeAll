@@ -1124,4 +1124,135 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get logsNoMatch => '没有符合当前筛选条件的日志';
+
+  @override
+  String get filterMagisk => 'Magisk';
+
+  @override
+  String get magiskTrackedHeader => '已跟踪的 Magisk 模块';
+
+  @override
+  String get magiskInstalledHeader => '已安装但未跟踪的模块';
+
+  @override
+  String get magiskNoTracked => '没有已跟踪的 Magisk 模块。';
+
+  @override
+  String get magiskRefresh => '刷新已安装模块';
+
+  @override
+  String get magiskUnavailableTitle => '无法读取已安装模块';
+
+  @override
+  String get magiskUnavailableBody =>
+      '只有在已 root 且装有模块管理器的 Android 设备上才能列出已安装的 Magisk/KernelSU/APatch 模块。上方仍会显示已跟踪的 Magisk 包。';
+
+  @override
+  String get magiskInstalledEmpty => '没有已安装的 Magisk 模块。';
+
+  @override
+  String get magiskAllInstalledTracked => '所有已安装模块都已跟踪。';
+
+  @override
+  String get magiskInstalledOnDevice => '已安装';
+
+  @override
+  String get magiskEnabled => '已启用';
+
+  @override
+  String get magiskDisabled => '已禁用';
+
+  @override
+  String get magiskPendingReboot => '等待重启';
+
+  @override
+  String get magiskRemoveMarked => '已标记移除';
+
+  @override
+  String get magiskNotTracked => 'getter 未跟踪';
+
+  @override
+  String get trackingOptionsTitle => '跟踪选项';
+
+  @override
+  String get trackingUnavailable => '跟踪选项需要 getter 的配置 RPC，当前 getter 连接不提供。';
+
+  @override
+  String get trackingLoadFailed => '无法加载跟踪选项';
+
+  @override
+  String get trackingNotTracked => '此包不在 world 或已选 set 中，因此没有跟踪选项。';
+
+  @override
+  String trackingSaveFailed(String error) {
+    return '保存失败：$error';
+  }
+
+  @override
+  String get trackingPinTitle => '固定本地基线版本';
+
+  @override
+  String get trackingPinBody =>
+      '在跟踪条目上写入 # pin-version。它会覆盖用作比较基线的本地版本，但不会把更新锁定在该版本。';
+
+  @override
+  String get trackingPinLabel => '基线版本';
+
+  @override
+  String get trackingPinSet => '设置基线';
+
+  @override
+  String get trackingPinClear => '清除基线';
+
+  @override
+  String get trackingPinInvalid => '请输入不含空格的版本。';
+
+  @override
+  String get trackingEntryMissing => '无法在 world 或 sets 中找到该跟踪条目。';
+
+  @override
+  String get trackingBetaTitle => '接受 beta 版本 (~beta)';
+
+  @override
+  String get trackingBetaBody => '为此包在 package.accept_keywords 中加入 ~beta。';
+
+  @override
+  String get trackingPrereleaseTitle => '接受预发布版本 (~prerelease)';
+
+  @override
+  String get trackingPrereleaseBody =>
+      '为此包在 package.accept_keywords 中加入 ~prerelease。beta 与预发布是两个独立关键字。';
+
+  @override
+  String get trackingMaskTitle => '忽略更新 (package.mask)';
+
+  @override
+  String get trackingMaskBody => '在 package.mask 中屏蔽此包，从而忽略它的版本。这与固定基线不同。';
+
+  @override
+  String get trackingMaskInherited =>
+      '此包被并非针对它的 package.mask 条目的规则屏蔽，请在编辑器中修改 package.mask。';
+
+  @override
+  String get trackingTagsLabel => '标签';
+
+  @override
+  String get trackingTagsHelp => 'world 条目上的标签，用逗号分隔 (# tags:)。';
+
+  @override
+  String get trackingNoteLabel => '备注';
+
+  @override
+  String get trackingSaveTagsNotes => '保存标签和备注';
+
+  @override
+  String get trackingOpenInEditor => '在 Lua 编辑器中打开';
+
+  @override
+  String trackingAdvancedFile(String path) {
+    return '$path 是高级文件';
+  }
+
+  @override
+  String get trackingAdvancedBody => '高级文件会隐藏简单控件，请在 Lua 编辑器中修改。';
 }

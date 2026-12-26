@@ -1173,4 +1173,143 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logsNoMatch => 'No logs match the current filters';
+
+  @override
+  String get filterMagisk => 'Magisk';
+
+  @override
+  String get magiskTrackedHeader => 'Tracked Magisk modules';
+
+  @override
+  String get magiskInstalledHeader => 'Installed modules not tracked';
+
+  @override
+  String get magiskNoTracked => 'No tracked Magisk modules.';
+
+  @override
+  String get magiskRefresh => 'Refresh installed modules';
+
+  @override
+  String get magiskUnavailableTitle => 'Installed modules unavailable';
+
+  @override
+  String get magiskUnavailableBody =>
+      'Installed Magisk/KernelSU/APatch modules can only be listed on a rooted Android device with a module manager. Tracked Magisk packages are still shown above.';
+
+  @override
+  String get magiskInstalledEmpty => 'No Magisk modules are installed.';
+
+  @override
+  String get magiskAllInstalledTracked =>
+      'Every installed module is already tracked.';
+
+  @override
+  String get magiskInstalledOnDevice => 'Installed';
+
+  @override
+  String get magiskEnabled => 'Enabled';
+
+  @override
+  String get magiskDisabled => 'Disabled';
+
+  @override
+  String get magiskPendingReboot => 'Pending reboot';
+
+  @override
+  String get magiskRemoveMarked => 'Marked for removal';
+
+  @override
+  String get magiskNotTracked => 'Not tracked by getter';
+
+  @override
+  String get trackingOptionsTitle => 'Tracking options';
+
+  @override
+  String get trackingUnavailable =>
+      'Tracking options need getter\'s configuration RPC, which this getter connection does not provide.';
+
+  @override
+  String get trackingLoadFailed => 'Could not load tracking options';
+
+  @override
+  String get trackingNotTracked =>
+      'This package is not in world or a selected set, so it has no tracking options.';
+
+  @override
+  String trackingSaveFailed(String error) {
+    return 'Could not save: $error';
+  }
+
+  @override
+  String get trackingPinTitle => 'Pin local baseline version';
+
+  @override
+  String get trackingPinBody =>
+      'Writes # pin-version on the tracked entry. It overrides the local version used as the comparison baseline; it does not lock updates to that version.';
+
+  @override
+  String get trackingPinLabel => 'Baseline version';
+
+  @override
+  String get trackingPinSet => 'Set baseline';
+
+  @override
+  String get trackingPinClear => 'Clear baseline';
+
+  @override
+  String get trackingPinInvalid => 'Enter a version without spaces.';
+
+  @override
+  String get trackingEntryMissing =>
+      'The tracked entry could not be located in world or sets.';
+
+  @override
+  String get trackingBetaTitle => 'Accept beta versions (~beta)';
+
+  @override
+  String get trackingBetaBody =>
+      'Adds ~beta to package.accept_keywords for this package.';
+
+  @override
+  String get trackingPrereleaseTitle => 'Accept prereleases (~prerelease)';
+
+  @override
+  String get trackingPrereleaseBody =>
+      'Adds ~prerelease to package.accept_keywords for this package. Beta and prerelease are separate keywords.';
+
+  @override
+  String get trackingMaskTitle => 'Ignore updates (package.mask)';
+
+  @override
+  String get trackingMaskBody =>
+      'Masks this package in package.mask so its versions are ignored. This is different from pinning a baseline.';
+
+  @override
+  String get trackingMaskInherited =>
+      'This package is masked by a rule that is not a package.mask entry for it; edit package.mask in the editor.';
+
+  @override
+  String get trackingTagsLabel => 'Tags';
+
+  @override
+  String get trackingTagsHelp =>
+      'Comma-separated tags on the world entry (# tags:).';
+
+  @override
+  String get trackingNoteLabel => 'Note';
+
+  @override
+  String get trackingSaveTagsNotes => 'Save tags & note';
+
+  @override
+  String get trackingOpenInEditor => 'Open in Lua editor';
+
+  @override
+  String trackingAdvancedFile(String path) {
+    return '$path is an advanced file';
+  }
+
+  @override
+  String get trackingAdvancedBody =>
+      'Simple controls are hidden for advanced files. Edit it in the Lua editor.';
 }
