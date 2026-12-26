@@ -9,7 +9,12 @@
 /// device name ("┄┄ Pixel 8 ┄┄", "┄┄ xz-desktop ┄┄").
 library;
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+
+import '../data/data_host_client.dart';
+import '../data/remote_getter_rpc.dart';
 
 import '../data/proposed_getter_api.dart';
 import '../getter_adapter.dart';
@@ -30,43 +35,148 @@ class DeviceEndpoint {
   final bool removable;
 }
 
-/// App-side list of connected getter endpoints. Mocked "add device (name +
-/// RPC URL)": a remote entry reuses the demo adapter instead of dialing.
+/// App-side list of connected getter endpoints (local + remote getter
+/// JSON-RPC endpoints). Remote entries dial their endpoint through
+/// [RemoteGetterAdapter] unless a factory overrides it (tests, demo).
 class DeviceRegistry extends ChangeNotifier {
-  DeviceRegistry(DeviceEndpoint local, {List<DeviceEndpoint>? remotes})
-    : _local = local,
-      _remotes = <DeviceEndpoint>[...?remotes];
+  DeviceRegistry(
+    DeviceEndpoint local, {
+    List<DeviceEndpoint>? remotes,
+    this.remoteAdapterFactory,
+    this.persistence,
+  }) : _local = local,
+       _remotes = <DeviceEndpoint>[...?remotes];
 
   final DeviceEndpoint _local;
   final List<DeviceEndpoint> _remotes;
   int _counter = 0;
 
+  /// Builds the adapter for a remote endpoint.
+  final GetterAdapter Function(String id, String displayName, String endpoint)?
+  remoteAdapterFactory;
+
+  /// Loads/saves the remote list (Android host preferences).
+  DevicePersistence? persistence;
+
+  bool _loaded = false;
+
   List<DeviceEndpoint> get endpoints => <DeviceEndpoint>[_local, ..._remotes];
 
   DeviceEndpoint get local => _local;
 
-  DeviceEndpoint addRemote(String displayName, String rpcUrl) {
+  static String tokenRefFor(String id) =>
+      'remote.device_${id.replaceAll(RegExp('[^a-z0-9_]'), '_')}.token';
+
+  GetterAdapter _adapterFor(String id, String name, String endpoint) {
+    final factory = remoteAdapterFactory;
+    if (factory != null) return factory(id, name, endpoint);
+    final parsed = parseRemoteEndpoint(endpoint);
+    if (parsed == null) return _local.getter;
+    return RemoteGetterAdapter(
+      RemoteGetterRpcClient(parsed),
+      displayName: name,
+    );
+  }
+
+  DeviceEndpoint addRemote(String displayName, String rpcUrl, {String? id}) {
+    final deviceId = id ?? 'remote_${++_counter}';
     final endpoint = DeviceEndpoint(
       device: DeviceSummary(
-        id: 'remote-${++_counter}',
+        id: deviceId,
         displayName: displayName,
         endpoint: rpcUrl,
         local: false,
       ),
-      getter: _local.getter,
+      getter:
+          id == null &&
+              remoteAdapterFactory == null &&
+              parseRemoteEndpoint(rpcUrl) == null
+          ? _local.getter
+          : _adapterFor(deviceId, displayName, rpcUrl),
       removable: true,
     );
     _remotes.add(endpoint);
     notifyListeners();
+    _persist();
     return endpoint;
+  }
+
+  /// Renames or re-points a remote endpoint.
+  void updateRemote(String deviceId, String displayName, String rpcUrl) {
+    final index = _remotes.indexWhere(
+      (e) => e.device.id == deviceId && e.removable,
+    );
+    if (index < 0) return;
+    _remotes[index] = DeviceEndpoint(
+      device: DeviceSummary(
+        id: deviceId,
+        displayName: displayName,
+        endpoint: rpcUrl,
+        local: false,
+      ),
+      getter: _adapterFor(deviceId, displayName, rpcUrl),
+      removable: true,
+    );
+    notifyListeners();
+    _persist();
   }
 
   void remove(String deviceId) {
     _remotes.removeWhere((e) => e.device.id == deviceId && e.removable);
     notifyListeners();
+    _persist();
+  }
+
+  /// Restores persisted remote devices once.
+  Future<void> loadPersisted() async {
+    final store = persistence;
+    if (store == null || _loaded) return;
+    _loaded = true;
+    final records = await store.load();
+    if (records == null) return;
+    for (final r in records) {
+      if (r.id.isEmpty || _remotes.any((e) => e.device.id == r.id)) continue;
+      final n = int.tryParse(r.id.replaceFirst('remote_', ''));
+      if (n != null && n > _counter) _counter = n;
+      _remotes.add(
+        DeviceEndpoint(
+          device: DeviceSummary(
+            id: r.id,
+            displayName: r.name,
+            endpoint: r.endpoint,
+            local: false,
+          ),
+          getter: _adapterFor(r.id, r.name, r.endpoint),
+          removable: true,
+        ),
+      );
+    }
+    notifyListeners();
+  }
+
+  void _persist() {
+    final store = persistence;
+    if (store == null) return;
+    unawaited(
+      store.save(<RemoteDeviceRecord>[
+        for (final e in _remotes)
+          if (e.removable)
+            RemoteDeviceRecord(
+              id: e.device.id,
+              name: e.device.displayName,
+              endpoint: e.device.endpoint,
+            ),
+      ]),
+    );
   }
 
   void updateLocalGetter(GetterAdapter getter) {}
+}
+
+/// Persistence contract for remote devices.
+abstract interface class DevicePersistence {
+  Future<List<RemoteDeviceRecord>?> load();
+  Future<void> save(List<RemoteDeviceRecord> devices);
 }
 
 class SegmentContext {

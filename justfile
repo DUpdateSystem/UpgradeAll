@@ -36,7 +36,7 @@ test-android-platform-adapter:
     ./gradlew --no-daemon ':core-getter:buildDebugApi_proxyRust[arm64-v8a]' ':core-getter:buildDebugApi_proxyRust[armeabi-v7a]' ':core-getter:buildDebugApi_proxyRust[x86_64]' :core-getter:testDebugUnitTest --tests 'net.xzos.upgradeall.getter.platform.InstalledInventoryCollectorTest' :core-getter:assembleDebug
 
 test-flutter-android-platform-adapter:
-    cd app_flutter/android && ./gradlew --no-daemon :app:testDebugUnitTest --tests 'net.xzos.upgradeall.LegacyRoomImportPreparerTest' --tests 'net.xzos.upgradeall.InstallLogicTest' --tests 'net.xzos.upgradeall.PrivilegedInstallLogicTest' --tests 'net.xzos.upgradeall.BackgroundCheckConfigTest' --tests 'net.xzos.upgradeall.BackgroundCheckLogicTest' --tests 'net.xzos.upgradeall.UpdateNotificationFormatterTest'
+    cd app_flutter/android && ./gradlew --no-daemon :app:testDebugUnitTest --tests 'net.xzos.upgradeall.LegacyRoomImportPreparerTest' --tests 'net.xzos.upgradeall.InstallLogicTest' --tests 'net.xzos.upgradeall.PrivilegedInstallLogicTest' --tests 'net.xzos.upgradeall.BackgroundCheckConfigTest' --tests 'net.xzos.upgradeall.BackgroundCheckLogicTest' --tests 'net.xzos.upgradeall.UpdateNotificationFormatterTest' --tests 'net.xzos.upgradeall.WebDavLogicTest'
 
 test-flutter-device-bridge device="emulator-5554":
     cd app_flutter && flutter test integration_test/native_bridge_test.dart -d {{ device }}

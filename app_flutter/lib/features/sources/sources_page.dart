@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
+import '../../data/data_host_client.dart';
+import '../../data/getter_rpc.dart';
+import '../../data/remote_getter_rpc.dart';
 import '../../app/app_shell.dart';
 import '../../app/services.dart';
 import '../../data/provider_setup_rpc.dart';
@@ -417,51 +420,285 @@ class _SourcePermissionCard extends StatelessWidget {
   }
 }
 
-/// Simple "add device (name + RPC URL)" list, mocked: remote entries don't
-/// dial anything yet.
-class DevicesSection extends StatelessWidget {
-  const DevicesSection({super.key});
+/// Devices section (Sources and Settings): local endpoint plus remote getter
+/// JSON-RPC endpoints. Remote devices can be added, edited, tested, viewed and
+/// removed; optional bearer tokens are stored in the Android Keystore.
+class DevicesSection extends StatefulWidget {
+  const DevicesSection({super.key, this.dataHost});
 
-  Future<void> _add(BuildContext context, DeviceRegistry registry) async {
+  /// Host used for Keystore token storage. Defaults to the platform channel.
+  final DataHostClient? dataHost;
+
+  @override
+  State<DevicesSection> createState() => _DevicesSectionState();
+}
+
+class _DeviceStatus {
+  const _DeviceStatus(this.text, {this.error = false, this.packages});
+
+  final String text;
+  final bool error;
+  final List<String>? packages;
+}
+
+class _DevicesSectionState extends State<DevicesSection> {
+  final Map<String, _DeviceStatus> _status = <String, _DeviceStatus>{};
+  final Set<String> _testing = <String>{};
+
+  DataHostClient get _host =>
+      widget.dataHost ?? const MethodChannelDataHostClient();
+
+  RemoteGetterRpcClient? _clientFor(DeviceEndpoint e) {
+    final getter = e.getter;
+    if (getter is RemoteGetterAdapter) return getter.client;
+    final parsed = parseRemoteEndpoint(e.device.endpoint);
+    return parsed == null ? null : RemoteGetterRpcClient(parsed);
+  }
+
+  Future<void> _edit(
+    BuildContext context,
+    DeviceRegistry registry, {
+    DeviceEndpoint? existing,
+  }) async {
     final l10n = AppLocalizations.of(context);
-    final name = TextEditingController();
-    final url = TextEditingController(text: 'http://');
-    final ok = await showDialog<bool>(
+    final name = TextEditingController(
+      text: existing?.device.displayName ?? '',
+    );
+    final url = TextEditingController(
+      text: existing?.device.endpoint ?? 'tcp://',
+    );
+    final token = TextEditingController();
+    String? dialogStatus;
+    bool dialogError = false;
+    bool testing = false;
+    final saved = await showDialog<_DeviceFormResult>(
       context: context,
-      builder: (context) => AlertDialog(
-        icon: const Icon(Icons.devices_outlined),
-        title: Text(l10n.addDevice),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            TextField(
-              controller: name,
-              autofocus: true,
-              decoration: InputDecoration(labelText: l10n.deviceName),
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          icon: const Icon(Icons.devices_outlined),
+          title: Text(existing == null ? l10n.addDevice : 'Edit device'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                TextField(
+                  key: AppKeys.deviceNameField,
+                  controller: name,
+                  autofocus: true,
+                  decoration: InputDecoration(labelText: l10n.deviceName),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  key: AppKeys.deviceUrlField,
+                  controller: url,
+                  keyboardType: TextInputType.url,
+                  decoration: InputDecoration(
+                    labelText: l10n.deviceRpcUrl,
+                    hintText: 'tcp://192.168.1.20:7420',
+                    helperText:
+                        'host:port, tcp://host:port or http(s)://host:port',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  key: AppKeys.deviceTokenField,
+                  controller: token,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Access token (optional)',
+                    helperText:
+                        'Sent as a bearer token to http(s) endpoints; '
+                        'stored in the Android Keystore.',
+                  ),
+                ),
+                if (dialogStatus != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(
+                      dialogStatus!,
+                      key: AppKeys.deviceDialogStatus,
+                      style: TextStyle(
+                        color: dialogError
+                            ? Theme.of(context).colorScheme.error
+                            : Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                  ),
+              ],
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: url,
-              keyboardType: TextInputType.url,
-              decoration: InputDecoration(labelText: l10n.deviceRpcUrl),
+          ),
+          actions: <Widget>[
+            TextButton(
+              key: AppKeys.deviceDialogTest,
+              onPressed: testing
+                  ? null
+                  : () async {
+                      final parsed = parseRemoteEndpoint(url.text);
+                      if (parsed == null) {
+                        setDialogState(() {
+                          dialogStatus =
+                              'Enter a valid getter endpoint, '
+                              'for example tcp://192.168.1.20:7420.';
+                          dialogError = true;
+                        });
+                        return;
+                      }
+                      setDialogState(() => testing = true);
+                      final typed = token.text;
+                      final probe = await probeRemoteGetter(
+                        RemoteGetterRpcClient(
+                          parsed,
+                          tokenProvider: typed.isEmpty
+                              ? null
+                              : () async => typed,
+                        ),
+                      );
+                      setDialogState(() {
+                        testing = false;
+                        dialogError = !probe.reachable;
+                        dialogStatus = probe.reachable
+                            ? 'Connected: ${probe.trackedCount} tracked packages.'
+                            : 'Unreachable: ${probe.message ?? 'unknown error'}';
+                      });
+                    },
+              child: const Text('Test connection'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              key: AppKeys.deviceDialogSave,
+              onPressed: () {
+                if (name.text.trim().isEmpty ||
+                    parseRemoteEndpoint(url.text) == null) {
+                  setDialogState(() {
+                    dialogStatus = name.text.trim().isEmpty
+                        ? 'Enter a device name.'
+                        : 'Enter a valid getter endpoint, '
+                              'for example tcp://192.168.1.20:7420.';
+                    dialogError = true;
+                  });
+                  return;
+                }
+                Navigator.pop(
+                  context,
+                  _DeviceFormResult(
+                    name.text.trim(),
+                    url.text.trim(),
+                    token.text,
+                  ),
+                );
+              },
+              child: Text(existing == null ? l10n.add : 'Save'),
             ),
           ],
         ),
+      ),
+    );
+    if (saved != null) {
+      final DeviceEndpoint endpoint;
+      if (existing == null) {
+        endpoint = registry.addRemote(saved.name, saved.url);
+      } else {
+        registry.updateRemote(existing.device.id, saved.name, saved.url);
+        endpoint = existing;
+        _status.remove(existing.device.id);
+      }
+      if (saved.token.isNotEmpty) {
+        await _host.putSecret(
+          DeviceRegistry.tokenRefFor(endpoint.device.id),
+          saved.token,
+        );
+      }
+      if (mounted) setState(() {});
+    }
+  }
+
+  Future<void> _test(DeviceEndpoint e) async {
+    final id = e.device.id;
+    final client = _clientFor(e);
+    setState(() => _testing.add(id));
+    if (client == null) {
+      setState(() {
+        _testing.remove(id);
+        _status[id] = const _DeviceStatus(
+          'Invalid getter endpoint.',
+          error: true,
+        );
+      });
+      return;
+    }
+    final probe = await probeRemoteGetter(client);
+    List<String>? packages;
+    if (probe.reachable) {
+      try {
+        final result = await client.jsonRpcMap('world.list');
+        final entries = result['entries'];
+        packages = <String>[
+          if (entries is List)
+            for (final entry in entries)
+              if (entry is Map && entry['package_id'] is String)
+                entry['package_id'] as String,
+        ];
+      } catch (_) {}
+    }
+    if (!mounted) return;
+    setState(() {
+      _testing.remove(id);
+      _status[id] = probe.reachable
+          ? _DeviceStatus(
+              'Connected · ${probe.trackedCount} tracked packages',
+              packages: packages,
+            )
+          : _DeviceStatus(
+              'Unreachable · ${probe.message ?? 'unknown error'}',
+              error: true,
+            );
+    });
+  }
+
+  Future<void> _view(DeviceEndpoint e) async {
+    if (_status[e.device.id]?.packages == null) await _test(e);
+    if (!mounted) return;
+    final status = _status[e.device.id];
+    final packages = status?.packages;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(
+          e.device.displayName.isEmpty
+              ? e.device.endpoint
+              : e.device.displayName,
+        ),
+        content: SizedBox(
+          width: 420,
+          child: packages == null
+              ? Text(status?.text ?? 'Not tested yet.')
+              : packages.isEmpty
+              ? const Text('No tracked packages on this device.')
+              : ListView(
+                  shrinkWrap: true,
+                  children: <Widget>[
+                    for (final p in packages)
+                      ListTile(dense: true, title: Text(p)),
+                  ],
+                ),
+        ),
         actions: <Widget>[
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.add),
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
           ),
         ],
       ),
     );
-    if (ok == true && name.text.trim().isNotEmpty) {
-      registry.addRemote(name.text.trim(), url.text.trim());
-    }
+  }
+
+  Future<void> _remove(DeviceRegistry registry, DeviceEndpoint e) async {
+    registry.remove(e.device.id);
+    _status.remove(e.device.id);
+    await _host.deleteSecret(DeviceRegistry.tokenRefFor(e.device.id));
   }
 
   @override
@@ -478,7 +715,7 @@ class DevicesSection extends StatelessWidget {
             SectionHeader(
               l10n.devices,
               trailing: TextButton.icon(
-                onPressed: () => _add(context, registry),
+                onPressed: () => _edit(context, registry),
                 icon: const Icon(Icons.add),
                 label: Text(l10n.addDevice),
               ),
@@ -500,6 +737,7 @@ class DevicesSection extends StatelessWidget {
                   children: <Widget>[
                     for (final e in endpoints)
                       ListTile(
+                        key: AppKeys.deviceRow(e.device.id),
                         leading: Icon(
                           e.device.local
                               ? Icons.smartphone
@@ -510,16 +748,77 @@ class DevicesSection extends StatelessWidget {
                               ? l10n.localDevice
                               : e.device.displayName,
                         ),
-                        subtitle: Text(
-                          e.device.local
-                              ? l10n.localEndpoint
-                              : e.device.endpoint,
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              e.device.local
+                                  ? l10n.localEndpoint
+                                  : e.device.endpoint,
+                            ),
+                            if (_testing.contains(e.device.id))
+                              const Padding(
+                                padding: EdgeInsets.only(top: 4),
+                                child: LinearProgressIndicator(),
+                              )
+                            else if (_status[e.device.id] != null)
+                              Text(
+                                _status[e.device.id]!.text,
+                                key: AppKeys.deviceStatus(e.device.id),
+                                style: TextStyle(
+                                  color: _status[e.device.id]!.error
+                                      ? Theme.of(context).colorScheme.error
+                                      : Theme.of(context).colorScheme.primary,
+                                ),
+                              ),
+                          ],
                         ),
+                        onTap: e.device.local ? null : () => _view(e),
                         trailing: e.removable
-                            ? IconButton(
-                                tooltip: l10n.removeDevice,
-                                icon: const Icon(Icons.close),
-                                onPressed: () => registry.remove(e.device.id),
+                            ? Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  IconButton(
+                                    key: AppKeys.deviceTest(e.device.id),
+                                    tooltip: 'Test connection',
+                                    icon: const Icon(Icons.wifi_tethering),
+                                    onPressed: _testing.contains(e.device.id)
+                                        ? null
+                                        : () => _test(e),
+                                  ),
+                                  PopupMenuButton<String>(
+                                    onSelected: (value) {
+                                      if (value == 'edit') {
+                                        _edit(context, registry, existing: e);
+                                      } else if (value == 'view') {
+                                        _view(e);
+                                      } else if (value == 'remove') {
+                                        _remove(registry, e);
+                                      }
+                                    },
+                                    itemBuilder: (context) =>
+                                        <PopupMenuEntry<String>>[
+                                          PopupMenuItem<String>(
+                                            key: AppKeys.deviceEdit(
+                                              e.device.id,
+                                            ),
+                                            value: 'edit',
+                                            child: const Text('Edit'),
+                                          ),
+                                          const PopupMenuItem<String>(
+                                            value: 'view',
+                                            child: Text('View packages'),
+                                          ),
+                                          PopupMenuItem<String>(
+                                            key: AppKeys.deviceRemove(
+                                              e.device.id,
+                                            ),
+                                            value: 'remove',
+                                            child: Text(l10n.removeDevice),
+                                          ),
+                                        ],
+                                  ),
+                                ],
                               )
                             : null,
                       ),
@@ -532,4 +831,12 @@ class DevicesSection extends StatelessWidget {
       },
     );
   }
+}
+
+class _DeviceFormResult {
+  const _DeviceFormResult(this.name, this.url, this.token);
+
+  final String name;
+  final String url;
+  final String token;
 }

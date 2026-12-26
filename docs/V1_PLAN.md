@@ -114,7 +114,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing. Sizes are rough (S < 300 LOC, M
 | `LogActivity` | Settings → Logs | ✅ |
 | `SettingsActivity` | Settings | 🟡 |
 | `AboutActivity` | Settings → About | 🟡 |
-| `RestoreActivity` (backup/restore, WebDAV) | Settings → Data | ❌ |
+| `RestoreActivity` (backup/restore, WebDAV) | Settings → Data | ✅ (Settings → Data → **Backup & restore**: local export/restore of getter config files via SAF `backup.exportDocument` / `backup.importDocument` with validation and confirmation; WebDAV settings, test, upload, list and restore through `WebDavLogic` on the host, password in Keystore `webdav.password`; secrets excluded) |
 
 ### 2.2 Old settings keys
 
@@ -129,7 +129,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing. Sizes are rough (S < 300 LOC, M
 | `applications_ignore_system_app` | ✅ scan option `include_system_apps` |
 | `auto_update_app_config`, `auto_update_hub_config`, `custom_cloud_rules_hub_url`, `update_server_url` | replaced by repository list + refresh (M1/M4) |
 | `data_expiration_time` | getter cache TTL (M1) |
-| `webdav_*` | M4 backup/restore |
+| `webdav_*` | ✅ M4 backup/restore (host prefs `upgradeall_data_backup`; password in Keystore) |
 | `enable_simple_button_main` | dropped (MD3 layout) |
 
 ## 3. Documentation ownership
