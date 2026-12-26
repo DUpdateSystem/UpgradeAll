@@ -995,7 +995,9 @@ fn repository_package_list_json(data_dir: &Path) -> Result<Value, ReadModelOpera
                     .map(|m| m.display_name_for(&package.id))
                     .unwrap_or_else(|| package.id.to_string());
                 let package_type = metadata.as_ref().map(|m| match &m.package {
-                    getter::core::repository::PackageTypeMetadata::AndroidApp { .. } => "android:app",
+                    getter::core::repository::PackageTypeMetadata::AndroidApp { .. } => {
+                        "android:app"
+                    }
                     getter::core::repository::PackageTypeMetadata::MagiskModule { .. } => {
                         "magisk:module"
                     }
