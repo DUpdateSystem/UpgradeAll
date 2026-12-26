@@ -1,0 +1,649 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/app_keys.dart';
+import '../../app/services.dart';
+import '../../data/source_permission_grants.dart';
+import 'permission_grant_sheet.dart';
+import '../../data/host_bridge_client.dart';
+import '../../data/provider_setup_rpc.dart';
+import '../../l10n/gen/app_localizations.dart';
+import '../../shared/widgets.dart';
+import 'provider_setup_sheet.dart';
+
+const int _kMaxAutoActionHops = 2;
+
+/// Displays every provider returned by `provider.setup.list` identically —
+/// both official built-in modules and third-party Lua setup scripts — with
+/// privacy badges, status badges, capabilities, mode selector, one-tap
+/// anonymous quick-start, and reset.
+class ProviderSetupSection extends StatefulWidget {
+  const ProviderSetupSection({
+    super.key,
+    required this.client,
+    this.hostBridge = const MethodChannelHostBridgeClient(),
+  });
+
+  final ProviderSetupRpcClient client;
+  final HostBridgeClient hostBridge;
+
+  @override
+  State<ProviderSetupSection> createState() => _ProviderSetupSectionState();
+}
+
+class _ProviderSetupSectionState extends State<ProviderSetupSection> {
+  List<SetupDescriptor> _descriptors = const <SetupDescriptor>[];
+  final Map<String, SetupStatus> _statuses = <String, SetupStatus>{};
+  final Map<String, String> _selectedModes = <String, String>{};
+  final Set<String> _busyProviders = <String>{};
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final providers = await widget.client.list();
+      final statuses = await Future.wait<SetupStatus?>(
+        providers.map((p) async {
+          try {
+            return await widget.client.status(p.providerId);
+          } catch (_) {
+            return null;
+          }
+        }),
+      );
+      if (!mounted) return;
+      setState(() {
+        _descriptors = providers;
+        _statuses.clear();
+        for (var i = 0; i < providers.length; i++) {
+          final status = statuses[i];
+          if (status != null) {
+            _statuses[providers[i].providerId] = status;
+          }
+          _selectedModes.putIfAbsent(
+            providers[i].providerId,
+            () => status?.activeMode ?? providers[i].preferredMode?.id ?? '',
+          );
+        }
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = '$error';
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _refreshOne(String providerId) async {
+    try {
+      final status = await widget.client.status(providerId);
+      if (!mounted) return;
+      setState(() {
+        _statuses[providerId] = status;
+        if (status.activeMode != null) {
+          _selectedModes[providerId] = status.activeMode!;
+        }
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _quickStart(
+    SetupDescriptor descriptor,
+    SetupModeDescriptor mode,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    setState(() => _busyProviders.add(descriptor.providerId));
+    try {
+      var transition = await widget.client.start(
+        descriptor.providerId,
+        mode: mode.id,
+      );
+      var hops = 0;
+      while (transition.step is AutoActionSetupStep &&
+          transition.sessionId != null &&
+          hops < _kMaxAutoActionHops) {
+        final auto = transition.step as AutoActionSetupStep;
+        transition = await widget.client.submit(
+          transition.sessionId!,
+          <String, Object?>{'action': auto.actionId},
+        );
+        hops++;
+      }
+      if (!mounted) return;
+      setState(() {
+        _statuses[descriptor.providerId] = transition.status;
+        if (transition.status.activeMode != null) {
+          _selectedModes[descriptor.providerId] = transition.status.activeMode!;
+        }
+      });
+      if (transition.step is DoneSetupStep) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.setupQuickStartDone(descriptor.displayName)),
+          ),
+        );
+      } else {
+        // Flow needs user interaction or hit an error: open unified step sheet.
+        final updated = await showProviderSetupSheet(
+          context,
+          client: widget.client,
+          descriptor: descriptor,
+          hostBridge: widget.hostBridge,
+          initialMode: mode.id,
+          initialTransition: transition,
+        );
+        if (updated != null && mounted) {
+          setState(() => _statuses[descriptor.providerId] = updated);
+        } else {
+          await _refreshOne(descriptor.providerId);
+        }
+      }
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('$error')));
+    } finally {
+      if (mounted) {
+        setState(() => _busyProviders.remove(descriptor.providerId));
+      }
+    }
+  }
+
+  Future<void> _openSheet(SetupDescriptor descriptor, String modeId) async {
+    final updated = await showProviderSetupSheet(
+      context,
+      client: widget.client,
+      descriptor: descriptor,
+      hostBridge: widget.hostBridge,
+      initialMode: modeId.isEmpty ? null : modeId,
+    );
+    if (!mounted) return;
+    if (updated != null) {
+      setState(() {
+        _statuses[descriptor.providerId] = updated;
+        if (updated.activeMode != null) {
+          _selectedModes[descriptor.providerId] = updated.activeMode!;
+        }
+      });
+    } else {
+      await _refreshOne(descriptor.providerId);
+    }
+  }
+
+  Future<void> _reset(SetupDescriptor descriptor) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(Icons.restart_alt),
+        title: Text(l10n.setupResetConfirmTitle(descriptor.displayName)),
+        content: Text(l10n.setupResetConfirmBody),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.setupReset),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _busyProviders.add(descriptor.providerId));
+    try {
+      final result = await widget.client.reset(descriptor.providerId);
+      if (!mounted) return;
+      setState(() {
+        _statuses[descriptor.providerId] = result.status;
+        _selectedModes[descriptor.providerId] =
+            descriptor.preferredMode?.id ?? '';
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.setupResetDone(descriptor.displayName))),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('$error')));
+    } finally {
+      if (mounted) {
+        setState(() => _busyProviders.remove(descriptor.providerId));
+      }
+    }
+  }
+
+  /// ADR-0015 permission source id for a setup provider id.
+  static String permissionSourceIdFor(String providerId) =>
+      providerId == 'izzyondroid' ? 'fdroid:izzyondroid' : providerId;
+
+  SourcePermissionGrantStore? get _grants => context
+      .dependOnInheritedWidgetOfExactType<AppServices>()
+      ?.grants;
+
+  SourcePermissionProfile? _permissionProfile(String providerId) =>
+      _grants?.profileFor(permissionSourceIdFor(providerId));
+
+  int _pendingPermissionCount(String providerId) {
+    final grants = _grants;
+    if (grants == null) return 0;
+    return _permissionProfile(providerId)?.pending(grants).length ?? 0;
+  }
+
+  Future<void> _reviewPermissions(String providerId) async {
+    final grants = _grants;
+    if (grants == null) return;
+    final profile = _permissionProfile(providerId);
+    if (profile == null) return;
+    final lines = grants.pendingForProfiles(<SourcePermissionProfile>[profile]);
+    if (lines.isEmpty) {
+      if (!mounted) return;
+      await showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        builder: (context) => SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              ListTile(
+                title: Text(profile.name),
+                subtitle: Text(
+                  '${profile.id} · '
+                  '${AppLocalizations.of(context).setupPermissionsGranted}',
+                ),
+              ),
+              for (final id in profile.requested)
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.verified_user_outlined),
+                  title: Text(
+                    permissionDisplayName(id, AppLocalizations.of(context)),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+      return;
+    }
+    final ok = await confirmPermissionGrants(context, lines);
+    if (!ok || !mounted) return;
+    try {
+      await grants.apply(lines);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('$error')));
+    }
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    return Column(
+      key: AppKeys.providerSetupSection,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        SectionHeader(
+          l10n.setupSectionTitle,
+          trailing: IconButton(
+            tooltip: l10n.setupRefresh,
+            onPressed: _loading ? null : _load,
+            icon: const Icon(Icons.refresh),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: Text(
+            l10n.setupSectionBody,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+        if (_loading)
+          const Padding(
+            padding: EdgeInsets.all(24),
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else if (_error != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Card(
+              color: scheme.errorContainer,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Text(
+                  l10n.setupLoadFailed(_error!),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onErrorContainer,
+                  ),
+                ),
+              ),
+            ),
+          )
+        else if (_descriptors.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(l10n.setupEmpty),
+              ),
+            ),
+          )
+        else
+          Column(
+            key: AppKeys.providerSetupList,
+            children: <Widget>[
+              for (final descriptor in _descriptors)
+                _ProviderSetupCard(
+                  descriptor: descriptor,
+                  status: _statuses[descriptor.providerId],
+                  selectedModeId:
+                      _selectedModes[descriptor.providerId] ??
+                      descriptor.preferredMode?.id ??
+                      '',
+                  busy: _busyProviders.contains(descriptor.providerId),
+                  onSelectMode: (modeId) => setState(
+                    () => _selectedModes[descriptor.providerId] = modeId,
+                  ),
+                  onQuickStart: (mode) => _quickStart(descriptor, mode),
+                  onConfigure: (modeId) => _openSheet(descriptor, modeId),
+                  onReset: () => _reset(descriptor),
+                  permissionProfile: _permissionProfile(descriptor.providerId),
+                  pendingPermissions:
+                      _pendingPermissionCount(descriptor.providerId),
+                  onReviewPermissions: () =>
+                      _reviewPermissions(descriptor.providerId),
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+class _ProviderSetupCard extends StatelessWidget {
+  const _ProviderSetupCard({
+    required this.descriptor,
+    required this.status,
+    required this.selectedModeId,
+    required this.busy,
+    required this.onSelectMode,
+    required this.onQuickStart,
+    required this.onConfigure,
+    required this.onReset,
+    this.permissionProfile,
+    this.pendingPermissions = 0,
+    this.onReviewPermissions,
+  });
+
+  final SetupDescriptor descriptor;
+  final SetupStatus? status;
+  final String selectedModeId;
+  final bool busy;
+  final ValueChanged<String> onSelectMode;
+  final ValueChanged<SetupModeDescriptor> onQuickStart;
+  final ValueChanged<String> onConfigure;
+  final VoidCallback onReset;
+  final SourcePermissionProfile? permissionProfile;
+  final int pendingPermissions;
+  final VoidCallback? onReviewPermissions;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final activeMode =
+        descriptor.modeById(status?.activeMode) ??
+        descriptor.modeById(selectedModeId) ??
+        descriptor.preferredMode;
+    final selectedMode =
+        descriptor.modeById(selectedModeId) ?? descriptor.preferredMode;
+    final privacy = activeMode == null
+        ? null
+        : setupPrivacyDisplay(activeMode.privacyLevel, l10n);
+    final statusBadge = status == null
+        ? null
+        : setupStatusDisplay(status!.state, l10n);
+    final capabilities = (status != null && status!.capabilities.isNotEmpty)
+        ? status!.capabilities
+        : (selectedMode?.capabilities ?? const <String>[]);
+    final canQuickStart =
+        selectedMode != null &&
+        selectedMode.oneTap &&
+        selectedMode.privacyLevel != SetupPrivacyLevel.account;
+    final canReset =
+        status != null &&
+        (status!.activeMode != null ||
+            status!.hasAnyStoredSecret ||
+            status!.state == SetupStatusState.ready);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      child: Card(
+        key: AppKeys.providerSetupCard(descriptor.providerId),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          descriptor.displayName,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        Text(
+                          descriptor.providerId,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    alignment: WrapAlignment.end,
+                    children: <Widget>[
+                      if (privacy != null)
+                        StatusBadge(label: privacy.$1, tone: privacy.$2),
+                      if (statusBadge != null)
+                        StatusBadge(
+                          label: statusBadge.$1,
+                          tone: statusBadge.$2,
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+              if (status?.identityLabel != null ||
+                  status?.retryAfterSecs != null) ...<Widget>[
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: <Widget>[
+                    if (status?.identityLabel != null)
+                      Text(
+                        status!.identityLabel!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          fontFamily: 'monospace',
+                        ),
+                      ),
+                    if (status?.retryAfterSecs != null)
+                      Text(
+                        l10n.setupRetryAfter(status!.retryAfterSecs!),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.error,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+              if (status?.message != null &&
+                  status!.message!.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 6),
+                Text(
+                  status!.message!,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+              if (descriptor.modes.length > 1) ...<Widget>[
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: <Widget>[
+                    for (final mode in descriptor.modes)
+                      ChoiceChip(
+                        key: AppKeys.providerSetupModeChip(
+                          descriptor.providerId,
+                          mode.id,
+                        ),
+                        selected: selectedMode?.id == mode.id,
+                        label: Text(
+                          mode.recommended
+                              ? '${mode.title} · ${l10n.setupRecommended}'
+                              : mode.title,
+                        ),
+                        onSelected: busy ? null : (_) => onSelectMode(mode.id),
+                      ),
+                  ],
+                ),
+              ],
+              if (selectedMode?.riskNote != null) ...<Widget>[
+                const SizedBox(height: 6),
+                Text(
+                  selectedMode!.riskNote!,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+              if (capabilities.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: <Widget>[
+                    for (final cap in capabilities)
+                      StatusBadge(label: cap, tone: StatusTone.neutral),
+                  ],
+                ),
+              ],
+              if (permissionProfile != null) ...<Widget>[
+                const SizedBox(height: 6),
+                Row(
+                  children: <Widget>[
+                    Icon(
+                      pendingPermissions == 0
+                          ? Icons.verified_user_outlined
+                          : Icons.gpp_maybe_outlined,
+                      size: 18,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        pendingPermissions == 0
+                            ? l10n.setupPermissionsGranted
+                            : l10n.setupPermissionsPending(pendingPermissions),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      key: AppKeys.providerSetupPermissions(
+                        descriptor.providerId,
+                      ),
+                      onPressed: onReviewPermissions,
+                      child: Text(
+                        pendingPermissions == 0
+                            ? l10n.setupReviewPermissions
+                            : l10n.grantAll,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                alignment: WrapAlignment.end,
+                children: <Widget>[
+                  if (canReset)
+                    TextButton(
+                      key: AppKeys.providerSetupReset(descriptor.providerId),
+                      onPressed: busy ? null : onReset,
+                      child: Text(l10n.setupReset),
+                    ),
+                  OutlinedButton(
+                    key: AppKeys.providerSetupConfigure(descriptor.providerId),
+                    onPressed: busy
+                        ? null
+                        : () => onConfigure(selectedMode?.id ?? ''),
+                    child: Text(
+                      status?.state == SetupStatusState.ready
+                          ? l10n.setupSwitchMode
+                          : l10n.setupConfigure,
+                    ),
+                  ),
+                  if (canQuickStart)
+                    FilledButton.icon(
+                      key: AppKeys.providerSetupQuickStart(
+                        descriptor.providerId,
+                      ),
+                      onPressed: busy ? null : () => onQuickStart(selectedMode),
+                      icon: busy
+                          ? const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.bolt, size: 18),
+                      label: Text(l10n.setupQuickStart),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

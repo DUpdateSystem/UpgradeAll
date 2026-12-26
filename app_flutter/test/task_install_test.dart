@@ -1,0 +1,509 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:upgradeall/data/host_bridge_client.dart';
+import 'package:upgradeall/data/task_install.dart';
+import 'package:upgradeall/features/tasks/tasks_page.dart';
+import 'package:upgradeall/getter_adapter.dart';
+import 'package:upgradeall/main.dart';
+
+Map<String, Object?> _taskJson({
+  String taskId = 'task-apk',
+  String packageId = 'android/org.fdroid.fdroid',
+  String fileName = 'F-Droid.apk',
+}) => <String, Object?>{
+  'task_id': taskId,
+  'package_id': packageId,
+  'status': 'running',
+  'phase': <String, Object?>{
+    'category': 'waiting_user',
+    'reason': 'install_handoff',
+  },
+  'progress': null,
+  'capabilities': <String, Object?>{
+    'cancel': true,
+    'pause': false,
+    'resume': false,
+    'retry': false,
+  },
+  'current_diagnostic': null,
+  'downloaded_file': <String, Object?>{
+    'file_name': fileName,
+    'local_path': '/data/getter/downloads/$taskId/$fileName',
+    'size_bytes': 12,
+    'sha256': 'abc',
+  },
+  'updated_at': 3,
+};
+
+class _InstallGetter extends FakeGetterAdapter
+    implements RuntimeOperationInvoker {
+  _InstallGetter({this.kind = 'android_apk'});
+
+  final String kind;
+  final List<String> operations = <String>[];
+  final List<Map<String, Object?>> installResults = <Map<String, Object?>>[];
+
+  @override
+  Future<List<RuntimeTaskSnapshot>> listRuntimeTasks({
+    bool active = false,
+    String? packageId,
+  }) async => <RuntimeTaskSnapshot>[
+    RuntimeTaskSnapshot.fromJson(
+      _taskJson(
+        taskId: kind == 'magisk_module' ? 'task-magisk' : 'task-apk',
+        packageId: kind == 'magisk_module'
+            ? 'android/github/RikkaApps/Sui/magisk/zygisk-sui'
+            : 'android/org.fdroid.fdroid',
+        fileName: kind == 'magisk_module' ? 'sui.zip' : 'F-Droid.apk',
+      ),
+    ),
+  ];
+
+  @override
+  Future<Map<String, Object?>> invokeRuntimeOperation(
+    String operation, {
+    Map<String, Object?> payload = const <String, Object?>{},
+  }) async {
+    operations.add(operation);
+    if (operation == 'task_prepare_install') {
+      final taskId = payload['task_id']! as String;
+      final magisk = kind == 'magisk_module';
+      return <String, Object?>{
+        'format': 'getter-platform-install-handoff',
+        'version': 1,
+        'task_id': taskId,
+        'package_id': 'pkg',
+        'repository_id': 'repo',
+        'package_version': '1.0',
+        'request': <String, Object?>{
+          'kind': kind,
+          'target': magisk
+              ? <String, Object?>{
+                  'kind': 'magisk_module',
+                  'module_id': 'zygisk-sui',
+                }
+              : <String, Object?>{
+                  'kind': 'android',
+                  'package_name': 'org.fdroid.fdroid',
+                },
+          'artifact': <String, Object?>{
+            'name': 'artifact',
+            'path': magisk
+                ? '/data/getter/downloads/$taskId/sui.zip'
+                : '/data/getter/downloads/$taskId/F-Droid.apk',
+            'sha256': 'abc',
+            'status': 'downloaded',
+          },
+        },
+      };
+    }
+    if (operation == 'task_install_result') {
+      installResults.add(payload);
+      return _taskJson();
+    }
+    throw UnsupportedError(operation);
+  }
+}
+
+class _RecordingHostBridge implements HostBridgeClient {
+  _RecordingHostBridge({this.installStatus = 'success'});
+
+  final String installStatus;
+  String installerMethod = 'system';
+  final List<String> calls = <String>[];
+  Map<String, Object?>? lastArgs;
+
+  Map<String, Object?> _result(String installer, String status) =>
+      <String, Object?>{
+        'format': 'upgradeall-install-result',
+        'installer': installer,
+        'status': status,
+        'ok': status == 'success',
+        'message': status == 'success' ? null : 'INSTALL_FAILED_TEST',
+      };
+
+  @override
+  Future<Map<String, Object?>> installApkSession({
+    required List<String> apkPaths,
+    String? taskId,
+    String? packageName,
+  }) async {
+    calls.add('install.apkSession');
+    lastArgs = <String, Object?>{
+      'apk_paths': apkPaths,
+      'task_id': taskId,
+      'package_name': packageName,
+    };
+    return _result('package_installer', installStatus);
+  }
+
+  @override
+  Future<Map<String, Object?>> installMagiskModule({
+    required String zipPath,
+    String? manager,
+    String? taskId,
+  }) async {
+    calls.add('install.magiskModule');
+    lastArgs = <String, Object?>{'zip_path': zipPath, 'task_id': taskId};
+    return _result('magisk_module', installStatus);
+  }
+
+  @override
+  Future<Map<String, Object?>> installExportSaf({
+    required String path,
+    String? suggestedName,
+    String? mimeType,
+  }) async {
+    calls.add('install.exportSaf');
+    lastArgs = <String, Object?>{'path': path, 'suggested_name': suggestedName};
+    return _result('saf_export', 'success');
+  }
+
+  @override
+  Future<Map<String, Object?>> installOpenExternal({
+    required String path,
+    String? mimeType,
+  }) async {
+    calls.add('install.openExternal');
+    return _result('external_open', 'handed_off');
+  }
+
+  Map<String, Object?> _apkResult(
+    String installer,
+    List<String> apkPaths,
+    String? taskId,
+    String? packageName,
+  ) {
+    lastArgs = <String, Object?>{
+      'apk_paths': apkPaths,
+      'task_id': taskId,
+      'package_name': packageName,
+    };
+    return _result(installer, installStatus);
+  }
+
+  @override
+  Future<Map<String, Object?>> installRootApk({
+    required List<String> apkPaths,
+    String? taskId,
+    String? packageName,
+  }) async {
+    calls.add('install.rootApk');
+    return _apkResult('root_apk', apkPaths, taskId, packageName);
+  }
+
+  @override
+  Future<Map<String, Object?>> installShizukuApk({
+    required List<String> apkPaths,
+    String? taskId,
+    String? packageName,
+  }) async {
+    calls.add('install.shizukuApk');
+    return _apkResult('shizuku_apk', apkPaths, taskId, packageName);
+  }
+
+  @override
+  Future<Map<String, Object?>> installPreferences() async {
+    calls.add('install.preferences');
+    return <String, Object?>{
+      'installer_method': installerMethod,
+      'auto_delete_staged_artifact': false,
+    };
+  }
+
+  @override
+  Future<Map<String, Object?>> setInstallPreferences({
+    String? installerMethod,
+    bool? autoDeleteStagedArtifact,
+  }) async {
+    if (installerMethod != null) this.installerMethod = installerMethod;
+    return installPreferences();
+  }
+
+  @override
+  Future<Map<String, Object?>> shizukuStatus() async => const <String, Object?>{
+    'state': 'ready',
+    'ready': true,
+  };
+
+  @override
+  Future<Map<String, Object?>> shizukuRequestPermission() async =>
+      shizukuStatus();
+
+  @override
+  Future<bool> hasSecret(String ref) async => false;
+  @override
+  Future<HostPlayWebLoginResult> playLaunchWebLogin() async =>
+      const HostPlayWebLoginResult(ok: false);
+  @override
+  Future<Map<String, Object?>> playProbeAnonymous() async =>
+      const <String, Object?>{};
+  @override
+  Future<Map<String, Object?>> playReset() async => const <String, Object?>{};
+  @override
+  Future<Map<String, Object?>> playStatus() async => const <String, Object?>{};
+  @override
+  Future<Map<String, Object?>> rootDetect({bool forceRefresh = false}) async =>
+      const <String, Object?>{};
+  @override
+  Future<Map<String, Object?>> rootListModules() async =>
+      const <String, Object?>{};
+
+  @override
+  Future<Map<String, Object?>> backgroundCheckConfig() async =>
+      const <String, Object?>{'ok': false, 'error_code': 'unavailable'};
+  @override
+  Future<Map<String, Object?>> setBackgroundCheckConfig({
+    bool? enabled,
+    int? intervalHours,
+    bool? wifiOnly,
+    bool? chargingOnly,
+    bool? requireBatteryNotLow,
+    bool? notifyUpdates,
+  }) => backgroundCheckConfig();
+  @override
+  Future<Map<String, Object?>> runBackgroundCheckNow() async =>
+      const <String, Object?>{'scheduled': false};
+  @override
+  Future<Map<String, Object?>> notificationPermissionStatus() async =>
+      const <String, Object?>{'granted': true};
+  @override
+  Future<Map<String, Object?>> requestNotificationPermission() =>
+      notificationPermissionStatus();
+  @override
+  Future<Map<String, Object?>> syncForegroundDownloadService({
+    required int activeCount,
+    int? percent,
+    List<String> labels = const <String>[],
+  }) async => <String, Object?>{'running': activeCount > 0};
+  @override
+  Future<Map<String, Object?>> foregroundDownloadServiceStatus() async =>
+      const <String, Object?>{'running': false};
+  @override
+  Future<String?> consumeLaunchDestination() async => null;
+}
+
+Future<void> _openTasks(WidgetTester tester) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byKey(AppKeys.shellNavigation),
+      matching: find.byKey(AppKeys.openDownloads),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('MethodChannelHostBridgeClient install methods', () {
+    const channel = MethodChannel('net.xzos.upgradeall/host_bridge');
+    final calls = <MethodCall>[];
+
+    setUp(() {
+      calls.clear();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+            calls.add(call);
+            return '{"status":"success","installer":"package_installer"}';
+          });
+    });
+
+    tearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    });
+
+    test('sends install method names and arguments', () async {
+      const client = MethodChannelHostBridgeClient();
+      final apk = await client.installApkSession(
+        apkPaths: <String>['/a.apk'],
+        taskId: 't1',
+        packageName: 'org.example',
+      );
+      expect(apk['status'], 'success');
+      await client.installMagiskModule(zipPath: '/m.zip', taskId: 't2');
+      await client.installExportSaf(path: '/a.apk', suggestedName: 'a.apk');
+      await client.installOpenExternal(path: '/a.apk');
+
+      expect(calls.map((c) => c.method), <String>[
+        'install.apkSession',
+        'install.magiskModule',
+        'install.exportSaf',
+        'install.openExternal',
+      ]);
+      expect(calls[0].arguments, <String, Object?>{
+        'apk_paths': <String>['/a.apk'],
+        'task_id': 't1',
+        'package_name': 'org.example',
+      });
+      expect(calls[1].arguments, <String, Object?>{
+        'zip_path': '/m.zip',
+        'task_id': 't2',
+      });
+      expect(calls[2].arguments, <String, Object?>{
+        'path': '/a.apk',
+        'suggested_name': 'a.apk',
+      });
+    });
+
+    test('missing plugin degrades to unavailable', () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+      const client = MethodChannelHostBridgeClient();
+      final result = await client.installApkSession(apkPaths: <String>['/a']);
+      expect(result['ok'], false);
+      expect(result['error_code'], 'unavailable');
+    });
+  });
+
+  group('TaskInstallHandoff', () {
+    test('parses magisk module handoff with task id', () {
+      final handoff = TaskInstallHandoff.fromJson(<String, Object?>{
+        'task_id': 'task-9',
+        'package_id': 'p',
+        'package_version': '2',
+        'request': <String, Object?>{
+          'kind': 'magisk_module',
+          'target': <String, Object?>{
+            'kind': 'magisk_module',
+            'module_id': 'm',
+          },
+          'artifact': <String, Object?>{'path': '/d/m.zip'},
+        },
+      });
+      expect(handoff.kind, TaskInstallKind.magiskModule);
+      expect(handoff.taskId, 'task-9');
+      expect(handoff.targetName, 'm');
+      expect(handoff.artifactFileName, 'm.zip');
+    });
+
+    test('maps platform statuses to getter results', () {
+      expect(
+        PlatformInstallResult.fromJson(<String, Object?>{
+          'status': 'success',
+        }).getterStatus,
+        'succeeded',
+      );
+      expect(
+        PlatformInstallResult.fromJson(<String, Object?>{
+          'status': 'aborted',
+        }).getterStatus,
+        'canceled',
+      );
+      expect(
+        PlatformInstallResult.fromJson(<String, Object?>{
+          'status': 'failure',
+        }).getterStatus,
+        'failed',
+      );
+      expect(
+        PlatformInstallResult.fromJson(<String, Object?>{
+          'status': 'handed_off',
+        }).getterStatus,
+        isNull,
+      );
+    });
+  });
+
+  testWidgets('Install on an APK task runs the PackageInstaller session', (
+    tester,
+  ) async {
+    final getter = _InstallGetter();
+    final host = _RecordingHostBridge();
+    await tester.pumpWidget(UpgradeAllApp(getter: getter, hostBridge: host));
+    await _openTasks(tester);
+
+    final install = find.byKey(AppKeys.taskAction('task-apk', 'install'));
+    expect(install, findsOneWidget);
+    await tester.tap(install);
+    await tester.pumpAndSettle();
+
+    expect(host.calls, <String>['install.preferences', 'install.apkSession']);
+    expect(host.lastArgs!['apk_paths'], <String>[
+      '/data/getter/downloads/task-apk/F-Droid.apk',
+    ]);
+    expect(host.lastArgs!['package_name'], 'org.fdroid.fdroid');
+    expect(getter.installResults.single['status'], 'succeeded');
+    expect(find.text('Installed successfully.'), findsWidgets);
+  });
+
+  testWidgets('Install on a Magisk task runs the root module installer', (
+    tester,
+  ) async {
+    final getter = _InstallGetter(kind: 'magisk_module');
+    final host = _RecordingHostBridge();
+    await tester.pumpWidget(UpgradeAllApp(getter: getter, hostBridge: host));
+    await _openTasks(tester);
+
+    await tester.tap(find.byKey(AppKeys.taskAction('task-magisk', 'install')));
+    await tester.pumpAndSettle();
+
+    expect(host.calls, <String>['install.magiskModule']);
+    expect(
+      host.lastArgs!['zip_path'],
+      '/data/getter/downloads/task-magisk/sui.zip',
+    );
+    expect(getter.installResults.single['status'], 'succeeded');
+    expect(find.text('Module installed. Reboot to activate it.'), findsWidgets);
+  });
+
+  testWidgets('failed install reports failure and shows the reason', (
+    tester,
+  ) async {
+    final getter = _InstallGetter();
+    final host = _RecordingHostBridge(installStatus: 'failure');
+    await tester.pumpWidget(UpgradeAllApp(getter: getter, hostBridge: host));
+    await _openTasks(tester);
+
+    await tester.tap(find.byKey(AppKeys.taskAction('task-apk', 'install')));
+    await tester.pumpAndSettle();
+
+    expect(getter.installResults.single['status'], 'failed');
+    expect(find.text('Install failed: INSTALL_FAILED_TEST'), findsWidgets);
+  });
+
+  testWidgets('Save to… exports through SAF without changing getter', (
+    tester,
+  ) async {
+    final getter = _InstallGetter();
+    final host = _RecordingHostBridge();
+    await tester.pumpWidget(UpgradeAllApp(getter: getter, hostBridge: host));
+    await _openTasks(tester);
+
+    await tester.tap(
+      find.byKey(AppKeys.taskAction('task-apk', 'install-more')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save to…'));
+    await tester.pumpAndSettle();
+
+    expect(host.calls, <String>['install.exportSaf']);
+    expect(getter.installResults, isEmpty);
+    expect(find.text('Saved to the chosen location.'), findsWidgets);
+  });
+
+  test('describeInstallResult covers cancel and external open', () {
+    expect(
+      describeInstallResult(
+        const PlatformInstallResult(
+          status: 'aborted',
+          installer: 'package_installer',
+        ),
+        InstallAction.install,
+      ),
+      'Install cancelled.',
+    );
+    expect(
+      describeInstallResult(
+        const PlatformInstallResult(
+          status: 'handed_off',
+          installer: 'external_open',
+        ),
+        InstallAction.openExternal,
+      ),
+      'Opened with another app.',
+    );
+  });
+}

@@ -1,0 +1,58 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Fallback seed when Material You / wallpaper colors are unavailable.
+/// Matches the historical UpgradeAll primary (#007EE9).
+const Color kUpgradeAllSeed = Color(0xFF007EE9);
+
+ThemeData buildUpgradeAllTheme({
+  required Brightness brightness,
+  ColorScheme? dynamicScheme,
+  Color seed = kUpgradeAllSeed,
+}) {
+  final scheme =
+      dynamicScheme ??
+      ColorScheme.fromSeed(seedColor: seed, brightness: brightness);
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: scheme,
+    visualDensity: VisualDensity.standard,
+    appBarTheme: AppBarTheme(
+      centerTitle: false,
+      backgroundColor: scheme.surface,
+      foregroundColor: scheme.onSurface,
+      elevation: 0,
+      scrolledUnderElevation: 1,
+    ),
+    cardTheme: CardThemeData(
+      elevation: 0,
+      color: scheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      height: 80,
+      indicatorColor: scheme.secondaryContainer,
+      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+    ),
+    navigationRailTheme: NavigationRailThemeData(
+      backgroundColor: scheme.surface,
+      indicatorColor: scheme.secondaryContainer,
+      selectedIconTheme: IconThemeData(color: scheme.onSecondaryContainer),
+      unselectedIconTheme: IconThemeData(color: scheme.onSurfaceVariant),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
+      ),
+    ),
+    chipTheme: ChipThemeData(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ),
+  );
+}

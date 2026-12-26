@@ -1,0 +1,58 @@
+# UpgradeAll v1 changelog (Flutter + getter rewrite)
+
+Applies to `rewrite/flutter-getter-spine` (Super PR #514 → `master`). The last legacy release is
+0.20.1 (`versionCode` 107). The v1 build currently reports `0.20.0-alpha.4` with `versionCode` 108
+(bumped from 105 so it installs over 0.20.1); the release version name is an owner decision.
+
+## Highlights
+
+- **New architecture.** Flutter MD3 UI (`app_flutter/`) on top of the reusable Rust `getter`
+  library (git submodule `core-getter/src/main/rust/getter`, getter `master` `35f504d8`), reached
+  through the `getter_bridge` Android module and JSON-RPC. Same `applicationId`
+  `net.xzos.upgradeall` as the legacy app for in-place upgrades.
+- **Portage-style configuration.** Packages, repositories, world set, masks, keywords, tags, notes
+  and hooks are plain text/Lua files managed by getter (`etc/portage/**`, `var/lib/portage/world`).
+  Simple/advanced config editing, a Lua code editor with diagnostics, completion and formatting on
+  save, and user hooks toggles.
+- **Providers.** GitHub (PAT, mirrors, rate-limit diagnostics), GitLab, F-Droid, IzzyOnDroid,
+  LSPosed modules repository, plus the D4 alpha bridges: **Google Play** (anonymous-first
+  `gplayapi` 4.0.1, optional WebView login), **CoolApk**, and **Magisk/KernelSU/APatch modules**.
+  Official Lua packages: `UpgradeAll-rules` branch `lua-packages-v1`, 344/344 pass offline
+  `getter repo validate`.
+- **Unified Lua `setup.*` state machine.** Official and third-party providers describe setup as a
+  finite sequence of step primitives (`auto_action`, `form`, `oauth_or_web`, `device_code_or_qr`,
+  `host_capability`, `choice`, `done`, `error`); Flutter renders them with native MD3 widgets.
+  Secrets stay in Android Keystore behind `secret_ref`.
+- **Permissions (ADR-0015).** No source is exempt; requested permissions are granted together and
+  stored by getter (`permissions.*`, `etc/permissions`).
+- **Download and install (M2).** HTTP Range resume and retry, PackageInstaller session installs
+  for single/split APKs, SAF export and "open with", root and Shizuku APK installers, root module
+  installation, installer choice and auto-delete of staged files in Settings → Installation.
+- **Background (M3).** WorkManager periodic update checks, `updates_available` and
+  `download_progress` notification channels, download foreground service.
+- **Parity (M4).** Logs page (`runtime.logs`), Library Magisk filter with installed module
+  inventory, per-package tracking options (pin version, beta/prerelease, ignore, tags, notes),
+  Discover repository browser with the official repository preset (`sync-git-branch =
+  lua-packages-v1`, `packages-subdir = packages`, `repo.packages`), Settings → Data backup & restore (local SAF bundle and
+  WebDAV), remote getter devices with per-device segments.
+- **Migration.** Onboarding import of the legacy Room database
+  (`app_metadata_database.db`) through getter's legacy Room importer.
+
+## Known limitations
+
+- Not yet verified on a physical device: in-place upgrade from 0.20.x, installers
+  (system/Shizuku/root), background checks and notifications, Play/CoolApk/Magisk bridges,
+  WebDAV against a real server, remote getter devices. See `V1_VERIFICATION_CHECKLIST.md`.
+- Discover: an official repository configured by an earlier build without `packages-subdir`
+  gets `packages-subdir = packages` the next time the official preset is added or synced. Until
+  then, Android still lists its packages through the bridge fallback `repository_package_list`;
+  on remote getter devices, re-run the official preset sync.
+- Backup restore writes files incrementally and does not delete files absent from the backup.
+  Secrets (Keystore) are never part of a backup.
+- Remote devices list tracked packages only.
+- Some new screens are English-only.
+- `auto_install`, `auto_dump_download_file`, download concurrency limits and the external
+  downloader option are not carried over yet.
+- minSdk is 24 (Flutter 3.50 default); the legacy app supported API 23.
+- Legacy Kotlin modules remain in the root Gradle build until the post-v1 cutover (see
+  `../M5_RELEASE_CHECKLIST.md`).

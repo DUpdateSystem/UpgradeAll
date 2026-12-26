@@ -1,0 +1,653 @@
+package net.xzos.upgradeall
+
+import android.app.Activity
+import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
+import java.io.File
+import java.util.concurrent.Executors
+import net.xzos.upgradeall.getter.NativeLib
+import org.json.JSONObject
+
+class MainActivity : FlutterActivity() {
+    private val legacyMigrationExecutor = Executors.newSingleThreadExecutor()
+    private val getterBridgeExecutor = Executors.newSingleThreadExecutor()
+    private val mainHandler = Handler(Looper.getMainLooper())
+    @Volatile
+    private var runtimeEventSink: EventChannel.EventSink? = null
+    private val nativeLib by lazy { NativeLib() }
+    private var hostBridgeHandler: HostBridgeChannelHandler? = null
+    private var pendingSafExport: PendingSafExport? = null
+    private var pendingBackupExport: PendingBackupExport? = null
+    private var pendingBackupImport: MethodChannel.Result? = null
+
+    private class PendingBackupExport(val content: String, val result: MethodChannel.Result)
+
+    private class PendingSafExport(val sourcePath: String, val result: MethodChannel.Result)
+    @Volatile
+    private var pendingPlayWebLoginResult: MethodChannel.Result? = null
+    @Volatile
+    private var bridgeInitialized = false
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        val bridgeHandler = HostBridgeChannelHandler(
+            applicationContext,
+            { result -> launchPlayWebLogin(result) },
+            { intent, sourcePath, result -> launchSafExport(intent, sourcePath, result) },
+            { result -> requestNotificationPermission(result) },
+            { intent, content, result -> launchBackupExport(intent, content, result) },
+            { intent, result -> launchBackupImport(intent, result) },
+        )
+        LaunchDestination.record(intent)
+        UpdateNotifications.ensureChannels(applicationContext)
+        try {
+            BackgroundCheckScheduler.apply(applicationContext, BackgroundCheckPreferences(applicationContext).load())
+        } catch (e: Exception) {
+            android.util.Log.w("UpgradeAllBgCheck", "cannot apply background check schedule", e)
+        }
+        bridgeHandler.register(flutterEngine.dartExecutor.binaryMessenger)
+        hostBridgeHandler = bridgeHandler
+        EventChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            RUNTIME_NOTIFICATION_CHANNEL,
+        ).setStreamHandler(
+            object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
+                    runtimeEventSink = events
+                    emitRuntimeNotifications()
+                }
+
+                override fun onCancel(arguments: Any?) {
+                    runtimeEventSink = null
+                }
+            },
+        )
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            GETTER_BRIDGE_CHANNEL,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "initializeBridge" -> runGetterBridge(result) {
+                    val response = nativeLib.initializeBridge(applicationContext)
+                    bridgeInitialized = true
+                    response
+                }
+
+                "prepareInstall" -> runGetterBridge(result) {
+                    val args = call.arguments as? Map<*, *> ?: emptyMap<Any?, Any?>()
+                    nativeLib.prepareInstall(
+                        GetterBridgeRequestBuilder.prepareInstallRequest(
+                            getterDataDir().absolutePath,
+                            args,
+                        ),
+                    )
+                }
+
+                "previewInstalledAutogen" -> runGetterBridge(result) {
+                    nativeLib.previewInstalledAutogen(
+                        applicationContext,
+                        previewInstalledAutogenRequest(call),
+                    )
+                }
+
+                "applyInstalledAutogen" -> runGetterBridge(result) {
+                    nativeLib.applyInstalledAutogen(applyInstalledAutogenRequest(call))
+                }
+
+                "previewFreshInstallSetup" -> runGetterBridge(result) {
+                    nativeLib.previewFreshInstallSetup(
+                        applicationContext,
+                        withGetterDataDir(
+                            GetterBridgeRequestBuilder.freshInstallSetupPreviewRequest(
+                                call.arguments as? Map<*, *> ?: emptyMap<Any?, Any?>(),
+                            ),
+                        ),
+                    )
+                }
+
+                "applyFreshInstallSetup" -> runGetterBridge(result) {
+                    nativeLib.applyFreshInstallSetup(
+                        withGetterDataDir(
+                            GetterBridgeRequestBuilder.freshInstallSetupApplyRequest(
+                                call.arguments as? Map<*, *> ?: emptyMap<Any?, Any?>(),
+                            ),
+                        ),
+                    )
+                }
+
+                "previewInstalledFdroidAutogen" -> runGetterBridge(result) {
+                    nativeLib.previewInstalledFdroidAutogen(
+                        applicationContext,
+                        previewInstalledAutogenRequest(call),
+                    )
+                }
+
+                "applyInstalledFdroidAutogen" -> runGetterBridge(result) {
+                    nativeLib.applyInstalledFdroidAutogen(applyInstalledAutogenRequest(call))
+                }
+
+                "previewGithubAutogen" -> runGetterBridge(result) {
+                    nativeLib.previewGithubAutogen(
+                        applicationContext,
+                        previewGithubAutogenRequest(call),
+                    )
+                }
+
+                "applyGithubAutogen" -> runGetterBridge(result) {
+                    nativeLib.applyGithubAutogen(applyGithubAutogenRequest(call))
+                }
+
+                "previewFdroidAutogen" -> runGetterBridge(result) {
+                    nativeLib.previewFdroidAutogen(previewFdroidAutogenRequest(call))
+                }
+
+                "applyFdroidAutogen" -> runGetterBridge(result) {
+                    nativeLib.applyFdroidAutogen(applyFdroidAutogenRequest(call))
+                }
+
+                "refreshDefaultFdroidCatalogCache" -> runGetterBridge(result) {
+                    nativeLib.refreshDefaultFdroidCatalogCache(
+                        GetterBridgeRequestBuilder.fdroidCatalogRefreshRequest(
+                            getterDataDir().absolutePath,
+                        ),
+                    )
+                }
+
+                "importLegacyRoomDatabase" -> runGetterBridge(result) {
+                    nativeLib.importLegacyRoomDatabase(importLegacyRoomDatabaseRequest(call))
+                }
+
+                "legacyReportList" -> runGetterBridge(result) {
+                    nativeLib.legacyReportList(legacyReportListRequest())
+                }
+
+                "startup" -> runGetterBridge(result) {
+                    bridgeInitialized = true
+                    nativeLib.startup(
+                        applicationContext,
+                        GetterBridgeRequestBuilder.startupRequest(
+                            getterDataDir().absolutePath,
+                            call.arguments as? Map<*, *> ?: emptyMap<Any?, Any?>(),
+                        ),
+                    )
+                }
+
+                "readOperation" -> runGetterBridge(result) {
+                    nativeLib.readOperation(readOperationRequest(call))
+                }
+
+                "runtimeOperation" -> runGetterBridge(result, emitRuntimeNotifications = true) {
+                    ensureBridgeInitialized()
+                    nativeLib.runtimeOperation(runtimeOperationRequest(call))
+                }
+
+                "jsonRpc" -> runGetterBridge(result) {
+                    val args = call.arguments as? Map<*, *>
+                        ?: throw IllegalArgumentException("jsonRpc arguments are required")
+                    val request = args["request"] as? String
+                        ?: throw IllegalArgumentException("request is required")
+                    ensureBridgeInitialized()
+                    nativeLib.jsonRpc(getterDataDir().absolutePath, request)
+                }
+
+                else -> result.notImplemented()
+            }
+        }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            LEGACY_MIGRATION_CHANNEL,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "prepareLegacyRoomImport" -> {
+                    legacyMigrationExecutor.execute {
+                        try {
+                            val candidate = prepareLegacyRoomImport()
+                            mainHandler.post { result.success(candidate) }
+                        } catch (error: Exception) {
+                            mainHandler.post {
+                                result.error(
+                                    "legacy.prepare_failed",
+                                    error.message ?: "Failed to prepare legacy Room database",
+                                    null,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    private fun launchPlayWebLogin(result: MethodChannel.Result) {
+        if (pendingPlayWebLoginResult != null) {
+            result.success(
+                JSONObject()
+                    .put("ok", false)
+                    .put("error_code", "already_in_progress")
+                    .put("message", "Google sign-in is already open.")
+                    .toString(),
+            )
+            return
+        }
+        pendingPlayWebLoginResult = result
+        @Suppress("DEPRECATION")
+        startActivityForResult(
+            Intent(this, PlayWebLoginActivity::class.java),
+            REQUEST_PLAY_WEB_LOGIN,
+        )
+    }
+
+    private fun launchSafExport(intent: Intent, sourcePath: String, result: MethodChannel.Result) {
+        if (pendingSafExport != null) {
+            result.success(
+                InstallLogic.installResultJson(
+                    installer = "saf_export",
+                    status = "failure",
+                    message = "Another export is already open.",
+                    errorCode = "already_in_progress",
+                ).toString(),
+            )
+            return
+        }
+        pendingSafExport = PendingSafExport(sourcePath, result)
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(intent, REQUEST_SAF_EXPORT)
+        } catch (e: Exception) {
+            pendingSafExport = null
+            result.success(
+                InstallLogic.installResultJson(
+                    installer = "saf_export",
+                    status = "failure",
+                    message = e.message ?: "Cannot open the document picker",
+                    errorCode = "unavailable",
+                ).toString(),
+            )
+        }
+    }
+
+    private fun launchBackupExport(intent: Intent, content: String, result: MethodChannel.Result) {
+        if (pendingBackupExport != null) {
+            result.success(
+                JSONObject()
+                    .put("ok", false)
+                    .put("status", "failure")
+                    .put("error_code", "already_in_progress")
+                    .put("message", "Another backup export is already open.")
+                    .toString(),
+            )
+            return
+        }
+        pendingBackupExport = PendingBackupExport(content, result)
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(intent, REQUEST_BACKUP_EXPORT)
+        } catch (e: Exception) {
+            pendingBackupExport = null
+            result.success(
+                JSONObject()
+                    .put("ok", false)
+                    .put("status", "failure")
+                    .put("error_code", "unavailable")
+                    .put("message", e.message ?: "Cannot open the document picker")
+                    .toString(),
+            )
+        }
+    }
+
+    private fun launchBackupImport(intent: Intent, result: MethodChannel.Result) {
+        if (pendingBackupImport != null) {
+            result.success(
+                JSONObject()
+                    .put("ok", false)
+                    .put("status", "failure")
+                    .put("error_code", "already_in_progress")
+                    .put("message", "Another backup import is already open.")
+                    .toString(),
+            )
+            return
+        }
+        pendingBackupImport = result
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(intent, REQUEST_BACKUP_IMPORT)
+        } catch (e: Exception) {
+            pendingBackupImport = null
+            result.success(
+                JSONObject()
+                    .put("ok", false)
+                    .put("status", "failure")
+                    .put("error_code", "unavailable")
+                    .put("message", e.message ?: "Cannot open the document picker")
+                    .toString(),
+            )
+        }
+    }
+
+    private var pendingNotificationPermission: MethodChannel.Result? = null
+
+    private fun requestNotificationPermission(result: MethodChannel.Result) {
+        if (android.os.Build.VERSION.SDK_INT < 33 || UpdateNotifications.permissionGranted(this)) {
+            result.success(UpdateNotifications.permissionStatusJson(this, requested = false).toString())
+            return
+        }
+        pendingNotificationPermission?.success(
+            UpdateNotifications.permissionStatusJson(this, requested = false).toString(),
+        )
+        pendingNotificationPermission = result
+        try {
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), REQUEST_POST_NOTIFICATIONS)
+        } catch (e: Exception) {
+            pendingNotificationPermission = null
+            result.success(UpdateNotifications.permissionStatusJson(this, requested = false).toString())
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        if (requestCode == REQUEST_POST_NOTIFICATIONS) {
+            val pending = pendingNotificationPermission
+            pendingNotificationPermission = null
+            if (pending != null) {
+                val handler = hostBridgeHandler
+                if (handler != null) {
+                    handler.completeNotificationPermissionRequest(pending)
+                } else {
+                    pending.success(UpdateNotifications.permissionStatusJson(this, requested = true).toString())
+                }
+            }
+            return
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        LaunchDestination.record(intent)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == REQUEST_BACKUP_EXPORT) {
+            val pending = pendingBackupExport
+            pendingBackupExport = null
+            if (pending != null) {
+                val handler = hostBridgeHandler
+                if (handler != null) {
+                    handler.completeBackupExport(pending.content, resultCode, data?.data, pending.result)
+                } else {
+                    pending.result.success(
+                        JSONObject().put("ok", false).put("status", "cancelled").toString(),
+                    )
+                }
+            }
+            return
+        }
+        if (requestCode == REQUEST_BACKUP_IMPORT) {
+            val pending = pendingBackupImport
+            pendingBackupImport = null
+            if (pending != null) {
+                val handler = hostBridgeHandler
+                if (handler != null) {
+                    handler.completeBackupImport(resultCode, data?.data, pending)
+                } else {
+                    pending.success(
+                        JSONObject().put("ok", false).put("status", "cancelled").toString(),
+                    )
+                }
+            }
+            return
+        }
+        if (requestCode == REQUEST_SAF_EXPORT) {
+            val pending = pendingSafExport
+            pendingSafExport = null
+            if (pending != null) {
+                val handler = hostBridgeHandler
+                if (handler != null) {
+                    handler.completeSafExport(pending.sourcePath, resultCode, data?.data, pending.result)
+                } else {
+                    pending.result.success(ArtifactExport.exportCancelledJson().toString())
+                }
+            }
+            return
+        }
+        if (requestCode == REQUEST_PLAY_WEB_LOGIN) {
+            val pending = pendingPlayWebLoginResult
+            pendingPlayWebLoginResult = null
+            if (pending != null) {
+                val email = data?.getStringExtra(PlayWebLoginActivity.EXTRA_EMAIL)
+                val oauthToken = data?.getStringExtra(PlayWebLoginActivity.EXTRA_OAUTH_TOKEN)
+                val handler = hostBridgeHandler
+                if (handler != null) {
+                    handler.completePlayWebLogin(resultCode, email, oauthToken, pending)
+                } else {
+                    pending.success(
+                        JSONObject()
+                            .put("ok", false)
+                            .put("cancelled", resultCode != Activity.RESULT_OK)
+                            .put("error_code", "unavailable")
+                            .put("message", "Host bridge is no longer active.")
+                            .toString(),
+                    )
+                }
+            }
+            return
+        }
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+    }
+
+    override fun onDestroy() {
+        pendingPlayWebLoginResult?.let { pending ->
+            pendingPlayWebLoginResult = null
+            pending.success(
+                JSONObject()
+                    .put("ok", false)
+                    .put("cancelled", true)
+                    .put("error_code", "cancelled")
+                    .put("message", "Host activity was destroyed.")
+                    .toString(),
+            )
+        }
+        pendingSafExport?.let { pending ->
+            pendingSafExport = null
+            pending.result.success(ArtifactExport.exportCancelledJson().toString())
+        }
+        hostBridgeHandler?.dispose()
+        hostBridgeHandler = null
+        legacyMigrationExecutor.shutdown()
+        getterBridgeExecutor.shutdown()
+        super.onDestroy()
+    }
+
+    private fun runGetterBridge(
+        result: MethodChannel.Result,
+        emitRuntimeNotifications: Boolean = false,
+        operation: () -> String,
+    ) {
+        getterBridgeExecutor.execute {
+            try {
+                val response = operation()
+                val notifications = if (emitRuntimeNotifications) {
+                    drainRuntimeNotificationEvents()
+                } else {
+                    emptyList<String>()
+                }
+                mainHandler.post {
+                    result.success(response)
+                    emitRuntimeNotifications(notifications)
+                }
+            } catch (error: UnsatisfiedLinkError) {
+                mainHandler.post {
+                    result.error(
+                        "bridge.native_unavailable",
+                        error.message ?: "Getter native bridge is unavailable",
+                        null,
+                    )
+                }
+            } catch (error: Exception) {
+                mainHandler.post {
+                    result.error(
+                        "bridge.call_failed",
+                        error.message ?: "Getter native bridge call failed",
+                        null,
+                    )
+                }
+            }
+        }
+    }
+
+    private fun previewInstalledAutogenRequest(call: MethodCall): String {
+        val args = call.arguments as? Map<*, *> ?: emptyMap<Any?, Any?>()
+        return JSONObject(GetterBridgeRequestBuilder.installedAutogenPreviewRequest(args))
+            .put("data_dir", getterDataDir().absolutePath)
+            .toString()
+    }
+
+    private fun applyInstalledAutogenRequest(call: MethodCall): String {
+        val args = call.arguments as? Map<*, *> ?: emptyMap<Any?, Any?>()
+        return JSONObject(GetterBridgeRequestBuilder.autogenApplyRequest(args))
+            .put("data_dir", getterDataDir().absolutePath)
+            .toString()
+    }
+
+    private fun previewGithubAutogenRequest(call: MethodCall): String {
+        val args = call.arguments as? Map<*, *> ?: emptyMap<Any?, Any?>()
+        return JSONObject(GetterBridgeRequestBuilder.githubAutogenPreviewRequest(args))
+            .put("data_dir", getterDataDir().absolutePath)
+            .toString()
+    }
+
+    private fun applyGithubAutogenRequest(call: MethodCall): String {
+        val args = call.arguments as? Map<*, *> ?: emptyMap<Any?, Any?>()
+        return JSONObject(GetterBridgeRequestBuilder.autogenApplyRequest(args))
+            .put("data_dir", getterDataDir().absolutePath)
+            .toString()
+    }
+
+    private fun previewFdroidAutogenRequest(call: MethodCall): String {
+        val args = call.arguments as? Map<*, *> ?: emptyMap<Any?, Any?>()
+        return JSONObject(GetterBridgeRequestBuilder.fdroidAutogenPreviewRequest(args))
+            .put("data_dir", getterDataDir().absolutePath)
+            .toString()
+    }
+
+    private fun applyFdroidAutogenRequest(call: MethodCall): String {
+        val args = call.arguments as? Map<*, *> ?: emptyMap<Any?, Any?>()
+        return JSONObject(GetterBridgeRequestBuilder.autogenApplyRequest(args))
+            .put("data_dir", getterDataDir().absolutePath)
+            .toString()
+    }
+
+    private fun importLegacyRoomDatabaseRequest(call: MethodCall): String {
+        val args = call.arguments as? Map<*, *> ?: emptyMap<Any?, Any?>()
+        val databasePath = args["database_path"] as? String
+            ?: throw IllegalArgumentException("database_path is required")
+        return JSONObject()
+            .put("data_dir", getterDataDir().absolutePath)
+            .put("database_path", databasePath)
+            .toString()
+    }
+
+    private fun legacyReportListRequest(): String {
+        return JSONObject()
+            .put("data_dir", getterDataDir().absolutePath)
+            .toString()
+    }
+
+    private fun readOperationRequest(call: MethodCall): String {
+        val args = call.arguments as? Map<*, *>
+            ?: throw IllegalArgumentException("read operation arguments are required")
+        return JSONObject(GetterBridgeRequestBuilder.readOperationRequest(args))
+            .put("data_dir", getterDataDir().absolutePath)
+            .toString()
+    }
+
+    private fun runtimeOperationRequest(call: MethodCall): String {
+        val args = call.arguments as? Map<*, *>
+            ?: throw IllegalArgumentException("runtime operation arguments are required")
+        return JSONObject(GetterBridgeRequestBuilder.runtimeOperationRequest(args))
+            .put("data_dir", getterDataDir().absolutePath)
+            .toString()
+    }
+
+    private fun emitRuntimeNotifications() {
+        getterBridgeExecutor.execute {
+            val notifications = drainRuntimeNotificationEvents()
+            mainHandler.post { emitRuntimeNotifications(notifications) }
+        }
+    }
+
+    private fun emitRuntimeNotifications(notifications: List<String>) {
+        val sink = runtimeEventSink ?: return
+        for (notification in notifications) {
+            sink.success(notification)
+        }
+    }
+
+    private fun drainRuntimeNotificationEvents(): List<String> {
+        return try {
+            val envelope = JSONObject(nativeLib.drainRuntimeNotifications())
+            if (!envelope.optBoolean("ok", false)) {
+                return emptyList()
+            }
+            val notifications = envelope
+                .getJSONObject("data")
+                .getJSONArray("notifications")
+            List(notifications.length()) { index -> notifications.getJSONObject(index).toString() }
+        } catch (_: UnsatisfiedLinkError) {
+            emptyList()
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun ensureBridgeInitialized() {
+        if (!bridgeInitialized) {
+            nativeLib.initializeBridge(applicationContext)
+            bridgeInitialized = true
+        }
+    }
+
+    private fun withGetterDataDir(requestJson: String): String = JSONObject(requestJson)
+        .put("data_dir", getterDataDir().absolutePath)
+        .toString()
+
+    private fun getterDataDir(): File = File(filesDir, "getter")
+
+    private fun prepareLegacyRoomImport(): Map<String, Any?> {
+        val destination = File(
+            File(filesDir, "getter-imports/legacy-room"),
+            LEGACY_ROOM_DB_NAME,
+        )
+        return LegacyRoomImportPreparer()
+            .prepare(getDatabasePath(LEGACY_ROOM_DB_NAME), destination)
+            .toMethodChannelResult()
+    }
+
+    private companion object {
+        const val GETTER_BRIDGE_CHANNEL = "net.xzos.upgradeall/getter_bridge"
+        const val RUNTIME_NOTIFICATION_CHANNEL = "net.xzos.upgradeall/runtime_notifications"
+        const val LEGACY_MIGRATION_CHANNEL = "net.xzos.upgradeall/legacy_migration"
+        const val LEGACY_ROOM_DB_NAME = "app_metadata_database.db"
+        const val REQUEST_PLAY_WEB_LOGIN = 4091
+        const val REQUEST_SAF_EXPORT = 4092
+        const val REQUEST_POST_NOTIFICATIONS = 4093
+        const val REQUEST_BACKUP_EXPORT = 4094
+        const val REQUEST_BACKUP_IMPORT = 4095
+    }
+}

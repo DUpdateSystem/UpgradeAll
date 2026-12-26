@@ -1,72 +1,235 @@
 extern crate jni;
 
+#[cfg(target_os = "android")]
+use getter::core::provider_setup::{SecretStore, SecretStoreError};
+use getter::operations::autogen::{self, AutogenAcceptance, AutogenOperationError};
+use getter::operations::fdroid_autogen;
+use getter::operations::fdroid_catalog::{self, FdroidEndpointConfig};
+use getter::operations::github_autogen;
+#[cfg(any(target_os = "android", test))]
+use getter::operations::google_play::{self, GooglePlayBridgeError, GooglePlayBridgeResponse};
+#[cfg(target_os = "android")]
+use getter::operations::google_play::{GooglePlayBridgeRequest, GooglePlayBridgeTransport};
+use getter::operations::legacy_room::{self, LegacyRoomOperationError};
+use getter::operations::onboarding::{self, SetupAcceptance, SetupPreview};
+use getter::operations::provider_cache::{ProviderCacheMode, ProviderCacheSource};
+#[cfg(target_os = "android")]
+use getter::operations::provider_secrets;
+use getter::operations::provider_setup_host::ProviderSetupHost;
+#[cfg(target_os = "android")]
+use getter::operations::provider_setup_host::{
+    DefaultHostCapabilities, DefaultSetupActionHandler, HostCapabilityProvider, SetupActionHandler,
+};
+use getter::operations::provider_setup_rpc;
+use getter::operations::read_model::{self, ReadModelOperationError};
+use getter::operations::runtime as runtime_operations;
+use getter::operations::startup as startup_operations;
 use getter::rpc::server::run_server_hanging;
 #[cfg(target_os = "android")]
 use getter::rustls_platform_verifier;
-use jni::objects::{JClass, JObject, JString, JValue};
+use jni::objects::{JObject, JString, JValue};
 use jni::JNIEnv;
+use serde::Deserialize;
+use serde_json::{json, Value};
+use std::collections::{BTreeMap, VecDeque};
+use std::path::{Path, PathBuf};
 use std::sync::mpsc::channel;
+use std::sync::{Arc, Mutex, OnceLock, RwLock};
 use std::thread;
+use upgradeall_platform_adapter::InstalledInventoryScanOptions;
+#[cfg(target_os = "android")]
+use upgradeall_platform_adapter::PlatformAdapter;
+
+const MAIN_DB_FILE: &str = "main.db";
+const CACHE_DB_FILE: &str = "cache.db";
+const MAX_RUNTIME_NOTIFICATION_QUEUE: usize = 64;
+
+static GETTER_RUNTIME: OnceLock<Mutex<getter::core::runtime::GetterRuntime>> = OnceLock::new();
+static RUNTIME_NOTIFICATIONS: OnceLock<Mutex<VecDeque<Value>>> = OnceLock::new();
+
+#[derive(Debug, Deserialize)]
+struct PreviewInstalledAutogenRequest {
+    data_dir: PathBuf,
+    #[serde(default)]
+    scan_options: InstalledInventoryScanOptions,
+}
+
+#[derive(Debug, Deserialize)]
+struct ApplyInstalledAutogenRequest {
+    data_dir: PathBuf,
+    preview: Value,
+    #[serde(default)]
+    acceptance: ApplyAutogenAcceptance,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PreviewFreshInstallSetupRequest {
+    data_dir: PathBuf,
+    #[serde(default)]
+    scan_options: InstalledInventoryScanOptions,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ApplyFreshInstallSetupRequest {
+    data_dir: PathBuf,
+    preview_id: String,
+    #[serde(default)]
+    accepted_package_ids: Option<Vec<String>>,
+    #[serde(default)]
+    accept_all: bool,
+}
+
+#[derive(Debug, Deserialize)]
+struct PreviewFdroidAutogenRequest {
+    data_dir: PathBuf,
+    #[serde(default)]
+    payload: Value,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RefreshDefaultFdroidCatalogCacheRequest {
+    data_dir: PathBuf,
+}
+
+#[derive(Debug, Deserialize)]
+struct ApplyFdroidAutogenRequest {
+    data_dir: PathBuf,
+    preview: Value,
+    #[serde(default)]
+    acceptance: ApplyAutogenAcceptance,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PreviewGithubAutogenRequest {
+    data_dir: PathBuf,
+    owner: String,
+    repo: String,
+    android_package: String,
+    #[serde(default)]
+    display_name: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+struct ApplyGithubAutogenRequest {
+    data_dir: PathBuf,
+    preview: Value,
+    #[serde(default)]
+    acceptance: ApplyAutogenAcceptance,
+}
+
+#[derive(Debug, Deserialize)]
+struct ImportLegacyRoomDatabaseRequest {
+    data_dir: PathBuf,
+    database_path: PathBuf,
+}
+
+#[derive(Debug, Deserialize)]
+struct LegacyReportListRequest {
+    data_dir: PathBuf,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct StartupRequest {
+    data_dir: PathBuf,
+    #[serde(default)]
+    scan_options: InstalledInventoryScanOptions,
+}
+
+#[derive(Debug, Deserialize)]
+struct ReadOperationRequest {
+    data_dir: PathBuf,
+    operation: String,
+    #[serde(default)]
+    payload: Value,
+}
+
+#[derive(Debug, Deserialize)]
+struct RuntimeOperationRequest {
+    operation: String,
+    #[serde(default)]
+    payload: Value,
+    #[serde(default)]
+    data_dir: Option<PathBuf>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PrepareInstallRequest {
+    data_dir: PathBuf,
+    package_id: getter::core::PackageId,
+}
+
+#[derive(Debug, Default, Deserialize)]
+struct ApplyAutogenAcceptance {
+    #[serde(default)]
+    mode: Option<String>,
+    #[serde(default)]
+    package_ids: Vec<getter::core::PackageId>,
+}
 
 #[no_mangle]
 pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_runServer<'local>(
     mut env: JNIEnv<'local>,
-    _: JClass<'local>,
-    _context: JObject,
+    _: JObject<'local>,
+    context: JObject<'local>,
     callback: JObject<'local>,
 ) -> JString<'local> {
-    // Initialize the certificate verifier for future use.
-    // https://github.com/rustls/rustls-platform-verifier/tree/3edb4d278215a8603020351b8b519d907a26041f?tab=readme-ov-file#crate-initialization
-    #[cfg(target_os = "android")]
-    match rustls_platform_verifier::android::init_hosted(&mut env, _context) {
-        Ok(_) => {}
-        Err(e) => {
-            return env
-                .new_string(format!("Error initializing certificate verifier: {}", e))
-                .expect("Failed to create Java string");
-        }
+    if let Err(error) = init_android_integrations(&mut env, &context) {
+        return java_string_or_fallback(&mut env, error);
     }
-    let (url_tx, url_rx) = channel();
-    let (completion_tx, completion_rx) = channel::<Option<String>>();
+
+    let (startup_tx, startup_rx) = channel::<Result<String, String>>();
     thread::spawn(move || {
         let runtime = match tokio::runtime::Runtime::new() {
             Ok(rt) => rt,
             Err(e) => {
-                let err_msg = format!("Error creating Tokio runtime: {}", e);
-                completion_tx.send(Some(err_msg)).unwrap();
+                let _ = startup_tx.send(Err(format!("Error creating Tokio runtime: {}", e)));
                 return;
             }
         };
         runtime.block_on(async move {
             let address = "127.0.0.1:0";
-            match run_server_hanging(address, |url| {
-                url_tx.send(url.to_string()).unwrap();
+            let startup_error_tx = startup_tx.clone();
+            if let Err(e) = run_server_hanging(address, move |url| {
+                startup_tx
+                    .send(Ok(url.to_string()))
+                    .map_err(|_| getter::rpc::server::RpcServerError::StartupCallback)?;
                 Ok(())
             })
             .await
             {
-                Ok(_) => completion_tx.send(None).unwrap(), // No error, send completion signal
-                Err(e) => {
-                    let err_msg = format!("Error running server: {}", e);
-                    completion_tx.send(Some(err_msg)).unwrap();
-                }
+                // If startup failed before the URL callback, report it to JNI.
+                // If startup succeeded, NativeLib.runServer has already returned
+                // to Kotlin and the placeholder server intentionally lives for
+                // the lifetime of this background thread.
+                let _ = startup_error_tx.send(Err(format!("Error running server: {}", e)));
             }
         });
     });
-    let url = match url_rx.recv() {
-        Ok(url) => url,
+    let url = match startup_rx.recv() {
+        Ok(Ok(url)) => url,
+        Ok(Err(error)) => {
+            return java_string_or_fallback(&mut env, error);
+        }
         Err(e) => {
-            return env
-                .new_string(format!("Error receiving URL from server thread: {}", e))
-                .expect("Failed to create Java string");
+            return java_string_or_fallback(
+                &mut env,
+                format!("Error receiving URL from server thread: {}", e),
+            );
         }
     };
     let jurl = match env.new_string(url) {
         Ok(jurl) => jurl,
         Err(e) => {
-            return env
-                .new_string(format!("Error creating URL Java string: {}", e))
-                .expect("Failed to create Java string");
+            return java_string_or_fallback(
+                &mut env,
+                format!("Error creating URL Java string: {e}"),
+            );
         }
     };
     let call_result = env.call_method(
@@ -77,23 +240,2757 @@ pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_runServer<'local>(
     );
 
     if let Err(e) = call_result {
-        return env
-            .new_string(format!("JNI call error: {}", e))
-            .expect("Failed to create Java string");
+        return java_string_or_fallback(&mut env, format!("JNI call error: {e}"));
     }
 
-    let error = match completion_rx.recv() {
-        Ok(error) => error,
-        Err(e) => {
-            return env
-                .new_string(format!("Error receiving error from server thread: {}", e))
-                .expect("Failed to create Java string");
+    java_string_or_fallback(&mut env, "")
+}
+
+#[no_mangle]
+pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_initializeBridge<'local>(
+    mut env: JNIEnv<'local>,
+    _: JObject<'local>,
+    context: JObject<'local>,
+) -> JString<'local> {
+    let response = match init_android_integrations(&mut env, &context) {
+        Ok(()) => {
+            init_getter_runtime();
+            success_envelope("bridge initialize", json!({ "initialized": true }))
+        }
+        Err(error) => error_envelope(
+            "bridge initialize",
+            "bridge.initialize_error",
+            "Getter native bridge initialization failed",
+            Some(error),
+        ),
+    };
+    java_string_or_fallback(&mut env, response)
+}
+
+#[no_mangle]
+pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_previewInstalledAutogen<'local>(
+    mut env: JNIEnv<'local>,
+    _: JObject<'local>,
+    context: JObject<'local>,
+    request_json: JString<'local>,
+) -> JString<'local> {
+    let command = "autogen installed preview";
+    let response = match jstring_to_string(&mut env, &request_json)
+        .and_then(|raw| preview_installed_autogen(&mut env, &context, &raw))
+    {
+        Ok(data) => success_envelope(command, data),
+        Err(error) => operation_error_envelope(command, error),
+    };
+    java_string_or_fallback(&mut env, response)
+}
+
+#[no_mangle]
+pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_previewFreshInstallSetup<'local>(
+    mut env: JNIEnv<'local>,
+    _: JObject<'local>,
+    context: JObject<'local>,
+    request_json: JString<'local>,
+) -> JString<'local> {
+    let command = "setup preview";
+    let response = match jstring_to_string(&mut env, &request_json)
+        .and_then(|raw| preview_fresh_install_setup(&mut env, &context, &raw))
+    {
+        Ok(data) => success_envelope(command, data),
+        Err(error) => operation_error_envelope(command, error),
+    };
+    java_string_or_fallback(&mut env, response)
+}
+
+#[no_mangle]
+pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_applyFreshInstallSetup<'local>(
+    mut env: JNIEnv<'local>,
+    _: JObject<'local>,
+    request_json: JString<'local>,
+) -> JString<'local> {
+    let command = "setup apply";
+    let response = match jstring_to_string(&mut env, &request_json)
+        .and_then(|raw| apply_fresh_install_setup(&raw))
+    {
+        Ok(data) => success_envelope(command, data),
+        Err(error) => operation_error_envelope(command, error),
+    };
+    java_string_or_fallback(&mut env, response)
+}
+
+#[no_mangle]
+pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_previewInstalledFdroidAutogen<
+    'local,
+>(
+    mut env: JNIEnv<'local>,
+    _: JObject<'local>,
+    context: JObject<'local>,
+    request_json: JString<'local>,
+) -> JString<'local> {
+    let command = "autogen installed fdroid preview";
+    let response = match jstring_to_string(&mut env, &request_json)
+        .and_then(|raw| preview_installed_fdroid_autogen(&mut env, &context, &raw))
+    {
+        Ok(data) => success_envelope(command, data),
+        Err(error) => operation_error_envelope(command, error),
+    };
+    java_string_or_fallback(&mut env, response)
+}
+
+#[no_mangle]
+pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_applyInstalledAutogen<'local>(
+    mut env: JNIEnv<'local>,
+    _: JObject<'local>,
+    request_json: JString<'local>,
+) -> JString<'local> {
+    let command = "autogen installed apply";
+    let response = match jstring_to_string(&mut env, &request_json)
+        .and_then(|raw| apply_installed_autogen(&raw))
+    {
+        Ok(data) => success_envelope(command, data),
+        Err(error) => operation_error_envelope(command, error),
+    };
+    java_string_or_fallback(&mut env, response)
+}
+
+#[no_mangle]
+pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_applyInstalledFdroidAutogen<'local>(
+    mut env: JNIEnv<'local>,
+    _: JObject<'local>,
+    request_json: JString<'local>,
+) -> JString<'local> {
+    let command = "autogen installed fdroid apply";
+    let response = match jstring_to_string(&mut env, &request_json)
+        .and_then(|raw| apply_fdroid_autogen(&raw))
+    {
+        Ok(data) => success_envelope(command, data),
+        Err(error) => operation_error_envelope(command, error),
+    };
+    java_string_or_fallback(&mut env, response)
+}
+
+#[no_mangle]
+pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_previewGithubAutogen<'local>(
+    mut env: JNIEnv<'local>,
+    _: JObject<'local>,
+    context: JObject<'local>,
+    request_json: JString<'local>,
+) -> JString<'local> {
+    let command = "autogen github preview";
+    let response = match init_android_integrations(&mut env, &context)
+        .map_err(BridgeOperationError::Initialize)
+        .and_then(|()| jstring_to_string(&mut env, &request_json))
+        .and_then(|raw| preview_github_autogen(&raw))
+    {
+        Ok(data) => success_envelope(command, data),
+        Err(error) => operation_error_envelope(command, error),
+    };
+    java_string_or_fallback(&mut env, response)
+}
+
+#[no_mangle]
+pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_applyGithubAutogen<'local>(
+    mut env: JNIEnv<'local>,
+    _: JObject<'local>,
+    request_json: JString<'local>,
+) -> JString<'local> {
+    let command = "autogen github apply";
+    let response = match jstring_to_string(&mut env, &request_json)
+        .and_then(|raw| apply_github_autogen(&raw))
+    {
+        Ok(data) => success_envelope(command, data),
+        Err(error) => operation_error_envelope(command, error),
+    };
+    java_string_or_fallback(&mut env, response)
+}
+
+#[no_mangle]
+pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_previewFdroidAutogen<'local>(
+    mut env: JNIEnv<'local>,
+    _: JObject<'local>,
+    request_json: JString<'local>,
+) -> JString<'local> {
+    let command = "autogen fdroid preview";
+    let response = match jstring_to_string(&mut env, &request_json)
+        .and_then(|raw| preview_fdroid_autogen(&raw))
+    {
+        Ok(data) => success_envelope(command, data),
+        Err(error) => operation_error_envelope(command, error),
+    };
+    java_string_or_fallback(&mut env, response)
+}
+
+#[no_mangle]
+pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_applyFdroidAutogen<'local>(
+    mut env: JNIEnv<'local>,
+    _: JObject<'local>,
+    request_json: JString<'local>,
+) -> JString<'local> {
+    let command = "autogen fdroid apply";
+    let response = match jstring_to_string(&mut env, &request_json)
+        .and_then(|raw| apply_fdroid_autogen(&raw))
+    {
+        Ok(data) => success_envelope(command, data),
+        Err(error) => operation_error_envelope(command, error),
+    };
+    java_string_or_fallback(&mut env, response)
+}
+
+#[no_mangle]
+pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_refreshDefaultFdroidCatalogCache<
+    'local,
+>(
+    mut env: JNIEnv<'local>,
+    _: JObject<'local>,
+    request_json: JString<'local>,
+) -> JString<'local> {
+    let command = "fdroid catalog refresh";
+    let response = match jstring_to_string(&mut env, &request_json)
+        .and_then(|raw| refresh_default_fdroid_catalog_cache(&raw))
+    {
+        Ok(data) => success_envelope(command, data),
+        Err(error) => operation_error_envelope(command, error),
+    };
+    java_string_or_fallback(&mut env, response)
+}
+
+#[no_mangle]
+pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_runtimeOperation<'local>(
+    mut env: JNIEnv<'local>,
+    _: JObject<'local>,
+    request_json: JString<'local>,
+) -> JString<'local> {
+    let command = "runtime operation";
+    let response = match jstring_to_string(&mut env, &request_json).and_then(runtime_operation) {
+        Ok(data) => success_envelope(command, data),
+        Err(error) => operation_error_envelope(command, error),
+    };
+    java_string_or_fallback(&mut env, response)
+}
+
+#[no_mangle]
+pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_drainRuntimeNotifications<'local>(
+    mut env: JNIEnv<'local>,
+    _: JObject<'local>,
+) -> JString<'local> {
+    let command = "runtime notifications drain";
+    let response = match drain_runtime_notifications() {
+        Ok(data) => success_envelope(command, data),
+        Err(error) => operation_error_envelope(command, error),
+    };
+    java_string_or_fallback(&mut env, response)
+}
+
+#[no_mangle]
+pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_importLegacyRoomDatabase<'local>(
+    mut env: JNIEnv<'local>,
+    _: JObject<'local>,
+    request_json: JString<'local>,
+) -> JString<'local> {
+    let command = "legacy import-room-db";
+    let response = match jstring_to_string(&mut env, &request_json)
+        .and_then(|raw| import_legacy_room_database(&raw))
+    {
+        Ok(data) => success_envelope(command, data),
+        Err(error) => operation_error_envelope(command, error),
+    };
+    java_string_or_fallback(&mut env, response)
+}
+
+#[no_mangle]
+pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_legacyReportList<'local>(
+    mut env: JNIEnv<'local>,
+    _: JObject<'local>,
+    request_json: JString<'local>,
+) -> JString<'local> {
+    let command = "legacy report-list";
+    let response =
+        match jstring_to_string(&mut env, &request_json).and_then(|raw| legacy_report_list(&raw)) {
+            Ok(data) => success_envelope(command, data),
+            Err(error) => operation_error_envelope(command, error),
+        };
+    java_string_or_fallback(&mut env, response)
+}
+
+#[no_mangle]
+pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_startup<'local>(
+    mut env: JNIEnv<'local>,
+    _: JObject<'local>,
+    context: JObject<'local>,
+    request_json: JString<'local>,
+) -> JString<'local> {
+    let command = "startup";
+    let response = match init_android_integrations(&mut env, &context)
+        .map_err(BridgeOperationError::Initialize)
+        .and_then(|()| jstring_to_string(&mut env, &request_json))
+        .and_then(startup_operation)
+    {
+        Ok(data) => success_envelope(command, data),
+        Err(error) => operation_error_envelope(command, error),
+    };
+    java_string_or_fallback(&mut env, response)
+}
+
+#[no_mangle]
+pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_prepareInstall<'local>(
+    mut env: JNIEnv<'local>,
+    _: JObject<'local>,
+    request_json: JString<'local>,
+) -> JString<'local> {
+    let command = "prepare install";
+    let response = match jstring_to_string(&mut env, &request_json).and_then(prepare_install) {
+        Ok(data) => success_envelope(command, data),
+        Err(error) => operation_error_envelope(command, error),
+    };
+    java_string_or_fallback(&mut env, response)
+}
+
+#[no_mangle]
+pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_readOperation<'local>(
+    mut env: JNIEnv<'local>,
+    _: JObject<'local>,
+    request_json: JString<'local>,
+) -> JString<'local> {
+    let command = "read operation";
+    let response = match jstring_to_string(&mut env, &request_json).and_then(read_operation) {
+        Ok(data) => success_envelope(command, data),
+        Err(error) => operation_error_envelope(command, error),
+    };
+    java_string_or_fallback(&mut env, response)
+}
+
+#[no_mangle]
+pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_jsonRpc<'local>(
+    mut env: JNIEnv<'local>,
+    _: JObject<'local>,
+    data_dir: JString<'local>,
+    request: JString<'local>,
+) -> JString<'local> {
+    let response = match (
+        jstring_to_string(&mut env, &data_dir),
+        jstring_to_string(&mut env, &request),
+    ) {
+        (Ok(data_dir), Ok(request)) => json_rpc(&data_dir, &request),
+        (Err(error), _) | (_, Err(error)) => {
+            json_rpc_error_envelope(-32603, &format!("JNI string conversion failed: {error}"))
         }
     };
-    match error {
-        None => env.new_string("").expect("Failed to create Java string"),
-        Some(error) => env
-            .new_string(format!("Error running server: {}", error))
-            .expect("Failed to create Java string"),
+    java_string_or_fallback(&mut env, response)
+}
+
+fn preview_fresh_install_setup(
+    env: &mut JNIEnv<'_>,
+    context: &JObject<'_>,
+    request_json: &str,
+) -> Result<Value, BridgeOperationError> {
+    init_android_integrations(env, context).map_err(BridgeOperationError::Initialize)?;
+    let request: PreviewFreshInstallSetupRequest = serde_json::from_str(request_json)
+        .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
+    let main_db = open_main_db(&request.data_dir)?;
+    let cache_db = open_cache_db(&request.data_dir)?;
+    let scan = scan_installed_inventory(request.scan_options)?;
+    let inventory = serde_json::to_value(&scan.inventory)
+        .and_then(serde_json::from_value)
+        .map_err(|source| BridgeOperationError::PlatformMalformed(source.to_string()))?;
+    let mut value = serde_json::to_value(onboarding::preview_setup(
+        &request.data_dir,
+        &main_db,
+        &cache_db,
+        inventory,
+    )?)
+    .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
+    value["platform"] = json!({
+        "inventory_scan": { "stats": scan.stats, "diagnostics": scan.diagnostics }
+    });
+    Ok(value)
+}
+
+fn apply_fresh_install_setup(request_json: &str) -> Result<Value, BridgeOperationError> {
+    let request: ApplyFreshInstallSetupRequest = serde_json::from_str(request_json)
+        .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
+    let acceptance = match (request.accept_all, request.accepted_package_ids) {
+        (true, None) => SetupAcceptance::AcceptAll,
+        (false, Some(ids)) => SetupAcceptance::Accept(
+            ids.into_iter()
+                .map(|id| {
+                    id.parse().map_err(|source| {
+                        BridgeOperationError::InvalidRequest(format!(
+                            "invalid accepted package id: {source}"
+                        ))
+                    })
+                })
+                .collect::<Result<Vec<_>, _>>()?,
+        ),
+        _ => {
+            return Err(BridgeOperationError::InvalidRequest(
+                "exactly one of accept_all or accepted_package_ids is required".into(),
+            ))
+        }
+    };
+    let main_db = open_main_db(&request.data_dir)?;
+    let preview = SetupPreview {
+        format: "getter-setup-preview".into(),
+        version: 1,
+        preview_id: request.preview_id,
+        candidates: Vec::new(),
+        diagnostics: Vec::new(),
+    };
+    serde_json::to_value(onboarding::apply_setup_preview(
+        &request.data_dir,
+        &main_db,
+        &preview,
+        &acceptance,
+    )?)
+    .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))
+}
+
+fn preview_installed_autogen(
+    env: &mut JNIEnv<'_>,
+    context: &JObject<'_>,
+    request_json: &str,
+) -> Result<Value, BridgeOperationError> {
+    init_android_integrations(env, context).map_err(BridgeOperationError::Initialize)?;
+    let request: PreviewInstalledAutogenRequest = serde_json::from_str(request_json)
+        .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
+    let db = open_main_db(&request.data_dir)?;
+    let scan = scan_installed_inventory(request.scan_options)?;
+    let inventory: getter::core::autogen::InstalledInventory =
+        serde_json::to_value(&scan.inventory)
+            .and_then(serde_json::from_value)
+            .map_err(|source| BridgeOperationError::PlatformMalformed(source.to_string()))?;
+    let plan = autogen::build_installed_autogen_plan(&request.data_dir, &db, &inventory)?;
+    let mut preview = autogen::installed_preview_json(&request.data_dir, &plan)?;
+    if let Some(object) = preview.as_object_mut() {
+        object.insert(
+            "scan".to_owned(),
+            json!({
+                "stats": scan.stats,
+                "diagnostics": scan.diagnostics,
+            }),
+        );
+    }
+    Ok(preview)
+}
+
+fn preview_installed_fdroid_autogen(
+    env: &mut JNIEnv<'_>,
+    context: &JObject<'_>,
+    request_json: &str,
+) -> Result<Value, BridgeOperationError> {
+    init_android_integrations(env, context).map_err(BridgeOperationError::Initialize)?;
+    let request: PreviewInstalledAutogenRequest = serde_json::from_str(request_json)
+        .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
+    let scan = scan_installed_inventory(request.scan_options)?;
+    preview_installed_fdroid_autogen_from_scan(&request.data_dir, scan)
+}
+
+fn preview_installed_fdroid_autogen_from_scan(
+    data_dir: &Path,
+    scan: upgradeall_platform_adapter::InstalledInventoryScanResult,
+) -> Result<Value, BridgeOperationError> {
+    let db = open_main_db(data_dir)?;
+    let cache_db = open_cache_db(data_dir)?;
+    fdroid_catalog::read_or_refresh_fdroid_catalog(
+        &cache_db,
+        FdroidEndpointConfig::default(),
+        ProviderCacheMode::UseCached,
+        || Err("F-Droid catalog cache is empty; refresh provider cache before installed F-Droid autogen preview".to_owned()),
+    )
+    .map_err(|source| BridgeOperationError::Autogen(source.to_string()))?;
+    let inventory: getter::core::autogen::InstalledInventory =
+        serde_json::to_value(&scan.inventory)
+            .and_then(serde_json::from_value)
+            .map_err(|source| BridgeOperationError::PlatformMalformed(source.to_string()))?;
+    let payload = json!({ "installed_inventory": inventory });
+    let mut preview = fdroid_autogen::preview_fdroid_packages_json(
+        data_dir,
+        &db,
+        &cache_db,
+        &payload.to_string(),
+    )?;
+    if let Some(object) = preview.as_object_mut() {
+        object.insert(
+            "scan".to_owned(),
+            json!({
+                "stats": scan.stats,
+                "diagnostics": scan.diagnostics,
+            }),
+        );
+    }
+    Ok(preview)
+}
+
+fn apply_installed_autogen(request_json: &str) -> Result<Value, BridgeOperationError> {
+    let request: ApplyInstalledAutogenRequest = serde_json::from_str(request_json)
+        .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
+    let db = open_main_db(&request.data_dir)?;
+    let preview = autogen::unwrap_preview_payload(request.preview, "installed.preview")?;
+    let acceptance = request.acceptance.into_autogen_acceptance()?;
+    Ok(autogen::apply_installed_preview(
+        &request.data_dir,
+        &db,
+        &preview,
+        &acceptance,
+    )?)
+}
+
+fn preview_fdroid_autogen(request_json: &str) -> Result<Value, BridgeOperationError> {
+    let request: PreviewFdroidAutogenRequest = serde_json::from_str(request_json)
+        .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
+    let db = open_main_db(&request.data_dir)?;
+    let cache_db = open_cache_db(&request.data_dir)?;
+    let payload = if request.payload.is_null() {
+        "{}".to_owned()
+    } else {
+        request.payload.to_string()
+    };
+    Ok(fdroid_autogen::preview_fdroid_packages_json(
+        &request.data_dir,
+        &db,
+        &cache_db,
+        &payload,
+    )?)
+}
+
+fn apply_fdroid_autogen(request_json: &str) -> Result<Value, BridgeOperationError> {
+    let request: ApplyFdroidAutogenRequest = serde_json::from_str(request_json)
+        .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
+    let db = open_main_db(&request.data_dir)?;
+    let preview = autogen::unwrap_preview_payload(request.preview, "fdroid.autogen.preview")?;
+    let acceptance = request.acceptance.into_autogen_acceptance()?;
+    Ok(fdroid_autogen::apply_fdroid_preview_json(
+        &request.data_dir,
+        &db,
+        &preview,
+        &acceptance,
+    )?)
+}
+
+fn preview_github_autogen(request_json: &str) -> Result<Value, BridgeOperationError> {
+    let request: PreviewGithubAutogenRequest = serde_json::from_str(request_json)
+        .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
+    let db = open_main_db(&request.data_dir)?;
+    let cache_db = open_cache_db(&request.data_dir)?;
+    let payload = json!({
+        "owner": request.owner,
+        "repo": request.repo,
+        "android_package": request.android_package,
+        "display_name": request.display_name,
+    });
+    Ok(github_autogen::preview_github_android_package_json(
+        &request.data_dir,
+        &db,
+        &cache_db,
+        &payload.to_string(),
+    )?)
+}
+
+fn apply_github_autogen(request_json: &str) -> Result<Value, BridgeOperationError> {
+    let request: ApplyGithubAutogenRequest = serde_json::from_str(request_json)
+        .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
+    let db = open_main_db(&request.data_dir)?;
+    let preview = autogen::unwrap_preview_payload(request.preview, "github.autogen.preview")?;
+    let acceptance = request.acceptance.into_autogen_acceptance()?;
+    Ok(github_autogen::apply_github_preview_json(
+        &request.data_dir,
+        &db,
+        &preview,
+        &acceptance,
+    )?)
+}
+
+fn refresh_default_fdroid_catalog_cache(request_json: &str) -> Result<Value, BridgeOperationError> {
+    let request: RefreshDefaultFdroidCatalogCacheRequest = serde_json::from_str(request_json)
+        .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
+    let cache_db = open_cache_db(&request.data_dir)?;
+    let catalog = fdroid_catalog::read_or_refresh_fdroid_catalog(
+        &cache_db,
+        FdroidEndpointConfig::default(),
+        ProviderCacheMode::ForceRefresh,
+        || Ok(default_fdroid_catalog_xml().to_owned()),
+    )
+    .map_err(|source| BridgeOperationError::ProviderCatalog(source.to_string()))?;
+    let release_count: usize = catalog
+        .catalog
+        .apps
+        .iter()
+        .map(|app| app.packages.len())
+        .sum();
+
+    Ok(json!({
+        "operation": "fdroid.catalog.refresh",
+        "provider": "fdroid",
+        "endpoint_id": catalog.endpoint.endpoint_id,
+        "endpoint_url": catalog.endpoint.endpoint_url,
+        "cache_key": catalog.cache_key,
+        "source": provider_cache_source_json(catalog.source),
+        "app_count": catalog.catalog.apps.len(),
+        "release_count": release_count,
+        "source_response_sha512": catalog.source_response_sha512,
+        "provenance_schema_version": catalog.provenance_schema_version,
+        "diagnostics": catalog.diagnostics.iter().map(|diagnostic| {
+            json!({
+                "code": diagnostic.code,
+                "message": diagnostic.message,
+                "cache_key": diagnostic.cache_key,
+                "provider": diagnostic.provider,
+                "stale_fetched_at_unix": diagnostic.stale_fetched_at_unix,
+            })
+        }).collect::<Vec<_>>(),
+    }))
+}
+
+fn provider_cache_source_json(source: ProviderCacheSource) -> &'static str {
+    match source {
+        ProviderCacheSource::Cache => "cache",
+        ProviderCacheSource::Refreshed => "refreshed",
+        ProviderCacheSource::Stale => "stale",
+    }
+}
+
+fn default_fdroid_catalog_xml() -> &'static str {
+    include_str!("../../getter/tests/files/web/f-droid.xml")
+}
+
+fn import_legacy_room_database(request_json: &str) -> Result<Value, BridgeOperationError> {
+    let request: ImportLegacyRoomDatabaseRequest = serde_json::from_str(request_json)
+        .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
+    legacy_room::import_room_db_json(&request.data_dir, &request.database_path)
+        .map_err(BridgeOperationError::from)
+}
+
+fn legacy_report_list(request_json: &str) -> Result<Value, BridgeOperationError> {
+    let request: LegacyReportListRequest = serde_json::from_str(request_json)
+        .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
+    legacy_room::report_list_json(&request.data_dir).map_err(BridgeOperationError::from)
+}
+
+fn init_getter_runtime() -> &'static Mutex<getter::core::runtime::GetterRuntime> {
+    GETTER_RUNTIME.get_or_init(|| {
+        let mut runtime = getter::core::runtime::GetterRuntime::new();
+        runtime.set_notification_sink(|notification| {
+            enqueue_runtime_notification(notification);
+        });
+        Mutex::new(runtime)
+    })
+}
+
+fn runtime_notification_queue() -> &'static Mutex<VecDeque<Value>> {
+    RUNTIME_NOTIFICATIONS.get_or_init(|| Mutex::new(VecDeque::new()))
+}
+
+fn enqueue_runtime_notification(notification: getter::core::runtime::RuntimeNotification) {
+    let Ok(value) = serde_json::to_value(notification) else {
+        return;
+    };
+    let Ok(mut queue) = runtime_notification_queue().lock() else {
+        return;
+    };
+    if queue.len() >= MAX_RUNTIME_NOTIFICATION_QUEUE {
+        queue.pop_front();
+    }
+    queue.push_back(value);
+}
+
+fn drain_runtime_notifications() -> Result<Value, BridgeOperationError> {
+    let mut queue = runtime_notification_queue()
+        .lock()
+        .map_err(|_| BridgeOperationError::RuntimeNotificationQueuePoisoned)?;
+    let notifications: Vec<Value> = queue.drain(..).collect();
+    Ok(json!({ "notifications": notifications }))
+}
+
+fn startup_operation(request_json: String) -> Result<Value, BridgeOperationError> {
+    startup_operation_with_scanner(&request_json, scan_installed_inventory)
+}
+
+fn startup_operation_with_scanner<F>(
+    request_json: &str,
+    scanner: F,
+) -> Result<Value, BridgeOperationError>
+where
+    F: FnOnce(
+        InstalledInventoryScanOptions,
+    ) -> Result<
+        upgradeall_platform_adapter::InstalledInventoryScanResult,
+        BridgeOperationError,
+    >,
+{
+    let request: StartupRequest = serde_json::from_str(request_json)
+        .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
+    ensure_host_secret_store_registered(&request.data_dir);
+    let scan = scanner(request.scan_options)?;
+    let inventory = serde_json::to_value(&scan.inventory)
+        .and_then(serde_json::from_value)
+        .map_err(|source| BridgeOperationError::PlatformMalformed(source.to_string()))?;
+    let mut snapshot = startup_operations::startup(&request.data_dir, inventory)?;
+    snapshot
+        .diagnostics
+        .extend(scan.diagnostics.into_iter().map(|diagnostic| {
+            startup_operations::StartupDiagnostic {
+                code: diagnostic.code,
+                message: diagnostic.message,
+            }
+        }));
+    let mut value = serde_json::to_value(snapshot)
+        .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
+    value["platform"] = json!({
+        "inventory_scan": {
+            "stats": scan.stats,
+        }
+    });
+    Ok(value)
+}
+
+fn prepare_install(request_json: String) -> Result<Value, BridgeOperationError> {
+    let request: PrepareInstallRequest = serde_json::from_str(&request_json)
+        .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
+    ensure_host_secret_store_registered(&request.data_dir);
+    let handoff =
+        getter::operations::app::prepare_platform_install(&request.data_dir, &request.package_id)
+            .map_err(BridgeOperationError::App)?;
+    serde_json::to_value(handoff)
+        .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))
+}
+
+/// Lists every package directory (`metadata.jsonc`) in each configured
+/// repository, using getter's own `RepositoryPackageDirectoryLayout` loader.
+///
+/// Repository roots follow getter: the `location` from `repos.conf` (relative
+/// locations resolve against `data_dir`), otherwise `{data_dir}/repo/<alias>`.
+/// When the checkout keeps its Lua packages under a `packages/` tree (the
+/// official `UpgradeAll-rules` `lua-packages-v1` layout) and the checkout root
+/// itself holds no package directories, `packages/` is used as the package root.
+fn repository_package_list_json(data_dir: &Path) -> Result<Value, ReadModelOperationError> {
+    use getter::core::repository::{RepositoryPackageDirectoryLayout, REPOSITORY_ROOT_DIR};
+
+    let repos = read_model::repository_list_json(data_dir)?;
+    let mut repositories = Vec::new();
+    let mut packages = Vec::new();
+    for repo in repos["repositories"].as_array().into_iter().flatten() {
+        let Some(id) = repo["id"].as_str() else {
+            continue;
+        };
+        let configured = repo["path"].as_str().filter(|p| !p.trim().is_empty());
+        let root = match configured {
+            Some(path) if Path::new(path).is_absolute() => PathBuf::from(path),
+            Some(path) => data_dir.join(path),
+            None => data_dir.join(REPOSITORY_ROOT_DIR).join(id),
+        };
+        let synced = root.is_dir();
+        let mut count = 0usize;
+        let mut package_root = root.clone();
+        if synced {
+            let mut layout = RepositoryPackageDirectoryLayout::load(&root)
+                .map_err(|e| ReadModelOperationError::Repository(e))?;
+            let nested = root.join("packages");
+            if layout.packages.is_empty() && nested.is_dir() {
+                layout = RepositoryPackageDirectoryLayout::load(&nested)
+                    .map_err(|e| ReadModelOperationError::Repository(e))?;
+                package_root = nested;
+            }
+            for package in &layout.packages {
+                let metadata = layout.package_metadata(package).ok();
+                let display_name = metadata
+                    .as_ref()
+                    .map(|m| m.display_name_for(&package.id))
+                    .unwrap_or_else(|| package.id.to_string());
+                let package_type = metadata.as_ref().map(|m| match &m.package {
+                    getter::core::repository::PackageTypeMetadata::AndroidApp { .. } => {
+                        "android:app"
+                    }
+                    getter::core::repository::PackageTypeMetadata::MagiskModule { .. } => {
+                        "magisk:module"
+                    }
+                    getter::core::repository::PackageTypeMetadata::Generic { .. } => "generic",
+                });
+                packages.push(json!({
+                    "repository_id": id,
+                    "package_id": package.id.to_string(),
+                    "display_name": display_name,
+                    "type": package_type,
+                }));
+                count += 1;
+            }
+        }
+        repositories.push(json!({
+            "id": id,
+            "priority": repo["priority"],
+            "path": root.to_string_lossy(),
+            "package_root": package_root.to_string_lossy(),
+            "synced": synced,
+            "package_count": count,
+        }));
+    }
+    Ok(json!({ "repositories": repositories, "packages": packages }))
+}
+
+fn read_operation(request_json: String) -> Result<Value, BridgeOperationError> {
+    let request: ReadOperationRequest = serde_json::from_str(&request_json)
+        .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
+    let payload = if request.payload.is_null() {
+        "{}".to_owned()
+    } else {
+        request.payload.to_string()
+    };
+    match request.operation.as_str() {
+        "repository_list" => read_model::repository_list_json(&request.data_dir),
+        "tracked_package_list" => read_model::tracked_package_list_json(&request.data_dir),
+        "package_eval" => read_model::package_eval_json(&request.data_dir, &payload),
+        "repository_package_list" => repository_package_list_json(&request.data_dir),
+        other => Err(ReadModelOperationError::InvalidRequest(format!(
+            "unsupported read operation '{other}'"
+        ))),
+    }
+    .map_err(BridgeOperationError::ReadModel)
+}
+
+fn runtime_operation(request_json: String) -> Result<Value, BridgeOperationError> {
+    let runtime = init_getter_runtime();
+    let mut runtime = runtime
+        .lock()
+        .map_err(|_| BridgeOperationError::RuntimePoisoned)?;
+    runtime_operation_with_runtime(&mut runtime, &request_json)
+}
+
+fn runtime_operation_with_runtime(
+    runtime: &mut getter::core::runtime::GetterRuntime,
+    request_json: &str,
+) -> Result<Value, BridgeOperationError> {
+    let request: RuntimeOperationRequest = serde_json::from_str(request_json)
+        .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
+    let payload = if request.payload.is_null() {
+        "{}".to_owned()
+    } else {
+        request.payload.to_string()
+    };
+    match request.operation.as_str() {
+        "task_prepare_install" => {
+            let data_dir = request.data_dir.as_ref().ok_or_else(|| {
+                BridgeOperationError::InvalidRequest(
+                    "data_dir is required for task install preparation".to_owned(),
+                )
+            })?;
+            return task_prepare_install(runtime, data_dir, &payload);
+        }
+        "task_install_result" => return task_install_result_json(runtime, &payload),
+        "update_check_offline_issue_action" => {
+            runtime_operations::issue_action_from_offline_update_check_json(runtime, &payload)
+        }
+        "update_check_package_issue_action" => {
+            let data_dir = request.data_dir.as_ref().ok_or_else(|| {
+                BridgeOperationError::InvalidRequest(
+                    "data_dir is required for package update checks".to_owned(),
+                )
+            })?;
+            ensure_host_secret_store_registered(data_dir);
+            let db = open_main_db(data_dir)?;
+            runtime_operations::issue_action_from_registered_package_json(
+                runtime, data_dir, &db, &payload,
+            )
+        }
+        "task_submit" => {
+            if let Some(data_dir) = request.data_dir.as_ref() {
+                ensure_host_secret_store_registered(data_dir);
+                runtime_operations::submit_action_and_download_json(runtime, data_dir, &payload)
+            } else {
+                runtime_operations::submit_action_json(runtime, &payload)
+            }
+        }
+        "task_get" => runtime_operations::task_get_json(runtime, &payload),
+        "task_list" => runtime_operations::task_list_json(runtime, &payload),
+        "task_start" => runtime_operations::task_start_json(runtime, &payload),
+        "task_download_progress" => {
+            runtime_operations::task_download_progress_json(runtime, &payload)
+        }
+        "task_complete_download" => {
+            runtime_operations::task_complete_download_json(runtime, &payload)
+        }
+        "task_pause" => runtime_operations::task_pause_json(runtime, &payload),
+        "task_resume" => runtime_operations::task_resume_json(runtime, &payload),
+        "task_user_result" => runtime_operations::task_user_result_json(runtime, &payload),
+        "task_cancel" => runtime_operations::task_cancel_json(runtime, &payload),
+        "task_retry" => {
+            if let Some(data_dir) = request.data_dir.as_ref() {
+                ensure_host_secret_store_registered(data_dir);
+                runtime_operations::task_retry_download_json(runtime, data_dir, &payload)
+            } else {
+                runtime_operations::task_retry_json(runtime, &payload)
+            }
+        }
+        "task_remove" => runtime_operations::task_remove_json(runtime, &payload),
+        "task_clean" => runtime_operations::task_clean_json(runtime, &payload),
+        other => Err(runtime_operations::RuntimeOperationError::InvalidRequest(
+            format!("unsupported runtime operation '{other}'"),
+        )),
+    }
+    .map_err(BridgeOperationError::Runtime)
+}
+
+#[derive(Debug, Deserialize)]
+struct TaskPrepareInstallPayload {
+    task_id: String,
+}
+
+/// Returns the verified platform install handoff (Android APK or Magisk module)
+/// for a runtime task that is waiting at the install handoff step.
+fn task_prepare_install(
+    runtime: &getter::core::runtime::GetterRuntime,
+    data_dir: &Path,
+    payload: &str,
+) -> Result<Value, BridgeOperationError> {
+    let request: TaskPrepareInstallPayload = serde_json::from_str(payload)
+        .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
+    if request.task_id.trim().is_empty() {
+        return Err(BridgeOperationError::InvalidRequest(
+            "task_id is required".to_owned(),
+        ));
+    }
+    let handoff = getter::operations::app::prepare_platform_install_for_task(
+        runtime,
+        data_dir,
+        &request.task_id,
+    )
+    .map_err(BridgeOperationError::App)?;
+    serde_json::to_value(handoff)
+        .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))
+}
+
+#[derive(Debug, Deserialize)]
+struct TaskInstallResultPayload {
+    task_id: String,
+    status: String,
+    #[serde(default)]
+    message: Option<String>,
+}
+
+/// Records the platform install outcome for a task waiting at the install
+/// handoff: `succeeded` completes the task, `failed` / `canceled` mark it
+/// failed with the platform message so it can be retried.
+fn task_install_result_json(
+    runtime: &mut getter::core::runtime::GetterRuntime,
+    payload: &str,
+) -> Result<Value, BridgeOperationError> {
+    let request: TaskInstallResultPayload = serde_json::from_str(payload)
+        .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
+    let (result, default_reason) = match request.status.as_str() {
+        "succeeded" | "success" => (getter::core::runtime::UserResult::Accepted, None),
+        "canceled" | "cancelled" | "aborted" => (
+            getter::core::runtime::UserResult::Rejected,
+            Some("Install was cancelled"),
+        ),
+        "failed" | "failure" => (
+            getter::core::runtime::UserResult::Rejected,
+            Some("Install failed"),
+        ),
+        other => {
+            return Err(BridgeOperationError::InvalidRequest(format!(
+                "unsupported install result status '{other}'"
+            )))
+        }
+    };
+    let reason = request
+        .message
+        .as_deref()
+        .filter(|message| !message.trim().is_empty())
+        .or(default_reason);
+    let user_payload = json!({
+        "task_id": request.task_id,
+        "result": match result {
+            getter::core::runtime::UserResult::Accepted => "accepted",
+            getter::core::runtime::UserResult::Rejected => "rejected",
+        },
+        "reason": reason,
+    })
+    .to_string();
+    runtime_operations::task_user_result_json(runtime, &user_payload)
+        .map_err(BridgeOperationError::Runtime)
+}
+
+impl ApplyAutogenAcceptance {
+    fn into_autogen_acceptance(self) -> Result<AutogenAcceptance, BridgeOperationError> {
+        match self.mode.as_deref().unwrap_or("all") {
+            "all" => Ok(AutogenAcceptance::AcceptAll),
+            "packages" => Ok(AutogenAcceptance::Accept(self.package_ids)),
+            other => Err(BridgeOperationError::InvalidRequest(format!(
+                "unsupported autogen acceptance mode '{other}'"
+            ))),
+        }
+    }
+}
+
+fn json_rpc(data_dir: &str, request: &str) -> String {
+    let trimmed = data_dir.trim();
+    if trimmed.is_empty() {
+        return json_rpc_error_envelope(-32602, "data_dir is required");
+    }
+    let data_dir_path = Path::new(trimmed);
+    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        ensure_host_secret_store_registered(data_dir_path);
+        let is_provider_setup = serde_json::from_str::<Value>(request)
+            .ok()
+            .and_then(|value| {
+                value
+                    .get("method")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned)
+            })
+            .is_some_and(|method| method.starts_with("provider.setup."));
+        if is_provider_setup {
+            let host = provider_setup_host_for_data_dir(data_dir_path);
+            provider_setup_rpc::handle_json_rpc_with_host(&host, request)
+        } else {
+            getter::operations::handle_json_rpc_at(data_dir_path, request)
+        }
+    }));
+    match result {
+        Ok(response) => response,
+        Err(_) => json_rpc_error_envelope(-32603, "getter JSON-RPC panicked"),
+    }
+}
+
+fn json_rpc_error_envelope(code: i64, message: &str) -> String {
+    json!({
+        "jsonrpc": "2.0",
+        "id": Value::Null,
+        "error": {
+            "code": code,
+            "message": message,
+        },
+    })
+    .to_string()
+}
+
+// Compatibility handle only: getter 61f77a2 stores authoritative state in
+// Portage-style text files, while a few getter::operations entrypoints still
+// accept an unused &MainDb parameter.
+fn open_main_db(data_dir: &Path) -> Result<getter::storage::MainDb, BridgeOperationError> {
+    std::fs::create_dir_all(data_dir)
+        .map_err(|source| BridgeOperationError::Storage(source.to_string()))?;
+    getter::storage::CacheDb::open(data_dir.join(CACHE_DB_FILE))?;
+    Ok(getter::storage::MainDb::open(data_dir.join(MAIN_DB_FILE))?)
+}
+
+fn open_cache_db(data_dir: &Path) -> Result<getter::storage::CacheDb, BridgeOperationError> {
+    std::fs::create_dir_all(data_dir)
+        .map_err(|source| BridgeOperationError::Storage(source.to_string()))?;
+    Ok(getter::storage::CacheDb::open(
+        data_dir.join(CACHE_DB_FILE),
+    )?)
+}
+
+fn scan_installed_inventory(
+    options: InstalledInventoryScanOptions,
+) -> Result<upgradeall_platform_adapter::InstalledInventoryScanResult, BridgeOperationError> {
+    #[cfg(target_os = "android")]
+    {
+        let include_magisk = options.include_magisk_modules;
+        let mut result = upgradeall_platform_adapter::android::AndroidPlatformAdapter
+            .scan_installed_inventory(options)
+            .map_err(BridgeOperationError::Platform)?;
+        if include_magisk {
+            match upgradeall_platform_adapter::android::root_modules_list() {
+                Ok(list) if list.status == "ok" => {
+                    let added = list.modules.len() as u32;
+                    for module in list.modules {
+                        result.inventory.items.push(
+                            upgradeall_platform_adapter::InstalledInventoryItem::MagiskModule {
+                                module_id: module.module_id,
+                                name: module.name,
+                                version_name: module.version_name,
+                                version_code: module.version_code,
+                            },
+                        );
+                    }
+                    result.stats.total_seen += added;
+                    result.stats.returned += added;
+                }
+                Ok(list) => {
+                    result
+                        .diagnostics
+                        .push(upgradeall_platform_adapter::PlatformDiagnostic {
+                            code: "magisk.root_unavailable".to_owned(),
+                            message: list
+                                .error
+                                .unwrap_or_else(|| "Root module scan unavailable".to_owned()),
+                            detail: Some(list.status),
+                        });
+                }
+                Err(error) => {
+                    result
+                        .diagnostics
+                        .push(upgradeall_platform_adapter::PlatformDiagnostic {
+                            code: "magisk.root_scan_failed".to_owned(),
+                            message: error.to_string(),
+                            detail: None,
+                        });
+                }
+            }
+        }
+        Ok(result)
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let _ = options;
+        Err(BridgeOperationError::Platform(
+            upgradeall_platform_adapter::PlatformAdapterError::Unsupported {
+                capability: "installed_inventory.android",
+            },
+        ))
+    }
+}
+
+static SETUP_HOSTS_BY_DATA_DIR: OnceLock<RwLock<BTreeMap<PathBuf, Arc<ProviderSetupHost>>>> =
+    OnceLock::new();
+
+fn normalized_data_dir_key(data_dir: &Path) -> PathBuf {
+    let absolute = std::path::absolute(data_dir).unwrap_or_else(|_| data_dir.to_path_buf());
+    let mut normalized = PathBuf::new();
+    for component in absolute.components() {
+        match component {
+            std::path::Component::CurDir => {}
+            std::path::Component::ParentDir => {
+                normalized.pop();
+            }
+            other => normalized.push(other.as_os_str()),
+        }
+    }
+    normalized
+}
+
+#[cfg(target_os = "android")]
+#[derive(Debug, Default)]
+struct AndroidSecretStore;
+
+#[cfg(target_os = "android")]
+impl SecretStore for AndroidSecretStore {
+    fn has(&self, secret_ref: &str) -> Result<bool, SecretStoreError> {
+        upgradeall_platform_adapter::android::secret_store_has(secret_ref)
+            .map_err(map_secret_bridge_error(secret_ref))
+    }
+
+    fn put(&self, secret_ref: &str, value: &str) -> Result<(), SecretStoreError> {
+        upgradeall_platform_adapter::android::secret_store_put(secret_ref, value)
+            .map_err(map_secret_bridge_error(secret_ref))
+    }
+
+    fn delete(&self, secret_ref: &str) -> Result<bool, SecretStoreError> {
+        upgradeall_platform_adapter::android::secret_store_delete(secret_ref)
+            .map_err(map_secret_bridge_error(secret_ref))
+    }
+
+    fn get_for_host(&self, secret_ref: &str) -> Result<Option<String>, SecretStoreError> {
+        upgradeall_platform_adapter::android::secret_store_get_for_host(secret_ref)
+            .map_err(map_secret_bridge_error(secret_ref))
+    }
+}
+
+#[cfg(target_os = "android")]
+fn map_secret_bridge_error(
+    secret_ref: &str,
+) -> impl FnOnce(upgradeall_platform_adapter::SecretBridgeError) -> SecretStoreError + '_ {
+    move |error| match error {
+        upgradeall_platform_adapter::SecretBridgeError::InvalidRef => {
+            SecretStoreError::InvalidRef(secret_ref.to_owned(), "invalid format")
+        }
+        upgradeall_platform_adapter::SecretBridgeError::Unavailable(message) => {
+            SecretStoreError::Unavailable(message)
+        }
+    }
+}
+
+#[cfg(target_os = "android")]
+#[derive(Debug, Default)]
+struct AndroidGooglePlayBridge;
+
+#[cfg(target_os = "android")]
+impl GooglePlayBridgeTransport for AndroidGooglePlayBridge {
+    fn fetch_release(
+        &self,
+        request: &GooglePlayBridgeRequest,
+    ) -> Result<GooglePlayBridgeResponse, GooglePlayBridgeError> {
+        let request_json = serde_json::to_string(request)
+            .map_err(|error| GooglePlayBridgeError::new(format!("encode request: {error}")))?;
+        let response_json =
+            upgradeall_platform_adapter::android::google_play_fetch_release(&request_json)
+                .map_err(|error| GooglePlayBridgeError::new(error.to_string()))?;
+        parse_google_play_bridge_response(&response_json)
+    }
+}
+
+#[cfg(any(target_os = "android", test))]
+fn parse_google_play_bridge_response(
+    response_json: &str,
+) -> Result<GooglePlayBridgeResponse, GooglePlayBridgeError> {
+    serde_json::from_str(response_json)
+        .map_err(|error| GooglePlayBridgeError::new(format!("decode response: {error}")))
+}
+
+#[cfg(target_os = "android")]
+#[derive(Debug, Default)]
+struct AndroidHostCapabilities;
+
+#[cfg(target_os = "android")]
+impl HostCapabilityProvider for AndroidHostCapabilities {
+    fn has_capability(&self, capability_id: &str) -> bool {
+        match capability_id {
+            "play.anonymous_checkin" => {
+                upgradeall_platform_adapter::android::google_play_is_available()
+            }
+            "play.webview_login" => true,
+            "root.detect_module_manager" => true,
+            _ => DefaultHostCapabilities.has_capability(capability_id),
+        }
+    }
+}
+
+#[cfg(target_os = "android")]
+#[derive(Debug, Default)]
+struct AndroidSetupActionHandler;
+
+#[cfg(target_os = "android")]
+impl SetupActionHandler for AndroidSetupActionHandler {
+    fn run_action(&self, data_dir: Option<&Path>, action_id: &str, params: &Value) -> Value {
+        match action_id {
+            "play.anonymous_checkin" => {
+                match upgradeall_platform_adapter::android::google_play_probe_anonymous() {
+                    Ok(raw) => serde_json::from_str(&raw).unwrap_or_else(|error| {
+                        json!({
+                            "ok": false,
+                            "message": format!("Invalid Play probe response: {error}"),
+                        })
+                    }),
+                    Err(error) => json!({
+                        "ok": false,
+                        "message": error.to_string(),
+                    }),
+                }
+            }
+            "root.detect_module_manager" => {
+                match upgradeall_platform_adapter::android::root_modules_detect(false) {
+                    Ok(result) => serde_json::to_value(result).unwrap_or_else(|error| {
+                        json!({
+                            "root": false,
+                            "detected": false,
+                            "error": error.to_string(),
+                        })
+                    }),
+                    Err(error) => json!({
+                        "root": false,
+                        "detected": false,
+                        "error": error.to_string(),
+                    }),
+                }
+            }
+            _ => DefaultSetupActionHandler.run_action(data_dir, action_id, params),
+        }
+    }
+}
+
+#[cfg(target_os = "android")]
+fn host_secret_store() -> Arc<dyn SecretStore> {
+    static STORE: OnceLock<Arc<dyn SecretStore>> = OnceLock::new();
+    Arc::clone(STORE.get_or_init(|| Arc::new(AndroidSecretStore)))
+}
+
+fn ensure_host_secret_store_registered(data_dir: &Path) {
+    #[cfg(target_os = "android")]
+    {
+        provider_secrets::register_secret_store_for_data_dir(data_dir, host_secret_store());
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let _ = data_dir;
+    }
+}
+
+fn provider_setup_host_for_data_dir(data_dir: &Path) -> Arc<ProviderSetupHost> {
+    let key = normalized_data_dir_key(data_dir);
+    let map = SETUP_HOSTS_BY_DATA_DIR.get_or_init(|| RwLock::new(BTreeMap::new()));
+    if let Ok(read) = map.read() {
+        if let Some(host) = read.get(&key) {
+            return Arc::clone(host);
+        }
+    }
+    #[cfg(target_os = "android")]
+    let created = Arc::new(ProviderSetupHost::with_services(
+        Some(data_dir.to_path_buf()),
+        host_secret_store(),
+        Arc::new(AndroidHostCapabilities),
+        Arc::new(AndroidSetupActionHandler),
+    ));
+    #[cfg(not(target_os = "android"))]
+    let created = Arc::new(ProviderSetupHost::new(Some(data_dir.to_path_buf())));
+    if let Ok(mut write) = map.write() {
+        return Arc::clone(write.entry(key).or_insert(created));
+    }
+    created
+}
+
+fn init_android_integrations(env: &mut JNIEnv<'_>, context: &JObject<'_>) -> Result<(), String> {
+    // Initialize Android-hosted Rust platform integrations for future use.
+    // https://github.com/rustls/rustls-platform-verifier/tree/3edb4d278215a8603020351b8b519d907a26041f?tab=readme-ov-file#crate-initialization
+    #[cfg(target_os = "android")]
+    {
+        // rustls-platform-verifier 0.7 dropped `init_hosted`; `init_with_env` takes
+        // jni 0.22 `Env`/`JObject` values. api_proxy stays on jni 0.21, so wrap the
+        // same raw JNI pointers in the jni 0.22 types. Neither wrapper deletes the
+        // local reference or detaches the thread on drop.
+        let raw_env = env.get_raw() as *mut jni_0_22::sys::JNIEnv;
+        let raw_context: jni_0_22::sys::jobject = context.as_raw();
+        // Safety: `raw_env` is the JNIEnv of the current native call on this thread.
+        let mut verifier_env = unsafe { jni_0_22::EnvUnowned::from_raw(raw_env) };
+        let outcome = verifier_env.with_env(|verifier_env| {
+            // Safety: `raw_context` is a valid local reference in this JNI frame.
+            let rustls_context =
+                unsafe { jni_0_22::objects::JObject::from_raw(verifier_env, raw_context) };
+            rustls_platform_verifier::android::init_with_env(verifier_env, rustls_context)
+        });
+        match outcome.into_outcome() {
+            jni_0_22::Outcome::Ok(()) => {}
+            jni_0_22::Outcome::Err(e) => {
+                return Err(format!("Error initializing certificate verifier: {e}"));
+            }
+            jni_0_22::Outcome::Panic(_) => {
+                return Err("Error initializing certificate verifier: panic".to_owned());
+            }
+        }
+
+        let platform_context = env
+            .new_local_ref(context)
+            .map_err(|e| format!("Error creating platform adapter context ref: {e}"))?;
+        upgradeall_platform_adapter::android::init_with_env(env, platform_context)
+            .map_err(|e| format!("Error initializing platform adapter: {e}"))?;
+        google_play::register_google_play_bridge(Some(Arc::new(AndroidGooglePlayBridge)));
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let _ = env;
+        let _ = context;
+    }
+    Ok(())
+}
+
+fn jstring_to_string(
+    env: &mut JNIEnv<'_>,
+    value: &JString<'_>,
+) -> Result<String, BridgeOperationError> {
+    env.get_string(value)
+        .map(|value| value.into())
+        .map_err(|source| BridgeOperationError::Jni(source.to_string()))
+}
+
+fn java_string_or_fallback<'local>(
+    env: &mut JNIEnv<'local>,
+    value: impl AsRef<str>,
+) -> JString<'local> {
+    env.new_string(value.as_ref()).unwrap_or_else(|_| {
+        env.new_string("JNI string allocation failed")
+            .expect("fallback string")
+    })
+}
+
+fn success_envelope(command: &str, data: Value) -> String {
+    json!({
+        "ok": true,
+        "command": command,
+        "data": data,
+        "warnings": [],
+    })
+    .to_string()
+}
+
+fn operation_error_envelope(command: &str, error: BridgeOperationError) -> String {
+    let (code, message, detail) = error.parts();
+    error_envelope(command, code, message, detail)
+}
+
+fn error_envelope(command: &str, code: &str, message: &str, detail: Option<String>) -> String {
+    json!({
+        "ok": false,
+        "command": command,
+        "error": {
+            "code": code,
+            "message": message,
+            "detail": detail,
+        },
+    })
+    .to_string()
+}
+
+#[derive(Debug, thiserror::Error)]
+enum BridgeOperationError {
+    #[error("invalid bridge request: {0}")]
+    InvalidRequest(String),
+    #[error("JNI error: {0}")]
+    Jni(String),
+    #[error("bridge initialization failed: {0}")]
+    Initialize(String),
+    #[error("platform error: {0}")]
+    Platform(#[from] upgradeall_platform_adapter::PlatformAdapterError),
+    #[error("platform inventory response is malformed: {0}")]
+    PlatformMalformed(String),
+    #[error("storage error: {0}")]
+    Storage(String),
+    #[error("repository error: {0}")]
+    Repository(String),
+    #[error("autogen error: {0}")]
+    Autogen(String),
+    #[error(transparent)]
+    Permission(#[from] getter::operations::permissions::PermissionError),
+    #[error("F-Droid catalog provider error: {0}")]
+    ProviderCatalog(String),
+    #[error("migration error: {0}")]
+    Migration(#[from] LegacyRoomOperationError),
+    #[error("app operation error: {0}")]
+    App(#[from] getter::operations::app::AppOperationError),
+    #[error("read model error: {0}")]
+    ReadModel(#[from] ReadModelOperationError),
+    #[error("startup error: {0}")]
+    Startup(#[from] startup_operations::StartupError),
+    #[error("runtime error: {0}")]
+    Runtime(#[from] runtime_operations::RuntimeOperationError),
+    #[error("runtime lock is poisoned")]
+    RuntimePoisoned,
+    #[error("runtime notification queue is poisoned")]
+    RuntimeNotificationQueuePoisoned,
+}
+
+impl BridgeOperationError {
+    fn parts(self) -> (&'static str, &'static str, Option<String>) {
+        match self {
+            Self::InvalidRequest(detail) => (
+                "bridge.invalid_request",
+                "Getter native bridge request is invalid",
+                Some(detail),
+            ),
+            Self::Jni(detail) => (
+                "bridge.jni_error",
+                "Getter native bridge JNI operation failed",
+                Some(detail),
+            ),
+            Self::Initialize(detail) => (
+                "bridge.initialize_error",
+                "Getter native bridge initialization failed",
+                Some(detail),
+            ),
+            Self::Platform(upgradeall_platform_adapter::PlatformAdapterError::Unsupported {
+                capability,
+            }) => (
+                "platform.unsupported",
+                "Android platform capability is unsupported",
+                Some(capability.to_owned()),
+            ),
+            Self::Platform(upgradeall_platform_adapter::PlatformAdapterError::NotInitialized) => (
+                "platform.not_initialized",
+                "Android platform adapter is not initialized",
+                None,
+            ),
+            Self::Platform(upgradeall_platform_adapter::PlatformAdapterError::Jni(detail)) => (
+                "platform.jni_error",
+                "Android platform adapter JNI operation failed",
+                Some(detail),
+            ),
+            Self::Platform(
+                upgradeall_platform_adapter::PlatformAdapterError::MalformedResponse(detail),
+            ) => (
+                "platform.malformed_response",
+                "Android platform adapter response is malformed",
+                Some(detail),
+            ),
+            Self::PlatformMalformed(detail) => (
+                "platform.malformed_response",
+                "Android platform inventory response is malformed",
+                Some(detail),
+            ),
+            Self::Storage(detail) => (
+                "storage.error",
+                "Getter storage operation failed",
+                Some(detail),
+            ),
+            Self::Repository(detail) => (
+                "repository.error",
+                "Getter repository operation failed",
+                Some(detail),
+            ),
+            Self::Permission(getter::operations::permissions::PermissionError::Required(
+                required,
+            )) => (
+                "getter.permission_required",
+                "Getter permission grant is required",
+                Some(getter::operations::permissions::format_permission_required(
+                    &required.missing,
+                )),
+            ),
+            Self::Permission(error) => (
+                "bridge.permission_error",
+                "Getter permission check failed",
+                Some(error.to_string()),
+            ),
+            Self::Autogen(detail) => (
+                "autogen.error",
+                "Getter autogen operation failed",
+                Some(detail),
+            ),
+            Self::ProviderCatalog(detail) => (
+                "provider.fdroid_catalog.error",
+                "F-Droid catalog cache refresh failed",
+                Some(detail),
+            ),
+            Self::App(error) => (
+                error.code(),
+                "Getter platform install preparation failed",
+                Some(error.to_string()),
+            ),
+            Self::Migration(error) => (
+                error.code(),
+                error.message(),
+                error
+                    .detail()
+                    .or_else(|| error.report_path().map(|path| path.display().to_string())),
+            ),
+            Self::ReadModel(error) => (error.code(), error.message(), error.detail()),
+            Self::Startup(error) => (
+                "startup.failed",
+                "Getter startup failed",
+                Some(error.to_string()),
+            ),
+            Self::Runtime(error) => (error.code(), error.message(), error.detail()),
+            Self::RuntimePoisoned => ("runtime.poisoned", "Getter runtime lock is poisoned", None),
+            Self::RuntimeNotificationQueuePoisoned => (
+                "runtime.notification_queue_poisoned",
+                "Getter runtime notification queue is poisoned",
+                None,
+            ),
+        }
+    }
+}
+
+impl From<getter::storage::StorageError> for BridgeOperationError {
+    fn from(value: getter::storage::StorageError) -> Self {
+        Self::Storage(value.to_string())
+    }
+}
+
+impl From<AutogenOperationError> for BridgeOperationError {
+    fn from(value: AutogenOperationError) -> Self {
+        match value {
+            AutogenOperationError::Storage(source) => Self::Storage(source.to_string()),
+            AutogenOperationError::Repository(detail) => Self::Repository(detail),
+            AutogenOperationError::MissingGeneratedRepository { .. } => {
+                Self::Autogen(value.to_string())
+            }
+            AutogenOperationError::Autogen(detail) => Self::Autogen(detail),
+            AutogenOperationError::Permission(error) => Self::Permission(error),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn prepare_install_request_is_strict() {
+        let request: PrepareInstallRequest = serde_json::from_value(json!({
+            "data_dir": "/getter",
+            "package_id": "android/app/com.example.app"
+        }))
+        .unwrap();
+        assert_eq!(request.data_dir, PathBuf::from("/getter"));
+        assert_eq!(
+            request.package_id.to_string(),
+            "android/app/com.example.app"
+        );
+
+        let unknown = serde_json::from_value::<PrepareInstallRequest>(json!({
+            "data_dir": "/getter",
+            "package_id": "android/app/com.example.app",
+            "execute": true
+        }))
+        .unwrap_err();
+        assert!(unknown.to_string().contains("unknown field"));
+    }
+
+    #[test]
+    fn platform_install_handoff_serializes_the_bridge_contract() {
+        use getter::operations::app::{
+            AndroidInstallTarget, PlatformInstallHandoff, PlatformInstallRequest, StagedArtifact,
+        };
+
+        let handoff = PlatformInstallHandoff {
+            format: "getter-platform-install-handoff".into(),
+            version: 1,
+            task_id: None,
+            package_id: "android/app/com.example.app".parse().unwrap(),
+            repository_id: "local".into(),
+            package_version: "1.2.3".into(),
+            request: PlatformInstallRequest::AndroidApk {
+                target: AndroidInstallTarget {
+                    kind: "android".into(),
+                    package_name: "com.example.app".into(),
+                },
+                artifact: StagedArtifact {
+                    name: "app.apk".into(),
+                    path: PathBuf::from("/getter/downloads/app.apk"),
+                    sha256: "a".repeat(64),
+                    status: "downloaded".into(),
+                },
+            },
+        };
+
+        assert_eq!(
+            serde_json::to_value(handoff).unwrap(),
+            json!({
+                "format": "getter-platform-install-handoff",
+                "version": 1,
+                "package_id": "android/app/com.example.app",
+                "repository_id": "local",
+                "package_version": "1.2.3",
+                "request": {
+                    "kind": "android_apk",
+                    "target": {
+                        "kind": "android",
+                        "package_name": "com.example.app"
+                    },
+                    "artifact": {
+                        "name": "app.apk",
+                        "path": "/getter/downloads/app.apk",
+                        "sha256": "a".repeat(64),
+                        "status": "downloaded"
+                    }
+                }
+            })
+        );
+    }
+    use getter::core::{
+        autogen::{FDROID_AUTOGEN_GENERATOR, GITHUB_AUTOGEN_GENERATOR},
+        repository::RepositoryPackageDirectoryLayout,
+        runtime::{PackageVersionLuaObject, SealedActionPlan},
+        RepositoryPriority, UpdateAction,
+    };
+    use std::fs;
+    use std::io::{Read, Write};
+    use std::net::TcpListener;
+    use std::thread;
+
+    const GITHUB_RELEASES_FIXTURE: &str =
+        include_str!("../../getter/tests/files/web/github_api_release.json");
+
+    #[test]
+    fn packages_acceptance_defaults_to_all() {
+        let acceptance = ApplyAutogenAcceptance::default()
+            .into_autogen_acceptance()
+            .expect("acceptance");
+
+        assert!(matches!(acceptance, AutogenAcceptance::AcceptAll));
+    }
+
+    #[test]
+    fn packages_acceptance_preserves_getter_package_ids() {
+        let acceptance = ApplyAutogenAcceptance {
+            mode: Some("packages".to_owned()),
+            package_ids: vec!["android/org.fdroid.fdroid".parse().expect("package id")],
+        }
+        .into_autogen_acceptance()
+        .expect("acceptance");
+
+        match acceptance {
+            AutogenAcceptance::Accept(ids) => {
+                assert_eq!(ids[0].to_string(), "android/org.fdroid.fdroid")
+            }
+            AutogenAcceptance::AcceptAll => panic!("expected explicit package acceptance"),
+        }
+    }
+
+    #[test]
+    fn fdroid_autogen_bridge_preview_and_apply_write_package_directories() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("data");
+        let request = json!({
+            "data_dir": data_dir,
+            "payload": {
+                "index_xml": fdroid_fixture(),
+                "package_names": ["org.fdroid.fdroid"]
+            }
+        });
+
+        let preview = preview_fdroid_autogen(&request.to_string()).expect("F-Droid preview");
+
+        assert_eq!(preview["operation"], "fdroid.autogen.preview");
+        assert_eq!(
+            preview["candidates"][0]["package_id"],
+            "android/f-droid/app/org.fdroid.fdroid"
+        );
+
+        let apply = apply_fdroid_autogen(
+            &json!({
+                "data_dir": data_dir,
+                "preview": preview,
+                "acceptance": { "mode": "packages", "package_ids": ["android/f-droid/app/org.fdroid.fdroid"] }
+            })
+            .to_string(),
+        )
+        .expect("F-Droid apply");
+
+        assert_eq!(apply["applied_count"], 1);
+        assert_eq!(
+            apply["applied"][0]["package_id"],
+            "android/f-droid/app/org.fdroid.fdroid"
+        );
+        let repo_root = temp.path().join("data/repo/autogen");
+        let package_dir = repo_root.join("android/f-droid/app/org.fdroid.fdroid");
+        assert!(package_dir.join("metadata.jsonc").is_file());
+        assert!(package_dir.join("Manifest").is_file());
+        assert!(package_dir.join("9999.lua").is_file());
+        assert!(package_dir.join(".autogen.jsonc").is_file());
+        let record: Value = serde_json::from_str(
+            &std::fs::read_to_string(package_dir.join(".autogen.jsonc")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(record["generator"], FDROID_AUTOGEN_GENERATOR);
+        assert_eq!(record["input"]["package_name"], "org.fdroid.fdroid");
+        let layout = RepositoryPackageDirectoryLayout::load(&repo_root).unwrap();
+        assert!(layout
+            .package(&"android/f-droid/app/org.fdroid.fdroid".parse().unwrap())
+            .is_some());
+    }
+
+    #[test]
+    fn github_autogen_bridge_preview_and_apply_write_package_directories_from_cache() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("data");
+        let cache_db = open_cache_db(&data_dir).unwrap();
+        getter::operations::github_releases::read_or_refresh_github_releases(
+            &cache_db,
+            getter::operations::github_releases::GithubReleaseConfig {
+                api_base_url: getter::operations::github_releases::DEFAULT_GITHUB_API_BASE_URL
+                    .to_owned(),
+                owner: "DUpdateSystem".to_owned(),
+                repo: "UpgradeAll".to_owned(),
+            },
+            ProviderCacheMode::UseCached,
+            || Ok(GITHUB_RELEASES_FIXTURE.to_owned()),
+        )
+        .unwrap();
+
+        let preview = preview_github_autogen(
+            &json!({
+                "data_dir": data_dir,
+                "owner": "DUpdateSystem",
+                "repo": "UpgradeAll",
+                "android_package": "net.xzos.upgradeall",
+                "display_name": "UpgradeAll"
+            })
+            .to_string(),
+        )
+        .expect("GitHub preview");
+
+        assert_eq!(preview["operation"], "github.autogen.preview");
+        assert_eq!(preview["source"], "cache");
+        assert_eq!(
+            preview["candidates"][0]["package_id"],
+            "android/github/DUpdateSystem/UpgradeAll/net.xzos.upgradeall"
+        );
+        assert!(!preview.to_string().contains("releases_json"));
+
+        let apply = apply_github_autogen(
+            &json!({
+                "data_dir": data_dir,
+                "preview": preview,
+                "acceptance": {
+                    "mode": "packages",
+                    "package_ids": ["android/github/DUpdateSystem/UpgradeAll/net.xzos.upgradeall"]
+                }
+            })
+            .to_string(),
+        )
+        .expect("GitHub apply");
+
+        assert_eq!(apply["applied_count"], 1);
+        let repo_root = temp.path().join("data/repo/autogen");
+        let package_dir =
+            repo_root.join("android/github/DUpdateSystem/UpgradeAll/net.xzos.upgradeall");
+        assert!(package_dir.join("metadata.jsonc").is_file());
+        assert!(package_dir.join("Manifest").is_file());
+        assert!(package_dir.join("9999.lua").is_file());
+        assert!(package_dir.join(".autogen.jsonc").is_file());
+        let record: Value = serde_json::from_str(
+            &std::fs::read_to_string(package_dir.join(".autogen.jsonc")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(record["generator"], GITHUB_AUTOGEN_GENERATOR);
+    }
+
+    #[test]
+    fn github_autogen_preview_rejects_product_provider_controls() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("data");
+
+        let error = preview_github_autogen(
+            &json!({
+                "data_dir": data_dir,
+                "owner": "DUpdateSystem",
+                "repo": "UpgradeAll",
+                "android_package": "net.xzos.upgradeall",
+                "releases_json": "[]"
+            })
+            .to_string(),
+        )
+        .unwrap_err();
+
+        let (code, _, detail) = error.parts();
+        assert_eq!(code, "bridge.invalid_request");
+        let detail = detail.unwrap();
+        assert!(detail.contains("unknown field"));
+        assert!(detail.contains("releases_json"));
+    }
+
+    #[test]
+    fn installed_fdroid_preview_reuses_platform_inventory_as_provider_request() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("data");
+        let cache_db = open_cache_db(&data_dir).unwrap();
+        fdroid_catalog::read_or_refresh_fdroid_catalog(
+            &cache_db,
+            FdroidEndpointConfig::default(),
+            ProviderCacheMode::UseCached,
+            || Ok(fdroid_fixture().to_owned()),
+        )
+        .unwrap();
+        let scan = upgradeall_platform_adapter::InstalledInventoryScanResult {
+            inventory: upgradeall_platform_adapter::InstalledInventory::new(vec![
+                upgradeall_platform_adapter::InstalledInventoryItem::AndroidPackage {
+                    package_name: "org.fdroid.fdroid".to_owned(),
+                    label: Some("F-Droid".to_owned()),
+                    version_name: Some("1.20.0".to_owned()),
+                    version_code: Some(1_020_000),
+                },
+            ]),
+            stats: upgradeall_platform_adapter::InstalledInventoryScanStats {
+                total_seen: 2,
+                returned: 1,
+                filtered_system: 1,
+                filtered_self: 0,
+            },
+            diagnostics: vec![upgradeall_platform_adapter::PlatformDiagnostic {
+                code: "platform.note".to_owned(),
+                message: "scan diagnostic".to_owned(),
+                detail: None,
+            }],
+        };
+
+        let preview = preview_installed_fdroid_autogen_from_scan(&data_dir, scan).unwrap();
+
+        assert_eq!(preview["operation"], "fdroid.autogen.preview");
+        assert_eq!(preview["source"], "cache");
+        assert_eq!(preview["scan"]["stats"]["returned"], 1);
+        assert_eq!(preview["scan"]["diagnostics"][0]["code"], "platform.note");
+        assert_eq!(
+            preview["candidates"][0]["package_id"],
+            "android/f-droid/app/org.fdroid.fdroid"
+        );
+    }
+
+    #[test]
+    fn installed_fdroid_preview_requires_cached_catalog() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("data");
+        let scan = upgradeall_platform_adapter::InstalledInventoryScanResult {
+            inventory: upgradeall_platform_adapter::InstalledInventory::new(vec![
+                upgradeall_platform_adapter::InstalledInventoryItem::AndroidPackage {
+                    package_name: "org.fdroid.fdroid".to_owned(),
+                    label: None,
+                    version_name: None,
+                    version_code: None,
+                },
+            ]),
+            stats: upgradeall_platform_adapter::InstalledInventoryScanStats {
+                total_seen: 1,
+                returned: 1,
+                filtered_system: 0,
+                filtered_self: 0,
+            },
+            diagnostics: Vec::new(),
+        };
+
+        let error = preview_installed_fdroid_autogen_from_scan(&data_dir, scan).unwrap_err();
+
+        let detail = error.to_string();
+        assert!(detail.contains("F-Droid catalog cache is empty"));
+        assert!(!detail.contains("index_xml"));
+    }
+
+    #[test]
+    fn default_fdroid_catalog_refresh_populates_installed_preview_cache() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("data");
+        let refresh = refresh_default_fdroid_catalog_cache(
+            &json!({
+                "data_dir": data_dir,
+            })
+            .to_string(),
+        )
+        .expect("refresh default catalog");
+
+        assert_eq!(refresh["operation"], "fdroid.catalog.refresh");
+        assert_eq!(refresh["provider"], "fdroid");
+        assert_eq!(refresh["endpoint_id"], "official");
+        assert_eq!(refresh["source"], "refreshed");
+        assert!(refresh["app_count"].as_u64().unwrap() > 0);
+        assert!(refresh["release_count"].as_u64().unwrap() > 0);
+        assert_eq!(
+            refresh["source_response_sha512"].as_array().unwrap().len(),
+            1
+        );
+        assert_eq!(
+            refresh["provenance_schema_version"],
+            getter::operations::provider_cache::PROVIDER_RESPONSE_PROVENANCE_SCHEMA_V1
+        );
+        assert!(!refresh.to_string().contains("index_xml"));
+
+        let scan = upgradeall_platform_adapter::InstalledInventoryScanResult {
+            inventory: upgradeall_platform_adapter::InstalledInventory::new(vec![
+                upgradeall_platform_adapter::InstalledInventoryItem::AndroidPackage {
+                    package_name: "org.fdroid.fdroid".to_owned(),
+                    label: Some("F-Droid".to_owned()),
+                    version_name: Some("1.20.0".to_owned()),
+                    version_code: Some(1_020_000),
+                },
+            ]),
+            stats: upgradeall_platform_adapter::InstalledInventoryScanStats {
+                total_seen: 1,
+                returned: 1,
+                filtered_system: 0,
+                filtered_self: 0,
+            },
+            diagnostics: Vec::new(),
+        };
+        let preview = preview_installed_fdroid_autogen_from_scan(&data_dir, scan)
+            .expect("installed F-Droid preview after refresh");
+
+        assert_eq!(preview["source"], "cache");
+        assert_eq!(
+            preview["candidates"][0]["package_id"],
+            "android/f-droid/app/org.fdroid.fdroid"
+        );
+    }
+
+    #[test]
+    fn startup_scans_platform_inventory_and_surfaces_stable_scan_facts() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("data");
+        let repo_root = temp.path().join("repo");
+        write_static_update_repo(&repo_root);
+        startup_operations::bootstrap_data_dir(&data_dir).unwrap();
+        let repository_id: getter::core::RepositoryId = "official".parse().unwrap();
+        getter::operations::text_state_store::upsert_repository(
+            &data_dir,
+            &repository_id,
+            Some(&repo_root),
+            Some(RepositoryPriority::DEFAULT),
+            None,
+            false,
+        )
+        .unwrap();
+        getter::operations::text_state_store::upsert_tracked_package(
+            &data_dir,
+            &getter::storage::TrackedPackageUpsert {
+                package_id: "android/org.fdroid.fdroid".parse().unwrap(),
+                enabled: true,
+                favorite: false,
+                pin_version: None,
+                repository_id: Some(repository_id),
+                package_resolution:
+                    getter::storage::StoredPackageResolution::OfficialRepositoryPackage,
+            },
+        )
+        .unwrap();
+        let mut scanned_options = None;
+
+        let snapshot = startup_operation_with_scanner(
+            &json!({
+                "data_dir": data_dir,
+                "scan_options": {"include_system_apps": true, "include_self": false}
+            })
+            .to_string(),
+            |options| {
+                scanned_options = Some(options);
+                Ok(upgradeall_platform_adapter::InstalledInventoryScanResult {
+                    inventory: upgradeall_platform_adapter::InstalledInventory::new(vec![
+                        upgradeall_platform_adapter::InstalledInventoryItem::AndroidPackage {
+                            package_name: "org.fdroid.fdroid".to_owned(),
+                            label: Some("F-Droid".to_owned()),
+                            version_name: Some("2.4.0".to_owned()),
+                            version_code: Some(24),
+                        },
+                    ]),
+                    stats: upgradeall_platform_adapter::InstalledInventoryScanStats {
+                        total_seen: 2,
+                        returned: 1,
+                        filtered_system: 1,
+                        filtered_self: 0,
+                    },
+                    diagnostics: vec![upgradeall_platform_adapter::PlatformDiagnostic {
+                        code: "platform.partial_inventory".to_owned(),
+                        message: "One package could not be inspected".to_owned(),
+                        detail: Some("platform-only detail".to_owned()),
+                    }],
+                })
+            },
+        )
+        .unwrap();
+
+        assert!(scanned_options.unwrap().include_system_apps);
+        assert_eq!(snapshot["apps"][0]["installed_version"], "2.4.0");
+        assert_eq!(
+            snapshot["platform"]["inventory_scan"]["stats"]["returned"],
+            1
+        );
+        assert!(snapshot["diagnostics"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|item| {
+                item["code"] == "platform.partial_inventory"
+                    && item["message"] == "One package could not be inspected"
+                    && item.get("detail").is_none()
+            }));
+    }
+
+    #[test]
+    fn fresh_install_setup_request_contract_rejects_controls_and_ambiguous_acceptance() {
+        let preview_error = serde_json::from_value::<PreviewFreshInstallSetupRequest>(json!({
+            "data_dir": "/tmp/getter",
+            "scan_options": {},
+            "endpoint": "https://evil.invalid/index.xml"
+        }))
+        .unwrap_err();
+        assert!(preview_error.to_string().contains("unknown field"));
+
+        let apply_error = apply_fresh_install_setup(
+            &json!({
+                "data_dir": "/tmp/getter",
+                "preview_id": "opaque",
+                "accept_all": true,
+                "accepted_package_ids": []
+            })
+            .to_string(),
+        )
+        .unwrap_err();
+        assert!(apply_error
+            .to_string()
+            .contains("exactly one of accept_all or accepted_package_ids"));
+    }
+
+    #[test]
+    fn startup_rejects_domain_and_transport_inputs_before_platform_scan() {
+        let temp = tempfile::tempdir().unwrap();
+        for forbidden in [
+            (
+                "inventory",
+                json!({"format": "upgradeall-installed-inventory", "version": 1, "items": []}),
+            ),
+            ("provider", json!("github")),
+            ("cache", json!(true)),
+            ("endpoint", json!("https://example.invalid")),
+            ("transport", json!("live")),
+        ] {
+            let mut request = serde_json::Map::from_iter([
+                ("data_dir".to_owned(), json!(temp.path().join("data"))),
+                ("scan_options".to_owned(), json!({})),
+            ]);
+            request.insert(forbidden.0.to_owned(), forbidden.1);
+
+            let error = startup_operation(Value::Object(request).to_string()).unwrap_err();
+            assert!(
+                matches!(error, BridgeOperationError::InvalidRequest(_)),
+                "{} must be rejected at the startup request boundary: {error}",
+                forbidden.0,
+            );
+        }
+    }
+
+    #[test]
+    fn default_fdroid_catalog_refresh_rejects_provider_controls() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("data");
+        let error = refresh_default_fdroid_catalog_cache(
+            &json!({
+                "data_dir": data_dir,
+                "index_xml": "<fdroid />",
+            })
+            .to_string(),
+        )
+        .unwrap_err();
+
+        let (code, _, detail) = error.parts();
+        assert_eq!(code, "bridge.invalid_request");
+        let detail = detail.unwrap();
+        assert!(detail.contains("unknown field"));
+        assert!(detail.contains("index_xml"));
+    }
+
+    #[test]
+    fn read_operation_lists_repositories_and_evaluates_packages() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("data");
+        let repo_root = temp.path().join("repo");
+        write_static_update_repo(&repo_root);
+        let repository_id: getter::core::RepositoryId = "official".parse().unwrap();
+        getter::operations::text_state_store::upsert_repository(
+            &data_dir,
+            &repository_id,
+            Some(&repo_root),
+            Some(RepositoryPriority::new(0)),
+            None,
+            false,
+        )
+        .unwrap();
+
+        let repositories = read_operation(
+            json!({
+                "operation": "repository_list",
+                "data_dir": data_dir,
+            })
+            .to_string(),
+        )
+        .expect("repository list");
+        assert_eq!(repositories["repositories"][0]["id"], "official");
+
+        let package = read_operation(
+            json!({
+                "operation": "package_eval",
+                "data_dir": data_dir,
+                "payload": { "package_id": "android/org.fdroid.fdroid" }
+            })
+            .to_string(),
+        )
+        .expect("package eval");
+        assert_eq!(package["package"]["id"], "android/org.fdroid.fdroid");
+        assert_eq!(package["package"]["repository"], "official");
+    }
+
+    #[test]
+    fn runtime_dispatcher_issues_action_from_registered_package_update_check() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("data");
+        let repo_root = temp.path().join("repo");
+        write_static_update_repo(&repo_root);
+        let repository_id: getter::core::RepositoryId = "official".parse().unwrap();
+        getter::operations::text_state_store::upsert_repository(
+            &data_dir,
+            &repository_id,
+            Some(&repo_root),
+            Some(RepositoryPriority::new(0)),
+            None,
+            false,
+        )
+        .unwrap();
+        let mut runtime = getter::core::runtime::GetterRuntime::new();
+
+        let issued = runtime_operation_with_runtime(
+            &mut runtime,
+            &json!({
+                "operation": "update_check_package_issue_action",
+                "data_dir": data_dir,
+                "payload": {
+                    "package_id": "android/org.fdroid.fdroid",
+                    "installed_version": "1.0.0"
+                }
+            })
+            .to_string(),
+        )
+        .expect("issue action");
+
+        assert_eq!(issued["package"]["repository"], "official");
+        assert_eq!(issued["update"]["status"], "update_available");
+        assert!(issued["action"]["action_id"].as_str().is_some());
+    }
+
+    #[test]
+    fn runtime_dispatcher_issues_action_from_offline_update_check() {
+        let mut runtime = getter::core::runtime::GetterRuntime::new();
+
+        let issued = runtime_operation_with_runtime(
+            &mut runtime,
+            &json!({
+                "operation": "update_check_offline_issue_action",
+                "payload": {
+                    "fixture": {
+                        "format": "getter-offline-update-check",
+                        "version": 1,
+                        "package_id": "android/org.fdroid.fdroid",
+                        "installed_version": "1.0.0",
+                        "candidates": [
+                            {
+                                "version": "1.2.0",
+                                "artifacts": [
+                                    {
+                                        "name": "app.apk",
+                                        "url": "https://example.invalid/app.apk",
+                                        "file_name": "app.apk"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            })
+            .to_string(),
+        )
+        .expect("issue action");
+
+        assert_eq!(issued["update"]["status"], "update_available");
+        let action_id = issued["action"]["action_id"].as_str().expect("action id");
+        let submitted = runtime_operation_with_runtime(
+            &mut runtime,
+            &json!({
+                "operation": "task_submit",
+                "payload": { "action_id": action_id }
+            })
+            .to_string(),
+        )
+        .expect("submit issued action");
+        assert_eq!(submitted["package_id"], "android/org.fdroid.fdroid");
+    }
+
+    #[test]
+    fn runtime_dispatcher_submit_with_data_dir_downloads_bytes() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("data");
+        let (url, handle) = serve_one_download_response(b"bridge bytes");
+        let mut runtime = getter::core::runtime::GetterRuntime::new();
+        let action = runtime_operations::issue_action(
+            &mut runtime,
+            SealedActionPlan {
+                package_id: "generic/example".parse().expect("package id"),
+                actions: vec![UpdateAction::Download {
+                    url,
+                    file_name: "source.bin".to_owned(),
+                }],
+                android_apk_install: None,
+                magisk_module_install: None,
+                lua_object: PackageVersionLuaObject {
+                    object_id: "lua:generic/example".to_owned(),
+                    dependency_digest: "sha256:test".to_owned(),
+                },
+            },
+        );
+        let action_id = action["action_id"].as_str().expect("action id");
+
+        let completed = runtime_operation_with_runtime(
+            &mut runtime,
+            &json!({
+                "operation": "task_submit",
+                "data_dir": data_dir,
+                "payload": { "action_id": action_id }
+            })
+            .to_string(),
+        )
+        .expect("submit and download");
+
+        assert_eq!(completed["status"], "completed");
+        assert_eq!(completed["downloaded_file"]["file_name"], "source.bin");
+        assert_eq!(completed["downloaded_file"]["size_bytes"], 12);
+        let local_path = completed["downloaded_file"]["local_path"].as_str().unwrap();
+        assert_eq!(fs::read(local_path).unwrap(), b"bridge bytes");
+        assert!(local_path.contains("var/cache/distfiles/task-1/source.bin"));
+        assert!(handle
+            .join()
+            .unwrap()
+            .starts_with("GET /source.bin HTTP/1.1"));
+    }
+
+    #[test]
+    fn runtime_dispatcher_retry_with_data_dir_downloads_failed_task_again() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("data");
+        // This test covers the manual `task_retry` operation, so disable getter's
+        // automatic download retries (#105); otherwise the first submit would
+        // already retry into the server's successful second response.
+        let etc_portage = data_dir.join("etc/portage");
+        fs::create_dir_all(&etc_portage).unwrap();
+        fs::write(
+            etc_portage.join("make.conf.lua"),
+            "DOWNLOAD_AUTO_RETRY_MAX_ATTEMPTS = \"0\"\n",
+        )
+        .unwrap();
+        let (url, handle) = serve_failing_then_successful_download_response(b"retry bytes");
+        let mut runtime = getter::core::runtime::GetterRuntime::new();
+        let action = runtime_operations::issue_action(
+            &mut runtime,
+            SealedActionPlan {
+                package_id: "generic/example".parse().expect("package id"),
+                actions: vec![UpdateAction::Download {
+                    url,
+                    file_name: "retry.bin".to_owned(),
+                }],
+                android_apk_install: None,
+                magisk_module_install: None,
+                lua_object: PackageVersionLuaObject {
+                    object_id: "lua:generic/example".to_owned(),
+                    dependency_digest: "sha256:test".to_owned(),
+                },
+            },
+        );
+        let action_id = action["action_id"].as_str().expect("action id");
+        let failed = runtime_operation_with_runtime(
+            &mut runtime,
+            &json!({
+                "operation": "task_submit",
+                "data_dir": data_dir,
+                "payload": { "action_id": action_id }
+            })
+            .to_string(),
+        )
+        .expect("initial failed download task");
+        assert_eq!(failed["status"], "failed");
+
+        let task_id = failed["task_id"].as_str().expect("task id");
+        let retried = runtime_operation_with_runtime(
+            &mut runtime,
+            &json!({
+                "operation": "task_retry",
+                "data_dir": data_dir,
+                "payload": { "task_id": task_id }
+            })
+            .to_string(),
+        )
+        .expect("retry download task");
+
+        assert_eq!(retried["task_id"], task_id);
+        assert_eq!(retried["status"], "completed");
+        assert_eq!(retried["downloaded_file"]["size_bytes"], 11);
+        let local_path = retried["downloaded_file"]["local_path"].as_str().unwrap();
+        assert_eq!(fs::read(local_path).unwrap(), b"retry bytes");
+        let requests = handle.join().unwrap();
+        assert_eq!(requests.len(), 2);
+        assert!(requests[0].starts_with("GET /source.bin HTTP/1.1"));
+        assert!(requests[1].starts_with("GET /source.bin HTTP/1.1"));
+    }
+
+    #[test]
+    fn runtime_dispatcher_uses_in_memory_runtime_controls() {
+        let mut runtime = getter::core::runtime::GetterRuntime::new();
+        let action = runtime_operations::issue_action(
+            &mut runtime,
+            SealedActionPlan {
+                package_id: "android/org.fdroid.fdroid".parse().expect("package id"),
+                actions: vec![
+                    UpdateAction::Download {
+                        url: "https://example.invalid/app.apk".to_owned(),
+                        file_name: "app.apk".to_owned(),
+                    },
+                    UpdateAction::Install {
+                        installer: "android_package".to_owned(),
+                        file: "app.apk".to_owned(),
+                    },
+                ],
+                android_apk_install: None,
+                magisk_module_install: None,
+                lua_object: PackageVersionLuaObject {
+                    object_id: "lua:android/org.fdroid.fdroid".to_owned(),
+                    dependency_digest: "sha256:test".to_owned(),
+                },
+            },
+        );
+        let action_id = action["action_id"].as_str().expect("action id");
+
+        let submitted = runtime_operation_with_runtime(
+            &mut runtime,
+            &json!({
+                "operation": "task_submit",
+                "payload": { "action_id": action_id }
+            })
+            .to_string(),
+        )
+        .expect("submit");
+        let task_id = submitted["task_id"].as_str().expect("task id");
+        assert_eq!(submitted["status"], "queued");
+
+        runtime_operation_with_runtime(
+            &mut runtime,
+            &json!({ "operation": "task_start", "payload": { "task_id": task_id } }).to_string(),
+        )
+        .expect("start");
+        let waiting = runtime_operation_with_runtime(
+            &mut runtime,
+            &json!({
+                "operation": "task_complete_download",
+                "payload": { "task_id": task_id }
+            })
+            .to_string(),
+        )
+        .expect("complete download");
+        assert_eq!(waiting["status"], "running");
+        assert_eq!(waiting["phase"]["category"], "waiting_user");
+
+        let completed = runtime_operation_with_runtime(
+            &mut runtime,
+            &json!({
+                "operation": "task_user_result",
+                "payload": { "task_id": task_id, "result": "accepted" }
+            })
+            .to_string(),
+        )
+        .expect("user result");
+        assert_eq!(completed["status"], "completed");
+    }
+
+    #[test]
+    fn runtime_dispatcher_records_install_results() {
+        let mut runtime = getter::core::runtime::GetterRuntime::new();
+        let error = runtime_operation_with_runtime(
+            &mut runtime,
+            &json!({ "operation": "task_install_result", "payload": { "task_id": "missing", "status": "succeeded" } }).to_string(),
+        )
+        .unwrap_err();
+        let (_, _, detail) = error.parts();
+        assert!(!detail
+            .unwrap_or_default()
+            .contains("unsupported runtime operation"));
+
+        let invalid = runtime_operation_with_runtime(
+            &mut runtime,
+            &json!({ "operation": "task_install_result", "payload": { "task_id": "missing", "status": "pending" } }).to_string(),
+        )
+        .unwrap_err();
+        let (code, _, detail) = invalid.parts();
+        assert_eq!(code, "bridge.invalid_request");
+        assert!(detail
+            .unwrap()
+            .contains("unsupported install result status"));
+    }
+
+    #[test]
+    fn runtime_dispatcher_rejects_unknown_operation() {
+        let mut runtime = getter::core::runtime::GetterRuntime::new();
+
+        let error = runtime_operation_with_runtime(
+            &mut runtime,
+            &json!({ "operation": "task_install_unknown", "payload": {} }).to_string(),
+        )
+        .unwrap_err();
+
+        let (code, _, detail) = error.parts();
+        assert_eq!(code, "runtime.invalid_request");
+        assert!(detail.unwrap().contains("unsupported runtime operation"));
+    }
+
+    fn fdroid_fixture() -> &'static str {
+        r#"<?xml version="1.0" encoding="utf-8"?>
+<fdroid>
+  <repo name="F-Droid" timestamp="1700000000" url="https://f-droid.org/repo" />
+  <application id="org.fdroid.fdroid">
+    <name>F-Droid</name>
+    <summary>App repository client</summary>
+    <package>
+      <version>1.20.0</version>
+      <versioncode>1020000</versioncode>
+      <apkname>org.fdroid.fdroid_1020000.apk</apkname>
+      <hash type="sha256">aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</hash>
+      <size>1234567</size>
+    </package>
+  </application>
+</fdroid>
+"#
+    }
+
+    fn write_static_update_repo(root: &std::path::Path) {
+        let package_dir = root.join("android/org.fdroid.fdroid");
+        fs::create_dir_all(&package_dir).unwrap();
+        fs::write(
+            package_dir.join("metadata.jsonc"),
+            r#"{
+  "type": "android:app",
+  "display_name": "F-Droid",
+  "android": { "package_name": "org.fdroid.fdroid" }
+}"#,
+        )
+        .unwrap();
+        fs::write(package_dir.join("Manifest"), "").unwrap();
+        fs::write(
+            package_dir.join("9999.lua"),
+            r#"#!/bin/upa-lua v1
+return package_version {
+  updates = {
+    {
+      version = "1.2.0",
+      artifacts = {
+        {
+          name = "app.apk",
+          url = "https://example.invalid/app.apk",
+          file_name = "app.apk",
+        },
+      },
+    },
+  },
+}
+"#,
+        )
+        .unwrap();
+    }
+
+    fn serve_one_download_response(body: &'static [u8]) -> (String, thread::JoinHandle<String>) {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        let handle = thread::spawn(move || {
+            let (request, mut stream) = accept_request(&listener);
+            write_success_response(&mut stream, body);
+            request
+        });
+        (format!("http://{address}/source.bin"), handle)
+    }
+
+    fn serve_failing_then_successful_download_response(
+        body: &'static [u8],
+    ) -> (String, thread::JoinHandle<Vec<String>>) {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        let handle = thread::spawn(move || {
+            let (first, mut first_stream) = accept_request(&listener);
+            write!(
+                first_stream,
+                "HTTP/1.1 500 Internal Server Error\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+            )
+            .unwrap();
+            // Close so an automatic retry (getter #105) opens a new connection
+            // instead of reusing a kept-alive one this server never reads again.
+            let _ = first_stream.shutdown(std::net::Shutdown::Both);
+            let (second, mut second_stream) = accept_request(&listener);
+            write_success_response(&mut second_stream, body);
+            vec![first, second]
+        });
+        (format!("http://{address}/source.bin"), handle)
+    }
+
+    fn accept_request(listener: &TcpListener) -> (String, std::net::TcpStream) {
+        let (mut stream, _) = listener.accept().unwrap();
+        let mut request = Vec::new();
+        let mut buffer = [0_u8; 1024];
+        loop {
+            let read = stream.read(&mut buffer).unwrap();
+            if read == 0 {
+                break;
+            }
+            request.extend_from_slice(&buffer[..read]);
+            if request.windows(4).any(|window| window == b"\r\n\r\n") {
+                break;
+            }
+        }
+        (String::from_utf8_lossy(&request).into_owned(), stream)
+    }
+
+    fn write_success_response(stream: &mut std::net::TcpStream, body: &[u8]) {
+        write!(
+            stream,
+            "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nContent-Type: application/octet-stream\r\nConnection: close\r\n\r\n",
+            body.len()
+        )
+        .unwrap();
+        stream.write_all(body).unwrap();
+    }
+
+    #[test]
+    fn json_rpc_handles_permissions_and_error_envelopes() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("data");
+        std::fs::create_dir_all(&data_dir).unwrap();
+        let data_dir_str = data_dir.to_string_lossy().into_owned();
+
+        let empty_dir: Value = serde_json::from_str(&json_rpc(
+            "   ",
+            r#"{"jsonrpc":"2.0","id":1,"method":"permissions.list","params":{}}"#,
+        ))
+        .unwrap();
+        assert_eq!(empty_dir["error"]["code"], -32602);
+        assert_eq!(empty_dir["id"], Value::Null);
+
+        let parse_err: Value = serde_json::from_str(&json_rpc(&data_dir_str, "{not-json")).unwrap();
+        assert_eq!(parse_err["error"]["code"], -32700);
+
+        let listed: Value = serde_json::from_str(&json_rpc(
+            &data_dir_str,
+            r#"{"jsonrpc":"2.0","id":2,"method":"permissions.list","params":{"source":"github"}}"#,
+        ))
+        .unwrap();
+        assert_eq!(listed["id"], 2);
+        assert!(listed["result"]["pending"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v == "source:github"));
+
+        let granted: Value = serde_json::from_str(&json_rpc(
+            &data_dir_str,
+            r#"{"jsonrpc":"2.0","id":3,"method":"permissions.grant","params":{"id":"source:github"}}"#,
+        ))
+        .unwrap();
+        assert_eq!(granted["result"]["granted"], true);
+
+        let revoked: Value = serde_json::from_str(&json_rpc(
+            &data_dir_str,
+            r#"{"jsonrpc":"2.0","id":4,"method":"permissions.revoke","params":{"id":"source:github"}}"#,
+        ))
+        .unwrap();
+        assert_eq!(revoked["result"]["granted"], false);
+
+        let granted_all: Value = serde_json::from_str(&json_rpc(
+            &data_dir_str,
+            r#"{"jsonrpc":"2.0","id":5,"method":"permissions.grantAllPending","params":{}}"#,
+        ))
+        .unwrap();
+        assert_eq!(
+            granted_all["result"]["pending"].as_array().unwrap().len(),
+            0
+        );
+    }
+
+    #[test]
+    fn runtime_notification_queue_is_bounded_and_drained() {
+        drain_runtime_notifications().expect("clear queue");
+        for index in 0..(MAX_RUNTIME_NOTIFICATION_QUEUE + 1) {
+            enqueue_runtime_notification(getter::core::runtime::RuntimeNotification::TaskChanged {
+                task: getter::core::runtime::TaskSnapshot {
+                    task_id: format!("task-{index}"),
+                    package_id: "android/org.fdroid.fdroid".parse().expect("package id"),
+                    status: getter::core::runtime::RuntimeTaskStatus::Running,
+                    phase: getter::core::runtime::TaskPhase::new(
+                        getter::core::runtime::TaskPhaseCategory::Download,
+                    ),
+                    progress: None,
+                    capabilities: getter::core::runtime::TaskCapabilities::default(),
+                    current_diagnostic: None,
+                    downloaded_file: None,
+                    updated_at: index as u64,
+                },
+            });
+        }
+
+        let drained = drain_runtime_notifications().expect("drain notifications");
+        let notifications = drained["notifications"].as_array().expect("notifications");
+
+        assert_eq!(notifications.len(), MAX_RUNTIME_NOTIFICATION_QUEUE);
+        assert_eq!(notifications[0]["task"]["task_id"], "task-1");
+        assert_eq!(notifications.last().unwrap()["task"]["task_id"], "task-64");
+        let empty = drain_runtime_notifications().expect("drain empty queue");
+        assert_eq!(empty["notifications"].as_array().unwrap().len(), 0);
+    }
+
+    #[test]
+    fn json_rpc_dispatches_provider_setup_methods() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("setup_data");
+        std::fs::create_dir_all(&data_dir).unwrap();
+        let data_dir_str = data_dir.to_string_lossy().into_owned();
+
+        let listed: Value = serde_json::from_str(&json_rpc(
+            &data_dir_str,
+            r#"{"jsonrpc":"2.0","id":10,"method":"provider.setup.list","params":{}}"#,
+        ))
+        .unwrap();
+        assert_eq!(listed["id"], 10);
+        let providers = listed["result"]["providers"]
+            .as_array()
+            .expect("providers array");
+        let ids: Vec<&str> = providers
+            .iter()
+            .filter_map(|p| p["provider_id"].as_str())
+            .collect();
+        for expected in [
+            "github",
+            "gitlab",
+            "coolapk",
+            "fdroid",
+            "google_play",
+            "magisk",
+        ] {
+            assert!(
+                ids.contains(&expected),
+                "missing provider '{expected}' in {ids:?}"
+            );
+        }
+
+        let described: Value = serde_json::from_str(&json_rpc(
+            &data_dir_str,
+            r#"{"jsonrpc":"2.0","id":11,"method":"provider.setup.describe","params":{"provider_id":"google_play"}}"#,
+        ))
+        .unwrap();
+        assert_eq!(described["result"]["provider_id"], "google_play");
+
+        let status: Value = serde_json::from_str(&json_rpc(
+            &data_dir_str,
+            r#"{"jsonrpc":"2.0","id":12,"method":"provider.setup.status","params":{"provider_id":"magisk"}}"#,
+        ))
+        .unwrap();
+        assert_eq!(status["result"]["provider_id"], "magisk");
+
+        let started: Value = serde_json::from_str(&json_rpc(
+            &data_dir_str,
+            r#"{"jsonrpc":"2.0","id":13,"method":"provider.setup.start","params":{"provider_id":"github","mode":"token"}}"#,
+        ))
+        .unwrap();
+        let session_id = started["result"]["session_id"]
+            .as_str()
+            .expect("session_id for github token flow");
+        let cancelled: Value = serde_json::from_str(&json_rpc(
+            &data_dir_str,
+            &json!({
+                "jsonrpc": "2.0",
+                "id": 14,
+                "method": "provider.setup.cancel",
+                "params": { "session_id": session_id }
+            })
+            .to_string(),
+        ))
+        .unwrap();
+        assert_eq!(cancelled["result"]["cancelled"], true);
+    }
+
+    #[test]
+    fn google_play_bridge_response_parses_files_and_error_statuses() {
+        let ok = parse_google_play_bridge_response(
+            r#"{
+              "status": "ok",
+              "title": "Demo",
+              "version_name": "2.0",
+              "version_code": 200,
+              "files": [
+                {"name": "base.apk", "url": "https://example.invalid/base.apk", "kind": "base", "size": 100},
+                {"name": "split_arm64.apk", "url": "https://example.invalid/split.apk", "kind": "split"},
+                {"name": "main.obb", "url": "https://example.invalid/main.obb", "kind": "obb"},
+                {"name": "patch.obb", "url": "https://example.invalid/patch.obb", "kind": "patch"}
+              ]
+            }"#,
+        )
+        .expect("parse ok response");
+        assert_eq!(ok.status, google_play::GooglePlayBridgeStatus::Ok);
+        assert_eq!(ok.files.len(), 4);
+        assert_eq!(ok.files[0].kind, google_play::GooglePlayFileKind::Base);
+        assert_eq!(ok.files[1].kind, google_play::GooglePlayFileKind::Split);
+        assert_eq!(ok.files[2].kind, google_play::GooglePlayFileKind::Obb);
+        assert_eq!(ok.files[3].kind, google_play::GooglePlayFileKind::Patch);
+
+        for (raw, expected) in [
+            (
+                r#"{"status":"not_found"}"#,
+                google_play::GooglePlayBridgeStatus::NotFound,
+            ),
+            (
+                r#"{"status":"requires_account","message":"paid"}"#,
+                google_play::GooglePlayBridgeStatus::RequiresAccount,
+            ),
+            (
+                r#"{"status":"rate_limited"}"#,
+                google_play::GooglePlayBridgeStatus::RateLimited,
+            ),
+            (
+                r#"{"status":"unavailable","message":"offline"}"#,
+                google_play::GooglePlayBridgeStatus::Unavailable,
+            ),
+        ] {
+            let parsed = parse_google_play_bridge_response(raw).expect("parse status");
+            assert_eq!(parsed.status, expected);
+        }
     }
 }
