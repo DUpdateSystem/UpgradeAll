@@ -492,4 +492,44 @@ class AppKeys {
       ValueKey<String>('state.discover_tracked.$packageId');
   static ValueKey<String> providerSetupPermissions(String providerId) =>
       ValueKey<String>('action.provider_setup_permissions.$providerId');
+
+  static const openBackup = ValueKey<String>('action.open_backup');
+  static const dataBackupRoute = ValueKey<String>('route.data_backup');
+  static const backupProgress = ValueKey<String>('state.backup_progress');
+  static const backupStatus = ValueKey<String>('state.backup_status');
+  static const backupExport = ValueKey<String>('action.backup_export');
+  static const backupImport = ValueKey<String>('action.backup_import');
+  static const backupPasteField = ValueKey<String>('field.backup_paste');
+  static const backupPasteConfirm = ValueKey<String>(
+    'action.backup_paste_confirm',
+  );
+  static const backupRestoreConfirm = ValueKey<String>(
+    'action.backup_restore_confirm',
+  );
+  static const webdavUrl = ValueKey<String>('field.webdav_url');
+  static const webdavPath = ValueKey<String>('field.webdav_path');
+  static const webdavFilename = ValueKey<String>('field.webdav_filename');
+  static const webdavUsername = ValueKey<String>('field.webdav_username');
+  static const webdavPassword = ValueKey<String>('field.webdav_password');
+  static const webdavSave = ValueKey<String>('action.webdav_save');
+  static const webdavTest = ValueKey<String>('action.webdav_test');
+  static const webdavUpload = ValueKey<String>('action.webdav_upload');
+  static const webdavRestore = ValueKey<String>('action.webdav_restore');
+  static const webdavList = ValueKey<String>('action.webdav_list');
+  static const deviceNameField = ValueKey<String>('field.device_name');
+  static const deviceUrlField = ValueKey<String>('field.device_url');
+  static const deviceTokenField = ValueKey<String>('field.device_token');
+  static const deviceDialogSave = ValueKey<String>('action.device_save');
+  static const deviceDialogTest = ValueKey<String>('action.device_test');
+  static const deviceDialogStatus = ValueKey<String>('state.device_dialog');
+  static ValueKey<String> deviceRow(String id) =>
+      ValueKey<String>('row.device.$id');
+  static ValueKey<String> deviceTest(String id) =>
+      ValueKey<String>('action.device_test.$id');
+  static ValueKey<String> deviceEdit(String id) =>
+      ValueKey<String>('action.device_edit.$id');
+  static ValueKey<String> deviceRemove(String id) =>
+      ValueKey<String>('action.device_remove.$id');
+  static ValueKey<String> deviceStatus(String id) =>
+      ValueKey<String>('state.device_status.$id');
 }

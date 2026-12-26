@@ -23,6 +23,10 @@ class MainActivity : FlutterActivity() {
     private val nativeLib by lazy { NativeLib() }
     private var hostBridgeHandler: HostBridgeChannelHandler? = null
     private var pendingSafExport: PendingSafExport? = null
+    private var pendingBackupExport: PendingBackupExport? = null
+    private var pendingBackupImport: MethodChannel.Result? = null
+
+    private class PendingBackupExport(val content: String, val result: MethodChannel.Result)
 
     private class PendingSafExport(val sourcePath: String, val result: MethodChannel.Result)
     @Volatile
@@ -37,6 +41,8 @@ class MainActivity : FlutterActivity() {
             { result -> launchPlayWebLogin(result) },
             { intent, sourcePath, result -> launchSafExport(intent, sourcePath, result) },
             { result -> requestNotificationPermission(result) },
+            { intent, content, result -> launchBackupExport(intent, content, result) },
+            { intent, result -> launchBackupImport(intent, result) },
         )
         LaunchDestination.record(intent)
         UpdateNotifications.ensureChannels(applicationContext)
@@ -270,6 +276,64 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    private fun launchBackupExport(intent: Intent, content: String, result: MethodChannel.Result) {
+        if (pendingBackupExport != null) {
+            result.success(
+                JSONObject()
+                    .put("ok", false)
+                    .put("status", "failure")
+                    .put("error_code", "already_in_progress")
+                    .put("message", "Another backup export is already open.")
+                    .toString(),
+            )
+            return
+        }
+        pendingBackupExport = PendingBackupExport(content, result)
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(intent, REQUEST_BACKUP_EXPORT)
+        } catch (e: Exception) {
+            pendingBackupExport = null
+            result.success(
+                JSONObject()
+                    .put("ok", false)
+                    .put("status", "failure")
+                    .put("error_code", "unavailable")
+                    .put("message", e.message ?: "Cannot open the document picker")
+                    .toString(),
+            )
+        }
+    }
+
+    private fun launchBackupImport(intent: Intent, result: MethodChannel.Result) {
+        if (pendingBackupImport != null) {
+            result.success(
+                JSONObject()
+                    .put("ok", false)
+                    .put("status", "failure")
+                    .put("error_code", "already_in_progress")
+                    .put("message", "Another backup import is already open.")
+                    .toString(),
+            )
+            return
+        }
+        pendingBackupImport = result
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(intent, REQUEST_BACKUP_IMPORT)
+        } catch (e: Exception) {
+            pendingBackupImport = null
+            result.success(
+                JSONObject()
+                    .put("ok", false)
+                    .put("status", "failure")
+                    .put("error_code", "unavailable")
+                    .put("message", e.message ?: "Cannot open the document picker")
+                    .toString(),
+            )
+        }
+    }
+
     private var pendingNotificationPermission: MethodChannel.Result? = null
 
     private fun requestNotificationPermission(result: MethodChannel.Result) {
@@ -318,6 +382,36 @@ class MainActivity : FlutterActivity() {
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == REQUEST_BACKUP_EXPORT) {
+            val pending = pendingBackupExport
+            pendingBackupExport = null
+            if (pending != null) {
+                val handler = hostBridgeHandler
+                if (handler != null) {
+                    handler.completeBackupExport(pending.content, resultCode, data?.data, pending.result)
+                } else {
+                    pending.result.success(
+                        JSONObject().put("ok", false).put("status", "cancelled").toString(),
+                    )
+                }
+            }
+            return
+        }
+        if (requestCode == REQUEST_BACKUP_IMPORT) {
+            val pending = pendingBackupImport
+            pendingBackupImport = null
+            if (pending != null) {
+                val handler = hostBridgeHandler
+                if (handler != null) {
+                    handler.completeBackupImport(resultCode, data?.data, pending)
+                } else {
+                    pending.success(
+                        JSONObject().put("ok", false).put("status", "cancelled").toString(),
+                    )
+                }
+            }
+            return
+        }
         if (requestCode == REQUEST_SAF_EXPORT) {
             val pending = pendingSafExport
             pendingSafExport = null
@@ -553,5 +647,7 @@ class MainActivity : FlutterActivity() {
         const val REQUEST_PLAY_WEB_LOGIN = 4091
         const val REQUEST_SAF_EXPORT = 4092
         const val REQUEST_POST_NOTIFICATIONS = 4093
+        const val REQUEST_BACKUP_EXPORT = 4094
+        const val REQUEST_BACKUP_IMPORT = 4095
     }
 }

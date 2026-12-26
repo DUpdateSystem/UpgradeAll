@@ -12,6 +12,8 @@ import '../config/hooks_page.dart';
 import '../onboarding/migration_page.dart';
 import '../sources/sources_page.dart';
 import 'background_settings_section.dart';
+import 'data_backup_page.dart';
+import '../../data/data_host_client.dart';
 import 'installation_settings_section.dart';
 import 'logs_page.dart';
 
@@ -140,6 +142,21 @@ class SettingsPage extends StatelessWidget {
                 },
               ),
               SectionHeader(l10n.settingsData),
+              ListTile(
+                key: AppKeys.openBackup,
+                leading: const Icon(Icons.settings_backup_restore),
+                title: const Text('Backup & restore'),
+                subtitle: const Text(
+                  'Export or restore getter configuration locally or via WebDAV',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => push(
+                  DataBackupPage(
+                    getter: services.getter,
+                    host: const MethodChannelDataHostClient(),
+                  ),
+                ),
+              ),
               ListTile(
                 key: AppKeys.openMigration,
                 leading: const Icon(Icons.move_down),

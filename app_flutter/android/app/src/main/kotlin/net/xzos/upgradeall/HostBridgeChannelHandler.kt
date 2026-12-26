@@ -35,11 +35,14 @@ class HostBridgeChannelHandler(
     private val webLoginLauncher: ((MethodChannel.Result) -> Unit)? = null,
     private val safExportLauncher: ((Intent, String, MethodChannel.Result) -> Unit)? = null,
     private val notificationPermissionRequester: ((MethodChannel.Result) -> Unit)? = null,
+    private val backupExportLauncher: ((Intent, String, MethodChannel.Result) -> Unit)? = null,
+    private val backupImportLauncher: ((Intent, MethodChannel.Result) -> Unit)? = null,
 ) : MethodChannel.MethodCallHandler {
     private val secretStore = HostSecretStore(context.applicationContext)
     private val playBridgeClient = PlayBridgeClient(secretStore)
     private val installPreferences = InstallPreferences(context.applicationContext)
     private val backgroundCheckPreferences = BackgroundCheckPreferences(context.applicationContext)
+    private val dataBackupHost = DataBackupHost(context.applicationContext, secretStore)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mainHandler = Handler(Looper.getMainLooper())
     private var channel: MethodChannel? = null
@@ -382,6 +385,77 @@ class HostBridgeChannelHandler(
                 JSONObject().put("destination", LaunchDestination.consume() ?: JSONObject.NULL).toString()
             }
 
+            "backup.exportDocument" -> {
+                val content = args["content"] as? String ?: ""
+                val launcher = backupExportLauncher
+                mainHandler.post {
+                    if (launcher == null) {
+                        result.success(
+                            dataBackupHost.documentResult(
+                                "unavailable",
+                                "Saving a backup requires an active Activity",
+                                errorCode = "unavailable",
+                            ).toString(),
+                        )
+                    } else {
+                        launcher(
+                            dataBackupHost.createExportIntent(args["suggested_name"] as? String),
+                            content,
+                            result,
+                        )
+                    }
+                }
+            }
+
+            "backup.importDocument" -> {
+                val launcher = backupImportLauncher
+                mainHandler.post {
+                    if (launcher == null) {
+                        result.success(
+                            dataBackupHost.documentResult(
+                                "unavailable",
+                                "Opening a backup requires an active Activity",
+                                errorCode = "unavailable",
+                            ).toString(),
+                        )
+                    } else {
+                        launcher(dataBackupHost.createImportIntent(), result)
+                    }
+                }
+            }
+
+            "webdav.config" -> runAsync(result, "webdav.config_failed") {
+                dataBackupHost.webdavConfigJson().toString()
+            }
+
+            "webdav.setConfig" -> runAsync(result, "webdav.config_failed") {
+                dataBackupHost.setWebdavConfig(args).toString()
+            }
+
+            "webdav.test" -> runAsync(result, "webdav.test_failed") {
+                dataBackupHost.webdavTest().toString()
+            }
+
+            "webdav.list" -> runAsync(result, "webdav.list_failed") {
+                dataBackupHost.webdavList().toString()
+            }
+
+            "webdav.upload" -> runAsync(result, "webdav.upload_failed") {
+                dataBackupHost.webdavUpload(args).toString()
+            }
+
+            "webdav.download" -> runAsync(result, "webdav.download_failed") {
+                dataBackupHost.webdavDownload(args).toString()
+            }
+
+            "devices.remote.list" -> runAsync(result, "devices.list_failed") {
+                dataBackupHost.remoteDevicesJson().toString()
+            }
+
+            "devices.remote.save" -> runAsync(result, "devices.save_failed") {
+                dataBackupHost.saveRemoteDevices(args).toString()
+            }
+
             // Intentionally never expose secrets.get or list values.
             else -> result.notImplemented()
         }
@@ -505,6 +579,30 @@ class HostBridgeChannelHandler(
     }
 
     /** Completes a pending `install.exportSaf` call with the SAF picker result. */
+    fun completeBackupExport(content: String, resultCode: Int, uri: android.net.Uri?, result: MethodChannel.Result) {
+        if (resultCode != Activity.RESULT_OK || uri == null) {
+            mainHandler.post {
+                result.success(dataBackupHost.documentResult("cancelled", "Export cancelled").toString())
+            }
+            return
+        }
+        runAsync(result, "backup.export_failed") {
+            dataBackupHost.writeDocument(uri, content).toString()
+        }
+    }
+
+    fun completeBackupImport(resultCode: Int, uri: android.net.Uri?, result: MethodChannel.Result) {
+        if (resultCode != Activity.RESULT_OK || uri == null) {
+            mainHandler.post {
+                result.success(dataBackupHost.documentResult("cancelled", "Restore cancelled").toString())
+            }
+            return
+        }
+        runAsync(result, "backup.import_failed") {
+            dataBackupHost.readDocument(uri).toString()
+        }
+    }
+
     fun completeSafExport(sourcePath: String, resultCode: Int, uri: android.net.Uri?, result: MethodChannel.Result) {
         if (resultCode != Activity.RESULT_OK || uri == null) {
             mainHandler.post { result.success(ArtifactExport.exportCancelledJson().toString()) }
