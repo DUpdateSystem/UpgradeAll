@@ -31,6 +31,8 @@ data class RootModuleInfo(
     val name: String? = null,
     val versionName: String? = null,
     val versionCode: Long? = null,
+    val author: String? = null,
+    val description: String? = null,
     val enabled: Boolean = true,
     val pendingReboot: Boolean = false,
     val removeMarked: Boolean = false,
@@ -97,11 +99,15 @@ object RootModuleLogic {
         val name = props["name"]?.takeIf { it.isNotEmpty() }
         val versionName = props["version"]?.takeIf { it.isNotEmpty() }
         val versionCode = props["versionCode"]?.takeIf { it.isNotEmpty() }?.toLongOrNull()
+        val author = props["author"]?.takeIf { it.isNotEmpty() }
+        val description = props["description"]?.takeIf { it.isNotEmpty() }
         return RootModuleInfo(
             moduleId = candidateId,
             name = name,
             versionName = versionName,
             versionCode = versionCode,
+            author = author,
+            description = description,
             enabled = enabled,
             pendingReboot = pendingReboot,
             removeMarked = removeMarked,

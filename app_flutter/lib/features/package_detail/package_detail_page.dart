@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/app_keys.dart';
 import '../../app/runtime_tasks_store.dart';
 import '../../app/services.dart';
+import '../config/config_widgets.dart';
 import '../../data/proposed_getter_api.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -10,6 +11,7 @@ import '../../shared/download_speed_estimator.dart';
 import '../../shared/expressive_progress.dart';
 import '../../shared/package_display.dart';
 import '../../shared/widgets.dart';
+import 'tracking_options.dart';
 
 /// Full-screen package detail (compact / medium windows).
 class PackageDetailPage extends StatelessWidget {
@@ -365,6 +367,13 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                   subtitle: Text(diagnostic.code),
                 ),
             ],
+            TrackingOptionsSection(
+              key: ValueKey<String>('tracking.${app.id}'),
+              packageId: app.id,
+              client: configRpcClientFor(getter),
+              installedVersion: app.installedVersion,
+              onChanged: () => ShellScope.read(context).reloadSnapshot(),
+            ),
             _InsightSections(insight: _insight, app: app),
             SectionHeader(l10n.packageIdLabel),
             ListTile(

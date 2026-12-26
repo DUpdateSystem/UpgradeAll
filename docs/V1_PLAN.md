@@ -86,7 +86,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing. Sizes are rough (S < 300 LOC, M
 | 5 | LSPosed repo provider | ✅ | getter LSPosed modules repository Lua host and luaclass (#104) | — | M |
 | 6 | Old rules import | 🟡 | `tools/legacy_rules/convert_legacy_rules.py` | Official Lua package repo to publish them; offline validate with stub hosts done (getter `0e396c7e`, 204/204); GitLab/Magisk after providers | S |
 | 7 | Room migration | 🟡 | getter `legacy_room.rs` (ops + storage), app `migration_page.dart`, `LegacyRoomImportPreparer.kt` | On-device upgrade test from 0.20.x; mapping of hub-specific settings; ignore lists | M |
-| 8 | Installed-app scan | ✅/🟡 | platform_adapter `InstalledInventoryScanOptions`, `installed_autogen_page.dart` | Magisk module inventory; package-visibility UX on Android 11+ | S |
+| 8 | Installed-app scan | ✅/🟡 | platform_adapter `InstalledInventoryScanOptions`, `installed_autogen_page.dart`; Library `magisk` filter lists installed modules via `root.listModules` | Package-visibility UX on Android 11+; device test of the Magisk inventory on a rooted device | S |
 | 9 | Download (background, resume) | ✅/🟡 | getter HTTP Range resume and automatic retry (#105); Android `DownloadForegroundService` (#567) | External downloader option (optional, M4) | S |
 | 10 | Installer: normal (PackageInstaller session) | 🟡 | `ApkSessionInstaller.kt`, `PackageInstallerStatusReceiver.kt`, `InstallLogic.kt`; api_proxy `task_prepare_install` / `task_install_result`; Tasks page Install action | Device/emulator install test; unknown-sources permission prompt UI | S–M |
 | 11 | Installer: SAF / external file | ✅ | `ArtifactExport.kt` (`install.exportSaf` via `ACTION_CREATE_DOCUMENT`, `install.openExternal` via `FileProvider`); Tasks page “Save to…” / “Open with another app” | — | S |
@@ -105,9 +105,9 @@ Legend: ✅ done · 🟡 partial · ❌ missing. Sizes are rough (S < 300 LOC, M
 | --- | --- | --- |
 | `MainActivity` (home) | `AppShell`: Updates · Library · Tasks · Sources | 🟡 (shell done, data partly demo) |
 | `AppsActivity` (app list) | Library | 🟡 |
-| `MagiskModuleActivity` | Library filter `magisk` | ❌ (no Magisk kind) |
+| `MagiskModuleActivity` | Library filter `magisk` | ✅ (Library `magisk` chip: tracked `magisk/…` packages plus installed modules from `root.listModules`, matched modules link to detail, unavailable state without root) |
 | `AppDetailActivity` | `package_detail_page.dart` | 🟡 (insight/release notes API proposed) |
-| `AppSettingActivity` (per-app) | detail → tracking options | ❌ (needs tracked-package policy writer) |
+| `AppSettingActivity` (per-app) | detail → tracking options | ✅ (`TrackingOptionsSection`: `# pin-version:` baseline via `file.read`/`file.write`, `~beta`/`~prerelease` in `package.accept_keywords`, `package.mask` ignore via `atom.add`/`atom.remove`, tags/notes via `tags.set`/`notes.set`; advanced files offer the Lua editor) |
 | `DiscoverActivity` (cloud rules) | Add package / Sources → official repo | ❌ (needs official Lua repo) |
 | `HubManagerActivity` | Sources | 🟡 |
 | `FileManagementActivity` (downloads) | Tasks | 🟡 |

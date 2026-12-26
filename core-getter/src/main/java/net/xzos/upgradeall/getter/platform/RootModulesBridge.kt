@@ -116,6 +116,8 @@ object RootModulesBridge {
                     .put("name", module.name ?: JSONObject.NULL)
                     .put("version_name", module.versionName ?: JSONObject.NULL)
                     .put("version_code", module.versionCode ?: JSONObject.NULL)
+                    .put("author", module.author ?: JSONObject.NULL)
+                    .put("description", module.description ?: JSONObject.NULL)
                     .put("enabled", module.enabled)
                     .put("pending_reboot", module.pendingReboot)
                     .put("remove_marked", module.removeMarked),

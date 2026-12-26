@@ -244,6 +244,32 @@ class AppKeys {
       ValueKey<String>('state.platform_tag.$packageId');
   static ValueKey<String> libraryFilter(String filter) =>
       ValueKey<String>('action.library_filter.$filter');
+  static const magiskRefresh = ValueKey<String>('action.magisk_refresh');
+  static const magiskUnavailable = ValueKey<String>('state.magisk_unavailable');
+  static const magiskInstalledEmpty = ValueKey<String>(
+    'state.magisk_installed_empty',
+  );
+  static ValueKey<String> magiskModuleRow(String moduleId) =>
+      ValueKey<String>('state.magisk_module.$moduleId');
+
+  static const trackingOptions = ValueKey<String>('section.tracking_options');
+  static const trackingPinField = ValueKey<String>('field.tracking_pin');
+  static const trackingPinSave = ValueKey<String>('action.tracking_pin_save');
+  static const trackingPinClear = ValueKey<String>('action.tracking_pin_clear');
+  static const trackingBeta = ValueKey<String>('action.tracking_beta');
+  static const trackingPrerelease = ValueKey<String>(
+    'action.tracking_prerelease',
+  );
+  static const trackingMask = ValueKey<String>('action.tracking_mask');
+  static const trackingTags = ValueKey<String>('field.tracking_tags');
+  static const trackingNote = ValueKey<String>('field.tracking_note');
+  static const trackingSaveAnnotations = ValueKey<String>(
+    'action.tracking_save_annotations',
+  );
+  static const trackingOpenEditor = ValueKey<String>(
+    'action.tracking_open_editor',
+  );
+  static const trackingError = ValueKey<String>('state.tracking_error');
   static ValueKey<String> taskInstallStatus(String taskId) =>
       ValueKey<String>('task-install-status-$taskId');
 

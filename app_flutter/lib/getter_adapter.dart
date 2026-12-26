@@ -681,6 +681,8 @@ class AppSummary {
     this.repositoryId,
     this.pinVersion,
     this.diagnostics = const <GetterDiagnostic>[],
+    this.installedTargetKind,
+    this.installedTargetId,
   });
 
   factory AppSummary.fromStartupJson(Map<String, Object?> json) {
@@ -721,6 +723,14 @@ class AppSummary {
             ),
           )
           .toList(growable: false),
+      installedTargetKind: _installedTargetField(
+        json['installed_target'],
+        'kind',
+      ),
+      installedTargetId:
+          _installedTargetField(json['installed_target'], 'id') ??
+          _installedTargetField(json['installed_target'], 'package_name') ??
+          _installedTargetField(json['installed_target'], 'module_id'),
     );
   }
 
@@ -733,6 +743,35 @@ class AppSummary {
   final String? pinVersion;
   final bool hasFreeNetworkWarning;
   final List<GetterDiagnostic> diagnostics;
+
+  /// `installed_target.kind` from `startup`: `android_package`,
+  /// `magisk_module`, or `generic`. Null when getter reported none.
+  final String? installedTargetKind;
+
+  /// `installed_target.id`: Android package name or Magisk module id.
+  final String? installedTargetId;
+
+  /// True when this tracked package is a Magisk/KernelSU/APatch module.
+  bool get isMagiskModule =>
+      installedTargetKind == 'magisk_module' || id.startsWith('magisk/');
+
+  /// Magisk module id this package tracks, when it is a Magisk module.
+  String? get magiskModuleId {
+    if (!isMagiskModule) return null;
+    if (installedTargetKind == 'magisk_module' &&
+        installedTargetId != null &&
+        installedTargetId!.isNotEmpty) {
+      return installedTargetId;
+    }
+    if (id.startsWith('magisk/')) return id.substring('magisk/'.length);
+    return null;
+  }
+}
+
+String? _installedTargetField(Object? target, String key) {
+  if (target is! Map) return null;
+  final value = target[key];
+  return value is String && value.isNotEmpty ? value : null;
 }
 
 class GetterDiagnostic {
