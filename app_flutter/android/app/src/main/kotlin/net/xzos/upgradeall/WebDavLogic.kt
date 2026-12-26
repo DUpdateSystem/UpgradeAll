@@ -2,15 +2,15 @@ package net.xzos.upgradeall
 
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
-import java.net.HttpURLConnection
+import java.net.InetSocketAddress
+import java.net.Socket
 import java.net.URI
-import java.net.URL
 import java.util.Base64
 import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Pure WebDAV helpers and a small HttpURLConnection client for Settings → Data
+ * Pure WebDAV helpers and a small raw-socket HTTP client for Settings → Data
  * backup & restore (replaces the legacy sardine-based CloudBackupManager).
  * No Android framework dependencies, so it is covered by JVM unit tests.
  */
@@ -18,6 +18,7 @@ object WebDavLogic {
     const val DEFAULT_FILENAME: String = "upgradeall-backup.json"
     const val PASSWORD_REF: String = "webdav.password"
     const val MAX_DOWNLOAD_BYTES: Int = 8 * 1024 * 1024
+    private val PROPFIND_BODY = "<?xml version=\"1.0\" encoding=\"utf-8\"?><propfind xmlns=\"DAV:\"><prop><resourcetype/></prop></propfind>".toByteArray()
     private const val TIMEOUT_MS = 20_000
 
     /** Mirrors Dart `DeviceRegistry.tokenRefFor`. */
@@ -140,14 +141,144 @@ object WebDavLogic {
         else -> "WebDAV server returned HTTP $status." to "http_$status"
     }
 
-    private fun open(url: String, method: String, auth: String?): HttpURLConnection {
-        val connection = URL(url).openConnection() as HttpURLConnection
-        connection.requestMethod = method
-        connection.connectTimeout = TIMEOUT_MS
-        connection.readTimeout = TIMEOUT_MS
-        connection.instanceFollowRedirects = true
-        if (auth != null) connection.setRequestProperty("Authorization", auth)
-        return connection
+    // ---- Minimal HTTP/1.1 client -------------------------------------------
+    // HttpURLConnection rejects WebDAV verbs such as PROPFIND and MKCOL
+    // ("Invalid HTTP method"), so requests go over a raw socket.
+
+    private class HttpResponse(val status: Int, val headers: Map<String, String>, val body: ByteArray)
+
+    private fun readLine(input: InputStream): String? {
+        val out = ByteArrayOutputStream()
+        while (true) {
+            val b = input.read()
+            if (b < 0) return if (out.size() == 0) null else String(out.toByteArray(), Charsets.ISO_8859_1)
+            if (b == '\n'.code) break
+            if (b != '\r'.code) out.write(b)
+            if (out.size() > 64 * 1024) throw IllegalStateException("HTTP header line too long")
+        }
+        return String(out.toByteArray(), Charsets.ISO_8859_1)
+    }
+
+    private fun readChunked(input: InputStream): ByteArray {
+        val out = ByteArrayOutputStream()
+        while (true) {
+            val line = readLine(input) ?: break
+            val size = line.substringBefore(';').trim().toIntOrNull(16) ?: break
+            if (size == 0) break
+            if (out.size() + size > MAX_DOWNLOAD_BYTES) {
+                throw IllegalStateException("The WebDAV response is too large.")
+            }
+            var remaining = size
+            val buffer = ByteArray(16 * 1024)
+            while (remaining > 0) {
+                val n = input.read(buffer, 0, minOf(buffer.size, remaining))
+                if (n < 0) throw java.io.EOFException("Unexpected end of chunked body")
+                out.write(buffer, 0, n)
+                remaining -= n
+            }
+            readLine(input) // CRLF after chunk
+        }
+        return out.toByteArray()
+    }
+
+    private fun request(
+        url: String,
+        method: String,
+        auth: String?,
+        body: ByteArray? = null,
+        extraHeaders: Map<String, String> = emptyMap(),
+        redirectsLeft: Int = 5,
+    ): HttpResponse {
+        val uri = URI(url)
+        val https = uri.scheme.equals("https", ignoreCase = true)
+        val port = if (uri.port > 0) uri.port else if (https) 443 else 80
+        val socket: Socket = if (https) {
+            javax.net.ssl.SSLSocketFactory.getDefault().createSocket()
+        } else {
+            Socket()
+        }
+        try {
+            socket.connect(InetSocketAddress(uri.host, port), TIMEOUT_MS)
+            socket.soTimeout = TIMEOUT_MS
+            if (socket is javax.net.ssl.SSLSocket) {
+                val params = socket.sslParameters
+                params.endpointIdentificationAlgorithm = "HTTPS"
+                socket.sslParameters = params
+                socket.startHandshake()
+                if (!javax.net.ssl.HttpsURLConnection.getDefaultHostnameVerifier().verify(uri.host, socket.session)) {
+                    throw javax.net.ssl.SSLPeerUnverifiedException("Hostname verification failed for ${uri.host}")
+                }
+            }
+            val path = (uri.rawPath?.takeIf { it.isNotEmpty() } ?: "/") +
+                (uri.rawQuery?.let { "?$it" } ?: "")
+            val hostHeader = if (uri.port > 0) "${uri.host}:$port" else uri.host
+            val head = StringBuilder()
+            head.append(method).append(' ').append(path).append(" HTTP/1.1\r\n")
+            head.append("Host: ").append(hostHeader).append("\r\n")
+            head.append("User-Agent: UpgradeAll\r\n")
+            head.append("Connection: close\r\n")
+            head.append("Accept: */*\r\n")
+            if (auth != null) head.append("Authorization: ").append(auth).append("\r\n")
+            for ((k, v) in extraHeaders) head.append(k).append(": ").append(v).append("\r\n")
+            if (body != null) head.append("Content-Length: ").append(body.size).append("\r\n")
+            else if (method == "PUT" || method == "MKCOL" || method == "PROPFIND") head.append("Content-Length: 0\r\n")
+            head.append("\r\n")
+            val output = socket.getOutputStream()
+            output.write(head.toString().toByteArray(Charsets.ISO_8859_1))
+            if (body != null) output.write(body)
+            output.flush()
+
+            val input = java.io.BufferedInputStream(socket.getInputStream())
+            var statusLine = readLine(input) ?: throw java.io.IOException("Empty response from server")
+            var status: Int
+            val headers = HashMap<String, String>()
+            while (true) {
+                status = statusLine.split(' ').getOrNull(1)?.toIntOrNull()
+                    ?: throw java.io.IOException("Malformed HTTP status line")
+                headers.clear()
+                while (true) {
+                    val line = readLine(input) ?: break
+                    if (line.isEmpty()) break
+                    val idx = line.indexOf(':')
+                    if (idx > 0) headers[line.substring(0, idx).trim().lowercase()] = line.substring(idx + 1).trim()
+                }
+                if (status != 100) break
+                statusLine = readLine(input) ?: throw java.io.IOException("Empty response from server")
+            }
+            val noBody = method == "HEAD" || status == 204 || status == 304
+            val responseBody = when {
+                noBody -> ByteArray(0)
+                headers["transfer-encoding"]?.lowercase()?.contains("chunked") == true -> readChunked(input)
+                headers["content-length"] != null -> {
+                    val length = headers["content-length"]!!.toLong()
+                    if (length > MAX_DOWNLOAD_BYTES) throw IllegalStateException("The WebDAV response is too large.")
+                    val out = ByteArrayOutputStream()
+                    val buffer = ByteArray(16 * 1024)
+                    var remaining = length
+                    while (remaining > 0) {
+                        val n = input.read(buffer, 0, minOf(buffer.size.toLong(), remaining).toInt())
+                        if (n < 0) break
+                        out.write(buffer, 0, n)
+                        remaining -= n
+                    }
+                    out.toByteArray()
+                }
+                else -> readLimited(input)
+            }
+            if (status in listOf(301, 302, 307, 308) && redirectsLeft > 0) {
+                val location = headers["location"]
+                if (location != null) {
+                    val next = uri.resolve(location).toString()
+                    return request(next, method, auth, body, extraHeaders, redirectsLeft - 1)
+                }
+            }
+            return HttpResponse(status, headers, responseBody)
+        } finally {
+            try {
+                socket.close()
+            } catch (_: Exception) {
+            }
+        }
     }
 
     private fun readLimited(input: InputStream?): ByteArray {
@@ -183,12 +314,16 @@ object WebDavLogic {
     /** PROPFIND Depth 1 on the folder; creates nothing. */
     fun test(serverUrl: String, path: String?, username: String?, password: String?): JSONObject = try {
         val folder = buildUrl(serverUrl, path)
-        val connection = open(folder, "PROPFIND", basicAuthHeader(username, password))
-        connection.setRequestProperty("Depth", "1")
-        connection.setRequestProperty("Content-Type", "application/xml; charset=utf-8")
-        val status = connection.responseCode
+        val response = request(
+            folder,
+            "PROPFIND",
+            basicAuthHeader(username, password),
+            body = PROPFIND_BODY,
+            extraHeaders = mapOf("Depth" to "1", "Content-Type" to "application/xml; charset=utf-8"),
+        )
+        val status = response.status
         if (status in 200..299) {
-            val body = String(readLimited(connection.inputStream), Charsets.UTF_8)
+            val body = String(response.body, Charsets.UTF_8)
             val files = parsePropfindFiles(body, folder)
             result(
                 true,
@@ -219,12 +354,7 @@ object WebDavLogic {
         for (i in 1..segments.size) {
             val partial = segments.subList(0, i).joinToString("/")
             val folder = buildUrl(serverUrl, partial)
-            val connection = open(folder, "MKCOL", auth)
-            try {
-                connection.responseCode
-            } finally {
-                connection.disconnect()
-            }
+            request(folder, "MKCOL", auth)
         }
     }
 
@@ -238,15 +368,14 @@ object WebDavLogic {
     ): JSONObject = try {
         val auth = basicAuthHeader(username, password)
         val target = buildUrl(serverUrl, path, filename ?: DEFAULT_FILENAME)
-        fun put(): Int {
-            val connection = open(target, "PUT", auth)
-            connection.doOutput = true
-            connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
-            val bytes = content.toByteArray(Charsets.UTF_8)
-            connection.setFixedLengthStreamingMode(bytes.size)
-            connection.outputStream.use { it.write(bytes) }
-            return connection.responseCode
-        }
+        fun put(): Int =
+            request(
+                target,
+                "PUT",
+                auth,
+                body = content.toByteArray(Charsets.UTF_8),
+                extraHeaders = mapOf("Content-Type" to "application/json; charset=utf-8"),
+            ).status
         var status = put()
         if (status == 404 || status == 409) {
             ensureFolder(serverUrl, path, auth)
@@ -275,10 +404,10 @@ object WebDavLogic {
         password: String?,
     ): JSONObject = try {
         val target = buildUrl(serverUrl, path, filename ?: DEFAULT_FILENAME)
-        val connection = open(target, "GET", basicAuthHeader(username, password))
-        val status = connection.responseCode
+        val response = request(target, "GET", basicAuthHeader(username, password))
+        val status = response.status
         if (status in 200..299) {
-            val body = String(readLimited(connection.inputStream), Charsets.UTF_8)
+            val body = String(response.body, Charsets.UTF_8)
             result(
                 true,
                 "Downloaded ${normalizeFilename(filename)}.",
