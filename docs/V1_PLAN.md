@@ -10,7 +10,7 @@ Status: living document on `rewrite/flutter-getter-spine`. Last updated 2026-12-
 | `DUpdateSystem/UpgradeAll` | **`rewrite/flutter-getter-spine`** (the #514 line). "v1" = this branch. | Lands as **one big PR into `master`** once M5 is done. No legacy maintenance branch, no master-replacement scheme. |
 | `DUpdateSystem/UpgradeAll-rules` | Official Lua packages live on the new branch `lua-packages-v1` (`packages/` tree); `master` keeps serving the legacy `rules/`. | `lua-packages-v1` merges into `master` only after the official v1 release (D3). |
 
-- UpgradeAll consumes getter as the git submodule `core-getter/src/main/rust/getter`, tracking getter `master` (D1). It currently points at getter `master` `98b8aeec`.
+- UpgradeAll consumes getter as the git submodule `core-getter/src/main/rust/getter`, tracking getter `master` (D1). It currently points at getter `master` `35f504d8`.
 - Keeping the refactor branch current is part of the job, not an afterthought:
   - merge `origin/master` into `rewrite/flutter-getter-spine` at least weekly, and always after a user-visible master fix;
   - port master-only fixes to the new code paths in the same week. For getter, port legacy `src/` fixes into `crates/`. For UpgradeAll, port Kotlin app fixes to Flutter, the bridge or getter;
@@ -19,7 +19,7 @@ Status: living document on `rewrite/flutter-getter-spine`. Last updated 2026-12-
 
 ## 1. Current state
 
-`rewrite/flutter-getter-spine` is at `692e56b8` (#567), up to date with `origin/master`. Super-PR #514 stays open and unmerged until M5 and owner review.
+`rewrite/flutter-getter-spine` is at `cd244d93` (#572) before the M5 release-preparation PR, up to date with `origin/master`. Super-PR #514 stays open and unmerged until M5 and owner review.
 
 ### 1.1 Merged slices
 
@@ -39,6 +39,13 @@ Status: living document on `rewrite/flutter-getter-spine`. Last updated 2026-12-
 | #566 | `9fb14c69` | M2 root and Shizuku APK installers (`RootApkInstaller`, `ShizukuApkInstaller`) for single/split APKs, `shizuku.status` / `shizuku.requestPermission`, Settings → Installation installer choice (system / Shizuku / root) and auto-delete toggle, Tasks install routing by preference, and path-confined staged artifact cleanup after successful installs. |
 | #567 | `692e56b8` | M3 background update checks, notifications and download foreground service: WorkManager `BackgroundUpdateCheckWorker`, `BackgroundCheckScheduler` periodic work with constraints, `updates_available` / `download_progress` notification channels, `DownloadForegroundService`, notification taps open Updates / Tasks, and a live Settings → Background & notifications section. |
 
+| #568 | `2a5aaeb4` | M4 Logs page on getter `runtime.logs` / `runtime.logs.clear`; submodule → getter `98b8aeec`; ADR ownership split (§3). |
+| #569 | `3066074b` | M4 Library Magisk filter with installed module inventory (`root.listModules`); per-package tracking options. |
+| #570 | `b2ef4f15` | M4 Discover repository browser, official Lua repository preset, IzzyOnDroid/LSPosed Sources entries. |
+| #571 | `e4e0dc7f` | M4 Settings → Data backup & restore (local SAF + WebDAV); remote getter devices. |
+| #572 | `cd244d93` | M4 submodule → getter `35f504d8`; official preset writes `sync-git-branch = lua-packages-v1`; Discover uses `repo.packages` with the Android `repository_package_list` fallback for the `packages/` layout. |
+| M5 | this PR | M5 release preparation: legacy module audit and cutover list (`docs/M5_RELEASE_CHECKLIST.md`), fdroiddata recipe draft, v1 changelog, device verification checklist (`docs/release/`); `versionCode` 105 → 108 so v1 installs over legacy 0.20.1 (107). |
+
 Earlier in this branch: `origin/master` merge (`90c95ae8`), legacy rule converter (`540c320c`), committed api_proxy `Cargo.lock` (`290ffa6d`), and this plan (`97ae8529`).
 
 ### 1.2 Toolchain (D5: follow Flutter stable)
@@ -53,7 +60,7 @@ Earlier in this branch: `origin/master` merge (`90c95ae8`), legacy rule converte
 
 Flutter 3.50 wants Gradle ≥ 9.5.0 and AGP ≥ 9.3.1 to avoid its "support will soon be dropped" warning. AGP 9.4 and 9.5 require Gradle ≥ 9.6.0, so AGP stays on the 9.3 line that Flutter 3.50 ships as its template default.
 
-Local checks on this tree (Flutter 3.50.4): `flutter analyze` no issues, `flutter test` 168/168 after the M4 Logs slice. Four provider-setup files merged in #564 are not `dart format` clean; CI does not run `dart format`. The box has no JDK or Android SDK, so the Gradle/AGP bump and the APK builds are verified by CI.
+Local checks on this tree (Flutter 3.50.4): `flutter analyze` no issues, `flutter test` 207/207 after #572. Four provider-setup files merged in #564 are not `dart format` clean; CI does not run `dart format`. The box has no JDK or Android SDK, so the Gradle/AGP bump and the APK builds are verified by CI.
 
 ### 1.3 Legacy rule conversion
 
@@ -85,7 +92,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing. Sizes are rough (S < 300 LOC, M
 | 4 | GitLab provider | ✅ | getter `luaclass.gitlab_android_apk` + host + autogen (#94) | — | M |
 | 5 | LSPosed repo provider | ✅ | getter LSPosed modules repository Lua host and luaclass (#104); Sources UI setup card with status, capabilities and ADR-0015 permission grant entry | — | M |
 | 6 | Old rules import | 🟡 | `tools/legacy_rules/convert_legacy_rules.py` | Official Lua package repo to publish them; offline validate with stub hosts done (getter `0e396c7e`, 204/204); GitLab/Magisk after providers | S |
-| 7 | Room migration | 🟡 | getter `legacy_room.rs` (ops + storage), app `migration_page.dart`, `LegacyRoomImportPreparer.kt` | On-device upgrade test from 0.20.x; mapping of hub-specific settings; ignore lists | M |
+| 7 | Room migration | 🟡 | getter `legacy_room.rs` (ops + storage), app `migration_page.dart`, `LegacyRoomImportPreparer.kt` | On-device upgrade test from 0.20.x (`docs/release/V1_VERIFICATION_CHECKLIST.md` §1); mapping of hub-specific settings; ignore lists | M |
 | 8 | Installed-app scan | ✅/🟡 | platform_adapter `InstalledInventoryScanOptions`, `installed_autogen_page.dart`; Library `magisk` filter lists installed modules via `root.listModules` | Package-visibility UX on Android 11+; device test of the Magisk inventory on a rooted device | S |
 | 9 | Download (background, resume) | ✅/🟡 | getter HTTP Range resume and automatic retry (#105); Android `DownloadForegroundService` (#567) | External downloader option (optional, M4) | S |
 | 10 | Installer: normal (PackageInstaller session) | 🟡 | `ApkSessionInstaller.kt`, `PackageInstallerStatusReceiver.kt`, `InstallLogic.kt`; api_proxy `task_prepare_install` / `task_install_result`; Tasks page Install action | Device/emulator install test; unknown-sources permission prompt UI | S–M |
@@ -97,7 +104,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing. Sizes are rough (S < 300 LOC, M
 | 16 | UI parity (main screens) | 🟡 | MD3 UI (`app_flutter/lib/features/*`) per `UI_MD3_SPEC.md` | see §2.1 | M–L |
 | 17 | Settings | 🟡 | `settings_page.dart` (appearance, language, devices, data) | see §2.2 | M |
 | 18 | Logs | ✅ | `logs_page.dart` on getter `runtime.logs` / `runtime.logs.clear` (#107): level chips, target/text search, reload, incremental `since_id` tail, copy, clear with confirmation, buffer stats | — | S–M |
-| 19 | F-Droid buildability | 🟡 | api_proxy `Cargo.lock` committed (this pass) | fdroiddata recipe for Flutter + Rust + NDK + `gcc-multilib`; srclibs for Flutter; offline cargo vendor; reproducible version code | M |
+| 19 | F-Droid buildability | 🟡 | api_proxy `Cargo.lock` committed; draft recipe `docs/release/fdroiddata-net.xzos.upgradeall.yml` (Flutter 3.50.4 and rustup srclibs, NDK `29.0.14206865`, `gcc-multilib`, `submodules: true`, `cargo vendor --locked` verified offline locally) | Build the draft on an F-Droid buildserver; pin the release commit | S |
 
 ### 2.1 Old screens → Flutter routes
 
@@ -144,11 +151,19 @@ Legend: ✅ done · 🟡 partial · ❌ missing. Sizes are rough (S < 300 LOC, M
 | M | Scope | Exit criteria | Est. |
 | --- | --- | --- | --- |
 | **M0 Sync & hygiene** | Done: submodule at getter `0e396c7e`; getter CI runs `cargo test --workspace` (`tests/script/cargo_test.sh`); CI follows Flutter stable (`3.50.4`); `app_flutter` on Gradle `9.5.1` / AGP `9.3.3`; `getter_bridge` uses built-in Kotlin; this plan refreshed with D1–D5. ADR split (§3) done; still open: keep the weekly master→refactor merge. | Both CIs green on pushed SHAs | ~1 wk |
-| **M1 Providers** | Known F-Droid endpoints in the Lua host + autogen (Izzy). Live refresh on cache miss. GitHub token/mirror. GitLab and LSPosed providers. **Google Play, CoolApk and Magisk providers and packages (required for alpha, D4).** Offline `repo validate` with stub hosts (done in getter `0e396c7e`, 204/204 pass). Publish the converted packages, including Play/CoolApk/Magisk, on `UpgradeAll-rules` branch `lua-packages-v1`. | `repo validate` passes on converted rules; Izzy app updates end to end; Google Play, CoolApk and Magisk apps check and update end to end through the bridge | 2–3 wk |
-| **M2 Download + install loop** | Resume/retry downloads. PackageInstaller session installer + result back to getter (first slice: session installer for single/split APKs, SAF export, external open, Magisk/KernelSU/APatch module install through `RootModulesBridge`, results recorded via `task_install_result`). Shizuku and root APK installers. Artifact cleanup. | Instrumented E2E: add → check → download → install → installed version updates, including a Google Play, a CoolApk and a Magisk target | 2–3 wk |
-| **M3 Background** | WorkManager periodic check, notifications, foreground download service. | Device test with a fake provider: notification appears; settings toggles are live | ~1 wk |
-| **M4 Parity** | Logs page, per-package settings, Discover/official repo browser, backup/restore (WebDAV), devices (remote getter RPC per UI spec §5). On-device upgrade test 0.20.x → v1 with Room import. | §2.1/§2.2 rows ✅ or explicitly dropped | 2–3 wk |
-| **M5 Super-PR** | Remove legacy Kotlin modules from the build (`app`, `core-*`, `app-backup`) or move them under `legacy/`. Same `applicationId` and signing for an in-place upgrade. fdroiddata recipe. Changelog. Open the PR `rewrite/flutter-getter-spine` → `master`. | PR green; owner review; alpha release **with Google Play, CoolApk and Magisk support** (D4) | ~1 wk |
+| **M1 Providers** | Status: implemented (providers merged in getter through `35f504d8`; Play/CoolApk/Magisk host bridges #562–#564; `lua-packages-v1` 344/344 validated). Device end-to-end checks pending. | Known F-Droid endpoints in the Lua host + autogen (Izzy). Live refresh on cache miss. GitHub token/mirror. GitLab and LSPosed providers. **Google Play, CoolApk and Magisk providers and packages (required for alpha, D4).** Offline `repo validate` with stub hosts (done in getter `0e396c7e`, 204/204 pass). Publish the converted packages, including Play/CoolApk/Magisk, on `UpgradeAll-rules` branch `lua-packages-v1`. | `repo validate` passes on converted rules; Izzy app updates end to end; Google Play, CoolApk and Magisk apps check and update end to end through the bridge | 2–3 wk |
+| **M2 Download + install loop** | Status: implemented (#565, #566: resume/retry, session/SAF/external, Shizuku, root, module install, cleanup). Device/emulator install E2E pending; `auto_install` not carried over. | Resume/retry downloads. PackageInstaller session installer + result back to getter (first slice: session installer for single/split APKs, SAF export, external open, Magisk/KernelSU/APatch module install through `RootModulesBridge`, results recorded via `task_install_result`). Shizuku and root APK installers. Artifact cleanup. | Instrumented E2E: add → check → download → install → installed version updates, including a Google Play, a CoolApk and a Magisk target | 2–3 wk |
+| **M3 Background** | Status: implemented (#567). Device test pending. | WorkManager periodic check, notifications, foreground download service. | Device test with a fake provider: notification appears; settings toggles are live | ~1 wk |
+| **M4 Parity** | Status: implemented (#568–#572: Logs, per-package settings, Magisk library, Discover, backup/restore + WebDAV, remote devices). Pending: on-device upgrade test 0.20.x → v1, and getter `packages-subdir` wire-up for Discover on non-Android getter devices. | Logs page, per-package settings, Discover/official repo browser, backup/restore (WebDAV), devices (remote getter RPC per UI spec §5). On-device upgrade test 0.20.x → v1 with Room import. | §2.1/§2.2 rows ✅ or explicitly dropped | 2–3 wk |
+| **M5 Super-PR** | Status: release preparation done (legacy modules audited and intentionally retained until post-v1 cutover, see `docs/M5_RELEASE_CHECKLIST.md`; fdroiddata draft, changelog, verification checklist; `versionCode` 108). Pending: owner device testing, getter `packages-subdir` wire-up, owner review and merge of #514. | Remove legacy Kotlin modules from the build (`app`, `core-*`, `app-backup`) or move them under `legacy/`. Same `applicationId` and signing for an in-place upgrade. fdroiddata recipe. Changelog. Open the PR `rewrite/flutter-getter-spine` → `master`. | PR green; owner review; alpha release **with Google Play, CoolApk and Magisk support** (D4) | ~1 wk |
+
+## 4.1 Remaining pre-merge gate for Super PR #514
+
+1. Owner device testing: in-place upgrade from 0.20.x with Room import, D4 bridges, installers,
+   background checks, WebDAV and remote devices (`docs/release/V1_VERIFICATION_CHECKLIST.md`).
+2. getter `packages-subdir` support and its wire-up in Discover (`repo.packages` currently reads
+   the checkout root, so the official `packages/<kind>/…` layout needs the Android bridge fallback).
+3. Final owner review and merge of Super PR #514 (`rewrite/flutter-getter-spine` → `master`).
 
 ## 5. Owner decisions
 
