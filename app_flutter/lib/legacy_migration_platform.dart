@@ -83,6 +83,9 @@ LegacyRoomImportCandidate _candidateFromJson(Map<String, Object?> json) {
       'legacy migration database_path should be a string or null',
     );
   }
+  if (found && (databasePath is! String || databasePath.trim().isEmpty)) {
+    throw const FormatException('legacy migration copy has no database_path');
+  }
   if (message != null && message is! String) {
     throw const FormatException(
       'legacy migration message should be a string or null',

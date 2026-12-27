@@ -30,8 +30,16 @@ The target data model, package ID mapping (`android/<packageName>`, `magisk/<mod
 
 ## Device flow (UpgradeAll / Android host)
 
-The Android platform adapter (`LegacyRoomImportPreparer`) locates the on-device `app_metadata_database.db`, copies the SQLite triplet (`.db`, `-wal`, `-shm`) into an app-private getter-import path, checkpoints/canonicalizes the copy, and returns that copied DB path to Flutter. Flutter starts the flow from the migration page and calls the native getter bridge (`importLegacyRoomDatabase`, `legacyReportList`), then renders the getter-owned migration reports and the migration/recovery page. Rust getter owns the actual import operation and Room-row mapping once it receives the copied/checkpointed database; see the [getter-owned half](https://github.com/DUpdateSystem/getter/blob/master/docs/adr/0003-legacy-room-migration.md) for the direct DB importer, the JSON bridge bundle used by tests and non-Android fixtures, and report semantics.
+On Android, the production Flutter app runs `prepareLegacyRoomImport` before it builds the shell or requests the first getter snapshot. Tests and demos with a no-op adapter or external settings, and non-Android hosts, bypass this step. Android handles legacy preferences during preparation. Flutter does not inspect Room rows or store a migration flag.
+
+- If Android reports no pending database (`found: false`), Flutter opens the shell without an import prompt. This includes fresh installs and imports that Android already marked complete.
+- Otherwise, `LegacyRoomImportPreparer` copies `app_metadata_database.db` and its SQLite sidecars into private storage and checkpoints the copy. Flutter passes the returned path to `importLegacyRoomDatabase` even if the initiating page closes. Android removes the copy in `consume`'s `finally` block and leaves the original database intact.
+- After import, Flutter invalidates the shell snapshot. A new import shows a dismissible, scrollable summary with the imported count, getter warnings and packages marked `missing_package_definition`. An `already_imported` result does not repeat the notice. Settings retains the manual import and report view (`legacyReportList`).
+
+Rust getter owns the import and Room-row mapping. See the [getter-owned half](https://github.com/DUpdateSystem/getter/blob/master/docs/adr/0003-legacy-room-migration.md) for importer and report semantics.
 
 ## Failure behavior
 
-A single unmapped app must not block the whole app. Global migration failure should lead to a migration/recovery page (rendered by the UpgradeAll host). A per-app mapping failure should be visible on that app or diagnostics page. The direct DB importer treats malformed optional rows and mixed valid/invalid app rows as warnings, but unreadable DBs, unsupported `user_version`, missing required `app` table, and databases with app rows but zero importable app rows are global failures.
+Preparation errors, malformed responses and import failures keep the shell closed. The recovery page shows the error and offers Retry, which starts preparation again instead of reusing a consumed copy.
+
+A single unmapped app must not block the whole app. A per-app mapping failure should be visible on that app or diagnostics page. The direct DB importer treats malformed optional rows and mixed valid/invalid app rows as warnings, but unreadable DBs, unsupported `user_version`, missing required `app` table, and databases with app rows but zero importable app rows are global failures.

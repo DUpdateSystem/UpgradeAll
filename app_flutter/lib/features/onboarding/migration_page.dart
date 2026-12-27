@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
+import '../../app/services.dart';
 import '../../getter_adapter.dart';
+import '../../l10n/gen/app_localizations.dart';
 import '../../legacy_migration_platform.dart';
 
 class MigrationPage extends StatefulWidget {
@@ -9,7 +11,11 @@ class MigrationPage extends StatefulWidget {
     super.key,
     required this.getter,
     required this.legacyMigrationPlatform,
+    this.onStartupComplete,
   });
+
+  /// At startup, run immediately and release the shell only after success.
+  final Future<void> Function()? onStartupComplete;
 
   final GetterAdapter getter;
   final LegacyMigrationPlatform legacyMigrationPlatform;
@@ -28,7 +34,11 @@ class _MigrationPageState extends State<MigrationPage> {
   @override
   void initState() {
     super.initState();
-    _loadMigrationReports();
+    if (widget.onStartupComplete != null) {
+      _startMigration();
+    } else {
+      _loadMigrationReports();
+    }
   }
 
   Future<void> _loadMigrationReports() async {
@@ -38,74 +48,116 @@ class _MigrationPageState extends State<MigrationPage> {
       setState(() {
         _reports = reports;
       });
-    } on GetterBridgeException {
-      // Reports are best-effort on page open. The explicit migration action
-      // surfaces bridge errors to the user.
+    } catch (error) {
+      if (mounted) setState(() => _error ??= _migrationError(error));
     }
   }
 
+  GetterError _migrationError(Object error) => error is GetterBridgeException
+      ? error.error
+      : GetterError(
+          code: 'platform.legacy_migration_error',
+          message: 'Legacy migration failed',
+          detail: error.toString(),
+        );
+
   Future<void> _startMigration() async {
+    if (_running) return;
+    final getter = widget.getter;
+    final finishStartup = widget.onStartupComplete;
+    final shell = context.getElementForInheritedWidgetOfExactType<ShellScope>();
     setState(() {
       _running = true;
       _status = 'Preparing legacy Room database';
+      _importResult = null;
       _error = null;
     });
 
     try {
       final candidate = await widget.legacyMigrationPlatform
           .prepareLegacyRoomImport();
+      // Android removes the prepared copy in import's finally, even if we left.
+      final result = candidate.found
+          ? await getter.importLegacyRoomDatabase(candidate.databasePath!)
+          : null;
+      if (result != null && shell != null && shell.mounted) {
+        (shell.widget as ShellScope).notifier!.reloadSnapshot();
+      }
       if (!mounted) return;
-      if (!candidate.found || candidate.databasePath == null) {
-        setState(() {
-          _status = candidate.message ?? 'No legacy Room database found';
-          _running = false;
-        });
+      if (finishStartup != null) {
+        await finishStartup();
+        if (mounted && result != null && !result.alreadyImported) {
+          _showImportSummary(result);
+        }
         return;
       }
-
-      final importResult = await widget.getter.importLegacyRoomDatabase(
-        candidate.databasePath!,
-      );
-      final reports = await widget.getter.readMigrationReports();
-      if (!mounted) return;
       setState(() {
-        _importResult = importResult;
-        _reports = reports;
-        _status = importResult.alreadyImported
-            ? 'Legacy migration was already completed'
-            : 'Legacy migration imported ${importResult.importedRecords} records';
+        _importResult = result;
+        _status = result == null
+            ? candidate.message ?? 'No legacy Room database found'
+            : _importStatus(result);
         _running = false;
       });
-    } on GetterBridgeException catch (error) {
-      var reports = _reports;
-      try {
-        reports = await widget.getter.readMigrationReports();
-      } on GetterBridgeException {
-        // Keep the reports already on screen if the bridge cannot list them.
-      }
-      if (!mounted) return;
-      setState(() {
-        _error = error.error;
-        _status = error.error.message;
-        _reports = reports;
-        _running = false;
-      });
+      if (result != null) await _loadMigrationReports();
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _error = GetterError(
-          code: 'platform.legacy_migration_error',
-          message: 'Legacy migration platform adapter failed',
-          detail: error.toString(),
-        );
-        _status = 'Legacy migration platform adapter failed';
+        _error = _migrationError(error);
+        _status = null;
         _running = false;
       });
+      if (finishStartup == null) await _loadMigrationReports();
     }
+  }
+
+  String _importStatus(LegacyMigrationImportResult result) =>
+      result.alreadyImported
+      ? 'Legacy migration was already completed'
+      : 'Legacy migration imported ${result.importedRecords} records';
+
+  List<Widget> _importDetails(LegacyMigrationImportResult result) => [
+    Text(
+      key: AppKeys.migrationImported,
+      '${result.trackedPackages.length} tracked packages after import',
+    ),
+    for (final warning in result.warnings)
+      Text('${warning.code}: ${warning.message}'),
+    for (final package in result.trackedPackages)
+      if (package.packageResolution == 'missing_package_definition')
+        Text('Missing package definition: ${package.id}'),
+  ];
+
+  void _showImportSummary(LegacyMigrationImportResult result) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => Dialog(
+        insetPadding: const EdgeInsets.all(16),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _importStatus(result),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              ..._importDetails(result),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(MaterialLocalizations.of(context).closeButtonLabel),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_running && widget.onStartupComplete != null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
     final canImportLegacyRoom = widget.getter.supportsLegacyRoomImport;
     return Scaffold(
       key: AppKeys.migrationRoute,
@@ -119,7 +171,13 @@ class _MigrationPageState extends State<MigrationPage> {
                 ? null
                 : _startMigration,
             icon: const Icon(Icons.move_down),
-            label: Text(_running ? 'Migrating…' : 'Start legacy migration'),
+            label: Text(
+              _running
+                  ? 'Migrating…'
+                  : _error != null
+                  ? AppLocalizations.of(context).retry
+                  : 'Start legacy migration',
+            ),
           ),
           if (!canImportLegacyRoom)
             const Padding(
@@ -130,20 +188,13 @@ class _MigrationPageState extends State<MigrationPage> {
               ),
             ),
           const SizedBox(height: 16),
-          if (_status == null && _reports.isEmpty)
+          if (_status == null && _error == null && _reports.isEmpty)
             const Text(
               key: AppKeys.migrationReady,
               'Ready to show migration reports',
             ),
           if (_status != null) Text(key: AppKeys.migrationStatus, _status!),
-          if (_importResult != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Text(
-                key: AppKeys.migrationImported,
-                '${_importResult!.trackedPackages.length} tracked packages after import',
-              ),
-            ),
+          if (_importResult != null) ..._importDetails(_importResult!),
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(top: 12),

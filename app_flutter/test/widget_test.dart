@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -292,6 +293,161 @@ void main() {
     expect(find.byKey(AppKeys.downloadsEmpty), findsOneWidget);
   });
 
+  group('Android startup migration', () {
+    const channel = MethodChannel('net.xzos.upgradeall/legacy_migration');
+    const prepared = {'found': true, 'database_path': '/private/room.db'};
+    const absent = {'found': false};
+    late _MigrationGetterAdapter getter;
+    late UpgradeAllApp app;
+    late Future<Object?> Function() prepare;
+    late int preparations;
+
+    setUp(() {
+      getter = _MigrationGetterAdapter();
+      app = UpgradeAllApp(
+        getter: getter,
+        legacyMigrationPlatform: const MethodChannelLegacyMigrationPlatform(),
+      );
+      preparations = 0;
+      prepare = () async => prepared;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) {
+            expect(call.method, 'prepareLegacyRoomImport');
+            preparations++;
+            return prepare();
+          });
+    });
+
+    testWidgets('an upgrade restores tracking before the first Home snapshot', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 240);
+      addTearDown(tester.view.reset);
+      final importing = Completer<void>();
+      getter.importDelay = importing.future;
+      await tester.pumpWidget(app);
+      await tester.pump();
+      expect(getter.importedDatabasePath, '/private/room.db');
+      expect(getter.snapshotLoads, 0);
+      expect(find.byKey(AppKeys.homeRoute), findsNothing);
+
+      importing.complete();
+      await tester.pumpAndSettle();
+      expect(getter.snapshotLoads, 1);
+      expect(find.byKey(AppKeys.homeRoute), findsOneWidget);
+      expect(find.byKey(AppKeys.migrationImported), findsOneWidget);
+      expect(find.textContaining('Skipped invalid row'), findsOneWidget);
+      expect(
+        find.textContaining(
+          'Missing package definition: android/org.fdroid.fdroid',
+        ),
+        findsOneWidget,
+      );
+      final close = find.widgetWithText(TextButton, 'Close');
+      await tester.ensureVisible(close);
+      await tester.tap(close);
+      tester.view.physicalSize = const Size(320, 640);
+      await tester.pumpAndSettle();
+      await openShellDestination(tester, AppKeys.openApps);
+      expect(
+        find.byKey(AppKeys.appRow('android/org.fdroid.fdroid')),
+        findsOneWidget,
+      );
+      expect(find.byKey(AppKeys.migrationImported), findsNothing);
+      expect(preparations, 1);
+    });
+
+    testWidgets('a fresh install opens Home without an import prompt', (
+      tester,
+    ) async {
+      prepare = () async => absent;
+      await tester.pumpWidget(app);
+      await tester.pumpAndSettle();
+      expect(preparations, 1);
+      expect(getter.importedDatabasePath, isNull);
+      expect(find.byKey(AppKeys.homeRoute), findsOneWidget);
+      expect(find.byKey(AppKeys.migrationRoute), findsNothing);
+      expect(find.byKey(AppKeys.migrationImported), findsNothing);
+    });
+
+    testWidgets('a failed import can retry with a new copy before Home opens', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(240, 160);
+      addTearDown(tester.view.reset);
+      getter.failImport = true;
+      await tester.pumpWidget(app);
+      await tester.pumpAndSettle();
+      expect(find.byKey(AppKeys.migrationError), findsOneWidget);
+      expect(find.textContaining('legacy.import_failed'), findsOneWidget);
+      expect(getter.snapshotLoads, 0);
+
+      getter.failImport = false;
+      prepare = () async => {'found': true, 'database_path': '/private/new.db'};
+      final retry = find.byKey(AppKeys.startLegacyMigration);
+      await tester.ensureVisible(retry);
+      await tester.tap(retry);
+      tester.view.reset();
+      await tester.pumpAndSettle();
+      expect(getter.importedDatabasePath, '/private/new.db');
+      expect(find.byKey(AppKeys.migrationError), findsNothing);
+      expect(find.byKey(AppKeys.homeRoute), findsOneWidget);
+    });
+
+    testWidgets('a broken preparation response is not a fresh install', (
+      tester,
+    ) async {
+      prepare = () async => {'found': true, 'database_path': null};
+      await tester.pumpWidget(app);
+      await tester.pumpAndSettle();
+      expect(find.byKey(AppKeys.migrationError), findsOneWidget);
+      expect(getter.snapshotLoads, 0);
+      expect(getter.importedDatabasePath, isNull);
+    });
+
+    testWidgets('relaunch does not repeat a completed import or its notice', (
+      tester,
+    ) async {
+      await tester.pumpWidget(app);
+      await tester.pumpAndSettle();
+      expect(find.byKey(AppKeys.migrationImported), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      prepare = () async => absent;
+      await tester.pumpWidget(app);
+      await tester.pumpAndSettle();
+      expect(preparations, 2);
+      expect(getter.imports, 1);
+      expect(find.byKey(AppKeys.migrationImported), findsNothing);
+      expect(find.byKey(AppKeys.homeRoute), findsOneWidget);
+    });
+
+    testWidgets('an already imported result opens Home without a notice', (
+      tester,
+    ) async {
+      getter.alreadyImported = true;
+      await tester.pumpWidget(app);
+      await tester.pumpAndSettle();
+      expect(getter.imports, 1);
+      expect(find.byKey(AppKeys.migrationImported), findsNothing);
+      expect(find.byKey(AppKeys.homeRoute), findsOneWidget);
+    });
+
+    testWidgets('closing during preparation still consumes the private copy', (
+      tester,
+    ) async {
+      final pending = Completer<Object?>();
+      prepare = () => pending.future;
+      await tester.pumpWidget(app);
+      await tester.pumpWidget(const SizedBox.shrink());
+      pending.complete(prepared);
+      await tester.pumpAndSettle();
+      expect(getter.importedDatabasePath, '/private/room.db');
+      expect(getter.snapshotLoads, 0);
+    });
+  });
+
   testWidgets('migration route imports prepared legacy DB through getter', (
     tester,
   ) async {
@@ -311,6 +467,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(getter.importedDatabasePath, '/tmp/app_metadata_database.db');
+    expect(getter.snapshotLoads, 2);
     expect(find.byKey(AppKeys.migrationStatus), findsOneWidget);
     expect(find.text('Legacy migration imported 1 records'), findsOneWidget);
     expect(find.byKey(AppKeys.migrationImported), findsOneWidget);
@@ -1091,6 +1248,32 @@ class _AutogenRecordingGetterAdapter extends FakeGetterAdapter {
 
 class _MigrationGetterAdapter extends FakeGetterAdapter {
   String? importedDatabasePath;
+  Future<void>? importDelay;
+  bool failImport = false;
+  bool alreadyImported = false;
+  int imports = 0;
+  int snapshotLoads = 0;
+
+  @override
+  Future<GetterSnapshot> loadSnapshot() async {
+    snapshotLoads++;
+    return GetterSnapshot(
+      status: 'Ready',
+      updateCount: 0,
+      apps: [
+        if (_reports.isNotEmpty)
+          const AppSummary(
+            id: 'android/org.fdroid.fdroid',
+            name: 'F-Droid',
+            installedVersion: '1.20.0',
+            latestVersion: null,
+            hasFreeNetworkWarning: false,
+          ),
+      ],
+      repositories: const [],
+    );
+  }
+
   @override
   bool get supportsLegacyRoomImport => true;
   var _reports = const <MigrationReportSummary>[];
@@ -1099,7 +1282,14 @@ class _MigrationGetterAdapter extends FakeGetterAdapter {
   Future<LegacyMigrationImportResult> importLegacyRoomDatabase(
     String databasePath,
   ) async {
+    imports++;
     importedDatabasePath = databasePath;
+    await importDelay;
+    if (failImport) {
+      throw const GetterBridgeException(
+        GetterError(code: 'legacy.import_failed', message: 'Cannot read copy'),
+      );
+    }
     _reports = const <MigrationReportSummary>[
       MigrationReportSummary(
         ok: true,
@@ -1109,10 +1299,10 @@ class _MigrationGetterAdapter extends FakeGetterAdapter {
         trackedRecords: 1,
       ),
     ];
-    return const LegacyMigrationImportResult(
-      alreadyImported: false,
+    return LegacyMigrationImportResult(
+      alreadyImported: alreadyImported,
       importedRecords: 1,
-      trackedPackages: <TrackedPackageSummary>[
+      trackedPackages: const <TrackedPackageSummary>[
         TrackedPackageSummary(
           id: 'android/org.fdroid.fdroid',
           enabled: true,
@@ -1122,8 +1312,13 @@ class _MigrationGetterAdapter extends FakeGetterAdapter {
           packageResolution: 'missing_package_definition',
         ),
       ],
-      warnings: <MigrationWarningSummary>[],
-      sourceCounts: MigrationSourceCounts(
+      warnings: const <MigrationWarningSummary>[
+        MigrationWarningSummary(
+          code: 'legacy.skipped',
+          message: 'Skipped invalid row',
+        ),
+      ],
+      sourceCounts: const MigrationSourceCounts(
         appRows: 1,
         extraAppRows: 1,
         hubRows: 0,

@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/data_host_client.dart';
 import '../data/host_bridge_client.dart';
 import '../data/source_permission_grants.dart';
+import '../features/onboarding/migration_page.dart';
 import '../getter_adapter.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../legacy_migration_platform.dart';
@@ -56,6 +58,11 @@ class UpgradeAllApp extends StatefulWidget {
 
 class _UpgradeAllAppState extends State<UpgradeAllApp>
     with WidgetsBindingObserver {
+  late bool _starting =
+      !kIsWeb &&
+      defaultTargetPlatform == TargetPlatform.android &&
+      widget.legacyMigrationPlatform is MethodChannelLegacyMigrationPlatform &&
+      widget.settings == null;
   late final AppSettings _settings = widget.settings ?? AppSettings();
   late final ShellController _shell = ShellController(
     widget.getter,
@@ -76,6 +83,10 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
     WidgetsBinding.instance.addObserver(this);
     _restoreRemoteDevices();
     _applyLaunchDestination();
+  }
+
+  Future<void> _finishStartup() async {
+    if (mounted) setState(() => _starting = false);
   }
 
   /// Restores persisted remote getter endpoints (Android host preferences).
@@ -171,7 +182,14 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
                       ...GlobalMaterialLocalizations.delegates,
                     ],
                     supportedLocales: AppLocalizations.supportedLocales,
-                    home: const AppShell(),
+                    home: _starting
+                        ? MigrationPage(
+                            getter: widget.getter,
+                            legacyMigrationPlatform:
+                                widget.legacyMigrationPlatform,
+                            onStartupComplete: _finishStartup,
+                          )
+                        : const AppShell(),
                   );
                 },
               );
