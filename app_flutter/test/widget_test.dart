@@ -295,6 +295,10 @@ void main() {
 
   group('Android startup migration', () {
     const channel = MethodChannel('net.xzos.upgradeall/legacy_migration');
+    const appearance = MethodChannel('net.xzos.upgradeall/appearance');
+    const window = MethodChannel('net.xzos.upgradeall/window');
+    late Map<String, Object?> saved;
+    late List<String> appearanceCalls;
     const prepared = {'found': true, 'database_path': '/private/room.db'};
     const absent = {'found': false};
     late _MigrationGetterAdapter getter;
@@ -310,12 +314,74 @@ void main() {
       );
       preparations = 0;
       prepare = () async => prepared;
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(channel, (call) {
-            expect(call.method, 'prepareLegacyRoomImport');
-            preparations++;
-            return prepare();
-          });
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) {
+        expect(call.method, 'prepareLegacyRoomImport');
+        preparations++;
+        return prepare();
+      });
+      messenger.setMockMethodCallHandler(window, (call) async {
+        expect(call.method, 'isScreenRound');
+        return false;
+      });
+      saved = {};
+      appearanceCalls = [];
+      messenger.setMockMethodCallHandler(appearance, (call) async {
+        appearanceCalls.add(call.method);
+        if (call.method == 'read') return saved;
+        expect(call.method, 'save');
+        saved.addAll((call.arguments as Map).cast<String, Object?>());
+        return null;
+      });
+    });
+
+    testWidgets('appearance loads after import and changes survive relaunch', (
+      tester,
+    ) async {
+      final preparing = Completer<Object?>();
+      final importing = Completer<void>();
+      prepare = () => preparing.future;
+      getter.importDelay = importing.future;
+      await tester.pumpWidget(app);
+      expect(preparations, 1);
+      expect(appearanceCalls, isEmpty);
+
+      preparing.complete(prepared);
+      await tester.pump();
+      expect(getter.imports, 1);
+      expect(appearanceCalls, isEmpty);
+      saved['themeMode'] = 'dark';
+      importing.complete();
+      await tester.pumpAndSettle();
+      expect(appearanceCalls, ['read']);
+      expect(
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+        ThemeMode.dark,
+      );
+
+      await tester.tap(find.widgetWithText(TextButton, 'Close'));
+      await tester.pumpAndSettle();
+      await openSettings(tester);
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(AppKeys.themeModeTile),
+          matching: find.text('Light'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(appearanceCalls, ['read', 'save']);
+      expect(saved['themeMode'], 'light');
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      prepare = () async => absent;
+      await tester.pumpWidget(app);
+      await tester.pumpAndSettle();
+      expect(appearanceCalls, ['read', 'save', 'read']);
+      expect(
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+        ThemeMode.light,
+      );
     });
 
     testWidgets('an upgrade restores tracking before the first Home snapshot', (
@@ -346,10 +412,15 @@ void main() {
       );
       final close = find.widgetWithText(TextButton, 'Close');
       await tester.ensureVisible(close);
+      expect(close.hitTestable(), findsOneWidget);
       await tester.tap(close);
-      tester.view.physicalSize = const Size(320, 640);
       await tester.pumpAndSettle();
-      await openShellDestination(tester, AppKeys.openApps);
+      await tester.tap(find.byKey(AppKeys.shellNavigation));
+      await tester.pumpAndSettle();
+      final library = find.byKey(AppKeys.openApps);
+      expect(library.hitTestable(), findsOneWidget);
+      await tester.tap(library);
+      await tester.pumpAndSettle();
       expect(
         find.byKey(AppKeys.appRow('android/org.fdroid.fdroid')),
         findsOneWidget,
@@ -365,6 +436,7 @@ void main() {
       await tester.pumpWidget(app);
       await tester.pumpAndSettle();
       expect(preparations, 1);
+      expect(appearanceCalls, ['read']);
       expect(getter.importedDatabasePath, isNull);
       expect(find.byKey(AppKeys.homeRoute), findsOneWidget);
       expect(find.byKey(AppKeys.migrationRoute), findsNothing);
@@ -382,15 +454,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(AppKeys.migrationError), findsOneWidget);
       expect(find.textContaining('legacy.import_failed'), findsOneWidget);
+      expect(appearanceCalls, isEmpty);
       expect(getter.snapshotLoads, 0);
 
       getter.failImport = false;
       prepare = () async => {'found': true, 'database_path': '/private/new.db'};
       final retry = find.byKey(AppKeys.startLegacyMigration);
       await tester.ensureVisible(retry);
+      expect(retry.hitTestable(), findsOneWidget);
       await tester.tap(retry);
-      tester.view.reset();
       await tester.pumpAndSettle();
+      expect(appearanceCalls, ['read']);
       expect(getter.importedDatabasePath, '/private/new.db');
       expect(find.byKey(AppKeys.migrationError), findsNothing);
       expect(find.byKey(AppKeys.homeRoute), findsOneWidget);
@@ -404,6 +478,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(AppKeys.migrationError), findsOneWidget);
       expect(getter.snapshotLoads, 0);
+      expect(appearanceCalls, isEmpty);
       expect(getter.importedDatabasePath, isNull);
     });
 
