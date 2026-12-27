@@ -21,11 +21,13 @@ state. Flutter displays progress, warnings and recovery actions. See
 3. Pass only the prepared path to getter. Remove the scratch database and
    sidecars on preparation failure and after import, whether it succeeds or
    fails. Remove stale copies before preparing a fresh copy on retry.
-4. Show failures in the migration UI. Retry from **Settings** using the
-   original data. An unreadable database, a version other than 17 or a missing
-   `app` table blocks import. Skip malformed or unsupported app identifiers
-   with warnings if other rows can migrate. A nonempty `app` table with no
-   importable rows is `migration.invalid_db`, not a successful empty import.
+4. On failure, the recovery page stays open. Tap **Retry** there to prepare a
+   new copy from the original. After startup, review past reports in
+   **Settings → Import from UpgradeAll 0.x**. An unreadable database, a version
+   other than 17 or a missing `app` table blocks import. Skip malformed or
+   unsupported app identifiers with warnings if other rows can migrate.
+   A nonempty `app` table with no importable rows is `migration.invalid_db`,
+   not a successful empty import.
 
 Getter writes Portage-style text state, including tracked package atoms and
 annotations in `var/lib/portage/world`. It checks the resulting state and writes

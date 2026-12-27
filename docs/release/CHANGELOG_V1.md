@@ -7,8 +7,8 @@ Applies to `rewrite/flutter-getter-spine` (Super PR #514 → `master`). The last
 ## Highlights
 
 - **New architecture.** Flutter MD3 UI (`app_flutter/`) on top of the reusable Rust `getter`
-  library (git submodule `core-getter/src/main/rust/getter`, getter `master` `35f504d8`), reached
-  through the `getter_bridge` Android module and JSON-RPC. Same `applicationId`
+  library. Each UpgradeAll commit pins the getter revision at `core-getter/src/main/rust/getter`.
+  Flutter uses the `getter_bridge` Android module and JSON-RPC. Same `applicationId`
   `net.xzos.upgradeall` as the legacy app for in-place upgrades.
 - **Portage-style configuration.** Packages, repositories, world set, masks, keywords, tags, notes
   and hooks are plain text/Lua files managed by getter (`etc/portage/**`, `var/lib/portage/world`).
@@ -35,14 +35,17 @@ Applies to `rewrite/flutter-getter-spine` (Super PR #514 → `master`). The last
   Discover repository browser with the official repository preset (`sync-git-branch =
   lua-packages-v1`, `packages-subdir = packages`, `repo.packages`), Settings → Data backup & restore (local SAF bundle and
   WebDAV), remote getter devices with per-device segments.
-- **Migration.** Onboarding import of the legacy Room database
-  (`app_metadata_database.db`) through getter's legacy Room importer.
+- **Migration.** On first launch after an upgrade, v1 automatically imports tracked apps and
+  supported preferences. Unmapped data stays in the original database and preferences.
+  If import fails, tap **Retry** on the recovery page. To review past reports, open
+  **Settings → Import from UpgradeAll 0.x**.
 
 ## Known limitations
 
-- Not yet verified on a physical device: in-place upgrade from 0.20.x, installers
-  (system/Shizuku/root), background checks and notifications, Play/CoolApk/Magisk bridges,
-  WebDAV against a real server, remote getter devices. See `V1_VERIFICATION_CHECKLIST.md`.
+- Use the [device checklist](V1_VERIFICATION_CHECKLIST.md) to record in-place upgrades,
+  installers, background checks, notifications, Play/CoolApk/Magisk, WebDAV and remote devices.
+  Widget tests simulate folding, rotation, small screens and round watches. They do not
+  verify an upgrade or display behavior on physical devices.
 - Discover: an official repository configured by an earlier build without `packages-subdir`
   gets `packages-subdir = packages` the next time the official preset is added or synced. Until
   then, Android still lists its packages through the bridge fallback `repository_package_list`;
@@ -51,8 +54,8 @@ Applies to `rewrite/flutter-getter-spine` (Super PR #514 → `master`). The last
   Secrets (Keystore) are never part of a backup.
 - Remote devices list tracked packages only.
 - Some new screens are English-only.
-- `auto_install`, `auto_dump_download_file`, download concurrency limits and the external
-  downloader option are not carried over yet.
+- Installation requires user action. The old automatic export, download concurrency and
+  external downloader settings remain in the [original preferences](../migration/legacy-room-mapping.md#android-preferences).
 - minSdk is 24 (Flutter 3.50 default); the legacy app supported API 23.
 - Legacy Kotlin modules remain in the root Gradle build until the post-v1 cutover (see
   `../M5_RELEASE_CHECKLIST.md`).

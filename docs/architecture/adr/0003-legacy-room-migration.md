@@ -8,11 +8,9 @@
 
 ## Decision
 
-Old UpgradeAll user data must migrate automatically and without normal-user manual export/import.
+On first launch after an upgrade, import tracked apps and supported settings automatically. No backup export is required.
 
-Migration is intentionally limited and simple. It preserves core user-visible app tracking state, but does not attempt to migrate every complex legacy behavior.
-
-Complex legacy data such as API keys, auth tokens and unusual Hub configuration may be dropped.
+Keep the original database and preferences intact. Leave API keys, authentication tokens and unsupported Hub settings in the originals. Never include credentials in migration reports.
 
 ## Source data
 
@@ -26,15 +24,15 @@ entities = app, hub, extra_app, extra_hub
 
 ## Mapping (getter-owned)
 
-The target data model, package ID mapping (`android/<packageName>`, `magisk/<moduleId>`), the mapping strategy and the list of legacy data that may be dropped are defined by the getter-owned half: [`DUpdateSystem/getter` ADR-0003](https://github.com/DUpdateSystem/getter/blob/master/docs/adr/0003-legacy-room-migration.md). See also `docs/migration/legacy-room-mapping.md`.
+[Getter ADR-0003](https://github.com/DUpdateSystem/getter/blob/master/docs/adr/0003-legacy-room-migration.md) defines how Room rows map to package IDs (`android/<packageName>`, `magisk/<moduleId>`) and tracked state. The [mapping guide](../../migration/legacy-room-mapping.md) lists supported fields and data left in the originals.
 
 ## Device flow (UpgradeAll / Android host)
 
 On Android, the production Flutter app runs `prepareLegacyRoomImport` before it builds the shell or requests the first getter snapshot. Tests and demos with a no-op adapter or external settings, and non-Android hosts, bypass this step. Android handles legacy preferences during preparation. Flutter does not inspect Room rows or store a migration flag.
 
-- If Android reports no pending database (`found: false`), Flutter opens the shell without an import prompt. This includes fresh installs and imports that Android already marked complete.
+- If Android reports no pending database (`found: false`), Flutter opens the shell without an import prompt. This includes fresh installs and imports with a getter completion stamp.
 - Otherwise, `LegacyRoomImportPreparer` copies `app_metadata_database.db` and its SQLite sidecars into private storage and checkpoints the copy. Flutter passes the returned path to `importLegacyRoomDatabase` even if the initiating page closes. Android removes the copy in `consume`'s `finally` block and leaves the original database intact.
-- After import, Flutter invalidates the shell snapshot. A new import shows a dismissible, scrollable summary with the imported count, getter warnings and packages marked `missing_package_definition`. An `already_imported` result does not repeat the notice. Settings retains the manual import and report view (`legacyReportList`).
+- After import, Flutter invalidates the shell snapshot. A new import shows a dismissible, scrollable summary with the imported count, getter warnings and packages marked `missing_package_definition`. An `already_imported` result does not repeat the notice. Use **Settings → Import from UpgradeAll 0.x** to review past reports (`legacyReportList`).
 
 Rust getter owns the import and Room-row mapping. See the [getter-owned half](https://github.com/DUpdateSystem/getter/blob/master/docs/adr/0003-legacy-room-migration.md) for importer and report semantics.
 

@@ -15,10 +15,17 @@ Build under test: Android CI release artifact of the merge commit on
 - [ ] Install the v1 release APK over it (`adb install -r`). It must succeed without
       `INSTALL_FAILED_VERSION_DOWNGRADE` (v1 is 108 > 107) and without a signature mismatch
       (same release keystore as legacy releases).
-- [ ] Launch v1: onboarding offers the legacy Room import (`app_metadata_database.db`). Run it and
-      check the migration report; tracked apps appear in Library, including Play, CoolApk and
-      Magisk entries (D4: none should show as "no package script").
-- [ ] Check hub-specific settings and ignore lists after import; note anything not mapped.
+- [ ] Launch v1. It imports the legacy database and supported settings automatically before
+      opening the shell. Check Library, favorites, ignored versions, language and check interval.
+      Compare warnings and missing definitions with the [mapping](../migration/legacy-room-mapping.md).
+- [ ] On a test device, interrupt preparation. Relaunch and check that stale copies are removed.
+      For a recoverable failure, fix the cause and tap **Retry** on the recovery page.
+- [ ] Check that the original database and preferences remain intact. After success or failure,
+      no scratch database or sidecars should remain in `noBackupFilesDir/legacy-room/`.
+- [ ] Change a setting and restart twice. Check for duplicate entries, repeated imports or lost
+      edits. Review past reports in **Settings → Import from UpgradeAll 0.x**.
+- [ ] Check rotation, folding, small screens and round watches on hardware. Verify that Retry
+      and the summary close button stay reachable. Record simulated layouts separately.
 - [ ] Settings → Data → Backup & restore: export a local backup, restore it, confirm config,
       world and hooks are intact.
 - [ ] Fresh install on a clean device also starts and reaches Updates.
