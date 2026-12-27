@@ -15,7 +15,8 @@ import net.xzos.upgradeall.getter.NativeLib
 import org.json.JSONObject
 
 class MainActivity : FlutterActivity() {
-    private val legacyMigrationExecutor = Executors.newSingleThreadExecutor()
+    private val legacyRoom = LegacyRoomImportPreparer()
+    private val legacyCopy get() = File(noBackupFilesDir, "legacy-room/$LEGACY_ROOM_DB_NAME")
     private val getterBridgeExecutor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
     @Volatile
@@ -161,7 +162,9 @@ class MainActivity : FlutterActivity() {
                 }
 
                 "importLegacyRoomDatabase" -> runGetterBridge(result) {
-                    nativeLib.importLegacyRoomDatabase(importLegacyRoomDatabaseRequest(call))
+                    legacyRoom.consume(legacyCopy, call.argument<String>("database_path")) {
+                        nativeLib.importLegacyRoomDatabase(importLegacyRoomDatabaseRequest(call))
+                    }
                 }
 
                 "legacyReportList" -> runGetterBridge(result) {
@@ -207,7 +210,7 @@ class MainActivity : FlutterActivity() {
         ).setMethodCallHandler { call, result ->
             when (call.method) {
                 "prepareLegacyRoomImport" -> {
-                    legacyMigrationExecutor.execute {
+                    getterBridgeExecutor.execute {
                         try {
                             val candidate = prepareLegacyRoomImport()
                             mainHandler.post { result.success(candidate) }
@@ -469,7 +472,6 @@ class MainActivity : FlutterActivity() {
         }
         hostBridgeHandler?.dispose()
         hostBridgeHandler = null
-        legacyMigrationExecutor.shutdown()
         getterBridgeExecutor.shutdown()
         super.onDestroy()
     }
@@ -630,12 +632,11 @@ class MainActivity : FlutterActivity() {
     private fun getterDataDir(): File = File(filesDir, "getter")
 
     private fun prepareLegacyRoomImport(): Map<String, Any?> {
-        val destination = File(
-            File(filesDir, "getter-imports/legacy-room"),
-            LEGACY_ROOM_DB_NAME,
-        )
-        return LegacyRoomImportPreparer()
-            .prepare(getDatabasePath(LEGACY_ROOM_DB_NAME), destination)
+        // Remove copies left by older preview builds. Never clean the source database.
+        val oldImports = File(filesDir, "getter-imports")
+        legacyRoom.clean(File(oldImports, "legacy-room/$LEGACY_ROOM_DB_NAME"))
+        oldImports.delete()
+        return legacyRoom.prepare(getDatabasePath(LEGACY_ROOM_DB_NAME), legacyCopy)
             .toMethodChannelResult()
     }
 

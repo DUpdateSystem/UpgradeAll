@@ -23,6 +23,8 @@ internal class LegacyRoomImportPreparer(
     private val checkpointer: CopiedDatabaseCheckpointer = AndroidSqliteCopiedDatabaseCheckpointer(),
 ) {
     fun prepare(source: File, destination: File): PreparedLegacyRoomImport {
+        require(source.canonicalFile != destination.canonicalFile)
+        clean(destination)
         if (!source.exists()) {
             return PreparedLegacyRoomImport(
                 found = false,
@@ -31,8 +33,13 @@ internal class LegacyRoomImportPreparer(
             )
         }
 
-        copySqliteTriplet(source, destination)
-        checkpointer.checkpoint(destination)
+        try {
+            copySqliteTriplet(source, destination)
+            checkpointer.checkpoint(destination)
+        } catch (error: Exception) {
+            clean(destination)
+            throw error
+        }
 
         return PreparedLegacyRoomImport(
             found = true,
@@ -41,21 +48,36 @@ internal class LegacyRoomImportPreparer(
         )
     }
 
+    fun <T> consume(destination: File, requested: String?, import: () -> T): T {
+        require(requested == destination.absolutePath) { "Expected the prepared Room copy" }
+        return try {
+            import()
+        } finally {
+            clean(destination)
+        }
+    }
+
+    fun clean(destination: File) {
+        SQLITE_SUFFIXES.forEach { suffix ->
+            val file = File(destination.path + suffix)
+            check(!file.exists() || file.delete()) { "Cannot remove legacy migration scratch file" }
+        }
+        destination.parentFile?.delete() // Only succeeds when empty.
+    }
+
     private fun copySqliteTriplet(source: File, destination: File) {
         destination.parentFile?.mkdirs()
         SQLITE_SUFFIXES.forEach { suffix ->
             val sourceFile = File(source.path + suffix)
             val destinationFile = File(destination.path + suffix)
             if (sourceFile.exists()) {
-                sourceFile.copyTo(destinationFile, overwrite = true)
-            } else if (destinationFile.exists()) {
-                destinationFile.delete()
+                sourceFile.copyTo(destinationFile)
             }
         }
     }
 
     private companion object {
-        val SQLITE_SUFFIXES = listOf("", "-wal", "-shm")
+        val SQLITE_SUFFIXES = listOf("", "-wal", "-shm", "-journal")
     }
 }
 
@@ -68,19 +90,20 @@ internal class AndroidSqliteCopiedDatabaseCheckpointer : CopiedDatabaseCheckpoin
         )
         try {
             db.rawQuery("PRAGMA wal_checkpoint(FULL)", null).use { cursor ->
-                while (cursor.moveToNext()) {
-                    // Drain the pragma result so SQLite performs the checkpoint.
+                check(cursor.moveToFirst() && cursor.getInt(0) == 0 && cursor.getInt(1) == cursor.getInt(2)) {
+                    "Incomplete legacy WAL checkpoint"
                 }
             }
             db.rawQuery("PRAGMA journal_mode=DELETE", null).use { cursor ->
-                while (cursor.moveToNext()) {
-                    // Drain the pragma result and leave a standalone import DB.
+                check(cursor.moveToFirst() && cursor.getString(0).equals("delete", ignoreCase = true)) {
+                    "Legacy database still requires a WAL"
                 }
+            }
+            db.rawQuery("PRAGMA quick_check", null).use { cursor ->
+                check(cursor.moveToFirst() && cursor.getString(0) == "ok") { "Invalid legacy database copy" }
             }
         } finally {
             db.close()
         }
-        File(database.path + "-wal").delete()
-        File(database.path + "-shm").delete()
     }
 }

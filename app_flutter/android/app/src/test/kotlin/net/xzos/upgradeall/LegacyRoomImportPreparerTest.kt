@@ -4,6 +4,7 @@ import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -64,6 +65,49 @@ class LegacyRoomImportPreparerTest {
         assertFalse(File(destination.path + "-wal").exists())
         assertFalse(File(destination.path + "-shm").exists())
         assertEquals(listOf(destination), checkpointer.databases)
+    }
+
+    @Test
+    fun failedCheckpointAndAbandonedPreparationNeverDeleteOriginalOrUnrelatedFiles() {
+        val source = File(temp.root, "source/db")
+        val destination = File(temp.root, "destination/db")
+        val suffixes = listOf("", "-wal", "-shm", "-journal")
+        suffixes.forEach { File(source.path + it).writeTextWithParents("original$it") }
+        val sibling = File(temp.root, "destination/keep")
+        sibling.writeTextWithParents("unrelated")
+        val failing = LegacyRoomImportPreparer { error("busy WAL") }
+        assertThrows(IllegalStateException::class.java) { failing.prepare(source, destination) }
+        suffixes.forEach {
+            assertFalse(File(destination.path + it).exists())
+            assertEquals("original$it", File(source.path + it).readText())
+        }
+        assertThrows(IllegalArgumentException::class.java) { failing.prepare(source, source) }
+        assertEquals("original", source.readText())
+        destination.writeTextWithParents("abandoned")
+        failing.prepare(File(temp.root, "absent"), destination)
+        assertFalse(destination.exists())
+        assertEquals("unrelated", sibling.readText())
+    }
+
+    @Test
+    fun importCleansOnlyThePreparedCopyOnSuccessAndFailure() {
+        val source = File(temp.root, "source/db")
+        val destination = File(temp.root, "destination/db")
+        source.writeTextWithParents("original")
+        val preparer = LegacyRoomImportPreparer(RecordingCheckpointer())
+        preparer.prepare(source, destination)
+        assertThrows(IllegalArgumentException::class.java) {
+            preparer.consume(destination, source.path) { error("unexpected import") }
+        }
+        assertEquals("original", source.readText())
+        assertThrows(IllegalStateException::class.java) {
+            preparer.consume(destination, destination.path) { error("storage full") }
+        }
+        assertFalse(destination.exists())
+        preparer.prepare(source, destination)
+        assertEquals("original", preparer.consume(destination, destination.path) { destination.readText() })
+        assertFalse(destination.exists())
+        assertEquals("original", source.readText())
     }
 
     private fun File.writeTextWithParents(text: String) {
