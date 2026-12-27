@@ -1,107 +1,125 @@
-# Legacy Room Migration Mapping
+# Legacy Room migration mapping
 
-> Status: Draft / living design record
-> Date: 2026-06-21
-> Project: UpgradeAll rewrite — Flutter APP + Rust getter core + Lua package repository model
+This contract covers in-place Android upgrades from UpgradeAll 0.20.1
+([`5589f2be`](https://github.com/DUpdateSystem/UpgradeAll/tree/5589f2be8bc4bd24910600f5fd65aa0b6e4b83a3)).
+The inputs are `app_metadata_database.db` (Room `user_version = 17`) and the
+legacy Android preferences. A backup ZIP is not required. Android prepares the
+copy and migrates host preferences. Getter maps Room rows and owns tracking
+state. Flutter displays progress, warnings and recovery actions. See
+[ADR-0003](../architecture/adr/0003-legacy-room-migration.md).
 
-## Source
+## First launch and retry
 
-Legacy Room DB:
+1. On first launch after an upgrade, check automatically for a pending Room
+   import. Continue normally if the database is absent or the import already
+   completed. Do not record completion on failure.
+2. `LegacyRoomImportPreparer` copies the database and any `-wal`, `-shm` and
+   `-journal` files to `noBackupFilesDir/legacy-room/`. It never checkpoints
+   or deletes the original. On the copy, `PRAGMA wal_checkpoint(FULL)` must
+   return a zero busy flag and equal log and checkpointed frame counts.
+   `journal_mode=DELETE` must return `delete` and `quick_check` must return `ok`.
+3. Pass only the prepared path to getter. Remove the scratch database and
+   sidecars on preparation failure and after import, whether it succeeds or
+   fails. Remove stale copies before preparing a fresh copy on retry.
+4. Show failures in the migration UI. Retry from **Settings** using the
+   original data. An unreadable database, a version other than 17 or a missing
+   `app` table blocks import. Skip malformed or unsupported app identifiers
+   with warnings if other rows can migrate. A nonempty `app` table with no
+   importable rows is `migration.invalid_db`, not a successful empty import.
 
-```text
-app_metadata_database.db
-version 17
-```
+Getter writes Portage-style text state, including tracked package atoms and
+annotations in `var/lib/portage/world`. It checks the resulting state and writes
+a report before recording success in `var/lib/getter/migrations/legacy-room-v17`.
+An older `main.db` migration record still counts as completion for compatibility.
+`main.db` is not the destination for new tracking state. The repository, world
+file, report and completion stamp do not share a SQL transaction. An interrupted
+import can leave files behind. Retry must preserve existing definitions and
+tracked state rather than duplicate entries or overwrite user edits.
 
-Tables:
+## Tracking and ignored versions
 
-- `app`
-- `hub`
-- `extra_app`
-- `extra_hub`
+Only `app` rows establish persistent tracking. Map the installed identifier in
+`app.app_id` as follows:
 
-## Target
+| Legacy field | Getter state |
+| --- | --- |
+| `android_app_package` | `android/<packageName>` |
+| `android_magisk_module` | `magisk/<moduleId>` |
+| `app.star` | Favorite when true. `NULL` means not starred. |
+| `app.ignore_version_number` | A valid, nonblank value becomes the `pin_version` baseline. This is not a package-wide mask. |
 
-- getter main SQLite DB user state.
-- `local` repository package Lua files when migration needs compatibility stubs.
-- migration record table.
+In `5589f2be`, `AppEntity.isInit()` means `id != 0`. `VersionEntityUtils`
+reads only `app.ignore_version_number` for such an app, even when the value is
+`NULL`. It uses `extra_app.mark_version_number` only for transient apps. Leave
+those marks in the original database and warn about skipped marks. Never create
+tracking from `extra_app`, revive a cleared ignore, or transfer a mark between
+sources that share an installed identifier.
 
-## Principles
+## Sources and package definitions
 
-- Migration must be automatic for normal users.
-- Migration is limited and simple.
-- Complex API keys/auth may be discarded.
-- Per-app mapping failures should not block the entire app.
+`AppEntity.getEnableSortHubList()` reads `app.enable_hub_list` as space-separated
+Hub UUIDs. Move `app.cloud_config.base_hub_uuid` to the front when present,
+without duplicating it. With no explicit order, use the applicable legacy Hub
+defaults. Respect source exclusions. Keep project coordinates with their
+original provider: excluding GitHub must not turn a project into a GitLab source.
 
-## App mapping
+- Reuse a matching package definition in a configured repository. Keep existing
+  tracking choices if the package is already tracked.
+- Otherwise, generate a `local` Lua package offline from validated, compatible
+  sources in priority order. Examples include F-Droid, IzzyOnDroid, Coolapk and
+  GitHub projects with the required coordinates. A Hub mapping identifies a
+  provider or endpoint. Neither the mapping nor a permission request in package
+  metadata grants network access.
+- If no compatible definition is available, retain the valid tracked ID and
+  report the missing definition. Do not invent a source.
 
-Legacy app -> new package id:
+Keep unsupported fields in the original database and report the gaps. These
+include custom Hub behavior and credentials, `extra_hub` URL rewrites, version
+filter regexes and cloud configuration that cannot be represented safely.
+Reports should identify counts, row IDs and reasons, never raw records, tokens,
+passwords or authentication data.
 
-```text
-Android package -> android/<packageName>
-Magisk module   -> magisk/<moduleId>
-```
+## Android preferences
 
-If bundled official repo contains a matching package, link user state to it.
+Read explicit, correctly typed values from `<packageName>_preferences` before
+scheduling background work. Fill only absent destination keys. Existing values,
+including `false` and an explicit system locale, take precedence on every retry.
+Preference migration is separate from the Room completion stamp.
 
-If no official match but common conversion is possible, generate local package Lua.
+| Legacy input | Upgrade rule |
+| --- | --- |
+| `auto_start_update` | The old `MainActivity` used this switch to check on opening Home. Do not copy it as the background enable flag. |
+| `background_sync_time` | `PreferencesMap` passed hours independently to `UpdateServiceBroadcastReceiver.setAlarms`. Values ≤ 0 disable periodic checks. Values 1–168 enable them with the same interval and an initial delay of one interval. Missing or unsupported values leave the new settings unchanged. |
+| `install_apk_api` | Map `System`, `Root` and `Shizuku` to `system`, `root` and `shizuku`. This selects a method, not a permission grant. |
+| `auto_delete_file` | Apply only to staged files after a successful install. |
+| `auto_install` | Do not migrate. Installation requires a user action. |
+| `locale_custom`, `language_locale_code` | If custom language is enabled, map English and Chinese to `en` and `zh` (for example, `zh-CN` or `zh_CN` → `zh`). Otherwise follow the system, including for unsupported languages. |
+| `webdav_url`, `webdav_path`, `webdav_username` | Accept only a valid URL without user info, query or fragment, a compatible path and the matching account details. Skip the group if a new password exists or the URL or username conflicts. Never import `webdav_password`. Users must re-enter the password if none is configured. |
 
-If no conversion is possible, preserve installed/tracked id and mark missing package definition.
+For example, `auto_start_update=false` with `background_sync_time=1` means no
+legacy Home check and an hourly background schedule. The first periodic check
+is due after one hour, not immediately. An explicit `0` disables the schedule
+even if the old Home switch was on.
 
-## Hub mapping
+Leave settings without equivalent behavior in the original preferences. These
+include old authentication data, Home layout and simplified buttons, automatic
+app and Hub configuration refresh, cloud rules and update server overrides,
+cache expiration, system-app filtering, download directories and automatic
+export, task and thread limits, retries and external downloader choices.
 
-Legacy Hub does not map to a top-level new object.
+## Host-side checks
 
-Its semantics are split into:
-
-- provider/source config;
-- package source priority;
-- credentials/auth settings;
-- URL rewrite policy;
-- migration diagnostics.
-
-Complex auth may be dropped.
-
-## ExtraApp mapping
-
-Map legacy mark/ignore version state into rewrite `pin_version` when possible. In the direct Room DB importer, `extra_app.mark_version_number` wins over `app.ignore_version_number` when both exist for the same package id because it is the more specific extra-app state.
-
-## ExtraHub mapping
-
-Map URL replace semantics into global download rewrite policy if safe. Otherwise drop and record warning.
-
-## Current CLI direct DB import
-
-The host-side CLI can import a copied/checkpointed Room SQLite database directly:
+Use a consistent, checkpointed copy for the direct CLI importer:
 
 ```text
 getter --data-dir <path> legacy import-room-db <db.sqlite>
 ```
 
-Current direct import scope:
-
-- requires `PRAGMA user_version = 17`;
-- reads `app.app_id`, `app.ignore_version_number`, `app.star`;
-- reads `extra_app.app_id` and `extra_app.mark_version_number`;
-- maps app-id key `android_app_package` to `android/<packageName>`;
-- maps app-id key `android_magisk_module` to `magisk/<moduleId>`;
-- writes getter `tracked_packages` plus the `legacy-room-v17` migration record in one transaction;
-- imports valid app rows while reporting skipped-row warnings when other app rows are malformed or unsupported;
-- treats a DB with app rows but zero importable app rows as `migration.invalid_db` and does not record migration completion;
-- emits sanitized counts/warnings and never embeds raw DB contents, auth, or tokens in reports.
-
-Currently dropped with warnings:
-
-- `hub` rows;
-- `extra_hub` rows and URL replacement policy;
-- hub auth/API keys/provider credentials;
-- app regex/cloud config fields whose new package equivalent is not accepted yet.
-
-The direct CLI reader expects Android/platform code to provide a WAL/SHM-consistent DB copy; it does not perform Android Room checkpointing itself. The first Flutter APK migration-adapter slice prepares that input with a no-UI Android MethodChannel adapter that copies the SQLite triplet (`.db`, `-wal`, `-shm`), checkpoints/canonicalizes the copy in app-private storage, and returns the copied DB path for Flutter to pass to getter. The default product migration action remains disabled until the production getter import bridge is connected.
-
-## Current CLI bridge bundle
-
-The host-side CLI implementation also accepts a deterministic JSON bridge bundle:
+The CLI does not prepare Android WAL files or migrate Android preferences.
+For tests, `legacy import-room-bundle <bundle.json>` accepts a separate JSON
+fixture. Use a separate data directory because both commands share the same
+completion stamp. A bundle supplies pre-mapped state. It cannot verify Room
+source selection, checkpointing or first-launch behavior.
 
 ```json
 {
@@ -119,9 +137,3 @@ The host-side CLI implementation also accepts a deterministic JSON bridge bundle
   ]
 }
 ```
-
-Each app maps to `tracked_packages` in getter main DB. Success reports are sanitized and include counts only; raw bundles are not copied into reports.
-
-## Completion
-
-After successful migration, write a migration record so the same migration does not rerun.
