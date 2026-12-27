@@ -32,7 +32,7 @@ class BackgroundUpdateCheckWorker(
         }
         val summary = try {
             runCheck()
-        } catch (e: UnsatisfiedLinkError) {
+        } catch (e: LinkageError) {
             Log.w(TAG, "getter native library unavailable", e)
             BackgroundCheckSummary(0, 0, emptyList(), "getter native library unavailable")
         } catch (e: Exception) {

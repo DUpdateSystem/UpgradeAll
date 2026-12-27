@@ -491,7 +491,7 @@ class MainActivity : FlutterActivity() {
                     result.success(response)
                     emitRuntimeNotifications(notifications)
                 }
-            } catch (error: UnsatisfiedLinkError) {
+            } catch (error: LinkageError) {
                 mainHandler.post {
                     result.error(
                         "bridge.native_unavailable",
@@ -609,7 +609,7 @@ class MainActivity : FlutterActivity() {
                 .getJSONObject("data")
                 .getJSONArray("notifications")
             List(notifications.length()) { index -> notifications.getJSONObject(index).toString() }
-        } catch (_: UnsatisfiedLinkError) {
+        } catch (_: LinkageError) {
             emptyList()
         } catch (_: Exception) {
             emptyList()
