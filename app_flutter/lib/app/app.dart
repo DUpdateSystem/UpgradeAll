@@ -9,6 +9,7 @@ import '../getter_adapter.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../legacy_migration_platform.dart';
 import '../shared/device_segments.dart';
+import '../shared/window_size.dart';
 import 'app_settings.dart';
 import 'app_shell.dart';
 import 'dynamic_color_scope.dart';
@@ -86,6 +87,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
   }
 
   Future<void> _finishStartup() async {
+    await _settings.restore();
     if (mounted) setState(() => _starting = false);
   }
 
@@ -164,6 +166,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
                   final useDynamic = _settings.useDynamicColor;
                   return MaterialApp(
                     navigatorKey: widget.navigatorKey,
+                    builder: (context, child) => AdaptiveWindow(child: child!),
                     onGenerateTitle: (context) =>
                         AppLocalizations.of(context).appTitle,
                     debugShowCheckedModeBanner: false,
