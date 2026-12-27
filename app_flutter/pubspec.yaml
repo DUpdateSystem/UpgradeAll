@@ -69,11 +69,6 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  assets:
-    - integration_test/fixtures/legacy_room_v17_wal/app_metadata_database.db
-    - integration_test/fixtures/legacy_room_v17_wal/app_metadata_database.db-wal
-    - integration_test/fixtures/legacy_room_v17_wal/app_metadata_database.db-shm
-
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

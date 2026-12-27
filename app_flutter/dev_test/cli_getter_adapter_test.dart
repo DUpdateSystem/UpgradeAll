@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upgradeall/cli_getter_adapter.dart';
 
+import '../integration_test/fixtures/legacy_room_v17_wal.dart';
+
 void main() {
   test('CliGetterAdapter imports a direct legacy Room database', () async {
     final getterCli = Platform.environment['GETTER_CLI_BIN'];
@@ -27,11 +29,15 @@ void main() {
     expect(result.importedRecords, 1);
     expect(result.sourceCounts?.appRows, 1);
     expect(result.sourceCounts?.extraAppRows, 1);
+    expect(
+      result.warnings.map((warning) => warning.code),
+      contains('legacy.skipped_extra_app'),
+    );
     final tracked = result.trackedPackages.singleWhere(
       (package) => package.id == 'android/org.fdroid.fdroid',
     );
     expect(tracked.favorite, isTrue);
-    expect(tracked.pinVersion, '1.20.0');
+    expect(tracked.pinVersion, '1.10.0');
     expect(tracked.packageResolution, 'missing_package_definition');
 
     final reports = await adapter.readMigrationReports();
@@ -195,27 +201,20 @@ File _createLegacyBundle(Directory temp) {
 }
 
 File _createLegacyRoomDatabase(Directory temp) {
+  for (final entry in legacyRoomV17.entries) {
+    File('${temp.path}/${entry.key}').writeAsBytesSync(entry.value);
+  }
   final db = File('${temp.path}/app_metadata_database.db');
   final result = Process.runSync('python3', <String>[
     '-c',
     r'''
 import sqlite3
 import sys
-path = sys.argv[1]
-conn = sqlite3.connect(path)
-conn.execute('PRAGMA user_version = 17')
-conn.execute('CREATE TABLE app (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, app_id TEXT NOT NULL, ignore_version_number TEXT, star INTEGER, enable_hub_list TEXT)')
-conn.execute('CREATE TABLE extra_app (id INTEGER PRIMARY KEY AUTOINCREMENT, app_id TEXT NOT NULL, mark_version_number TEXT)')
-app_id = '{"android_app_package":"org.fdroid.fdroid"}'
-conn.execute(
-    'INSERT INTO app(id, name, app_id, ignore_version_number, star) VALUES (1, ?, ?, ?, ?)',
-    ('F-Droid', app_id, '1.10.0', 1),
-)
-conn.execute(
-    'INSERT INTO extra_app(id, app_id, mark_version_number) VALUES (1, ?, ?)',
-    (app_id, '1.20.0'),
-)
-conn.commit()
+conn = sqlite3.connect(sys.argv[1])
+busy, frames, copied = conn.execute('PRAGMA wal_checkpoint(FULL)').fetchone()
+assert busy == 0 and frames == copied > 0
+mode = conn.execute('PRAGMA journal_mode=DELETE').fetchone()
+assert mode == ('delete',)
 conn.close()
 ''',
     db.path,
