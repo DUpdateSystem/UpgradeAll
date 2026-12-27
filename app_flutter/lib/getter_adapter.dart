@@ -854,6 +854,7 @@ class MigrationReportSummary {
     required this.message,
     required this.importedRecords,
     required this.trackedRecords,
+    this.warnings = const [],
   });
 
   factory MigrationReportSummary.fromJson(Map<String, Object?> json) {
@@ -863,6 +864,7 @@ class MigrationReportSummary {
       message: _jsonString(json['message'], 'migration.message'),
       importedRecords: _jsonInt(json['imported_records'], 'migration.imported'),
       trackedRecords: _jsonInt(json['tracked_records'], 'migration.tracked'),
+      warnings: _migrationWarnings(json['warnings']),
     );
   }
 
@@ -871,6 +873,7 @@ class MigrationReportSummary {
   final String message;
   final int importedRecords;
   final int trackedRecords;
+  final List<MigrationWarningSummary> warnings;
 }
 
 class LegacyMigrationImportResult {
@@ -883,7 +886,6 @@ class LegacyMigrationImportResult {
   });
 
   factory LegacyMigrationImportResult.fromJson(Map<String, Object?> json) {
-    final warningsValue = json['warnings'];
     final sourceCountsValue = json['source_counts'];
     return LegacyMigrationImportResult(
       alreadyImported:
@@ -900,15 +902,7 @@ class LegacyMigrationImportResult {
             ),
           )
           .toList(growable: false),
-      warnings: warningsValue == null
-          ? const <MigrationWarningSummary>[]
-          : _jsonList(warningsValue, 'migration.warnings')
-                .map(
-                  (warning) => MigrationWarningSummary.fromJson(
-                    _jsonMap(warning, 'migration.warning'),
-                  ),
-                )
-                .toList(growable: false),
+      warnings: _migrationWarnings(json['warnings']),
       sourceCounts: sourceCountsValue == null
           ? null
           : MigrationSourceCounts.fromJson(
@@ -923,6 +917,16 @@ class LegacyMigrationImportResult {
   final List<MigrationWarningSummary> warnings;
   final MigrationSourceCounts? sourceCounts;
 }
+
+List<MigrationWarningSummary> _migrationWarnings(Object? value) => value == null
+    ? const []
+    : _jsonList(value, 'migration.warnings')
+          .map(
+            (warning) => MigrationWarningSummary.fromJson(
+              _jsonMap(warning, 'migration.warning'),
+            ),
+          )
+          .toList(growable: false);
 
 class MigrationWarningSummary {
   const MigrationWarningSummary({required this.code, required this.message});

@@ -404,6 +404,8 @@ void main() {
       expect(find.byKey(AppKeys.homeRoute), findsOneWidget);
       expect(find.byKey(AppKeys.migrationImported), findsOneWidget);
       expect(find.textContaining('Skipped invalid row'), findsOneWidget);
+      expect(find.textContaining('WebDAV password'), findsOneWidget);
+      expect(find.textContaining('/private/room.db'), findsNothing);
       expect(
         find.textContaining(
           'Missing package definition: android/org.fdroid.fdroid',
@@ -441,6 +443,7 @@ void main() {
       expect(find.byKey(AppKeys.homeRoute), findsOneWidget);
       expect(find.byKey(AppKeys.migrationRoute), findsNothing);
       expect(find.byKey(AppKeys.migrationImported), findsNothing);
+      expect(find.textContaining('WebDAV password'), findsNothing);
     });
 
     testWidgets('a failed import can retry with a new copy before Home opens', (
@@ -489,6 +492,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(AppKeys.migrationImported), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
+      saved['locale'] = 'zh';
       prepare = () async => absent;
       await tester.pumpWidget(app);
       await tester.pumpAndSettle();
@@ -496,6 +500,16 @@ void main() {
       expect(getter.imports, 1);
       expect(find.byKey(AppKeys.migrationImported), findsNothing);
       expect(find.byKey(AppKeys.homeRoute), findsOneWidget);
+      expect(find.textContaining('WebDAV 密码'), findsNothing);
+
+      await openViaSettings(tester, AppKeys.openMigration);
+      expect(find.textContaining('WebDAV 密码'), findsOneWidget);
+      expect(
+        find.textContaining('legacy.skipped: Skipped invalid row'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('/private/room.db'), findsNothing);
+      expect(getter.imports, 1);
     });
 
     testWidgets('an already imported result opens Home without a notice', (
@@ -1365,14 +1379,21 @@ class _MigrationGetterAdapter extends FakeGetterAdapter {
         GetterError(code: 'legacy.import_failed', message: 'Cannot read copy'),
       );
     }
-    _reports = const <MigrationReportSummary>[
-      MigrationReportSummary(
-        ok: true,
-        code: 'migration.imported',
-        message: 'Legacy Room database imported',
-        importedRecords: 1,
-        trackedRecords: 1,
-      ),
+    _reports = [
+      MigrationReportSummary.fromJson({
+        'ok': true,
+        'code': 'migration.imported',
+        'message': 'Legacy Room database imported',
+        'imported_records': 1,
+        'tracked_records': 1,
+        'warnings': [
+          {
+            'code': 'legacy.skipped',
+            'message': 'Skipped invalid row',
+            'detail': databasePath,
+          },
+        ],
+      }),
     ];
     return LegacyMigrationImportResult(
       alreadyImported: alreadyImported,

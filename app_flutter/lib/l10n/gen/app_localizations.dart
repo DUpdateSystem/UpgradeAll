@@ -339,8 +339,14 @@ abstract class AppLocalizations {
   /// No description provided for @importLegacyBody.
   ///
   /// In en, this message translates to:
-  /// **'Bring over tracked apps and hub settings from the old app'**
+  /// **'Restore tracked apps and review migration reports'**
   String get importLegacyBody;
+
+  /// No description provided for @legacyRecoveryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your old database and preferences are still on this device. Review source permissions, sign in again and re-enter your WebDAV password. Automatic installation and custom download settings were not migrated.'**
+  String get legacyRecoveryNote;
 
   /// No description provided for @searchPackages.
   ///

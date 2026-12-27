@@ -162,7 +162,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importLegacy => '从旧版 UpgradeAll 导入';
 
   @override
-  String get importLegacyBody => '迁移旧版应用中追踪的应用与软件源设置';
+  String get importLegacyBody => '恢复旧版追踪的应用并查看迁移报告';
+
+  @override
+  String get legacyRecoveryNote =>
+      '旧版数据库和偏好设置仍保留在此设备上。请重新确认来源授权、重新登录并再次输入 WebDAV 密码。自动安装和自定义下载设置未迁移。';
 
   @override
   String get searchPackages => '搜索软件包';

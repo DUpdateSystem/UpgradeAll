@@ -168,7 +168,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importLegacyBody =>
-      'Bring over tracked apps and hub settings from the old app';
+      'Restore tracked apps and review migration reports';
+
+  @override
+  String get legacyRecoveryNote =>
+      'Your old database and preferences are still on this device. Review source permissions, sign in again and re-enter your WebDAV password. Automatic installation and custom download settings were not migrated.';
 
   @override
   String get searchPackages => 'Search packages';

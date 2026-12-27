@@ -115,13 +115,20 @@ class _MigrationPageState extends State<MigrationPage> {
       ? 'Legacy migration was already completed'
       : 'Legacy migration imported ${result.importedRecords} records';
 
+  Widget _recoveryNote(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 12),
+    child: Text(AppLocalizations.of(context).legacyRecoveryNote),
+  );
+
+  Widget _warning(MigrationWarningSummary warning) =>
+      Text('${warning.code}: ${warning.message}');
+
   List<Widget> _importDetails(LegacyMigrationImportResult result) => [
     Text(
       key: AppKeys.migrationImported,
       '${result.trackedPackages.length} tracked packages after import',
     ),
-    for (final warning in result.warnings)
-      Text('${warning.code}: ${warning.message}'),
+    ...result.warnings.map(_warning),
     for (final package in result.trackedPackages)
       if (package.packageResolution == 'missing_package_definition')
         Text('Missing package definition: ${package.id}'),
@@ -141,6 +148,7 @@ class _MigrationPageState extends State<MigrationPage> {
                 _importStatus(result),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
+              _recoveryNote(context),
               ..._importDetails(result),
               TextButton(
                 onPressed: () => Navigator.pop(context),
@@ -194,6 +202,8 @@ class _MigrationPageState extends State<MigrationPage> {
               'Ready to show migration reports',
             ),
           if (_status != null) Text(key: AppKeys.migrationStatus, _status!),
+          if (_importResult != null || _reports.isNotEmpty)
+            _recoveryNote(context),
           if (_importResult != null) ..._importDetails(_importResult!),
           if (_error != null)
             Padding(
@@ -216,8 +226,14 @@ class _MigrationPageState extends State<MigrationPage> {
                 final report = _reports[index];
                 return ListTile(
                   title: Text(report.code),
-                  subtitle: Text(
-                    '${report.message} • imported ${report.importedRecords}',
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${report.message} • imported ${report.importedRecords}',
+                      ),
+                      ...report.warnings.map(_warning),
+                    ],
                   ),
                   trailing: report.ok
                       ? const Icon(Icons.check_circle, color: Colors.green)
