@@ -91,6 +91,20 @@ The first Flutter implementation slice is intentionally a shell, not product log
 - The app detail update button may call getter's typed update-check operation, receive a getter-issued opaque `action_id`, submit that `action_id`, and open Downloads. Flutter must not assemble or echo action payloads.
 - The downloads route may render getter task/event DTOs read-only, including getter-owned downloaded-file metadata when present, and refresh after `RuntimeNotification.task_changed`, but it must not implement a Dart download task state machine, retry policy, file writing, transport/cache controls, or installer semantics. Current-state runtime queries remain authoritative.
 
+## Adaptive window behavior
+
+`AdaptiveWindow` wraps the navigator in `MaterialApp.builder` so routes, dialogs and the shell share one usable rectangle. It intersects safe insets with the inscribed square on round displays, then selects the largest pane separated by an obstructing hinge or half-open fold. It does not scale the page or span a hinge. Flat, unobstructed windows use the full safe area.
+
+On Android the widget requests `isScreenRound` from `net.xzos.upgradeall/window` on initial layout and size changes. The host returns a boolean. Missing plugins and platform errors fall back to rectangular layout. Web and non-Android platforms skip the request. Square dimensions alone never imply a round screen.
+
+Widths are in logical pixels after insets:
+
+- Below 600: bottom navigation. Below 320 wide or 360 high in this range, a scrollable menu includes the four destinations, Add package and Settings.
+- From 600: a scrollable navigation rail hosts Add package and Settings. At 1200 and 1600 the large and extra-large classes use extended rails.
+- From 840: Library shows the list and selected detail together. Folding or rotating to a narrower viewport keeps the detail open. Back returns to the filtered list. Resizing also preserves manual update selection.
+
+`app_flutter/test/adaptive_window_test.dart` exercises live resize, hinge and inset changes, Android shape responses, and scrolling and tapping with Chinese labels. It uses simulated window metrics and host responses, not a physical watch or foldable. Run `flutter test --no-pub -j 2 test/adaptive_window_test.dart` from `app_flutter`.
+
 ## Test pyramid
 
 - Many Rust unit tests.
