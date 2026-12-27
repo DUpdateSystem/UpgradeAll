@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/app_keys.dart';
 import '../../data/host_bridge_client.dart';
 import '../../shared/widgets.dart';
+import '../../shared/window_size.dart';
 
 /// Persisted background update check preferences (M3), owned by the Android host.
 class BackgroundCheckSettings {
@@ -179,6 +180,7 @@ class _BackgroundSettingsSectionState extends State<BackgroundSettingsSection>
         ],
       );
     }
+    final narrow = narrowWindow(context);
     final options = <int>{
       ...settings.intervalOptions,
       settings.intervalHours,
@@ -190,7 +192,7 @@ class _BackgroundSettingsSectionState extends State<BackgroundSettingsSection>
         const SectionHeader('Background & notifications'),
         SwitchListTile(
           key: AppKeys.backgroundChecksSwitch,
-          secondary: const Icon(Icons.schedule),
+          secondary: narrow ? null : const Icon(Icons.schedule),
           title: const Text('Background checks'),
           subtitle: Text(
             settings.lastResultSummary ??
@@ -204,9 +206,10 @@ class _BackgroundSettingsSectionState extends State<BackgroundSettingsSection>
         ListTile(
           key: AppKeys.backgroundIntervalTile,
           enabled: settings.enabled,
-          leading: const Icon(Icons.timelapse_outlined),
+          leading: narrow ? null : const Icon(Icons.timelapse_outlined),
           title: const Text('Check interval'),
-          trailing: DropdownButton<int>(
+          subtitle: DropdownButton<int>(
+            isExpanded: true,
             key: AppKeys.backgroundIntervalDropdown,
             value: settings.intervalHours,
             onChanged: settings.enabled
@@ -230,9 +233,11 @@ class _BackgroundSettingsSectionState extends State<BackgroundSettingsSection>
         ),
         SwitchListTile(
           key: AppKeys.backgroundWifiOnlySwitch,
-          secondary: const Icon(Icons.wifi_outlined),
+          secondary: narrow ? null : const Icon(Icons.wifi_outlined),
           title: const Text('Wi-Fi only'),
-          subtitle: const Text('Only run background checks on unmetered networks.'),
+          subtitle: const Text(
+            'Only run background checks on unmetered networks.',
+          ),
           value: settings.wifiOnly,
           onChanged: settings.enabled
               ? (value) => _save(
@@ -244,7 +249,9 @@ class _BackgroundSettingsSectionState extends State<BackgroundSettingsSection>
         ),
         SwitchListTile(
           key: AppKeys.backgroundChargingOnlySwitch,
-          secondary: const Icon(Icons.battery_charging_full_outlined),
+          secondary: narrow
+              ? null
+              : const Icon(Icons.battery_charging_full_outlined),
           title: const Text('Only while charging'),
           value: settings.chargingOnly,
           onChanged: settings.enabled
@@ -257,7 +264,7 @@ class _BackgroundSettingsSectionState extends State<BackgroundSettingsSection>
         ),
         SwitchListTile(
           key: AppKeys.notifyUpdatesSwitch,
-          secondary: const Icon(Icons.notifications_outlined),
+          secondary: narrow ? null : const Icon(Icons.notifications_outlined),
           title: const Text('Notify about updates'),
           subtitle: const Text(
             'Show a notification when a background check finds updates.',
@@ -271,11 +278,14 @@ class _BackgroundSettingsSectionState extends State<BackgroundSettingsSection>
         ),
         ListTile(
           key: AppKeys.notificationPermissionTile,
-          leading: const Icon(Icons.notifications_active_outlined),
-          title: Row(
+          leading: narrow
+              ? null
+              : const Icon(Icons.notifications_active_outlined),
+          title: Wrap(
+            spacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
-              const Flexible(child: Text('Notifications')),
-              const SizedBox(width: 8),
+              const Text('Notifications'),
               StatusBadge(
                 key: AppKeys.notificationPermissionBadge,
                 label: settings.notificationsGranted ? 'allowed' : 'blocked',

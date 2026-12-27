@@ -87,14 +87,21 @@ class UpdateRow extends StatelessWidget {
       );
     }
 
+    final narrow = narrowWindow(context);
+    final trailing = _trailing(context, l10n, scheme);
     return ListTile(
       key: AppKeys.updateRow(app.id),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      leading: leading,
-      title: Row(
+      contentPadding: EdgeInsets.symmetric(
+        horizontal: narrow ? 8 : 16,
+        vertical: 2,
+      ),
+      leading: narrow ? null : leading,
+      title: Wrap(
+        spacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: <Widget>[
-          Flexible(child: Text(app.name, overflow: TextOverflow.ellipsis)),
-          const SizedBox(width: 8),
+          if (narrow) leading,
+          Text(app.name, overflow: TextOverflow.ellipsis),
           PlatformTag(
             key: AppKeys.platformTag(app.id),
             label: platformTagLabel(platformTag, l10n),
@@ -135,9 +142,10 @@ class UpdateRow extends StatelessWidget {
                 tone: StatusTone.tertiary,
               ),
             ),
+          if (narrow) ?trailing,
         ],
       ),
-      trailing: _trailing(context, l10n, scheme),
+      trailing: narrow ? null : trailing,
       onTap: manualMode
           ? (canToggle ? () => selection.toggle(app.id) : null)
           : () => PackageDetailPage.open(context, app),
@@ -232,7 +240,7 @@ class _SelectionCheckbox extends StatelessWidget {
     );
     return Semantics(
       label: label,
-      child: SizedBox.square(dimension: 40, child: Center(child: box)),
+      child: SizedBox.square(dimension: 48, child: Center(child: box)),
     );
   }
 }

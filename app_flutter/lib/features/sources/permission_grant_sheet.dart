@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/app_keys.dart';
 import '../../data/source_permission_grants.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/window_size.dart';
 
 /// One confirmation for every grant path (per source, bulk, authorize-and-update,
 /// first-run). Lists exactly the permissions that will be granted, per source.
@@ -40,8 +41,13 @@ class PermissionGrantSheet extends StatelessWidget {
       sections[key]!.add(line);
     }
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          narrowWindow(context) ? 8 : 24,
+          0,
+          narrowWindow(context) ? 8 : 24,
+          16,
+        ),
         child: Column(
           key: AppKeys.grantConfirmSheet,
           mainAxisSize: MainAxisSize.min,
@@ -56,40 +62,28 @@ class PermissionGrantSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.sizeOf(context).height * 0.45,
+            for (final key in order) ...<Widget>[
+              Text(
+                sections[key]!.first.sectionTitle,
+                style: theme.textTheme.titleSmall,
               ),
-              child: ListView(
-                shrinkWrap: true,
-                children: <Widget>[
-                  for (final key in order) ...<Widget>[
-                    Text(
-                      sections[key]!.first.sectionTitle,
-                      style: theme.textTheme.titleSmall,
-                    ),
-                    for (final line in sections[key]!)
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        dense: true,
-                        leading: const Icon(Icons.shield_outlined),
-                        title: Text(
-                          permissionDisplayName(line.permissionId, l10n),
-                        ),
-                      ),
-                  ],
-                ],
-              ),
-            ),
+              for (final line in sections[key]!)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  leading: const Icon(Icons.shield_outlined),
+                  title: Text(permissionDisplayName(line.permissionId, l10n)),
+                ),
+            ],
             const SizedBox(height: 8),
-            Row(
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
               children: <Widget>[
                 TextButton(
                   key: AppKeys.cancelGrant,
                   onPressed: () => Navigator.pop(context, false),
                   child: Text(l10n.cancel),
                 ),
-                const Spacer(),
                 FilledButton(
                   key: AppKeys.confirmGrant,
                   onPressed: () => Navigator.pop(context, true),

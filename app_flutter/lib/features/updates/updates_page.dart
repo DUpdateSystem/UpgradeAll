@@ -185,7 +185,38 @@ class _UpdatesPageState extends State<UpdatesPage> {
             final selecting = _selection.isSelecting;
             final updateAllCount = available.length;
             final manualCount = _selection.manual.length;
+            final menu = usesNavigationMenu(context);
+            final manual = _selection.mode == SelectionMode.manual;
+            void updateSelected() {
+              final chosen = [
+                for (final app in [...available, ...permissionGroup])
+                  if (_selection.manual.contains(app.id)) app,
+              ];
+              _selection.beginManualUpdate([for (final a in chosen) a.id]);
+              _startUpdates(chosen);
+            }
 
+            void selectAll() => _selection.selectAllManual([
+              for (final a in [...available, ...permissionGroup]) a.id,
+            ]);
+
+            final actions = shellAppBarActions(
+              context,
+              leading: [
+                IconButton(
+                  key: AppKeys.selectPackages,
+                  tooltip: l10n.selectPackages,
+                  icon: const Icon(Icons.checklist),
+                  onPressed: () => _selection.enterManual(),
+                ),
+                IconButton(
+                  key: AppKeys.refreshUpdates,
+                  tooltip: l10n.checkForUpdates,
+                  icon: const Icon(Icons.refresh),
+                  onPressed: shell.reloadSnapshot,
+                ),
+              ],
+            );
             return Scaffold(
               key: AppKeys.homeRoute,
               body: CustomScrollView(
@@ -199,45 +230,40 @@ class _UpdatesPageState extends State<UpdatesPage> {
                         icon: const Icon(Icons.close),
                         onPressed: _selection.exit,
                       ),
-                      title: Text(
-                        _selection.mode == SelectionMode.updateAll
-                            ? l10n.updateAll
-                            : l10n.selectedCount(manualCount),
-                      ),
+                      title: menu
+                          ? null
+                          : Text(
+                              _selection.mode == SelectionMode.updateAll
+                                  ? l10n.updateAll
+                                  : l10n.selectedCount(manualCount),
+                            ),
                       actions: <Widget>[
-                        if (_selection.mode == SelectionMode.manual)
+                        if (manual && !menu)
                           TextButton(
-                            onPressed: () =>
-                                _selection.selectAllManual(<String>[
-                                  for (final a in <AppSummary>[
-                                    ...available,
-                                    ...permissionGroup,
-                                  ])
-                                    a.id,
-                                ]),
+                            onPressed: selectAll,
                             child: Text(l10n.selectAll),
+                          ),
+                        if (manual && menu)
+                          IconButton(
+                            tooltip: l10n.selectAll,
+                            onPressed: selectAll,
+                            icon: const Icon(Icons.select_all),
                           ),
                       ],
                     )
+                  else if (menu)
+                    SliverAppBar(actions: actions)
                   else
                     SliverAppBar.medium(
                       title: Text(l10n.navUpdates),
-                      actions: shellAppBarActions(
-                        context,
-                        leading: <Widget>[
-                          IconButton(
-                            key: AppKeys.selectPackages,
-                            tooltip: l10n.selectPackages,
-                            icon: const Icon(Icons.checklist),
-                            onPressed: () => _selection.enterManual(),
-                          ),
-                          IconButton(
-                            key: AppKeys.refreshUpdates,
-                            tooltip: l10n.checkForUpdates,
-                            icon: const Icon(Icons.refresh),
-                            onPressed: shell.reloadSnapshot,
-                          ),
-                        ],
+                      actions: actions,
+                    ),
+                  if (menu && manual)
+                    SliverToBoxAdapter(
+                      child: FilledButton(
+                        key: AppKeys.updateSelected,
+                        onPressed: manualCount == 0 ? null : updateSelected,
+                        child: Text(l10n.updateSelected(manualCount)),
                       ),
                     ),
                   SliverToBoxAdapter(
@@ -360,7 +386,9 @@ class _UpdatesPageState extends State<UpdatesPage> {
                             ),
                           SizedBox(
                             key: AppKeys.listBottomSpacer,
-                            height: listBottomPaddingForFab(context),
+                            height: manual && !menu
+                                ? 88
+                                : listBottomPaddingForFab(context),
                           ),
                         ],
                       ),
@@ -368,24 +396,10 @@ class _UpdatesPageState extends State<UpdatesPage> {
                   ),
                 ],
               ),
-              floatingActionButton: _selection.mode == SelectionMode.manual
+              floatingActionButton: manual && !menu
                   ? FloatingActionButton.extended(
                       key: AppKeys.updateSelected,
-                      onPressed: manualCount == 0
-                          ? null
-                          : () {
-                              final chosen = <AppSummary>[
-                                for (final a in <AppSummary>[
-                                  ...available,
-                                  ...permissionGroup,
-                                ])
-                                  if (_selection.manual.contains(a.id)) a,
-                              ];
-                              _selection.beginManualUpdate(<String>[
-                                for (final a in chosen) a.id,
-                              ]);
-                              _startUpdates(chosen);
-                            },
+                      onPressed: manualCount == 0 ? null : updateSelected,
                       icon: const Icon(Icons.download),
                       label: Text(l10n.updateSelected(manualCount)),
                     )
@@ -504,28 +518,35 @@ class _SummaryCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final narrow = narrowWindow(context);
     final hasUpdates = updateCount > 0;
     final onContainer = hasUpdates
         ? scheme.onPrimaryContainer
         : scheme.onSurfaceVariant;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: narrow
+          ? EdgeInsets.zero
+          : const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Card(
         key: AppKeys.updateSummary,
         color: hasUpdates ? scheme.primaryContainer : scheme.surfaceContainer,
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.all(narrow ? 8 : 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  Icon(
-                    hasUpdates ? Icons.system_update : Icons.verified_outlined,
-                    size: 32,
-                    color: onContainer,
-                  ),
-                  const SizedBox(width: 16),
+                  if (!narrow) ...[
+                    Icon(
+                      hasUpdates
+                          ? Icons.system_update
+                          : Icons.verified_outlined,
+                      size: 32,
+                      color: onContainer,
+                    ),
+                    const SizedBox(width: 16),
+                  ],
                   Expanded(
                     child: Text(
                       deviceLines.isEmpty
@@ -600,7 +621,7 @@ class _SummaryCard extends StatelessWidget {
                   child: FilledButton.icon(
                     key: AppKeys.updateAll,
                     onPressed: onUpdateAll,
-                    icon: const Icon(Icons.download),
+                    icon: narrow ? null : const Icon(Icons.download),
                     label: Text(l10n.updateAll),
                   ),
                 ),
@@ -645,7 +666,7 @@ class _BannerCard extends StatelessWidget {
         color: emphasized ? scheme.tertiaryContainer : null,
         clipBehavior: Clip.antiAlias,
         child: ListTile(
-          leading: Icon(icon),
+          leading: narrowWindow(context) ? null : Icon(icon),
           title: Text(title),
           subtitle: Text(body),
           trailing: onTap == null ? null : const Icon(Icons.chevron_right),

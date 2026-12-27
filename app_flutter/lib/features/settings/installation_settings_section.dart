@@ -4,6 +4,7 @@ import '../../app/app_keys.dart';
 import '../../data/host_bridge_client.dart';
 import '../../data/task_install.dart';
 import '../../shared/widgets.dart';
+import '../../shared/window_size.dart';
 
 /// Settings → Installation: APK installer choice (legacy `install_apk_api`),
 /// staged artifact cleanup (legacy `auto_delete_file`) and Shizuku / root
@@ -100,6 +101,7 @@ class _InstallationSettingsSectionState
 
   @override
   Widget build(BuildContext context) {
+    final narrow = narrowWindow(context);
     final shizukuState = _shizuku?['state'];
     final shizukuReady = _shizuku?['ready'] == true;
     final canRequestShizuku =
@@ -113,11 +115,12 @@ class _InstallationSettingsSectionState
         const SectionHeader('Installation'),
         ListTile(
           key: AppKeys.installerMethodTile,
-          leading: const Icon(Icons.install_mobile_outlined),
+          leading: narrow ? null : const Icon(Icons.install_mobile_outlined),
           title: const Text('APK installer'),
           subtitle: Padding(
             padding: const EdgeInsets.only(top: 8),
             child: SegmentedButton<InstallerMethod>(
+              direction: narrow ? Axis.vertical : Axis.horizontal,
               showSelectedIcon: false,
               segments: <ButtonSegment<InstallerMethod>>[
                 for (final method in InstallerMethod.values)
@@ -142,11 +145,12 @@ class _InstallationSettingsSectionState
           ),
         ListTile(
           key: AppKeys.shizukuStatusTile,
-          leading: const Icon(Icons.security_outlined),
-          title: Row(
+          leading: narrow ? null : const Icon(Icons.security_outlined),
+          title: Wrap(
+            spacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
-              const Flexible(child: Text('Shizuku')),
-              const SizedBox(width: 8),
+              const Text('Shizuku'),
               StatusBadge(
                 key: AppKeys.shizukuStatusBadge,
                 label: shizukuState is String
@@ -171,11 +175,14 @@ class _InstallationSettingsSectionState
         ),
         ListTile(
           key: AppKeys.rootStatusTile,
-          leading: const Icon(Icons.admin_panel_settings_outlined),
-          title: Row(
+          leading: narrow
+              ? null
+              : const Icon(Icons.admin_panel_settings_outlined),
+          title: Wrap(
+            spacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
-              const Flexible(child: Text('Root')),
-              const SizedBox(width: 8),
+              const Text('Root'),
               StatusBadge(
                 key: AppKeys.rootStatusBadge,
                 label: _root == null
@@ -190,7 +197,7 @@ class _InstallationSettingsSectionState
         ),
         SwitchListTile(
           key: AppKeys.autoDeleteStagedSwitch,
-          secondary: const Icon(Icons.auto_delete_outlined),
+          secondary: narrow ? null : const Icon(Icons.auto_delete_outlined),
           title: const Text('Delete downloaded file after install'),
           subtitle: const Text(
             'Only files staged by getter inside the app download cache are '

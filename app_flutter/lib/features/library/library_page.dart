@@ -25,7 +25,15 @@ class LibraryPage extends StatefulWidget {
 }
 
 class _LibraryPageState extends State<LibraryPage> {
-  String _query = '';
+  final _search = TextEditingController();
+  String get _query => _search.text;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
   LibraryFilter _filter = LibraryFilter.all;
   String? _platform;
   String? _selectedId;
@@ -78,81 +86,101 @@ class _LibraryPageState extends State<LibraryPage> {
     final l10n = AppLocalizations.of(context);
     final shell = ShellScope.of(context);
     final split = windowSizeClassOf(context).usesSplitPane;
-    return Scaffold(
-      key: AppKeys.appsRoute,
-      appBar: AppBar(
-        title: Text(l10n.navLibrary),
-        actions: shellAppBarActions(context),
-      ),
-      floatingActionButton: shellFab(context),
-      body: FutureBuilder<(GetterSnapshot, SegmentContext)>(
-        future: () async {
-          final snapshot = await shell.snapshot;
-          return (snapshot, await shell.segmentContext);
-        }(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const StateView.loading();
-          }
-          if (snapshot.hasError) {
-            return StateView(
-              icon: Icons.cloud_off,
-              title: l10n.getterUnavailable,
-              body: '${snapshot.error}',
-              action: FilledButton.tonal(
-                onPressed: shell.reloadSnapshot,
-                child: Text(l10n.retry),
-              ),
-            );
-          }
-          final apps = snapshot.data?.$1.apps ?? const <AppSummary>[];
-          final segments = snapshot.data?.$2 ?? const SegmentContext();
-          final visible = apps.where((a) => _matches(a, segments)).toList()
-            ..sort(
-              (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
-            );
-          final platforms =
-              <String>{for (final a in apps) segments.platformOf(a)}.toList()
-                ..sort((a, b) {
-                  final o = platformTagOrder(a).compareTo(platformTagOrder(b));
-                  return o != 0 ? o : a.compareTo(b);
-                });
-          final list = _buildList(
-            context,
-            visible,
-            segments,
-            platforms,
-            split,
-            apps,
+    return FutureBuilder<(GetterSnapshot, SegmentContext)>(
+      future: () async {
+        final snapshot = await shell.snapshot;
+        return (snapshot, await shell.segmentContext);
+      }(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData &&
+            snapshot.connectionState != ConnectionState.done) {
+          return const StateView.loading();
+        }
+        if (snapshot.hasError) {
+          return StateView(
+            icon: Icons.cloud_off,
+            title: l10n.getterUnavailable,
+            body: '${snapshot.error}',
+            action: FilledButton.tonal(
+              onPressed: shell.reloadSnapshot,
+              child: Text(l10n.retry),
+            ),
           );
-          if (!split) return list;
-          AppSummary? selected;
-          for (final app in apps) {
-            if (app.id == _selectedId) selected = app;
-          }
-          return Row(
-            children: <Widget>[
-              SizedBox(width: 400, child: list),
-              const VerticalDivider(width: 1),
-              Expanded(
-                child: KeyedSubtree(
-                  key: AppKeys.detailPane,
-                  child: selected == null
-                      ? StateView(
-                          key: AppKeys.detailPlaceholder,
-                          icon: Icons.touch_app_outlined,
-                          title: l10n.selectPackage,
-                        )
-                      : PackageDetailView(
-                          key: ValueKey<String>(selected.id),
-                          app: selected,
-                        ),
-                ),
-              ),
-            ],
+        }
+        final apps = snapshot.data?.$1.apps ?? const <AppSummary>[];
+        final segments = snapshot.data?.$2 ?? const SegmentContext();
+        final visible = apps.where((a) => _matches(a, segments)).toList()
+          ..sort(
+            (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
           );
-        },
-      ),
+        final platforms =
+            <String>{for (final a in apps) segments.platformOf(a)}.toList()
+              ..sort((a, b) {
+                final o = platformTagOrder(a).compareTo(platformTagOrder(b));
+                return o != 0 ? o : a.compareTo(b);
+              });
+        AppSummary? selected;
+        for (final app in apps) {
+          if (app.id == _selectedId) selected = app;
+        }
+        final detailOnly = !split && selected != null;
+        void back() => setState(() => _selectedId = null);
+        return PopScope(
+          canPop: !detailOnly,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && detailOnly) back();
+          },
+          child: Scaffold(
+            key: AppKeys.appsRoute,
+            appBar: detailOnly && !usesNavigationMenu(context)
+                ? AppBar(
+                    key: AppKeys.appDetailRoute,
+                    leading: BackButton(onPressed: back),
+                    title: Text(selected.name),
+                  )
+                : usesNavigationMenu(context)
+                ? null
+                : AppBar(
+                    title: Text(l10n.navLibrary),
+                    actions: shellAppBarActions(context),
+                  ),
+            floatingActionButton: detailOnly ? null : shellFab(context),
+            body: Row(
+              children: <Widget>[
+                if (!detailOnly)
+                  Expanded(
+                    child: _buildList(
+                      context,
+                      visible,
+                      segments,
+                      platforms,
+                      split,
+                      apps,
+                    ),
+                  ),
+                if (split) const VerticalDivider(width: 1),
+                if (split || detailOnly)
+                  Expanded(
+                    key: AppKeys.detailPane,
+                    child: selected == null
+                        ? StateView(
+                            key: AppKeys.detailPlaceholder,
+                            icon: Icons.touch_app_outlined,
+                            title: l10n.selectPackage,
+                          )
+                        : PackageDetailView(
+                            key: ValueKey<String>(selected.id),
+                            onBack: detailOnly && usesNavigationMenu(context)
+                                ? back
+                                : null,
+                            app: selected,
+                          ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -177,84 +205,89 @@ class _LibraryPageState extends State<LibraryPage> {
             app: app,
             platformTag: segments.platformOf(app),
             selected: split && app.id == _selectedId,
-            onTap: () {
-              if (split) {
-                setState(() => _selectedId = app.id);
-              } else {
-                PackageDetailPage.open(context, app);
-              }
-            },
+            onTap: () => setState(() => _selectedId = app.id),
           ),
         );
       }
     }
-    return Column(
-      children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-          child: SearchBar(
-            key: AppKeys.librarySearch,
-            hintText: l10n.searchPackages,
-            leading: const Icon(Icons.search),
-            elevation: const WidgetStatePropertyAll<double>(0),
-            onChanged: (value) => setState(() => _query = value),
-          ),
+    final headers = <Widget>[
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+        child: SearchBar(
+          key: AppKeys.librarySearch,
+          hintText: l10n.searchPackages,
+          leading: const Icon(Icons.search),
+          elevation: const WidgetStatePropertyAll<double>(0),
+          controller: _search,
+          onChanged: (_) => setState(() {}),
         ),
-        SizedBox(
-          height: 48,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            children: <Widget>[
-              for (final f in LibraryFilter.values)
+      ),
+      SizedBox(
+        height: 48,
+        child: ListView(
+          key: const PageStorageKey('library-filters'),
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          children: <Widget>[
+            for (final f in LibraryFilter.values)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: FilterChip(
+                  key: AppKeys.libraryFilter(f.name),
+                  label: Text(_filterLabel(f, l10n)),
+                  selected: _filter == f,
+                  showCheckmark: false,
+                  onSelected: (_) => setState(() => _filter = f),
+                ),
+              ),
+            if (platforms.length > 1) ...<Widget>[
+              const VerticalDivider(indent: 10, endIndent: 10),
+              const SizedBox(width: 8),
+              for (final tag in platforms)
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: FilterChip(
-                    key: AppKeys.libraryFilter(f.name),
-                    label: Text(_filterLabel(f, l10n)),
-                    selected: _filter == f,
+                    key: AppKeys.platformFilter(tag),
+                    avatar: const Icon(Icons.devices_other, size: 18),
+                    label: Text(platformTagLabel(tag, l10n)),
+                    selected: _platform == tag,
                     showCheckmark: false,
-                    onSelected: (_) => setState(() => _filter = f),
+                    onSelected: (selected) =>
+                        setState(() => _platform = selected ? tag : null),
                   ),
                 ),
-              if (platforms.length > 1) ...<Widget>[
-                const VerticalDivider(indent: 10, endIndent: 10),
-                const SizedBox(width: 8),
-                for (final tag in platforms)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: FilterChip(
-                      key: AppKeys.platformFilter(tag),
-                      avatar: const Icon(Icons.devices_other, size: 18),
-                      label: Text(platformTagLabel(tag, l10n)),
-                      selected: _platform == tag,
-                      showCheckmark: false,
-                      onSelected: (selected) =>
-                          setState(() => _platform = selected ? tag : null),
-                    ),
-                  ),
-              ],
             ],
-          ),
+          ],
         ),
-        Expanded(
-          child: _filter == LibraryFilter.magisk
-              ? _buildMagiskList(context, visible, segments, allApps, split)
-              : visible.isEmpty
-              ? StateView(
+      ),
+    ];
+    final inline =
+        MediaQuery.sizeOf(context).height -
+            MediaQuery.viewInsetsOf(context).bottom <
+        420;
+    final prefix = inline ? headers : const <Widget>[];
+    final list = _filter == LibraryFilter.magisk
+        ? _buildMagiskList(context, visible, segments, allApps, split, prefix)
+        : ListView(
+            key: AppKeys.appsList,
+            padding: EdgeInsets.only(bottom: listBottomPaddingForFab(context)),
+            children: [
+              ...prefix,
+              if (visible.isEmpty)
+                StateView(
                   key: AppKeys.libraryEmpty,
                   icon: Icons.search_off,
                   title: l10n.libraryEmpty,
                   body: l10n.libraryEmptyBody,
                 )
-              : ListView(
-                  key: AppKeys.appsList,
-                  padding: EdgeInsets.only(
-                    bottom: listBottomPaddingForFab(context),
-                  ),
-                  children: children,
-                ),
-        ),
+              else
+                ...children,
+            ],
+          );
+    return Column(
+      children: [
+        if (!inline) ...headers,
+        Expanded(key: const PageStorageKey('library-list'), child: list),
       ],
     );
   }
@@ -267,6 +300,7 @@ class _LibraryPageState extends State<LibraryPage> {
     SegmentContext segments,
     List<AppSummary> allApps,
     bool split,
+    List<Widget> prefix,
   ) {
     final l10n = AppLocalizations.of(context);
     return FutureBuilder<RootModulesInventory>(
@@ -292,6 +326,7 @@ class _LibraryPageState extends State<LibraryPage> {
               m,
         ];
         final children = <Widget>[
+          ...prefix,
           SectionHeader(
             l10n.magiskTrackedHeader,
             trailing: IconButton(
@@ -320,13 +355,7 @@ class _LibraryPageState extends State<LibraryPage> {
                     ? null
                     : installedById[app.magiskModuleId!],
                 selected: split && app.id == _selectedId,
-                onTap: () {
-                  if (split) {
-                    setState(() => _selectedId = app.id);
-                  } else {
-                    PackageDetailPage.open(context, app);
-                  }
-                },
+                onTap: () => setState(() => _selectedId = app.id),
               ),
           SectionHeader(l10n.magiskInstalledHeader),
           if (loading)
@@ -388,6 +417,7 @@ class _LibraryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final narrow = narrowWindow(context);
     final Widget? trailing = app.updateStatus == 'available'
         ? StatusBadge(label: l10n.statusAvailable, tone: StatusTone.primary)
         : app.pinVersion != null
@@ -410,27 +440,31 @@ class _LibraryRow extends StatelessWidget {
         selected: selected,
         selectedTileColor: Theme.of(context).colorScheme.secondaryContainer,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        leading: PackageAvatar(name: app.name),
-        title: Row(
+        contentPadding: narrow
+            ? const EdgeInsets.symmetric(horizontal: 4)
+            : null,
+        leading: narrow ? null : PackageAvatar(name: app.name),
+        title: Wrap(
+          spacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: <Widget>[
-            Flexible(child: Text(app.name, overflow: TextOverflow.ellipsis)),
-            const SizedBox(width: 8),
+            Text(app.name, overflow: TextOverflow.ellipsis),
             PlatformTag(
               key: AppKeys.platformTag(app.id),
               label: platformTagLabel(platformTag, l10n),
             ),
           ],
         ),
-        subtitle: installedModule == null
-            ? Text(appSummaryLine(app, l10n))
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(appSummaryLine(app, l10n)),
-                  Text(_moduleStateLine(installedModule!, l10n)),
-                ],
-              ),
-        trailing: trailing,
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(appSummaryLine(app, l10n)),
+            if (installedModule != null)
+              Text(_moduleStateLine(installedModule!, l10n)),
+            if (narrow) ?trailing,
+          ],
+        ),
+        trailing: narrow ? null : trailing,
         onTap: onTap,
       ),
     );
@@ -467,13 +501,15 @@ class _InstalledModuleRow extends StatelessWidget {
       child: ListTile(
         key: AppKeys.magiskModuleRow(module.moduleId),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        leading: CircleAvatar(
-          backgroundColor: scheme.secondaryContainer,
-          child: Icon(
-            Icons.extension_outlined,
-            color: scheme.onSecondaryContainer,
-          ),
-        ),
+        leading: narrowWindow(context)
+            ? null
+            : CircleAvatar(
+                backgroundColor: scheme.secondaryContainer,
+                child: Icon(
+                  Icons.extension_outlined,
+                  color: scheme.onSecondaryContainer,
+                ),
+              ),
         title: Text(module.displayName, overflow: TextOverflow.ellipsis),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -481,19 +517,19 @@ class _InstalledModuleRow extends StatelessWidget {
             Text(meta),
             if (module.description != null) Text(module.description!),
             Text(l10n.magiskNotTracked),
+            StatusBadge(
+              label: module.removeMarked
+                  ? l10n.magiskRemoveMarked
+                  : module.enabled
+                  ? l10n.magiskEnabled
+                  : l10n.magiskDisabled,
+              tone: module.enabled && !module.removeMarked
+                  ? StatusTone.neutral
+                  : StatusTone.tertiary,
+            ),
           ],
         ),
         isThreeLine: module.description != null,
-        trailing: StatusBadge(
-          label: module.removeMarked
-              ? l10n.magiskRemoveMarked
-              : module.enabled
-              ? l10n.magiskEnabled
-              : l10n.magiskDisabled,
-          tone: module.enabled && !module.removeMarked
-              ? StatusTone.neutral
-              : StatusTone.tertiary,
-        ),
       ),
     );
   }

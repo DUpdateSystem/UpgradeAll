@@ -14,7 +14,8 @@ import 'services.dart';
 /// Adaptive top-level scaffold (4 destinations: Updates / Library / Tasks /
 /// Sources — owner decision: keep Tasks as a primary destination).
 ///
-/// * compact (<600dp): NavigationBar + per-page FAB, settings in top app bar.
+/// * narrow or short compact: scrollable destination and action menu.
+/// * other compact (<600dp): NavigationBar + per-page FAB and settings.
 /// * medium (600–839dp): collapsed NavigationRail with FAB and settings.
 /// * expanded (840–1199dp): collapsed rail; list–detail panes inside pages.
 /// * large/extra-large (≥1200dp): expanded NavigationRail.
@@ -54,92 +55,151 @@ class AppShell extends StatelessWidget {
       listenable: tasksStore,
       builder: (context, _) {
         final destinations = _destinations(l10n, tasksStore.activeCount);
-        if (size == WindowSizeClass.compact) {
-          return Scaffold(
-            body: body,
-            bottomNavigationBar: NavigationBar(
-              key: AppKeys.shellNavigation,
-              selectedIndex: selected,
-              onDestinationSelected: (index) =>
-                  shell.select(ShellDestination.values[index]),
-              destinations: <Widget>[
-                for (final d in destinations)
-                  NavigationDestination(
-                    key: d.key,
-                    icon: d.icon,
-                    selectedIcon: d.selectedIcon,
-                    label: d.label,
-                    tooltip: '',
-                  ),
-              ],
-            ),
-          );
-        }
-
+        final menu = usesNavigationMenu(context);
+        final short = MediaQuery.sizeOf(context).height < 520;
         final extended = size.usesExtendedRail;
         return Scaffold(
-          body: SafeArea(
-            child: Row(
-              children: <Widget>[
-                NavigationRail(
+          bottomNavigationBar: !size.usesNavigationBar
+              ? null
+              : menu
+              ? TextButton.icon(
                   key: AppKeys.shellNavigation,
-                  extended: extended,
-                  minExtendedWidth: 220,
+                  onPressed: () => _openMenu(context, destinations, shell),
+                  icon: const Icon(Icons.menu),
+                  label: Text(
+                    destinations[selected].label,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                )
+              : NavigationBar(
+                  key: AppKeys.shellNavigation,
                   selectedIndex: selected,
-                  labelType: extended
-                      ? NavigationRailLabelType.none
-                      : NavigationRailLabelType.all,
-                  groupAlignment: -0.85,
                   onDestinationSelected: (index) =>
                       shell.select(ShellDestination.values[index]),
-                  leading: Padding(
-                    padding: const EdgeInsets.only(top: 8, bottom: 16),
-                    child: extended
-                        ? FloatingActionButton.extended(
-                            key: AppKeys.openAddPackage,
-                            heroTag: 'rail-fab',
-                            elevation: 0,
-                            onPressed: () => openAddPackage(context),
-                            icon: const Icon(Icons.add),
-                            label: Text(l10n.addPackage),
-                          )
-                        : FloatingActionButton(
-                            key: AppKeys.openAddPackage,
-                            heroTag: 'rail-fab',
-                            elevation: 0,
-                            tooltip: l10n.addPackage,
-                            onPressed: () => openAddPackage(context),
-                            child: const Icon(Icons.add),
-                          ),
-                  ),
-                  trailingAtBottom: true,
-                  trailing: Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: IconButton(
-                      key: AppKeys.openSettings,
-                      tooltip: l10n.settings,
-                      icon: const Icon(Icons.settings_outlined),
-                      onPressed: () => openSettings(context),
-                    ),
-                  ),
-                  destinations: <NavigationRailDestination>[
+                  destinations: <Widget>[
                     for (final d in destinations)
-                      NavigationRailDestination(
-                        icon: KeyedSubtree(key: d.key, child: d.icon),
-                        selectedIcon: KeyedSubtree(
-                          key: d.key,
-                          child: d.selectedIcon,
-                        ),
-                        label: Text(d.label),
+                      NavigationDestination(
+                        key: d.key,
+                        icon: d.icon,
+                        selectedIcon: d.selectedIcon,
+                        label: d.label,
+                        tooltip: '',
                       ),
                   ],
                 ),
+          body: SafeArea(
+            child: Row(
+              children: <Widget>[
+                if (!size.usesNavigationBar)
+                  NavigationRail(
+                    scrollable: true,
+                    leadingAtTop: !short,
+                    key: AppKeys.shellNavigation,
+                    extended: extended,
+                    minExtendedWidth: 220,
+                    selectedIndex: selected,
+                    labelType: extended
+                        ? NavigationRailLabelType.none
+                        : NavigationRailLabelType.all,
+                    groupAlignment: -0.85,
+                    onDestinationSelected: (index) =>
+                        shell.select(ShellDestination.values[index]),
+                    leading: Padding(
+                      padding: const EdgeInsets.only(top: 8, bottom: 16),
+                      child: extended
+                          ? FloatingActionButton.extended(
+                              key: AppKeys.openAddPackage,
+                              heroTag: 'rail-fab',
+                              elevation: 0,
+                              onPressed: () => openAddPackage(context),
+                              icon: const Icon(Icons.add),
+                              label: Text(l10n.addPackage),
+                            )
+                          : FloatingActionButton(
+                              key: AppKeys.openAddPackage,
+                              heroTag: 'rail-fab',
+                              elevation: 0,
+                              tooltip: l10n.addPackage,
+                              onPressed: () => openAddPackage(context),
+                              child: const Icon(Icons.add),
+                            ),
+                    ),
+                    trailingAtBottom: !short,
+                    trailing: Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: IconButton(
+                        key: AppKeys.openSettings,
+                        tooltip: l10n.settings,
+                        icon: const Icon(Icons.settings_outlined),
+                        onPressed: () => openSettings(context),
+                      ),
+                    ),
+                    destinations: <NavigationRailDestination>[
+                      for (final d in destinations)
+                        NavigationRailDestination(
+                          icon: KeyedSubtree(key: d.key, child: d.icon),
+                          selectedIcon: KeyedSubtree(
+                            key: d.key,
+                            child: d.selectedIcon,
+                          ),
+                          label: Text(d.label),
+                        ),
+                    ],
+                  ),
                 Expanded(child: body),
               ],
             ),
           ),
         );
       },
+    );
+  }
+
+  void _openMenu(
+    BuildContext context,
+    List<_Destination> destinations,
+    ShellController shell,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    showDialog<void>(
+      context: context,
+      builder: (dialog) => Dialog.fullscreen(
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, d) in destinations.indexed)
+                TextButton.icon(
+                  key: d.key,
+                  icon: i == shell.current.index ? d.selectedIcon : d.icon,
+                  label: Text(d.label),
+                  onPressed: () {
+                    Navigator.pop(dialog);
+                    shell.select(ShellDestination.values[i]);
+                  },
+                ),
+              TextButton.icon(
+                key: AppKeys.openAddPackage,
+                icon: const Icon(Icons.add),
+                label: Text(l10n.addPackage),
+                onPressed: () {
+                  Navigator.pop(dialog);
+                  openAddPackage(context);
+                },
+              ),
+              TextButton.icon(
+                key: AppKeys.openSettings,
+                icon: const Icon(Icons.settings_outlined),
+                label: Text(l10n.settings),
+                onPressed: () {
+                  Navigator.pop(dialog);
+                  openSettings(context);
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -193,7 +253,7 @@ class _Destination {
 /// Common top app bar actions for shell pages: settings only on compact
 /// (rail hosts it otherwise).
 List<Widget> shellAppBarActions(BuildContext context, {List<Widget>? leading}) {
-  final compact = windowSizeClassOf(context) == WindowSizeClass.compact;
+  final compact = usesShellFab(context);
   return <Widget>[
     ...?leading,
     if (compact)
@@ -209,7 +269,7 @@ List<Widget> shellAppBarActions(BuildContext context, {List<Widget>? leading}) {
 
 /// FAB for compact layouts (the rail hosts it otherwise).
 Widget? shellFab(BuildContext context) {
-  if (windowSizeClassOf(context) != WindowSizeClass.compact) return null;
+  if (!usesShellFab(context)) return null;
   final l10n = AppLocalizations.of(context);
   return FloatingActionButton.extended(
     key: AppKeys.openAddPackage,

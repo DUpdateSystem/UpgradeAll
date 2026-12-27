@@ -11,6 +11,7 @@ import '../../shared/download_speed_estimator.dart';
 import '../../shared/expressive_progress.dart';
 import '../../shared/package_display.dart';
 import '../../shared/widgets.dart';
+import '../../shared/window_size.dart';
 import 'tracking_options.dart';
 
 /// Full-screen package detail (compact / medium windows).
@@ -41,7 +42,10 @@ class PackageDetailView extends StatefulWidget {
     super.key,
     required this.app,
     this.showHeader = true,
+    this.onBack,
   });
+
+  final VoidCallback? onBack;
 
   final AppSummary app;
   final bool showHeader;
@@ -131,7 +135,8 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       );
       next = await showDialog<String>(
         context: context,
-        builder: (context) => AlertDialog(
+        builder: (context) => windowDialog(
+          context,
           icon: const Icon(Icons.push_pin_outlined),
           title: Text(l10n.pinDialogTitle),
           content: Column(
@@ -178,6 +183,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
         : null;
     final available = app.updateStatus == 'available' && _pin == null;
 
+    final narrow = narrowWindow(context);
     final tasksStore = AppServices.of(context).tasks;
     return ListenableBuilder(
       listenable: tasksStore,
@@ -196,18 +202,28 @@ class _PackageDetailViewState extends State<PackageDetailView> {
         return ListView(
           padding: const EdgeInsets.fromLTRB(0, 8, 0, 32),
           children: <Widget>[
+            if (widget.onBack != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: BackButton(
+                  key: AppKeys.appDetailRoute,
+                  onPressed: widget.onBack,
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  PlayStoreAvatarProgress(
-                    size: 64,
-                    phase: visualPhase,
-                    progress: normalized?.fraction,
-                    child: PackageAvatar(name: app.name, size: 64),
-                  ),
-                  const SizedBox(width: 16),
+                  if (!narrow) ...[
+                    PlayStoreAvatarProgress(
+                      size: 64,
+                      phase: visualPhase,
+                      progress: normalized?.fraction,
+                      child: PackageAvatar(name: app.name, size: 64),
+                    ),
+                    const SizedBox(width: 16),
+                  ],
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -270,7 +286,9 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                   FilledButton.icon(
                     key: AppKeys.checkPackageUpdate(app.id),
                     onPressed: _checkingUpdate ? null : _checkForUpdate,
-                    icon: Icon(available ? Icons.download : Icons.refresh),
+                    icon: narrow
+                        ? null
+                        : Icon(available ? Icons.download : Icons.refresh),
                     label: Text(
                       _checkingUpdate
                           ? l10n.checking
@@ -287,9 +305,13 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                       onPressed: pinWriter == null
                           ? null
                           : () => _togglePin(pinWriter),
-                      icon: Icon(
-                        _pin == null ? Icons.push_pin_outlined : Icons.push_pin,
-                      ),
+                      icon: narrow
+                          ? null
+                          : Icon(
+                              _pin == null
+                                  ? Icons.push_pin_outlined
+                                  : Icons.push_pin,
+                            ),
                       label: Text(
                         _pin == null ? l10n.pinVersion : l10n.unpinVersion,
                       ),
@@ -348,10 +370,9 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                 child: Card(
                   color: scheme.tertiaryContainer,
                   child: ListTile(
-                    leading: Icon(
-                      Icons.public,
-                      color: scheme.onTertiaryContainer,
-                    ),
+                    leading: narrow
+                        ? null
+                        : Icon(Icons.public, color: scheme.onTertiaryContainer),
                     title: Text(l10n.networkAccessRequired),
                     subtitle: Text(l10n.networkAccessRequiredBody),
                     textColor: scheme.onTertiaryContainer,

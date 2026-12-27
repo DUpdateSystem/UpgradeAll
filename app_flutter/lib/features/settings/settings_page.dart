@@ -5,6 +5,7 @@ import '../../app/app_settings.dart';
 import '../../app/services.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets.dart';
+import '../../shared/window_size.dart';
 import '../autogen/installed_autogen_page.dart';
 import '../config/config_overview_page.dart';
 import '../config/config_widgets.dart';
@@ -23,6 +24,7 @@ class SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final narrow = narrowWindow(context);
     final settings = AppSettingsScope.of(context);
     final services = AppServices.of(context);
     final locale = settings.localeOverride;
@@ -49,27 +51,34 @@ class SettingsPage extends StatelessWidget {
               SectionHeader(l10n.settingsAppearance),
               ListTile(
                 key: AppKeys.themeModeTile,
-                leading: const Icon(Icons.brightness_6_outlined),
+                leading: narrow
+                    ? null
+                    : const Icon(Icons.brightness_6_outlined),
                 title: Text(l10n.themeMode),
                 subtitle: Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: SegmentedButton<ThemeMode>(
+                    direction: narrow ? Axis.vertical : Axis.horizontal,
                     showSelectedIcon: false,
                     segments: <ButtonSegment<ThemeMode>>[
                       ButtonSegment<ThemeMode>(
                         value: ThemeMode.system,
                         label: Text(l10n.themeSystem),
-                        icon: const Icon(Icons.brightness_auto),
+                        icon: narrow ? null : const Icon(Icons.brightness_auto),
                       ),
                       ButtonSegment<ThemeMode>(
                         value: ThemeMode.light,
                         label: Text(l10n.themeLight),
-                        icon: const Icon(Icons.light_mode_outlined),
+                        icon: narrow
+                            ? null
+                            : const Icon(Icons.light_mode_outlined),
                       ),
                       ButtonSegment<ThemeMode>(
                         value: ThemeMode.dark,
                         label: Text(l10n.themeDark),
-                        icon: const Icon(Icons.dark_mode_outlined),
+                        icon: narrow
+                            ? null
+                            : const Icon(Icons.dark_mode_outlined),
                       ),
                     ],
                     selected: <ThemeMode>{settings.themeMode},
@@ -80,7 +89,7 @@ class SettingsPage extends StatelessWidget {
               ),
               SwitchListTile(
                 key: AppKeys.dynamicColorSwitch,
-                secondary: const Icon(Icons.palette_outlined),
+                secondary: narrow ? null : const Icon(Icons.palette_outlined),
                 title: Text(l10n.dynamicColor),
                 subtitle: Text(l10n.dynamicColorBody),
                 value: settings.useDynamicColor,
@@ -95,7 +104,10 @@ class SettingsPage extends StatelessWidget {
                   final choice = await showDialog<String>(
                     context: context,
                     builder: (context) => SimpleDialog(
-                      title: Text(l10n.language),
+                      insetPadding: const EdgeInsets.all(8),
+                      title: usesNavigationMenu(context)
+                          ? null
+                          : Text(l10n.language),
                       children: <Widget>[
                         for (final (value, label) in <(String, String)>[
                           ('system', l10n.languageSystem),
@@ -121,14 +133,14 @@ class SettingsPage extends StatelessWidget {
               SectionHeader(l10n.settingsConfiguration),
               ListTile(
                 key: AppKeys.openConfiguration,
-                leading: const Icon(Icons.tune_outlined),
+                leading: narrow ? null : const Icon(Icons.tune_outlined),
                 title: Text(l10n.configurationTitle),
                 subtitle: Text(l10n.configurationBody),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => push(const ConfigOverviewPage()),
               ),
               ListTile(
-                leading: const Icon(Icons.webhook_outlined),
+                leading: narrow ? null : const Icon(Icons.webhook_outlined),
                 title: Text(l10n.configHooksTitle),
                 subtitle: Text(l10n.configHooksBody),
                 trailing: const Icon(Icons.chevron_right),
@@ -144,7 +156,9 @@ class SettingsPage extends StatelessWidget {
               SectionHeader(l10n.settingsData),
               ListTile(
                 key: AppKeys.openBackup,
-                leading: const Icon(Icons.settings_backup_restore),
+                leading: narrow
+                    ? null
+                    : const Icon(Icons.settings_backup_restore),
                 title: const Text('Backup & restore'),
                 subtitle: const Text(
                   'Export or restore getter configuration locally or via WebDAV',

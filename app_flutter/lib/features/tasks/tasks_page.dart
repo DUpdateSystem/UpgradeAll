@@ -11,6 +11,7 @@ import '../../shared/download_speed_estimator.dart';
 import '../../shared/expressive_progress.dart';
 import '../../shared/package_display.dart';
 import '../../shared/widgets.dart';
+import '../../shared/window_size.dart';
 
 /// Getter runtime tasks: downloads, installs and user confirmations.
 class TasksPage extends StatefulWidget {
@@ -101,25 +102,24 @@ class _TasksPageState extends State<TasksPage> {
     final l10n = AppLocalizations.of(context);
     final getter = AppServices.of(context).getter;
     final store = AppServices.of(context).tasks;
+    final menu = usesNavigationMenu(context);
+    final clean = IconButton(
+      key: AppKeys.cleanTasks,
+      tooltip: l10n.clearFinished,
+      icon: const Icon(Icons.clear_all),
+      onPressed: () async {
+        await getter.cleanRuntimeTasks();
+        await store.refresh();
+      },
+    );
     return Scaffold(
       key: AppKeys.downloadsRoute,
-      appBar: AppBar(
-        title: Text(l10n.navTasks),
-        actions: shellAppBarActions(
-          context,
-          leading: <Widget>[
-            IconButton(
-              key: AppKeys.cleanTasks,
-              tooltip: l10n.clearFinished,
-              icon: const Icon(Icons.clear_all),
-              onPressed: () async {
-                await getter.cleanRuntimeTasks();
-                await store.refresh();
-              },
+      appBar: menu
+          ? null
+          : AppBar(
+              title: Text(l10n.navTasks),
+              actions: shellAppBarActions(context, leading: [clean]),
             ),
-          ],
-        ),
-      ),
       body: ListenableBuilder(
         listenable: store,
         builder: (context, _) {
@@ -150,6 +150,11 @@ class _TasksPageState extends State<TasksPage> {
               key: AppKeys.downloadsList,
               padding: const EdgeInsets.only(bottom: 32),
               children: <Widget>[
+                if (menu)
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: clean,
+                  ),
                 if (active.isNotEmpty) ...<Widget>[
                   SectionHeader(l10n.tasksActive),
                   for (final task in active) _taskCard(task, getter, store),
@@ -238,8 +243,9 @@ class _TaskCard extends StatelessWidget {
           )
         : null;
 
+    final narrow = narrowWindow(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      padding: EdgeInsets.symmetric(horizontal: narrow ? 0 : 16, vertical: 4),
       child: Card(
         key: AppKeys.downloadTaskRow(task.taskId),
         child: Padding(
@@ -247,16 +253,23 @@ class _TaskCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Row(
+              Flex(
+                direction: narrow ? Axis.vertical : Axis.horizontal,
+                crossAxisAlignment: narrow
+                    ? CrossAxisAlignment.start
+                    : CrossAxisAlignment.center,
                 children: <Widget>[
-                  PlayStoreAvatarProgress(
-                    size: 48,
-                    phase: isActive ? visualPhase : null,
-                    progress: fraction,
-                    child: PackageAvatar(name: name, size: 48),
-                  ),
-                  const SizedBox(width: 14),
+                  if (!narrow) ...[
+                    PlayStoreAvatarProgress(
+                      size: 48,
+                      phase: isActive ? visualPhase : null,
+                      progress: fraction,
+                      child: PackageAvatar(name: name, size: 48),
+                    ),
+                    const SizedBox(width: 14),
+                  ],
                   Expanded(
+                    flex: narrow ? 0 : 1,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[

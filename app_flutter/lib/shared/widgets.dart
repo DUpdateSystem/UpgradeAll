@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app/app_keys.dart';
 import '../data/proposed_getter_api.dart';
 import '../l10n/gen/app_localizations.dart';
+import 'window_size.dart';
 
 /// Centered empty / error / loading state following M3 guidance:
 /// icon, headline, supporting text, optional action.
@@ -40,8 +41,9 @@ class StateView extends StatelessWidget {
       );
     }
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
+      child: SingleChildScrollView(
+        primary: false,
+        padding: EdgeInsets.all(narrowWindow(context) ? 8 : 32),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
           child: Column(
@@ -213,11 +215,19 @@ class SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final narrow = narrowWindow(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
-      child: Row(
+      child: Flex(
+        direction: narrow ? Axis.vertical : Axis.horizontal,
+        crossAxisAlignment: narrow
+            ? CrossAxisAlignment.start
+            : CrossAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Expanded(
+          Flexible(
+            flex: narrow ? 0 : 1,
+            fit: FlexFit.tight,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
@@ -274,28 +284,33 @@ class DeviceDivider extends StatelessWidget {
         child: Row(
           children: <Widget>[
             Expanded(child: _DashedLine(color: scheme.outlineVariant)),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Icon(
-                    device.local
-                        ? Icons.smartphone
-                        : offline
-                        ? Icons.cloud_off_outlined
-                        : Icons.devices_outlined,
-                    size: 16,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    label,
-                    style: theme.textTheme.labelLarge?.copyWith(
+            Flexible(
+              flex: 8,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Icon(
+                      device.local
+                          ? Icons.smartphone
+                          : offline
+                          ? Icons.cloud_off_outlined
+                          : Icons.devices_outlined,
+                      size: 16,
                       color: scheme.onSurfaceVariant,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        label,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             Expanded(child: _DashedLine(color: scheme.outlineVariant)),

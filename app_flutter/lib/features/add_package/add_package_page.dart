@@ -5,6 +5,7 @@ import '../../app/services.dart';
 import '../../data/proposed_getter_api.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets.dart';
+import '../../shared/window_size.dart';
 import '../autogen/installed_autogen_page.dart';
 import '../discover/discover_page.dart';
 import '../onboarding/migration_page.dart';
@@ -87,6 +88,13 @@ class _AddPackagePageState extends State<AddPackagePage> {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final resolution = _resolution;
+    final narrow = narrowWindow(context);
+    final next = resolution == null
+        ? null
+        : FilledButton(
+            onPressed: _openAutogen,
+            child: Text(l10n.addPackageContinue),
+          );
     return Scaffold(
       key: AppKeys.addPackageRoute,
       appBar: AppBar(title: Text(l10n.addPackage)),
@@ -94,7 +102,7 @@ class _AddPackagePageState extends State<AddPackagePage> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(narrow ? 4 : 16),
             children: <Widget>[
               TextField(
                 key: AppKeys.addPackageInput,
@@ -104,7 +112,7 @@ class _AddPackagePageState extends State<AddPackagePage> {
                 decoration: InputDecoration(
                   labelText: l10n.addPackageInputLabel,
                   hintText: l10n.addPackageInputHint,
-                  prefixIcon: const Icon(Icons.link),
+                  prefixIcon: narrow ? null : const Icon(Icons.link),
                   suffixIcon: _controller.text.isEmpty
                       ? null
                       : IconButton(
@@ -129,25 +137,29 @@ class _AddPackagePageState extends State<AddPackagePage> {
                       ? scheme.surfaceContainerHighest
                       : scheme.secondaryContainer,
                   child: ListTile(
-                    leading: Icon(
-                      resolution == null
-                          ? Icons.help_outline
-                          : Icons.check_circle_outline,
-                    ),
+                    leading: narrow
+                        ? null
+                        : Icon(
+                            resolution == null
+                                ? Icons.help_outline
+                                : Icons.check_circle_outline,
+                          ),
                     title: Text(
                       resolution == null
                           ? l10n.addPackageUnknown
                           : l10n.addPackageDetected(resolution.providerName),
                     ),
-                    subtitle: resolution?.packageId == null
-                        ? Text(l10n.apiMissingBody('package.resolve_input'))
-                        : Text(resolution!.packageId!),
-                    trailing: resolution == null
-                        ? null
-                        : FilledButton(
-                            onPressed: _openAutogen,
-                            child: Text(l10n.addPackageContinue),
-                          ),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          resolution?.packageId ??
+                              l10n.apiMissingBody('package.resolve_input'),
+                        ),
+                        if (narrow) ?next,
+                      ],
+                    ),
+                    trailing: narrow ? null : next,
                   ),
                 ),
               SectionHeader(l10n.addPackageOtherWays),
@@ -157,7 +169,7 @@ class _AddPackagePageState extends State<AddPackagePage> {
                   children: <Widget>[
                     ListTile(
                       key: AppKeys.addPackageDiscover,
-                      leading: const Icon(Icons.travel_explore),
+                      leading: narrow ? null : const Icon(Icons.travel_explore),
                       title: Text(l10n.discoverBrowse),
                       subtitle: Text(l10n.discoverBrowseBody),
                       trailing: const Icon(Icons.chevron_right),
@@ -165,7 +177,7 @@ class _AddPackagePageState extends State<AddPackagePage> {
                     ),
                     const Divider(height: 1, indent: 56),
                     ListTile(
-                      leading: const Icon(Icons.phone_android),
+                      leading: narrow ? null : const Icon(Icons.phone_android),
                       title: Text(l10n.addScanInstalled),
                       subtitle: Text(l10n.addScanInstalledBody),
                       trailing: const Icon(Icons.chevron_right),
@@ -173,7 +185,7 @@ class _AddPackagePageState extends State<AddPackagePage> {
                     ),
                     const Divider(height: 1, indent: 56),
                     ListTile(
-                      leading: const Icon(Icons.code),
+                      leading: narrow ? null : const Icon(Icons.code),
                       title: Text(l10n.addFromGithub),
                       subtitle: Text(l10n.addFromGithubBody),
                       trailing: const Icon(Icons.chevron_right),
@@ -181,7 +193,7 @@ class _AddPackagePageState extends State<AddPackagePage> {
                     ),
                     const Divider(height: 1, indent: 56),
                     ListTile(
-                      leading: const Icon(Icons.move_down),
+                      leading: narrow ? null : const Icon(Icons.move_down),
                       title: Text(l10n.importLegacy),
                       subtitle: Text(l10n.importLegacyBody),
                       trailing: const Icon(Icons.chevron_right),
