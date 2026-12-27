@@ -22,14 +22,14 @@ internal fun interface CopiedDatabaseCheckpointer {
 internal class LegacyRoomImportPreparer(
     private val checkpointer: CopiedDatabaseCheckpointer = AndroidSqliteCopiedDatabaseCheckpointer(),
 ) {
-    fun prepare(source: File, destination: File): PreparedLegacyRoomImport {
+    fun prepare(source: File, destination: File, getterDataDir: File): PreparedLegacyRoomImport {
         require(source.canonicalFile != destination.canonicalFile)
         clean(destination)
-        if (!source.exists()) {
+        if (!pending(source, getterDataDir)) {
             return PreparedLegacyRoomImport(
                 found = false,
                 databasePath = null,
-                message = "No legacy Room database found",
+                message = if (source.exists()) "Legacy Room database already imported" else "No legacy Room database found",
             )
         }
 
@@ -76,8 +76,13 @@ internal class LegacyRoomImportPreparer(
         }
     }
 
-    private companion object {
-        val SQLITE_SUFFIXES = listOf("", "-wal", "-shm", "-journal")
+    companion object {
+        const val DATABASE_NAME = "app_metadata_database.db"
+        private val SQLITE_SUFFIXES = listOf("", "-wal", "-shm", "-journal")
+
+        // Getter publishes the stamp last. A report alone can also describe a failure.
+        fun pending(source: File, getterDataDir: File): Boolean = source.exists() &&
+            !File(getterDataDir, "var/lib/getter/migrations/legacy-room-v17").isFile
     }
 }
 

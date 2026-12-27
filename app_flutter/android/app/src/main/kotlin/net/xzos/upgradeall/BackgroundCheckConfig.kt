@@ -6,9 +6,8 @@ import org.json.JSONObject
 /**
  * User preferences for WorkManager periodic background update checks (M3).
  *
- * Defaults follow the legacy app: `auto_start_update` defaulted to true and
- * `background_sync_time` defaulted to 18 hours. Pure Kotlin/JSON so it can be
- * unit tested on the JVM.
+ * The old alarm defaulted to 18 hours. The legacy Home startup switch did
+ * not control periodic work. Pure Kotlin/JSON for JVM tests.
  */
 data class BackgroundCheckConfig(
     val enabled: Boolean = DEFAULT_ENABLED,

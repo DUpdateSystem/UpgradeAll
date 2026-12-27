@@ -2,8 +2,28 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="upgradeall_host_secrets.xml" />
+        <exclude domain="sharedpref" path="upgradeall_host_secrets.xml.bak" />
+        <exclude domain="sharedpref" path="net.xzos.upgradeall_preferences.xml" />
+        <exclude domain="sharedpref" path="net.xzos.upgradeall_preferences.xml.bak" />
+        <exclude domain="sharedpref" path="net.xzos.upgradeall.debug_preferences.xml" />
+        <exclude domain="sharedpref" path="net.xzos.upgradeall.debug_preferences.xml.bak" />
+        <exclude domain="database" path="app_metadata_database.db" />
+        <exclude domain="database" path="app_metadata_database.db-wal" />
+        <exclude domain="database" path="app_metadata_database.db-shm" />
+        <exclude domain="database" path="app_metadata_database.db-journal" />
+        <exclude domain="file" path="getter-imports/legacy-room" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="upgradeall_host_secrets.xml" />
+        <exclude domain="sharedpref" path="upgradeall_host_secrets.xml.bak" />
+        <exclude domain="sharedpref" path="net.xzos.upgradeall_preferences.xml" />
+        <exclude domain="sharedpref" path="net.xzos.upgradeall_preferences.xml.bak" />
+        <exclude domain="sharedpref" path="net.xzos.upgradeall.debug_preferences.xml" />
+        <exclude domain="sharedpref" path="net.xzos.upgradeall.debug_preferences.xml.bak" />
+        <exclude domain="database" path="app_metadata_database.db" />
+        <exclude domain="database" path="app_metadata_database.db-wal" />
+        <exclude domain="database" path="app_metadata_database.db-shm" />
+        <exclude domain="database" path="app_metadata_database.db-journal" />
+        <exclude domain="file" path="getter-imports/legacy-room" />
     </device-transfer>
 </data-extraction-rules>

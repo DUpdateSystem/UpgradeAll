@@ -20,13 +20,37 @@ class LegacyRoomImportPreparerTest {
         val destination = File(temp.root, "destination/app_metadata_database.db")
         val checkpointer = RecordingCheckpointer()
 
-        val result = LegacyRoomImportPreparer(checkpointer).prepare(source, destination)
+        assertFalse(LegacyRoomImportPreparer.pending(source, temp.root))
+        val result = LegacyRoomImportPreparer(checkpointer).prepare(source, destination, temp.root)
 
         assertFalse(result.found)
         assertNull(result.databasePath)
         assertEquals("No legacy Room database found", result.message)
         assertTrue(checkpointer.databases.isEmpty())
         assertFalse(destination.exists())
+    }
+
+    @Test
+    fun completedImportCleansInterruptedCopyWithoutCheckpointingAgain() {
+        val source = File(temp.root, "source/db")
+        val destination = File(temp.root, "destination/db")
+        val stamp = File(temp.root, "var/lib/getter/migrations/legacy-room-v17")
+        source.writeTextWithParents("original")
+        File(stamp.path + ".report").writeTextWithParents("not proof of success")
+        val checkpointer = RecordingCheckpointer()
+        val preparer = LegacyRoomImportPreparer(checkpointer)
+        assertTrue(LegacyRoomImportPreparer.pending(source, temp.root))
+        assertTrue(preparer.prepare(source, destination, temp.root).found)
+        File(destination.path + "-wal").writeTextWithParents("stale")
+        stamp.writeTextWithParents("done")
+        assertFalse(LegacyRoomImportPreparer.pending(source, temp.root))
+        val skipped = preparer.prepare(source, destination, temp.root)
+        assertFalse(skipped.found)
+        assertNull(skipped.databasePath)
+        assertEquals(listOf(destination), checkpointer.databases)
+        assertFalse(destination.exists())
+        assertFalse(File(destination.path + "-wal").exists())
+        assertEquals("original", source.readText())
     }
 
     @Test
@@ -38,7 +62,7 @@ class LegacyRoomImportPreparerTest {
         File(source.path + "-shm").writeTextWithParents("shm")
         val checkpointer = RecordingCheckpointer()
 
-        val result = LegacyRoomImportPreparer(checkpointer).prepare(source, destination)
+        val result = LegacyRoomImportPreparer(checkpointer).prepare(source, destination, temp.root)
 
         assertTrue(result.found)
         assertEquals(destination.absolutePath, result.databasePath)
@@ -59,7 +83,7 @@ class LegacyRoomImportPreparerTest {
         File(destination.path + "-shm").writeTextWithParents("stale-shm")
         val checkpointer = RecordingCheckpointer()
 
-        LegacyRoomImportPreparer(checkpointer).prepare(source, destination)
+        LegacyRoomImportPreparer(checkpointer).prepare(source, destination, temp.root)
 
         assertEquals("fresh-db", destination.readText())
         assertFalse(File(destination.path + "-wal").exists())
@@ -76,15 +100,15 @@ class LegacyRoomImportPreparerTest {
         val sibling = File(temp.root, "destination/keep")
         sibling.writeTextWithParents("unrelated")
         val failing = LegacyRoomImportPreparer { error("busy WAL") }
-        assertThrows(IllegalStateException::class.java) { failing.prepare(source, destination) }
+        assertThrows(IllegalStateException::class.java) { failing.prepare(source, destination, temp.root) }
         suffixes.forEach {
             assertFalse(File(destination.path + it).exists())
             assertEquals("original$it", File(source.path + it).readText())
         }
-        assertThrows(IllegalArgumentException::class.java) { failing.prepare(source, source) }
+        assertThrows(IllegalArgumentException::class.java) { failing.prepare(source, source, temp.root) }
         assertEquals("original", source.readText())
         destination.writeTextWithParents("abandoned")
-        failing.prepare(File(temp.root, "absent"), destination)
+        failing.prepare(File(temp.root, "absent"), destination, temp.root)
         assertFalse(destination.exists())
         assertEquals("unrelated", sibling.readText())
     }
@@ -95,7 +119,7 @@ class LegacyRoomImportPreparerTest {
         val destination = File(temp.root, "destination/db")
         source.writeTextWithParents("original")
         val preparer = LegacyRoomImportPreparer(RecordingCheckpointer())
-        preparer.prepare(source, destination)
+        preparer.prepare(source, destination, temp.root)
         assertThrows(IllegalArgumentException::class.java) {
             preparer.consume(destination, source.path) { error("unexpected import") }
         }
@@ -104,7 +128,7 @@ class LegacyRoomImportPreparerTest {
             preparer.consume(destination, destination.path) { error("storage full") }
         }
         assertFalse(destination.exists())
-        preparer.prepare(source, destination)
+        preparer.prepare(source, destination, temp.root)
         assertEquals("original", preparer.consume(destination, destination.path) { destination.readText() })
         assertFalse(destination.exists())
         assertEquals("original", source.readText())

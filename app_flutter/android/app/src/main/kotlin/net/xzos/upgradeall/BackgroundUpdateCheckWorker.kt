@@ -25,6 +25,11 @@ class BackgroundUpdateCheckWorker(
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         val trigger = inputData.getString(BackgroundCheckScheduler.KEY_TRIGGER)
             ?: BackgroundCheckScheduler.TRIGGER_PERIODIC
+        val source = applicationContext.getDatabasePath(LegacyRoomImportPreparer.DATABASE_NAME)
+        if (LegacyRoomImportPreparer.pending(source, File(applicationContext.filesDir, "getter"))) {
+            return@withContext Result.success()
+        }
+        LegacyPreferences.migrate(applicationContext)
         val prefs = BackgroundCheckPreferences(applicationContext)
         val config = prefs.load()
         if (trigger == BackgroundCheckScheduler.TRIGGER_PERIODIC && !config.enabled) {

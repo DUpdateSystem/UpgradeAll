@@ -37,6 +37,8 @@ object BackgroundCheckScheduler {
             config.intervalMinutes,
             TimeUnit.MINUTES,
         )
+            // An upgrade should not trigger an immediate check on first launch.
+            .setInitialDelay(config.intervalMinutes, TimeUnit.MINUTES)
             .setConstraints(constraints(config))
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.MINUTES)
             .setInputData(workDataOf(KEY_TRIGGER to TRIGGER_PERIODIC))

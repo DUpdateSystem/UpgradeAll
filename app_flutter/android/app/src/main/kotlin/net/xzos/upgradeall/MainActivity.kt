@@ -47,12 +47,25 @@ class MainActivity : FlutterActivity() {
         )
         LaunchDestination.record(intent)
         UpdateNotifications.ensureChannels(applicationContext)
-        try {
-            BackgroundCheckScheduler.apply(applicationContext, BackgroundCheckPreferences(applicationContext).load())
-        } catch (e: Exception) {
-            android.util.Log.w("UpgradeAllBgCheck", "cannot apply background check schedule", e)
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+        MethodChannel(messenger, "net.xzos.upgradeall/window").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "isScreenRound" -> result.success(resources.configuration.isScreenRound)
+                else -> result.notImplemented()
+            }
         }
-        bridgeHandler.register(flutterEngine.dartExecutor.binaryMessenger)
+        MethodChannel(messenger, "net.xzos.upgradeall/appearance").setMethodCallHandler { call, result ->
+            val prefs = getSharedPreferences(AppPreferences.PREFS_NAME, MODE_PRIVATE)
+            when (call.method) {
+                "read" -> result.success(AppPreferences.read(prefs))
+                "save" -> {
+                    AppPreferences.save(prefs, call.arguments as Map<*, *>)
+                    result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
+        bridgeHandler.register(messenger)
         hostBridgeHandler = bridgeHandler
         EventChannel(
             flutterEngine.dartExecutor.binaryMessenger,
@@ -214,11 +227,11 @@ class MainActivity : FlutterActivity() {
                         try {
                             val candidate = prepareLegacyRoomImport()
                             mainHandler.post { result.success(candidate) }
-                        } catch (error: Exception) {
+                        } catch (_: Exception) {
                             mainHandler.post {
                                 result.error(
                                     "legacy.prepare_failed",
-                                    error.message ?: "Failed to prepare legacy Room database",
+                                    "Failed to prepare legacy data",
                                     null,
                                 )
                             }
@@ -636,7 +649,13 @@ class MainActivity : FlutterActivity() {
         val oldImports = File(filesDir, "getter-imports")
         legacyRoom.clean(File(oldImports, "legacy-room/$LEGACY_ROOM_DB_NAME"))
         oldImports.delete()
-        return legacyRoom.prepare(getDatabasePath(LEGACY_ROOM_DB_NAME), legacyCopy)
+        LegacyPreferences.migrate(applicationContext)
+        try {
+            BackgroundCheckScheduler.apply(applicationContext, BackgroundCheckPreferences(applicationContext).load())
+        } catch (e: Exception) {
+            android.util.Log.w("UpgradeAllBgCheck", "cannot apply background check schedule", e)
+        }
+        return legacyRoom.prepare(getDatabasePath(LEGACY_ROOM_DB_NAME), legacyCopy, getterDataDir())
             .toMethodChannelResult()
     }
 
@@ -644,7 +663,7 @@ class MainActivity : FlutterActivity() {
         const val GETTER_BRIDGE_CHANNEL = "net.xzos.upgradeall/getter_bridge"
         const val RUNTIME_NOTIFICATION_CHANNEL = "net.xzos.upgradeall/runtime_notifications"
         const val LEGACY_MIGRATION_CHANNEL = "net.xzos.upgradeall/legacy_migration"
-        const val LEGACY_ROOM_DB_NAME = "app_metadata_database.db"
+        const val LEGACY_ROOM_DB_NAME = LegacyRoomImportPreparer.DATABASE_NAME
         const val REQUEST_PLAY_WEB_LOGIN = 4091
         const val REQUEST_SAF_EXPORT = 4092
         const val REQUEST_POST_NOTIFICATIONS = 4093
