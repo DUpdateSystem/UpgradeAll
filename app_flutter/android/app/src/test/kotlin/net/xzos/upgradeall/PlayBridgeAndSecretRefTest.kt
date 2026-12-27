@@ -27,10 +27,15 @@ class PlayBridgeAndSecretRefTest {
         SecretRefValidator.requireValid("google_play.Token")
     }
 
+    @Test
+    fun accepts128ByteSecretRef() {
+        val ref = "gp.".padEnd(128, 'a')
+        assertEquals(ref, SecretRefValidator.requireValid(ref))
+    }
+
     @Test(expected = IllegalArgumentException::class)
-    fun rejectsOverlongSecretRef() {
-        val longSegment = "a".repeat(125)
-        SecretRefValidator.requireValid("gp.$longSegment")
+    fun rejects129ByteSecretRef() {
+        SecretRefValidator.requireValid("gp.".padEnd(129, 'a'))
     }
 
     @Test
