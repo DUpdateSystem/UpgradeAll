@@ -61,8 +61,11 @@ sources that share an installed identifier.
 
 `AppEntity.getEnableSortHubList()` reads `app.enable_hub_list` as space-separated
 Hub UUIDs. Move `app.cloud_config.base_hub_uuid` to the front when present,
-without duplicating it. With no explicit order, use the applicable legacy Hub
-defaults. Respect source exclusions. Keep project coordinates with their
+without duplicating it. Only when both inputs are absent, use the order returned
+by `HubDao.loadAll()` (`SELECT * FROM hub`). SQLite does not guarantee a fixed
+order. Do not reorder by `sort_point` or `ignore_app_id_list`. Filter deleted
+Hubs and `user_ignore_app_id_list` exclusions without falling back to all Hubs
+if the selection becomes empty. Keep project coordinates with their
 original provider: excluding GitHub must not turn a project into a GitLab source.
 
 - Reuse a matching package definition in a configured repository. Keep existing
@@ -73,7 +76,10 @@ original provider: excluding GitHub must not turn a project into a GitLab source
   provider or endpoint. Neither the mapping nor a permission request in package
   metadata grants network access.
 - If no compatible definition is available, retain the valid tracked ID and
-  report the missing definition. Do not invent a source.
+  report the missing definition. The `::legacy-room-missing` qualifier (numbered
+  on collision) marks an unresolved entry. Registering that repository name does
+  not resolve the entry. To recover, replace the qualifier in `world` with a
+  verified repository alias for that package.
 
 Keep unsupported fields in the original database and report the gaps. These
 include custom Hub behavior and credentials, `extra_hub` URL rewrites, version
