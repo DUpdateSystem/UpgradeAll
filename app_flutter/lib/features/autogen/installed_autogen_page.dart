@@ -2,11 +2,24 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
 import '../../getter_adapter.dart';
+import '../../l10n/gen/app_localizations.dart';
+import '../../shared/user_facing_error.dart';
 
 class InstalledAutogenPage extends StatefulWidget {
-  const InstalledAutogenPage({super.key, required this.getter});
+  const InstalledAutogenPage({
+    super.key,
+    required this.getter,
+    this.initialGithubOwner,
+    this.initialGithubRepo,
+  });
 
   final GetterAdapter getter;
+
+  /// Prefills the GitHub owner field, for example after Add package detects a URL.
+  final String? initialGithubOwner;
+
+  /// Prefills the GitHub repository field.
+  final String? initialGithubRepo;
 
   @override
   State<InstalledAutogenPage> createState() => _InstalledAutogenPageState();
@@ -21,10 +34,26 @@ class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
   GetterError? _error;
   bool _running = false;
   _AutogenApplyTarget _applyTarget = _AutogenApplyTarget.installed;
-  String _githubOwner = '';
-  String _githubRepo = '';
-  String _githubAndroidPackage = '';
-  String _githubDisplayName = '';
+  late final TextEditingController _githubOwner;
+  late final TextEditingController _githubRepo;
+  final TextEditingController _githubAndroidPackage = TextEditingController();
+  final TextEditingController _githubDisplayName = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _githubOwner = TextEditingController(text: widget.initialGithubOwner ?? '');
+    _githubRepo = TextEditingController(text: widget.initialGithubRepo ?? '');
+  }
+
+  @override
+  void dispose() {
+    _githubOwner.dispose();
+    _githubRepo.dispose();
+    _githubAndroidPackage.dispose();
+    _githubDisplayName.dispose();
+    super.dispose();
+  }
 
   Future<void> _refreshDefaultFdroidCatalogCache() async {
     setState(() {
@@ -75,10 +104,10 @@ class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
   }
 
   Future<void> _previewGithubAutogen() {
-    final owner = _githubOwner.trim();
-    final repo = _githubRepo.trim();
-    final androidPackage = _githubAndroidPackage.trim();
-    final displayName = _githubDisplayName.trim();
+    final owner = _githubOwner.text.trim();
+    final repo = _githubRepo.text.trim();
+    final androidPackage = _githubAndroidPackage.text.trim();
+    final displayName = _githubDisplayName.text.trim();
     if (owner.isEmpty || repo.isEmpty || androidPackage.isEmpty) {
       setState(() {
         _preview = null;
@@ -265,7 +294,7 @@ class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
               padding: const EdgeInsets.only(top: 16),
               child: Text(
                 key: AppKeys.installedAutogenError,
-                _formatGetterError(_error!),
+                describeGetterError(_error!, AppLocalizations.of(context)),
               ),
             ),
           if (_fdroidRefresh != null) ...<Widget>[
@@ -404,29 +433,29 @@ class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
           const SizedBox(height: 8),
           TextField(
             key: AppKeys.githubAutogenOwnerField,
+            controller: _githubOwner,
             decoration: const InputDecoration(labelText: 'GitHub owner'),
             textInputAction: TextInputAction.next,
-            onChanged: (value) => _githubOwner = value,
           ),
           TextField(
             key: AppKeys.githubAutogenRepoField,
+            controller: _githubRepo,
             decoration: const InputDecoration(labelText: 'GitHub repository'),
             textInputAction: TextInputAction.next,
-            onChanged: (value) => _githubRepo = value,
           ),
           TextField(
             key: AppKeys.githubAutogenAndroidPackageField,
+            controller: _githubAndroidPackage,
             decoration: const InputDecoration(labelText: 'Android package'),
             textInputAction: TextInputAction.next,
-            onChanged: (value) => _githubAndroidPackage = value,
           ),
           TextField(
             key: AppKeys.githubAutogenDisplayNameField,
+            controller: _githubDisplayName,
             decoration: const InputDecoration(
               labelText: 'Display name (optional)',
             ),
             textInputAction: TextInputAction.done,
-            onChanged: (value) => _githubDisplayName = value,
           ),
           const SizedBox(height: 8),
           ElevatedButton.icon(
@@ -441,14 +470,6 @@ class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
       ),
     );
   }
-}
-
-String _formatGetterError(GetterError error) {
-  final detail = error.detail;
-  if (detail == null || detail.trim().isEmpty) {
-    return '${error.code}: ${error.message}';
-  }
-  return '${error.code}: ${error.message}\n$detail';
 }
 
 class _InstalledAutogenApplyDialog extends StatelessWidget {

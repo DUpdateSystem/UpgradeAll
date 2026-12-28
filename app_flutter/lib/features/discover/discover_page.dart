@@ -7,6 +7,7 @@ import '../../data/getter_rpc.dart';
 import '../../data/repository_catalog.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/user_facing_error.dart';
 import '../../shared/widgets.dart';
 import '../config/config_widgets.dart';
 import '../package_detail/package_detail_page.dart';
@@ -64,6 +65,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
   bool _started = false;
   bool _addingOfficial = false;
   String? _error;
+  String? _syncError;
   String _query = '';
   String? _category;
   final Set<String> _busy = <String>{};
@@ -137,33 +139,89 @@ class _DiscoverPageState extends State<DiscoverPage> {
     final config = _config;
     if (config == null) return;
     final l10n = AppLocalizations.of(context);
-    setState(() => _addingOfficial = true);
+    setState(() {
+      _addingOfficial = true;
+      _syncError = null;
+    });
+    String? syncError;
+    String? alias;
+    var reportedSynced = false;
     try {
       final result = await OfficialRepositoryPreset(config).addAndSync();
       if (!mounted) return;
-      final failed = result.sync.repoResults
-          .where((r) => r.status == RepoSyncStatus.failed)
+      alias = result.alias;
+      final problems = result.sync.repoResults.where(_syncEntryFailed).toList();
+      final matched = result.sync.repoResults
+          .where((r) => r.repo == result.alias)
           .toList();
-      final message = failed.isNotEmpty
-          ? l10n.discoverOfficialSyncFailed(
-              result.alias,
-              failed.first.error ?? failed.first.reason ?? '',
-            )
-          : result.alreadyConfigured
-          ? l10n.discoverOfficialSynced(result.alias)
-          : l10n.discoverOfficialAdded(result.alias);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      reportedSynced = matched.any((r) => r.status == RepoSyncStatus.synced);
+      if (problems.isNotEmpty) {
+        final problem = problems.first;
+        final detail =
+            problem.error ?? problem.reason ?? problem.errorCode ?? '';
+        syncError = l10n.discoverSyncFailedBanner(
+          result.alias,
+          detail.trim().isEmpty
+              ? l10n.discoverSyncFailedUnknown
+              : describeRawErrorText(detail, l10n),
+        );
+      } else if (!reportedSynced) {
+        // No explicit failure, but this repository was not reported synced.
+        // Confirmed against the catalog after reload below.
+        syncError = null;
+      }
+      final message =
+          syncError ??
+          (result.alreadyConfigured
+              ? l10n.discoverOfficialSynced(result.alias)
+              : l10n.discoverOfficialAdded(result.alias));
+      if (syncError != null) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(syncError)));
+      } else if (reportedSynced) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
+      }
     } catch (error) {
       if (!mounted) return;
+      syncError = describeUserFacingError(error, l10n);
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('$error')));
+      ).showSnackBar(SnackBar(content: Text(syncError)));
     } finally {
       if (mounted) setState(() => _addingOfficial = false);
     }
     if (mounted) await _load();
+    if (!mounted) return;
+    if (syncError == null && alias != null && !reportedSynced) {
+      final repos =
+          _catalog?.repositories ?? const <RepositoryCatalogRepository>[];
+      RepositoryCatalogRepository? target;
+      for (final repo in repos) {
+        if (repo.id == alias) target = repo;
+      }
+      if (target == null || !target.synced) {
+        syncError = l10n.discoverSyncFailedBanner(
+          alias,
+          l10n.discoverSyncFailedUnknown,
+        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(syncError)));
+      }
+    }
+    if (syncError != null && mounted) {
+      setState(() => _syncError = syncError);
+    }
+  }
+
+  static bool _syncEntryFailed(RepoSyncEntryReport entry) {
+    if (entry.status == RepoSyncStatus.failed) return true;
+    final error = entry.error?.trim() ?? '';
+    final code = entry.errorCode?.trim() ?? '';
+    return error.isNotEmpty || code.isNotEmpty;
   }
 
   Future<void> _toggleTrack(RepositoryPackageEntry entry) async {
@@ -274,7 +332,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
       return StateView(
         icon: Icons.cloud_off,
         title: l10n.discoverLoadFailed,
-        body: _error,
+        body: describeRawErrorText(_error!, l10n),
       );
     }
     final catalog = _catalog;
@@ -299,6 +357,26 @@ class _DiscoverPageState extends State<DiscoverPage> {
             available: _config != null,
             onAdd: _addOfficial,
           ),
+          if (_syncError != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Card(
+                key: AppKeys.discoverSyncError,
+                color: Theme.of(context).colorScheme.errorContainer,
+                child: ListTile(
+                  leading: Icon(
+                    Icons.error_outline,
+                    color: Theme.of(context).colorScheme.onErrorContainer,
+                  ),
+                  title: Text(
+                    _syncError!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onErrorContainer,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           if (catalog != null && catalog.repositories.isNotEmpty)
             _RepositoryStatusList(repositories: catalog.repositories),
           if (catalog != null && catalog.invalidPackages.isNotEmpty)
@@ -659,7 +737,7 @@ class _RepositoryStatusList extends StatelessWidget {
                           ),
                         if (repo.error != null)
                           Text(
-                            repo.error!,
+                            stripInternalErrorPrefixes(repo.error!),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: scheme.error,
                             ),

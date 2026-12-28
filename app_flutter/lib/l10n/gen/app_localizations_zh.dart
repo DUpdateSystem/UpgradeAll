@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1395,4 +1396,29 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get setupReviewPermissions => '查看权限';
+
+  @override
+  String get errorGeneric => '出了点问题，请重试。';
+
+  @override
+  String errorRepositoryNotSynced(String repo) {
+    return '仓库 $repo 还没有同步。请先在“发现软件包”中同步，然后再试。';
+  }
+
+  @override
+  String get errorRepositoryNotSyncedUnknown => '有仓库还没有同步。请先在“发现软件包”中同步，然后再试。';
+
+  @override
+  String get errorRepoSyncGitUnavailable => '无法下载仓库，因为此设备上没有可用的 Git。';
+
+  @override
+  String get errorNetworkFailed => '无法连接网络。请检查网络后重试。';
+
+  @override
+  String discoverSyncFailedBanner(String alias, String error) {
+    return '同步 $alias 失败。$error';
+  }
+
+  @override
+  String get discoverSyncFailedUnknown => '仓库同步没有完成，因此没有下载到软件包。请重新同步。';
 }

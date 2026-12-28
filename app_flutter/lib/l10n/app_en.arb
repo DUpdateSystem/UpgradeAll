@@ -578,5 +578,14 @@
   "setupPermissionsGranted": "Permissions granted",
   "setupPermissionsPending": "{count} permissions pending",
   "@setupPermissionsPending": {"placeholders": {"count": {"type": "int"}}},
-  "setupReviewPermissions": "Review permissions"
+  "setupReviewPermissions": "Review permissions",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorRepositoryNotSynced": "The repository {repo} has not been synced yet. Sync it from Discover packages, then try again.",
+  "@errorRepositoryNotSynced": {"placeholders": {"repo": {"type": "String"}}},
+  "errorRepositoryNotSyncedUnknown": "A repository has not been synced yet. Sync it from Discover packages, then try again.",
+  "errorRepoSyncGitUnavailable": "The repository could not be downloaded because Git is not available on this device.",
+  "errorNetworkFailed": "Could not reach the network. Check the connection and try again.",
+  "discoverSyncFailedBanner": "Could not sync {alias}. {error}",
+  "@discoverSyncFailedBanner": {"placeholders": {"alias": {"type": "String"}, "error": {"type": "String"}}},
+  "discoverSyncFailedUnknown": "The repository sync did not finish, so no packages were downloaded. Try syncing again."
 }

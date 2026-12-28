@@ -451,5 +451,14 @@
   "setupPermissionsGranted": "权限已授予",
   "setupPermissionsPending": "{count} 项权限待授予",
   "@setupPermissionsPending": {"placeholders": {"count": {"type": "int"}}},
-  "setupReviewPermissions": "查看权限"
+  "setupReviewPermissions": "查看权限",
+  "errorGeneric": "出了点问题，请重试。",
+  "errorRepositoryNotSynced": "仓库 {repo} 还没有同步。请先在“发现软件包”中同步，然后再试。",
+  "@errorRepositoryNotSynced": {"placeholders": {"repo": {"type": "String"}}},
+  "errorRepositoryNotSyncedUnknown": "有仓库还没有同步。请先在“发现软件包”中同步，然后再试。",
+  "errorRepoSyncGitUnavailable": "无法下载仓库，因为此设备上没有可用的 Git。",
+  "errorNetworkFailed": "无法连接网络。请检查网络后重试。",
+  "discoverSyncFailedBanner": "同步 {alias} 失败。{error}",
+  "@discoverSyncFailedBanner": {"placeholders": {"alias": {"type": "String"}, "error": {"type": "String"}}},
+  "discoverSyncFailedUnknown": "仓库同步没有完成，因此没有下载到软件包。请重新同步。"
 }

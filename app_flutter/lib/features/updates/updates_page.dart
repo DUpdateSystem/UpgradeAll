@@ -315,17 +315,26 @@ class _UpdatesPageState extends State<UpdatesPage> {
                   if (snap.connectionState == ConnectionState.done &&
                       apps.isEmpty &&
                       !(data?.setup.needsPackageSetup ?? false))
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: StateView(
-                        key: AppKeys.updatesEmpty,
-                        icon: Icons.inventory_2_outlined,
-                        title: l10n.libraryEmpty,
-                        body: l10n.importLegacyBody,
-                        action: FilledButton.tonalIcon(
-                          onPressed: _openMigration,
-                          icon: const Icon(Icons.move_down),
-                          label: Text(l10n.importLegacy),
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        // Lay the empty state out in the scroll flow and keep
+                        // the Import button above the bottom-right
+                        // "Add package" FAB on phones.
+                        padding: EdgeInsets.only(
+                          top: 24,
+                          bottom: listBottomPaddingForFab(context),
+                        ),
+                        child: StateView(
+                          key: AppKeys.updatesEmpty,
+                          icon: Icons.inventory_2_outlined,
+                          title: l10n.libraryEmpty,
+                          body: l10n.importLegacyBody,
+                          action: FilledButton.tonalIcon(
+                            key: AppKeys.updatesEmptyImport,
+                            onPressed: _openMigration,
+                            icon: const Icon(Icons.move_down),
+                            label: Text(l10n.importLegacy),
+                          ),
                         ),
                       ),
                     ),

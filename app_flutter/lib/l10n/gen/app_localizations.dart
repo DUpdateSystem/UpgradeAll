@@ -2573,6 +2573,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Review permissions'**
   String get setupReviewPermissions;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get errorGeneric;
+
+  /// No description provided for @errorRepositoryNotSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'The repository {repo} has not been synced yet. Sync it from Discover packages, then try again.'**
+  String errorRepositoryNotSynced(String repo);
+
+  /// No description provided for @errorRepositoryNotSyncedUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'A repository has not been synced yet. Sync it from Discover packages, then try again.'**
+  String get errorRepositoryNotSyncedUnknown;
+
+  /// No description provided for @errorRepoSyncGitUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The repository could not be downloaded because Git is not available on this device.'**
+  String get errorRepoSyncGitUnavailable;
+
+  /// No description provided for @errorNetworkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the network. Check the connection and try again.'**
+  String get errorNetworkFailed;
+
+  /// No description provided for @discoverSyncFailedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sync {alias}. {error}'**
+  String discoverSyncFailedBanner(String alias, String error);
+
+  /// No description provided for @discoverSyncFailedUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The repository sync did not finish, so no packages were downloaded. Try syncing again.'**
+  String get discoverSyncFailedUnknown;
 }
 
 class _AppLocalizationsDelegate
