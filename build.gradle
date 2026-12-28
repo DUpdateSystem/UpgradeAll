@@ -1,6 +1,5 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 
-import groovy.json.JsonSlurper
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -17,17 +16,6 @@ plugins {
     alias(libs.plugins.firebase.perf.plugin) apply false
 }
 
-String findRustlsPlatformVerifierProject() {
-    var PATH_TO_DEPENDENT_CRATE = "./core-getter/src/main/rust/api_proxy"
-    def dependencyText = providers.exec {
-        commandLine("cargo", "metadata", "--format-version", "1", "--manifest-path", "$PATH_TO_DEPENDENT_CRATE/Cargo.toml")
-    }.standardOutput.asText.get()
-
-    def dependencyJson = new JsonSlurper().parseText(dependencyText)
-    def manifestPath = file(dependencyJson.packages.find { it.name == "rustls-platform-verifier-android" }.manifest_path)
-    return new File(manifestPath.parentFile, "maven").path
-}
-
 allprojects {
     repositories {
         google()
@@ -38,8 +26,7 @@ allprojects {
         // Getter Rust TLS
         // Due https://stackoverflow.com/questions/75904120/how-can-i-use-repositories-in-my-android-modules-build-gradle-not-in-top-level
         maven {
-            url = findRustlsPlatformVerifierProject()
-            metadataSources.artifact()
+            url = "https://github.com/rustls/rustls-platform-verifier/raw/maven-archive/android-release-support/maven/"
         }
     }
 }

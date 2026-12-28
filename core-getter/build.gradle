@@ -62,5 +62,5 @@ dependencies {
     api project(':core-getter:rpc')
     implementation project(':core-utils')
     // Rust TLS
-    implementation "rustls:rustls-platform-verifier:latest.release"
+    implementation "org.rustls:rustls-platform-verifier:latest.release"
 }

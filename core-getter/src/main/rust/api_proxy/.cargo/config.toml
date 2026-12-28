@@ -1,14 +1,9 @@
-# 16KB page size support for Android 15+
-# Required for NDK < 28 to ensure compatibility with 16KB page size devices
-
-[target.aarch64-linux-android]
-rustflags = ["-C", "link-arg=-Wl,-z,max-page-size=16384"]
-
-[target.armv7-linux-androideabi]
-rustflags = ["-C", "link-arg=-Wl,-z,max-page-size=16384"]
-
-[target.x86_64-linux-android]
-rustflags = ["-C", "link-arg=-Wl,-z,max-page-size=16384"]
-
-[target.i686-linux-android]
-rustflags = ["-C", "link-arg=-Wl,-z,max-page-size=16384"]
+[target.'cfg(target_os = "android")']
+rustflags = [
+    # LuaJIT needs the NDK compiler runtime's __clear_cache on ARM.
+    "-C", "default-linker-libraries=yes",
+    # Reject unresolved symbols at link time instead of failing at System.loadLibrary.
+    "-C", "link-arg=-Wl,-z,defs",
+    # 16KB page size support for Android 15+ with NDK < 28.
+    "-C", "link-arg=-Wl,-z,max-page-size=16384",
+]

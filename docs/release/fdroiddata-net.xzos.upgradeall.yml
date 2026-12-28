@@ -1,0 +1,79 @@
+# Draft fdroiddata recipe for the UpgradeAll v1 Flutter + getter rewrite.
+# Target file in fdroiddata: metadata/net.xzos.upgradeall.yml (append the build entry below
+# to the existing legacy builds; keep the existing header fields).
+#
+# Status: DRAFT, not yet built on an F-Droid buildserver. `cargo vendor` needs network; it is
+# placed in `build:` like other Rust recipes fetch crates, but if the buildserver is offline
+# there, vendor the crates earlier or ship a vendored srclib. Paths, tasks and tool versions were
+# checked against DUpdateSystem/UpgradeAll `rewrite/flutter-getter-spine` at cd244d93 plus the
+# M5 versionCode bump (pubspec 0.20.0-alpha.4+108). `cargo vendor --locked` for
+# core-getter/src/main/rust/api_proxy was run locally and `cargo metadata --locked --offline`
+# succeeded with the generated source replacement.
+#
+# Tree facts this recipe relies on:
+# - Flutter app: app_flutter/ (pubspec.yaml holds versionName+versionCode).
+# - Android Gradle project: app_flutter/android (wrapper Gradle 9.5.1, AGP 9.3.3),
+#   modules :app and :getter_bridge (app_flutter/android/settings.gradle).
+# - :getter_bridge compiles core-getter/src/main/java/net/xzos/upgradeall/getter/platform and
+#   builds the Rust cdylib core-getter/src/main/rust/api_proxy through the
+#   io.github.MatrixDev.android-rust plugin for targets x86_64, arm, arm64.
+# - app_flutter has only a linux/ desktop directory besides android/ (removed below).
+# - getter is the git submodule core-getter/src/main/rust/getter (needs submodules: true).
+# - api_proxy/Cargo.lock is committed; api_proxy/.cargo/config.toml only sets 16 KB page flags.
+# - No ABI splits are configured; `flutter build apk --release` yields one universal APK at
+#   app_flutter/build/app/outputs/flutter-apk/app-release.apk (relative to repo root).
+# - Release signing only happens when app_flutter/android/key.properties exists; F-Droid builds
+#   without it and signs the unsigned/debug-signed output with its own key.
+# - Maven dependency org.rustls:rustls-platform-verifier comes from the upstream archive
+#   https://github.com/rustls/rustls-platform-verifier/raw/maven-archive/android-release-support/maven/
+#   (declared in app_flutter/android/build.gradle).
+
+Builds:
+  - versionName: 0.20.0-alpha.4
+    versionCode: 108
+    commit: <release tag or commit on master after #514 lands>
+    subdir: app_flutter/android/app
+    submodules: true
+    sudo:
+      - apt-get update
+      - apt-get install -y gcc-multilib g++-multilib
+      - apt-get install -y openjdk-21-jdk-headless
+      - update-java-alternatives -a
+    srclibs:
+      - flutter@3.50.4
+      - rustup@1.27.1
+    rm:
+      - app_flutter/linux
+    ndk: 29.0.14206865
+    prebuild:
+      # Flutter SDK from the srclib; local.properties lives in app_flutter/android (parent of subdir).
+      - $$flutter$$/bin/flutter config --no-analytics
+      - printf 'sdk.dir=%s\nflutter.sdk=%s\n' "$ANDROID_HOME" "$$flutter$$" > ../local.properties
+      - cd ../..
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+      - cd android/app
+    build:
+      # Rust toolchain (stable, same as CI) with the Android targets used by :getter_bridge.
+      - $$rustup$$/rustup-init.sh -y --default-toolchain stable --profile minimal
+      - source "$HOME/.cargo/env"
+      - rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+      - export ANDROID_NDK_HOME="$ANDROID_NDK"
+      - export ANDROID_NDK_ROOT="$ANDROID_NDK"
+      # Offline crates: vendor api_proxy (pulls getter + platform_adapter path deps through
+      # the committed api_proxy/Cargo.lock) and point cargo at the vendored directory.
+      - pushd ../../../core-getter/src/main/rust/api_proxy
+      - cargo vendor --locked ../vendor > /dev/null
+      - printf '\n[source.crates-io]\nreplace-with = "vendored-sources"\n\n[source.vendored-sources]\ndirectory = "../vendor"\n' >> .cargo/config.toml
+      - cargo metadata --locked --offline --format-version 1 > /dev/null
+      - popd
+      - export CARGO_NET_OFFLINE=true
+      - cd ../..
+      - $$flutter$$/bin/flutter build apk --release
+      - cd android/app
+    output: ../../build/app/outputs/flutter-apk/app-release.apk
+    scandelete:
+      - core-getter/src/main/rust/vendor
+
+AutoUpdateMode: None
+UpdateCheckMode: Tags
+UpdateCheckData: app_flutter/pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+

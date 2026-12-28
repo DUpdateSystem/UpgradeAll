@@ -7,16 +7,25 @@ edition = "2021"
 
 [dependencies]
 jni = "0.21"  # from rustls-platform-verifier-android, sync version
-getter = { path = "../getter", features = ["rustls-platform-verifier-android"] }
+getter = { path = "../getter", default-features = false, features = ["domain", "lua", "native-tokio", "rustls-platform-verifier-android"] }
+upgradeall-platform-adapter = { path = "../platform_adapter" }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0.145"
-tokio = "1.48.0"
+thiserror = "1"
+tokio = { version = "1.48.0", features = ["rt-multi-thread"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+# rustls-platform-verifier 0.7 (via getter) uses jni 0.22 types; api_proxy keeps jni 0.21
+# for its own entrypoints and only borrows the raw JNI pointers for init_with_env.
+jni-0-22 = { package = "jni", version = "0.22" }
+
+[dev-dependencies]
+tempfile = "3"
 
 [lib]
 crate-type = ["cdylib"]
 
 [profile.release]
-crate-type = ["rlib", "cdylib"]
 strip = true
 opt-level = 3
 lto = true
