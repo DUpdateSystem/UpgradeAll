@@ -73,6 +73,7 @@ class _SourcesPageState extends State<SourcesPage> {
           ? null
           : AppBar(
               title: Text(l10n.navSources),
+              titleTextStyle: topLevelTitleTextStyle(context),
               actions: shellAppBarActions(context),
             ),
       body: FutureBuilder<GetterSnapshot>(

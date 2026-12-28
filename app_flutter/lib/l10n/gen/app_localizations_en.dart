@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1456,4 +1457,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupReviewPermissions => 'Review permissions';
+
+  @override
+  String get authorizePermission => 'Authorize';
+
+  @override
+  String get permissionNameNetwork => 'Network access';
+
+  @override
+  String permissionNameNetworkHost(String host) {
+    return 'Network access to $host';
+  }
+
+  @override
+  String permissionNameSource(String source) {
+    return 'Use of the $source source';
+  }
+
+  @override
+  String permissionNameBridge(String bridge) {
+    return 'Use of the $bridge bridge';
+  }
+
+  @override
+  String permissionNameOther(String id) {
+    return 'Permission $id';
+  }
+
+  @override
+  String get permissionRequiredNetwork => 'Network access permission required';
+
+  @override
+  String permissionRequiredNamed(String names) {
+    return 'Permission required: $names';
+  }
+
+  @override
+  String get permissionRequiredGeneric => 'Permission required';
+
+  @override
+  String permissionRequiredTapToAuthorize(String summary) {
+    return '$summary. Tap Authorize to review and grant it.';
+  }
+
+  @override
+  String get permissionRequiredCodeLabel => 'Waiting for your authorization';
+
+  @override
+  String get permissionRequiredDetailBody =>
+      'This package cannot be checked until you grant the missing permission. Nothing is granted until you confirm.';
+
+  @override
+  String get authorizeAttention => 'Authorize';
+
+  @override
+  String get summaryNeedsIntervention => 'Action required';
+
+  @override
+  String summaryNeedsAttentionBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count packages need attention',
+      one: '1 package needs attention',
+    );
+    return '$_temp0';
+  }
 }

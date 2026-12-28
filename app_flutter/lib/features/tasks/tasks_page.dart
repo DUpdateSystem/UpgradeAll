@@ -118,6 +118,7 @@ class _TasksPageState extends State<TasksPage> {
           ? null
           : AppBar(
               title: Text(l10n.navTasks),
+              titleTextStyle: topLevelTitleTextStyle(context),
               actions: shellAppBarActions(context, leading: [clean]),
             ),
       body: ListenableBuilder(

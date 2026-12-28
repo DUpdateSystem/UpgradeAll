@@ -142,6 +142,7 @@ class _LibraryPageState extends State<LibraryPage> {
                 ? null
                 : AppBar(
                     title: Text(l10n.navLibrary),
+                    titleTextStyle: topLevelTitleTextStyle(context),
                     actions: shellAppBarActions(context),
                   ),
             floatingActionButton: detailOnly ? null : shellFab(context),

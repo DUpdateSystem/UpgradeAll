@@ -2573,6 +2573,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Review permissions'**
   String get setupReviewPermissions;
+
+  /// No description provided for @authorizePermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Authorize'**
+  String get authorizePermission;
+
+  /// No description provided for @permissionNameNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Network access'**
+  String get permissionNameNetwork;
+
+  /// No description provided for @permissionNameNetworkHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Network access to {host}'**
+  String permissionNameNetworkHost(String host);
+
+  /// No description provided for @permissionNameSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Use of the {source} source'**
+  String permissionNameSource(String source);
+
+  /// No description provided for @permissionNameBridge.
+  ///
+  /// In en, this message translates to:
+  /// **'Use of the {bridge} bridge'**
+  String permissionNameBridge(String bridge);
+
+  /// No description provided for @permissionNameOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission {id}'**
+  String permissionNameOther(String id);
+
+  /// No description provided for @permissionRequiredNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Network access permission required'**
+  String get permissionRequiredNetwork;
+
+  /// No description provided for @permissionRequiredNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission required: {names}'**
+  String permissionRequiredNamed(String names);
+
+  /// No description provided for @permissionRequiredGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission required'**
+  String get permissionRequiredGeneric;
+
+  /// No description provided for @permissionRequiredTapToAuthorize.
+  ///
+  /// In en, this message translates to:
+  /// **'{summary}. Tap Authorize to review and grant it.'**
+  String permissionRequiredTapToAuthorize(String summary);
+
+  /// No description provided for @permissionRequiredCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your authorization'**
+  String get permissionRequiredCodeLabel;
+
+  /// No description provided for @permissionRequiredDetailBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This package cannot be checked until you grant the missing permission. Nothing is granted until you confirm.'**
+  String get permissionRequiredDetailBody;
+
+  /// No description provided for @authorizeAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Authorize'**
+  String get authorizeAttention;
+
+  /// No description provided for @summaryNeedsIntervention.
+  ///
+  /// In en, this message translates to:
+  /// **'Action required'**
+  String get summaryNeedsIntervention;
+
+  /// No description provided for @summaryNeedsAttentionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 package needs attention} other{{count} packages need attention}}'**
+  String summaryNeedsAttentionBody(int count);
 }
 
 class _AppLocalizationsDelegate

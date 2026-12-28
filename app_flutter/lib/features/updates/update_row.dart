@@ -10,6 +10,7 @@ class UpdateRow extends StatelessWidget {
     required this.task,
     this.speed,
     required this.platformTag,
+    this.onAuthorize,
   });
 
   final AppSummary app;
@@ -18,6 +19,9 @@ class UpdateRow extends StatelessWidget {
   final RuntimeTaskSnapshot? task;
   final DownloadSpeedSample? speed;
   final String platformTag;
+
+  /// Opens the explicit permission confirmation for missing permission ids.
+  final Future<void> Function(List<PendingGrant> lines)? onAuthorize;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +41,7 @@ class UpdateRow extends StatelessWidget {
     if (pin != null) {
       subtitle = '${appSummaryLine(app, l10n)} • ${l10n.pinnedTo(pin)}';
     } else if (app.diagnostics.isNotEmpty) {
-      subtitle = app.diagnostics.first.message;
+      subtitle = diagnosticDisplayMessage(app.diagnostics.first, l10n);
     } else {
       subtitle = appSummaryLine(app, l10n);
     }
@@ -87,6 +91,14 @@ class UpdateRow extends StatelessWidget {
       );
     }
 
+    final missingPermissions = permissionRequiredIdsOfApp(app);
+    final authorize = onAuthorize;
+    final showAuthorize =
+        missingPermissions != null && authorize != null && pin == null;
+    if (showAuthorize) {
+      subtitle = permissionRequiredRowText(missingPermissions, l10n);
+    }
+
     final narrow = narrowWindow(context);
     final trailing = _trailing(context, l10n, scheme);
     return ListTile(
@@ -124,6 +136,20 @@ class UpdateRow extends StatelessWidget {
                   fontFeatures: const <FontFeature>[
                     FontFeature.tabularFigures(),
                   ],
+                ),
+              ),
+            ),
+          if (showAuthorize)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: AuthorizePermissionButton(
+                key: AppKeys.authorizePermission(app.id),
+                onPressed: () => authorize(
+                  pendingGrantsForPermissionIds(
+                    missingPermissions,
+                    sectionId: app.id,
+                    sectionTitle: app.name,
+                  ),
                 ),
               ),
             ),

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/data_host_client.dart';
@@ -166,7 +167,13 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
                   final useDynamic = _settings.useDynamicColor;
                   return MaterialApp(
                     navigatorKey: widget.navigatorKey,
-                    builder: (context, child) => AdaptiveWindow(child: child!),
+                    builder: (context, child) =>
+                        AnnotatedRegion<SystemUiOverlayStyle>(
+                          value: systemOverlayStyleFor(
+                            Theme.of(context).brightness,
+                          ),
+                          child: AdaptiveWindow(child: child!),
+                        ),
                     onGenerateTitle: (context) =>
                         AppLocalizations.of(context).appTitle,
                     debugShowCheckedModeBanner: false,

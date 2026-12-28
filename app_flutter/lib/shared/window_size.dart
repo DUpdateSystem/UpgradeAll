@@ -50,8 +50,24 @@ class _AdaptiveWindowState extends State<AdaptiveWindow> {
     final media = MediaQuery.of(context);
     final size = media.size;
     final bounds = Offset.zero & size;
-    var safe = media.padding.deflateRect(bounds);
+    // The status bar is drawn edge to edge: the app paints behind it, and
+    // AppBar / SafeArea inset the content themselves. Reserving
+    // media.padding.top here used to leave an unpainted (black) strip behind
+    // the transparent status bar on Android, and shifted every AppBar down
+    // by a second status-bar inset. Side and bottom insets are kept as
+    // before so pushed pages without their own SafeArea stay clear of side
+    // cutouts and the gesture/navigation bar.
+    // Only physical obstructions (round watch faces, hinges, folds) carve
+    // out the window.
+    final padding = media.padding;
+    var safe = Rect.fromLTRB(
+      padding.left,
+      0,
+      size.width - padding.right,
+      size.height - padding.bottom,
+    );
     if (_round) {
+      safe = media.padding.deflateRect(bounds);
       // The corners of this square lie on the physical circle.
       final side = size.shortestSide / math.sqrt2;
       safe = safe.intersect(
@@ -65,7 +81,7 @@ class _AdaptiveWindowState extends State<AdaptiveWindow> {
     final pane = panes.reduce(
       (a, b) => a.width * a.height >= b.width * b.height ? a : b,
     );
-    return Padding(
+    final content = Padding(
       padding: EdgeInsets.fromLTRB(
         pane.left,
         pane.top,
@@ -76,6 +92,12 @@ class _AdaptiveWindowState extends State<AdaptiveWindow> {
         data: media.removeDisplayFeatures(pane).copyWith(size: pane.size),
         child: widget.child,
       ),
+    );
+    // Paint the window surface behind any reserved obstruction so it never
+    // shows the black window background.
+    return ColoredBox(
+      color: Theme.of(context).colorScheme.surface,
+      child: content,
     );
   }
 }
