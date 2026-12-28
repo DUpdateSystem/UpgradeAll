@@ -2,6 +2,56 @@ import 'package:flutter/foundation.dart';
 
 /// Stable widget keys used by widget/integration tests and automation.
 class AppKeys {
+  static const autogenPasteUrl = ValueKey<String>('action.autogen_paste_url');
+  static const autogenPasteUrlDialog = ValueKey<String>(
+    'dialog.autogen_paste_url',
+  );
+  static const autogenPasteUrlField = ValueKey<String>(
+    'input.autogen_paste_url',
+  );
+  static const autogenPasteUrlDone = ValueKey<String>(
+    'action.autogen_paste_url_done',
+  );
+  static const autogenPasteUrlCancel = ValueKey<String>(
+    'action.autogen_paste_url_cancel',
+  );
+  static const autogenSourceGithub = ValueKey<String>(
+    'action.autogen_source_github',
+  );
+  static const autogenSourceGitlab = ValueKey<String>(
+    'action.autogen_source_gitlab',
+  );
+  static const autogenSourceInstalled = ValueKey<String>(
+    'action.autogen_source_installed',
+  );
+  static const forgeAutogenRoute = ValueKey<String>('route.forge_autogen');
+  static const forgeAutogenContextHeader = ValueKey<String>(
+    'state.forge_autogen_context',
+  );
+  static const autogenPickInstalledApp = ValueKey<String>(
+    'action.autogen_pick_installed_app',
+  );
+  static const installedAppPickerDialog = ValueKey<String>(
+    'dialog.installed_app_picker',
+  );
+  static const installedAppPickerSearch = ValueKey<String>(
+    'input.installed_app_picker_search',
+  );
+  static const installedAppPickerEmpty = ValueKey<String>(
+    'state.installed_app_picker_empty',
+  );
+  static const autogenOwnerRepoSeparator = ValueKey<String>(
+    'state.autogen_owner_repo_separator',
+  );
+  static const autogenCheckRepo = ValueKey<String>('action.autogen_check_repo');
+  static const autogenRepoCheckStatus = ValueKey<String>(
+    'state.autogen_repo_check_status',
+  );
+  static const gitlabAutogenHostField = ValueKey<String>(
+    'input.gitlab_autogen_host',
+  );
+  static ValueKey<String> installedAppPickerRow(String packageName) =>
+      ValueKey<String>('state.installed_app_picker.$packageName');
   static const homeRoute = ValueKey<String>('route.home');
   static const appsRoute = ValueKey<String>('route.apps');
   static const appDetailRoute = ValueKey<String>('route.app_detail');

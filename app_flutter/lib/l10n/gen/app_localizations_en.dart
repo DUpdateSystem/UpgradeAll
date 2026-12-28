@@ -1456,4 +1456,134 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupReviewPermissions => 'Review permissions';
+
+  @override
+  String get autogenTitle => 'Autogen';
+
+  @override
+  String get autogenPasteUrlQuickFill => 'Paste URL to quick-fill';
+
+  @override
+  String get autogenSupportedSources => 'Supported autogen sources';
+
+  @override
+  String get autogenGithubSource => 'GitHub Android APK autogen';
+
+  @override
+  String get autogenGitlabSource => 'GitLab Android APK autogen';
+
+  @override
+  String autogenForgeSourceBody(String forge) {
+    return 'Generate an Android APK package from $forge releases';
+  }
+
+  @override
+  String get autogenInstalledSourceTitle => 'Installed apps autogen';
+
+  @override
+  String get autogenInstalledSourceBody =>
+      'Scan installed apps and the F-Droid catalog to generate fallback packages';
+
+  @override
+  String get autogenUrlLabel => 'Project URL';
+
+  @override
+  String get autogenUrlNotMatched =>
+      'This URL does not match a GitHub or GitLab project';
+
+  @override
+  String autogenForgeFormDescription(String forge) {
+    return 'Fill in the Android package and the $forge project to generate a package';
+  }
+
+  @override
+  String get autogenAndroidPackage => 'Android package';
+
+  @override
+  String get autogenPickInstalledApp => 'Choose an installed app';
+
+  @override
+  String get autogenSearchInstalledApps => 'Search by app name or package';
+
+  @override
+  String get autogenIncludeSystemApps => 'Include system apps';
+
+  @override
+  String get autogenNoInstalledApps =>
+      'No installed apps available. You can type the package name manually.';
+
+  @override
+  String autogenOwnerLabel(String forge) {
+    return '$forge owner';
+  }
+
+  @override
+  String autogenRepositoryLabel(String forge) {
+    return '$forge repository';
+  }
+
+  @override
+  String get autogenCheckRepository => 'Check';
+
+  @override
+  String get autogenRepoChecking => 'Checking…';
+
+  @override
+  String get autogenRepoExists => 'Repository exists';
+
+  @override
+  String get autogenRepoNotFound => 'Repository not found';
+
+  @override
+  String get autogenRepoCheckNeedsInput => 'Enter owner and repository first';
+
+  @override
+  String get autogenRepoCheckFailed => 'Could not check the repository';
+
+  @override
+  String get autogenGitlabHost => 'GitLab host (optional, for self-hosted)';
+
+  @override
+  String get autogenDisplayNameOptional => 'Display name (optional)';
+
+  @override
+  String get autogenWorking => 'Working…';
+
+  @override
+  String get autogenPreview => 'Preview';
+
+  @override
+  String get autogenBridgeUnavailable =>
+      'Getter autogen bridge is not connected';
+
+  @override
+  String get autogenInputIncomplete =>
+      'Owner, repository, and Android package are required';
+
+  @override
+  String autogenPreviewSummary(int candidates, int skipped) {
+    return '$candidates candidates, $skipped skipped';
+  }
+
+  @override
+  String get autogenApply => 'Apply all candidates';
+
+  @override
+  String autogenApplied(int count) {
+    return 'Applied $count packages';
+  }
+
+  @override
+  String get autogenApplyConfirmTitle => 'Apply generated packages?';
+
+  @override
+  String autogenTargetRepository(String repo) {
+    return 'Target repository: $repo';
+  }
+
+  @override
+  String get autogenPackagesToWrite => 'Packages to write:';
+
+  @override
+  String get autogenApplyAction => 'Apply';
 }

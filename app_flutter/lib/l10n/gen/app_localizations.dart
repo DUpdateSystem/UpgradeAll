@@ -2573,6 +2573,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Review permissions'**
   String get setupReviewPermissions;
+
+  /// No description provided for @autogenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Autogen'**
+  String get autogenTitle;
+
+  /// No description provided for @autogenPasteUrlQuickFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste URL to quick-fill'**
+  String get autogenPasteUrlQuickFill;
+
+  /// No description provided for @autogenSupportedSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Supported autogen sources'**
+  String get autogenSupportedSources;
+
+  /// No description provided for @autogenGithubSource.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub Android APK autogen'**
+  String get autogenGithubSource;
+
+  /// No description provided for @autogenGitlabSource.
+  ///
+  /// In en, this message translates to:
+  /// **'GitLab Android APK autogen'**
+  String get autogenGitlabSource;
+
+  /// No description provided for @autogenForgeSourceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate an Android APK package from {forge} releases'**
+  String autogenForgeSourceBody(String forge);
+
+  /// No description provided for @autogenInstalledSourceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed apps autogen'**
+  String get autogenInstalledSourceTitle;
+
+  /// No description provided for @autogenInstalledSourceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan installed apps and the F-Droid catalog to generate fallback packages'**
+  String get autogenInstalledSourceBody;
+
+  /// No description provided for @autogenUrlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Project URL'**
+  String get autogenUrlLabel;
+
+  /// No description provided for @autogenUrlNotMatched.
+  ///
+  /// In en, this message translates to:
+  /// **'This URL does not match a GitHub or GitLab project'**
+  String get autogenUrlNotMatched;
+
+  /// No description provided for @autogenForgeFormDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the Android package and the {forge} project to generate a package'**
+  String autogenForgeFormDescription(String forge);
+
+  /// No description provided for @autogenAndroidPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'Android package'**
+  String get autogenAndroidPackage;
+
+  /// No description provided for @autogenPickInstalledApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an installed app'**
+  String get autogenPickInstalledApp;
+
+  /// No description provided for @autogenSearchInstalledApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by app name or package'**
+  String get autogenSearchInstalledApps;
+
+  /// No description provided for @autogenIncludeSystemApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Include system apps'**
+  String get autogenIncludeSystemApps;
+
+  /// No description provided for @autogenNoInstalledApps.
+  ///
+  /// In en, this message translates to:
+  /// **'No installed apps available. You can type the package name manually.'**
+  String get autogenNoInstalledApps;
+
+  /// No description provided for @autogenOwnerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{forge} owner'**
+  String autogenOwnerLabel(String forge);
+
+  /// No description provided for @autogenRepositoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{forge} repository'**
+  String autogenRepositoryLabel(String forge);
+
+  /// No description provided for @autogenCheckRepository.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get autogenCheckRepository;
+
+  /// No description provided for @autogenRepoChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get autogenRepoChecking;
+
+  /// No description provided for @autogenRepoExists.
+  ///
+  /// In en, this message translates to:
+  /// **'Repository exists'**
+  String get autogenRepoExists;
+
+  /// No description provided for @autogenRepoNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Repository not found'**
+  String get autogenRepoNotFound;
+
+  /// No description provided for @autogenRepoCheckNeedsInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter owner and repository first'**
+  String get autogenRepoCheckNeedsInput;
+
+  /// No description provided for @autogenRepoCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check the repository'**
+  String get autogenRepoCheckFailed;
+
+  /// No description provided for @autogenGitlabHost.
+  ///
+  /// In en, this message translates to:
+  /// **'GitLab host (optional, for self-hosted)'**
+  String get autogenGitlabHost;
+
+  /// No description provided for @autogenDisplayNameOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name (optional)'**
+  String get autogenDisplayNameOptional;
+
+  /// No description provided for @autogenWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Working…'**
+  String get autogenWorking;
+
+  /// No description provided for @autogenPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get autogenPreview;
+
+  /// No description provided for @autogenBridgeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Getter autogen bridge is not connected'**
+  String get autogenBridgeUnavailable;
+
+  /// No description provided for @autogenInputIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner, repository, and Android package are required'**
+  String get autogenInputIncomplete;
+
+  /// No description provided for @autogenPreviewSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{candidates} candidates, {skipped} skipped'**
+  String autogenPreviewSummary(int candidates, int skipped);
+
+  /// No description provided for @autogenApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply all candidates'**
+  String get autogenApply;
+
+  /// No description provided for @autogenApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied {count} packages'**
+  String autogenApplied(int count);
+
+  /// No description provided for @autogenApplyConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply generated packages?'**
+  String get autogenApplyConfirmTitle;
+
+  /// No description provided for @autogenTargetRepository.
+  ///
+  /// In en, this message translates to:
+  /// **'Target repository: {repo}'**
+  String autogenTargetRepository(String repo);
+
+  /// No description provided for @autogenPackagesToWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Packages to write:'**
+  String get autogenPackagesToWrite;
+
+  /// No description provided for @autogenApplyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get autogenApplyAction;
 }
 
 class _AppLocalizationsDelegate

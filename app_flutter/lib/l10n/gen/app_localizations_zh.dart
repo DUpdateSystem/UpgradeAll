@@ -1395,4 +1395,129 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get setupReviewPermissions => '查看权限';
+
+  @override
+  String get autogenTitle => '自动生成';
+
+  @override
+  String get autogenPasteUrlQuickFill => '粘贴 URL 快速填写';
+
+  @override
+  String get autogenSupportedSources => '支持的自动生成来源';
+
+  @override
+  String get autogenGithubSource => 'GitHub Android APK 自动生成';
+
+  @override
+  String get autogenGitlabSource => 'GitLab Android APK 自动生成';
+
+  @override
+  String autogenForgeSourceBody(String forge) {
+    return '根据 $forge Releases 生成 Android APK 软件包';
+  }
+
+  @override
+  String get autogenInstalledSourceTitle => '已安装应用自动生成';
+
+  @override
+  String get autogenInstalledSourceBody => '扫描已安装应用和 F-Droid 目录以生成兜底软件包';
+
+  @override
+  String get autogenUrlLabel => '项目 URL';
+
+  @override
+  String get autogenUrlNotMatched => '该 URL 无法匹配 GitHub 或 GitLab 项目';
+
+  @override
+  String autogenForgeFormDescription(String forge) {
+    return '填写 Android 包名和 $forge 项目以生成软件包';
+  }
+
+  @override
+  String get autogenAndroidPackage => 'Android 包名';
+
+  @override
+  String get autogenPickInstalledApp => '选择已安装的应用';
+
+  @override
+  String get autogenSearchInstalledApps => '按应用名或包名搜索';
+
+  @override
+  String get autogenIncludeSystemApps => '包含系统应用';
+
+  @override
+  String get autogenNoInstalledApps => '没有可用的已安装应用，可手动输入包名。';
+
+  @override
+  String autogenOwnerLabel(String forge) {
+    return '$forge owner';
+  }
+
+  @override
+  String autogenRepositoryLabel(String forge) {
+    return '$forge repository';
+  }
+
+  @override
+  String get autogenCheckRepository => '检查';
+
+  @override
+  String get autogenRepoChecking => '正在检查…';
+
+  @override
+  String get autogenRepoExists => '仓库存在';
+
+  @override
+  String get autogenRepoNotFound => '仓库不存在';
+
+  @override
+  String get autogenRepoCheckNeedsInput => '请先填写 owner 和 repository';
+
+  @override
+  String get autogenRepoCheckFailed => '无法检查仓库';
+
+  @override
+  String get autogenGitlabHost => 'GitLab 主机（可选，自建实例填写）';
+
+  @override
+  String get autogenDisplayNameOptional => '显示名称（可选）';
+
+  @override
+  String get autogenWorking => '处理中…';
+
+  @override
+  String get autogenPreview => '预览';
+
+  @override
+  String get autogenBridgeUnavailable => 'getter 自动生成桥接未连接';
+
+  @override
+  String get autogenInputIncomplete => 'owner、repository 和 Android 包名均为必填';
+
+  @override
+  String autogenPreviewSummary(int candidates, int skipped) {
+    return '$candidates 个候选，$skipped 个跳过';
+  }
+
+  @override
+  String get autogenApply => '应用全部候选';
+
+  @override
+  String autogenApplied(int count) {
+    return '已应用 $count 个软件包';
+  }
+
+  @override
+  String get autogenApplyConfirmTitle => '应用生成的软件包？';
+
+  @override
+  String autogenTargetRepository(String repo) {
+    return '目标仓库：$repo';
+  }
+
+  @override
+  String get autogenPackagesToWrite => '将写入的软件包：';
+
+  @override
+  String get autogenApplyAction => '应用';
 }
