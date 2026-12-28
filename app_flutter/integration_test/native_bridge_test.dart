@@ -86,7 +86,7 @@ void main() {
 }
 
 const _debugPackageName = 'net.xzos.upgradeall.debug';
-const _selfPackageId = 'android/$_debugPackageName';
+const _selfPackageId = 'android/app/$_debugPackageName';
 const _legacyDbName = 'app_metadata_database.db';
 const _sqliteSuffixes = ['', '-wal', '-shm', '-journal'];
 
