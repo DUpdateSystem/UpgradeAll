@@ -359,7 +359,8 @@ class TrackingOptionsSection extends StatefulWidget {
   State<TrackingOptionsSection> createState() => _TrackingOptionsSectionState();
 }
 
-class _TrackingOptionsSectionState extends State<TrackingOptionsSection> {
+class _TrackingOptionsSectionState extends State<TrackingOptionsSection>
+    with AutomaticKeepAliveClientMixin {
   PackageTrackingState? _state;
   bool _loading = true;
   bool _busy = false;
@@ -469,7 +470,11 @@ class _TrackingOptionsSectionState extends State<TrackingOptionsSection> {
   }
 
   @override
+  bool get wantKeepAlive => true;
+
+  @override
   Widget build(BuildContext context) {
+    super.build(context); // Keep alive while scrolled off a lazy list.
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final children = <Widget>[SectionHeader(l10n.trackingOptionsTitle)];

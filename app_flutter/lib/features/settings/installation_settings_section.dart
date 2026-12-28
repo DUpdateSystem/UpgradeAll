@@ -20,7 +20,8 @@ class InstallationSettingsSection extends StatefulWidget {
 }
 
 class _InstallationSettingsSectionState
-    extends State<InstallationSettingsSection> {
+    extends State<InstallationSettingsSection>
+    with AutomaticKeepAliveClientMixin {
   InstallPreferences _preferences = const InstallPreferences();
   Map<String, Object?>? _shizuku;
   Map<String, Object?>? _root;
@@ -100,7 +101,11 @@ class _InstallationSettingsSectionState
   }
 
   @override
+  bool get wantKeepAlive => true;
+
+  @override
   Widget build(BuildContext context) {
+    super.build(context); // Keep alive while scrolled off a lazy list.
     final narrow = narrowWindow(context);
     final shizukuState = _shizuku?['state'];
     final shizukuReady = _shizuku?['ready'] == true;

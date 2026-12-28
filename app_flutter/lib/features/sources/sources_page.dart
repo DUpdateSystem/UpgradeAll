@@ -91,196 +91,207 @@ class _SourcesPageState extends State<SourcesPage> {
             ...?snapshot.data?.repositories,
           ]..sort((a, b) => b.priority.compareTo(a.priority));
           return ReadableWidth(
-            child: ListView(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.only(bottom: 32),
-              children: <Widget>[
-                const DevicesSection(),
-                _BuiltinGrantCard(catalog: _catalog, onGrant: _grant),
-                if (providerSetupRpcClientFor(getter) != null)
-                  ListenableBuilder(
-                    listenable: grants,
-                    builder: (context, _) => ProviderSetupSection(
-                      client: providerSetupRpcClientFor(getter)!,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  const DevicesSection(),
+                  _BuiltinGrantCard(catalog: _catalog, onGrant: _grant),
+                  if (providerSetupRpcClientFor(getter) != null)
+                    ListenableBuilder(
+                      listenable: grants,
+                      builder: (context, _) => ProviderSetupSection(
+                        client: providerSetupRpcClientFor(getter)!,
+                      ),
                     ),
-                  ),
-                SectionHeader(l10n.sourcesRepositories),
-                if (configRpcClientFor(getter) != null)
+                  SectionHeader(l10n.sourcesRepositories),
+                  if (configRpcClientFor(getter) != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: FilledButton.tonalIcon(
+                          key: AppKeys.repoSyncButton,
+                          onPressed: () => showRepoSyncSheet(
+                            context,
+                            client: configRpcClientFor(getter)!,
+                          ),
+                          icon: const Icon(Icons.sync),
+                          label: Text(l10n.configRepoSync),
+                        ),
+                      ),
+                    ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: FilledButton.tonalIcon(
-                        key: AppKeys.repoSyncButton,
-                        onPressed: () => showRepoSyncSheet(
-                          context,
-                          client: configRpcClientFor(getter)!,
-                        ),
-                        icon: const Icon(Icons.sync),
-                        label: Text(l10n.configRepoSync),
+                    child: Text(
+                      l10n.sourcesRepositoriesBody,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
                       ),
                     ),
                   ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: Text(
-                    l10n.sourcesRepositoriesBody,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Card(
-                    clipBehavior: Clip.antiAlias,
-                    child: Column(
-                      key: AppKeys.repositoriesList,
-                      children: <Widget>[
-                        for (
-                          var i = 0;
-                          i < repositories.length;
-                          i++
-                        ) ...<Widget>[
-                          if (i > 0) const Divider(height: 1, indent: 72),
-                          ListTile(
-                            key: AppKeys.repoRow(repositories[i].id),
-                            leading: narrow
-                                ? null
-                                : CircleAvatar(
-                                    backgroundColor: scheme.secondaryContainer,
-                                    foregroundColor:
-                                        scheme.onSecondaryContainer,
-                                    child: Text('${i + 1}'),
-                                  ),
-                            title: Text(repositories[i].id),
-                            subtitle: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  repositoryDisplayName(
-                                    repositories[i].id,
-                                    l10n,
-                                  ),
-                                ),
-                                if (narrow)
-                                  StatusBadge(
-                                    label: l10n.priority(
-                                      repositories[i].priority,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(
+                        key: AppKeys.repositoriesList,
+                        children: <Widget>[
+                          for (
+                            var i = 0;
+                            i < repositories.length;
+                            i++
+                          ) ...<Widget>[
+                            if (i > 0) const Divider(height: 1, indent: 72),
+                            ListTile(
+                              key: AppKeys.repoRow(repositories[i].id),
+                              leading: narrow
+                                  ? null
+                                  : CircleAvatar(
+                                      backgroundColor:
+                                          scheme.secondaryContainer,
+                                      foregroundColor:
+                                          scheme.onSecondaryContainer,
+                                      child: Text('${i + 1}'),
+                                    ),
+                              title: Text(repositories[i].id),
+                              subtitle: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    repositoryDisplayName(
+                                      repositories[i].id,
+                                      l10n,
                                     ),
                                   ),
-                              ],
-                            ),
-                            trailing: narrow
-                                ? null
-                                : StatusBadge(
-                                    label: l10n.priority(
-                                      repositories[i].priority,
+                                  if (narrow)
+                                    StatusBadge(
+                                      label: l10n.priority(
+                                        repositories[i].priority,
+                                      ),
                                     ),
-                                  ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-                SectionHeader(l10n.discoverTitle),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Card(
-                    color: scheme.secondaryContainer,
-                    clipBehavior: Clip.antiAlias,
-                    child: ListTile(
-                      key: AppKeys.sourcesOpenDiscover,
-                      leading: narrow ? null : const Icon(Icons.travel_explore),
-                      title: Text(l10n.discoverBrowse),
-                      subtitle: Text(l10n.discoverBrowseBody),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => openDiscoverPage(context),
-                    ),
-                  ),
-                ),
-                ListenableBuilder(
-                  listenable: grants,
-                  builder: (context, _) {
-                    final pending = grants.profiles
-                        .where((profile) => profile.pending(grants).isNotEmpty)
-                        .toList(growable: false);
-                    return SectionHeader(
-                      l10n.sourcesProviders,
-                      trailing: pending.isEmpty
-                          ? null
-                          : TextButton(
-                              key: AppKeys.grantAllPending,
-                              onPressed: () => _grant(grants, pending),
-                              child: Text(l10n.grantAllPending),
-                            ),
-                    );
-                  },
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: Text(
-                    l10n.sourcesProvidersBody,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-                FutureBuilder<void>(
-                  future: _catalog,
-                  builder: (context, catalog) {
-                    if (catalog.connectionState != ConnectionState.done) {
-                      return const Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Center(child: CircularProgressIndicator()),
-                      );
-                    }
-                    return ListenableBuilder(
-                      listenable: grants,
-                      builder: (context, _) {
-                        final items = grants.profiles;
-                        if (items.isEmpty) {
-                          return const ApiMissingTile(api: 'providers.list');
-                        }
-                        return Column(
-                          key: AppKeys.providersList,
-                          children: <Widget>[
-                            for (final profile in items)
-                              _SourcePermissionCard(
-                                profile: profile,
-                                grants: grants,
-                                onGrantAll: () => _grant(
-                                  grants,
-                                  <SourcePermissionProfile>[profile],
-                                ),
+                                ],
                               ),
+                              trailing: narrow
+                                  ? null
+                                  : StatusBadge(
+                                      label: l10n.priority(
+                                        repositories[i].priority,
+                                      ),
+                                    ),
+                            ),
                           ],
+                        ],
+                      ),
+                    ),
+                  ),
+                  SectionHeader(l10n.discoverTitle),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Card(
+                      color: scheme.secondaryContainer,
+                      clipBehavior: Clip.antiAlias,
+                      child: ListTile(
+                        key: AppKeys.sourcesOpenDiscover,
+                        leading: narrow
+                            ? null
+                            : const Icon(Icons.travel_explore),
+                        title: Text(l10n.discoverBrowse),
+                        subtitle: Text(l10n.discoverBrowseBody),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => openDiscoverPage(context),
+                      ),
+                    ),
+                  ),
+                  ListenableBuilder(
+                    listenable: grants,
+                    builder: (context, _) {
+                      final pending = grants.profiles
+                          .where(
+                            (profile) => profile.pending(grants).isNotEmpty,
+                          )
+                          .toList(growable: false);
+                      return SectionHeader(
+                        l10n.sourcesProviders,
+                        trailing: pending.isEmpty
+                            ? null
+                            : TextButton(
+                                key: AppKeys.grantAllPending,
+                                onPressed: () => _grant(grants, pending),
+                                child: Text(l10n.grantAllPending),
+                              ),
+                      );
+                    },
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Text(
+                      l10n.sourcesProvidersBody,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  FutureBuilder<void>(
+                    future: _catalog,
+                    builder: (context, catalog) {
+                      if (catalog.connectionState != ConnectionState.done) {
+                        return const Padding(
+                          padding: EdgeInsets.all(24),
+                          child: Center(child: CircularProgressIndicator()),
                         );
-                      },
-                    );
-                  },
-                ),
-                SectionHeader(l10n.sourcesGenerate),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Card(
-                    color: scheme.secondaryContainer,
-                    clipBehavior: Clip.antiAlias,
-                    child: ListTile(
-                      key: AppKeys.openInstalledAutogen,
-                      leading: narrow ? null : const Icon(Icons.auto_fix_high),
-                      title: Text(l10n.sourcesGenerate),
-                      subtitle: Text(l10n.sourcesGenerateBody),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => Navigator.of(context).push<void>(
-                        MaterialPageRoute<void>(
-                          builder: (_) => InstalledAutogenPage(getter: getter),
+                      }
+                      return ListenableBuilder(
+                        listenable: grants,
+                        builder: (context, _) {
+                          final items = grants.profiles;
+                          if (items.isEmpty) {
+                            return const ApiMissingTile(api: 'providers.list');
+                          }
+                          return Column(
+                            key: AppKeys.providersList,
+                            children: <Widget>[
+                              for (final profile in items)
+                                _SourcePermissionCard(
+                                  profile: profile,
+                                  grants: grants,
+                                  onGrantAll: () => _grant(
+                                    grants,
+                                    <SourcePermissionProfile>[profile],
+                                  ),
+                                ),
+                            ],
+                          );
+                        },
+                      );
+                    },
+                  ),
+                  SectionHeader(l10n.sourcesGenerate),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Card(
+                      color: scheme.secondaryContainer,
+                      clipBehavior: Clip.antiAlias,
+                      child: ListTile(
+                        key: AppKeys.openInstalledAutogen,
+                        leading: narrow
+                            ? null
+                            : const Icon(Icons.auto_fix_high),
+                        title: Text(l10n.sourcesGenerate),
+                        subtitle: Text(l10n.sourcesGenerateBody),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => Navigator.of(context).push<void>(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                InstalledAutogenPage(getter: getter),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           );
         },
@@ -469,7 +480,8 @@ class _DeviceStatus {
   final List<String>? packages;
 }
 
-class _DevicesSectionState extends State<DevicesSection> {
+class _DevicesSectionState extends State<DevicesSection>
+    with AutomaticKeepAliveClientMixin {
   final Map<String, _DeviceStatus> _status = <String, _DeviceStatus>{};
   final Set<String> _testing = <String>{};
 
@@ -730,7 +742,11 @@ class _DevicesSectionState extends State<DevicesSection> {
   }
 
   @override
+  bool get wantKeepAlive => true;
+
+  @override
   Widget build(BuildContext context) {
+    super.build(context); // Keep alive while scrolled off a lazy list.
     final l10n = AppLocalizations.of(context);
     final registry = ShellScope.of(context).devices;
     return ListenableBuilder(
