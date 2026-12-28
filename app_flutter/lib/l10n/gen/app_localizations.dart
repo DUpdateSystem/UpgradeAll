@@ -201,7 +201,7 @@ abstract class AppLocalizations {
   /// No description provided for @freeNetworkPermission.
   ///
   /// In en, this message translates to:
-  /// **'Network access (allow_free_network)'**
+  /// **'Internet access for app scripts'**
   String get freeNetworkPermission;
 
   /// No description provided for @autoSelected.
@@ -2573,6 +2573,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Review permissions'**
   String get setupReviewPermissions;
+
+  /// No description provided for @permissionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get permissionsTitle;
+
+  /// No description provided for @permissionsSummaryPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting for your approval'**
+  String permissionsSummaryPending(int count);
+
+  /// No description provided for @permissionsSummaryAllGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count} allowed'**
+  String permissionsSummaryAllGranted(int count);
+
+  /// No description provided for @permissionsSummaryNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing needs approval'**
+  String get permissionsSummaryNone;
+
+  /// No description provided for @permissionsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources and app scripts ask before they use the network or run. Allow only what you trust.'**
+  String get permissionsIntro;
+
+  /// No description provided for @permissionsScriptsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'App scripts'**
+  String get permissionsScriptsSection;
+
+  /// No description provided for @permissionsSourcesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources'**
+  String get permissionsSourcesSection;
+
+  /// No description provided for @permissionAllowNetworkBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets the update scripts inside apps reach the internet. Without it, those apps cannot check for new versions.'**
+  String get permissionAllowNetworkBody;
+
+  /// No description provided for @permissionConnectHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to {host}'**
+  String permissionConnectHost(String host);
+
+  /// No description provided for @permissionUseSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the {name} source'**
+  String permissionUseSource(String name);
+
+  /// No description provided for @permissionInstallPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'Install {package}'**
+  String permissionInstallPackage(String package);
+
+  /// No description provided for @permissionHookPostsync.
+  ///
+  /// In en, this message translates to:
+  /// **'Run scripts after syncing'**
+  String get permissionHookPostsync;
+
+  /// No description provided for @permissionHookRepoPostsync.
+  ///
+  /// In en, this message translates to:
+  /// **'Run repository scripts after syncing'**
+  String get permissionHookRepoPostsync;
+
+  /// No description provided for @permissionBridge.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the {name} connection'**
+  String permissionBridge(String name);
+
+  /// No description provided for @permissionGrantAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get permissionGrantAction;
+
+  /// No description provided for @permissionsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No permissions have been requested.'**
+  String get permissionsEmpty;
+
+  /// No description provided for @devicesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} devices'**
+  String devicesCount(int count);
+
+  /// No description provided for @settingsBackgroundNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Background checks & notifications'**
+  String get settingsBackgroundNotifications;
+
+  /// No description provided for @settingsInstallation.
+  ///
+  /// In en, this message translates to:
+  /// **'Installation'**
+  String get settingsInstallation;
+
+  /// No description provided for @backgroundSummaryEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'{state} · every {hours} h'**
+  String backgroundSummaryEvery(String state, int hours);
+
+  /// No description provided for @backgroundSummaryOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get backgroundSummaryOn;
+
+  /// No description provided for @backgroundSummaryOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get backgroundSummaryOff;
+
+  /// No description provided for @backgroundSummaryAndroidOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Available on Android'**
+  String get backgroundSummaryAndroidOnly;
+
+  /// No description provided for @installerSystemName.
+  ///
+  /// In en, this message translates to:
+  /// **'System installer'**
+  String get installerSystemName;
+
+  /// No description provided for @installerShizukuName.
+  ///
+  /// In en, this message translates to:
+  /// **'Shizuku'**
+  String get installerShizukuName;
+
+  /// No description provided for @installerRootName.
+  ///
+  /// In en, this message translates to:
+  /// **'Root'**
+  String get installerRootName;
+
+  /// No description provided for @permissionBannerTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to allow'**
+  String get permissionBannerTapHint;
+
+  /// No description provided for @permissionBannerGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet access allowed'**
+  String get permissionBannerGranted;
+
+  /// No description provided for @permissionBannerManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to manage permissions'**
+  String get permissionBannerManage;
 }
 
 class _AppLocalizationsDelegate

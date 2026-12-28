@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/app_keys.dart';
 import '../../app/runtime_tasks_store.dart';
 import '../../app/services.dart';
+import '../../data/source_permission_grants.dart';
+import '../sources/permission_grant_sheet.dart';
+import '../sources/permissions_management_page.dart';
 import '../config/config_widgets.dart';
 import '../../data/proposed_getter_api.dart';
 import '../../getter_adapter.dart';
@@ -169,6 +172,50 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       _localPin = next;
     });
     ShellScope.read(context).reloadSnapshot();
+  }
+
+  /// Tapping the permission banner: if internet access for app scripts is
+  /// still missing, ask with the ADR-0015 confirmation sheet and grant it;
+  /// otherwise open the permissions page.
+  Future<void> _authorizeNetwork() async {
+    final services = AppServices.of(context);
+    final grants = services.grants;
+    final l10n = AppLocalizations.of(context);
+    try {
+      await grants.ensureCatalog(services.getter);
+      if (grants.hasRpc) await grants.refresh();
+    } catch (_) {}
+    if (!mounted) return;
+    const id = SourcePermissionIds.network;
+    if (grants.isPermissionGranted(id)) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => const PermissionsManagementPage(),
+        ),
+      );
+      return;
+    }
+    final ok = await confirmPermissionGrants(context, <PendingGrant>[
+      PendingGrant(
+        sectionId: widget.app.id,
+        sectionTitle: widget.app.name,
+        permissionId: id,
+      ),
+    ]);
+    if (!ok || !mounted) return;
+    try {
+      await grants.grantPermission(id);
+      if (!mounted) return;
+      ShellScope.read(context).reloadSnapshot();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.permissionBannerGranted)),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('$error')));
+    }
   }
 
   @override
@@ -365,20 +412,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
               ),
             ),
             if (app.hasFreeNetworkWarning)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: Card(
-                  color: scheme.tertiaryContainer,
-                  child: ListTile(
-                    leading: narrow
-                        ? null
-                        : Icon(Icons.public, color: scheme.onTertiaryContainer),
-                    title: Text(l10n.networkAccessRequired),
-                    subtitle: Text(l10n.networkAccessRequiredBody),
-                    textColor: scheme.onTertiaryContainer,
-                  ),
-                ),
-              ),
+              _PermissionBanner(app: app, onAuthorize: _authorizeNetwork),
             if (app.diagnostics.isNotEmpty) ...<Widget>[
               SectionHeader(l10n.detailDiagnostics),
               for (final diagnostic in app.diagnostics)
@@ -695,6 +729,59 @@ class _InsightSections extends StatelessWidget {
                 subtitle: source.detail == null ? null : Text(source.detail!),
               ),
           ],
+        );
+      },
+    );
+  }
+}
+
+/// Tappable permission banner on the package detail page.
+class _PermissionBanner extends StatelessWidget {
+  const _PermissionBanner({required this.app, required this.onAuthorize});
+
+  final AppSummary app;
+  final Future<void> Function() onAuthorize;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final grants = AppServices.of(context).grants;
+    return ListenableBuilder(
+      listenable: grants,
+      builder: (context, _) {
+        final granted = grants.isPermissionGranted(SourcePermissionIds.network);
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Card(
+            color: scheme.tertiaryContainer,
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              key: AppKeys.detailPermissionBanner,
+              leading: narrowWindow(context)
+                  ? null
+                  : Icon(
+                      granted ? Icons.verified_user_outlined : Icons.public,
+                      color: scheme.onTertiaryContainer,
+                    ),
+              title: Text(
+                granted
+                    ? l10n.permissionBannerGranted
+                    : l10n.networkAccessRequired,
+              ),
+              subtitle: Text(
+                granted
+                    ? l10n.permissionBannerManage
+                    : '${l10n.permissionAllowNetworkBody} ${l10n.permissionBannerTapHint}',
+              ),
+              textColor: scheme.onTertiaryContainer,
+              trailing: Icon(
+                Icons.chevron_right,
+                color: scheme.onTertiaryContainer,
+              ),
+              onTap: onAuthorize,
+            ),
+          ),
         );
       },
     );

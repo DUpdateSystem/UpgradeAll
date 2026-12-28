@@ -8,6 +8,7 @@ import '../../data/host_bridge_client.dart';
 import '../../data/provider_setup_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets.dart';
+import '../../shared/window_size.dart';
 import 'provider_setup_sheet.dart';
 
 const int _kMaxAutoActionHops = 2;
@@ -21,16 +22,28 @@ class ProviderSetupSection extends StatefulWidget {
     super.key,
     required this.client,
     this.hostBridge = const MethodChannelHostBridgeClient(),
+    this.compact = false,
+    this.onlyProviderId,
+    this.onOpenProvider,
   });
 
   final ProviderSetupRpcClient client;
   final HostBridgeClient hostBridge;
 
+  /// Compact grouped rows (one per provider) for the Sources overview.
+  /// Tapping a row calls [onOpenProvider].
+  final bool compact;
+
+  /// Show only this provider (used by the provider detail page).
+  final String? onlyProviderId;
+
+  final ValueChanged<SetupDescriptor>? onOpenProvider;
+
   @override
-  State<ProviderSetupSection> createState() => _ProviderSetupSectionState();
+  State<ProviderSetupSection> createState() => ProviderSetupSectionState();
 }
 
-class _ProviderSetupSectionState extends State<ProviderSetupSection> {
+class ProviderSetupSectionState extends State<ProviderSetupSection> {
   List<SetupDescriptor> _descriptors = const <SetupDescriptor>[];
   final Map<String, SetupStatus> _statuses = <String, SetupStatus>{};
   final Map<String, String> _selectedModes = <String, String>{};
@@ -43,6 +56,9 @@ class _ProviderSetupSectionState extends State<ProviderSetupSection> {
     super.initState();
     _load();
   }
+
+  /// Re-reads providers and statuses (after returning from a detail page).
+  Future<void> reload() => _load();
 
   Future<void> _load() async {
     setState(() {
@@ -303,23 +319,25 @@ class _ProviderSetupSectionState extends State<ProviderSetupSection> {
       key: AppKeys.providerSetupSection,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SectionHeader(
-          l10n.setupSectionTitle,
-          trailing: IconButton(
-            tooltip: l10n.setupRefresh,
-            onPressed: _loading ? null : _load,
-            icon: const Icon(Icons.refresh),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: Text(
-            l10n.setupSectionBody,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: scheme.onSurfaceVariant,
+        if (widget.onlyProviderId == null)
+          SectionHeader(
+            l10n.setupSectionTitle,
+            trailing: IconButton(
+              tooltip: l10n.setupRefresh,
+              onPressed: _loading ? null : _load,
+              icon: const Icon(Icons.refresh),
             ),
           ),
-        ),
+        if (widget.onlyProviderId == null && !widget.compact)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Text(
+              l10n.setupSectionBody,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ),
         if (_loading)
           const Padding(
             padding: EdgeInsets.all(24),
@@ -351,11 +369,38 @@ class _ProviderSetupSectionState extends State<ProviderSetupSection> {
               ),
             ),
           )
+        else if (widget.compact)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Card(
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                key: AppKeys.providerSetupList,
+                children: <Widget>[
+                  for (var i = 0; i < _descriptors.length; i++) ...<Widget>[
+                    if (i > 0) const Divider(height: 1, indent: 56),
+                    _ProviderSetupRow(
+                      descriptor: _descriptors[i],
+                      status: _statuses[_descriptors[i].providerId],
+                      pendingPermissions: _pendingPermissionCount(
+                        _descriptors[i].providerId,
+                      ),
+                      onTap: widget.onOpenProvider == null
+                          ? null
+                          : () => widget.onOpenProvider!(_descriptors[i]),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          )
         else
           Column(
             key: AppKeys.providerSetupList,
             children: <Widget>[
               for (final descriptor in _descriptors)
+                if (widget.onlyProviderId == null ||
+                    descriptor.providerId == widget.onlyProviderId)
                 _ProviderSetupCard(
                   descriptor: descriptor,
                   status: _statuses[descriptor.providerId],
@@ -460,12 +505,6 @@ class _ProviderSetupCard extends StatelessWidget {
                         Text(
                           descriptor.displayName,
                           style: theme.textTheme.titleMedium,
-                        ),
-                        Text(
-                          descriptor.providerId,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
                         ),
                       ],
                     ),
@@ -644,6 +683,56 @@ class _ProviderSetupCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// One compact provider row on the Sources overview.
+class _ProviderSetupRow extends StatelessWidget {
+  const _ProviderSetupRow({
+    required this.descriptor,
+    required this.status,
+    required this.pendingPermissions,
+    required this.onTap,
+  });
+
+  final SetupDescriptor descriptor;
+  final SetupStatus? status;
+  final int pendingPermissions;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final badge = status == null
+        ? null
+        : setupStatusDisplay(status!.state, l10n);
+    final pending = pendingPermissions > 0
+        ? l10n.setupPermissionsPending(pendingPermissions)
+        : null;
+    return ListTile(
+      key: AppKeys.providerSetupRow(descriptor.providerId),
+      leading: narrowWindow(context)
+          ? null
+          : const Icon(Icons.travel_explore_outlined),
+      title: Text(descriptor.displayName),
+      subtitle: badge == null && pending == null
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: <Widget>[
+                  if (badge != null)
+                    StatusBadge(label: badge.$1, tone: badge.$2),
+                  if (pending != null) Text(pending),
+                ],
+              ),
+            ),
+      trailing: narrowWindow(context) ? null : const Icon(Icons.chevron_right),
+      onTap: onTap,
     );
   }
 }

@@ -540,4 +540,25 @@ class AppKeys {
       ValueKey<String>('action.device_remove.$id');
   static ValueKey<String> deviceStatus(String id) =>
       ValueKey<String>('state.device_status.$id');
+
+  static ValueKey<String> providerSetupRow(String id) =>
+      ValueKey<String>('row.provider_setup.$id');
+  static const providerDetailRoute = ValueKey<String>('route.provider_detail');
+  static const sourcesPermissionsRow = ValueKey<String>('row.sources_permissions');
+  static const sourcesDevicesRow = ValueKey<String>('row.sources_devices');
+  static const permissionsRoute = ValueKey<String>('route.permissions');
+  static const devicesRoute = ValueKey<String>('route.devices');
+  static const grantAllPermissions = ValueKey<String>('action.grant_all_permissions');
+  static ValueKey<String> globalPermissionRow(String id) =>
+      ValueKey<String>('row.global_permission.$id');
+  static ValueKey<String> grantPermission(String id) =>
+      ValueKey<String>('action.grant_permission.$id');
+  static ValueKey<String> revokePermission(String id) =>
+      ValueKey<String>('action.revoke_permission.$id');
+  static const settingsBackgroundRow = ValueKey<String>('row.settings_background');
+  static const settingsInstallationRow = ValueKey<String>('row.settings_installation');
+  static const settingsDevicesRow = ValueKey<String>('row.settings_devices');
+  static const backgroundSettingsRoute = ValueKey<String>('route.background_settings');
+  static const installationSettingsRoute = ValueKey<String>('route.installation_settings');
+  static const detailPermissionBanner = ValueKey<String>('banner.detail_permission');
 }

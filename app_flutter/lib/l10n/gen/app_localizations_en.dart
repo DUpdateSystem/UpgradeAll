@@ -85,7 +85,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get freeNetworkPermission => 'Network access (allow_free_network)';
+  String get freeNetworkPermission => 'Internet access for app scripts';
 
   @override
   String get autoSelected => 'Auto-selected by Update all';
@@ -1456,4 +1456,111 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupReviewPermissions => 'Review permissions';
+
+  @override
+  String get permissionsTitle => 'Permissions';
+
+  @override
+  String permissionsSummaryPending(int count) {
+    return '$count waiting for your approval';
+  }
+
+  @override
+  String permissionsSummaryAllGranted(int count) {
+    return 'All $count allowed';
+  }
+
+  @override
+  String get permissionsSummaryNone => 'Nothing needs approval';
+
+  @override
+  String get permissionsIntro =>
+      'Sources and app scripts ask before they use the network or run. Allow only what you trust.';
+
+  @override
+  String get permissionsScriptsSection => 'App scripts';
+
+  @override
+  String get permissionsSourcesSection => 'Sources';
+
+  @override
+  String get permissionAllowNetworkBody =>
+      'Lets the update scripts inside apps reach the internet. Without it, those apps cannot check for new versions.';
+
+  @override
+  String permissionConnectHost(String host) {
+    return 'Connect to $host';
+  }
+
+  @override
+  String permissionUseSource(String name) {
+    return 'Use the $name source';
+  }
+
+  @override
+  String permissionInstallPackage(String package) {
+    return 'Install $package';
+  }
+
+  @override
+  String get permissionHookPostsync => 'Run scripts after syncing';
+
+  @override
+  String get permissionHookRepoPostsync =>
+      'Run repository scripts after syncing';
+
+  @override
+  String permissionBridge(String name) {
+    return 'Use the $name connection';
+  }
+
+  @override
+  String get permissionGrantAction => 'Allow';
+
+  @override
+  String get permissionsEmpty => 'No permissions have been requested.';
+
+  @override
+  String devicesCount(int count) {
+    return '$count devices';
+  }
+
+  @override
+  String get settingsBackgroundNotifications =>
+      'Background checks & notifications';
+
+  @override
+  String get settingsInstallation => 'Installation';
+
+  @override
+  String backgroundSummaryEvery(String state, int hours) {
+    return '$state · every $hours h';
+  }
+
+  @override
+  String get backgroundSummaryOn => 'On';
+
+  @override
+  String get backgroundSummaryOff => 'Off';
+
+  @override
+  String get backgroundSummaryAndroidOnly => 'Available on Android';
+
+  @override
+  String get installerSystemName => 'System installer';
+
+  @override
+  String get installerShizukuName => 'Shizuku';
+
+  @override
+  String get installerRootName => 'Root';
+
+  @override
+  String get permissionBannerTapHint => 'Tap to allow';
+
+  @override
+  String get permissionBannerGranted => 'Internet access allowed';
+
+  @override
+  String get permissionBannerManage => 'Tap to manage permissions';
 }

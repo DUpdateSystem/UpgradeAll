@@ -408,13 +408,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(AppKeys.settingsRoute), findsOneWidget);
       await tester.scrollUntilVisible(
-        find.byKey(AppKeys.backgroundSettings),
+        find.byKey(AppKeys.settingsBackgroundRow),
         200,
         scrollable: find.descendant(
           of: find.byKey(AppKeys.settingsShell),
           matching: find.byType(Scrollable),
         ),
       );
+      await tester.tap(find.byKey(AppKeys.settingsBackgroundRow));
+      await tester.pumpAndSettle();
+      expect(find.byKey(AppKeys.backgroundSettingsRoute), findsOneWidget);
       expect(find.byKey(AppKeys.backgroundChecksSwitch), findsOneWidget);
       expect(find.text('Preview'), findsNothing);
     });

@@ -1,0 +1,317 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:upgradeall/app/app.dart';
+import 'package:upgradeall/app/app_keys.dart';
+import 'package:upgradeall/app/services.dart';
+import 'package:upgradeall/data/getter_rpc.dart';
+import 'package:upgradeall/data/source_permission_grants.dart';
+import 'package:upgradeall/dev/demo_getter_adapter.dart';
+import 'package:upgradeall/features/settings/background_settings_section.dart';
+import 'package:upgradeall/getter_adapter.dart';
+
+
+/// Fake getter JSON-RPC: provider setup + permissions, where
+/// allow_free_network is requested only by a package script (Clover),
+/// exactly like the reported bug.
+class _Backend implements GetterRpcClient {
+  final Set<String> granted = <String>{};
+  final List<String> calls = <String>[];
+
+  static const Map<String, List<String>> requests = <String, List<String>>{
+    'source:github': <String>['github'],
+    'network:host:api.github.com': <String>['github'],
+    'source:fdroid': <String>['fdroid'],
+    'network:host:f-droid.org': <String>['fdroid'],
+    'allow_free_network': <String>['script:android/ceui.lisa.slinky:9999.lua'],
+  };
+
+  Map<String, Object?> listJson() => <String, Object?>{
+    'permissions': <Object?>[
+      for (final entry in requests.entries)
+        <String, Object?>{
+          'id': entry.key,
+          'requested': true,
+          'granted': granted.contains(entry.key),
+          'subjects': entry.value,
+        },
+    ],
+    'pending': <String>[
+      for (final id in requests.keys)
+        if (!granted.contains(id)) id,
+    ],
+  };
+
+  static Map<String, Object?> descriptor(String id, String name) =>
+      <String, Object?>{
+        'provider_id': id,
+        'display_name': name,
+        'modes': <Object?>[
+          <String, Object?>{
+            'id': 'anonymous',
+            'title': 'No account',
+            'privacy_level': 'none',
+            'recommended': true,
+            'one_tap': true,
+            'capabilities': <String>['check_updates'],
+          },
+        ],
+      };
+
+  @override
+  Future<Object?> jsonRpc(
+    String method, [
+    Map<String, Object?> params = const <String, Object?>{},
+  ]) async {
+    calls.add(method);
+    switch (method) {
+      case 'permissions.list':
+        return listJson();
+      case 'permissions.grant':
+        granted.add(params['id']! as String);
+        return <String, Object?>{'id': params['id'], 'granted': true};
+      case 'permissions.revoke':
+        granted.remove(params['id']);
+        return <String, Object?>{'id': params['id'], 'granted': false};
+      case 'permissions.grantAllPending':
+        granted.addAll(requests.keys);
+        return listJson();
+      case 'provider.setup.list':
+        return <String, Object?>{
+          'providers': <Object?>[
+            descriptor('github', 'GitHub'),
+            descriptor('fdroid', 'F-Droid'),
+          ],
+        };
+      case 'provider.setup.status':
+        return <String, Object?>{
+          'provider_id': params['provider_id'],
+          'state': params['provider_id'] == 'github' ? 'ready' : 'unconfigured',
+          'active_mode': 'anonymous',
+          'capabilities': <String>['check_updates'],
+        };
+      default:
+        throw GetterRpcException(code: -32601, message: 'unknown: $method');
+    }
+  }
+}
+
+class _Getter extends FakeGetterAdapter implements GetterRpcClient {
+  _Getter(this.backend);
+
+  final _Backend backend;
+
+  @override
+  Future<Object?> jsonRpc(
+    String method, [
+    Map<String, Object?> params = const <String, Object?>{},
+  ]) => backend.jsonRpc(method, params);
+}
+
+Future<void> _pumpSources(
+  WidgetTester tester,
+  _Backend backend, {
+  ShellDestination destination = ShellDestination.sources,
+}) async {
+  tester.view.physicalSize = const Size(900, 1800);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final grants = SourcePermissionGrantStore(rpcClient: backend);
+  await tester.pumpWidget(
+    UpgradeAllApp(
+      getter: _Getter(backend),
+      grants: grants,
+      initialDestination: destination,
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('Sources overview is compact and drills down', (tester) async {
+    final backend = _Backend();
+    await _pumpSources(tester, backend);
+
+    // Compact provider rows, no expanded setup cards on the overview.
+    expect(find.byKey(AppKeys.providerSetupRow('github')), findsOneWidget);
+    expect(find.byKey(AppKeys.providerSetupRow('fdroid')), findsOneWidget);
+    expect(find.byKey(AppKeys.providerSetupCard('github')), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(AppKeys.providerSetupRow('github')),
+        matching: find.text('Ready'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(AppKeys.providerSetupRow('fdroid')),
+        matching: find.text('Needs setup'),
+      ),
+      findsOneWidget,
+    );
+
+    // Permissions and devices are single summary rows.
+    expect(find.byKey(AppKeys.sourcesPermissionsRow), findsOneWidget);
+    expect(find.byKey(AppKeys.sourcesDevicesRow), findsOneWidget);
+    expect(find.byKey(AppKeys.providerRow('github')), findsNothing);
+    expect(find.text('Add device'), findsNothing);
+    // 5 pending including allow_free_network.
+    expect(find.text('5 waiting for your approval'), findsOneWidget);
+
+    await tester.tap(find.byKey(AppKeys.providerSetupRow('github')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(AppKeys.providerDetailRoute), findsOneWidget);
+    expect(find.byKey(AppKeys.providerSetupCard('github')), findsOneWidget);
+    expect(find.byKey(AppKeys.providerSetupCard('fdroid')), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(AppKeys.sourcesDevicesRow));
+    await tester.pumpAndSettle();
+    expect(find.byKey(AppKeys.devicesRoute), findsOneWidget);
+    expect(find.text('Add device'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(AppKeys.sourcesPermissionsRow));
+    await tester.pumpAndSettle();
+    expect(find.byKey(AppKeys.permissionsRoute), findsOneWidget);
+  });
+
+  testWidgets(
+    'allow_free_network requested by a script is listed and grantable',
+    (tester) async {
+      final backend = _Backend();
+      await _pumpSources(tester, backend);
+      await tester.tap(find.byKey(AppKeys.sourcesPermissionsRow));
+      await tester.pumpAndSettle();
+
+      final row = find.byKey(AppKeys.globalPermissionRow('allow_free_network'));
+      expect(row, findsOneWidget);
+      expect(
+        find.descendant(
+          of: row,
+          matching: find.text('Internet access for app scripts'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('allow_free_network'), findsNothing);
+
+      await tester.tap(
+        find.byKey(AppKeys.grantPermission('allow_free_network')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(AppKeys.grantConfirmSheet), findsOneWidget);
+      await tester.tap(find.byKey(AppKeys.confirmGrant));
+      await tester.pumpAndSettle();
+      expect(backend.granted, contains('allow_free_network'));
+
+      // Still listed once granted, and can be revoked.
+      expect(row, findsOneWidget);
+      await tester.tap(
+        find.byKey(AppKeys.revokePermission('allow_free_network')),
+      );
+      await tester.pumpAndSettle();
+      expect(backend.granted.contains('allow_free_network'), isFalse);
+    },
+  );
+
+  testWidgets('grant all pending also grants allow_free_network', (
+    tester,
+  ) async {
+    final backend = _Backend();
+    await _pumpSources(tester, backend);
+    await tester.tap(find.byKey(AppKeys.sourcesPermissionsRow));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppKeys.grantAllPermissions));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byKey(AppKeys.grantConfirmSheet),
+        matching: find.text('Internet access for app scripts'),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(AppKeys.confirmGrant));
+    await tester.pumpAndSettle();
+    expect(backend.granted, containsAll(_Backend.requests.keys));
+  });
+
+  testWidgets('Settings overview drills down to background, installation and '
+      'devices', (tester) async {
+    tester.view.physicalSize = const Size(900, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(UpgradeAllApp(getter: DemoGetterAdapter()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppKeys.openSettings));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(AppKeys.settingsBackgroundRow), findsOneWidget);
+    expect(find.byKey(AppKeys.settingsInstallationRow), findsOneWidget);
+    expect(find.byKey(AppKeys.settingsDevicesRow), findsOneWidget);
+    expect(find.byKey(AppKeys.backgroundChecksSwitch), findsNothing);
+    expect(find.byKey(AppKeys.installerMethodTile), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(AppKeys.settingsShell),
+        matching: find.byType(ListView),
+      ),
+      findsNothing,
+    );
+
+    await tester.tap(find.byKey(AppKeys.settingsBackgroundRow));
+    await tester.pumpAndSettle();
+    expect(find.byKey(AppKeys.backgroundSettingsRoute), findsOneWidget);
+    expect(find.byType(BackgroundSettingsSection), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(AppKeys.settingsInstallationRow));
+    await tester.pumpAndSettle();
+    expect(find.byKey(AppKeys.installationSettingsRoute), findsOneWidget);
+    expect(find.byKey(AppKeys.installerMethodTile), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(AppKeys.settingsDevicesRow));
+    await tester.pumpAndSettle();
+    expect(find.byKey(AppKeys.devicesRoute), findsOneWidget);
+  });
+
+  testWidgets('tapping the detail permission banner grants network access', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(420, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      UpgradeAllApp(
+        getter: DemoGetterAdapter(),
+        initialDestination: ShellDestination.library,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(AppKeys.appRow('android/app/org.schabi.newpipe')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(AppKeys.appDetailRoute), findsOneWidget);
+    final banner = find.byKey(AppKeys.detailPermissionBanner);
+    expect(banner, findsOneWidget);
+    expect(find.text('Network access required'), findsOneWidget);
+
+    await tester.tap(banner);
+    await tester.pumpAndSettle();
+    expect(find.byKey(AppKeys.grantConfirmSheet), findsOneWidget);
+    await tester.tap(find.byKey(AppKeys.confirmGrant));
+    await tester.pumpAndSettle();
+    expect(find.text('Internet access allowed'), findsWidgets);
+
+    // Once granted, tapping opens permissions management.
+    await tester.tap(banner);
+    await tester.pumpAndSettle();
+    expect(find.byKey(AppKeys.permissionsRoute), findsOneWidget);
+  });
+}

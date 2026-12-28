@@ -1,0 +1,41 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/app_keys.dart';
+import '../../app/services.dart';
+import '../../data/provider_setup_rpc.dart';
+import '../../shared/widgets.dart';
+import 'provider_setup_section.dart';
+
+/// Secondary page for one provider: mode selection, setup / credentials,
+/// quick start, capabilities and provider-specific permissions.
+class ProviderDetailPage extends StatelessWidget {
+  const ProviderDetailPage({
+    super.key,
+    required this.client,
+    required this.descriptor,
+  });
+
+  final ProviderSetupRpcClient client;
+  final SetupDescriptor descriptor;
+
+  @override
+  Widget build(BuildContext context) {
+    final grants = AppServices.of(context).grants;
+    return Scaffold(
+      key: AppKeys.providerDetailRoute,
+      appBar: AppBar(title: Text(descriptor.displayName)),
+      body: ReadableWidth(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.only(top: 12, bottom: 32),
+          child: ListenableBuilder(
+            listenable: grants,
+            builder: (context, _) => ProviderSetupSection(
+              client: client,
+              onlyProviderId: descriptor.providerId,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
