@@ -5,6 +5,7 @@ import '../../app/services.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../legacy_migration_platform.dart';
+import '../../shared/upgradeall_logo.dart';
 
 class MigrationPage extends StatefulWidget {
   const MigrationPage({
@@ -164,7 +165,9 @@ class _MigrationPageState extends State<MigrationPage> {
   @override
   Widget build(BuildContext context) {
     if (_running && widget.onStartupComplete != null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(
+        body: Center(child: SpinningUpgradeAllLogo(spinning: true, size: 96)),
+      );
     }
     final canImportLegacyRoom = widget.getter.supportsLegacyRoomImport;
     return Scaffold(

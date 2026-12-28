@@ -13,6 +13,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../shared/device_segments.dart';
 import '../../shared/download_speed_estimator.dart';
 import '../../shared/expressive_progress.dart';
+import '../../shared/launch_logo.dart';
 import '../../shared/package_display.dart';
 import '../../shared/package_platform.dart';
 import '../../shared/update_eligibility.dart';
@@ -212,13 +213,19 @@ class _UpdatesPageState extends State<UpdatesPage> {
                 IconButton(
                   key: AppKeys.refreshUpdates,
                   tooltip: l10n.checkForUpdates,
-                  icon: const Icon(Icons.refresh),
+                  icon: RefreshLogoIcon(
+                    busy: snap.connectionState != ConnectionState.done,
+                  ),
                   onPressed: shell.reloadSnapshot,
                 ),
               ],
             );
-            return Scaffold(
-              key: AppKeys.homeRoute,
+            return InitialLoadReporter(
+              done:
+                  snap.connectionState == ConnectionState.done ||
+                  snap.hasError,
+              child: Scaffold(
+                key: AppKeys.homeRoute,
               body: CustomScrollView(
                 slivers: <Widget>[
                   if (selecting)
@@ -404,6 +411,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
                       label: Text(l10n.updateSelected(manualCount)),
                     )
                   : shellFab(context),
+              ),
             );
           },
         );

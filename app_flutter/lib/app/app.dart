@@ -9,6 +9,7 @@ import '../getter_adapter.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../legacy_migration_platform.dart';
 import '../shared/device_segments.dart';
+import '../shared/launch_logo.dart';
 import '../shared/window_size.dart';
 import 'app_settings.dart';
 import 'app_shell.dart';
@@ -75,6 +76,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
     widget.getter,
     hostBridge: widget.hostBridge,
   )..start();
+  final LaunchLogoController _launch = LaunchLogoController();
   late final SourcePermissionGrantStore _grants =
       widget.grants ?? SourcePermissionGrantStore();
 
@@ -143,6 +145,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
     if (widget.grants == null) _grants.dispose();
     _shell.dispose();
     _tasks.dispose();
+    _launch.dispose();
     super.dispose();
   }
 
@@ -166,7 +169,15 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
                   final useDynamic = _settings.useDynamicColor;
                   return MaterialApp(
                     navigatorKey: widget.navigatorKey,
-                    builder: (context, child) => AdaptiveWindow(child: child!),
+                    // The launch overlay lives above the navigator so the
+                    // spinning logo can fly into the Updates refresh button.
+                    builder: (context, child) => AdaptiveWindow(
+                      child: LaunchLogoHost(
+                        controller: _launch,
+                        startupPending: _starting,
+                        child: child!,
+                      ),
+                    ),
                     onGenerateTitle: (context) =>
                         AppLocalizations.of(context).appTitle,
                     debugShowCheckedModeBanner: false,
