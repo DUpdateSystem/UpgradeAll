@@ -446,7 +446,9 @@ void main() {
       '/data/getter/downloads/task-magisk/sui.zip',
     );
     expect(getter.installResults.single['status'], 'succeeded');
-    expect(find.text('Module installed. Reboot to activate it.'), findsWidgets);
+    expect(find.text(
+      'Module installed. Restart your device to activate it.',
+    ), findsWidgets);
   });
 
   testWidgets('failed install reports failure and shows the reason', (

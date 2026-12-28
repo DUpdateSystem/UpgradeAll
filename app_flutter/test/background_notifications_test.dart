@@ -9,6 +9,7 @@ import 'package:upgradeall/app/runtime_tasks_store.dart';
 import 'package:upgradeall/data/host_bridge_client.dart';
 import 'package:upgradeall/features/settings/background_settings_section.dart';
 import 'package:upgradeall/getter_adapter.dart';
+import 'package:upgradeall/l10n/gen/app_localizations.dart';
 import 'package:upgradeall/main.dart';
 
 const MethodChannel _channel = MethodChannel('net.xzos.upgradeall/host_bridge');
@@ -220,6 +221,8 @@ class _TasksAdapter extends FakeGetterAdapter {
 Future<void> _pumpSection(WidgetTester tester, _BackgroundHost host) async {
   await tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: ListView(
           children: <Widget>[BackgroundSettingsSection(hostBridge: host)],
@@ -337,7 +340,7 @@ void main() {
       await _pumpSection(tester, host);
 
       expect(find.byKey(AppKeys.backgroundSettings), findsOneWidget);
-      expect(find.text('Last check: 2 update(s) in 4 package(s)'), findsOneWidget);
+      expect(find.text('Last check: 2 updates in 4 apps'), findsOneWidget);
       expect(
         tester
             .widget<SwitchListTile>(find.byKey(AppKeys.backgroundChecksSwitch))
@@ -361,7 +364,7 @@ void main() {
 
       await tester.tap(find.byKey(AppKeys.backgroundIntervalDropdown));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Every 6 h').last);
+      await tester.tap(find.text('Every 6 hours').last);
       await tester.pumpAndSettle();
       expect(host.intervalHours, 6);
 

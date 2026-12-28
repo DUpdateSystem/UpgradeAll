@@ -6,8 +6,8 @@
   "navTasks": "Tasks",
   "navSources": "Sources",
   "settings": "Settings",
-  "addPackage": "Add package",
-  "updatesAvailable": "{count, plural, =0{All packages are up to date} =1{1 update available} other{{count} updates available}}",
+  "addPackage": "Add app",
+  "updatesAvailable": "{count, plural, =0{All apps are up to date} =1{1 update available} other{{count} updates available}}",
   "@updatesAvailable": {
     "placeholders": {
       "count": {
@@ -24,10 +24,10 @@
       }
     }
   },
-  "selectPackages": "Select packages",
+  "selectPackages": "Select apps",
   "selectAll": "Select all",
   "cancelSelection": "Cancel selection",
-  "selectedCount": "{count, plural, =0{Select packages} =1{1 selected} other{{count} selected}}",
+  "selectedCount": "{count, plural, =0{Select apps} other{{count} selected}}",
   "@selectedCount": {
     "placeholders": {
       "count": {
@@ -45,7 +45,7 @@
       }
     }
   },
-  "freeNetworkPermission": "Network access (allow_free_network)",
+  "freeNetworkPermission": "Internet access",
   "autoSelected": "Auto-selected by Update all",
   "checking": "Checking…",
   "queued": "Queued",
@@ -79,7 +79,7 @@
   "sectionPinned": "Pinned",
   "sectionAttention": "Needs attention",
   "sectionUpToDate": "Up to date",
-  "showUpToDate": "{count, plural, =1{Show 1 up-to-date package} other{Show {count} up-to-date packages}}",
+  "showUpToDate": "{count, plural, =1{Show 1 up-to-date app} other{Show {count} up-to-date apps}}",
   "@showUpToDate": {
     "placeholders": {
       "count": {
@@ -87,14 +87,14 @@
       }
     }
   },
-  "getterUnavailable": "Getter snapshot unavailable",
-  "startupDiagnostics": "Startup diagnostics",
+  "getterUnavailable": "Could not load your app list",
+  "startupDiagnostics": "Startup problems",
   "setUpInstalledApps": "Set up installed apps",
   "setUpInstalledAppsBody": "Choose installed apps for UpgradeAll to track",
   "importLegacy": "Import from UpgradeAll 0.x",
   "importLegacyBody": "Restore tracked apps and review migration reports",
   "legacyRecoveryNote": "Your old database and preferences are still on this device. Review source permissions, sign in again and re-enter your WebDAV password. Automatic installation and custom download settings were not migrated.",
-  "searchPackages": "Search packages",
+  "searchPackages": "Search apps",
   "filterAll": "All",
   "filterUpdates": "Updates",
   "filterPinned": "Pinned",
@@ -104,8 +104,8 @@
   "platformOther": "Other",
   "localDevice": "This device",
   "remoteDeviceOffline": "Offline",
-  "libraryEmpty": "No packages match",
-  "libraryEmptyBody": "Try another filter, or add a package.",
+  "libraryEmpty": "No apps match",
+  "libraryEmptyBody": "Try another filter, or add an app.",
   "installedVersionLine": "{installed} installed • {latest} available",
   "@installedVersionLine": {
     "placeholders": {
@@ -125,7 +125,7 @@
       }
     }
   },
-  "noCandidatesLine": "{installed} installed • no update candidates",
+  "noCandidatesLine": "{installed} installed • no newer version found",
   "@noCandidatesLine": {
     "placeholders": {
       "installed": {
@@ -137,7 +137,7 @@
   "versionUnknown": "unknown",
   "statusAvailable": "Update available",
   "statusUpToDate": "Up to date",
-  "statusNoCandidates": "No candidates",
+  "statusNoCandidates": "No newer version found",
   "statusNotInstalled": "Not installed",
   "pinnedTo": "Pinned to {version}",
   "@pinnedTo": {
@@ -149,23 +149,23 @@
   },
   "installedLabel": "Installed",
   "latestLabel": "Latest",
-  "repositoryLabel": "Repository",
-  "packageIdLabel": "Package ID",
+  "repositoryLabel": "Source",
+  "packageIdLabel": "App package name",
   "detailChangelog": "What's new",
   "detailVersions": "Versions",
   "detailSources": "Sources",
-  "detailDiagnostics": "Diagnostics",
+  "detailDiagnostics": "Things to check",
   "detailSecurity": "Security advisories",
   "noAdvisories": "No known advisories for the installed version",
   "networkAccessRequired": "Network access required",
-  "networkAccessRequiredBody": "This package's provider requests unrestricted network access (free_network).",
+  "networkAccessRequiredBody": "This app's update source needs internet access. Allow it so UpgradeAll can check for updates.",
   "update": "Update",
   "checkUpdate": "Check update",
   "pinVersion": "Pin version",
   "unpinVersion": "Unpin",
   "pinDialogTitle": "Pin to a version",
-  "pinDialogBody": "Getter will not offer updates beyond the pinned version.",
-  "noUpdateTask": "No update task available: {status}",
+  "pinDialogBody": "UpgradeAll will not suggest versions newer than the one you pin.",
+  "noUpdateTask": "No update is needed right now.",
   "@noUpdateTask": {
     "placeholders": {
       "status": {
@@ -173,7 +173,7 @@
       }
     }
   },
-  "submittedTask": "Queued task {taskId}",
+  "submittedTask": "Added to your tasks.",
   "@submittedTask": {
     "placeholders": {
       "taskId": {
@@ -181,8 +181,8 @@
       }
     }
   },
-  "apiMissing": "Not provided by getter yet",
-  "apiMissingBody": "Needs getter API: {api}",
+  "apiMissing": "Not available yet",
+  "apiMissingBody": "This information is not available yet.",
   "@apiMissingBody": {
     "placeholders": {
       "api": {
@@ -190,10 +190,10 @@
       }
     }
   },
-  "selectPackage": "Select a package to see details",
+  "selectPackage": "Select an app to see details",
   "tasksEmpty": "No tasks",
   "tasksEmptyBody": "Downloads and installs started from Updates appear here.",
-  "tasksUnavailable": "Runtime tasks unavailable",
+  "tasksUnavailable": "Tasks are not available right now",
   "tasksActive": "Active",
   "tasksFinished": "Finished",
   "cancel": "Cancel",
@@ -201,8 +201,8 @@
   "resume": "Resume",
   "retry": "Retry",
   "clearFinished": "Clear finished",
-  "sourcesRepositories": "Repositories & overlays",
-  "sourcesRepositoriesBody": "When packages share an ID, the higher-priority repository wins.",
+  "sourcesRepositories": "App sources",
+  "sourcesRepositoriesBody": "When the same app comes from several sources, the source listed higher wins.",
   "priority": "Priority {value}",
   "@priority": {
     "placeholders": {
@@ -211,14 +211,14 @@
       }
     }
   },
-  "sourcesProviders": "Providers",
-  "sourcesProvidersBody": "Lua providers that know how to check a source.",
-  "sourcesGenerate": "Generate packages",
-  "sourcesGenerateBody": "Scan installed apps, F-Droid or GitHub and create package entries",
-  "repositoryLocal": "Your local overrides",
-  "repositoryOfficial": "Official package catalog",
+  "sourcesProviders": "Source types",
+  "sourcesProvidersBody": "The kinds of websites and services UpgradeAll can check for updates.",
+  "sourcesGenerate": "Add apps automatically",
+  "sourcesGenerateBody": "Scan installed apps, F-Droid or GitHub and add them",
+  "repositoryLocal": "Added on this device",
+  "repositoryOfficial": "Official app catalog",
   "repositoryAutogen": "Generated from your device",
-  "repositoryOther": "Repository",
+  "repositoryOther": "Other source",
   "loading": "Loading…",
   "errorTitle": "Something went wrong",
   "settingsAppearance": "Appearance",
@@ -232,17 +232,17 @@
   "languageSystem": "Follow system",
   "settingsUpdates": "Updates",
   "backgroundChecks": "Background checks",
-  "backgroundChecksBody": "Every 6 hours, on unmetered networks",
+  "backgroundChecksBody": "Periodically check tracked apps for updates.",
   "notifyUpdates": "Notify about updates",
   "settingsData": "Data & migration",
   "logs": "Logs",
   "logsEmpty": "No logs yet",
   "settingsAbout": "About",
-  "aboutBody": "Package-manager style updater powered by getter",
+  "aboutBody": "Keeps your apps up to date, like an app store does.",
   "previewBadge": "Preview",
-  "addPackageInputLabel": "URL or package ID",
+  "addPackageInputLabel": "Link or app package name",
   "addPackageInputHint": "https://github.com/owner/repo · android/app/org.fdroid.fdroid",
-  "addPackageDetected": "Detected provider: {provider}",
+  "addPackageDetected": "Recognized source: {provider}",
   "@addPackageDetected": {
     "placeholders": {
       "provider": {
@@ -250,7 +250,7 @@
       }
     }
   },
-  "addPackageUnknown": "No provider recognises this yet",
+  "addPackageUnknown": "No source can recognize this yet",
   "addPackageContinue": "Continue",
   "addPackageOtherWays": "Other ways to add",
   "addScanInstalled": "Scan installed apps",
@@ -258,15 +258,21 @@
   "addFromGithub": "From a GitHub repository",
   "addFromGithubBody": "Track releases of owner/repo",
   "devices": "Devices",
-  "devicesBody": "Each device is a getter endpoint: this device, or a remote getter (e.g. a PC) exposing its JSON-RPC over the network.",
+  "devicesBody": "Each device runs its own copy of UpgradeAll: this phone, or another device such as a computer or spare phone that you connect to over the network.",
   "addDevice": "Add device",
   "deviceName": "Device name",
-  "deviceRpcUrl": "Getter RPC URL",
-  "localEndpoint": "Local (in-process)",
+  "deviceRpcUrl": "Device address",
+  "localEndpoint": "On this device",
   "removeDevice": "Remove device",
   "add": "Add",
   "deviceCount": "{count, plural, =1{1 device} other{{count} devices}}",
-  "@deviceCount": {"placeholders": {"count": {"type": "int"}}},
+  "@deviceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "grantAll": "Grant all",
   "grantAllPending": "Grant all pending",
   "authorizeAndUpdate": "Authorize and update",
@@ -277,7 +283,9 @@
   "revokePermission": "Revoke {name}",
   "@revokePermission": {
     "placeholders": {
-      "name": {"type": "String"}
+      "name": {
+        "type": "String"
+      }
     }
   },
   "grantBuiltinSources": "Grant built-in sources",
@@ -285,87 +293,156 @@
   "sourceRequestedPermissions": "Requested permissions",
   "sourceKindBuiltin": "Built-in",
   "sourceKindExtra": "Extra",
-  "settingsConfiguration": "Configuration & hooks",
-  "configurationTitle": "Configuration",
-  "configurationBody": "Schema-driven settings for make.conf, text-state lists, and hooks.",
-  "configRpcUnavailableTitle": "Getter RPC unavailable",
-  "configRpcUnavailableBody": "Connect to a live getter backend to edit configuration, hooks, or sync repositories.",
+  "settingsConfiguration": "Advanced settings & scripts",
+  "configurationTitle": "Advanced settings",
+  "configurationBody": "Update channels, download settings, app lists and custom scripts.",
+  "configRpcUnavailableTitle": "Settings are unavailable",
+  "configRpcUnavailableBody": "Connect to a running UpgradeAll service to change settings, manage scripts or sync sources.",
   "configModeSimple": "Simple",
   "configModeAdvanced": "Advanced",
   "configReadonly": "Read-only",
-  "configAdvancedCardTitle": "Advanced mode",
-  "configAdvancedCardBody": "{path} does not match the simple template. Simple controls are hidden to keep your Lua intact.",
-  "@configAdvancedCardBody": {"placeholders": {"path": {"type": "String"}}},
+  "configAdvancedCardTitle": "Advanced editing",
+  "configAdvancedCardBody": "{path} has been customized by hand, so the simple controls are hidden to keep your changes intact.",
+  "@configAdvancedCardBody": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "configOpenRawFile": "Open in editor",
   "configOpenFile": "Open file",
-  "configConflictBanner": "This file changed on disk (base_hash mismatch). Reload before saving.",
+  "configConflictBanner": "This file was changed somewhere else. Reload it before saving.",
   "configReload": "Reload",
   "configSave": "Save",
   "configSaved": "Saved {path}",
-  "@configSaved": {"placeholders": {"path": {"type": "String"}}},
-  "configRawEditorSlice2bNote": "Plain-text editor with base_hash conflict checking. Syntax highlighting & diagnostics arrive in the next editor upgrade.",
-  "configValidationErrors": "Validation diagnostics",
-  "configMakeConfSection": "make.conf.lua",
-  "configFilesSection": "Files & text state",
-  "configAcceptKeywords": "Channels (ACCEPT_KEYWORDS)",
-  "configFeatures": "Features (FEATURES)",
-  "configFeatureLocked": "Locked on by getter",
-  "configMakeOpts": "Concurrency (MAKEOPTS)",
+  "@configSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "configRawEditorSlice2bNote": "Plain-text editor that warns you if the file changed elsewhere.",
+  "configValidationErrors": "Problems found",
+  "configMakeConfSection": "General update settings",
+  "configFilesSection": "Settings files",
+  "configAcceptKeywords": "Update channels",
+  "configFeatures": "Extra options",
+  "configFeatureLocked": "Always on",
+  "configMakeOpts": "Parallel downloads and builds",
   "configMakeOptsOutOfRange": "Current value {raw} exceeds slider max {max} and is preserved untouched until you change it.",
-  "@configMakeOptsOutOfRange": {"placeholders": {"raw": {"type": "String"}, "max": {"type": "int"}}},
+  "@configMakeOptsOutOfRange": {
+    "placeholders": {
+      "raw": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "configMakeOptsCurrent": "Current: {raw}",
-  "@configMakeOptsCurrent": {"placeholders": {"raw": {"type": "String"}}},
-  "configMirrors": "Mirrors (GENTOO_MIRRORS)",
+  "@configMakeOptsCurrent": {
+    "placeholders": {
+      "raw": {
+        "type": "String"
+      }
+    }
+  },
+  "configMirrors": "Download mirrors",
   "configAddMirror": "Add mirror URL",
   "configProxySection": "Proxy",
-  "configHttpProxy": "http_proxy",
-  "configHttpsProxy": "https_proxy",
+  "configHttpProxy": "HTTP proxy",
+  "configHttpsProxy": "HTTPS proxy",
   "configSaveProxy": "Save proxy",
-  "configHooksTitle": "Hooks",
-  "configHooksBody": "Hook files always open in the editor. Toggle whole files or individual functions.",
-  "configHooksExposedPhases": "Exposed phases",
-  "configHooksEmpty": "No hook files found.",
+  "configHooksTitle": "Custom scripts",
+  "configHooksBody": "Scripts that run automatically at certain moments, such as after syncing sources or installing an app. You can turn whole files or single steps on and off.",
+  "configHooksExposedPhases": "Moments when scripts can run",
+  "configHooksEmpty": "No custom scripts yet.",
   "configHooksFileEnabled": "File enabled",
-  "configHooksFileHidden": "Disabled (dot-prefix)",
-  "configHooksMayAbort": "May abort",
-  "configEntriesEmpty": "No entries yet.",
-  "configAddAtom": "Add atom",
+  "configHooksFileHidden": "Turned off",
+  "configHooksMayAbort": "Can stop the operation",
+  "configEntriesEmpty": "Nothing here yet.",
+  "configAddAtom": "Add app",
   "configAddSet": "Add set",
   "configSetName": "Set name",
-  "configAtomLabel": "Atom (e.g. app/example)",
+  "configAtomLabel": "App package name (e.g. android/app/org.example)",
   "configTags": "Tags",
   "configAddTag": "Add tag",
   "configTagFavorite": "Favorite",
   "configNotes": "Notes",
   "configEditNote": "Edit note",
-  "configNoteHint": "Leave empty to clear note lines",
+  "configNoteHint": "Leave empty to remove the note",
   "configEntryVersion": "Version: {version}",
-  "@configEntryVersion": {"placeholders": {"version": {"type": "String"}}},
+  "@configEntryVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "configEntryPinned": "Pinned: {version}",
-  "@configEntryPinned": {"placeholders": {"version": {"type": "String"}}},
-  "configMaskNotice": "Mask rules block package versions and are separate from version pins.",
-  "configWorld": "World",
-  "configWorldSets": "World sets",
-  "configWorldSetsHint": "Groups tracked as @set entries in world_sets.",
-  "configRepoSync": "Sync repositories",
-  "configRepoSyncRunning": "Syncing repositories…",
+  "@configEntryPinned": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "configMaskNotice": "Ignored apps are skipped when checking for updates. This is separate from pinning a version.",
+  "configWorld": "Tracked apps",
+  "configWorldSets": "App groups",
+  "configWorldSetsHint": "Named groups of tracked apps.",
+  "configRepoSync": "Sync sources",
+  "configRepoSyncRunning": "Syncing sources…",
   "configRepoSyncDone": "Synced {synced} · Skipped {skipped} · Failed {failed}",
-  "@configRepoSyncDone": {"placeholders": {"synced": {"type": "int"}, "skipped": {"type": "int"}, "failed": {"type": "int"}}},
-  "configRepoSyncPartialFailure": "Some repositories failed to sync",
+  "@configRepoSyncDone": {
+    "placeholders": {
+      "synced": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "configRepoSyncPartialFailure": "Some sources failed to sync",
   "configRepoSyncSynced": "Synced",
   "configRepoSyncSkipped": "Skipped",
   "configRepoSyncFailed": "Failed",
   "configRepoSyncChanged": "Changed",
-  "configRepoSyncEmpty": "No repositories processed.",
+  "configRepoSyncEmpty": "No sources were synced.",
   "configLoadFailed": "Failed to load: {error}",
-  "@configLoadFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@configLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "configClose": "Close",
   "configCancel": "Cancel",
   "configDelete": "Delete",
   "configLine": "Line {line}",
-  "@configLine": {"placeholders": {"line": {"type": "int"}}},
+  "@configLine": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
   "configSavedFormatted": "Saved and formatted {path}",
-  "@configSavedFormatted": {"placeholders": {"path": {"type": "String"}}},
+  "@configSavedFormatted": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "configEditorUndo": "Undo",
   "configEditorRedo": "Redo",
   "configEditorWrap": "Wrap",
@@ -373,33 +450,60 @@
   "configEditorDocs": "Docs",
   "configEditorCheck": "Check",
   "configEditorFormatOnSave": "Format (U8)",
-  "configEditorFormatOnSaveNote": "Canonical U8 Lua formatting (2-space indent, 100 columns, double quotes, call parens, LF) is applied by getter on Save.",
+  "configEditorFormatOnSaveNote": "When you save, the file is tidied automatically (consistent indentation, quotes and line endings).",
   "configEditorNoDiagnostics": "No issues",
   "configEditorErrorCount": "{count, plural, =1{1 error} other{{count} errors}}",
-  "@configEditorErrorCount": {"placeholders": {"count": {"type": "int"}}},
+  "@configEditorErrorCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "configEditorWarningCount": "{count, plural, =1{1 warning} other{{count} warnings}}",
-  "@configEditorWarningCount": {"placeholders": {"count": {"type": "int"}}},
+  "@configEditorWarningCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "configEditorCursorPos": "Ln {line}, Col {column}",
-  "@configEditorCursorPos": {"placeholders": {"line": {"type": "int"}, "column": {"type": "int"}}},
+  "@configEditorCursorPos": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      }
+    }
+  },
   "configEditorNoCompletions": "No suggestions at cursor.",
-  "configEditorNoHover": "No docs for token at cursor.",
+  "configEditorNoHover": "No description for this spot.",
   "configEditorHoverType": "Type",
   "configEditorHoverDefault": "Default",
   "configEditorHoverInvariants": "Rules",
-  "configEditorSyntaxLua": "Lua",
-  "configEditorSyntaxIni": "INI",
-  "configEditorSyntaxDiff": "Diff",
-  "configEditorSyntaxPortage": "Portage",
+  "configEditorSyntaxLua": "Script",
+  "configEditorSyntaxIni": "Settings file",
+  "configEditorSyntaxDiff": "Changes",
+  "configEditorSyntaxPortage": "App list",
   "configEditorSyntaxPlain": "Plain text",
   "pending": "Pending…",
   "preparing": "Preparing…",
   "verifying": "Verifying…",
   "paused": "Paused",
   "etaRemaining": "{eta} left",
-  "@etaRemaining": {"placeholders": {"eta": {"type": "String"}}},
+  "@etaRemaining": {
+    "placeholders": {
+      "eta": {
+        "type": "String"
+      }
+    }
+  },
   "speedStalled": "Waiting for data…",
-  "setupSectionTitle": "Provider setup",
-  "setupSectionBody": "All built-in and third-party Lua sources share the same privacy-first setup flow. Secrets stay in host secure storage.",
+  "setupSectionTitle": "Source setup",
+  "setupSectionBody": "Set up built-in and third-party sources. Signing in is optional, and saved passwords stay in secure storage on this device.",
   "setupPrivacyNone": "No account",
   "setupPrivacyAnonymous": "Anonymous",
   "setupPrivacyAccount": "Account",
@@ -411,25 +515,61 @@
   "setupStateUnavailable": "Unavailable",
   "setupStateError": "Error",
   "setupRetryAfter": "Retry in {seconds}s",
-  "@setupRetryAfter": {"placeholders": {"seconds": {"type": "int"}}},
+  "@setupRetryAfter": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "setupRecommended": "Recommended",
   "setupQuickStart": "Quick enable",
-  "setupConfigure": "Configure",
-  "setupSwitchMode": "Switch mode",
+  "setupConfigure": "Set up",
+  "setupSwitchMode": "Change sign-in method",
   "setupReset": "Reset",
   "setupResetConfirmTitle": "Reset {provider}?",
-  "@setupResetConfirmTitle": {"placeholders": {"provider": {"type": "String"}}},
-  "setupResetConfirmBody": "Clears stored credentials and resets the provider setup state.",
+  "@setupResetConfirmTitle": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "setupResetConfirmBody": "Clears saved sign-in details and resets this source.",
   "setupResetDone": "{provider} reset",
-  "@setupResetDone": {"placeholders": {"provider": {"type": "String"}}},
+  "@setupResetDone": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
   "setupQuickStartDone": "{provider} is ready",
-  "@setupQuickStartDone": {"placeholders": {"provider": {"type": "String"}}},
-  "setupThirdPartyBadge": "Lua module",
-  "setupEmpty": "No setup providers reported by getter.",
-  "setupLoadFailed": "Failed to load setup providers: {error}",
-  "@setupLoadFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@setupQuickStartDone": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "setupThirdPartyBadge": "Third-party",
+  "setupEmpty": "No sources can be set up right now.",
+  "setupLoadFailed": "Could not load source setup: {error}",
+  "@setupLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "setupStepRunning": "Running {action}…",
-  "@setupStepRunning": {"placeholders": {"action": {"type": "String"}}},
+  "@setupStepRunning": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
   "setupStepRun": "Run",
   "setupFieldRequired": "This field is required.",
   "setupFieldInvalidPattern": "Value does not match the required format.",
@@ -442,9 +582,21 @@
   "setupWebLoginUnavailable": "In-app WebView login is not available on this host. Copy the URL to finish externally, then continue.",
   "setupDeviceCodeLabel": "Verification code",
   "setupDeviceExpiresIn": "Expires in {seconds}s",
-  "@setupDeviceExpiresIn": {"placeholders": {"seconds": {"type": "int"}}},
+  "@setupDeviceExpiresIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "setupDevicePollInterval": "Checks every {seconds}s",
-  "@setupDevicePollInterval": {"placeholders": {"seconds": {"type": "int"}}},
+  "@setupDevicePollInterval": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "setupHostCapabilityOptional": "Optional",
   "setupHostCapabilityCheck": "Check capability",
   "setupHostCapabilityGranted": "Available on this host",
@@ -452,38 +604,77 @@
   "setupChoiceRequired": "Select an option to continue.",
   "setupRetry": "Retry",
   "setupUseFallback": "Switch to {mode}",
-  "@setupUseFallback": {"placeholders": {"mode": {"type": "String"}}},
+  "@setupUseFallback": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
   "setupDone": "Done",
   "setupClose": "Close",
   "setupPreferences": "Preferences",
   "setupCapabilities": "Capabilities",
-  "setupActiveMode": "Active mode",
+  "setupActiveMode": "Current sign-in method",
   "setupErrorCode": "Error code: {code}",
-  "@setupErrorCode": {"placeholders": {"code": {"type": "String"}}},
-  "setupStoredSecretsNotice": "Credentials are sent straight to secure host storage and never exposed to Lua.",
+  "@setupErrorCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "setupStoredSecretsNotice": "Passwords and sign-in keys go straight into secure storage on this device and are never written to plain settings files.",
   "setupRefresh": "Refresh",
-  "logsEmptyBody": "Runtime logs from getter appear here after checks, downloads and syncs.",
-  "logsUnavailable": "Runtime logs need a getter connection that supports runtime.logs.",
+  "logsEmptyBody": "Activity from update checks, downloads and syncs appears here.",
+  "logsUnavailable": "Activity logs are not available on this connection.",
   "logsRefresh": "Reload logs",
   "logsTail": "Load new logs",
   "logsCopy": "Copy logs",
   "logsClear": "Clear logs",
-  "logsClearConfirmTitle": "Clear runtime logs?",
-  "logsClearConfirmBody": "This removes every entry from getter's in-memory log buffer.",
+  "logsClearConfirmTitle": "Clear logs?",
+  "logsClearConfirmBody": "This removes every log message stored in memory.",
   "logsCancel": "Cancel",
-  "logsCleared": "Cleared {count} log entries",
-  "@logsCleared": {"placeholders": {"count": {"type": "int"}}},
-  "logsCopied": "Copied {count} log entries",
-  "@logsCopied": {"placeholders": {"count": {"type": "int"}}},
+  "logsCleared": "Cleared {count, plural, =1{1 log message} other{{count} log messages}}",
+  "@logsCleared": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "logsCopied": "Copied {count, plural, =1{1 log message} other{{count} log messages}}",
+  "@logsCopied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "logsLevelAll": "All",
-  "logsLevelInfo": "Info+",
-  "logsLevelWarn": "Warn+",
-  "logsLevelError": "Error",
+  "logsLevelInfo": "Info & above",
+  "logsLevelWarn": "Warnings & errors",
+  "logsLevelError": "Errors only",
   "logsSearchHint": "Filter by target, message or fields",
   "logsStats": "{buffered} of {capacity} buffered",
-  "@logsStats": {"placeholders": {"buffered": {"type": "int"}, "capacity": {"type": "int"}}},
+  "@logsStats": {
+    "placeholders": {
+      "buffered": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
   "logsDropped": "{count} dropped since last poll",
-  "@logsDropped": {"placeholders": {"count": {"type": "int"}}},
+  "@logsDropped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "logsLoadFailed": "Could not load logs",
   "logsRetry": "Retry",
   "logsNoMatch": "No logs match the current filters",
@@ -493,7 +684,7 @@
   "magiskNoTracked": "No tracked Magisk modules.",
   "magiskRefresh": "Refresh installed modules",
   "magiskUnavailableTitle": "Installed modules unavailable",
-  "magiskUnavailableBody": "Installed Magisk/KernelSU/APatch modules can only be listed on a rooted Android device with a module manager. Tracked Magisk packages are still shown above.",
+  "magiskUnavailableBody": "Installed Magisk/KernelSU/APatch modules can only be listed on a rooted Android device with a module manager. Tracked Magisk modules are still shown above.",
   "magiskInstalledEmpty": "No Magisk modules are installed.",
   "magiskAllInstalledTracked": "Every installed module is already tracked.",
   "magiskInstalledOnDevice": "Installed",
@@ -501,82 +692,884 @@
   "magiskDisabled": "Disabled",
   "magiskPendingReboot": "Pending reboot",
   "magiskRemoveMarked": "Marked for removal",
-  "magiskNotTracked": "Not tracked by getter",
-  "trackingOptionsTitle": "Tracking options",
-  "trackingUnavailable": "Tracking options need getter's configuration RPC, which this getter connection does not provide.",
-  "trackingLoadFailed": "Could not load tracking options",
-  "trackingNotTracked": "This package is not in world or a selected set, so it has no tracking options.",
+  "magiskNotTracked": "Not tracked",
+  "trackingOptionsTitle": "Update preferences",
+  "trackingUnavailable": "Update preferences are not available on this connection.",
+  "trackingLoadFailed": "Could not load update preferences",
+  "trackingNotTracked": "This app is not being tracked, so it has no update preferences.",
   "trackingSaveFailed": "Could not save: {error}",
-  "@trackingSaveFailed": {"placeholders": {"error": {"type": "String"}}},
-  "trackingPinTitle": "Pin local baseline version",
-  "trackingPinBody": "Writes # pin-version on the tracked entry. It overrides the local version used as the comparison baseline; it does not lock updates to that version.",
-  "trackingPinLabel": "Baseline version",
-  "trackingPinSet": "Set baseline",
-  "trackingPinClear": "Clear baseline",
+  "@trackingSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingPinTitle": "Set the current version manually",
+  "trackingPinBody": "If UpgradeAll cannot read this app's installed version correctly, enter the version you have now. UpgradeAll will compare against it when looking for updates. This does not stop updates.",
+  "trackingPinLabel": "Current version",
+  "trackingPinSet": "Save version",
+  "trackingPinClear": "Use detected version",
   "trackingPinInvalid": "Enter a version without spaces.",
-  "trackingEntryMissing": "The tracked entry could not be located in world or sets.",
-  "trackingBetaTitle": "Accept beta versions (~beta)",
-  "trackingBetaBody": "Adds ~beta to package.accept_keywords for this package.",
-  "trackingPrereleaseTitle": "Accept prereleases (~prerelease)",
-  "trackingPrereleaseBody": "Adds ~prerelease to package.accept_keywords for this package. Beta and prerelease are separate keywords.",
-  "trackingMaskTitle": "Ignore updates (package.mask)",
-  "trackingMaskBody": "Masks this package in package.mask so its versions are ignored. This is different from pinning a baseline.",
-  "trackingMaskInherited": "This package is masked by a rule that is not a package.mask entry for it; edit package.mask in the editor.",
+  "trackingEntryMissing": "Could not find where this app is tracked.",
+  "trackingBetaTitle": "Include beta versions",
+  "trackingBetaBody": "Also offer beta versions of this app as updates.",
+  "trackingPrereleaseTitle": "Include preview versions",
+  "trackingPrereleaseBody": "Also offer preview (pre-release) versions of this app. Beta and preview versions are chosen separately.",
+  "trackingMaskTitle": "Ignore updates for this app",
+  "trackingMaskBody": "Stop offering updates for this app. You can turn this off again at any time.",
+  "trackingMaskInherited": "Updates for this app are ignored because of a general rule. Change it in the text editor.",
   "trackingTagsLabel": "Tags",
-  "trackingTagsHelp": "Comma-separated tags on the world entry (# tags:).",
+  "trackingTagsHelp": "Separate tags with commas.",
   "trackingNoteLabel": "Note",
   "trackingSaveTagsNotes": "Save tags & note",
-  "trackingOpenInEditor": "Open in Lua editor",
-  "trackingAdvancedFile": "{path} is an advanced file",
-  "@trackingAdvancedFile": {"placeholders": {"path": {"type": "String"}}},
-  "trackingAdvancedBody": "Simple controls are hidden for advanced files. Edit it in the Lua editor.",
-  "discoverTitle": "Discover packages",
+  "trackingOpenInEditor": "Open in text editor",
+  "trackingAdvancedFile": "The settings for {path} were customized by hand",
+  "@trackingAdvancedFile": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingAdvancedBody": "Simple controls are hidden for hand-edited settings. Change them in the text editor.",
+  "discoverTitle": "Discover apps",
   "discoverReload": "Reload",
-  "discoverSearchHint": "Search repository packages",
+  "discoverSearchHint": "Search apps from your sources",
   "discoverCategoryCoolapk": "CoolApk",
   "discoverTrack": "Track",
   "discoverUntrack": "Untrack",
   "discoverTrackedBadge": "Tracked",
   "discoverTracked": "Now tracking {name}",
-  "@discoverTracked": {"placeholders": {"name": {"type": "String"}}},
+  "@discoverTracked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "discoverUntracked": "Stopped tracking {name}",
-  "@discoverUntracked": {"placeholders": {"name": {"type": "String"}}},
-  "discoverResultCount": "{visible} of {total} packages",
-  "@discoverResultCount": {"placeholders": {"visible": {"type": "int"}, "total": {"type": "int"}}},
-  "discoverNoMatches": "No packages match",
-  "discoverEmptyTitle": "No repository packages yet",
-  "discoverEmptyBody": "Add and sync the official Lua package repository to browse its packages.",
-  "discoverEmptyConfiguredBody": "The official repository is configured, but no packages were found. Sync it, then reload.",
-  "discoverUnavailableTitle": "Repository browsing unavailable",
-  "discoverUnavailableBody": "This getter connection cannot list repository packages.",
-  "discoverLoadFailed": "Could not load repository packages",
-  "discoverOfficialTitle": "Official Lua package repository",
-  "discoverOfficialBody": "Add DUpdateSystem/UpgradeAll-rules to etc/portage/repos.conf and sync it.",
-  "discoverOfficialConfigured": "Configured",
-  "discoverOfficialConfiguredBody": "Configured as repository {alias}.",
-  "@discoverOfficialConfiguredBody": {"placeholders": {"alias": {"type": "String"}}},
+  "@discoverUntracked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverResultCount": "{visible} of {total} apps",
+  "@discoverResultCount": {
+    "placeholders": {
+      "visible": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "discoverNoMatches": "No apps match",
+  "discoverEmptyTitle": "No apps from your sources yet",
+  "discoverEmptyBody": "Add and sync the official app source to browse its apps.",
+  "discoverEmptyConfiguredBody": "The official source is set up, but no apps were found. Sync it, then reload.",
+  "discoverUnavailableTitle": "Cannot browse sources",
+  "discoverUnavailableBody": "This connection cannot list apps from your sources.",
+  "discoverLoadFailed": "Could not load apps from your sources",
+  "discoverOfficialTitle": "Official app source",
+  "discoverOfficialBody": "Add the official UpgradeAll app source (DUpdateSystem/UpgradeAll-rules) and sync it.",
+  "discoverOfficialConfigured": "Added",
+  "discoverOfficialConfiguredBody": "Added as source {alias}.",
+  "@discoverOfficialConfiguredBody": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
   "discoverOfficialAdd": "Add & sync",
   "discoverOfficialSync": "Sync",
   "discoverOfficialAdded": "Added and synced {alias}",
-  "@discoverOfficialAdded": {"placeholders": {"alias": {"type": "String"}}},
+  "@discoverOfficialAdded": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
   "discoverOfficialSynced": "Synced {alias}",
-  "@discoverOfficialSynced": {"placeholders": {"alias": {"type": "String"}}},
+  "@discoverOfficialSynced": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
   "discoverOfficialSyncFailed": "Sync of {alias} failed: {error}",
-  "@discoverOfficialSyncFailed": {"placeholders": {"alias": {"type": "String"}, "error": {"type": "String"}}},
+  "@discoverOfficialSyncFailed": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "discoverRepoSynced": "synced",
   "discoverRepoNotSynced": "not synced",
   "discoverRepoBranch": "branch {branch}",
-  "@discoverRepoBranch": {"placeholders": {"branch": {"type": "String"}}},
-  "discoverRepoBranchMismatch": "Checked out {actual}, but sync-git-branch is {expected}. Sync to switch.",
-  "@discoverRepoBranchMismatch": {"placeholders": {"actual": {"type": "String"}, "expected": {"type": "String"}}},
-  "discoverRepoPackageCount": "{count} packages",
-  "@discoverRepoPackageCount": {"placeholders": {"count": {"type": "int"}}},
-  "discoverInvalidPackages": "{count} invalid packages",
-  "@discoverInvalidPackages": {"placeholders": {"count": {"type": "int"}}},
-  "discoverBrowse": "Browse repository packages",
-  "discoverBrowseBody": "Discover packages from configured Lua repositories and track them.",
+  "@discoverRepoBranch": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverRepoBranchMismatch": "This source is on {actual}, but it is set to follow {expected}. Sync to switch.",
+  "@discoverRepoBranchMismatch": {
+    "placeholders": {
+      "actual": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverRepoPackageCount": "{count, plural, =1{1 app} other{{count} apps}}",
+  "@discoverRepoPackageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "discoverInvalidPackages": "{count, plural, =1{1 app could not be read} other{{count} apps could not be read}}",
+  "@discoverInvalidPackages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "discoverBrowse": "Browse apps from sources",
+  "discoverBrowseBody": "Find apps in the sources you have added and track them.",
   "setupPermissionsGranted": "Permissions granted",
   "setupPermissionsPending": "{count} permissions pending",
-  "@setupPermissionsPending": {"placeholders": {"count": {"type": "int"}}},
-  "setupReviewPermissions": "Review permissions"
+  "@setupPermissionsPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "setupReviewPermissions": "Review permissions",
+  "backupTitle": "Backup & restore",
+  "backupEntryBody": "Save your settings and tracked apps to a file or a WebDAV server, or restore them",
+  "backgroundSection": "Background & notifications",
+  "backgroundLoading": "Loading background check settings…",
+  "backgroundAndroidOnly": "Periodic background checks and notifications are available on Android.",
+  "backgroundInterval": "Check interval",
+  "backgroundEveryHours": "{hours, plural, =1{Every hour} other{Every {hours} hours}}",
+  "@backgroundEveryHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "backgroundWifiOnly": "Wi-Fi only",
+  "backgroundWifiOnlyBody": "Only run background checks on unmetered networks.",
+  "backgroundChargingOnly": "Only while charging",
+  "backgroundNotify": "Notify about updates",
+  "backgroundNotifyBody": "Show a notification when a background check finds updates.",
+  "backgroundNotifications": "Notifications",
+  "backgroundNotificationsAllowed": "Allowed",
+  "backgroundNotificationsBlocked": "Blocked",
+  "backgroundNotificationsAllowedBody": "UpgradeAll can show update and download notifications.",
+  "backgroundNotificationsBlockedBody": "Notifications are blocked. Background checks still run, but no notification is shown.",
+  "backgroundAllow": "Allow",
+  "backgroundWaiting": "Waiting…",
+  "backgroundRunNow": "Check now",
+  "backgroundRunNowBody": "Run a single update check in the background.",
+  "backgroundRunScheduled": "Background check scheduled. Results appear as a notification.",
+  "backgroundRunUnavailable": "Background checks are not available on this platform.",
+  "backgroundLastCheck": "{updates, plural, =0{Last check: no updates} =1{Last check: 1 update} other{Last check: {updates} updates}} in {checked, plural, =1{1 app} other{{checked} apps}}",
+  "@backgroundLastCheck": {
+    "placeholders": {
+      "updates": {
+        "type": "int"
+      },
+      "checked": {
+        "type": "int"
+      }
+    }
+  },
+  "backgroundLastCheckFailed": "Last check failed: {error}",
+  "@backgroundLastCheckFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "installSection": "Installation",
+  "installMethodTitle": "How to install apps",
+  "installMethodSystem": "System installer",
+  "installMethodShizuku": "Shizuku",
+  "installMethodRoot": "Root",
+  "installMethodSystemBody": "Android asks you to confirm each install.",
+  "installMethodShizukuBody": "Installs without tapping confirm, using the Shizuku app. No root needed.",
+  "installMethodRootBody": "Installs silently using root access.",
+  "installShizukuNotReady": "Shizuku is selected, but it is not ready yet.",
+  "installShizukuNotReadyDetail": "Shizuku is selected, but it is not ready yet: {detail}",
+  "@installShizukuNotReadyDetail": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "installRootNotReady": "Root is selected, but root access is not available. Installs will fail until root access is granted.",
+  "installShizukuTitle": "Shizuku",
+  "installRootTitle": "Root access",
+  "installShizukuUnavailable": "Shizuku status is not available on this platform.",
+  "installGrant": "Grant",
+  "statusReady": "Ready",
+  "statusPermissionRequired": "Permission needed",
+  "statusPermissionDenied": "Permission denied",
+  "statusNotRunning": "Not running",
+  "statusAvailableLabel": "Available",
+  "statusUnavailableLabel": "Unavailable",
+  "statusUnknown": "Unknown",
+  "shizukuReady": "Shizuku is ready.",
+  "shizukuReadyRoot": "Shizuku is ready (running with root).",
+  "shizukuPermissionDenied": "Shizuku permission was denied. Allow UpgradeAll in the Shizuku app.",
+  "shizukuPermissionRequired": "Shizuku is running. Grant UpgradeAll permission to install with Shizuku.",
+  "shizukuNotRunning": "Shizuku is installed but not running. Start Shizuku and try again.",
+  "shizukuNotInstalled": "Shizuku is not installed.",
+  "installAutoDelete": "Delete downloaded file after install",
+  "installAutoDeleteBody": "Only downloaded install files saved by UpgradeAll in its own download cache are removed, and only after a successful install.",
+  "deviceEdit": "Edit device",
+  "deviceEditAction": "Edit",
+  "deviceViewPackages": "View apps",
+  "deviceAddressHelp": "Enter host:port, tcp://host:port or http(s)://host:port",
+  "deviceTokenLabel": "Access password (optional)",
+  "deviceTokenHelp": "Only needed if the other device requires a password. Stored securely on this device.",
+  "deviceTestConnection": "Test connection",
+  "deviceInvalidAddress": "Enter a valid device address, for example tcp://192.168.1.20:7420.",
+  "deviceNameRequired": "Enter a device name.",
+  "deviceConnectedCount": "Connected: {count, plural, =0{no tracked apps} =1{1 tracked app} other{{count} tracked apps}}.",
+  "@deviceConnectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deviceConnectedCountShort": "Connected · {count, plural, =0{no tracked apps} =1{1 tracked app} other{{count} tracked apps}}",
+  "@deviceConnectedCountShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deviceUnreachable": "Could not connect: {reason}",
+  "@deviceUnreachable": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceUnreachableShort": "Could not connect · {reason}",
+  "@deviceUnreachableShort": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceUnknownError": "unknown error",
+  "deviceInvalidEndpointStatus": "Invalid device address.",
+  "deviceNotTested": "Not tested yet.",
+  "deviceNoPackages": "No tracked apps on this device.",
+  "close": "Close",
+  "save": "Save",
+  "backupLocalSection": "Backup to a file",
+  "backupLocalBody": "Saves your settings, sources, custom scripts and tracked apps. Passwords, sign-in keys and other secrets are kept in secure storage on this device and are left out of backups for your safety.",
+  "backupExport": "Export backup",
+  "backupRestoreFile": "Restore from file",
+  "backupNeedsService": "Backup is not available because the UpgradeAll service is not connected.",
+  "restoreNeedsService": "Restore is not available because the UpgradeAll service is not connected.",
+  "backupNothingToSave": "There is nothing to back up yet.",
+  "backupReadFailed": "Could not read your settings: {error}",
+  "@backupReadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "backupSaved": "Backup saved ({count, plural, =1{1 file} other{{count} files}}).",
+  "@backupSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupExportCancelled": "Export cancelled.",
+  "backupExportFailed": "Export failed.",
+  "backupTextTitle": "Backup ({count, plural, =1{1 file} other{{count} files}})",
+  "@backupTextTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupTextNote": "Choosing a file is only available on Android. Copy this backup text and save it somewhere safe.",
+  "backupPasteTitle": "Paste backup",
+  "backupPasteHint": "Paste the contents of an UpgradeAll backup file",
+  "continueAction": "Continue",
+  "restoreCancelled": "Restore cancelled.",
+  "restoreOpenFailed": "Could not open the backup file.",
+  "restoreConfirmTitle": "Restore backup?",
+  "restoreConfirmBody": "{source} contains {count, plural, =1{1 file} other{{count} files}}{created}.\n\nRestoring replaces the matching settings on this device. Settings that are not in the backup are kept.",
+  "@restoreConfirmBody": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "created": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreCreatedAt": " (created {date})",
+  "@restoreCreatedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreAction": "Restore",
+  "restoreSourceFile": "The backup",
+  "restoreSourceWebdav": "The WebDAV backup {name}",
+  "@restoreSourceWebdav": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreDone": "Restored {count, plural, =1{1 file} other{{count} files}}.",
+  "@restoreDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restorePartial": "Restored {restored, plural, =1{1 file} other{{restored} files}}, {failed, plural, =1{1 failed} other{{failed} failed}}: {details}",
+  "@restorePartial": {
+    "placeholders": {
+      "restored": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      },
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "backupInvalidEmpty": "The file is empty.",
+  "backupInvalidTooLarge": "The backup file is too large.",
+  "backupInvalidJson": "This is not a valid UpgradeAll backup (the file is damaged or not a backup).",
+  "backupInvalidFormat": "This is not a valid UpgradeAll backup.",
+  "backupInvalidNotBackup": "This file is not an UpgradeAll backup.",
+  "backupInvalidVersion": "This backup was made by a newer version of UpgradeAll (version {version}). Update UpgradeAll and try again.",
+  "@backupInvalidVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "backupInvalidNoFiles": "The backup has no file list.",
+  "backupInvalidBadEntry": "The backup contains damaged content.",
+  "backupInvalidEntryFields": "The backup contains a part without a path or content.",
+  "backupInvalidPath": "The backup contains a file that does not belong to UpgradeAll settings: {path}",
+  "@backupInvalidPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "backupInvalidDuplicate": "The backup lists {path} twice.",
+  "@backupInvalidDuplicate": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "backupInvalidEmptyFiles": "The backup contains no files.",
+  "webdavSection": "WebDAV (online storage)",
+  "webdavUnavailable": "WebDAV backup is only available in the Android app.",
+  "webdavUrl": "Server address",
+  "webdavPath": "Folder on the server (optional)",
+  "webdavFilename": "Backup file name",
+  "webdavUsername": "Username (optional)",
+  "webdavPassword": "Password (optional)",
+  "webdavPasswordStored": "A password is saved securely on this device. Leave empty to keep it.",
+  "webdavPasswordNotStored": "Saved securely on this device.",
+  "webdavRemovePassword": "Remove saved password",
+  "webdavUpload": "Back up to WebDAV",
+  "webdavRestore": "Restore from WebDAV",
+  "webdavList": "Show backups",
+  "webdavSaved": "WebDAV settings saved.",
+  "webdavPasswordRemoved": "Saved WebDAV password removed.",
+  "webdavConnected": "Connected to the WebDAV server.",
+  "webdavConnectFailed": "Could not connect to the WebDAV server.",
+  "webdavUploaded": "Backup uploaded ({count, plural, =1{1 file} other{{count} files}}).",
+  "@webdavUploaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "webdavUploadFailed": "WebDAV upload failed.",
+  "webdavDownloadFailed": "Could not download the backup from WebDAV.",
+  "webdavListFailed": "Could not list WebDAV backups.",
+  "webdavNoBackups": "No backups found in the WebDAV folder.",
+  "webdavFoundBackups": "{count, plural, =1{1 backup found. Tap it to restore it.} other{{count} backups found. Tap one to restore it.}}",
+  "@webdavFoundBackups": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "configFileMakeConf": "General update settings",
+  "configFileMakeConfBody": "Update channels, extra options, mirrors and proxies",
+  "configFileMakeGlobals": "Default settings",
+  "configFileMakeGlobalsBody": "Built-in defaults used when you have not changed a setting",
+  "configFileMakeDefaults": "Default settings",
+  "configFileMakeDefaultsBody": "Defaults supplied by the selected default settings",
+  "configFileEnv": "Environment settings",
+  "configFileEnvBody": "Extra settings passed to downloads and scripts",
+  "configFileBashrc": "Install scripts",
+  "configFileBashrcBody": "Scripts that run while an app is being prepared or installed",
+  "configFileEnvHook": "Per-app environment scripts",
+  "configFileEnvHookBody": "Scripts that change settings for specific apps",
+  "configFilePostsync": "After-sync scripts",
+  "configFilePostsyncBody": "Scripts that run after sources are synced",
+  "configFileRepoPostsync": "Source-specific after-sync scripts",
+  "configFileRepoPostsyncBody": "Scripts that a source runs after it is synced",
+  "configFilePatch": "Patches",
+  "configFilePatchBody": "Custom changes applied to apps before installing",
+  "configFilePackageMask": "Ignored apps",
+  "configFilePackageMaskBody": "Apps and versions that are skipped when checking for updates",
+  "configFilePackageUnmask": "No-longer-ignored apps",
+  "configFilePackageUnmaskBody": "Apps that should get updates again even if a general rule ignores them",
+  "configFileAcceptKeywords": "Per-app update channels",
+  "configFileAcceptKeywordsBody": "Which release channels each app accepts, such as beta versions",
+  "configFilePackageUse": "Per-app options",
+  "configFilePackageUseBody": "Options that apply to specific apps only",
+  "configFilePackageEnv": "Per-app settings",
+  "configFilePackageEnvBody": "Settings files used for specific apps only",
+  "configFilePackageLicense": "Per-app licenses",
+  "configFilePackageLicenseBody": "Which licenses are accepted for specific apps",
+  "configFileMirrors": "Download mirrors",
+  "configFileMirrorsBody": "Alternative download servers",
+  "configFileWorldBody": "The apps UpgradeAll keeps up to date",
+  "configFileWorldSetsBody": "Groups of tracked apps",
+  "configFileSet": "App group: {name}",
+  "@configFileSet": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "configFileSetBody": "Apps in this group",
+  "configFileReposConf": "App sources",
+  "configFileReposConfBody": "Where app lists are downloaded from",
+  "configFilePermissions": "Source permissions",
+  "configFilePermissionsBody": "Which permissions you have allowed for sources and scripts",
+  "configFileOther": "Other settings file",
+  "configKeywordStable": "Stable releases",
+  "configKeywordBeta": "Beta releases",
+  "configKeywordPrerelease": "Preview releases",
+  "configKeywordAll": "All channels",
+  "configFeatureUserpriv": "Run builds with limited permissions",
+  "configFeatureTest": "Run app tests when building",
+  "configFeatureUnknownWarn": "Warn about unknown options",
+  "hookPhasePkgPretend": "Before checking an install",
+  "hookPhasePkgSetup": "Before preparing an install",
+  "hookPhasePkgNofetch": "When a download is missing",
+  "hookPhaseSrcUnpack": "While unpacking",
+  "hookPhaseSrcPrepare": "While preparing files",
+  "hookPhaseSrcInstall": "While installing files",
+  "hookPhasePkgPreinst": "Just before installing",
+  "hookPhasePkgPostinst": "Just after installing",
+  "hookPhasePostsync": "After syncing sources",
+  "hookPhaseRepoPostsync": "After syncing a source",
+  "hookErrors": "{count, plural, =1{1 error} other{{count} errors}}",
+  "@hookErrors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diagSeverityError": "Error",
+  "diagSeverityWarning": "Warning",
+  "diagSeverityInfo": "Info",
+  "diagPosition": "Line {line}, column {column}",
+  "@diagPosition": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      }
+    }
+  },
+  "configMessageUnknown": "UpgradeAll reported a problem with this file.",
+  "cfgMsgConfigAcceptKeywordsDescription": "Which release channels to accept, such as stable, beta or preview versions.",
+  "cfgMsgConfigAcceptLicenseDescription": "Which licenses are accepted.",
+  "cfgMsgConfigDistdirDescription": "Folder where downloaded files are stored.",
+  "cfgMsgConfigEmergeDefaultOptsDescription": "Default options used when installing.",
+  "cfgMsgConfigFeaturesDescription": "Extra options that change how installs and builds run.",
+  "cfgMsgConfigFeaturesTestDescription": "Run the app tests while building.",
+  "cfgMsgConfigFeaturesUnknownFeaturesWarnDescription": "Warn when an option is not recognized.",
+  "cfgMsgConfigFeaturesUserprivDescription": "Run builds with limited permissions for safety.",
+  "cfgMsgConfigGentooMirrorsDescription": "Alternative servers used for downloads.",
+  "cfgMsgConfigMakeoptsDescription": "How many jobs can run at the same time.",
+  "cfgMsgConfigNotesDescription": "A personal note attached to a tracked app.",
+  "cfgMsgConfigPortageLogdirDescription": "Folder where build logs are stored.",
+  "cfgMsgConfigPortageTmpdirDescription": "Folder used for temporary files while building.",
+  "cfgMsgConfigReposConfPriorityDescription": "When sources overlap, the one with the higher priority wins.",
+  "cfgMsgConfigReposConfSyncHooksOnlyOnChangeDescription": "Run after-sync scripts only when the source actually changed.",
+  "cfgMsgConfigTagsDescription": "Labels you attach to tracked apps.",
+  "cfgMsgConfigUseDescription": "Optional features to turn on or off.",
+  "cfgMsgConfigUseOrderDescription": "The order in which feature settings are applied.",
+  "cfgMsgHookApiEapplyUserDescription": "Applies your patches to an app.",
+  "cfgMsgHookApiGetterBuiltinDescription": "Built-in helper functions for scripts.",
+  "cfgMsgHookCtxAbortDescription": "Stops the current operation.",
+  "cfgMsgHookCtxHostHttpGetDescription": "Downloads content from a web address.",
+  "cfgMsgHookCtxLogDescription": "Writes a message to the activity log.",
+  "cfgMsgHookCtxWorkDirDescription": "The folder the script is working in.",
+  "cfgMsgHookDisabledMarkerDescription": "Marks a script step as turned off.",
+  "cfgMsgWorldPinVersionDescription": "A version you entered manually to compare updates against.",
+  "cfgMsgConfigDownloadAutoRetryMaxAttemptsDescription": "How many times a failed download is retried.",
+  "cfgMsgConfigDownloadResumeDescription": "Continue interrupted downloads instead of starting over.",
+  "cfgMsgConfigDownloadRetryBackoffMsDescription": "How long to wait before retrying a failed download.",
+  "cfgMsgConfigFetchcommandDescription": "Custom command used to download files.",
+  "cfgMsgConfigResumecommandDescription": "Custom command used to continue interrupted downloads.",
+  "cfgMsgConfigHttpProxyDescription": "Proxy server used for HTTP downloads.",
+  "cfgMsgConfigHttpsProxyDescription": "Proxy server used for HTTPS downloads.",
+  "cfgMsgConfigMirrorsDescription": "Alternative download servers.",
+  "cfgMsgConfigPackageAcceptKeywordsDescription": "Release channels accepted for specific apps.",
+  "cfgMsgConfigPackageEnvDescription": "Settings used for specific apps.",
+  "cfgMsgConfigPackageLicenseDescription": "Licenses accepted for specific apps.",
+  "cfgMsgConfigPackageMaskDescription": "Apps and versions that are ignored when checking for updates.",
+  "cfgMsgConfigPackageUnmaskDescription": "Apps that receive updates again.",
+  "cfgMsgConfigPackageUseDescription": "Options for specific apps.",
+  "cfgMsgConfigPermissionsDescription": "Permissions allowed for sources and scripts.",
+  "cfgMsgConfigReposConfDescription": "The app sources UpgradeAll downloads from.",
+  "cfgMsgConfigReposConfAdvancedAttributesNote": "This source uses extra settings that can only be edited as text.",
+  "cfgMsgConfigReposConfBooleanDescription": "A yes/no setting.",
+  "cfgMsgConfigSetsDescription": "Named groups of tracked apps.",
+  "cfgMsgConfigWorldDescription": "The apps UpgradeAll keeps up to date.",
+  "cfgMsgConfigWorldSetsDescription": "Groups of tracked apps.",
+  "cfgMsgConfigAdvanced": "This file was customized by hand.",
+  "cfgMsgConfigAdvancedMember": "A file in this folder was customized by hand.",
+  "cfgMsgConfigAlwaysAdvancedHook": "Scripts are always edited as text.",
+  "cfgMsgConfigAlwaysAdvancedPatch": "Patches are always edited as text.",
+  "cfgMsgConfigConflict": "This file was changed somewhere else. Reload it before saving.",
+  "cfgMsgConfigFeatureUnknown": "This option is not recognized.",
+  "cfgMsgConfigFeatureUserprivForced": "Running builds with limited permissions is always on.",
+  "cfgMsgConfigFeaturesUserprivLocked": "Running builds with limited permissions is always on.",
+  "cfgMsgConfigFormatVerificationFailed": "The file could not be tidied safely, so it was not changed.",
+  "cfgMsgConfigInvalid": "This setting is not valid.",
+  "cfgMsgConfigInvalidMakeopts": "Enter a number of parallel jobs, such as 4.",
+  "cfgMsgConfigInvalidParams": "The request was not valid.",
+  "cfgMsgConfigInvalidPath": "This file location is not valid.",
+  "cfgMsgConfigInvalidValueType": "This value has the wrong type.",
+  "cfgMsgConfigIoError": "The file could not be read or written.",
+  "cfgMsgConfigLuaDisabled": "Script settings are turned off.",
+  "cfgMsgConfigMakeoptsNoTruncate": "A value above the slider maximum is kept as it is.",
+  "cfgMsgConfigMissingPackageEnv": "A settings file used by an app is missing.",
+  "cfgMsgConfigPackageEnvUnreadable": "A settings file used by an app could not be read.",
+  "cfgMsgConfigParseError": "The file contains text that could not be understood.",
+  "cfgMsgConfigReadonlyFile": "This file cannot be changed.",
+  "cfgMsgConfigReadonlyVariable": "This setting cannot be changed.",
+  "cfgMsgConfigSymlinkRejected": "Links to other files are not allowed here.",
+  "cfgMsgConfigSyntaxError": "There is a writing mistake in this file.",
+  "cfgMsgConfigTextStateInvalid": "This list contains something that could not be read.",
+  "cfgMsgConfigUnexpectedAssignment": "There is an unexpected setting here.",
+  "cfgMsgConfigUnexpectedExpression": "There is unexpected content here.",
+  "cfgMsgConfigUnexpectedFileKind": "This file is not the expected type.",
+  "cfgMsgConfigUnexpectedSemicolon": "There is an unexpected semicolon here.",
+  "cfgMsgConfigUnexpectedStatement": "There is an unexpected instruction here.",
+  "cfgMsgConfigUnexpectedTarget": "This item points to something unexpected.",
+  "cfgMsgConfigUnknownReposConfAttribute": "This source setting is not recognized.",
+  "cfgMsgConfigUnknownVariable": "This setting is not recognized.",
+  "cfgMsgConfigUnsupportedPath": "This file is not supported.",
+  "diagPermissionNetwork": "This app needs internet access to check for updates. Allow network access for its source.",
+  "diagPermissionGeneric": "This app needs a permission that has not been granted yet.",
+  "diagSourceNotFound": "The update source could not find this app.",
+  "diagSourceHttpError": "The update source could not be reached or returned an error.",
+  "diagGeneric": "UpgradeAll noticed a problem while checking this app.",
+  "channelStable": "Stable",
+  "channelBeta": "Beta",
+  "channelPrerelease": "Preview",
+  "severityCritical": "Critical",
+  "severityHigh": "High",
+  "severityMedium": "Medium",
+  "severityLow": "Low",
+  "logLevelTrace": "TRACE",
+  "logLevelDebug": "DEBUG",
+  "logLevelInfo": "INFO",
+  "logLevelWarn": "WARN",
+  "logLevelError": "ERROR",
+  "autogenTitle": "Add apps automatically",
+  "autogenPreviewInstalled": "Preview apps found on this device",
+  "autogenRefreshFdroid": "Refresh F-Droid catalog",
+  "autogenPreviewFdroid": "Match installed apps with F-Droid",
+  "autogenBridgeUnavailable": "Adding apps automatically is not available on this connection.",
+  "autogenReady": "Ready to look for apps that can be tracked.",
+  "autogenWorking": "Working…",
+  "autogenFdroidStatus": "F-Droid app list ({source}): {apps} apps, {releases} versions",
+  "@autogenFdroidStatus": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "apps": {
+        "type": "int"
+      },
+      "releases": {
+        "type": "int"
+      }
+    }
+  },
+  "autogenCacheKey": "Saved catalog: {key}",
+  "@autogenCacheKey": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "autogenSummary": "{candidates} can be added, {skipped} skipped",
+  "@autogenSummary": {
+    "placeholders": {
+      "candidates": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "autogenScanStats": "Checked {seen} apps, kept {returned}, skipped {system} system apps and UpgradeAll itself ({self})",
+  "@autogenScanStats": {
+    "placeholders": {
+      "seen": {
+        "type": "int"
+      },
+      "returned": {
+        "type": "int"
+      },
+      "system": {
+        "type": "int"
+      },
+      "self": {
+        "type": "int"
+      }
+    }
+  },
+  "autogenCandidates": "Can be added",
+  "autogenSkipped": "Skipped",
+  "autogenDiagnostics": "Problems",
+  "autogenApplyAll": "Add all",
+  "autogenApplied": "Added {count} apps",
+  "@autogenApplied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "autogenGithubSection": "Generate from a GitHub repository",
+  "autogenGithubOwner": "GitHub owner",
+  "autogenGithubRepo": "GitHub repository",
+  "autogenAndroidPackage": "Android package name",
+  "autogenDisplayName": "Display name (optional)",
+  "autogenPreviewGithub": "Preview GitHub app",
+  "autogenGithubIncomplete": "Fill in the owner, repository and Android package name.",
+  "autogenFailed": "Could not add apps.",
+  "autogenConfirmTitle": "Add generated apps?",
+  "autogenTargetRepo": "Saved to: {repo}",
+  "@autogenTargetRepo": {
+    "placeholders": {
+      "repo": {
+        "type": "String"
+      }
+    }
+  },
+  "autogenPackagesToWrite": "Apps to add:",
+  "apply": "Add",
+  "setupInstalledTitle": "Set up installed apps",
+  "setupPreviewUnavailable": "Could not load the list of installed apps: {error}",
+  "@setupPreviewUnavailable": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "setupApplyFailed": "Could not save your selection: {error}",
+  "@setupApplyFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "setupInstalledFallback": "Installed on this device",
+  "setupTrackSelected": "Track selected apps",
+  "setupApplying": "Saving…",
+  "migrationTitle": "Import from old version",
+  "migrationFailed": "Import from the old version failed",
+  "migrationPreparing": "Preparing the old app database",
+  "migrationNoDatabase": "No old version data found",
+  "migrationAlreadyDone": "The old version was already imported",
+  "migrationImported": "Legacy migration imported {count} records",
+  "@migrationImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "migrationTrackedAfter": "{count} tracked apps after import",
+  "@migrationTrackedAfter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "migrationMissingDefinition": "No app information found for {id}",
+  "@migrationMissingDefinition": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "migrationStart": "Start import",
+  "migrationRunning": "Importing…",
+  "migrationBridgeUnavailable": "Importing from the old version is not available on this connection.",
+  "migrationReady": "Ready to show import results",
+  "migrationReports": "Import results",
+  "migrationReportImported": "{message} • imported {count}",
+  "@migrationReportImported": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "migrationWarning": "Note: {message}",
+  "@migrationWarning": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "taskInstallAndroidOnly": "Installing is only available in the Android app.",
+  "taskInstalling": "Installing…",
+  "taskChooseSaveLocation": "Choose where to save…",
+  "taskOpening": "Opening…",
+  "taskMoreInstallOptions": "More install options",
+  "taskSaveTo": "Save to…",
+  "taskOpenWith": "Open with another app",
+  "taskWorking": "Working…",
+  "taskInstall": "Install",
+  "taskSaved": "Saved to the chosen location.",
+  "taskModuleInstalled": "Module installed. Restart your device to activate it.",
+  "taskInstalled": "Installed successfully.",
+  "taskOpened": "Opened with another app.",
+  "taskSaveCancelled": "Save cancelled.",
+  "taskInstallCancelled": "Install cancelled.",
+  "taskSaveFailed": "Save failed",
+  "taskOpenFailed": "Open failed",
+  "taskInstallFailed": "Install failed",
+  "taskFailureDetail": "{prefix}: {detail}",
+  "@taskFailureDetail": {
+    "placeholders": {
+      "prefix": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "show": "Show",
+  "hide": "Hide",
+  "errorDetailHidden": "Please try again.",
+  "autogenSkipDuplicate": "This app was listed more than once.",
+  "autogenSkipCovered": "Already available from {source}.",
+  "autogenSkipCoveredUnknown": "Already available from another source.",
+  "autogenSkipOther": "This app was skipped.",
+  "discoverInvalidReason": "This app's information could not be read.",
+  "setupCapCheckUpdates": "Check for updates",
+  "setupCapDownload": "Download",
+  "setupCapDownloadFree": "Download free apps",
+  "setupCapDownloadPaid": "Download paid apps",
+  "setupCapVersionHistory": "See past versions",
+  "setupCapHigherRateLimit": "Fewer request limits",
+  "setupCapPrivateProjects": "Access private projects",
+  "setupCapInstalledVersion": "Read the installed version",
+  "setupCapInstallModule": "Install modules",
+  "setupModeAnonymous": "Without signing in",
+  "setupModeAccount": "Signed in with an account",
+  "setupModeToken": "Access key",
+  "setupModeCookie": "Browser sign-in",
+  "setupModeWebLogin": "Web sign-in",
+  "setupModeDispenser": "Shared sign-in service",
+  "setupModeRoot": "Uses root access",
+  "setupModeFallback": "Backup sign-in",
+  "setupPrefDispenserUrl": "Shared sign-in service address",
+  "@autogenSkipCovered": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "autogenSourceCache": "saved copy",
+  "autogenSourceRefreshed": "just updated",
+  "autogenSourceStale": "older saved copy"
 }

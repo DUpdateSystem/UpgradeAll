@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
 import '../../data/host_bridge_client.dart';
+import '../../l10n/gen/app_localizations.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
 
@@ -18,7 +20,10 @@ class BackgroundCheckSettings {
     this.intervalOptions = const <int>[6, 12, 18, 24, 48],
     this.notificationsGranted = true,
     this.canRequestNotifications = false,
-    this.lastResultSummary,
+    this.lastResultFailed = false,
+    this.lastResultError,
+    this.lastResultUpdates,
+    this.lastResultChecked,
   });
 
   factory BackgroundCheckSettings.fromJson(Map<String, Object?> json) {
@@ -35,16 +40,20 @@ class BackgroundCheckSettings {
         ? notifications.cast<Object?, Object?>()
         : const <Object?, Object?>{};
     final last = json['last_result'];
-    String? lastSummary;
+    var lastFailed = false;
+    String? lastError;
+    int? lastUpdates;
+    int? lastChecked;
     if (last is Map) {
       final count = last['update_count'];
       final checked = last['checked'];
       final error = last['error'];
       if (error is String && error.isNotEmpty && checked == 0) {
-        lastSummary = 'Last check failed: $error';
+        lastFailed = true;
+        lastError = error;
       } else if (count is num && checked is num) {
-        lastSummary =
-            'Last check: ${count.toInt()} update(s) in ${checked.toInt()} package(s)';
+        lastUpdates = count.toInt();
+        lastChecked = checked.toInt();
       }
     }
     final interval = json['interval_hours'];
@@ -60,7 +69,10 @@ class BackgroundCheckSettings {
           : options,
       notificationsGranted: notificationMap['granted'] != false,
       canRequestNotifications: notificationMap['can_request'] == true,
-      lastResultSummary: lastSummary,
+      lastResultFailed: lastFailed,
+      lastResultError: lastError,
+      lastResultUpdates: lastUpdates,
+      lastResultChecked: lastChecked,
     );
   }
 
@@ -74,7 +86,23 @@ class BackgroundCheckSettings {
   final List<int> intervalOptions;
   final bool notificationsGranted;
   final bool canRequestNotifications;
-  final String? lastResultSummary;
+  final bool lastResultFailed;
+  final String? lastResultError;
+  final int? lastResultUpdates;
+  final int? lastResultChecked;
+
+  /// Localized summary of the last background check, if there was one.
+  String? lastResultSummary(AppLocalizations l10n) {
+    if (lastResultFailed) {
+      return l10n.backgroundLastCheckFailed(
+        userFacingDetail(l10n, lastResultError ?? ''),
+      );
+    }
+    final updates = lastResultUpdates;
+    final checked = lastResultChecked;
+    if (updates == null || checked == null) return null;
+    return l10n.backgroundLastCheck(updates, checked);
+  }
 }
 
 /// Settings → Background & notifications (M3).
@@ -135,8 +163,8 @@ class _BackgroundSettingsSectionState extends State<BackgroundSettingsSection>
       SnackBar(
         content: Text(
           scheduled
-              ? 'Background check scheduled. Results appear as a notification.'
-              : 'Background checks are not available on this platform.',
+              ? AppLocalizations.of(context).backgroundRunScheduled
+              : AppLocalizations.of(context).backgroundRunUnavailable,
         ),
       ),
     );
@@ -153,29 +181,28 @@ class _BackgroundSettingsSectionState extends State<BackgroundSettingsSection>
   @override
   Widget build(BuildContext context) {
     final settings = _settings;
+    final l10n = AppLocalizations.of(context);
     if (settings == null) {
-      return const Column(
+      return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SectionHeader('Background & notifications'),
+          SectionHeader(l10n.backgroundSection),
           ListTile(
             leading: Icon(Icons.schedule),
-            title: Text('Loading background check settings…'),
+            title: Text(l10n.backgroundLoading),
           ),
         ],
       );
     }
     if (!settings.available) {
-      return const Column(
+      return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SectionHeader('Background & notifications'),
+          SectionHeader(l10n.backgroundSection),
           ListTile(
             leading: Icon(Icons.schedule),
-            title: Text('Background checks'),
-            subtitle: Text(
-              'Periodic background checks and notifications are available on Android.',
-            ),
+            title: Text(l10n.backgroundChecks),
+            subtitle: Text(l10n.backgroundAndroidOnly),
           ),
         ],
       );
@@ -189,14 +216,13 @@ class _BackgroundSettingsSectionState extends State<BackgroundSettingsSection>
       key: AppKeys.backgroundSettings,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        const SectionHeader('Background & notifications'),
+        SectionHeader(l10n.backgroundSection),
         SwitchListTile(
           key: AppKeys.backgroundChecksSwitch,
           secondary: narrow ? null : const Icon(Icons.schedule),
-          title: const Text('Background checks'),
+          title: Text(l10n.backgroundChecks),
           subtitle: Text(
-            settings.lastResultSummary ??
-                'Periodically check tracked packages for updates.',
+            settings.lastResultSummary(l10n) ?? l10n.backgroundChecksBody,
           ),
           value: settings.enabled,
           onChanged: (value) => _save(
@@ -207,7 +233,7 @@ class _BackgroundSettingsSectionState extends State<BackgroundSettingsSection>
           key: AppKeys.backgroundIntervalTile,
           enabled: settings.enabled,
           leading: narrow ? null : const Icon(Icons.timelapse_outlined),
-          title: const Text('Check interval'),
+          title: Text(l10n.backgroundInterval),
           subtitle: DropdownButton<int>(
             isExpanded: true,
             key: AppKeys.backgroundIntervalDropdown,
@@ -226,7 +252,7 @@ class _BackgroundSettingsSectionState extends State<BackgroundSettingsSection>
               for (final hours in options)
                 DropdownMenuItem<int>(
                   value: hours,
-                  child: Text('Every $hours h'),
+                  child: Text(l10n.backgroundEveryHours(hours)),
                 ),
             ],
           ),
@@ -234,10 +260,8 @@ class _BackgroundSettingsSectionState extends State<BackgroundSettingsSection>
         SwitchListTile(
           key: AppKeys.backgroundWifiOnlySwitch,
           secondary: narrow ? null : const Icon(Icons.wifi_outlined),
-          title: const Text('Wi-Fi only'),
-          subtitle: const Text(
-            'Only run background checks on unmetered networks.',
-          ),
+          title: Text(l10n.backgroundWifiOnly),
+          subtitle: Text(l10n.backgroundWifiOnlyBody),
           value: settings.wifiOnly,
           onChanged: settings.enabled
               ? (value) => _save(
@@ -252,7 +276,7 @@ class _BackgroundSettingsSectionState extends State<BackgroundSettingsSection>
           secondary: narrow
               ? null
               : const Icon(Icons.battery_charging_full_outlined),
-          title: const Text('Only while charging'),
+          title: Text(l10n.backgroundChargingOnly),
           value: settings.chargingOnly,
           onChanged: settings.enabled
               ? (value) => _save(
@@ -265,10 +289,8 @@ class _BackgroundSettingsSectionState extends State<BackgroundSettingsSection>
         SwitchListTile(
           key: AppKeys.notifyUpdatesSwitch,
           secondary: narrow ? null : const Icon(Icons.notifications_outlined),
-          title: const Text('Notify about updates'),
-          subtitle: const Text(
-            'Show a notification when a background check finds updates.',
-          ),
+          title: Text(l10n.backgroundNotify),
+          subtitle: Text(l10n.backgroundNotifyBody),
           value: settings.notifyUpdates,
           onChanged: (value) => _save(
             () => widget.hostBridge.setBackgroundCheckConfig(
@@ -285,10 +307,12 @@ class _BackgroundSettingsSectionState extends State<BackgroundSettingsSection>
             spacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
-              const Text('Notifications'),
+              Text(l10n.backgroundNotifications),
               StatusBadge(
                 key: AppKeys.notificationPermissionBadge,
-                label: settings.notificationsGranted ? 'allowed' : 'blocked',
+                label: settings.notificationsGranted
+                    ? l10n.backgroundNotificationsAllowed
+                    : l10n.backgroundNotificationsBlocked,
                 tone: settings.notificationsGranted
                     ? StatusTone.primary
                     : StatusTone.neutral,
@@ -297,8 +321,8 @@ class _BackgroundSettingsSectionState extends State<BackgroundSettingsSection>
           ),
           subtitle: Text(
             settings.notificationsGranted
-                ? 'UpgradeAll can show update and download notifications.'
-                : 'Notifications are blocked. Background checks still run, but no notification is shown.',
+                ? l10n.backgroundNotificationsAllowedBody
+                : l10n.backgroundNotificationsBlockedBody,
           ),
           trailing: settings.notificationsGranted
               ? null
@@ -307,14 +331,18 @@ class _BackgroundSettingsSectionState extends State<BackgroundSettingsSection>
                   onPressed: _requestingPermission
                       ? null
                       : _requestNotifications,
-                  child: Text(_requestingPermission ? 'Waiting…' : 'Allow'),
+                  child: Text(
+                    _requestingPermission
+                        ? l10n.backgroundWaiting
+                        : l10n.backgroundAllow,
+                  ),
                 ),
         ),
         ListTile(
           key: AppKeys.backgroundRunNow,
           leading: const Icon(Icons.play_circle_outline),
-          title: const Text('Run check now'),
-          subtitle: const Text('Schedule a one-time background update check.'),
+          title: Text(l10n.backgroundRunNow),
+          subtitle: Text(l10n.backgroundRunNowBody),
           trailing: _runningNow
               ? const SizedBox.square(
                   dimension: 20,

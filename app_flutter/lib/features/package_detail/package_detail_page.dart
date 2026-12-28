@@ -10,6 +10,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../shared/download_speed_estimator.dart';
 import '../../shared/expressive_progress.dart';
 import '../../shared/package_display.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
 import 'tracking_options.dart';
@@ -119,7 +120,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       if (!mounted) return;
       setState(() {
         _status = null;
-        _error = error.toString();
+        _error = userFacingDetail(l10n, error.toString());
       });
     } finally {
       if (mounted) setState(() => _checkingUpdate = false);
@@ -254,7 +255,10 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                             if (app.repositoryId != null)
                               StatusBadge(
                                 icon: Icons.layers_outlined,
-                                label: app.repositoryId!,
+                                label: repositoryDisplayName(
+                                  app.repositoryId!,
+                                  l10n,
+                                ),
                               ),
                             if (_pin != null)
                               StatusBadge(
@@ -384,8 +388,13 @@ class _PackageDetailViewState extends State<PackageDetailView> {
               for (final diagnostic in app.diagnostics)
                 ListTile(
                   leading: Icon(Icons.warning_amber, color: scheme.error),
-                  title: Text(diagnostic.message),
-                  subtitle: Text(diagnostic.code),
+                  title: Text(
+                    appDiagnosticText(
+                      l10n,
+                      code: diagnostic.code,
+                      message: diagnostic.message,
+                    ),
+                  ),
                 ),
             ],
             TrackingOptionsSection(
@@ -406,9 +415,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
               ListTile(
                 leading: const Icon(Icons.layers_outlined),
                 title: Text(l10n.repositoryLabel),
-                subtitle: Text(
-                  '${app.repositoryId} · ${repositoryDisplayName(app.repositoryId!, l10n)}',
-                ),
+                subtitle: Text(repositoryDisplayName(app.repositoryId!, l10n)),
               ),
           ],
         );
@@ -646,7 +653,7 @@ class _InsightSections extends StatelessWidget {
               for (final advisory in data.advisories)
                 ListTile(
                   leading: Icon(Icons.gpp_maybe, color: scheme.error),
-                  title: Text('${advisory.id} · ${advisory.severity}'),
+                  title: Text(advisorySeverityLabel(l10n, advisory.severity)),
                   subtitle: Text(
                     advisory.fixedIn == null
                         ? advisory.summary
@@ -678,7 +685,7 @@ class _InsightSections extends StatelessWidget {
                 trailing: release.channel == 'stable'
                     ? null
                     : StatusBadge(
-                        label: release.channel,
+                        label: releaseChannelLabel(l10n, release.channel),
                         tone: StatusTone.tertiary,
                       ),
               ),
@@ -691,7 +698,7 @@ class _InsightSections extends StatelessWidget {
                       : Icons.layers_outlined,
                   color: source.active ? scheme.primary : scheme.outline,
                 ),
-                title: Text('${source.repositoryId} · ${source.providerId}'),
+                title: Text(repositoryDisplayName(source.repositoryId, l10n)),
                 subtitle: source.detail == null ? null : Text(source.detail!),
               ),
           ],

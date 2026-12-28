@@ -7,6 +7,7 @@ import 'permission_grant_sheet.dart';
 import '../../data/host_bridge_client.dart';
 import '../../data/provider_setup_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import 'provider_setup_sheet.dart';
 
@@ -153,7 +154,7 @@ class _ProviderSetupSectionState extends State<ProviderSetupSection> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('$error')));
+      ).showSnackBar(SnackBar(content: Text(userFacingDetail(AppLocalizations.of(context), '$error'))));
     } finally {
       if (mounted) {
         setState(() => _busyProviders.remove(descriptor.providerId));
@@ -219,7 +220,7 @@ class _ProviderSetupSectionState extends State<ProviderSetupSection> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('$error')));
+      ).showSnackBar(SnackBar(content: Text(userFacingDetail(AppLocalizations.of(context), '$error'))));
     } finally {
       if (mounted) {
         setState(() => _busyProviders.remove(descriptor.providerId));
@@ -262,8 +263,7 @@ class _ProviderSetupSectionState extends State<ProviderSetupSection> {
               ListTile(
                 title: Text(profile.name),
                 subtitle: Text(
-                  '${profile.id} · '
-                  '${AppLocalizations.of(context).setupPermissionsGranted}',
+                  AppLocalizations.of(context).setupPermissionsGranted,
                 ),
               ),
               for (final id in profile.requested)
@@ -288,7 +288,7 @@ class _ProviderSetupSectionState extends State<ProviderSetupSection> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('$error')));
+      ).showSnackBar(SnackBar(content: Text(userFacingDetail(AppLocalizations.of(context), '$error'))));
     }
     if (mounted) setState(() {});
   }
@@ -333,7 +333,7 @@ class _ProviderSetupSectionState extends State<ProviderSetupSection> {
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: Text(
-                  l10n.setupLoadFailed(_error!),
+                  l10n.setupLoadFailed(userFacingDetail(l10n, _error!)),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: scheme.onErrorContainer,
                   ),

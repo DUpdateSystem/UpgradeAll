@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
 import '../../getter_adapter.dart';
+import '../../l10n/gen/app_localizations.dart';
+import '../../shared/ui_labels.dart';
 
 class InstalledAutogenPage extends StatefulWidget {
   const InstalledAutogenPage({super.key, required this.getter});
@@ -207,10 +209,11 @@ class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
   Widget build(BuildContext context) {
     final preview = _preview;
     final applyResult = _applyResult;
+    final l10n = AppLocalizations.of(context);
     final canUseBridge = widget.getter.supportsInstalledAutogen;
     return Scaffold(
       key: AppKeys.installedAutogenRoute,
-      appBar: AppBar(title: const Text('Installed autogen')),
+      appBar: AppBar(title: Text(l10n.autogenTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: <Widget>[
@@ -220,7 +223,7 @@ class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
                 ? null
                 : _previewInstalledAutogen,
             icon: const Icon(Icons.manage_search),
-            label: Text(_running ? 'Working…' : 'Preview installed autogen'),
+            label: Text(_running ? l10n.autogenWorking : l10n.autogenPreviewInstalled),
           ),
           const SizedBox(height: 8),
           ElevatedButton.icon(
@@ -230,7 +233,7 @@ class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
                 : _refreshDefaultFdroidCatalogCache,
             icon: const Icon(Icons.sync),
             label: Text(
-              _running ? 'Working…' : 'Refresh F-Droid catalog cache',
+              _running ? l10n.autogenWorking : l10n.autogenRefreshFdroid,
             ),
           ),
           const SizedBox(height: 8),
@@ -241,23 +244,23 @@ class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
                 : _previewInstalledFdroidAutogen,
             icon: const Icon(Icons.apps_outage),
             label: Text(
-              _running ? 'Working…' : 'Preview installed F-Droid autogen',
+              _running ? l10n.autogenWorking : l10n.autogenPreviewFdroid,
             ),
           ),
           if (!canUseBridge)
-            const Padding(
-              padding: EdgeInsets.only(top: 12),
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
               child: Text(
                 key: AppKeys.installedAutogenBridgeUnavailable,
-                'Getter installed-autogen bridge is not connected',
+                l10n.autogenBridgeUnavailable,
               ),
             ),
           if (preview == null && _error == null)
-            const Padding(
-              padding: EdgeInsets.only(top: 16),
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
               child: Text(
                 key: AppKeys.installedAutogenReady,
-                'Ready to preview installed app fallback packages',
+                l10n.autogenReady,
               ),
             ),
           if (_error != null)
@@ -265,16 +268,27 @@ class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
               padding: const EdgeInsets.only(top: 16),
               child: Text(
                 key: AppKeys.installedAutogenError,
-                _formatGetterError(_error!),
+                _error!.message.isNotEmpty &&
+                        Localizations.localeOf(context).languageCode == 'en'
+                    ? _formatGetterError(_error!)
+                    : l10n.autogenFailed,
               ),
             ),
           if (_fdroidRefresh != null) ...<Widget>[
             const SizedBox(height: 16),
             Text(
               key: AppKeys.fdroidCatalogRefreshStatus,
-              'F-Droid catalog ${_fdroidRefresh!.source}: ${_fdroidRefresh!.appCount} apps, ${_fdroidRefresh!.releaseCount} releases',
+              l10n.autogenFdroidStatus(
+                switch (_fdroidRefresh!.source) {
+                  'cache' => l10n.autogenSourceCache,
+                  'refreshed' => l10n.autogenSourceRefreshed,
+                  'stale' => l10n.autogenSourceStale,
+                  final other => other,
+                },
+                _fdroidRefresh!.appCount,
+                _fdroidRefresh!.releaseCount,
+              ),
             ),
-            Text('Cache key: ${_fdroidRefresh!.cacheKey}'),
             if (_fdroidRefresh!.diagnostics.isNotEmpty) ...<Widget>[
               const SizedBox(height: 8),
               ListView.builder(
@@ -286,8 +300,15 @@ class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
                   final diagnostic = _fdroidRefresh!.diagnostics[index];
                   return ListTile(
                     key: AppKeys.fdroidCatalogRefreshDiagnosticRow(index),
-                    title: Text(diagnostic.code),
-                    subtitle: Text(diagnostic.message),
+                    title: Text(
+                      diagnostic.message.isNotEmpty
+                          ? appDiagnosticText(
+                              AppLocalizations.of(context),
+                              code: diagnostic.code,
+                              message: diagnostic.message,
+                            )
+                          : AppLocalizations.of(context).autogenDiagnostics,
+                    ),
                   );
                 },
               ),
@@ -297,18 +318,26 @@ class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
             const SizedBox(height: 16),
             Text(
               key: AppKeys.installedAutogenPreview,
-              '${preview.summary.candidateCount} candidates, ${preview.summary.skippedCount} skipped',
+              l10n.autogenSummary(
+                preview.summary.candidateCount,
+                preview.summary.skippedCount,
+              ),
             ),
             if (preview.scanStats != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
                   key: AppKeys.installedAutogenScanStats,
-                  'Seen ${preview.scanStats!.totalSeen}, returned ${preview.scanStats!.returned}, filtered system ${preview.scanStats!.filteredSystem}, filtered self ${preview.scanStats!.filteredSelf}',
+                  l10n.autogenScanStats(
+                    preview.scanStats!.totalSeen,
+                    preview.scanStats!.returned,
+                    preview.scanStats!.filteredSystem,
+                    preview.scanStats!.filteredSelf,
+                  ),
                 ),
               ),
             const SizedBox(height: 16),
-            Text('Candidates', style: Theme.of(context).textTheme.titleMedium),
+            Text(l10n.autogenCandidates, style: Theme.of(context).textTheme.titleMedium),
             ListView.builder(
               key: AppKeys.installedAutogenCandidatesList,
               shrinkWrap: true,
@@ -320,14 +349,14 @@ class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
                   key: AppKeys.autogenCandidateRow(candidate.packageId),
                   title: Text(candidate.displayName),
                   subtitle: Text(
-                    '${candidate.packageId} • ${candidate.outputRelativePath}',
+                    candidate.packageId,
                   ),
                 );
               },
             ),
             if (preview.skipped.isNotEmpty) ...<Widget>[
               const SizedBox(height: 16),
-              Text('Skipped', style: Theme.of(context).textTheme.titleMedium),
+              Text(l10n.autogenSkipped, style: Theme.of(context).textTheme.titleMedium),
               ListView.builder(
                 key: AppKeys.installedAutogenSkipsList,
                 shrinkWrap: true,
@@ -339,7 +368,7 @@ class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
                     key: AppKeys.autogenSkipRow(skipped.packageId),
                     title: Text(skipped.packageId),
                     subtitle: Text(
-                      '${skipped.reason}${skipped.coveringRepoId == null ? '' : ' • ${skipped.coveringRepoId}'}',
+                      autogenSkipReason(l10n, skipped.reason, skipped.coveringRepoId),
                     ),
                   );
                 },
@@ -348,7 +377,7 @@ class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
             if (preview.diagnostics.isNotEmpty) ...<Widget>[
               const SizedBox(height: 16),
               Text(
-                'Diagnostics',
+                l10n.autogenDiagnostics,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               ListView.builder(
@@ -360,8 +389,15 @@ class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
                   final diagnostic = preview.diagnostics[index];
                   return ListTile(
                     key: AppKeys.autogenDiagnosticRow(index),
-                    title: Text(diagnostic.code),
-                    subtitle: Text(diagnostic.message),
+                    title: Text(
+                      diagnostic.message.isNotEmpty
+                          ? appDiagnosticText(
+                              AppLocalizations.of(context),
+                              code: diagnostic.code,
+                              message: diagnostic.message,
+                            )
+                          : AppLocalizations.of(context).autogenDiagnostics,
+                    ),
                   );
                 },
               ),
@@ -373,14 +409,14 @@ class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
                   ? null
                   : _confirmAndApplyInstalledAutogen,
               icon: const Icon(Icons.check),
-              label: const Text('Apply all candidates'),
+              label: Text(l10n.autogenApplyAll),
             ),
           ],
           if (applyResult != null) ...<Widget>[
             const SizedBox(height: 16),
             Text(
               key: AppKeys.installedAutogenApplied,
-              'Applied ${applyResult.appliedCount} packages',
+              l10n.autogenApplied(applyResult.appliedCount),
             ),
             ListView.builder(
               shrinkWrap: true,
@@ -391,39 +427,39 @@ class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
                 return ListTile(
                   key: AppKeys.autogenAppliedRow(applied.packageId),
                   title: Text(applied.packageId),
-                  subtitle: Text(applied.outputRelativePath),
+                  subtitle: null,
                 );
               },
             ),
           ],
           const SizedBox(height: 24),
           Text(
-            'GitHub Android APK autogen',
+            l10n.autogenGithubSection,
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
           TextField(
             key: AppKeys.githubAutogenOwnerField,
-            decoration: const InputDecoration(labelText: 'GitHub owner'),
+            decoration: InputDecoration(labelText: l10n.autogenGithubOwner),
             textInputAction: TextInputAction.next,
             onChanged: (value) => _githubOwner = value,
           ),
           TextField(
             key: AppKeys.githubAutogenRepoField,
-            decoration: const InputDecoration(labelText: 'GitHub repository'),
+            decoration: InputDecoration(labelText: l10n.autogenGithubRepo),
             textInputAction: TextInputAction.next,
             onChanged: (value) => _githubRepo = value,
           ),
           TextField(
             key: AppKeys.githubAutogenAndroidPackageField,
-            decoration: const InputDecoration(labelText: 'Android package'),
+            decoration: InputDecoration(labelText: l10n.autogenAndroidPackage),
             textInputAction: TextInputAction.next,
             onChanged: (value) => _githubAndroidPackage = value,
           ),
           TextField(
             key: AppKeys.githubAutogenDisplayNameField,
-            decoration: const InputDecoration(
-              labelText: 'Display name (optional)',
+            decoration: InputDecoration(
+              labelText: l10n.autogenDisplayName,
             ),
             textInputAction: TextInputAction.done,
             onChanged: (value) => _githubDisplayName = value,
@@ -434,7 +470,7 @@ class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
             onPressed: _running || !canUseBridge ? null : _previewGithubAutogen,
             icon: const Icon(Icons.code),
             label: Text(
-              _running ? 'Working…' : 'Preview GitHub Android APK autogen',
+              _running ? l10n.autogenWorking : l10n.autogenPreviewGithub,
             ),
           ),
         ],
@@ -460,16 +496,20 @@ class _InstalledAutogenApplyDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return AlertDialog(
       key: AppKeys.installedAutogenConfirmDialog,
-      title: const Text('Apply generated packages?'),
+      title: Text(AppLocalizations.of(context).autogenConfirmTitle),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text('Target repository: ${preview.targetRepoId}'),
+            Text(
+              AppLocalizations.of(
+                context,
+              ).autogenTargetRepo(preview.targetRepoId),
+            ),
             if (preview.targetRepoPath != null) Text(preview.targetRepoPath!),
             const SizedBox(height: 12),
-            const Text('Packages to write:'),
+            Text(AppLocalizations.of(context).autogenPackagesToWrite),
             const SizedBox(height: 8),
             ...preview.candidates.map(
               (candidate) => Padding(
@@ -485,12 +525,12 @@ class _InstalledAutogenApplyDialog extends StatelessWidget {
         TextButton(
           key: AppKeys.cancelInstalledAutogenApply,
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
+          child: Text(AppLocalizations.of(context).cancel),
         ),
         FilledButton(
           key: AppKeys.confirmInstalledAutogenApply,
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Apply'),
+          child: Text(AppLocalizations.of(context).apply),
         ),
       ],
     );

@@ -10,6 +10,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../shared/download_speed_estimator.dart';
 import '../../shared/expressive_progress.dart';
 import '../../shared/package_display.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
 
@@ -32,17 +33,20 @@ class _TasksPageState extends State<TasksPage> {
     final gateway = taskInstallGatewayFor(getter);
     if (gateway == null) {
       setState(() {
-        _installStatus[task.taskId] =
-            'Installing is only available on the Android app.';
+        _installStatus[task.taskId] = AppLocalizations.of(
+          context,
+        ).taskInstallAndroidOnly;
       });
       return;
     }
     setState(() {
       _installing.add(task.taskId);
       _installStatus[task.taskId] = switch (action) {
-        InstallAction.install => 'Installing…',
-        InstallAction.exportSaf => 'Choose where to save…',
-        InstallAction.openExternal => 'Opening…',
+        InstallAction.install => AppLocalizations.of(context).taskInstalling,
+        InstallAction.exportSaf => AppLocalizations.of(
+          context,
+        ).taskChooseSaveLocation,
+        InstallAction.openExternal => AppLocalizations.of(context).taskOpening,
       };
     });
     final coordinator = TaskInstallCoordinator(
@@ -62,10 +66,18 @@ class _TasksPageState extends State<TasksPage> {
     if (!mounted) return;
     setState(() {
       _installing.remove(task.taskId);
-      _installStatus[task.taskId] = describeInstallResult(result, action);
+      _installStatus[task.taskId] = describeInstallResult(
+        result,
+        action,
+        l10n: AppLocalizations.of(context),
+      );
     });
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(describeInstallResult(result, action))),
+      SnackBar(content: Text(describeInstallResult(
+        result,
+        action,
+        l10n: AppLocalizations.of(context),
+      ))),
     );
     await store.refresh();
   }
@@ -91,7 +103,7 @@ class _TasksPageState extends State<TasksPage> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('$error')));
+        ).showSnackBar(SnackBar(content: Text(userFacingDetail(AppLocalizations.of(context), '$error'))));
       }
     }
     await store.refresh();
@@ -282,7 +294,7 @@ class _TaskCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           metricsLine != null
-                              ? '${task.status} • ${task.phase.category}'
+                              ? '${taskStatusLabel(l10n, task.status)} • ${taskStatusLabel(l10n, task.phase.category)}'
                               : runtimeTaskSubtitle(task, l10n),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: failed
@@ -342,7 +354,11 @@ class _TaskCard extends StatelessWidget {
               if (diagnostic != null) ...<Widget>[
                 const SizedBox(height: 8),
                 Text(
-                  diagnostic.message,
+                  appDiagnosticText(
+                    l10n,
+                    code: diagnostic.code,
+                    message: diagnostic.message,
+                  ),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: diagnostic.severity == 'error'
                         ? scheme.error
@@ -370,17 +386,17 @@ class _TaskCard extends StatelessWidget {
                       PopupMenuButton<InstallAction>(
                         key: AppKeys.taskAction(task.taskId, 'install-more'),
                         enabled: !installBusy,
-                        tooltip: 'More install options',
+                        tooltip: l10n.taskMoreInstallOptions,
                         onSelected: onInstall,
                         itemBuilder: (context) =>
-                            const <PopupMenuEntry<InstallAction>>[
+                            <PopupMenuEntry<InstallAction>>[
                               PopupMenuItem<InstallAction>(
                                 value: InstallAction.exportSaf,
-                                child: Text('Save to…'),
+                                child: Text(l10n.taskSaveTo),
                               ),
                               PopupMenuItem<InstallAction>(
                                 value: InstallAction.openExternal,
-                                child: Text('Open with another app'),
+                                child: Text(l10n.taskOpenWith),
                               ),
                             ],
                       ),
@@ -389,7 +405,7 @@ class _TaskCard extends StatelessWidget {
                         onPressed: installBusy
                             ? null
                             : () => onInstall!(InstallAction.install),
-                        child: Text(installBusy ? 'Working…' : 'Install'),
+                        child: Text(installBusy ? l10n.taskWorking : l10n.taskInstall),
                       ),
                     ],
                   ),
@@ -438,33 +454,36 @@ class _TaskCard extends StatelessWidget {
 /// Human-readable status line for a platform install result.
 String describeInstallResult(
   PlatformInstallResult result,
-  InstallAction action,
-) {
+  InstallAction action, {
+  AppLocalizations? l10n,
+}) {
   final detail = result.message;
   switch (result.status) {
     case 'success':
       if (action == InstallAction.exportSaf) {
-        return 'Saved to the chosen location.';
+        return l10n?.taskSaved ?? 'Saved to the chosen location.';
       }
       if (result.installer == 'magisk_module') {
-        return 'Module installed. Reboot to activate it.';
+        return l10n?.taskModuleInstalled ??
+            'Module installed. Reboot to activate it.';
       }
-      return 'Installed successfully.';
+      return l10n?.taskInstalled ?? 'Installed successfully.';
     case 'handed_off':
-      return 'Opened with another app.';
+      return l10n?.taskOpened ?? 'Opened with another app.';
     case 'aborted':
     case 'cancelled':
     case 'canceled':
       return action == InstallAction.exportSaf
-          ? 'Save cancelled.'
-          : 'Install cancelled.';
+          ? l10n?.taskSaveCancelled ?? 'Save cancelled.'
+          : l10n?.taskInstallCancelled ?? 'Install cancelled.';
     default:
       final prefix = action == InstallAction.exportSaf
-          ? 'Save failed'
+          ? l10n?.taskSaveFailed ?? 'Save failed'
           : action == InstallAction.openExternal
-          ? 'Open failed'
-          : 'Install failed';
-      return detail == null ? '$prefix.' : '$prefix: $detail';
+          ? l10n?.taskOpenFailed ?? 'Open failed'
+          : l10n?.taskInstallFailed ?? 'Install failed';
+      if (detail == null) return '$prefix.';
+      return l10n == null ? '$prefix: $detail' : l10n.taskFailureDetail(prefix, detail);
   }
 }
 

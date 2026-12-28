@@ -5,6 +5,7 @@ import '../../app/services.dart';
 import '../../data/source_permission_grants.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/ui_labels.dart';
 import '../sources/permission_grant_sheet.dart';
 
 class FreshInstallSetupPage extends StatefulWidget {
@@ -45,7 +46,7 @@ class _FreshInstallSetupPageState extends State<FreshInstallSetupPage> {
       if (mounted) Navigator.of(context).pop();
     } catch (error) {
       if (mounted) {
-        setState(() => _applyError = 'Setup apply failed: $error');
+        setState(() => _applyError = '$error');
       }
     } finally {
       if (mounted) setState(() => _applying = false);
@@ -55,13 +56,17 @@ class _FreshInstallSetupPageState extends State<FreshInstallSetupPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Set up installed apps')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context).setupInstalledTitle)),
       body: FutureBuilder<FreshInstallSetupPreview>(
         future: _preview,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return Center(
-              child: Text('Setup preview unavailable: ${snapshot.error}'),
+              child: Text(
+                AppLocalizations.of(
+                  context,
+                ).setupPreviewUnavailable('${snapshot.error}'),
+              ),
             );
           }
           final preview = snapshot.data;
@@ -81,12 +86,27 @@ class _FreshInstallSetupPageState extends State<FreshInstallSetupPage> {
               if (_applyError != null)
                 ListTile(
                   leading: const Icon(Icons.error_outline),
-                  title: Text(_applyError!),
+                  title: Text(
+                    AppLocalizations.of(
+                      context,
+                    ).setupApplyFailed(
+                      userFacingDetail(
+                        AppLocalizations.of(context),
+                        _applyError!,
+                      ),
+                    ),
+                  ),
                 ),
               for (final diagnostic in preview.diagnostics)
                 ListTile(
                   leading: const Icon(Icons.info_outline),
-                  title: Text(diagnostic.message),
+                  title: Text(
+                    appDiagnosticText(
+                      AppLocalizations.of(context),
+                      code: diagnostic.code,
+                      message: diagnostic.message,
+                    ),
+                  ),
                 ),
               if (fdroid.isNotEmpty) ...<Widget>[
                 const Text(
@@ -96,8 +116,8 @@ class _FreshInstallSetupPageState extends State<FreshInstallSetupPage> {
                 ...fdroid.map(_candidateTile),
               ],
               if (fallback.isNotEmpty) ...<Widget>[
-                const Text(
-                  'Installed fallback',
+                Text(
+                  AppLocalizations.of(context).setupInstalledFallback,
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 ...fallback.map(_candidateTile),
@@ -108,7 +128,11 @@ class _FreshInstallSetupPageState extends State<FreshInstallSetupPage> {
                 onPressed: _applying || _selected.isEmpty
                     ? null
                     : () => _apply(preview),
-                child: Text(_applying ? 'Applying…' : 'Track selected apps'),
+                child: Text(
+                  _applying
+                      ? AppLocalizations.of(context).setupApplying
+                      : AppLocalizations.of(context).setupTrackSelected,
+                ),
               ),
             ],
           );
@@ -195,7 +219,7 @@ class _BuiltinSetupGrant extends StatelessWidget {
                             if (!context.mounted) return;
                             ScaffoldMessenger.of(
                               context,
-                            ).showSnackBar(SnackBar(content: Text('$error')));
+                            ).showSnackBar(SnackBar(content: Text(userFacingDetail(AppLocalizations.of(context), '$error'))));
                           }
                         },
                         child: Text(l10n.grantAll),

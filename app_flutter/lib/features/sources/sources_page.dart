@@ -10,6 +10,7 @@ import '../../data/provider_setup_rpc.dart';
 import '../../data/source_permission_grants.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/device_segments.dart';
 import '../../shared/package_display.dart';
 import '../../shared/widgets.dart';
@@ -54,7 +55,7 @@ class _SourcesPageState extends State<SourcesPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('$error')));
+      ).showSnackBar(SnackBar(content: Text(userFacingDetail(AppLocalizations.of(context), '$error'))));
     }
   }
 
@@ -152,16 +153,26 @@ class _SourcesPageState extends State<SourcesPage> {
                                         scheme.onSecondaryContainer,
                                     child: Text('${i + 1}'),
                                   ),
-                            title: Text(repositories[i].id),
+                            title: Text(
+                              const <String>{'local', 'official', 'autogen'}
+                                      .contains(repositories[i].id)
+                                  ? repositoryDisplayName(
+                                      repositories[i].id,
+                                      l10n,
+                                    )
+                                  : repositories[i].id,
+                            ),
                             subtitle: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  repositoryDisplayName(
-                                    repositories[i].id,
-                                    l10n,
+                                if (!const <String>{'local', 'official', 'autogen'}
+                                    .contains(repositories[i].id))
+                                  Text(
+                                    repositoryDisplayName(
+                                      repositories[i].id,
+                                      l10n,
+                                    ),
                                   ),
-                                ),
                                 if (narrow)
                                   StatusBadge(
                                     label: l10n.priority(
@@ -383,7 +394,7 @@ class _SourcePermissionCard extends StatelessWidget {
             children: <Widget>[
               Text(profile.name, style: theme.textTheme.titleMedium),
               Text(
-                '${profile.id} · ${profile.builtin ? l10n.sourceKindBuiltin : l10n.sourceKindExtra}',
+                profile.builtin ? l10n.sourceKindBuiltin : l10n.sourceKindExtra,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -421,7 +432,7 @@ class _SourcePermissionCard extends StatelessWidget {
                                   } catch (error) {
                                     if (!context.mounted) return;
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(content: Text('$error')),
+                                      SnackBar(content: Text(userFacingDetail(AppLocalizations.of(context), '$error'))),
                                     );
                                   }
                                 },
@@ -461,12 +472,39 @@ class DevicesSection extends StatefulWidget {
   State<DevicesSection> createState() => _DevicesSectionState();
 }
 
-class _DeviceStatus {
-  const _DeviceStatus(this.text, {this.error = false, this.packages});
+enum _DeviceStatusKind { connected, unreachable, invalidEndpoint }
 
-  final String text;
-  final bool error;
+/// Connection result kept as data so it is rendered in the current language.
+class _DeviceStatus {
+  const _DeviceStatus(
+    this.kind, {
+    this.count = 0,
+    this.reason,
+    this.short = false,
+    this.packages,
+  });
+
+  final _DeviceStatusKind kind;
+  final int count;
+  final String? reason;
+
+  /// Whether this status came from the row's test button (short form).
+  final bool short;
   final List<String>? packages;
+
+  bool get error => kind != _DeviceStatusKind.connected;
+
+  String text(AppLocalizations l10n) => switch (kind) {
+    _DeviceStatusKind.connected =>
+      short
+          ? l10n.deviceConnectedCountShort(count)
+          : l10n.deviceConnectedCount(count),
+    _DeviceStatusKind.unreachable =>
+      short
+          ? l10n.deviceUnreachableShort(reason ?? l10n.deviceUnknownError)
+          : l10n.deviceUnreachable(reason ?? l10n.deviceUnknownError),
+    _DeviceStatusKind.invalidEndpoint => l10n.deviceInvalidEndpointStatus,
+  };
 }
 
 class _DevicesSectionState extends State<DevicesSection> {
@@ -505,7 +543,7 @@ class _DevicesSectionState extends State<DevicesSection> {
         builder: (context, setDialogState) => windowDialog(
           context,
           icon: const Icon(Icons.devices_outlined),
-          title: Text(existing == null ? l10n.addDevice : 'Edit device'),
+          title: Text(existing == null ? l10n.addDevice : l10n.deviceEdit),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
@@ -523,8 +561,7 @@ class _DevicesSectionState extends State<DevicesSection> {
                 decoration: InputDecoration(
                   labelText: l10n.deviceRpcUrl,
                   hintText: 'tcp://192.168.1.20:7420',
-                  helperText:
-                      'host:port, tcp://host:port or http(s)://host:port',
+                  helperText: l10n.deviceAddressHelp,
                 ),
               ),
               const SizedBox(height: 12),
@@ -532,11 +569,9 @@ class _DevicesSectionState extends State<DevicesSection> {
                 key: AppKeys.deviceTokenField,
                 controller: token,
                 obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'Access token (optional)',
-                  helperText:
-                      'Sent as a bearer token to http(s) endpoints; '
-                      'stored in the Android Keystore.',
+                decoration: InputDecoration(
+                  labelText: l10n.deviceTokenLabel,
+                  helperText: l10n.deviceTokenHelp,
                 ),
               ),
               if (dialogStatus != null)
@@ -563,9 +598,7 @@ class _DevicesSectionState extends State<DevicesSection> {
                       final parsed = parseRemoteEndpoint(url.text);
                       if (parsed == null) {
                         setDialogState(() {
-                          dialogStatus =
-                              'Enter a valid getter endpoint, '
-                              'for example tcp://192.168.1.20:7420.';
+                          dialogStatus = l10n.deviceInvalidAddress;
                           dialogError = true;
                         });
                         return;
@@ -584,11 +617,13 @@ class _DevicesSectionState extends State<DevicesSection> {
                         testing = false;
                         dialogError = !probe.reachable;
                         dialogStatus = probe.reachable
-                            ? 'Connected: ${probe.trackedCount} tracked packages.'
-                            : 'Unreachable: ${probe.message ?? 'unknown error'}';
+                            ? l10n.deviceConnectedCount(probe.trackedCount ?? 0)
+                            : l10n.deviceUnreachable(
+                                probe.message ?? l10n.deviceUnknownError,
+                              );
                       });
                     },
-              child: const Text('Test connection'),
+              child: Text(l10n.deviceTestConnection),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context),
@@ -601,9 +636,8 @@ class _DevicesSectionState extends State<DevicesSection> {
                     parseRemoteEndpoint(url.text) == null) {
                   setDialogState(() {
                     dialogStatus = name.text.trim().isEmpty
-                        ? 'Enter a device name.'
-                        : 'Enter a valid getter endpoint, '
-                              'for example tcp://192.168.1.20:7420.';
+                        ? l10n.deviceNameRequired
+                        : l10n.deviceInvalidAddress;
                     dialogError = true;
                   });
                   return;
@@ -617,7 +651,7 @@ class _DevicesSectionState extends State<DevicesSection> {
                   ),
                 );
               },
-              child: Text(existing == null ? l10n.add : 'Save'),
+              child: Text(existing == null ? l10n.add : l10n.save),
             ),
           ],
         ),
@@ -650,8 +684,8 @@ class _DevicesSectionState extends State<DevicesSection> {
       setState(() {
         _testing.remove(id);
         _status[id] = const _DeviceStatus(
-          'Invalid getter endpoint.',
-          error: true,
+          _DeviceStatusKind.invalidEndpoint,
+          short: true,
         );
       });
       return;
@@ -675,12 +709,15 @@ class _DevicesSectionState extends State<DevicesSection> {
       _testing.remove(id);
       _status[id] = probe.reachable
           ? _DeviceStatus(
-              'Connected · ${probe.trackedCount} tracked packages',
+              _DeviceStatusKind.connected,
+              count: probe.trackedCount ?? 0,
+              short: true,
               packages: packages,
             )
           : _DeviceStatus(
-              'Unreachable · ${probe.message ?? 'unknown error'}',
-              error: true,
+              _DeviceStatusKind.unreachable,
+              reason: probe.message,
+              short: true,
             );
     });
   }
@@ -702,9 +739,12 @@ class _DevicesSectionState extends State<DevicesSection> {
         content: SizedBox(
           width: 420,
           child: packages == null
-              ? Text(status?.text ?? 'Not tested yet.')
+              ? Text(
+                  status?.text(AppLocalizations.of(context)) ??
+                      AppLocalizations.of(context).deviceNotTested,
+                )
               : packages.isEmpty
-              ? const Text('No tracked packages on this device.')
+              ? Text(AppLocalizations.of(context).deviceNoPackages)
               : Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
@@ -716,7 +756,7 @@ class _DevicesSectionState extends State<DevicesSection> {
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
+            child: Text(AppLocalizations.of(context).close),
           ),
         ],
       ),
@@ -793,7 +833,7 @@ class _DevicesSectionState extends State<DevicesSection> {
                               )
                             else if (_status[e.device.id] != null)
                               Text(
-                                _status[e.device.id]!.text,
+                                _status[e.device.id]!.text(l10n),
                                 key: AppKeys.deviceStatus(e.device.id),
                                 style: TextStyle(
                                   color: _status[e.device.id]!.error
@@ -806,7 +846,7 @@ class _DevicesSectionState extends State<DevicesSection> {
                                 children: <Widget>[
                                   IconButton(
                                     key: AppKeys.deviceTest(e.device.id),
-                                    tooltip: 'Test connection',
+                                    tooltip: l10n.deviceTestConnection,
                                     icon: const Icon(Icons.wifi_tethering),
                                     onPressed: _testing.contains(e.device.id)
                                         ? null
@@ -829,11 +869,11 @@ class _DevicesSectionState extends State<DevicesSection> {
                                               e.device.id,
                                             ),
                                             value: 'edit',
-                                            child: const Text('Edit'),
+                                            child: Text(l10n.deviceEditAction),
                                           ),
-                                          const PopupMenuItem<String>(
+                                          PopupMenuItem<String>(
                                             value: 'view',
-                                            child: Text('View packages'),
+                                            child: Text(l10n.deviceViewPackages),
                                           ),
                                           PopupMenuItem<String>(
                                             key: AppKeys.deviceRemove(

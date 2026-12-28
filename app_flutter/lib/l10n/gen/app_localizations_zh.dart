@@ -17,7 +17,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navUpdates => '更新';
 
   @override
-  String get navLibrary => '软件库';
+  String get navLibrary => '应用库';
 
   @override
   String get navTasks => '任务';
@@ -29,7 +29,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings => '设置';
 
   @override
-  String get addPackage => '添加软件包';
+  String get addPackage => '添加应用';
 
   @override
   String updatesAvailable(int count) {
@@ -37,7 +37,7 @@ class AppLocalizationsZh extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count 个更新可用',
-      zero: '所有软件包均已是最新',
+      zero: '所有应用均已是最新',
     );
     return '$_temp0';
   }
@@ -51,7 +51,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get selectPackages => '选择软件包';
+  String get selectPackages => '选择应用';
 
   @override
   String get selectAll => '全选';
@@ -65,7 +65,7 @@ class AppLocalizationsZh extends AppLocalizations {
       count,
       locale: localeName,
       other: '已选 $count 项',
-      zero: '选择软件包',
+      zero: '选择应用',
     );
     return '$_temp0';
   }
@@ -82,7 +82,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get freeNetworkPermission => '联网权限（allow_free_network）';
+  String get freeNetworkPermission => '联网权限';
 
   @override
   String get autoSelected => '由“全部更新”自动勾选';
@@ -141,16 +141,16 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '显示 $count 个已是最新的软件包',
+      other: '显示 $count 个已是最新的应用',
     );
     return '$_temp0';
   }
 
   @override
-  String get getterUnavailable => '无法读取 getter 快照';
+  String get getterUnavailable => '无法读取应用列表';
 
   @override
-  String get startupDiagnostics => '启动诊断';
+  String get startupDiagnostics => '启动时发现的问题';
 
   @override
   String get setUpInstalledApps => '设置已安装的应用';
@@ -169,7 +169,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '旧版数据库和偏好设置仍保留在此设备上。请重新确认来源授权、重新登录并再次输入 WebDAV 密码。自动安装和自定义下载设置未迁移。';
 
   @override
-  String get searchPackages => '搜索软件包';
+  String get searchPackages => '搜索应用';
 
   @override
   String get filterAll => '全部';
@@ -199,10 +199,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get remoteDeviceOffline => '离线';
 
   @override
-  String get libraryEmpty => '没有匹配的软件包';
+  String get libraryEmpty => '没有匹配的应用';
 
   @override
-  String get libraryEmptyBody => '换个筛选条件，或添加一个软件包。';
+  String get libraryEmptyBody => '换个筛选条件，或添加一个应用。';
 
   @override
   String installedVersionLine(String installed, String latest) {
@@ -216,7 +216,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String noCandidatesLine(String installed) {
-    return '已安装 $installed • 无候选版本';
+    return '已安装 $installed • 暂未检测到更新';
   }
 
   @override
@@ -232,7 +232,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get statusUpToDate => '已是最新';
 
   @override
-  String get statusNoCandidates => '无候选版本';
+  String get statusNoCandidates => '暂未检测到更新';
 
   @override
   String get statusNotInstalled => '未安装';
@@ -249,10 +249,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get latestLabel => '最新';
 
   @override
-  String get repositoryLabel => '仓库';
+  String get repositoryLabel => '来源';
 
   @override
-  String get packageIdLabel => '包 ID';
+  String get packageIdLabel => '应用包名';
 
   @override
   String get detailChangelog => '更新内容';
@@ -264,7 +264,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get detailSources => '来源';
 
   @override
-  String get detailDiagnostics => '诊断';
+  String get detailDiagnostics => '需要留意的问题';
 
   @override
   String get detailSecurity => '安全公告';
@@ -276,7 +276,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get networkAccessRequired => '需要网络访问权限';
 
   @override
-  String get networkAccessRequiredBody => '该软件包的提供者请求不受限制的网络访问（free_network）。';
+  String get networkAccessRequiredBody => '该应用的更新来源需要联网权限，授权后才能检查更新。';
 
   @override
   String get update => '更新';
@@ -294,28 +294,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pinDialogTitle => '固定到某个版本';
 
   @override
-  String get pinDialogBody => 'Getter 不会提供高于固定版本的更新。';
+  String get pinDialogBody => '固定后，UpgradeAll 不会再提示比该版本更新的版本。';
 
   @override
   String noUpdateTask(String status) {
-    return '没有可执行的更新任务：$status';
+    return '目前不需要更新。';
   }
 
   @override
   String submittedTask(String taskId) {
-    return '已加入任务 $taskId';
+    return '已加入任务列表。';
   }
 
   @override
-  String get apiMissing => 'getter 暂未提供';
+  String get apiMissing => '暂未提供';
 
   @override
   String apiMissingBody(String api) {
-    return '需要 getter API：$api';
+    return '这项信息暂时还无法显示。';
   }
 
   @override
-  String get selectPackage => '选择一个软件包查看详情';
+  String get selectPackage => '选择一个应用查看详情';
 
   @override
   String get tasksEmpty => '暂无任务';
@@ -324,7 +324,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tasksEmptyBody => '从“更新”发起的下载与安装会显示在这里。';
 
   @override
-  String get tasksUnavailable => '任务运行时不可用';
+  String get tasksUnavailable => '暂时无法查看任务';
 
   @override
   String get tasksActive => '进行中';
@@ -348,10 +348,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get clearFinished => '清除已结束';
 
   @override
-  String get sourcesRepositories => '仓库与覆盖层';
+  String get sourcesRepositories => '应用来源';
 
   @override
-  String get sourcesRepositoriesBody => '包 ID 相同时，优先级更高的仓库覆盖低优先级的仓库。';
+  String get sourcesRepositoriesBody => '同一个应用出现在多个来源时，排在前面的来源优先。';
 
   @override
   String priority(int value) {
@@ -359,28 +359,28 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get sourcesProviders => '提供者';
+  String get sourcesProviders => '来源类型';
 
   @override
-  String get sourcesProvidersBody => '负责检查各类来源的 Lua 提供者。';
+  String get sourcesProvidersBody => 'UpgradeAll 可以用来检查更新的网站和服务类型。';
 
   @override
-  String get sourcesGenerate => '自动生成软件包';
+  String get sourcesGenerate => '自动生成应用';
 
   @override
-  String get sourcesGenerateBody => '扫描已安装应用、F-Droid 或 GitHub 来生成软件包条目';
+  String get sourcesGenerateBody => '扫描已安装应用、F-Droid 或 GitHub，自动添加应用';
 
   @override
-  String get repositoryLocal => '你的本地覆盖';
+  String get repositoryLocal => '本机添加';
 
   @override
-  String get repositoryOfficial => '官方软件包目录';
+  String get repositoryOfficial => '官方应用目录';
 
   @override
   String get repositoryAutogen => '根据设备自动生成';
 
   @override
-  String get repositoryOther => '仓库';
+  String get repositoryOther => '其他来源';
 
   @override
   String get loading => '加载中…';
@@ -419,10 +419,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsUpdates => '更新';
 
   @override
-  String get backgroundChecks => '后台检查';
+  String get backgroundChecks => '后台检查更新';
 
   @override
-  String get backgroundChecksBody => '每 6 小时，仅在不计流量的网络下';
+  String get backgroundChecksBody => '定期检查已追踪的应用是否有更新。';
 
   @override
   String get notifyUpdates => '更新通知';
@@ -440,13 +440,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsAbout => '关于';
 
   @override
-  String get aboutBody => '由 getter 驱动的包管理式更新器';
+  String get aboutBody => '帮你的应用保持最新，就像应用商店一样。';
 
   @override
   String get previewBadge => '预览';
 
   @override
-  String get addPackageInputLabel => '链接或包 ID';
+  String get addPackageInputLabel => '链接或应用包名';
 
   @override
   String get addPackageInputHint =>
@@ -454,11 +454,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String addPackageDetected(String provider) {
-    return '识别到的提供者：$provider';
+    return '识别到的来源：$provider';
   }
 
   @override
-  String get addPackageUnknown => '暂时没有提供者能识别它';
+  String get addPackageUnknown => '暂时没有来源能识别它';
 
   @override
   String get addPackageContinue => '继续';
@@ -482,8 +482,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get devices => '设备';
 
   @override
-  String get devicesBody =>
-      '每台设备对应一个 getter 端点：本机，或通过网络暴露 JSON-RPC 的远程 getter（如 PC）。';
+  String get devicesBody => '每台设备都运行着自己的 UpgradeAll：本机，或通过网络连接的其他设备（如电脑或备用机）。';
 
   @override
   String get addDevice => '添加设备';
@@ -492,10 +491,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deviceName => '设备名称';
 
   @override
-  String get deviceRpcUrl => 'Getter RPC 地址';
+  String get deviceRpcUrl => '设备地址';
 
   @override
-  String get localEndpoint => '本机（进程内）';
+  String get localEndpoint => '在本机上';
 
   @override
   String get removeDevice => '移除设备';
@@ -550,19 +549,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sourceKindExtra => '第三方';
 
   @override
-  String get settingsConfiguration => '配置与钩子';
+  String get settingsConfiguration => '高级设置与脚本';
 
   @override
-  String get configurationTitle => '配置';
+  String get configurationTitle => '高级设置';
 
   @override
-  String get configurationBody => '基于 schema 的 make.conf、纯文本状态列表与钩子管理。';
+  String get configurationBody => '更新通道、下载设置、应用列表和自定义脚本。';
 
   @override
-  String get configRpcUnavailableTitle => 'Getter RPC 不可用';
+  String get configRpcUnavailableTitle => '暂时无法打开设置';
 
   @override
-  String get configRpcUnavailableBody => '请连接实时 getter 后端以编辑配置、管理钩子或同步仓库。';
+  String get configRpcUnavailableBody =>
+      '请连接到正在运行的 UpgradeAll 服务，才能修改设置、管理脚本或同步来源。';
 
   @override
   String get configModeSimple => '简单';
@@ -574,11 +574,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get configReadonly => '只读';
 
   @override
-  String get configAdvancedCardTitle => '高级模式';
+  String get configAdvancedCardTitle => '高级编辑';
 
   @override
   String configAdvancedCardBody(String path) {
-    return '$path 不再符合简单模板，已隐藏简单控件以保留原有 Lua 内容。';
+    return '$path 已被手动修改过，因此隐藏了简单控件，以免覆盖你的修改。';
   }
 
   @override
@@ -588,7 +588,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get configOpenFile => '打开文件';
 
   @override
-  String get configConflictBanner => '文件已在磁盘上发生变化（base_hash 不匹配），请先重新加载再保存。';
+  String get configConflictBanner => '这个文件已在别处被修改，请先重新加载再保存。';
 
   @override
   String get configReload => '重新加载';
@@ -602,29 +602,28 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get configRawEditorSlice2bNote =>
-      '纯文本编辑器（带 base_hash 冲突检测）；语法高亮与诊断将在下一版编辑器升级中提供。';
+  String get configRawEditorSlice2bNote => '纯文本编辑器；如果文件在别处被修改，会提醒你。';
 
   @override
-  String get configValidationErrors => '校验诊断';
+  String get configValidationErrors => '发现的问题';
 
   @override
-  String get configMakeConfSection => 'make.conf.lua';
+  String get configMakeConfSection => '通用更新设置';
 
   @override
-  String get configFilesSection => '配置文件与文本状态';
+  String get configFilesSection => '设置文件';
 
   @override
-  String get configAcceptKeywords => '通道（ACCEPT_KEYWORDS）';
+  String get configAcceptKeywords => '更新通道';
 
   @override
-  String get configFeatures => '特性（FEATURES）';
+  String get configFeatures => '附加选项';
 
   @override
-  String get configFeatureLocked => '由 getter 强制开启';
+  String get configFeatureLocked => '始终开启';
 
   @override
-  String get configMakeOpts => '并发数（MAKEOPTS）';
+  String get configMakeOpts => '并行处理数量';
 
   @override
   String configMakeOptsOutOfRange(String raw, int max) {
@@ -637,49 +636,50 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get configMirrors => '镜像（GENTOO_MIRRORS）';
+  String get configMirrors => '下载镜像';
 
   @override
-  String get configAddMirror => '添加镜像 URL';
+  String get configAddMirror => '添加镜像地址';
 
   @override
   String get configProxySection => '代理';
 
   @override
-  String get configHttpProxy => 'http_proxy';
+  String get configHttpProxy => 'HTTP 代理';
 
   @override
-  String get configHttpsProxy => 'https_proxy';
+  String get configHttpsProxy => 'HTTPS 代理';
 
   @override
   String get configSaveProxy => '保存代理';
 
   @override
-  String get configHooksTitle => '钩子';
+  String get configHooksTitle => '自定义脚本';
 
   @override
-  String get configHooksBody => '钩子文件始终在编辑器中打开，可分别开关整个文件或单个函数。';
+  String get configHooksBody =>
+      '在特定时刻自动运行的脚本，例如同步来源后或安装应用后。可以开关整个脚本文件或其中的单个步骤。';
 
   @override
-  String get configHooksExposedPhases => '已开放阶段';
+  String get configHooksExposedPhases => '脚本可以运行的时机';
 
   @override
-  String get configHooksEmpty => '未找到钩子文件。';
+  String get configHooksEmpty => '还没有自定义脚本。';
 
   @override
   String get configHooksFileEnabled => '文件已启用';
 
   @override
-  String get configHooksFileHidden => '已禁用（点前缀）';
+  String get configHooksFileHidden => '已关闭';
 
   @override
-  String get configHooksMayAbort => '可中止';
+  String get configHooksMayAbort => '可以中止操作';
 
   @override
-  String get configEntriesEmpty => '暂无条目。';
+  String get configEntriesEmpty => '这里还没有内容。';
 
   @override
-  String get configAddAtom => '添加 atom';
+  String get configAddAtom => '添加应用';
 
   @override
   String get configAddSet => '添加集合';
@@ -688,7 +688,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get configSetName => '集合名称';
 
   @override
-  String get configAtomLabel => 'Atom（如 app/example）';
+  String get configAtomLabel => '应用包名（如 android/app/org.example）';
 
   @override
   String get configTags => '标签';
@@ -706,7 +706,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get configEditNote => '编辑备注';
 
   @override
-  String get configNoteHint => '留空可清除 # note: 备注行';
+  String get configNoteHint => '留空可删除备注';
 
   @override
   String configEntryVersion(String version) {
@@ -719,22 +719,22 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get configMaskNotice => '屏蔽规则（package.mask）与固定版本（pin_version）相互独立。';
+  String get configMaskNotice => '被忽略的应用在检查更新时会被跳过。这与固定版本是两回事。';
 
   @override
-  String get configWorld => 'World';
+  String get configWorld => '已追踪的应用';
 
   @override
-  String get configWorldSets => 'World 集合';
+  String get configWorldSets => '应用分组';
 
   @override
-  String get configWorldSetsHint => '在 world_sets 中以 @集合 名记录。';
+  String get configWorldSetsHint => '给已追踪的应用分组，方便一起管理。';
 
   @override
-  String get configRepoSync => '同步仓库';
+  String get configRepoSync => '同步来源';
 
   @override
-  String get configRepoSyncRunning => '正在同步仓库…';
+  String get configRepoSyncRunning => '正在同步来源…';
 
   @override
   String configRepoSyncDone(int synced, int skipped, int failed) {
@@ -742,7 +742,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get configRepoSyncPartialFailure => '部分仓库同步失败';
+  String get configRepoSyncPartialFailure => '部分来源同步失败';
 
   @override
   String get configRepoSyncSynced => '成功';
@@ -757,7 +757,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get configRepoSyncChanged => '有更新';
 
   @override
-  String get configRepoSyncEmpty => '未处理任何仓库。';
+  String get configRepoSyncEmpty => '未处理任何来源。';
 
   @override
   String configLoadFailed(String error) {
@@ -805,8 +805,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get configEditorFormatOnSave => '格式化 (U8)';
 
   @override
-  String get configEditorFormatOnSaveNote =>
-      '保存时由 getter 自动执行规范 U8 Lua 格式化（2 空格缩进、100 列、双引号、强制调用括号、LF 换行）。';
+  String get configEditorFormatOnSaveNote => '保存时会自动整理文件格式（统一缩进、引号和换行）。';
 
   @override
   String get configEditorNoDiagnostics => '无问题';
@@ -830,7 +829,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get configEditorNoCompletions => '当前位置无补全建议。';
 
   @override
-  String get configEditorNoHover => '当前光标处无文档说明。';
+  String get configEditorNoHover => '这里没有说明。';
 
   @override
   String get configEditorHoverType => '类型';
@@ -842,16 +841,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get configEditorHoverInvariants => '规则';
 
   @override
-  String get configEditorSyntaxLua => 'Lua';
+  String get configEditorSyntaxLua => '脚本';
 
   @override
-  String get configEditorSyntaxIni => 'INI';
+  String get configEditorSyntaxIni => '设置文件';
 
   @override
-  String get configEditorSyntaxDiff => 'Diff';
+  String get configEditorSyntaxDiff => '修改对比';
 
   @override
-  String get configEditorSyntaxPortage => 'Portage';
+  String get configEditorSyntaxPortage => '应用列表';
 
   @override
   String get configEditorSyntaxPlain => '纯文本';
@@ -877,10 +876,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speedStalled => '等待数据…';
 
   @override
-  String get setupSectionTitle => '来源配置';
+  String get setupSectionTitle => '来源设置';
 
   @override
-  String get setupSectionBody => '所有内置与第三方 Lua 来源均使用同一套匿名优先配置流程，凭据仅保存在宿主安全存储中。';
+  String get setupSectionBody => '设置内置和第三方来源。登录是可选的，保存的密码只存放在本机的安全存储中。';
 
   @override
   String get setupPrivacyNone => '免账号';
@@ -895,7 +894,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setupStateReady => '已就绪';
 
   @override
-  String get setupStateUnconfigured => '待配置';
+  String get setupStateUnconfigured => '待设置';
 
   @override
   String get setupStateNeedsReauth => '需重新登录';
@@ -924,10 +923,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setupQuickStart => '一键启用';
 
   @override
-  String get setupConfigure => '配置';
+  String get setupConfigure => '设置';
 
   @override
-  String get setupSwitchMode => '切换模式';
+  String get setupSwitchMode => '更换登录方式';
 
   @override
   String get setupReset => '重置';
@@ -938,7 +937,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get setupResetConfirmBody => '将清除已保存的凭据并重置该来源的配置状态。';
+  String get setupResetConfirmBody => '将清除已保存的登录信息，并把这个来源恢复为未设置状态。';
 
   @override
   String setupResetDone(String provider) {
@@ -951,14 +950,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get setupThirdPartyBadge => 'Lua 模块';
+  String get setupThirdPartyBadge => '第三方';
 
   @override
-  String get setupEmpty => 'getter 未返回任何可配置来源。';
+  String get setupEmpty => '目前没有可以设置的来源。';
 
   @override
   String setupLoadFailed(String error) {
-    return '加载来源配置失败：$error';
+    return '加载来源设置失败：$error';
   }
 
   @override
@@ -1045,7 +1044,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setupCapabilities => '可用能力';
 
   @override
-  String get setupActiveMode => '当前模式';
+  String get setupActiveMode => '当前登录方式';
 
   @override
   String setupErrorCode(String code) {
@@ -1053,16 +1052,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get setupStoredSecretsNotice => '凭据直达宿主安全存储，不会暴露给 Lua 或明文配置。';
+  String get setupStoredSecretsNotice => '密码和登录密钥会直接存入本机的安全存储，不会写进明文设置文件。';
 
   @override
   String get setupRefresh => '刷新';
 
   @override
-  String get logsEmptyBody => '检查更新、下载和同步后，getter 的运行日志会显示在这里。';
+  String get logsEmptyBody => '检查更新、下载和同步的活动记录会显示在这里。';
 
   @override
-  String get logsUnavailable => '运行日志需要支持 runtime.logs 的 getter 连接。';
+  String get logsUnavailable => '当前连接无法查看活动日志。';
 
   @override
   String get logsRefresh => '重新加载日志';
@@ -1080,7 +1079,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get logsClearConfirmTitle => '清空运行日志？';
 
   @override
-  String get logsClearConfirmBody => '这会删除 getter 内存日志缓冲区中的所有条目。';
+  String get logsClearConfirmBody => '这会删除内存中保存的所有日志。';
 
   @override
   String get logsCancel => '取消';
@@ -1099,13 +1098,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get logsLevelAll => '全部';
 
   @override
-  String get logsLevelInfo => 'Info+';
+  String get logsLevelInfo => '信息及以上';
 
   @override
-  String get logsLevelWarn => 'Warn+';
+  String get logsLevelWarn => '警告和错误';
 
   @override
-  String get logsLevelError => 'Error';
+  String get logsLevelError => '仅错误';
 
   @override
   String get logsSearchHint => '按目标、消息或字段筛选';
@@ -1173,19 +1172,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get magiskRemoveMarked => '已标记移除';
 
   @override
-  String get magiskNotTracked => 'getter 未跟踪';
+  String get magiskNotTracked => '未追踪';
 
   @override
-  String get trackingOptionsTitle => '跟踪选项';
+  String get trackingOptionsTitle => '更新偏好';
 
   @override
-  String get trackingUnavailable => '跟踪选项需要 getter 的配置 RPC，当前 getter 连接不提供。';
+  String get trackingUnavailable => '当前连接无法修改更新偏好。';
 
   @override
-  String get trackingLoadFailed => '无法加载跟踪选项';
+  String get trackingLoadFailed => '无法加载更新偏好';
 
   @override
-  String get trackingNotTracked => '此包不在 world 或已选 set 中，因此没有跟踪选项。';
+  String get trackingNotTracked => '这个应用没有被追踪，因此没有更新偏好。';
 
   @override
   String trackingSaveFailed(String error) {
@@ -1193,55 +1192,54 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get trackingPinTitle => '固定本地基线版本';
+  String get trackingPinTitle => '手动指定当前版本';
 
   @override
   String get trackingPinBody =>
-      '在跟踪条目上写入 # pin-version。它会覆盖用作比较基线的本地版本，但不会把更新锁定在该版本。';
+      '如果 UpgradeAll 无法正确识别这个应用已安装的版本，可以在这里填写你当前安装的版本号，之后会以它为基准查找更新。这不会阻止更新。';
 
   @override
-  String get trackingPinLabel => '基线版本';
+  String get trackingPinLabel => '当前版本号';
 
   @override
-  String get trackingPinSet => '设置基线';
+  String get trackingPinSet => '保存版本号';
 
   @override
-  String get trackingPinClear => '清除基线';
+  String get trackingPinClear => '改用自动识别的版本';
 
   @override
   String get trackingPinInvalid => '请输入不含空格的版本。';
 
   @override
-  String get trackingEntryMissing => '无法在 world 或 sets 中找到该跟踪条目。';
+  String get trackingEntryMissing => '找不到这个应用的追踪记录。';
 
   @override
-  String get trackingBetaTitle => '接受 beta 版本 (~beta)';
+  String get trackingBetaTitle => '包含测试版';
 
   @override
-  String get trackingBetaBody => '为此包在 package.accept_keywords 中加入 ~beta。';
+  String get trackingBetaBody => '检查更新时，也把这个应用的测试版算作可更新版本。';
 
   @override
-  String get trackingPrereleaseTitle => '接受预发布版本 (~prerelease)';
+  String get trackingPrereleaseTitle => '包含预览版';
 
   @override
   String get trackingPrereleaseBody =>
-      '为此包在 package.accept_keywords 中加入 ~prerelease。beta 与预发布是两个独立关键字。';
+      '检查更新时，也把这个应用的预览版（抢先发布版）算作可更新版本。测试版和预览版需要分别选择。';
 
   @override
-  String get trackingMaskTitle => '忽略更新 (package.mask)';
+  String get trackingMaskTitle => '忽略这个应用的更新';
 
   @override
-  String get trackingMaskBody => '在 package.mask 中屏蔽此包，从而忽略它的版本。这与固定基线不同。';
+  String get trackingMaskBody => '不再提示这个应用的更新，随时可以重新打开。';
 
   @override
-  String get trackingMaskInherited =>
-      '此包被并非针对它的 package.mask 条目的规则屏蔽，请在编辑器中修改 package.mask。';
+  String get trackingMaskInherited => '有一条通用规则忽略了这个应用的更新，请在文本编辑器中修改。';
 
   @override
   String get trackingTagsLabel => '标签';
 
   @override
-  String get trackingTagsHelp => 'world 条目上的标签，用逗号分隔 (# tags:)。';
+  String get trackingTagsHelp => '多个标签之间用逗号分隔。';
 
   @override
   String get trackingNoteLabel => '备注';
@@ -1250,24 +1248,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trackingSaveTagsNotes => '保存标签和备注';
 
   @override
-  String get trackingOpenInEditor => '在 Lua 编辑器中打开';
+  String get trackingOpenInEditor => '在文本编辑器中打开';
 
   @override
   String trackingAdvancedFile(String path) {
-    return '$path 是高级文件';
+    return '$path 的设置已被手动修改过';
   }
 
   @override
-  String get trackingAdvancedBody => '高级文件会隐藏简单控件，请在 Lua 编辑器中修改。';
+  String get trackingAdvancedBody => '手动修改过的设置不会显示简单控件，请在文本编辑器中修改。';
 
   @override
-  String get discoverTitle => '发现软件包';
+  String get discoverTitle => '发现应用';
 
   @override
   String get discoverReload => '重新加载';
 
   @override
-  String get discoverSearchHint => '搜索仓库中的软件包';
+  String get discoverSearchHint => '搜索来源中的应用';
 
   @override
   String get discoverCategoryCoolapk => '酷安';
@@ -1293,43 +1291,43 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String discoverResultCount(int visible, int total) {
-    return '$visible / $total 个软件包';
+    return '$visible / $total 个应用';
   }
 
   @override
-  String get discoverNoMatches => '没有匹配的软件包';
+  String get discoverNoMatches => '没有匹配的应用';
 
   @override
-  String get discoverEmptyTitle => '仓库中还没有软件包';
+  String get discoverEmptyTitle => '来源中还没有应用';
 
   @override
-  String get discoverEmptyBody => '添加并同步官方 Lua 软件包仓库后即可浏览其中的软件包。';
+  String get discoverEmptyBody => '添加并同步官方应用来源后，即可浏览其中的应用。';
 
   @override
-  String get discoverEmptyConfiguredBody => '官方仓库已配置，但没有找到软件包。请同步后重新加载。';
+  String get discoverEmptyConfiguredBody => '官方来源已添加，但没有找到应用。请同步后重新加载。';
 
   @override
-  String get discoverUnavailableTitle => '无法浏览仓库';
+  String get discoverUnavailableTitle => '无法浏览来源';
 
   @override
-  String get discoverUnavailableBody => '当前 getter 连接无法列出仓库中的软件包。';
+  String get discoverUnavailableBody => '当前连接无法列出来源中的应用。';
 
   @override
-  String get discoverLoadFailed => '无法加载仓库软件包';
+  String get discoverLoadFailed => '无法加载来源应用';
 
   @override
-  String get discoverOfficialTitle => '官方 Lua 软件包仓库';
+  String get discoverOfficialTitle => '官方应用来源';
 
   @override
   String get discoverOfficialBody =>
-      '将 DUpdateSystem/UpgradeAll-rules 添加到 etc/portage/repos.conf 并同步。';
+      '添加 UpgradeAll 官方应用来源（DUpdateSystem/UpgradeAll-rules）并同步。';
 
   @override
-  String get discoverOfficialConfigured => '已配置';
+  String get discoverOfficialConfigured => '已添加';
 
   @override
   String discoverOfficialConfiguredBody(String alias) {
-    return '已配置为仓库 $alias。';
+    return '已添加为来源 $alias。';
   }
 
   @override
@@ -1366,24 +1364,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String discoverRepoBranchMismatch(String actual, String expected) {
-    return '当前检出 $actual，但 sync-git-branch 为 $expected。请同步以切换。';
+    return '这个来源当前在 $actual 上，但设置为跟随 $expected。同步即可切换。';
   }
 
   @override
   String discoverRepoPackageCount(int count) {
-    return '$count 个软件包';
+    return '$count 个应用';
   }
 
   @override
   String discoverInvalidPackages(int count) {
-    return '$count 个无效软件包';
+    return '$count 个无效应用';
   }
 
   @override
-  String get discoverBrowse => '浏览仓库软件包';
+  String get discoverBrowse => '浏览来源应用';
 
   @override
-  String get discoverBrowseBody => '发现已配置 Lua 仓库中的软件包并进行追踪。';
+  String get discoverBrowseBody => '在已添加的应用来源中查找应用并追踪它们。';
 
   @override
   String get setupPermissionsGranted => '权限已授予';
@@ -1395,4 +1393,1274 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get setupReviewPermissions => '查看权限';
+
+  @override
+  String get backupTitle => '备份与恢复';
+
+  @override
+  String get backupEntryBody => '把设置和已追踪的应用保存到文件或 WebDAV 服务器，或从备份中恢复';
+
+  @override
+  String get backgroundSection => '后台检查与通知';
+
+  @override
+  String get backgroundLoading => '正在加载后台检查设置…';
+
+  @override
+  String get backgroundAndroidOnly => '定期后台检查和通知仅在 Android 上可用。';
+
+  @override
+  String get backgroundInterval => '检查频率';
+
+  @override
+  String backgroundEveryHours(int hours) {
+    return '每 $hours 小时';
+  }
+
+  @override
+  String get backgroundWifiOnly => '仅在 Wi-Fi 下检查';
+
+  @override
+  String get backgroundWifiOnlyBody => '只在不计流量的网络（如 Wi-Fi）下进行后台检查。';
+
+  @override
+  String get backgroundChargingOnly => '仅在充电时检查';
+
+  @override
+  String get backgroundNotify => '发现更新时通知我';
+
+  @override
+  String get backgroundNotifyBody => '后台检查发现更新时显示通知。';
+
+  @override
+  String get backgroundNotifications => '通知';
+
+  @override
+  String get backgroundNotificationsAllowed => '已允许';
+
+  @override
+  String get backgroundNotificationsBlocked => '已禁止';
+
+  @override
+  String get backgroundNotificationsAllowedBody => 'UpgradeAll 可以显示更新和下载通知。';
+
+  @override
+  String get backgroundNotificationsBlockedBody => '通知已被禁止。后台检查仍会运行，但不会显示通知。';
+
+  @override
+  String get backgroundAllow => '允许';
+
+  @override
+  String get backgroundWaiting => '等待中…';
+
+  @override
+  String get backgroundRunNow => '立即检查';
+
+  @override
+  String get backgroundRunNowBody => '在后台执行一次更新检查。';
+
+  @override
+  String get backgroundRunScheduled => '已安排后台检查，结果会通过通知显示。';
+
+  @override
+  String get backgroundRunUnavailable => '当前平台不支持后台检查。';
+
+  @override
+  String backgroundLastCheck(int updates, int checked) {
+    return '上次检查：$checked 个应用中有 $updates 个可更新';
+  }
+
+  @override
+  String backgroundLastCheckFailed(String error) {
+    return '上次检查失败：$error';
+  }
+
+  @override
+  String get installSection => '安装';
+
+  @override
+  String get installMethodTitle => '应用安装方式';
+
+  @override
+  String get installMethodSystem => '系统安装器';
+
+  @override
+  String get installMethodShizuku => 'Shizuku';
+
+  @override
+  String get installMethodRoot => 'Root 权限';
+
+  @override
+  String get installMethodSystemBody => '每次安装时 Android 都会请你确认。';
+
+  @override
+  String get installMethodShizukuBody => '借助 Shizuku 应用免确认安装，无需 Root。';
+
+  @override
+  String get installMethodRootBody => '使用 Root 权限静默安装。';
+
+  @override
+  String get installShizukuNotReady => '已选择 Shizuku 安装，但 Shizuku 尚未就绪。';
+
+  @override
+  String installShizukuNotReadyDetail(String detail) {
+    return '已选择 Shizuku 安装，但 Shizuku 尚未就绪：$detail';
+  }
+
+  @override
+  String get installRootNotReady =>
+      '已选择 Root 安装，但当前无法获得 Root 权限。在授予 Root 权限之前，安装会失败。';
+
+  @override
+  String get installShizukuTitle => 'Shizuku';
+
+  @override
+  String get installRootTitle => 'Root 权限';
+
+  @override
+  String get installShizukuUnavailable => '当前平台无法查看 Shizuku 状态。';
+
+  @override
+  String get installGrant => '授权';
+
+  @override
+  String get statusReady => '已就绪';
+
+  @override
+  String get statusPermissionRequired => '需要授权';
+
+  @override
+  String get statusPermissionDenied => '授权被拒绝';
+
+  @override
+  String get statusNotRunning => '未运行';
+
+  @override
+  String get statusAvailableLabel => '可用';
+
+  @override
+  String get statusUnavailableLabel => '不可用';
+
+  @override
+  String get statusUnknown => '未知';
+
+  @override
+  String get shizukuReady => 'Shizuku 已就绪。';
+
+  @override
+  String get shizukuReadyRoot => 'Shizuku 已就绪（以 Root 运行）。';
+
+  @override
+  String get shizukuPermissionDenied =>
+      'Shizuku 授权被拒绝，请在 Shizuku 应用中允许 UpgradeAll。';
+
+  @override
+  String get shizukuPermissionRequired =>
+      'Shizuku 正在运行，请授予 UpgradeAll 权限以使用 Shizuku 安装。';
+
+  @override
+  String get shizukuNotRunning => 'Shizuku 已安装但未运行，请启动 Shizuku 后重试。';
+
+  @override
+  String get shizukuNotInstalled => '尚未安装 Shizuku。';
+
+  @override
+  String get installAutoDelete => '安装后删除下载的文件';
+
+  @override
+  String get installAutoDeleteBody =>
+      '只会删除 UpgradeAll 保存在自身下载缓存中的安装文件，并且只在安装成功后删除。';
+
+  @override
+  String get deviceEdit => '编辑设备';
+
+  @override
+  String get deviceEditAction => '编辑';
+
+  @override
+  String get deviceViewPackages => '查看应用';
+
+  @override
+  String get deviceAddressHelp =>
+      '可填写 host:port、tcp://host:port 或 http(s)://host:port';
+
+  @override
+  String get deviceTokenLabel => '访问密码（可选）';
+
+  @override
+  String get deviceTokenHelp => '仅当对方设备要求密码时才需要填写。会安全地保存在本机。';
+
+  @override
+  String get deviceTestConnection => '测试连接';
+
+  @override
+  String get deviceInvalidAddress => '请输入有效的设备地址，例如 tcp://192.168.1.20:7420。';
+
+  @override
+  String get deviceNameRequired => '请输入设备名称。';
+
+  @override
+  String deviceConnectedCount(int count) {
+    return '已连接：$count 个已追踪的应用。';
+  }
+
+  @override
+  String deviceConnectedCountShort(int count) {
+    return '已连接 · $count 个已追踪的应用';
+  }
+
+  @override
+  String deviceUnreachable(String reason) {
+    return '无法连接：$reason';
+  }
+
+  @override
+  String deviceUnreachableShort(String reason) {
+    return '无法连接 · $reason';
+  }
+
+  @override
+  String get deviceUnknownError => '未知错误';
+
+  @override
+  String get deviceInvalidEndpointStatus => '设备地址无效。';
+
+  @override
+  String get deviceNotTested => '尚未测试。';
+
+  @override
+  String get deviceNoPackages => '这台设备上没有已追踪的应用。';
+
+  @override
+  String get close => '关闭';
+
+  @override
+  String get save => '保存';
+
+  @override
+  String get backupLocalSection => '备份到文件';
+
+  @override
+  String get backupLocalBody =>
+      '保存你的设置、来源、自定义脚本和已追踪的应用。密码、登录密钥等敏感信息保存在本机的安全存储中，为了安全不会包含在备份里。';
+
+  @override
+  String get backupExport => '导出备份';
+
+  @override
+  String get backupRestoreFile => '从文件恢复';
+
+  @override
+  String get backupNeedsService => '未连接到 UpgradeAll 服务，无法备份。';
+
+  @override
+  String get restoreNeedsService => '未连接到 UpgradeAll 服务，无法恢复。';
+
+  @override
+  String get backupNothingToSave => '目前还没有可以备份的内容。';
+
+  @override
+  String backupReadFailed(String error) {
+    return '无法读取你的设置：$error';
+  }
+
+  @override
+  String backupSaved(int count) {
+    return '备份已保存（$count 个文件）。';
+  }
+
+  @override
+  String get backupExportCancelled => '已取消导出。';
+
+  @override
+  String get backupExportFailed => '导出失败。';
+
+  @override
+  String backupTextTitle(int count) {
+    return '备份（$count 个文件）';
+  }
+
+  @override
+  String get backupTextNote => '只有 Android 上可以选择保存文件。请复制这段备份内容并妥善保存。';
+
+  @override
+  String get backupPasteTitle => '粘贴备份';
+
+  @override
+  String get backupPasteHint => '粘贴 UpgradeAll 备份文件的内容';
+
+  @override
+  String get continueAction => '继续';
+
+  @override
+  String get restoreCancelled => '已取消恢复。';
+
+  @override
+  String get restoreOpenFailed => '无法打开备份文件。';
+
+  @override
+  String get restoreConfirmTitle => '恢复备份？';
+
+  @override
+  String restoreConfirmBody(String source, int count, String created) {
+    return '$source包含 $count 个文件$created。\n\n恢复会替换本机上对应的设置，备份中没有的设置会保留。';
+  }
+
+  @override
+  String restoreCreatedAt(String date) {
+    return '（创建于 $date）';
+  }
+
+  @override
+  String get restoreAction => '恢复';
+
+  @override
+  String get restoreSourceFile => '该备份';
+
+  @override
+  String restoreSourceWebdav(String name) {
+    return 'WebDAV 备份 $name';
+  }
+
+  @override
+  String restoreDone(int count) {
+    return '已恢复 $count 个文件。';
+  }
+
+  @override
+  String restorePartial(int restored, int failed, String details) {
+    return '已恢复 $restored 个文件，$failed 个失败：$details';
+  }
+
+  @override
+  String get backupInvalidEmpty => '文件是空的。';
+
+  @override
+  String get backupInvalidTooLarge => '备份文件太大。';
+
+  @override
+  String get backupInvalidJson => '这不是有效的 UpgradeAll 备份（文件已损坏或不是备份文件）。';
+
+  @override
+  String get backupInvalidFormat => '这不是有效的 UpgradeAll 备份。';
+
+  @override
+  String get backupInvalidNotBackup => '这个文件不是 UpgradeAll 备份。';
+
+  @override
+  String backupInvalidVersion(String version) {
+    return '这个备份由更新版本的 UpgradeAll 创建（版本 $version），请更新 UpgradeAll 后重试。';
+  }
+
+  @override
+  String get backupInvalidNoFiles => '备份中没有文件列表。';
+
+  @override
+  String get backupInvalidBadEntry => '备份中有损坏的内容。';
+
+  @override
+  String get backupInvalidEntryFields => '备份中有缺少路径或内容的部分。';
+
+  @override
+  String backupInvalidPath(String path) {
+    return '备份中包含不属于 UpgradeAll 设置的文件：$path';
+  }
+
+  @override
+  String backupInvalidDuplicate(String path) {
+    return '备份中 $path 出现了两次。';
+  }
+
+  @override
+  String get backupInvalidEmptyFiles => '备份中没有任何文件。';
+
+  @override
+  String get webdavSection => 'WebDAV（网盘存储）';
+
+  @override
+  String get webdavUnavailable => 'WebDAV 备份仅在 Android 应用中可用。';
+
+  @override
+  String get webdavUrl => '服务器地址';
+
+  @override
+  String get webdavPath => '服务器上的文件夹（可选）';
+
+  @override
+  String get webdavFilename => '备份文件名';
+
+  @override
+  String get webdavUsername => '用户名（可选）';
+
+  @override
+  String get webdavPassword => '密码（可选）';
+
+  @override
+  String get webdavPasswordStored => '密码已安全保存在本机，留空则保持不变。';
+
+  @override
+  String get webdavPasswordNotStored => '会安全地保存在本机。';
+
+  @override
+  String get webdavRemovePassword => '删除已保存的密码';
+
+  @override
+  String get webdavUpload => '备份到 WebDAV';
+
+  @override
+  String get webdavRestore => '从 WebDAV 恢复';
+
+  @override
+  String get webdavList => '查看备份列表';
+
+  @override
+  String get webdavSaved => 'WebDAV 设置已保存。';
+
+  @override
+  String get webdavPasswordRemoved => '已删除保存的 WebDAV 密码。';
+
+  @override
+  String get webdavConnected => '已连接到 WebDAV 服务器。';
+
+  @override
+  String get webdavConnectFailed => '无法连接到 WebDAV 服务器。';
+
+  @override
+  String webdavUploaded(int count) {
+    return '备份已上传（$count 个文件）。';
+  }
+
+  @override
+  String get webdavUploadFailed => '上传到 WebDAV 失败。';
+
+  @override
+  String get webdavDownloadFailed => '无法从 WebDAV 下载备份。';
+
+  @override
+  String get webdavListFailed => '无法获取 WebDAV 备份列表。';
+
+  @override
+  String get webdavNoBackups => 'WebDAV 文件夹中没有找到备份。';
+
+  @override
+  String webdavFoundBackups(int count) {
+    return '找到 $count 个备份，点按其中一个即可恢复。';
+  }
+
+  @override
+  String get configFileMakeConf => '通用更新设置';
+
+  @override
+  String get configFileMakeConfBody => '更新通道、附加选项、镜像和代理';
+
+  @override
+  String get configFileMakeGlobals => '默认设置';
+
+  @override
+  String get configFileMakeGlobalsBody => '未修改设置时使用的内置默认值';
+
+  @override
+  String get configFileMakeDefaults => '默认设置';
+
+  @override
+  String get configFileMakeDefaultsBody => '由所选默认方案提供的设置';
+
+  @override
+  String get configFileEnv => '环境设置';
+
+  @override
+  String get configFileEnvBody => '传递给下载和脚本的额外设置';
+
+  @override
+  String get configFileBashrc => '安装脚本';
+
+  @override
+  String get configFileBashrcBody => '在准备或安装应用期间运行的脚本';
+
+  @override
+  String get configFileEnvHook => '单个应用的环境脚本';
+
+  @override
+  String get configFileEnvHookBody => '为特定应用修改设置的脚本';
+
+  @override
+  String get configFilePostsync => '同步后来源脚本';
+
+  @override
+  String get configFilePostsyncBody => '在来源同步完成后运行的脚本';
+
+  @override
+  String get configFileRepoPostsync => '单个来源的同步后脚本';
+
+  @override
+  String get configFileRepoPostsyncBody => '某个来源在同步完成后运行的脚本';
+
+  @override
+  String get configFilePatch => '补丁';
+
+  @override
+  String get configFilePatchBody => '安装前应用到应用上的自定义修改';
+
+  @override
+  String get configFilePackageMask => '忽略更新的应用';
+
+  @override
+  String get configFilePackageMaskBody => '检查更新时会跳过的应用和版本';
+
+  @override
+  String get configFilePackageUnmask => '取消忽略的应用';
+
+  @override
+  String get configFilePackageUnmaskBody => '即使被通用规则忽略，也要重新接收更新的应用';
+
+  @override
+  String get configFileAcceptKeywords => '单个应用的更新通道';
+
+  @override
+  String get configFileAcceptKeywordsBody => '每个应用接受哪些发布通道，例如测试版';
+
+  @override
+  String get configFilePackageUse => '单个应用的选项';
+
+  @override
+  String get configFilePackageUseBody => '只对特定应用生效的选项';
+
+  @override
+  String get configFilePackageEnv => '单个应用的设置';
+
+  @override
+  String get configFilePackageEnvBody => '只对特定应用使用的设置文件';
+
+  @override
+  String get configFilePackageLicense => '单个应用的许可证';
+
+  @override
+  String get configFilePackageLicenseBody => '特定应用接受哪些许可证';
+
+  @override
+  String get configFileMirrors => '下载镜像';
+
+  @override
+  String get configFileMirrorsBody => '备用下载服务器';
+
+  @override
+  String get configFileWorldBody => 'UpgradeAll 负责保持更新的应用';
+
+  @override
+  String get configFileWorldSetsBody => '已追踪应用的分组';
+
+  @override
+  String configFileSet(String name) {
+    return '应用分组：$name';
+  }
+
+  @override
+  String get configFileSetBody => '这个分组中的应用';
+
+  @override
+  String get configFileReposConf => '应用来源';
+
+  @override
+  String get configFileReposConfBody => '应用列表的下载来源';
+
+  @override
+  String get configFilePermissions => '来源权限';
+
+  @override
+  String get configFilePermissionsBody => '你已允许来源和脚本使用的权限';
+
+  @override
+  String get configFileOther => '其他设置文件';
+
+  @override
+  String get configKeywordStable => '正式版';
+
+  @override
+  String get configKeywordBeta => '测试版';
+
+  @override
+  String get configKeywordPrerelease => '预览版';
+
+  @override
+  String get configKeywordAll => '所有通道';
+
+  @override
+  String get configFeatureUserpriv => '以受限权限运行构建';
+
+  @override
+  String get configFeatureTest => '构建时运行应用测试';
+
+  @override
+  String get configFeatureUnknownWarn => '遇到未知选项时提醒';
+
+  @override
+  String get hookPhasePkgPretend => '安装前检查时';
+
+  @override
+  String get hookPhasePkgSetup => '准备安装前';
+
+  @override
+  String get hookPhasePkgNofetch => '缺少下载文件时';
+
+  @override
+  String get hookPhaseSrcUnpack => '解压时';
+
+  @override
+  String get hookPhaseSrcPrepare => '准备文件时';
+
+  @override
+  String get hookPhaseSrcInstall => '安装文件时';
+
+  @override
+  String get hookPhasePkgPreinst => '即将安装前';
+
+  @override
+  String get hookPhasePkgPostinst => '安装完成后';
+
+  @override
+  String get hookPhasePostsync => '同步来源后';
+
+  @override
+  String get hookPhaseRepoPostsync => '同步某个来源后';
+
+  @override
+  String hookErrors(int count) {
+    return '$count 个错误';
+  }
+
+  @override
+  String get diagSeverityError => '错误';
+
+  @override
+  String get diagSeverityWarning => '警告';
+
+  @override
+  String get diagSeverityInfo => '提示';
+
+  @override
+  String diagPosition(int line, int column) {
+    return '第 $line 行，第 $column 列';
+  }
+
+  @override
+  String get configMessageUnknown => 'UpgradeAll 报告这个文件存在问题。';
+
+  @override
+  String get cfgMsgConfigAcceptKeywordsDescription => '接受哪些发布通道，例如正式版、测试版或预览版。';
+
+  @override
+  String get cfgMsgConfigAcceptLicenseDescription => '接受哪些许可证。';
+
+  @override
+  String get cfgMsgConfigDistdirDescription => '存放下载文件的文件夹。';
+
+  @override
+  String get cfgMsgConfigEmergeDefaultOptsDescription => '安装时使用的默认选项。';
+
+  @override
+  String get cfgMsgConfigFeaturesDescription => '改变安装和构建方式的附加选项。';
+
+  @override
+  String get cfgMsgConfigFeaturesTestDescription => '构建时运行应用测试。';
+
+  @override
+  String get cfgMsgConfigFeaturesUnknownFeaturesWarnDescription =>
+      '遇到无法识别的选项时发出提醒。';
+
+  @override
+  String get cfgMsgConfigFeaturesUserprivDescription => '为了安全，以受限权限运行构建。';
+
+  @override
+  String get cfgMsgConfigGentooMirrorsDescription => '用于下载的备用服务器。';
+
+  @override
+  String get cfgMsgConfigMakeoptsDescription => '可以同时进行的任务数量。';
+
+  @override
+  String get cfgMsgConfigNotesDescription => '附加在已追踪应用上的个人备注。';
+
+  @override
+  String get cfgMsgConfigPortageLogdirDescription => '存放构建日志的文件夹。';
+
+  @override
+  String get cfgMsgConfigPortageTmpdirDescription => '构建时存放临时文件的文件夹。';
+
+  @override
+  String get cfgMsgConfigReposConfPriorityDescription => '来源内容重复时，优先级高的来源优先。';
+
+  @override
+  String get cfgMsgConfigReposConfSyncHooksOnlyOnChangeDescription =>
+      '仅在来源确实有变化时才运行同步后脚本。';
+
+  @override
+  String get cfgMsgConfigTagsDescription => '给已追踪应用添加的标签。';
+
+  @override
+  String get cfgMsgConfigUseDescription => '要开启或关闭的可选功能。';
+
+  @override
+  String get cfgMsgConfigUseOrderDescription => '功能设置的生效顺序。';
+
+  @override
+  String get cfgMsgHookApiEapplyUserDescription => '把你的补丁应用到应用上。';
+
+  @override
+  String get cfgMsgHookApiGetterBuiltinDescription => '供脚本使用的内置辅助函数。';
+
+  @override
+  String get cfgMsgHookCtxAbortDescription => '中止当前操作。';
+
+  @override
+  String get cfgMsgHookCtxHostHttpGetDescription => '从网址下载内容。';
+
+  @override
+  String get cfgMsgHookCtxLogDescription => '向活动日志写入一条消息。';
+
+  @override
+  String get cfgMsgHookCtxWorkDirDescription => '脚本当前工作的文件夹。';
+
+  @override
+  String get cfgMsgHookDisabledMarkerDescription => '表示某个脚本步骤已关闭。';
+
+  @override
+  String get cfgMsgWorldPinVersionDescription => '你手动填写的、用于比对更新的版本号。';
+
+  @override
+  String get cfgMsgConfigDownloadAutoRetryMaxAttemptsDescription =>
+      '下载失败后自动重试的次数。';
+
+  @override
+  String get cfgMsgConfigDownloadResumeDescription => '下载中断后继续下载，而不是重新开始。';
+
+  @override
+  String get cfgMsgConfigDownloadRetryBackoffMsDescription => '下载失败后等待多久再重试。';
+
+  @override
+  String get cfgMsgConfigFetchcommandDescription => '用于下载文件的自定义命令。';
+
+  @override
+  String get cfgMsgConfigResumecommandDescription => '用于继续中断下载的自定义命令。';
+
+  @override
+  String get cfgMsgConfigHttpProxyDescription => 'HTTP 下载使用的代理服务器。';
+
+  @override
+  String get cfgMsgConfigHttpsProxyDescription => 'HTTPS 下载使用的代理服务器。';
+
+  @override
+  String get cfgMsgConfigMirrorsDescription => '备用下载服务器。';
+
+  @override
+  String get cfgMsgConfigPackageAcceptKeywordsDescription => '特定应用接受的发布通道。';
+
+  @override
+  String get cfgMsgConfigPackageEnvDescription => '特定应用使用的设置。';
+
+  @override
+  String get cfgMsgConfigPackageLicenseDescription => '特定应用接受的许可证。';
+
+  @override
+  String get cfgMsgConfigPackageMaskDescription => '检查更新时忽略的应用和版本。';
+
+  @override
+  String get cfgMsgConfigPackageUnmaskDescription => '重新接收更新的应用。';
+
+  @override
+  String get cfgMsgConfigPackageUseDescription => '特定应用的选项。';
+
+  @override
+  String get cfgMsgConfigPermissionsDescription => '允许来源和脚本使用的权限。';
+
+  @override
+  String get cfgMsgConfigReposConfDescription => 'UpgradeAll 下载应用列表的来源。';
+
+  @override
+  String get cfgMsgConfigReposConfAdvancedAttributesNote =>
+      '这个来源使用了只能以文本方式编辑的额外设置。';
+
+  @override
+  String get cfgMsgConfigReposConfBooleanDescription => '一个是/否设置。';
+
+  @override
+  String get cfgMsgConfigSetsDescription => '已追踪应用的命名分组。';
+
+  @override
+  String get cfgMsgConfigWorldDescription => 'UpgradeAll 负责保持更新的应用。';
+
+  @override
+  String get cfgMsgConfigWorldSetsDescription => '已追踪应用的分组。';
+
+  @override
+  String get cfgMsgConfigAdvanced => '这个文件已被手动修改过。';
+
+  @override
+  String get cfgMsgConfigAdvancedMember => '这个文件夹中有文件被手动修改过。';
+
+  @override
+  String get cfgMsgConfigAlwaysAdvancedHook => '脚本始终以文本方式编辑。';
+
+  @override
+  String get cfgMsgConfigAlwaysAdvancedPatch => '补丁始终以文本方式编辑。';
+
+  @override
+  String get cfgMsgConfigConflict => '这个文件已在别处被修改，请先重新加载再保存。';
+
+  @override
+  String get cfgMsgConfigFeatureUnknown => '无法识别这个选项。';
+
+  @override
+  String get cfgMsgConfigFeatureUserprivForced => '以受限权限运行构建始终开启。';
+
+  @override
+  String get cfgMsgConfigFeaturesUserprivLocked => '以受限权限运行构建始终开启。';
+
+  @override
+  String get cfgMsgConfigFormatVerificationFailed => '无法安全地整理文件格式，因此没有修改文件。';
+
+  @override
+  String get cfgMsgConfigInvalid => '这个设置无效。';
+
+  @override
+  String get cfgMsgConfigInvalidMakeopts => '请输入并行任务数量，例如 4。';
+
+  @override
+  String get cfgMsgConfigInvalidParams => '请求无效。';
+
+  @override
+  String get cfgMsgConfigInvalidPath => '这个文件位置无效。';
+
+  @override
+  String get cfgMsgConfigInvalidValueType => '这个值的类型不正确。';
+
+  @override
+  String get cfgMsgConfigIoError => '无法读取或写入文件。';
+
+  @override
+  String get cfgMsgConfigLuaDisabled => '脚本设置已关闭。';
+
+  @override
+  String get cfgMsgConfigMakeoptsNoTruncate => '超过滑块上限的值会原样保留。';
+
+  @override
+  String get cfgMsgConfigMissingPackageEnv => '某个应用使用的设置文件不存在。';
+
+  @override
+  String get cfgMsgConfigPackageEnvUnreadable => '无法读取某个应用使用的设置文件。';
+
+  @override
+  String get cfgMsgConfigParseError => '文件中有无法理解的内容。';
+
+  @override
+  String get cfgMsgConfigReadonlyFile => '这个文件不能修改。';
+
+  @override
+  String get cfgMsgConfigReadonlyVariable => '这个设置不能修改。';
+
+  @override
+  String get cfgMsgConfigSymlinkRejected => '这里不允许使用指向其他文件的链接。';
+
+  @override
+  String get cfgMsgConfigSyntaxError => '文件中有书写错误。';
+
+  @override
+  String get cfgMsgConfigTextStateInvalid => '这个列表中有无法识别的内容。';
+
+  @override
+  String get cfgMsgConfigUnexpectedAssignment => '这里出现了意外的设置。';
+
+  @override
+  String get cfgMsgConfigUnexpectedExpression => '这里出现了意外的内容。';
+
+  @override
+  String get cfgMsgConfigUnexpectedFileKind => '这个文件不是预期的类型。';
+
+  @override
+  String get cfgMsgConfigUnexpectedSemicolon => '这里出现了多余的分号。';
+
+  @override
+  String get cfgMsgConfigUnexpectedStatement => '这里出现了意外的指令。';
+
+  @override
+  String get cfgMsgConfigUnexpectedTarget => '这一项指向了意料之外的内容。';
+
+  @override
+  String get cfgMsgConfigUnknownReposConfAttribute => '无法识别这个来源设置。';
+
+  @override
+  String get cfgMsgConfigUnknownVariable => '无法识别这个设置。';
+
+  @override
+  String get cfgMsgConfigUnsupportedPath => '不支持这个文件。';
+
+  @override
+  String get diagPermissionNetwork => '这个应用需要联网才能检查更新，请为它的来源授予联网权限。';
+
+  @override
+  String get diagPermissionGeneric => '这个应用需要一项尚未授予的权限。';
+
+  @override
+  String get diagSourceNotFound => '更新来源中找不到这个应用。';
+
+  @override
+  String get diagSourceHttpError => '无法访问更新来源，或来源返回了错误。';
+
+  @override
+  String get diagGeneric => 'UpgradeAll 在检查这个应用时发现了问题。';
+
+  @override
+  String get channelStable => '正式版';
+
+  @override
+  String get channelBeta => '测试版';
+
+  @override
+  String get channelPrerelease => '预览版';
+
+  @override
+  String get severityCritical => '严重';
+
+  @override
+  String get severityHigh => '高';
+
+  @override
+  String get severityMedium => '中';
+
+  @override
+  String get severityLow => '低';
+
+  @override
+  String get logLevelTrace => '跟踪';
+
+  @override
+  String get logLevelDebug => '调试';
+
+  @override
+  String get logLevelInfo => '信息';
+
+  @override
+  String get logLevelWarn => '警告';
+
+  @override
+  String get logLevelError => '错误';
+
+  @override
+  String get autogenTitle => '自动生成应用';
+
+  @override
+  String get autogenPreviewInstalled => '预览本机已安装的应用';
+
+  @override
+  String get autogenRefreshFdroid => '刷新 F-Droid 目录';
+
+  @override
+  String get autogenPreviewFdroid => '将已安装应用与 F-Droid 匹配';
+
+  @override
+  String get autogenBridgeUnavailable => '当前连接无法自动生成应用。';
+
+  @override
+  String get autogenReady => '准备查找可以追踪的应用。';
+
+  @override
+  String get autogenWorking => '处理中…';
+
+  @override
+  String autogenFdroidStatus(String source, int apps, int releases) {
+    return 'F-Droid 应用列表（$source）：$apps 个应用，$releases 个版本';
+  }
+
+  @override
+  String autogenCacheKey(String key) {
+    return '已保存的目录：$key';
+  }
+
+  @override
+  String autogenSummary(int candidates, int skipped) {
+    return '可添加 $candidates 个，跳过 $skipped 个';
+  }
+
+  @override
+  String autogenScanStats(int seen, int returned, int system, int self) {
+    return '检查了 $seen 个应用，保留 $returned 个，跳过 $system 个系统应用和 UpgradeAll 自身（$self 个）';
+  }
+
+  @override
+  String get autogenCandidates => '可以添加';
+
+  @override
+  String get autogenSkipped => '已跳过';
+
+  @override
+  String get autogenDiagnostics => '问题';
+
+  @override
+  String get autogenApplyAll => '全部添加';
+
+  @override
+  String autogenApplied(int count) {
+    return '已添加 $count 个应用';
+  }
+
+  @override
+  String get autogenGithubSection => '从 GitHub 仓库添加';
+
+  @override
+  String get autogenGithubOwner => 'GitHub 所有者';
+
+  @override
+  String get autogenGithubRepo => 'GitHub 仓库';
+
+  @override
+  String get autogenAndroidPackage => 'Android 包名';
+
+  @override
+  String get autogenDisplayName => '显示名称（可选）';
+
+  @override
+  String get autogenPreviewGithub => '预览 GitHub 应用';
+
+  @override
+  String get autogenGithubIncomplete => '请填写所有者、来源和 Android 包名。';
+
+  @override
+  String get autogenFailed => '无法生成应用。';
+
+  @override
+  String get autogenConfirmTitle => '添加生成的应用？';
+
+  @override
+  String autogenTargetRepo(String repo) {
+    return '保存到：$repo';
+  }
+
+  @override
+  String get autogenPackagesToWrite => '将添加的应用：';
+
+  @override
+  String get apply => '添加';
+
+  @override
+  String get setupInstalledTitle => '设置已安装的应用';
+
+  @override
+  String setupPreviewUnavailable(String error) {
+    return '无法加载已安装应用列表：$error';
+  }
+
+  @override
+  String setupApplyFailed(String error) {
+    return '无法保存你的选择：$error';
+  }
+
+  @override
+  String get setupInstalledFallback => '本机已安装';
+
+  @override
+  String get setupTrackSelected => '追踪所选应用';
+
+  @override
+  String get setupApplying => '正在保存…';
+
+  @override
+  String get migrationTitle => '从旧版导入';
+
+  @override
+  String get migrationFailed => '从旧版导入失败';
+
+  @override
+  String get migrationPreparing => '正在准备旧版应用数据库';
+
+  @override
+  String get migrationNoDatabase => '没有找到旧版数据';
+
+  @override
+  String get migrationAlreadyDone => '旧版数据已经导入过了';
+
+  @override
+  String migrationImported(int count) {
+    return '已从旧版导入 $count 条记录';
+  }
+
+  @override
+  String migrationTrackedAfter(int count) {
+    return '导入后共有 $count 个已追踪的应用';
+  }
+
+  @override
+  String migrationMissingDefinition(String id) {
+    return '找不到 $id 的应用信息';
+  }
+
+  @override
+  String get migrationStart => '开始导入';
+
+  @override
+  String get migrationRunning => '正在导入…';
+
+  @override
+  String get migrationBridgeUnavailable => '当前连接无法从旧版导入。';
+
+  @override
+  String get migrationReady => '准备显示导入结果';
+
+  @override
+  String get migrationReports => '导入结果';
+
+  @override
+  String migrationReportImported(String message, int count) {
+    return '$message • 已导入 $count 条';
+  }
+
+  @override
+  String migrationWarning(String message) {
+    return '提示：$message';
+  }
+
+  @override
+  String get taskInstallAndroidOnly => '只能在 Android 应用中安装。';
+
+  @override
+  String get taskInstalling => '正在安装…';
+
+  @override
+  String get taskChooseSaveLocation => '选择保存位置…';
+
+  @override
+  String get taskOpening => '正在打开…';
+
+  @override
+  String get taskMoreInstallOptions => '更多安装选项';
+
+  @override
+  String get taskSaveTo => '保存到…';
+
+  @override
+  String get taskOpenWith => '用其他应用打开';
+
+  @override
+  String get taskWorking => '处理中…';
+
+  @override
+  String get taskInstall => '安装';
+
+  @override
+  String get taskSaved => '已保存到所选位置。';
+
+  @override
+  String get taskModuleInstalled => '模块已安装，重启设备后生效。';
+
+  @override
+  String get taskInstalled => '安装成功。';
+
+  @override
+  String get taskOpened => '已用其他应用打开。';
+
+  @override
+  String get taskSaveCancelled => '已取消保存。';
+
+  @override
+  String get taskInstallCancelled => '已取消安装。';
+
+  @override
+  String get taskSaveFailed => '保存失败';
+
+  @override
+  String get taskOpenFailed => '打开失败';
+
+  @override
+  String get taskInstallFailed => '安装失败';
+
+  @override
+  String taskFailureDetail(String prefix, String detail) {
+    return '$prefix：$detail';
+  }
+
+  @override
+  String get show => '显示';
+
+  @override
+  String get hide => '隐藏';
+
+  @override
+  String get errorDetailHidden => '请稍后重试。';
+
+  @override
+  String get autogenSkipDuplicate => '这个应用在列表中重复出现了。';
+
+  @override
+  String autogenSkipCovered(String source) {
+    return '已由$source提供。';
+  }
+
+  @override
+  String get autogenSkipCoveredUnknown => '已由其他来源提供。';
+
+  @override
+  String get autogenSkipOther => '已跳过这个应用。';
+
+  @override
+  String get discoverInvalidReason => '无法读取这个应用的信息。';
+
+  @override
+  String get setupCapCheckUpdates => '检查更新';
+
+  @override
+  String get setupCapDownload => '下载';
+
+  @override
+  String get setupCapDownloadFree => '下载免费应用';
+
+  @override
+  String get setupCapDownloadPaid => '下载付费应用';
+
+  @override
+  String get setupCapVersionHistory => '查看历史版本';
+
+  @override
+  String get setupCapHigherRateLimit => '访问次数限制更宽松';
+
+  @override
+  String get setupCapPrivateProjects => '访问私有项目';
+
+  @override
+  String get setupCapInstalledVersion => '读取已安装的版本';
+
+  @override
+  String get setupCapInstallModule => '安装模块';
+
+  @override
+  String get setupModeAnonymous => '不登录';
+
+  @override
+  String get setupModeAccount => '已用账号登录';
+
+  @override
+  String get setupModeToken => '访问密钥';
+
+  @override
+  String get setupModeCookie => '浏览器登录信息';
+
+  @override
+  String get setupModeWebLogin => '网页登录';
+
+  @override
+  String get setupModeDispenser => '共享登录服务';
+
+  @override
+  String get setupModeRoot => '使用 root 权限';
+
+  @override
+  String get setupModeFallback => '备用登录方式';
+
+  @override
+  String get setupPrefDispenserUrl => '共享登录服务地址';
+
+  @override
+  String get autogenSourceCache => '已保存的副本';
+
+  @override
+  String get autogenSourceRefreshed => '刚刚更新';
+
+  @override
+  String get autogenSourceStale => '较早保存的副本';
 }

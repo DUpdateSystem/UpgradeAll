@@ -159,10 +159,8 @@ class SettingsPage extends StatelessWidget {
                 leading: narrow
                     ? null
                     : const Icon(Icons.settings_backup_restore),
-                title: const Text('Backup & restore'),
-                subtitle: const Text(
-                  'Export or restore getter configuration locally or via WebDAV',
-                ),
+                title: Text(l10n.backupTitle),
+                subtitle: Text(l10n.backupEntryBody),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => push(
                   DataBackupPage(

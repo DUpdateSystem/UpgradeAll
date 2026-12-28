@@ -7,6 +7,8 @@ import '../../data/getter_rpc.dart';
 import '../../data/repository_catalog.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/ui_labels.dart';
+import '../../shared/package_display.dart';
 import '../../shared/widgets.dart';
 import '../config/config_widgets.dart';
 import '../package_detail/package_detail_page.dart';
@@ -147,7 +149,10 @@ class _DiscoverPageState extends State<DiscoverPage> {
       final message = failed.isNotEmpty
           ? l10n.discoverOfficialSyncFailed(
               result.alias,
-              failed.first.error ?? failed.first.reason ?? '',
+              userFacingDetail(
+                l10n,
+                failed.first.error ?? failed.first.reason ?? '',
+              ),
             )
           : result.alreadyConfigured
           ? l10n.discoverOfficialSynced(result.alias)
@@ -159,7 +164,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('$error')));
+      ).showSnackBar(SnackBar(content: Text(userFacingDetail(AppLocalizations.of(context), '$error'))));
     } finally {
       if (mounted) setState(() => _addingOfficial = false);
     }
@@ -200,7 +205,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('$error')));
+      ).showSnackBar(SnackBar(content: Text(userFacingDetail(AppLocalizations.of(context), '$error'))));
     } finally {
       if (mounted) setState(() => _busy.remove(id));
     }
@@ -557,7 +562,10 @@ class _DiscoverPackageTile extends StatelessWidget {
                 label: discoverCategoryLabel(entry.category, l10n),
                 tone: StatusTone.neutral,
               ),
-              StatusBadge(label: entry.repositoryId, tone: StatusTone.neutral),
+              StatusBadge(
+                label: repositoryDisplayName(entry.repositoryId, l10n),
+                tone: StatusTone.neutral,
+              ),
               if (tracked)
                 StatusBadge(
                   key: AppKeys.discoverTrackedBadge(entry.packageId),
@@ -631,7 +639,10 @@ class _RepositoryStatusList extends StatelessWidget {
                       children: <Widget>[
                         Text(
                           <String>[
-                            repo.id,
+                            const <String>{'local', 'official', 'autogen'}
+                                    .contains(repo.id)
+                                ? repositoryDisplayName(repo.id, l10n)
+                                : repo.id,
                             repo.synced
                                 ? l10n.discoverRepoSynced
                                 : l10n.discoverRepoNotSynced,
@@ -639,8 +650,6 @@ class _RepositoryStatusList extends StatelessWidget {
                               l10n.discoverRepoBranch(repo.checkedOutBranch!)
                             else if (repo.syncGitBranch != null)
                               l10n.discoverRepoBranch(repo.syncGitBranch!),
-                            if (repo.packagesSubdir != null)
-                              'packages-subdir ${repo.packagesSubdir}',
                             l10n.discoverRepoPackageCount(repo.packageCount),
                           ].join(' · '),
                           style: theme.textTheme.bodySmall?.copyWith(
@@ -700,7 +709,7 @@ class _InvalidPackagesNotice extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 2),
                 child: Text(
-                  '${item.repositoryId}: ${item.path}\n${item.reason}',
+                  '${item.packageId ?? item.path}\n${l10n.discoverInvalidReason}',
                   style: theme.textTheme.bodySmall?.copyWith(
                     fontFamily: 'monospace',
                   ),

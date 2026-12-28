@@ -1,3 +1,4 @@
+import 'ui_labels.dart';
 import '../getter_adapter.dart';
 import '../l10n/gen/app_localizations.dart';
 
@@ -243,7 +244,10 @@ String runtimeTaskSubtitle(
   AppLocalizations l10n, {
   double? bytesPerSecond,
 }) {
-  final parts = <String>[task.status, task.phase.category];
+  final parts = <String>[
+    taskStatusLabel(l10n, task.status),
+    taskStatusLabel(l10n, task.phase.category),
+  ];
   final downloaded = task.downloadedFile;
   if (downloaded != null) {
     parts.add('${downloaded.fileName} (${formatBytes(downloaded.sizeBytes)})');

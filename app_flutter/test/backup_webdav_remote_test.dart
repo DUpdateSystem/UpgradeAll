@@ -201,6 +201,8 @@ Future<void> _pumpPage(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: DataBackupPage(getter: rpc, host: host),
     ),
   );
@@ -318,7 +320,7 @@ void main() {
         _ConfigRpc(<String, String>{'var/lib/portage/world': 'android/x'}),
         host,
       );
-      expect(find.textContaining('excluded from backups'), findsOneWidget);
+      expect(find.textContaining('left out of backups'), findsOneWidget);
       await tester.tap(find.byKey(AppKeys.backupExport));
       await tester.pumpAndSettle();
       expect(host.exported, isNotNull);
@@ -326,7 +328,7 @@ void main() {
         parseBackupBundle(host.exported!).files.single.path,
         'var/lib/portage/world',
       );
-      expect(_status(tester), 'Backup saved (1 files).');
+      expect(_status(tester), 'Backup saved (1 file).');
     });
 
     testWidgets('restores from a picked file after confirmation', (
@@ -344,7 +346,7 @@ void main() {
       await tester.tap(find.byKey(AppKeys.backupRestoreConfirm));
       await tester.pumpAndSettle();
       expect(rpc.files['var/lib/portage/world'], 'restored');
-      expect(_status(tester), 'Restored 1 files.');
+      expect(_status(tester), 'Restored 1 file.');
     });
 
     testWidgets('invalid picked file shows a validation error', (tester) async {
@@ -608,7 +610,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       final status = tester.widget<Text>(find.byKey(AppKeys.deviceStatus(id)));
-      expect(status.data, contains('Unreachable'));
+      expect(status.data, contains('Could not connect'));
     });
   });
 }

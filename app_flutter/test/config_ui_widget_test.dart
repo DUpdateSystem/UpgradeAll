@@ -436,7 +436,7 @@ void main() {
     expect(find.byKey(AppKeys.repoSyncSheet), findsOneWidget);
     expect(find.byKey(AppKeys.repoSyncRow('main')), findsOneWidget);
     expect(find.byKey(AppKeys.repoSyncRow('broken')), findsOneWidget);
-    expect(find.textContaining('Some repositories failed'), findsOneWidget);
+    expect(find.textContaining('Some sources failed'), findsOneWidget);
   });
 
   testWidgets(
@@ -459,7 +459,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(AppKeys.configRoute), findsOneWidget);
-      expect(find.text('Getter RPC unavailable'), findsOneWidget);
+      expect(find.text('Settings are unavailable'), findsOneWidget);
     },
   );
 }

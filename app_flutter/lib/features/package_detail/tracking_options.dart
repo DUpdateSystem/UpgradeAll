@@ -6,6 +6,7 @@ import '../../app/app_keys.dart';
 import '../../data/getter_config_rpc.dart';
 import '../../data/getter_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import '../config/config_raw_file_page.dart';
 
@@ -494,7 +495,7 @@ class _TrackingOptionsSectionState extends State<TrackingOptionsSection> {
           key: AppKeys.trackingError,
           leading: Icon(Icons.error_outline, color: scheme.error),
           title: Text(l10n.trackingLoadFailed),
-          subtitle: Text(_loadError!),
+          subtitle: Text(userFacingDetail(l10n, _loadError!)),
           trailing: TextButton(onPressed: _reload, child: Text(l10n.retry)),
         ),
       );
@@ -514,7 +515,7 @@ class _TrackingOptionsSectionState extends State<TrackingOptionsSection> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
           child: Text(
             key: AppKeys.trackingError,
-            l10n.trackingSaveFailed(_mutationError!),
+            l10n.trackingSaveFailed(userFacingDetail(l10n, _mutationError!)),
             style: TextStyle(color: scheme.error),
           ),
         ),
@@ -733,7 +734,6 @@ class _TrackingOptionsSectionState extends State<TrackingOptionsSection> {
         ListTile(
           leading: const Icon(Icons.edit_note),
           title: Text(l10n.trackingOpenInEditor),
-          subtitle: Text(location.path),
           onTap: () => _openEditor(location.path),
         ),
       );

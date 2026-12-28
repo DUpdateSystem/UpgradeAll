@@ -4,6 +4,7 @@ import '../../app/app_keys.dart';
 import '../../data/getter_config_rpc.dart';
 import '../../data/getter_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import 'config_raw_file_page.dart';
 import 'config_widgets.dart';
@@ -188,8 +189,8 @@ class _ConfigEntriesPageState extends State<ConfigEntriesPage> {
             TextField(
               controller: controller,
               autofocus: true,
-              decoration: const InputDecoration(
-                hintText: 'favorite',
+              decoration: InputDecoration(
+                hintText: l10n.configTagFavorite,
                 border: OutlineInputBorder(),
               ),
             ),
@@ -308,7 +309,10 @@ class _ConfigEntriesPageState extends State<ConfigEntriesPage> {
     return Scaffold(
       key: AppKeys.configEntriesRoute,
       appBar: AppBar(
-        title: Text(widget.title ?? widget.file),
+        title: Text(
+          widget.title ??
+              configFileTitle(l10n, path: widget.file, kind: _data?.kind ?? ''),
+        ),
         actions: <Widget>[
           if (data != null)
             IconButton(
@@ -338,7 +342,7 @@ class _ConfigEntriesPageState extends State<ConfigEntriesPage> {
           : data == null
           ? StateView(
               icon: Icons.error_outline,
-              title: l10n.configLoadFailed(_error ?? ''),
+              title: l10n.configLoadFailed(userFacingDetail(l10n, _error ?? '')),
               action: FilledButton.tonal(
                 onPressed: _load,
                 child: Text(l10n.configReload),
@@ -353,7 +357,9 @@ class _ConfigEntriesPageState extends State<ConfigEntriesPage> {
                     runSpacing: 8,
                     children: <Widget>[
                       ConfigModeBadge(mode: data.mode),
-                      StatusBadge(label: data.kind, tone: StatusTone.neutral),
+                      if (configFileDescription(l10n, path: data.path, kind: data.kind)
+                          case final description?)
+                        StatusBadge(label: description, tone: StatusTone.neutral),
                       if (data.readonly)
                         StatusBadge(
                           label: l10n.configReadonly,

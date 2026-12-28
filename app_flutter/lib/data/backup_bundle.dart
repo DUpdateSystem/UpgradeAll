@@ -51,10 +51,35 @@ class BackupBundle {
       });
 }
 
+/// Machine-readable reason a backup file was rejected, so the UI can show a
+/// localized explanation instead of the English [BackupValidationException.message].
+enum BackupValidationCode {
+  empty,
+  tooLarge,
+  invalidJson,
+  notBackup,
+  wrongFormat,
+  unsupportedVersion,
+  noFileList,
+  badEntry,
+  missingFields,
+  pathNotAllowed,
+  duplicatePath,
+  noFiles,
+}
+
 class BackupValidationException implements Exception {
-  const BackupValidationException(this.message);
+  const BackupValidationException(
+    this.message, {
+    this.code = BackupValidationCode.notBackup,
+    this.detail,
+  });
 
   final String message;
+  final BackupValidationCode code;
+
+  /// Extra value for the message (a path or version), when relevant.
+  final String? detail;
 
   @override
   String toString() => message;
@@ -81,10 +106,13 @@ bool isBackupPathAllowed(String path) {
 /// [BackupValidationException] with a user-facing reason.
 BackupBundle parseBackupBundle(String text) {
   if (text.trim().isEmpty) {
-    throw const BackupValidationException('The file is empty.');
+    throw const BackupValidationException('The file is empty.', code: BackupValidationCode.empty);
   }
   if (utf8.encode(text).length > kMaxBackupBytes) {
-    throw const BackupValidationException('The backup file is too large.');
+    throw const BackupValidationException(
+      'The backup file is too large.',
+      code: BackupValidationCode.tooLarge,
+    );
   }
   final Object? decoded;
   try {
@@ -92,53 +120,74 @@ BackupBundle parseBackupBundle(String text) {
   } on FormatException {
     throw const BackupValidationException(
       'The file is not a valid UpgradeAll backup (invalid JSON).',
+      code: BackupValidationCode.invalidJson,
     );
   }
   if (decoded is! Map) {
     throw const BackupValidationException(
       'The file is not a valid UpgradeAll backup.',
+      code: BackupValidationCode.notBackup,
     );
   }
   if (decoded['format'] != kBackupFormat) {
     throw const BackupValidationException(
       'The file is not an UpgradeAll getter backup.',
+      code: BackupValidationCode.wrongFormat,
     );
   }
   final version = decoded['version'];
   if (version is! num || version.toInt() > kBackupVersion) {
     throw BackupValidationException(
       'Unsupported backup version: $version. Update UpgradeAll and try again.',
+      code: BackupValidationCode.unsupportedVersion,
+      detail: '$version',
     );
   }
   final rawFiles = decoded['files'];
   if (rawFiles is! List) {
-    throw const BackupValidationException('The backup has no file list.');
+    throw const BackupValidationException(
+      'The backup has no file list.',
+      code: BackupValidationCode.noFileList,
+    );
   }
   final files = <BackupFile>[];
   final seen = <String>{};
   for (final item in rawFiles) {
     if (item is! Map) {
-      throw const BackupValidationException('The backup contains a bad entry.');
+      throw const BackupValidationException(
+      'The backup contains a bad entry.',
+      code: BackupValidationCode.badEntry,
+    );
     }
     final path = item['path'];
     final content = item['content'];
     if (path is! String || content is! String) {
       throw const BackupValidationException(
         'The backup contains an entry without a path or content.',
+        code: BackupValidationCode.missingFields,
       );
     }
     if (!isBackupPathAllowed(path)) {
       throw BackupValidationException(
         'The backup contains a path outside getter configuration: $path',
+        code: BackupValidationCode.pathNotAllowed,
+        detail: path,
       );
     }
     if (!seen.add(path)) {
-      throw BackupValidationException('The backup lists $path twice.');
+      throw BackupValidationException(
+        'The backup lists $path twice.',
+        code: BackupValidationCode.duplicatePath,
+        detail: path,
+      );
     }
     files.add(BackupFile(path: path, content: content));
   }
   if (files.isEmpty) {
-    throw const BackupValidationException('The backup contains no files.');
+    throw const BackupValidationException(
+      'The backup contains no files.',
+      code: BackupValidationCode.noFiles,
+    );
   }
   final created = decoded['created_at'];
   return BackupBundle(

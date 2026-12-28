@@ -9,6 +9,7 @@ import '../../app/services.dart';
 import '../../data/getter_rpc.dart';
 import '../../data/runtime_logs_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 
 /// Maximum entries kept on screen; older ones are dropped from the view only.
@@ -75,7 +76,7 @@ class _LogsPageState extends State<LogsPage> {
 
   String _describeError(Object error) {
     if (error is GetterRpcException) {
-      return '${error.message} (${error.code})';
+      return error.message;
     }
     return error.toString();
   }
@@ -416,7 +417,7 @@ class _LogsPageState extends State<LogsPage> {
         if (_error != null)
           MaterialBanner(
             key: AppKeys.logsError,
-            content: Text('${l10n.logsLoadFailed}: $_error'),
+            content: Text('${l10n.logsLoadFailed}: ${userFacingDetail(l10n, _error!)}'),
             actions: <Widget>[
               TextButton(onPressed: _tail, child: Text(l10n.logsRetry)),
             ],
@@ -453,6 +454,7 @@ class _LogTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final mono = theme.textTheme.bodySmall?.copyWith(
@@ -498,7 +500,7 @@ class _LogTile extends StatelessWidget {
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
-                    entry.level.wireName.toUpperCase(),
+                    _logLevelLabel(l10n, entry.level.wireName),
                     style: mono?.copyWith(
                       color: badgeForeground,
                       fontWeight: FontWeight.w600,
@@ -556,3 +558,13 @@ String _shortTime(String timestamp) {
   return '${two(local.hour)}:${two(local.minute)}:${two(local.second)}.'
       '${local.millisecond.toString().padLeft(3, '0')}';
 }
+
+String _logLevelLabel(AppLocalizations l10n, String level) =>
+    switch (level.toLowerCase()) {
+      'trace' => l10n.logLevelTrace,
+      'debug' => l10n.logLevelDebug,
+      'info' => l10n.logLevelInfo,
+      'warn' || 'warning' => l10n.logLevelWarn,
+      'error' => l10n.logLevelError,
+      _ => level.toUpperCase(),
+    };

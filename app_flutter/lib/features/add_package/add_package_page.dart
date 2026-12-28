@@ -147,7 +147,11 @@ class _AddPackagePageState extends State<AddPackagePage> {
                     title: Text(
                       resolution == null
                           ? l10n.addPackageUnknown
-                          : l10n.addPackageDetected(resolution.providerName),
+                          : l10n.addPackageDetected(
+                            resolution.providerId == 'package_id'
+                                ? l10n.packageIdLabel
+                                : resolution.providerName,
+                          ),
                     ),
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

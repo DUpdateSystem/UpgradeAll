@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/app_keys.dart';
 import '../../data/host_bridge_client.dart';
 import '../../data/task_install.dart';
+import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
 
@@ -79,44 +80,42 @@ class _InstallationSettingsSectionState
     return managers is List && managers.isNotEmpty;
   }
 
-  String? get _selectionWarning {
+  String? _selectionWarning(AppLocalizations l10n) {
     switch (_preferences.installerMethod) {
       case InstallerMethod.system:
         return null;
       case InstallerMethod.shizuku:
         final shizuku = _shizuku;
         if (shizuku == null || shizuku['ready'] == true) return null;
-        final message = shizuku['message'];
-        if (message is String && message.isNotEmpty) {
-          return 'Shizuku installer selected, but Shizuku is not ready: '
-              '$message';
-        }
-        return 'Shizuku installer selected, but Shizuku is not ready.';
+        final state = shizuku['state'];
+        final detail = state is String ? _shizukuMessage(l10n, state) : null;
+        if (detail != null) return l10n.installShizukuNotReadyDetail(detail);
+        return l10n.installShizukuNotReady;
       case InstallerMethod.root:
         if (_root == null || _rootAvailable) return null;
-        return 'Root installer selected, but root is not available. '
-            'Installs will fail until root access is granted.';
+        return l10n.installRootNotReady;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final narrow = narrowWindow(context);
     final shizukuState = _shizuku?['state'];
     final shizukuReady = _shizuku?['ready'] == true;
     final canRequestShizuku =
         shizukuState == 'permission_required' ||
         shizukuState == 'permission_denied';
-    final warning = _selectionWarning;
+    final warning = _selectionWarning(l10n);
     return Column(
       key: AppKeys.installationSettings,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        const SectionHeader('Installation'),
+        SectionHeader(l10n.installSection),
         ListTile(
           key: AppKeys.installerMethodTile,
           leading: narrow ? null : const Icon(Icons.install_mobile_outlined),
-          title: const Text('APK installer'),
+          title: Text(l10n.installMethodTitle),
           subtitle: Padding(
             padding: const EdgeInsets.only(top: 8),
             child: SegmentedButton<InstallerMethod>(
@@ -126,11 +125,20 @@ class _InstallationSettingsSectionState
                 for (final method in InstallerMethod.values)
                   ButtonSegment<InstallerMethod>(
                     value: method,
-                    label: Text(method.label),
+                    label: Text(_methodLabel(l10n, method)),
                   ),
               ],
               selected: <InstallerMethod>{_preferences.installerMethod},
               onSelectionChanged: (value) => _setMethod(value.first),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+          child: Text(
+            _methodBody(l10n, _preferences.installerMethod),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ),
@@ -150,26 +158,29 @@ class _InstallationSettingsSectionState
             spacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
-              const Text('Shizuku'),
+              Text(l10n.installShizukuTitle),
               StatusBadge(
                 key: AppKeys.shizukuStatusBadge,
                 label: shizukuState is String
-                    ? shizukuState.replaceAll('_', ' ')
-                    : 'unknown',
+                    ? _shizukuStateLabel(l10n, shizukuState)
+                    : l10n.statusUnknown,
                 tone: shizukuReady ? StatusTone.primary : StatusTone.neutral,
               ),
             ],
           ),
           subtitle: Text(
-            _shizuku?['message'] is String
-                ? _shizuku!['message']! as String
-                : 'Shizuku status is unavailable on this platform.',
+            shizukuState is String
+                ? (_shizukuMessage(l10n, shizukuState) ??
+                      l10n.installShizukuUnavailable)
+                : l10n.installShizukuUnavailable,
           ),
           trailing: canRequestShizuku
               ? TextButton(
                   key: AppKeys.shizukuRequestPermission,
                   onPressed: _requestingShizuku ? null : _requestShizuku,
-                  child: Text(_requestingShizuku ? 'Waiting…' : 'Grant'),
+                  child: Text(
+                    _requestingShizuku ? l10n.backgroundWaiting : l10n.installGrant,
+                  ),
                 )
               : null,
         ),
@@ -182,14 +193,14 @@ class _InstallationSettingsSectionState
             spacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
-              const Text('Root'),
+              Text(l10n.installRootTitle),
               StatusBadge(
                 key: AppKeys.rootStatusBadge,
                 label: _root == null
-                    ? 'unknown'
+                    ? l10n.statusUnknown
                     : _rootAvailable
-                    ? 'available'
-                    : 'unavailable',
+                    ? l10n.statusAvailableLabel
+                    : l10n.statusUnavailableLabel,
                 tone: _rootAvailable ? StatusTone.primary : StatusTone.neutral,
               ),
             ],
@@ -198,11 +209,8 @@ class _InstallationSettingsSectionState
         SwitchListTile(
           key: AppKeys.autoDeleteStagedSwitch,
           secondary: narrow ? null : const Icon(Icons.auto_delete_outlined),
-          title: const Text('Delete downloaded file after install'),
-          subtitle: const Text(
-            'Only files staged by getter inside the app download cache are '
-            'removed, and only after a successful install.',
-          ),
+          title: Text(l10n.installAutoDelete),
+          subtitle: Text(l10n.installAutoDeleteBody),
           value: _preferences.autoDeleteStagedArtifact,
           onChanged: _setAutoDelete,
         ),
@@ -210,3 +218,38 @@ class _InstallationSettingsSectionState
     );
   }
 }
+
+String _methodLabel(AppLocalizations l10n, InstallerMethod method) =>
+    switch (method) {
+      InstallerMethod.system => l10n.installMethodSystem,
+      InstallerMethod.shizuku => l10n.installMethodShizuku,
+      InstallerMethod.root => l10n.installMethodRoot,
+    };
+
+String _methodBody(AppLocalizations l10n, InstallerMethod method) =>
+    switch (method) {
+      InstallerMethod.system => l10n.installMethodSystemBody,
+      InstallerMethod.shizuku => l10n.installMethodShizukuBody,
+      InstallerMethod.root => l10n.installMethodRootBody,
+    };
+
+String _shizukuStateLabel(AppLocalizations l10n, String state) =>
+    switch (state) {
+      'ready' => l10n.statusReady,
+      'permission_required' => l10n.statusPermissionRequired,
+      'permission_denied' => l10n.statusPermissionDenied,
+      'not_running' => l10n.statusNotRunning,
+      'not_installed' => l10n.statusNotInstalled,
+      _ => l10n.statusUnknown,
+    };
+
+/// Localized explanation of a Shizuku state. The host's English `message`
+/// is only used for states this app does not know about.
+String? _shizukuMessage(AppLocalizations l10n, String state) => switch (state) {
+  'ready' => l10n.shizukuReady,
+  'permission_required' => l10n.shizukuPermissionRequired,
+  'permission_denied' => l10n.shizukuPermissionDenied,
+  'not_running' => l10n.shizukuNotRunning,
+  'not_installed' => l10n.shizukuNotInstalled,
+  _ => null,
+};

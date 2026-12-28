@@ -5,6 +5,7 @@ import '../../app/app_keys.dart';
 import '../../data/host_bridge_client.dart';
 import '../../data/provider_setup_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 
 /// Shared helper to map [SetupPrivacyLevel] to its localized label & tone.
@@ -873,7 +874,9 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
                 hintText: field.placeholder,
                 border: const OutlineInputBorder(),
                 suffixIcon: IconButton(
-                  tooltip: isObscured ? 'Show' : 'Hide',
+                  tooltip: isObscured
+                      ? AppLocalizations.of(context).show
+                      : AppLocalizations.of(context).hide,
                   icon: Icon(
                     isObscured ? Icons.visibility_outlined : Icons.visibility_off_outlined,
                   ),
@@ -1273,7 +1276,7 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
                         children: <Widget>[
                           if (step.activeMode != null)
                             StatusBadge(
-                              label: '${l10n.setupActiveMode}: ${step.activeMode!}',
+                              label: '${l10n.setupActiveMode}: ${setupModeLabel(l10n, step.activeMode!)}',
                               tone: StatusTone.primary,
                             ),
                           if (step.identityLabel != null)
@@ -1294,7 +1297,7 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
                     children: <Widget>[
                       for (final cap in step.capabilities)
                         Chip(
-                          label: Text(cap),
+                          label: Text(setupCapabilityLabel(l10n, cap)),
                           visualDensity: VisualDensity.compact,
                         ),
                     ],
@@ -1310,7 +1313,7 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
                   ),
                   for (final entry in step.preferences.entries)
                     Text(
-                      '${entry.key}: ${entry.value}',
+                      '${setupPreferenceLabel(l10n, entry.key)}: ${entry.value}',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onPrimaryContainer,
                       ),
