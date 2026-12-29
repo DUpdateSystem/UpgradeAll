@@ -137,6 +137,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sectionUpToDate => '已是最新';
 
   @override
+  String summaryNotInstalled(int count) {
+    return '$count 个软件包未安装';
+  }
+
+  @override
   String showUpToDate(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

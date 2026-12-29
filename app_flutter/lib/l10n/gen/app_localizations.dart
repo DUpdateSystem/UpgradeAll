@@ -300,6 +300,12 @@ abstract class AppLocalizations {
   /// **'Up to date'**
   String get sectionUpToDate;
 
+  /// No description provided for @summaryNotInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 package not installed} other{{count} packages not installed}}'**
+  String summaryNotInstalled(int count);
+
   /// No description provided for @showUpToDate.
   ///
   /// In en, this message translates to:

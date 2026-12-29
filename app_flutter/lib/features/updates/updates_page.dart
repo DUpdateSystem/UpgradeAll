@@ -165,6 +165,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
             final permissionGroup = <AppSummary>[];
             final pinned = <AppSummary>[];
             final attention = <AppSummary>[];
+            final notInstalled = <AppSummary>[];
             final upToDate = <AppSummary>[];
             for (final app in apps) {
               final e = eligibility.of(app);
@@ -177,6 +178,8 @@ class _UpdatesPageState extends State<UpdatesPage> {
               } else if (app.updateStatus == 'no_candidates' ||
                   visibleAppDiagnostics(app).isNotEmpty) {
                 attention.add(app);
+              } else if (app.updateStatus == 'not_installed') {
+                notInstalled.add(app);
               } else {
                 upToDate.add(app);
               }
@@ -274,6 +277,9 @@ class _UpdatesPageState extends State<UpdatesPage> {
                             ? l10n.getterUnavailable
                             : data?.status ?? l10n.loading,
                         deviceLines: _deviceStatusLines(l10n, apps, segments),
+                        notInstalledCount: apps
+                            .where((a) => a.updateStatus == 'not_installed')
+                            .length,
                         loading: snap.connectionState != ConnectionState.done,
                         showUpdateAll:
                             _selection.mode != SelectionMode.updateAll &&
@@ -372,6 +378,13 @@ class _UpdatesPageState extends State<UpdatesPage> {
                             eligibility,
                             tasksStore,
                           ),
+                          ..._section(
+                            l10n.statusNotInstalled,
+                            notInstalled,
+                            segments,
+                            eligibility,
+                            tasksStore,
+                          ),
                           if (upToDate.isNotEmpty)
                             ExpansionTile(
                               shape: const Border(),
@@ -433,13 +446,25 @@ class _UpdatesPageState extends State<UpdatesPage> {
                 a.pinVersion == null,
           )
           .length;
+      final missing = apps
+          .where(
+            (a) =>
+                segments.deviceIdOf(a) == device.id &&
+                a.updateStatus == 'not_installed',
+          )
+          .length;
       final name = device.displayName.isEmpty
           ? l10n.localDevice
           : device.displayName;
       lines.add(
         _DeviceLine(
           local: device.local,
-          text: <String>[name, l10n.updatesAvailable(count)].join(' · '),
+          text: <String>[
+            name,
+            count == 0 && missing > 0
+                ? l10n.summaryNotInstalled(missing)
+                : l10n.updatesAvailable(count),
+          ].join(' · '),
         ),
       );
     }
@@ -498,6 +523,7 @@ class _SummaryCard extends StatelessWidget {
     required this.updateCount,
     required this.status,
     required this.loading,
+    this.notInstalledCount = 0,
     required this.showUpdateAll,
     required this.onUpdateAll,
     this.deviceLines = const <_DeviceLine>[],
@@ -509,6 +535,7 @@ class _SummaryCard extends StatelessWidget {
   final int updateCount;
   final String status;
   final bool loading;
+  final int notInstalledCount;
   final bool showUpdateAll;
   final VoidCallback onUpdateAll;
   final List<_DeviceLine> deviceLines;
@@ -519,6 +546,9 @@ class _SummaryCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final narrow = narrowWindow(context);
+    final summaryTitle = updateCount == 0 && notInstalledCount > 0
+        ? l10n.summaryNotInstalled(notInstalledCount)
+        : l10n.updatesAvailable(updateCount);
     final hasUpdates = updateCount > 0;
     final onContainer = hasUpdates
         ? scheme.onPrimaryContainer
@@ -550,8 +580,8 @@ class _SummaryCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       deviceLines.isEmpty
-                          ? l10n.updatesAvailable(updateCount)
-                          : '${l10n.updatesAvailable(updateCount)} · '
+                          ? summaryTitle
+                          : '$summaryTitle · '
                                 '${l10n.deviceCount(deviceLines.length)}',
                       style: theme.textTheme.titleLarge?.copyWith(
                         color: hasUpdates ? scheme.onPrimaryContainer : null,
