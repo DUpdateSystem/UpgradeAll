@@ -30,6 +30,7 @@
 - [x] Keep confirmed manual addresses and the local grant together. Verify the CLI list after reopening, including a grant with no permissions. Never promote an edited or deleted pending target from an old decision, or save a passive socket's source port.
 - [x] Refresh UPA's local device list after confirmation. Show a stored binding separately from a live connection.
 - [x] Run ordinary add through the CLI command runner with a trusted test host. Distinguish a loopback refusal from a disabled transport, and verify cancellation, first review and authenticated reconnect through the same runner. The shipped binary still has no pairing host.
+- [x] Bound ordinary CLI review by the connection deadline. With cancellable test input held open, verify no binding, stream closure and a fresh review on the same input. Do not start a background stdin reader.
 - [ ] Default add starts real pairing. On failure to reach the peer, report the error and offer `--force` without saving. Retry known offline peers every 30 seconds while active. Use heartbeats on existing sessions, separate from reconciliation.
 - [ ] On a later peer connection, start pairing automatically and prompt for confirmation. Support QR or fingerprint checks in UPA, and QR display or text checks in Getter CLI. Do not trust an address or UUID.
 - [ ] Measure UI latency, traffic, recovery and stale data under real packet loss, separately and combined with delay and throttling.
