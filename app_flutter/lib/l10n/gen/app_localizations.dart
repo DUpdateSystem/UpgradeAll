@@ -2573,6 +2573,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Review permissions'**
   String get setupReviewPermissions;
+
+  /// No description provided for @backupConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore backup?'**
+  String get backupConfirmTitle;
+
+  /// No description provided for @backupConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{source} contains {count} files{created}.\n\nRestoring overwrites the matching getter configuration files on this device. Files not in the backup are kept.'**
+  String backupConfirmBody(String source, int count, String created);
+
+  /// No description provided for @backupConfirmCreated.
+  ///
+  /// In en, this message translates to:
+  /// **' (created {date})'**
+  String backupConfirmCreated(String date);
+
+  /// No description provided for @backupConfirmLocalRecipes.
+  ///
+  /// In en, this message translates to:
+  /// **'Local or generated package files: {count}'**
+  String backupConfirmLocalRecipes(int count);
+
+  /// No description provided for @backupConfirmScriptsWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning: this backup includes scripts or hooks that can run inside getter:'**
+  String get backupConfirmScriptsWarning;
+
+  /// No description provided for @backupConfirmPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission grants in this backup ({count}):'**
+  String backupConfirmPermissions(int count);
+
+  /// No description provided for @backupConfirmRestorePermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Also restore these permission grants'**
+  String get backupConfirmRestorePermissions;
+
+  /// No description provided for @backupCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get backupCancel;
+
+  /// No description provided for @backupRestoreAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get backupRestoreAction;
+
+  /// No description provided for @backupSourceDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup'**
+  String get backupSourceDefault;
+
+  /// No description provided for @backupWarningsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes ({count}):'**
+  String backupWarningsTitle(int count);
+
+  /// No description provided for @backupRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored {count} files.'**
+  String backupRestored(int count);
+
+  /// No description provided for @backupRestoredSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored {count} files. Skipped: {skipped}.'**
+  String backupRestoredSkipped(int count, String skipped);
+
+  /// No description provided for @backupSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved ({count} files).'**
+  String backupSaved(int count);
+
+  /// No description provided for @backupTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup is too large to save or restore (limit {limit} MB).'**
+  String backupTooLarge(int limit);
 }
 
 class _AppLocalizationsDelegate

@@ -1456,4 +1456,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupReviewPermissions => 'Review permissions';
+
+  @override
+  String get backupConfirmTitle => 'Restore backup?';
+
+  @override
+  String backupConfirmBody(String source, int count, String created) {
+    return '$source contains $count files$created.\n\nRestoring overwrites the matching getter configuration files on this device. Files not in the backup are kept.';
+  }
+
+  @override
+  String backupConfirmCreated(String date) {
+    return ' (created $date)';
+  }
+
+  @override
+  String backupConfirmLocalRecipes(int count) {
+    return 'Local or generated package files: $count';
+  }
+
+  @override
+  String get backupConfirmScriptsWarning =>
+      'Warning: this backup includes scripts or hooks that can run inside getter:';
+
+  @override
+  String backupConfirmPermissions(int count) {
+    return 'Permission grants in this backup ($count):';
+  }
+
+  @override
+  String get backupConfirmRestorePermissions =>
+      'Also restore these permission grants';
+
+  @override
+  String get backupCancel => 'Cancel';
+
+  @override
+  String get backupRestoreAction => 'Restore';
+
+  @override
+  String get backupSourceDefault => 'The backup';
+
+  @override
+  String backupWarningsTitle(int count) {
+    return 'Notes ($count):';
+  }
+
+  @override
+  String backupRestored(int count) {
+    return 'Restored $count files.';
+  }
+
+  @override
+  String backupRestoredSkipped(int count, String skipped) {
+    return 'Restored $count files. Skipped: $skipped.';
+  }
+
+  @override
+  String backupSaved(int count) {
+    return 'Backup saved ($count files).';
+  }
+
+  @override
+  String backupTooLarge(int limit) {
+    return 'The backup is too large to save or restore (limit $limit MB).';
+  }
 }

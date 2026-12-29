@@ -10,6 +10,7 @@ import 'package:upgradeall/data/data_host_client.dart';
 import 'package:upgradeall/data/getter_rpc.dart';
 import 'package:upgradeall/data/remote_getter_rpc.dart';
 import 'package:upgradeall/features/settings/data_backup_page.dart';
+import 'package:upgradeall/l10n/gen/app_localizations.dart';
 import 'package:upgradeall/features/sources/sources_page.dart';
 import 'package:upgradeall/app/services.dart';
 import 'package:upgradeall/data/proposed_getter_api.dart';
@@ -211,6 +212,8 @@ Future<void> _pumpPage(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: DataBackupPage(getter: rpc, host: host),
     ),
   );

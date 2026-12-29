@@ -451,5 +451,20 @@
   "setupPermissionsGranted": "权限已授予",
   "setupPermissionsPending": "{count} 项权限待授予",
   "@setupPermissionsPending": {"placeholders": {"count": {"type": "int"}}},
-  "setupReviewPermissions": "查看权限"
+  "setupReviewPermissions": "查看权限",
+  "backupConfirmTitle": "恢复备份？",
+  "backupConfirmBody": "{source}包含 {count} 个文件{created}。\n\n恢复会覆盖此设备上对应的 getter 配置文件。备份中没有的文件会保留。",
+  "backupConfirmCreated": "（创建于 {date}）",
+  "backupConfirmLocalRecipes": "本地或自动生成的软件包文件：{count} 个",
+  "backupConfirmScriptsWarning": "注意：此备份包含可能在 getter 中运行的脚本或钩子：",
+  "backupConfirmPermissions": "备份中的权限授予（{count} 项）：",
+  "backupConfirmRestorePermissions": "同时恢复这些权限授予",
+  "backupCancel": "取消",
+  "backupRestoreAction": "恢复",
+  "backupSourceDefault": "备份",
+  "backupWarningsTitle": "提示（{count} 条）：",
+  "backupRestored": "已恢复 {count} 个文件。",
+  "backupRestoredSkipped": "已恢复 {count} 个文件。已跳过：{skipped}。",
+  "backupSaved": "备份已保存（{count} 个文件）。",
+  "backupTooLarge": "备份太大，无法保存或恢复（上限 {limit} MB）。"
 }

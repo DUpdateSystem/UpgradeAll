@@ -1395,4 +1395,67 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get setupReviewPermissions => '查看权限';
+
+  @override
+  String get backupConfirmTitle => '恢复备份？';
+
+  @override
+  String backupConfirmBody(String source, int count, String created) {
+    return '$source包含 $count 个文件$created。\n\n恢复会覆盖此设备上对应的 getter 配置文件。备份中没有的文件会保留。';
+  }
+
+  @override
+  String backupConfirmCreated(String date) {
+    return '（创建于 $date）';
+  }
+
+  @override
+  String backupConfirmLocalRecipes(int count) {
+    return '本地或自动生成的软件包文件：$count 个';
+  }
+
+  @override
+  String get backupConfirmScriptsWarning => '注意：此备份包含可能在 getter 中运行的脚本或钩子：';
+
+  @override
+  String backupConfirmPermissions(int count) {
+    return '备份中的权限授予（$count 项）：';
+  }
+
+  @override
+  String get backupConfirmRestorePermissions => '同时恢复这些权限授予';
+
+  @override
+  String get backupCancel => '取消';
+
+  @override
+  String get backupRestoreAction => '恢复';
+
+  @override
+  String get backupSourceDefault => '备份';
+
+  @override
+  String backupWarningsTitle(int count) {
+    return '提示（$count 条）：';
+  }
+
+  @override
+  String backupRestored(int count) {
+    return '已恢复 $count 个文件。';
+  }
+
+  @override
+  String backupRestoredSkipped(int count, String skipped) {
+    return '已恢复 $count 个文件。已跳过：$skipped。';
+  }
+
+  @override
+  String backupSaved(int count) {
+    return '备份已保存（$count 个文件）。';
+  }
+
+  @override
+  String backupTooLarge(int limit) {
+    return '备份太大，无法保存或恢复（上限 $limit MB）。';
+  }
 }
