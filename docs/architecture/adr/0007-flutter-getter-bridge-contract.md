@@ -103,6 +103,22 @@ Getter CLI and the embedded Getter share `getter_operations::local_settings::exe
 
 UPA shows one editor in Settings. Random generation only fills the field. Confirm submits the field to Getter. Both document and WebDAV restore display the Getter preview. The ID checkbox starts unchecked and appears only when the preview includes an ID. The help button explains replacement and warns against sharing one ID on two devices. Cancel sends no write. Android system backup and automatic device transfer exclude the raw peer directory and cache database because neither can present that choice. See [Getter ADR-0006](../../../core-getter/src/main/rust/getter/docs/adr/0006-package-centric-cli-command-contract.md#local-node-id-and-portable-backups).
 
+### Pending device addresses
+
+Only `LocalGetterRpcClient` can request these additional `local.settings` actions. The generic TCP dispatcher cannot manage seeds.
+
+| `params.action` | Other fields | Behavior |
+| --- | --- | --- |
+| `peer_list` | Optional `legacy` array of `{name, endpoint}` | List pending peers, or import legacy entries once and list them |
+| `peer_save` | `address`, optional `name`, optional local `key` for edits, `force` (default false) | Ordinary add requires pairing. Explicit save for later or editing an existing seed uses `force: true` |
+| `peer_remove` | `key` | Remove only this local entry |
+
+Success returns `{legacy_imported, peers: [{key, id: null, name, seeds}]}`. `seeds` has one canonical address or is empty when a legacy address needs correction. Getter returns `-32602` for invalid input, `-32603` for storage errors and `-32001` when pairing is unavailable. UPA must not retry with `force: true` unless the user chooses **Save for later**.
+
+On startup UPA first reads the registry. If `legacy_imported` is false and the Android host supplies records, UPA passes only names and endpoints to Getter. The `devices.remote.list` host call with `migration: true` returns the original `remote_devices` string as `devices_json` without checking token presence. Dart strictly decodes the array of `{id, name, endpoint}` records before forwarding names and endpoints. The older call without the flag keeps its existing response. An unavailable host or a failed read does not complete migration. A successful empty list does. A malformed list causes a load error and UPA retries on the next startup. Neither a saved token nor the old `remote_N` key becomes a peer credential. The old preferences remain unchanged for rollback. Pending rows appear in Sources and Settings, never as active adapters or local fallback data in Updates or Library. See [Getter ADR-0004](../../../core-getter/src/main/rust/getter/docs/adr/0004-sqlite-main-db-and-cache-db.md#pending-device-addresses).
+
+Android excludes `upgradeall_data_backup.xml` and its `.bak` from automatic backup and device transfer. Otherwise restoring old addresses without the import marker could recreate deleted devices. Before the older 0.x preference migration, an empty `upgradeall_webdav` store receives only the previous WebDAV URL, path, filename and username and the existing 0.x migration marker, if present. Android can still back up that separate store. This does not copy passwords or device records, change user-exported bundles, or update the rollback copy when settings change.
+
 ## Flutter DTOs
 
 The Flutter shell may use DTOs that mirror getter output for rendering:

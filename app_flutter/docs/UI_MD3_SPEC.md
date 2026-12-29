@@ -98,12 +98,10 @@ exposes grant/revoke) removes that permission from the group. Revoke is per perm
 
 ## 5. Device‑segmented lists (owner decision)
 
-- **Remote device management = the PC's getter exposes its existing JSON‑RPC (same methods)
-  over the network, and the app connects to it as just another getter endpoint.**
-  No special remote API is proposed.
-- A **device** in the UI is `{display name, getter RPC endpoint}`, where the endpoint is
-  local (in‑process / native bridge) or a remote URL. The display name comes from the
-  endpoint/connection config on the app side.
+- A pending device has a local record key, a display name, user-managed seed addresses and `id: null`.
+  It is unavailable. Never use the address as an identity or query the legacy endpoint for its inventory.
+- A paired device uses its verified node ID and bound key. Multiple addresses do not create multiple segments.
+  The local device uses the in-process Getter. Only authorized remote inventories participate in the list.
 - Updates and Library are **one list**, with **one segment per connected getter endpoint**.
   The local device comes first, then remote endpoints in the order they were added.
 - Each segment starts with a **dashed divider whose centered label is the device name**:
@@ -114,12 +112,20 @@ exposes grant/revoke) removes that permission from the group. Revoke is per perm
 - Selection / Update all operate across all segments (eligibility is per package); progress is
   shown on the row regardless of segment.
 
-### 5.1 Add device (mocked)
+### 5.1 Add a device before it is reachable
 
-Sources and Settings contain a **Devices** section: list of endpoints (local + remotes) and an
-**Add device** dialog with two fields, *Device name* and *Getter RPC URL*. Remote entries can be
-removed. This is mocked: the remote entry reuses the local/demo adapter and does not dial.
-Connection management is intentionally minimal.
+**Current build:** Sources and Settings share a **Devices** section. Pairing is not available.
+An ordinary add reports that limitation without saving or inferring that the device is offline.
+**Save for later** saves just the address without connecting, like Getter CLI `peer add <host:port> --force`.
+The pending device stays visible for editing or removal. It does not supply packages or accept actions.
+Import existing RPC entries automatically as pending seeds, without importing tokens or trust.
+
+**Planned, after secure sessions are enabled:** Add starts pairing. If the device is offline,
+show an error and offer **Save for later** without saving automatically.
+While Getter runs, it retries known offline nodes every 30 seconds. When a pending node becomes
+reachable, start pairing automatically and ask for confirmation. UPA supports scanning a QR code or
+comparing key fingerprints. Getter CLI displays a QR code and fingerprints but never scans.
+Neither contact nor a matching UUID grants permission. See the [peer plan](../../docs/implementation/getter-peer-rpc-plan.md#41-一条连接两端都能请求) for implementation gates.
 
 ## 6. Getter API needs (proposed, app side)
 
@@ -130,8 +136,8 @@ See `lib/data/proposed_getter_api.dart`. Needed from getter for the full experie
 - Package insight (release notes, sources, security advisories), provider catalog, package
   input resolver, tracked‑package policy writer.
 
-**Remote hosts:** no special remote API. Remote = existing getter RPC exposed over the network;
-device name = endpoint/config. `DeviceCatalogSource`/`DeviceSummary` are app‑side models only.
+**Remote hosts:** Getter owns seed storage, pairing and the authorization decision. Do not expose
+the generic RPC dispatcher to peers. Flutter renders the local Getter's device and inventory views.
 
 ## 7. Screenshots
 

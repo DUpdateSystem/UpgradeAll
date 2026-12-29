@@ -17,7 +17,11 @@
 - [x] Check 10 s RTT, 125 application bytes/s and nine omitted replies in ten using virtual time. Preserve the last verified inventory on timeout.
 - [x] Check receiver deadlines, retries, conflicts, quotas and atomic admission across restarts in temporary SQLite fixtures. Verify that rollback on both clocks cannot expose an older update. Reclaim a marker only when all earlier creations are outside the window. No product command dispatch.
 - [x] Exercise separate origin, relay and target databases. Check local subscriptions, grant revisions, relay clearing, expiry and explicit resend with lost or delayed target receipts. Use synthetic inputs only.
+- [x] Import old RPC addresses once as unavailable `id: null` seed records. Support local `peer add <host:port> --force` and UPA save, edit and remove without dialing.
+- [x] In virtual time, drive immediate and deferred contact, 30-second offline retries and bounded same-stream heartbeat. Drop overdue attempts and ignore late replies.
+- [ ] Default add starts real pairing. On failure to reach the peer, report the error and offer `--force` without saving. Retry known offline peers every 30 seconds while active. Use heartbeats on existing sessions, separate from reconciliation.
+- [ ] On a later peer connection, start pairing automatically and prompt for confirmation. Support QR or fingerprint checks in UPA, and QR display or text checks in Getter CLI. Do not trust an address or UUID.
 - [ ] Measure UI latency, traffic, recovery and stale data under real packet loss, separately and combined with delay and throttling.
 - [ ] Before network activation, validate worst-case allocations and measure on a low-memory Android device. Do not infer a process memory bound from the frame calculation or the sample heap measurements.
 
-Session tests stay in the isolated `tests/peer-session` workspace. Local identity and backup commands live in Getter operations and the CLI. The old network RPC dispatcher, listening policy and remote updates are unchanged.
+Session tests stay in the isolated `tests/peer-session` workspace. Local identity and backup commands live in Getter operations and the CLI. The old network RPC dispatcher, listening policy and remote execution remain unchanged. UPA must no longer treat a saved legacy RPC address as a trusted, connected device.

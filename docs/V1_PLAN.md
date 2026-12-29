@@ -137,7 +137,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing. Sizes are rough (S < 300 LOC, M
 | `applications_ignore_system_app` | ✅ scan option `include_system_apps` |
 | `auto_update_app_config`, `auto_update_hub_config`, `custom_cloud_rules_hub_url`, `update_server_url` | replaced by repository list + refresh (M1/M4) |
 | `data_expiration_time` | getter cache TTL (M1) |
-| `webdav_*` | ✅ M4 backup/restore (host prefs `upgradeall_data_backup`; password in Keystore) |
+| `webdav_*` | ✅ M4 backup/restore (host prefs `upgradeall_webdav`; password in Keystore; original `upgradeall_data_backup` stays local for rollback) |
 | `enable_simple_button_main` | dropped (MD3 layout) |
 
 ## 3. Documentation ownership
