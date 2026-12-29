@@ -67,3 +67,8 @@ build-flutter-android-release:
 
 package-flutter-linux-release:
     python3 tools/package_linux_release.py
+build-flutter-web:
+    cd app_flutter && flutter build web --release --wasm --optimization-level 4 --no-web-resources-cdn --web-content-hash
+
+package-flutter-web *args:
+    node tools/package_web_ui.mjs {{ args }}

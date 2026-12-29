@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +10,7 @@ import '../../app/app_shell.dart';
 import '../../app/runtime_tasks_store.dart';
 import '../../app/services.dart';
 import '../../getter_adapter.dart';
+import '../../web/web_update_checks.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/device_segments.dart';
 import '../../shared/download_speed_estimator.dart';
@@ -22,6 +24,7 @@ import '../../shared/update_eligibility.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
 import '../onboarding/fresh_install_setup_page.dart';
+import '../discover/discover_page.dart';
 import '../onboarding/migration_page.dart';
 import '../package_detail/package_detail_page.dart';
 
@@ -41,6 +44,42 @@ class UpdatesPage extends StatefulWidget {
 
 class _UpdatesPageState extends State<UpdatesPage> {
   final UpdateSelectionController _selection = UpdateSelectionController();
+  bool _webChecking = false;
+
+  Future<void> _checkAllOnWeb(List<AppSummary> apps) async {
+    if (_webChecking) return;
+    if (apps.isEmpty) {
+      ShellScope.read(context).reloadSnapshot();
+      return;
+    }
+    setState(() => _webChecking = true);
+    try {
+      final summary = await runWebUpdateChecks(
+        context,
+        List<AppSummary>.of(apps),
+      );
+      if (!mounted) return;
+      ShellScope.read(context).reloadSnapshot();
+      if (summary.errors.isNotEmpty) {
+        final l10n = AppLocalizations.of(context);
+        final first = summary.errors.entries.first;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              [
+                l10n.failed,
+                '(${summary.errors.length}/${apps.length}):',
+                '${first.key}:',
+                first.value.toString(),
+              ].join(' '),
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _webChecking = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -157,7 +196,9 @@ class _UpdatesPageState extends State<UpdatesPage> {
         grants,
       ]),
       builder: (context, _) {
+        final cached = shell.cachedSnapshot;
         return FutureBuilder<(GetterSnapshot, SegmentContext)>(
+          initialData: cached != null ? (cached, const SegmentContext()) : null,
           future: () async {
             await grants.ensureCatalog(_getter);
             final snapshot = await shell.snapshot;
@@ -165,7 +206,8 @@ class _UpdatesPageState extends State<UpdatesPage> {
             return (snapshot, segments);
           }(),
           builder: (context, snap) {
-            final data = snap.data?.$1;
+            final staleError = snap.hasError ? snap.error : null;
+            final data = snap.data?.$1 ?? (staleError != null ? cached : null);
             final segments = snap.data?.$2 ?? const SegmentContext();
             final eligibility = UpdateEligibilityIndex(
               segments.facts,
@@ -228,19 +270,28 @@ class _UpdatesPageState extends State<UpdatesPage> {
             final actions = shellAppBarActions(
               context,
               leading: [
-                IconButton(
-                  key: AppKeys.selectPackages,
-                  tooltip: l10n.selectPackages,
-                  icon: const Icon(Icons.checklist),
-                  onPressed: () => _selection.enterManual(),
-                ),
+                if (!kIsWeb)
+                  IconButton(
+                    key: AppKeys.selectPackages,
+                    tooltip: l10n.selectPackages,
+                    icon: const Icon(Icons.checklist),
+                    onPressed: () => _selection.enterManual(),
+                  ),
                 IconButton(
                   key: AppKeys.refreshUpdates,
                   tooltip: l10n.checkForUpdates,
-                  icon: RefreshLogoIcon(
-                    busy: snap.connectionState != ConnectionState.done,
-                  ),
-                  onPressed: shell.reloadSnapshot,
+                  icon: kIsWeb && _webChecking
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : RefreshLogoIcon(
+                          busy: snap.connectionState != ConnectionState.done,
+                        ),
+                  onPressed: kIsWeb
+                      ? (_webChecking ? null : () => _checkAllOnWeb(apps))
+                      : shell.reloadSnapshot,
                 ),
               ],
             );
@@ -334,6 +385,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
                             loading:
                                 snap.connectionState != ConnectionState.done,
                             showUpdateAll:
+                                !kIsWeb &&
                                 _selection.mode != SelectionMode.updateAll &&
                                 updateAllCount > 0,
                             onUpdateAll: () {
@@ -345,6 +397,21 @@ class _UpdatesPageState extends State<UpdatesPage> {
                           ),
                         ),
                       ),
+                      if (staleError != null && data != null)
+                        SliverToBoxAdapter(
+                          child: ReadableWidth(
+                            child: _BannerCard(
+                              key: const ValueKey<String>('web-stale-banner'),
+                              icon: Icons.cloud_off_outlined,
+                              title: l10n.webStaleDataTitle,
+                              body: l10n.webStaleDataBody(
+                                staleError.toString(),
+                              ),
+                              onTap: shell.reloadSnapshot,
+                              emphasized: true,
+                            ),
+                          ),
+                        ),
                       if (showEmpty)
                         SliverToBoxAdapter(
                           child: ReadableWidth(
@@ -362,7 +429,9 @@ class _UpdatesPageState extends State<UpdatesPage> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    l10n.importLegacyBody,
+                                    kIsWeb
+                                        ? l10n.discoverEmptyBody
+                                        : l10n.importLegacyBody,
                                     textAlign: TextAlign.center,
                                     style: Theme.of(context)
                                         .textTheme
@@ -392,12 +461,23 @@ class _UpdatesPageState extends State<UpdatesPage> {
                                         icon: const Icon(Icons.add),
                                         label: Text(l10n.addPackage),
                                       ),
-                                      TextButton.icon(
-                                        key: AppKeys.updatesEmptyImport,
-                                        onPressed: _openMigration,
-                                        icon: const Icon(Icons.move_down),
-                                        label: Text(l10n.importLegacy),
-                                      ),
+                                      if (kIsWeb)
+                                        TextButton.icon(
+                                          key: AppKeys.updatesEmptyImport,
+                                          onPressed: () =>
+                                              openDiscoverPage(context),
+                                          icon: const Icon(
+                                            Icons.explore_outlined,
+                                          ),
+                                          label: Text(l10n.discoverTitle),
+                                        )
+                                      else if (!kIsWeb)
+                                        TextButton.icon(
+                                          key: AppKeys.updatesEmptyImport,
+                                          onPressed: _openMigration,
+                                          icon: const Icon(Icons.move_down),
+                                          label: Text(l10n.importLegacy),
+                                        ),
                                     ],
                                   ),
                                 ],

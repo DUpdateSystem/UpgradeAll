@@ -856,10 +856,6 @@
       }
     }
   },
-  "discoverBrowse": "Browse apps from sources",
-  "discoverBrowseBody": "Find apps in the sources you have added and track them.",
-  "setupPermissionsGranted": "Permissions granted",
-  "setupPermissionsPending": "{count} permissions pending",
   "authorizePermission": "Authorize",
   "permissionNameNetwork": "Network access",
   "permissionNameNetworkHost": "Network access to {host}",
@@ -989,7 +985,6 @@
   "statusNotRunning": "Not running",
   "statusAvailableLabel": "Available",
   "statusUnavailableLabel": "Unavailable",
-  "statusUnknown": "Unknown",
   "shizukuReady": "Shizuku is ready.",
   "shizukuReadyRoot": "Shizuku is ready (running with root).",
   "shizukuPermissionDenied": "Shizuku permission was denied. Allow UpgradeAll in the Shizuku app.",
@@ -1015,6 +1010,10 @@
       }
     }
   },
+  "discoverBrowse": "Browse apps from sources",
+  "discoverBrowseBody": "Find apps in the sources you have added and track them.",
+  "setupPermissionsGranted": "Permissions granted",
+  "setupPermissionsPending": "{count} permissions pending",
   "deviceConnectedCountShort": "Connected · {count, plural, =0{no tracked apps} =1{1 tracked app} other{{count} tracked apps}}",
   "@deviceConnectedCountShort": {
     "placeholders": {
@@ -1607,7 +1606,6 @@
   "diagnosticDetails": "Details",
   "diagnosticCopyDetails": "Copy details",
   "@setupPermissionsPending": {"placeholders": {"count": {"type": "int"}}},
-  "setupReviewPermissions": "Review permissions",
   "backupTitle": "Backup & restore",
   "backupEntryBody": "Save your settings and tracked apps to a file or a WebDAV server, or restore them",
   "permissionsTitle": "Permissions",
@@ -1671,5 +1669,44 @@
   "autogenOpenExisting": "Open",
   "autogenTrackFailed": "Could not track this app. Try again.",
   "fdroidRefreshNeedsPermission": "Refreshing the F-Droid catalog needs permission to use F-Droid and connect to f-droid.org.",
-  "autogenCandidatesTitle": "Apps you can add"
+  "autogenCandidatesTitle": "Apps you can add",
+  "setupReviewPermissions": "Review permissions",
+  "webSignInTitle": "Sign in to UpgradeAll",
+  "webSignInBody": "Enter the access token configured on this getter server.",
+  "webSignInTokenLabel": "Access token",
+  "webSignInTokenHint": "Paste your server token",
+  "webSignInTokenRequired": "Please enter the server access token.",
+  "webSignInAction": "Sign in",
+  "webSignOutAction": "Sign out",
+  "statusUnknown": "Unknown",
+  "statusUnknownLine": "Installed version unknown",
+  "unknownStatusWithLatestLine": "Latest {latest} · installed version unknown",
+  "@unknownStatusWithLatestLine": {
+    "placeholders": {
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionStatusUnknown": "Status unknown",
+  "statusUnknownSummary": "{count, plural, =1{1 package has unknown status} other{{count} packages have unknown status}}",
+  "@statusUnknownSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "webStaleDataTitle": "Showing cached data",
+  "webStaleDataBody": "Could not refresh from server: {error}",
+  "@webStaleDataBody": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "webRetryAction": "Retry",
+  "webSignInUnauthorized": "Invalid token. Check GETTER_RPC_TOKEN on the server.",
+  "webSignInForbidden": "Access denied by the server IP allowlist."
 }

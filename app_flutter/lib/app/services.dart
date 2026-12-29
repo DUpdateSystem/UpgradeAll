@@ -77,6 +77,7 @@ class ShellController extends ChangeNotifier {
   String? focusPackageId;
 
   Future<GetterSnapshot>? _snapshot;
+  GetterSnapshot? _lastGoodSnapshot;
   final Map<String, Future<GetterSnapshot>> _endpointSnapshots =
       <String, Future<GetterSnapshot>>{};
   Future<SegmentContext>? _segmentContext;
@@ -85,6 +86,18 @@ class ShellController extends ChangeNotifier {
   GetterAdapter get localGetter => devices.local.getter;
 
   ShellDestination get current => _current;
+
+  /// Last known good snapshot, or synchronous cached snapshot from a
+  /// [CachedSnapshotProvider] (such as WebGetterAdapter) for immediate first
+  /// render while the live refresh runs in the background.
+  GetterSnapshot? get cachedSnapshot {
+    if (_lastGoodSnapshot != null) return _lastGoodSnapshot;
+    final local = localGetter;
+    if (local is CachedSnapshotProvider) {
+      return (local as CachedSnapshotProvider).readCachedSnapshot();
+    }
+    return null;
+  }
 
   Future<GetterSnapshot> get snapshot => _snapshot ??= _loadMerged();
 
@@ -102,7 +115,9 @@ class ShellController extends ChangeNotifier {
     if (endpoints.length == 1) {
       final future = endpoints.first.getter.loadSnapshot();
       _endpointSnapshots[endpoints.first.device.id] = future;
-      return future;
+      final snap = await future;
+      _lastGoodSnapshot = snap;
+      return snap;
     }
     for (final e in endpoints) {
       _endpointSnapshots[e.device.id] = e.getter.loadSnapshot();
@@ -111,7 +126,7 @@ class ShellController extends ChangeNotifier {
       for (final e in endpoints) _endpointSnapshots[e.device.id]!,
     ]);
     final first = snapshots.first;
-    return GetterSnapshot(
+    final merged = GetterSnapshot(
       status: first.status,
       updateCount: snapshots.fold<int>(0, (sum, s) => sum + s.updateCount),
       apps: <AppSummary>[for (final s in snapshots) ...s.apps],
@@ -119,6 +134,8 @@ class ShellController extends ChangeNotifier {
       setup: first.setup,
       diagnostics: first.diagnostics,
     );
+    _lastGoodSnapshot = merged;
+    return merged;
   }
 
   Future<SegmentContext> _loadSegments() async {

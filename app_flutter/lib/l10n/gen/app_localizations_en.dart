@@ -1488,21 +1488,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get discoverBrowse => 'Browse apps from sources';
-
-  @override
-  String get discoverBrowseBody =>
-      'Find apps in the sources you have added and track them.';
-
-  @override
-  String get setupPermissionsGranted => 'Permissions granted';
-
-  @override
-  String setupPermissionsPending(int count) {
-    return '$count permissions pending';
-  }
-
-  @override
   String get authorizePermission => 'Authorize';
 
   @override
@@ -1849,9 +1834,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusUnavailableLabel => 'Unavailable';
 
   @override
-  String get statusUnknown => 'Unknown';
-
-  @override
   String get shizukuReady => 'Shizuku is ready.';
 
   @override
@@ -1919,6 +1901,21 @@ class AppLocalizationsEn extends AppLocalizations {
       zero: 'no tracked apps',
     );
     return 'Connected: $_temp0.';
+  }
+
+  @override
+  String get discoverBrowse => 'Browse apps from sources';
+
+  @override
+  String get discoverBrowseBody =>
+      'Find apps in the sources you have added and track them.';
+
+  @override
+  String get setupPermissionsGranted => 'Permissions granted';
+
+  @override
+  String setupPermissionsPending(int count) {
+    return '$count permissions pending';
   }
 
   @override
@@ -3131,9 +3128,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diagnosticCopyDetails => 'Copy details';
 
   @override
-  String get setupReviewPermissions => 'Review permissions';
-
-  @override
   String get backupTitle => 'Backup & restore';
 
   @override
@@ -3328,4 +3322,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autogenCandidatesTitle => 'Apps you can add';
+
+  @override
+  String get setupReviewPermissions => 'Review permissions';
+
+  @override
+  String get webSignInTitle => 'Sign in to UpgradeAll';
+
+  @override
+  String get webSignInBody =>
+      'Enter the access token configured on this getter server.';
+
+  @override
+  String get webSignInTokenLabel => 'Access token';
+
+  @override
+  String get webSignInTokenHint => 'Paste your server token';
+
+  @override
+  String get webSignInTokenRequired => 'Please enter the server access token.';
+
+  @override
+  String get webSignInAction => 'Sign in';
+
+  @override
+  String get webSignOutAction => 'Sign out';
+
+  @override
+  String get statusUnknown => 'Unknown';
+
+  @override
+  String get statusUnknownLine => 'Installed version unknown';
+
+  @override
+  String unknownStatusWithLatestLine(String latest) {
+    return 'Latest $latest · installed version unknown';
+  }
+
+  @override
+  String get sectionStatusUnknown => 'Status unknown';
+
+  @override
+  String statusUnknownSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count packages have unknown status',
+      one: '1 package has unknown status',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get webStaleDataTitle => 'Showing cached data';
+
+  @override
+  String webStaleDataBody(String error) {
+    return 'Could not refresh from server: $error';
+  }
+
+  @override
+  String get webRetryAction => 'Retry';
+
+  @override
+  String get webSignInUnauthorized =>
+      'Invalid token. Check GETTER_RPC_TOKEN on the server.';
+
+  @override
+  String get webSignInForbidden => 'Access denied by the server IP allowlist.';
 }

@@ -798,7 +798,6 @@
   "statusNotRunning": "未运行",
   "statusAvailableLabel": "可用",
   "statusUnavailableLabel": "不可用",
-  "statusUnknown": "未知",
   "shizukuReady": "Shizuku 已就绪。",
   "shizukuReadyRoot": "Shizuku 已就绪（以 Root 运行）。",
   "shizukuPermissionDenied": "Shizuku 授权被拒绝，请在 Shizuku 应用中允许 UpgradeAll。",
@@ -1146,8 +1145,6 @@
   "summaryNoTrackedApps": "还没有跟踪任何应用",
   "diagnosticDetails": "详细信息",
   "diagnosticCopyDetails": "复制详细信息",
-  "@setupPermissionsPending": {"placeholders": {"count": {"type": "int"}}},
-  "setupReviewPermissions": "查看权限",
   "backupTitle": "备份与恢复",
   "backupEntryBody": "把设置和已追踪的应用保存到文件或 WebDAV 服务器，或从备份中恢复",
   "permissionsTitle": "权限管理",
@@ -1205,5 +1202,30 @@
   "autogenOpenExisting": "打开",
   "autogenTrackFailed": "无法追踪此应用，请重试。",
   "fdroidRefreshNeedsPermission": "刷新 F-Droid 目录需要允许使用 F-Droid 并连接 f-droid.org。",
-  "autogenCandidatesTitle": "可添加的应用"
+  "autogenCandidatesTitle": "可添加的应用",
+  "@setupPermissionsPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "setupReviewPermissions": "查看权限",
+  "webSignInTitle": "登录 UpgradeAll",
+  "webSignInBody": "请输入当前 getter 服务器配置的访问令牌。",
+  "webSignInTokenLabel": "访问令牌",
+  "webSignInTokenHint": "粘贴服务器令牌",
+  "webSignInTokenRequired": "请输入服务器访问令牌。",
+  "webSignInAction": "登录",
+  "webSignOutAction": "退出登录",
+  "statusUnknown": "未知",
+  "statusUnknownLine": "已安装版本未知",
+  "unknownStatusWithLatestLine": "最新 {latest} · 已安装版本未知",
+  "sectionStatusUnknown": "状态未知",
+  "statusUnknownSummary": "{count} 个软件包状态未知",
+  "webStaleDataTitle": "正在显示缓存数据",
+  "webStaleDataBody": "无法从服务器刷新：{error}",
+  "webRetryAction": "重试",
+  "webSignInUnauthorized": "令牌无效，请检查服务器上的 GETTER_RPC_TOKEN。",
+  "webSignInForbidden": "服务器 IP 白名单拒绝了当前访问。"
 }

@@ -86,7 +86,9 @@ class _LibraryPageState extends State<LibraryPage> {
     final l10n = AppLocalizations.of(context);
     final shell = ShellScope.of(context);
     final split = windowSizeClassOf(context).usesSplitPane;
+    final cached = shell.cachedSnapshot;
     return FutureBuilder<(GetterSnapshot, SegmentContext)>(
+      initialData: cached != null ? (cached, const SegmentContext()) : null,
       future: () async {
         final snapshot = await shell.snapshot;
         return (snapshot, await shell.segmentContext);

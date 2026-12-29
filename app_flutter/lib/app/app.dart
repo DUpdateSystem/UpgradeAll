@@ -32,6 +32,7 @@ class UpgradeAllApp extends StatefulWidget {
     this.initialDestination = ShellDestination.updates,
     this.navigatorKey,
     this.initialFocusPackageId,
+    this.onSignOut,
   });
 
   final GetterAdapter getter;
@@ -55,6 +56,9 @@ class UpgradeAllApp extends StatefulWidget {
 
   /// Package to pre-select in the Library list–detail pane.
   final String? initialFocusPackageId;
+
+  /// Optional sign-out callback used by the browser-hosted Web UI.
+  final VoidCallback? onSignOut;
 
   @override
   State<UpgradeAllApp> createState() => _UpgradeAllAppState();
@@ -97,7 +101,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
 
   /// Restores persisted remote getter endpoints (Android host preferences).
   Future<void> _restoreRemoteDevices() async {
-    if (widget.devices != null) return;
+    if (kIsWeb || widget.devices != null) return;
     final registry = _shell.devices;
     registry.persistence ??= HostDevicePersistence(
       const MethodChannelDataHostClient(),
@@ -116,6 +120,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
 
   /// Switches to the tab requested by a notification tap (M3).
   Future<void> _applyLaunchDestination() async {
+    if (kIsWeb) return;
     String? destination;
     try {
       destination = await widget.hostBridge.consumeLaunchDestination();
@@ -213,7 +218,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
                                 widget.legacyMigrationPlatform,
                             onStartupComplete: _finishStartup,
                           )
-                        : const AppShell(),
+                        : AppShell(onSignOut: widget.onSignOut),
                   );
                 },
               );

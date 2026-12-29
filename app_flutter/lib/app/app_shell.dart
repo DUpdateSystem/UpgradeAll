@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/add_package/add_package_page.dart';
@@ -20,7 +21,9 @@ import 'services.dart';
 /// * expanded (840–1199dp): collapsed rail; list–detail panes inside pages.
 /// * large/extra-large (≥1200dp): expanded NavigationRail.
 class AppShell extends StatelessWidget {
-  const AppShell({super.key});
+  const AppShell({super.key, this.onSignOut});
+
+  final VoidCallback? onSignOut;
 
   static void openSettings(BuildContext context) {
     Navigator.of(
@@ -49,12 +52,24 @@ class AppShell extends StatelessWidget {
         ShellDestination.sources => const SourcesPage(),
       },
     );
-    final selected = ShellDestination.values.indexOf(shell.current);
+    final visibleKinds = kIsWeb
+        ? const <ShellDestination>[
+            ShellDestination.updates,
+            ShellDestination.library,
+            ShellDestination.sources,
+          ]
+        : ShellDestination.values;
+    final rawSelected = visibleKinds.indexOf(shell.current);
+    final selected = rawSelected < 0 ? 0 : rawSelected;
 
     return ListenableBuilder(
       listenable: tasksStore,
       builder: (context, _) {
-        final destinations = _destinations(l10n, tasksStore.activeCount);
+        final destinations = _destinations(
+          l10n,
+          tasksStore.activeCount,
+          visibleKinds,
+        );
         final menu = usesNavigationMenu(context);
         final short = MediaQuery.sizeOf(context).height < 520;
         final extended = size.usesExtendedRail;
@@ -68,7 +83,8 @@ class AppShell extends StatelessWidget {
                   top: false,
                   child: TextButton.icon(
                     key: AppKeys.shellNavigation,
-                    onPressed: () => _openMenu(context, destinations, shell),
+                    onPressed: () =>
+                        _openMenu(context, destinations, visibleKinds, shell),
                     icon: const Icon(Icons.menu),
                     label: Text(
                       destinations[selected].label,
@@ -80,7 +96,7 @@ class AppShell extends StatelessWidget {
                   key: AppKeys.shellNavigation,
                   selectedIndex: selected,
                   onDestinationSelected: (index) =>
-                      shell.select(ShellDestination.values[index]),
+                      shell.select(visibleKinds[index]),
                   destinations: <Widget>[
                     for (final d in destinations)
                       NavigationDestination(
@@ -117,7 +133,7 @@ class AppShell extends StatelessWidget {
                         : NavigationRailLabelType.all,
                     groupAlignment: -0.85,
                     onDestinationSelected: (index) =>
-                        shell.select(ShellDestination.values[index]),
+                        shell.select(visibleKinds[index]),
                     leading: Padding(
                       padding: const EdgeInsets.only(top: 8, bottom: 16),
                       child: extended
@@ -141,11 +157,23 @@ class AppShell extends StatelessWidget {
                     trailingAtBottom: !short,
                     trailing: Padding(
                       padding: const EdgeInsets.only(bottom: 16),
-                      child: IconButton(
-                        key: AppKeys.openSettings,
-                        tooltip: l10n.settings,
-                        icon: const Icon(Icons.settings_outlined),
-                        onPressed: () => openSettings(context),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          IconButton(
+                            key: AppKeys.openSettings,
+                            tooltip: l10n.settings,
+                            icon: const Icon(Icons.settings_outlined),
+                            onPressed: () => openSettings(context),
+                          ),
+                          if (onSignOut != null)
+                            IconButton(
+                              key: const ValueKey<String>('web-signout-button'),
+                              tooltip: l10n.webSignOutAction,
+                              icon: const Icon(Icons.logout_outlined),
+                              onPressed: onSignOut,
+                            ),
+                        ],
                       ),
                     ),
                     destinations: <NavigationRailDestination>[
@@ -172,6 +200,7 @@ class AppShell extends StatelessWidget {
   void _openMenu(
     BuildContext context,
     List<_Destination> destinations,
+    List<ShellDestination> visibleKinds,
     ShellController shell,
   ) {
     final l10n = AppLocalizations.of(context);
@@ -222,35 +251,42 @@ class AppShell extends StatelessWidget {
     );
   }
 
-  List<_Destination> _destinations(AppLocalizations l10n, int activeTasks) {
+  List<_Destination> _destinations(
+    AppLocalizations l10n,
+    int activeTasks,
+    List<ShellDestination> visibleKinds,
+  ) {
     Widget badged(IconData icon) => activeTasks > 0
         ? Badge.count(count: activeTasks, child: Icon(icon))
         : Icon(icon);
     return <_Destination>[
-      _Destination(
-        key: AppKeys.openUpdates,
-        icon: const Icon(Icons.update_outlined),
-        selectedIcon: const Icon(Icons.update),
-        label: l10n.navUpdates,
-      ),
-      _Destination(
-        key: AppKeys.openApps,
-        icon: const Icon(Icons.apps_outlined),
-        selectedIcon: const Icon(Icons.apps),
-        label: l10n.navLibrary,
-      ),
-      _Destination(
-        key: AppKeys.openDownloads,
-        icon: badged(Icons.download_outlined),
-        selectedIcon: badged(Icons.download),
-        label: l10n.navTasks,
-      ),
-      _Destination(
-        key: AppKeys.openRepositories,
-        icon: const Icon(Icons.hub_outlined),
-        selectedIcon: const Icon(Icons.hub),
-        label: l10n.navSources,
-      ),
+      for (final kind in visibleKinds)
+        switch (kind) {
+          ShellDestination.updates => _Destination(
+            key: AppKeys.openUpdates,
+            icon: const Icon(Icons.update_outlined),
+            selectedIcon: const Icon(Icons.update),
+            label: l10n.navUpdates,
+          ),
+          ShellDestination.library => _Destination(
+            key: AppKeys.openApps,
+            icon: const Icon(Icons.apps_outlined),
+            selectedIcon: const Icon(Icons.apps),
+            label: l10n.navLibrary,
+          ),
+          ShellDestination.tasks => _Destination(
+            key: AppKeys.openDownloads,
+            icon: badged(Icons.download_outlined),
+            selectedIcon: badged(Icons.download),
+            label: l10n.navTasks,
+          ),
+          ShellDestination.sources => _Destination(
+            key: AppKeys.openRepositories,
+            icon: const Icon(Icons.hub_outlined),
+            selectedIcon: const Icon(Icons.hub),
+            label: l10n.navSources,
+          ),
+        },
     ];
   }
 }

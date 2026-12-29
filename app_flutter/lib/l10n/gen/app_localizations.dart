@@ -2562,30 +2562,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 app could not be read} other{{count} apps could not be read}}'**
   String discoverInvalidPackages(int count);
 
-  /// No description provided for @discoverBrowse.
-  ///
-  /// In en, this message translates to:
-  /// **'Browse apps from sources'**
-  String get discoverBrowse;
-
-  /// No description provided for @discoverBrowseBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Find apps in the sources you have added and track them.'**
-  String get discoverBrowseBody;
-
-  /// No description provided for @setupPermissionsGranted.
-  ///
-  /// In en, this message translates to:
-  /// **'Permissions granted'**
-  String get setupPermissionsGranted;
-
-  /// No description provided for @setupPermissionsPending.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} permissions pending'**
-  String setupPermissionsPending(int count);
-
   /// No description provided for @authorizePermission.
   ///
   /// In en, this message translates to:
@@ -3102,12 +3078,6 @@ abstract class AppLocalizations {
   /// **'Unavailable'**
   String get statusUnavailableLabel;
 
-  /// No description provided for @statusUnknown.
-  ///
-  /// In en, this message translates to:
-  /// **'Unknown'**
-  String get statusUnknown;
-
   /// No description provided for @shizukuReady.
   ///
   /// In en, this message translates to:
@@ -3215,6 +3185,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connected: {count, plural, =0{no tracked apps} =1{1 tracked app} other{{count} tracked apps}}.'**
   String deviceConnectedCount(int count);
+
+  /// No description provided for @discoverBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse apps from sources'**
+  String get discoverBrowse;
+
+  /// No description provided for @discoverBrowseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Find apps in the sources you have added and track them.'**
+  String get discoverBrowseBody;
+
+  /// No description provided for @setupPermissionsGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions granted'**
+  String get setupPermissionsGranted;
+
+  /// No description provided for @setupPermissionsPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} permissions pending'**
+  String setupPermissionsPending(int count);
 
   /// No description provided for @deviceConnectedCountShort.
   ///
@@ -5184,12 +5178,6 @@ abstract class AppLocalizations {
   /// **'Copy details'**
   String get diagnosticCopyDetails;
 
-  /// No description provided for @setupReviewPermissions.
-  ///
-  /// In en, this message translates to:
-  /// **'Review permissions'**
-  String get setupReviewPermissions;
-
   /// No description provided for @backupTitle.
   ///
   /// In en, this message translates to:
@@ -5495,6 +5483,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Apps you can add'**
   String get autogenCandidatesTitle;
+
+  /// No description provided for @setupReviewPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Review permissions'**
+  String get setupReviewPermissions;
+
+  /// No description provided for @webSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to UpgradeAll'**
+  String get webSignInTitle;
+
+  /// No description provided for @webSignInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the access token configured on this getter server.'**
+  String get webSignInBody;
+
+  /// No description provided for @webSignInTokenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Access token'**
+  String get webSignInTokenLabel;
+
+  /// No description provided for @webSignInTokenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste your server token'**
+  String get webSignInTokenHint;
+
+  /// No description provided for @webSignInTokenRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the server access token.'**
+  String get webSignInTokenRequired;
+
+  /// No description provided for @webSignInAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get webSignInAction;
+
+  /// No description provided for @webSignOutAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get webSignOutAction;
+
+  /// No description provided for @statusUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get statusUnknown;
+
+  /// No description provided for @statusUnknownLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed version unknown'**
+  String get statusUnknownLine;
+
+  /// No description provided for @unknownStatusWithLatestLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest {latest} · installed version unknown'**
+  String unknownStatusWithLatestLine(String latest);
+
+  /// No description provided for @sectionStatusUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Status unknown'**
+  String get sectionStatusUnknown;
+
+  /// No description provided for @statusUnknownSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 package has unknown status} other{{count} packages have unknown status}}'**
+  String statusUnknownSummary(int count);
+
+  /// No description provided for @webStaleDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing cached data'**
+  String get webStaleDataTitle;
+
+  /// No description provided for @webStaleDataBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not refresh from server: {error}'**
+  String webStaleDataBody(String error);
+
+  /// No description provided for @webRetryAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get webRetryAction;
+
+  /// No description provided for @webSignInUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid token. Check GETTER_RPC_TOKEN on the server.'**
+  String get webSignInUnauthorized;
+
+  /// No description provided for @webSignInForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Access denied by the server IP allowlist.'**
+  String get webSignInForbidden;
 }
 
 class _AppLocalizationsDelegate

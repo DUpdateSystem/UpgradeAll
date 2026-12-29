@@ -28,7 +28,10 @@ String appSummaryLine(AppSummary app, AppLocalizations l10n) =>
         displayVersion(app.installedVersion, l10n),
       ),
       'not_installed' => l10n.notInstalledLine,
-      'unknown' => l10n.updateStatusUnknown,
+      'unknown' =>
+        app.latestVersion != null
+            ? l10n.unknownStatusWithLatestLine(app.latestVersion!)
+            : l10n.updateStatusUnknown,
       _ => throw StateError(
         'Unsupported getter update status: ${app.updateStatus}',
       ),

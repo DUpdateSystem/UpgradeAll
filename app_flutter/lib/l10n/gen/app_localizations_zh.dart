@@ -1391,20 +1391,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get discoverBrowse => '浏览来源应用';
-
-  @override
-  String get discoverBrowseBody => '在已添加的应用来源中查找应用并追踪它们。';
-
-  @override
-  String get setupPermissionsGranted => '权限已授予';
-
-  @override
-  String setupPermissionsPending(int count) {
-    return '$count 项权限待授予';
-  }
-
-  @override
   String get authorizePermission => '授权';
 
   @override
@@ -1708,9 +1694,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get statusUnavailableLabel => '不可用';
 
   @override
-  String get statusUnknown => '未知';
-
-  @override
   String get shizukuReady => 'Shizuku 已就绪。';
 
   @override
@@ -1768,6 +1751,20 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String deviceConnectedCount(int count) {
     return '已连接：$count 个已追踪的应用。';
+  }
+
+  @override
+  String get discoverBrowse => '浏览来源应用';
+
+  @override
+  String get discoverBrowseBody => '在已添加的应用来源中查找应用并追踪它们。';
+
+  @override
+  String get setupPermissionsGranted => '权限已授予';
+
+  @override
+  String setupPermissionsPending(int count) {
+    return '$count 项权限待授予';
   }
 
   @override
@@ -2824,9 +2821,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diagnosticCopyDetails => '复制详细信息';
 
   @override
-  String get setupReviewPermissions => '查看权限';
-
-  @override
   String get backupTitle => '备份与恢复';
 
   @override
@@ -3005,4 +2999,64 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get autogenCandidatesTitle => '可添加的应用';
+
+  @override
+  String get setupReviewPermissions => '查看权限';
+
+  @override
+  String get webSignInTitle => '登录 UpgradeAll';
+
+  @override
+  String get webSignInBody => '请输入当前 getter 服务器配置的访问令牌。';
+
+  @override
+  String get webSignInTokenLabel => '访问令牌';
+
+  @override
+  String get webSignInTokenHint => '粘贴服务器令牌';
+
+  @override
+  String get webSignInTokenRequired => '请输入服务器访问令牌。';
+
+  @override
+  String get webSignInAction => '登录';
+
+  @override
+  String get webSignOutAction => '退出登录';
+
+  @override
+  String get statusUnknown => '未知';
+
+  @override
+  String get statusUnknownLine => '已安装版本未知';
+
+  @override
+  String unknownStatusWithLatestLine(String latest) {
+    return '最新 $latest · 已安装版本未知';
+  }
+
+  @override
+  String get sectionStatusUnknown => '状态未知';
+
+  @override
+  String statusUnknownSummary(int count) {
+    return '$count 个软件包状态未知';
+  }
+
+  @override
+  String get webStaleDataTitle => '正在显示缓存数据';
+
+  @override
+  String webStaleDataBody(String error) {
+    return '无法从服务器刷新：$error';
+  }
+
+  @override
+  String get webRetryAction => '重试';
+
+  @override
+  String get webSignInUnauthorized => '令牌无效，请检查服务器上的 GETTER_RPC_TOKEN。';
+
+  @override
+  String get webSignInForbidden => '服务器 IP 白名单拒绝了当前访问。';
 }

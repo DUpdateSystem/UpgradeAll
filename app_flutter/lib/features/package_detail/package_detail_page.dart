@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
@@ -9,6 +10,7 @@ import '../sources/permissions_management_page.dart';
 import '../config/config_widgets.dart';
 import '../../data/proposed_getter_api.dart';
 import '../../getter_adapter.dart';
+import '../../web/web_update_checks.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/download_speed_estimator.dart';
 import '../../shared/expressive_progress.dart';
@@ -64,6 +66,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
   bool _checkingUpdate = false;
   String? _status;
   String? _error;
+  String? _webLatestVersion;
   Future<PackageInsight>? _insight;
   String? _localPin;
   bool _pinOverridden = false;
@@ -93,6 +96,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
     if (oldWidget.app.id != widget.app.id) {
       _status = null;
       _error = null;
+      _webLatestVersion = null;
       _pinOverridden = false;
       _refreshedApp = null;
       _insight = _insightSource?.loadPackageInsight(widget.app.id);
@@ -144,6 +148,39 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       _status = l10n.checking;
       _error = null;
     });
+    if (kIsWeb) {
+      try {
+        final summary = await runWebUpdateChecks(
+          context,
+          <AppSummary>[widget.app],
+          pinVersion: _pin,
+          usePinOverride: true,
+        );
+        if (!mounted) return;
+        final error = summary.errors[widget.app.id];
+        final result = summary.results[widget.app.id];
+        final latest = result?.update.selectedVersion;
+        setState(() {
+          if (error != null) {
+            _status = null;
+            _error = error.toString();
+          } else if (result != null) {
+            if (latest != null && latest.isNotEmpty) {
+              _webLatestVersion = latest;
+              _status = l10n.unknownStatusWithLatestLine(latest);
+            } else {
+              _status = l10n.noUpdateTask(result.update.status);
+            }
+          }
+        });
+        if (result != null && error == null) {
+          ShellScope.read(context).reloadSnapshot();
+        }
+      } finally {
+        if (mounted) setState(() => _checkingUpdate = false);
+      }
+      return;
+    }
     try {
       final result = await getter.checkPackageForUpdate(
         widget.app.id,
@@ -451,7 +488,12 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                       Icon(Icons.arrow_forward, color: scheme.outline),
                       _VersionCell(
                         label: l10n.latestLabel,
-                        value: displayVersion(app.latestVersion, l10n),
+                        value: displayVersion(
+                          kIsWeb
+                              ? (_webLatestVersion ?? app.latestVersion)
+                              : app.latestVersion,
+                          l10n,
+                        ),
                         highlight: available,
                       ),
                     ],

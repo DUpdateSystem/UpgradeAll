@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Transparent, edge-to-edge system bars whose icons contrast with [brightness].
@@ -33,6 +34,7 @@ ThemeData buildUpgradeAllTheme({
       ColorScheme.fromSeed(seedColor: seed, brightness: brightness);
   return ThemeData(
     useMaterial3: true,
+    fontFamilyFallback: kIsWeb ? const <String>['NotoSansSC'] : null,
     colorScheme: scheme,
     visualDensity: VisualDensity.standard,
     appBarTheme: AppBarTheme(

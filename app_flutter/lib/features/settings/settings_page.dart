@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
@@ -5,6 +7,7 @@ import '../../app/app_settings.dart';
 import '../../app/services.dart';
 import '../../data/host_bridge_client.dart';
 import '../../data/task_install.dart';
+import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
@@ -229,16 +232,18 @@ class _SettingsPageState extends State<SettingsPage> {
                           ),
                         ),
                       ),
-                      SwitchListTile(
-                        key: AppKeys.dynamicColorSwitch,
-                        secondary: narrow
-                            ? null
-                            : const Icon(Icons.palette_outlined),
-                        title: Text(l10n.dynamicColor),
-                        subtitle: Text(l10n.dynamicColorBody),
-                        value: settings.useDynamicColor,
-                        onChanged: settings.setUseDynamicColor,
-                      ),
+                      if (!kIsWeb) ...<Widget>[
+                        SwitchListTile(
+                          key: AppKeys.dynamicColorSwitch,
+                          secondary: narrow
+                              ? null
+                              : const Icon(Icons.palette_outlined),
+                          title: Text(l10n.dynamicColor),
+                          subtitle: Text(l10n.dynamicColorBody),
+                          value: settings.useDynamicColor,
+                          onChanged: settings.setUseDynamicColor,
+                        ),
+                      ],
                       ListTile(
                         key: AppKeys.languageTile,
                         leading: narrow ? null : const Icon(Icons.translate),
@@ -280,45 +285,49 @@ class _SettingsPageState extends State<SettingsPage> {
                   SectionHeader(l10n.settingsUpdates),
                   SettingsGroup(
                     children: <Widget>[
-                      ListTile(
-                        key: AppKeys.settingsBackgroundRow,
-                        leading: narrow ? null : const Icon(Icons.schedule),
-                        title: Text(l10n.settingsBackgroundNotifications),
-                        subtitle: _backgroundSummary(l10n) == null
-                            ? null
-                            : Text(_backgroundSummary(l10n)!),
-                        trailing: narrow
-                            ? null
-                            : const Icon(Icons.chevron_right),
-                        onTap: () => push(
-                          BackgroundSettingsPage(
-                            hostBridge: services.hostBridge,
+                      if (!kIsWeb) ...<Widget>[
+                        ListTile(
+                          key: AppKeys.settingsBackgroundRow,
+                          leading: narrow ? null : const Icon(Icons.schedule),
+                          title: Text(l10n.settingsBackgroundNotifications),
+                          subtitle: _backgroundSummary(l10n) == null
+                              ? null
+                              : Text(_backgroundSummary(l10n)!),
+                          trailing: narrow
+                              ? null
+                              : const Icon(Icons.chevron_right),
+                          onTap: () => push(
+                            BackgroundSettingsPage(
+                              hostBridge: services.hostBridge,
+                            ),
                           ),
                         ),
-                      ),
-                      ListTile(
-                        key: AppKeys.settingsInstallationRow,
-                        leading: narrow
-                            ? null
-                            : const Icon(Icons.install_mobile_outlined),
-                        title: Text(l10n.settingsInstallation),
-                        subtitle: installation == null
-                            ? null
-                            : Text(
-                                installerMethodName(
-                                  installation.installerMethod,
-                                  l10n,
+                      ],
+                      if (!kIsWeb) ...<Widget>[
+                        ListTile(
+                          key: AppKeys.settingsInstallationRow,
+                          leading: narrow
+                              ? null
+                              : const Icon(Icons.install_mobile_outlined),
+                          title: Text(l10n.settingsInstallation),
+                          subtitle: installation == null
+                              ? null
+                              : Text(
+                                  installerMethodName(
+                                    installation.installerMethod,
+                                    l10n,
+                                  ),
                                 ),
-                              ),
-                        trailing: narrow
-                            ? null
-                            : const Icon(Icons.chevron_right),
-                        onTap: () => push(
-                          InstallationSettingsPage(
-                            hostBridge: services.hostBridge,
+                          trailing: narrow
+                              ? null
+                              : const Icon(Icons.chevron_right),
+                          onTap: () => push(
+                            InstallationSettingsPage(
+                              hostBridge: services.hostBridge,
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                       ListenableBuilder(
                         listenable: shell.devices,
                         builder: (context, _) => ListTile(
@@ -376,51 +385,60 @@ class _SettingsPageState extends State<SettingsPage> {
                   SectionHeader(l10n.settingsData),
                   SettingsGroup(
                     children: <Widget>[
-                      ListTile(
-                        key: AppKeys.openBackup,
-                        leading: narrow
-                            ? null
-                            : const Icon(Icons.settings_backup_restore),
-                        title: Text(l10n.backupTitle),
-                        subtitle: Text(l10n.backupEntryBody),
-                        trailing: narrow
-                            ? null
-                            : const Icon(Icons.chevron_right),
-                        onTap: () => push(
-                          DataBackupPage(
-                            getter: services.getter,
-                            host: const MethodChannelDataHostClient(),
+                      if (!kIsWeb) ...<Widget>[
+                        ListTile(
+                          key: AppKeys.openBackup,
+                          leading: narrow
+                              ? null
+                              : const Icon(Icons.settings_backup_restore),
+                          title: Text(l10n.backupTitle),
+                          subtitle: Text(l10n.backupEntryBody),
+                          trailing: narrow
+                              ? null
+                              : const Icon(Icons.chevron_right),
+                          onTap: () => push(
+                            DataBackupPage(
+                              getter: services.getter,
+                              host: const MethodChannelDataHostClient(),
+                            ),
                           ),
                         ),
-                      ),
-                      ListTile(
-                        key: AppKeys.openMigration,
-                        leading: narrow ? null : const Icon(Icons.move_down),
-                        title: Text(l10n.importLegacy),
-                        subtitle: Text(l10n.importLegacyBody),
-                        trailing: narrow
-                            ? null
-                            : const Icon(Icons.chevron_right),
-                        onTap: () => push(
-                          MigrationPage(
-                            getter: services.getter,
-                            legacyMigrationPlatform:
-                                services.legacyMigrationPlatform,
+                      ],
+                      if (!kIsWeb ||
+                          services.getter.supportsLegacyRoomImport) ...<Widget>[
+                        ListTile(
+                          key: AppKeys.openMigration,
+                          leading: narrow ? null : const Icon(Icons.move_down),
+                          title: Text(l10n.importLegacy),
+                          subtitle: Text(l10n.importLegacyBody),
+                          trailing: narrow
+                              ? null
+                              : const Icon(Icons.chevron_right),
+                          onTap: () => push(
+                            MigrationPage(
+                              getter: services.getter,
+                              legacyMigrationPlatform:
+                                  services.legacyMigrationPlatform,
+                            ),
                           ),
                         ),
-                      ),
-                      ListTile(
-                        leading: narrow
-                            ? null
-                            : const Icon(Icons.auto_fix_high),
-                        title: Text(l10n.sourcesGenerate),
-                        subtitle: Text(l10n.sourcesGenerateBody),
-                        trailing: narrow
-                            ? null
-                            : const Icon(Icons.chevron_right),
-                        onTap: () =>
-                            push(InstalledAutogenPage(getter: services.getter)),
-                      ),
+                      ],
+                      if (!kIsWeb ||
+                          services.getter.supportsInstalledAutogen) ...<Widget>[
+                        ListTile(
+                          leading: narrow
+                              ? null
+                              : const Icon(Icons.auto_fix_high),
+                          title: Text(l10n.sourcesGenerate),
+                          subtitle: Text(l10n.sourcesGenerateBody),
+                          trailing: narrow
+                              ? null
+                              : const Icon(Icons.chevron_right),
+                          onTap: () => push(
+                            InstalledAutogenPage(getter: services.getter),
+                          ),
+                        ),
+                      ],
                       ListTile(
                         key: AppKeys.openLogs,
                         leading: narrow
@@ -432,6 +450,11 @@ class _SettingsPageState extends State<SettingsPage> {
                             : const Icon(Icons.chevron_right),
                         onTap: () => push(const LogsPage()),
                       ),
+                      if (services.getter is HttpTimeoutConfigurable)
+                        _HttpTimeoutSettingTile(
+                          configurable:
+                              services.getter as HttpTimeoutConfigurable,
+                        ),
                     ],
                   ),
                   SectionHeader(l10n.settingsAbout),
@@ -463,3 +486,117 @@ Widget _themeSegmentLabel(String text) => FittedBox(
   fit: BoxFit.scaleDown,
   child: Text(text, maxLines: 1, softWrap: false),
 );
+
+class _HttpTimeoutSettingTile extends StatefulWidget {
+  const _HttpTimeoutSettingTile({required this.configurable});
+
+  final HttpTimeoutConfigurable configurable;
+
+  @override
+  State<_HttpTimeoutSettingTile> createState() =>
+      _HttpTimeoutSettingTileState();
+}
+
+class _HttpTimeoutSettingTileState extends State<_HttpTimeoutSettingTile> {
+  static const List<int> _snapPoints = <int>[15, 30, 60];
+  late int _seconds = widget.configurable.httpTimeoutSeconds.clamp(1, 3600);
+  late final TextEditingController _controller = TextEditingController(
+    text: _seconds.toString(),
+  );
+  String? _errorText;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  int _applySnap(double raw) {
+    final rounded = raw.round().clamp(1, 60);
+    for (final snap in _snapPoints) {
+      if ((rounded - snap).abs() <= 2) return snap;
+    }
+    return rounded;
+  }
+
+  void _commit(int value, {bool updateText = true}) {
+    widget.configurable.setHttpTimeoutSeconds(value);
+    setState(() {
+      _seconds = value;
+      _errorText = null;
+      if (updateText) {
+        _controller.text = value.toString();
+      }
+    });
+  }
+
+  void _onTextChanged(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) {
+      setState(() => _errorText = '>= 1');
+      return;
+    }
+    final parsed = int.tryParse(trimmed);
+    if (parsed == null || parsed < 1) {
+      setState(() => _errorText = '>= 1');
+      return;
+    }
+    _commit(parsed, updateText: false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isZh = Localizations.localeOf(context).languageCode == 'zh';
+    final title = isZh ? 'HTTP 请求超时' : 'HTTP request timeout';
+    final subtitle = isZh
+        ? '弱网下可调大超时（秒，整数 ≥ 1，常用 15 / 30 / 60s）'
+        : 'Request timeout in seconds (integer >= 1; snaps at 15 / 30 / 60s)';
+
+    return ListTile(
+      key: const ValueKey<String>('settings-http-timeout-tile'),
+      leading: const Icon(Icons.timer_outlined),
+      title: Text(title),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(subtitle),
+          const SizedBox(height: 8),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Slider(
+                  key: const ValueKey<String>('settings-http-timeout-slider'),
+                  value: _seconds.clamp(1, 60).toDouble(),
+                  min: 1,
+                  max: 60,
+                  divisions: 59,
+                  label: '${_seconds.clamp(1, 60)}s',
+                  onChanged: (value) => _commit(_applySnap(value)),
+                ),
+              ),
+              const SizedBox(width: 12),
+              SizedBox(
+                width: 84,
+                child: TextField(
+                  key: const ValueKey<String>('settings-http-timeout-input'),
+                  controller: _controller,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: <TextInputFormatter>[
+                    FilteringTextInputFormatter.digitsOnly,
+                  ],
+                  decoration: InputDecoration(
+                    isDense: true,
+                    suffixText: 's',
+                    errorText: _errorText,
+                    border: const OutlineInputBorder(),
+                  ),
+                  onChanged: _onTextChanged,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

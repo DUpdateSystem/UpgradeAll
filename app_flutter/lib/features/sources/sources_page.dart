@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
@@ -91,9 +92,11 @@ class _SourcesPageState extends State<SourcesPage> {
             ),
       body: SafeSystemInsets(
         child: FutureBuilder<GetterSnapshot>(
+          initialData: shell.cachedSnapshot,
           future: shell.snapshot,
           builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done) {
+            if (snapshot.connectionState != ConnectionState.done &&
+                !snapshot.hasData) {
               return const StateView.loading();
             }
             if (snapshot.hasError) {
@@ -205,10 +208,15 @@ class _SourcesPageState extends State<SourcesPage> {
                           ? null
                           : TextButton.icon(
                               key: AppKeys.repoSyncButton,
-                              onPressed: () => showRepoSyncSheet(
-                                context,
-                                client: configRpcClientFor(getter)!,
-                              ),
+                              onPressed: () async {
+                                await showRepoSyncSheet(
+                                  context,
+                                  client: configRpcClientFor(getter)!,
+                                );
+                                if (context.mounted) {
+                                  ShellScope.read(context).reloadSnapshot();
+                                }
+                              },
                               icon: const Icon(Icons.sync),
                               label: Text(l10n.configRepoSync),
                             ),
@@ -336,7 +344,7 @@ class DevicesManagementPage extends StatelessWidget {
         child: ReadableWidth(
           child: SingleChildScrollView(
             padding: const EdgeInsets.only(bottom: 32),
-            child: const DevicesSection(),
+            child: kIsWeb ? const SizedBox.shrink() : const DevicesSection(),
           ),
         ),
       ),

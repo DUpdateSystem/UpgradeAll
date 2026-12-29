@@ -3,6 +3,19 @@
 /// These DTOs are transport/rendering shapes. Product decisions such as
 /// repository overlay resolution, update selection, Lua validation, migration
 /// mapping, and storage behavior belong in Rust getter.
+/// Optional interface implemented by adapters (such as WebGetterAdapter) that
+/// keep a synchronous non-secret cached snapshot for immediate first render.
+abstract interface class CachedSnapshotProvider {
+  GetterSnapshot? readCachedSnapshot();
+}
+
+/// Optional interface for remote/web adapters whose HTTP timeout can be
+/// configured from Settings (unsigned integer seconds >= 1).
+abstract interface class HttpTimeoutConfigurable {
+  int get httpTimeoutSeconds;
+  void setHttpTimeoutSeconds(int seconds);
+}
+
 abstract interface class GetterAdapter {
   bool get supportsLegacyRoomImport;
 

@@ -41,17 +41,34 @@ String discoverCategoryLabel(String category, AppLocalizations l10n) =>
     };
 
 /// Opens the Discover / Browse packages screen.
-Future<void> openDiscoverPage(BuildContext context) {
-  return Navigator.of(
-    context,
-  ).push<void>(MaterialPageRoute<void>(builder: (_) => const DiscoverPage()));
+Future<void> openDiscoverPage(
+  BuildContext context, {
+  String initialQuery = '',
+  String? initialCategory,
+}) {
+  return Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(
+      builder: (_) => DiscoverPage(
+        initialQuery: initialQuery,
+        initialCategory: initialCategory,
+      ),
+    ),
+  );
 }
 
 /// Discover / Browse packages (legacy `DiscoverActivity`): lists packages in
 /// configured repositories, with live search, provider chips, one-tap
 /// Track / Untrack against `world`, and the official Lua repository preset.
 class DiscoverPage extends StatefulWidget {
-  const DiscoverPage({super.key, this.catalogSource});
+  const DiscoverPage({
+    super.key,
+    this.catalogSource,
+    this.initialQuery = '',
+    this.initialCategory,
+  });
+
+  final String initialQuery;
+  final String? initialCategory;
 
   /// Test override for the repository package listing.
   final RepositoryCatalogSource? catalogSource;
@@ -79,6 +96,9 @@ class _DiscoverPageState extends State<DiscoverPage> {
     super.didChangeDependencies();
     if (!_started) {
       _started = true;
+      _query = widget.initialQuery;
+      _search.text = widget.initialQuery;
+      _category = widget.initialCategory;
       _load();
     }
   }
@@ -196,7 +216,10 @@ class _DiscoverPageState extends State<DiscoverPage> {
     } finally {
       if (mounted) setState(() => _addingOfficial = false);
     }
-    if (mounted) await _load();
+    if (mounted) {
+      ShellScope.read(context).reloadSnapshot();
+      await _load();
+    }
     if (!mounted) return;
     if (syncError == null && alias != null && !reportedSynced) {
       final repos =
@@ -248,6 +271,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
           _tracked.add(id);
         }
       });
+      ShellScope.read(context).reloadSnapshot();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
