@@ -159,7 +159,7 @@ device name = endpoint/config. `DeviceCatalogSource`/`DeviceSummary` are app‑s
 
 - **FAB overlap:** Updates and Library lists get bottom padding = extended FAB height (56) + FAB
   margin (16) + gap (16) + bottom safe-area inset (`listBottomPaddingForFab`), so the last rows
-  and device dividers can scroll clear of the "Add package" FAB. Wider windows (FAB in the rail)
+  and device dividers can scroll clear of the "Add app" FAB. Wider windows (FAB in the rail)
   use 32 + safe area.
 - **Overview card with remote devices:** the title becomes "N updates available · M devices" and
   one line per connected endpoint (local first) shows "<device> · K updates available". With a
