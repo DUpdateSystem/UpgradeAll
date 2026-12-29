@@ -204,8 +204,9 @@ class SegmentContext {
       packageDevice[app.id] ??
       devices.firstWhere((d) => d.local, orElse: () => devices.first).id;
 
-  String platformOf(AppSummary app) =>
-      platformTagOf(app.id, explicit: facts[app.id]?.platform);
+  List<String> platformsOf(AppSummary app) => app.platforms.isNotEmpty
+      ? app.platforms
+      : [platformTagOf(app.id, explicit: facts[app.id]?.platform)];
 
   DeviceSummary device(String id) => devices.firstWhere(
     (d) => d.id == id,

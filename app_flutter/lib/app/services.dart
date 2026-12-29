@@ -28,7 +28,7 @@ class AppServices extends InheritedWidget {
   final SourcePermissionGrantStore grants;
 
   /// Android host bridge (installers, SAF export, Play/root setup).
-  final HostBridgeClient hostBridge;
+  final HostBridgeClient? hostBridge;
 
   /// Ends the browser session; null when the app is not signed in to one.
   final VoidCallback? onSignOut;

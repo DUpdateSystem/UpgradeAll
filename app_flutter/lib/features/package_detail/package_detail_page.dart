@@ -25,13 +25,25 @@ import 'tracking_options.dart';
 
 /// Full-screen package detail (compact / medium windows).
 class PackageDetailPage extends StatelessWidget {
-  const PackageDetailPage({super.key, required this.app});
+  const PackageDetailPage({
+    super.key,
+    required this.app,
+    this.selectedRepository,
+  });
 
   final AppSummary app;
+  final String? selectedRepository;
 
-  static Future<void> open(BuildContext context, AppSummary app) {
+  static Future<void> open(
+    BuildContext context,
+    AppSummary app, {
+    String? selectedRepository,
+  }) {
     return Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(builder: (_) => PackageDetailPage(app: app)),
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            PackageDetailPage(app: app, selectedRepository: selectedRepository),
+      ),
     );
   }
 
@@ -42,7 +54,11 @@ class PackageDetailPage extends StatelessWidget {
       appBar: PageAppBar(title: Text(app.name)),
       body: SafeSystemInsets(
         child: ReadableWidth(
-          child: PackageDetailView(app: app, showName: false),
+          child: PackageDetailView(
+            app: app,
+            showName: false,
+            selectedRepository: selectedRepository,
+          ),
         ),
       ),
     );
@@ -55,12 +71,16 @@ class PackageDetailView extends StatefulWidget {
     super.key,
     required this.app,
     this.showName = true,
+    this.selectedRepository,
     this.onBack,
   });
 
   final VoidCallback? onBack;
 
   final AppSummary app;
+
+  /// Only Discover makes an explicit choice. Other checks resolve the current world.
+  final String? selectedRepository;
 
   /// Whether the header repeats the app name. False when the surrounding page
   /// already shows it as its title.
@@ -166,11 +186,16 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       }
       return l10n.updateCheckDownloadReady;
     }
-    return switch (result.update.status) {
+    final status = switch (result.update.status) {
       'up_to_date' => l10n.updateCheckUpToDate,
       'no_candidates' => l10n.updateCheckNoCandidates,
       _ => l10n.noUpdateTask(result.update.status),
     };
+    // Lua may have recovered from a failed provider call; show what it reported.
+    return <String>[
+      status,
+      for (final d in result.diagnostics) '${d.code}: ${d.message}',
+    ].join('\n');
   }
 
   Future<void> _checkForUpdate() async {
@@ -224,6 +249,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
     try {
       final result = await getter.checkPackageForUpdate(
         current.id,
+        repositoryId: widget.selectedRepository,
         installedVersion: current.installedVersion,
         pinVersion: _pin,
       );

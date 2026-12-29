@@ -7,6 +7,7 @@ import '../../data/getter_rpc.dart';
 import '../../data/repository_catalog.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/package_platform.dart';
 import '../../shared/user_facing_error.dart';
 import '../../shared/ui_labels.dart';
 import '../../shared/page_layout.dart';
@@ -80,7 +81,7 @@ class DiscoverPage extends StatefulWidget {
 
 class _DiscoverPageState extends State<DiscoverPage> {
   RepositoryCatalog? _catalog;
-  Set<String> _tracked = <String>{};
+  Map<String, String?> _tracked = {};
   OfficialRepositoryStatus? _official;
   bool _loading = true;
   bool _started = false;
@@ -127,12 +128,12 @@ class _DiscoverPageState extends State<DiscoverPage> {
       if (source != null) {
         catalog = await source.listRepositoryPackages();
       }
-      var tracked = <String>{};
+      var tracked = <String, String?>{};
       if (getter is GetterRpcClient) {
         try {
-          tracked = await listTrackedPackageIds(getter as GetterRpcClient);
+          tracked = await listTrackedRepositories(getter as GetterRpcClient);
         } catch (_) {
-          tracked = <String>{};
+          tracked = <String, String?>{};
         }
       }
       OfficialRepositoryStatus? official;
@@ -257,20 +258,22 @@ class _DiscoverPageState extends State<DiscoverPage> {
     if (config == null) return;
     final l10n = AppLocalizations.of(context);
     final id = entry.packageId;
-    final wasTracked = _tracked.contains(id);
+    final selected = _tracked[id];
+    if (selected != null && selected != entry.repositoryId) return;
+    final wasTracked = _tracked.containsKey(id);
     setState(() => _busy.add(id));
     try {
       if (wasTracked) {
         await untrackPackageFromWorld(config, id);
       } else {
-        await trackPackageInWorld(config, id);
+        await trackPackageInWorld(config, id, repositoryId: entry.repositoryId);
       }
       if (!mounted) return;
       setState(() {
         if (wasTracked) {
           _tracked.remove(id);
         } else {
-          _tracked.add(id);
+          _tracked[id] = entry.repositoryId;
         }
       });
       ShellScope.maybeRead(context)?.reloadSnapshot();
@@ -303,7 +306,8 @@ class _DiscoverPageState extends State<DiscoverPage> {
     try {
       final snapshot = await shell.snapshot;
       for (final app in snapshot.apps) {
-        if (app.id == entry.packageId) {
+        if (app.id == entry.packageId &&
+            app.repositoryId == entry.repositoryId) {
           known = app;
           break;
         }
@@ -322,7 +326,9 @@ class _DiscoverPageState extends State<DiscoverPage> {
             latestVersion: null,
             hasFreeNetworkWarning: false,
             repositoryId: entry.repositoryId,
+            platforms: entry.platforms,
           ),
+      selectedRepository: entry.repositoryId,
     );
   }
 
@@ -493,7 +499,11 @@ class _DiscoverPageState extends State<DiscoverPage> {
                   itemCount: visible.length,
                   itemBuilder: (context, index) {
                     final entry = visible[index];
-                    final tracked = _tracked.contains(entry.packageId);
+                    final selected = _tracked[entry.packageId];
+                    final here =
+                        selected == null || selected == entry.repositoryId;
+                    final tracked =
+                        here && _tracked.containsKey(entry.packageId);
                     return GroupedListItem(
                       first: index == 0,
                       last: index == visible.length - 1,
@@ -502,7 +512,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
                         entry: entry,
                         tracked: tracked,
                         busy: _busy.contains(entry.packageId),
-                        canEdit: _config != null,
+                        canEdit: here && _config != null,
                         onToggle: () => _toggleTrack(entry),
                         onOpen: tracked ? () => _openDetail(entry) : null,
                       ),
@@ -629,6 +639,7 @@ class _DiscoverPackageTile extends StatelessWidget {
             <String>[
               discoverCategoryLabel(entry.category, l10n),
               autogenRepositoryLabel(entry.repositoryId, l10n),
+              for (final tag in entry.platforms) platformTagLabel(tag, l10n),
             ].join(' · '),
           ),
           if (shortId != entry.displayName)

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=UpgradeAll
+Exec=upgradeall
+Icon=net.xzos.upgradeall
+Categories=Utility;
+Terminal=false

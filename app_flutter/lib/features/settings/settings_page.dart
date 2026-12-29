@@ -102,12 +102,12 @@ class _SettingsPageState extends State<SettingsPage> {
     InstallPreferences? installation;
     try {
       background = BackgroundCheckSettings.fromJson(
-        await host.backgroundCheckConfig(),
+        await host?.backgroundCheckConfig() ?? const <String, Object?>{},
       );
     } catch (_) {}
     try {
       installation = InstallPreferences.fromJson(
-        await host.installPreferences(),
+        await host?.installPreferences() ?? const <String, Object?>{},
       );
     } catch (_) {}
     if (!mounted) return;
@@ -258,7 +258,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 SectionHeader(l10n.settingsUpdates),
                 GroupedCard(
                   children: <Widget>[
-                    if (!kIsWeb) ...<Widget>[
+                    if (!kIsWeb && services.hostBridge != null) ...<Widget>[
                       ListTile(
                         key: AppKeys.settingsBackgroundRow,
                         leading: narrow ? null : const Icon(Icons.schedule),
@@ -271,12 +271,12 @@ class _SettingsPageState extends State<SettingsPage> {
                             : const Icon(Icons.chevron_right),
                         onTap: () => push(
                           BackgroundSettingsPage(
-                            hostBridge: services.hostBridge,
+                            hostBridge: services.hostBridge!,
                           ),
                         ),
                       ),
                     ],
-                    if (!kIsWeb) ...<Widget>[
+                    if (!kIsWeb && services.hostBridge != null) ...<Widget>[
                       ListTile(
                         key: AppKeys.settingsInstallationRow,
                         leading: narrow
@@ -296,28 +296,29 @@ class _SettingsPageState extends State<SettingsPage> {
                             : const Icon(Icons.chevron_right),
                         onTap: () => push(
                           InstallationSettingsPage(
-                            hostBridge: services.hostBridge,
+                            hostBridge: services.hostBridge!,
                           ),
                         ),
                       ),
                     ],
-                    ListenableBuilder(
-                      listenable: shell.devices,
-                      builder: (context, _) => ListTile(
-                        key: AppKeys.settingsDevicesRow,
-                        leading: narrow
-                            ? null
-                            : const Icon(Icons.devices_outlined),
-                        title: Text(l10n.devices),
-                        subtitle: Text(
-                          l10n.deviceCount(shell.devices.endpoints.length),
+                    if (services.hostBridge != null)
+                      ListenableBuilder(
+                        listenable: shell.devices,
+                        builder: (context, _) => ListTile(
+                          key: AppKeys.settingsDevicesRow,
+                          leading: narrow
+                              ? null
+                              : const Icon(Icons.devices_outlined),
+                          title: Text(l10n.devices),
+                          subtitle: Text(
+                            l10n.deviceCount(shell.devices.endpoints.length),
+                          ),
+                          trailing: narrow
+                              ? null
+                              : const Icon(Icons.chevron_right),
+                          onTap: () => push(const DevicesManagementPage()),
                         ),
-                        trailing: narrow
-                            ? null
-                            : const Icon(Icons.chevron_right),
-                        onTap: () => push(const DevicesManagementPage()),
                       ),
-                    ),
                     if (services.getter is HttpTimeoutConfigurable)
                       _HttpTimeoutSettingTile(
                         configurable:
@@ -357,7 +358,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 SectionHeader(l10n.settingsData),
                 GroupedCard(
                   children: <Widget>[
-                    if (!kIsWeb) ...<Widget>[
+                    if (!kIsWeb && services.hostBridge != null) ...<Widget>[
                       ListTile(
                         key: AppKeys.openBackup,
                         leading: narrow
@@ -376,7 +377,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       ),
                     ],
-                    if (!kIsWeb ||
+                    if ((!kIsWeb && services.hostBridge != null) ||
                         services.getter.supportsLegacyRoomImport) ...<Widget>[
                       ListTile(
                         key: AppKeys.openMigration,
@@ -395,7 +396,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       ),
                     ],
-                    if (!kIsWeb ||
+                    if ((!kIsWeb && services.hostBridge != null) ||
                         services.getter.supportsInstalledAutogen) ...<Widget>[
                       ListTile(
                         leading: narrow

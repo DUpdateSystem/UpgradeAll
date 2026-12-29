@@ -150,7 +150,7 @@ class _DiscoverTrackingGetterAdapter extends FakeGetterAdapter
       updateCount: 0,
       apps: <AppSummary>[
         for (final id in _world)
-          if (id == _v2rayId)
+          if (id.split('::').first == _v2rayId)
             const AppSummary(
               id: _v2rayId,
               name: 'V2rayNG',

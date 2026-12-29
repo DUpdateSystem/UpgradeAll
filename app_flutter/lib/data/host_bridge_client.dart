@@ -516,7 +516,8 @@ class RootModulesInventory {
 
 /// Typed wrapper over the existing `root.listModules` host bridge route.
 /// Never throws: transport failures become an unavailable inventory.
-Future<RootModulesInventory> listRootModules(HostBridgeClient client) async {
+Future<RootModulesInventory> listRootModules(HostBridgeClient? client) async {
+  if (client == null) return const RootModulesInventory(status: 'unavailable');
   try {
     return RootModulesInventory.fromJson(await client.rootListModules());
   } catch (error) {

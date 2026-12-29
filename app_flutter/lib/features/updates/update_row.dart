@@ -9,7 +9,7 @@ class UpdateRow extends StatelessWidget {
     required this.selection,
     required this.task,
     this.speed,
-    required this.platformTag,
+    required this.platforms,
     this.onAuthorize,
   });
 
@@ -18,7 +18,7 @@ class UpdateRow extends StatelessWidget {
   final UpdateSelectionController selection;
   final RuntimeTaskSnapshot? task;
   final DownloadSpeedSample? speed;
-  final String platformTag;
+  final List<String> platforms;
 
   /// Opens the explicit permission confirmation for missing permission ids.
   final Future<void> Function(List<PendingGrant> lines)? onAuthorize;
@@ -131,7 +131,7 @@ class UpdateRow extends StatelessWidget {
           Text(app.name, overflow: TextOverflow.ellipsis),
           PlatformTag(
             key: AppKeys.platformTag(app.id),
-            label: platformTagLabel(platformTag, l10n),
+            label: platformLabels(platforms, l10n),
           ),
         ],
       ),
