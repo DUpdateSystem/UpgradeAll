@@ -246,6 +246,47 @@ class TaskInstallCoordinator {
   final TaskInstallGateway gateway;
   final HostBridgeClient hostBridge;
 
+
+  /// Returns a failure result when getter does not allow this task's file to
+  /// be handed to another app, or null when opening may proceed.
+  Future<PlatformInstallResult?> _checkBeforeOpenExternal(
+    RuntimeTaskSnapshot task, {
+    required bool confirmUnverifiedNonHttps,
+  }) async {
+    try {
+      await gateway.prepareTaskInstall(
+        task.taskId,
+        confirmUnverifiedNonHttps: confirmUnverifiedNonHttps,
+      );
+      return null;
+    } on GetterBridgeException catch (error) {
+      final code = error.error.code;
+      // No sealed plan means getter cannot install this file directly; opening
+      // it elsewhere stays available, but only after the user confirms.
+      if (code == 'installer.task_plan_missing') {
+        if (confirmUnverifiedNonHttps) return null;
+        return const PlatformInstallResult(
+          status: 'failure',
+          installer: 'getter',
+          errorCode: 'installer.unverified_non_https_confirmation_required',
+        );
+      }
+      return PlatformInstallResult(
+        status: 'failure',
+        installer: 'getter',
+        message: error.error.message,
+        errorCode: code,
+      );
+    } catch (error) {
+      return PlatformInstallResult(
+        status: 'failure',
+        installer: 'getter',
+        message: '$error',
+        errorCode: 'handoff_failed',
+      );
+    }
+  }
+
   /// Reads persisted installer preferences, defaulting to the system installer.
   Future<InstallPreferences> loadPreferences() async {
     try {
@@ -260,6 +301,17 @@ class TaskInstallCoordinator {
     InstallAction action, {
     bool confirmUnverifiedNonHttps = false,
   }) async {
+    if (action == InstallAction.openExternal) {
+      // "Open with another app" can hand an APK straight to the system
+      // package installer, so it goes through the same getter check as
+      // Install (ADR-0016): an APK with no checksum that was not downloaded
+      // over HTTPS needs the user's confirmation for this task.
+      final blocked = await _checkBeforeOpenExternal(
+        task,
+        confirmUnverifiedNonHttps: confirmUnverifiedNonHttps,
+      );
+      if (blocked != null) return blocked;
+    }
     if (action == InstallAction.exportSaf ||
         action == InstallAction.openExternal) {
       final downloaded = task.downloadedFile;

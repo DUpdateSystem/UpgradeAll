@@ -323,6 +323,31 @@ class _FailingPrepareGateway implements TaskInstallGateway {
   }
 }
 
+class _ErrorPrepareGateway implements TaskInstallGateway {
+  _ErrorPrepareGateway(this.code);
+
+  final String code;
+
+  @override
+  Future<TaskInstallHandoff> prepareTaskInstall(
+    String taskId, {
+    bool confirmUnverifiedNonHttps = false,
+  }) async {
+    throw GetterBridgeException(
+      GetterError(code: code, message: 'rejected'),
+    );
+  }
+
+  @override
+  Future<RuntimeTaskSnapshot> recordTaskInstallResult(
+    String taskId,
+    String status, {
+    String? message,
+  }) async {
+    return RuntimeTaskSnapshot.fromJson(_taskJson(taskId: taskId));
+  }
+}
+
 Future<void> _openTasks(WidgetTester tester) async {
   await tester.tap(
     find.descendant(
@@ -524,7 +549,7 @@ void main() {
   });
 
   testWidgets(
-    'Save to… and Open with another app do not require task_prepare_install',
+    'Save to… does not require task_prepare_install; Open with another app asks getter first',
     (tester) async {
       final getter = _InstallGetter();
       final host = _RecordingHostBridge();
@@ -539,8 +564,18 @@ void main() {
       expect(host.calls, <String>['install.exportSaf']);
       expect(host.lastArgs!['path'], '/data/getter/downloads/task-apk/F-Droid.apk');
 
+      // Getter has no sealed plan, so it cannot vouch for the file: opening it
+      // elsewhere needs the user's confirmation first.
       final opened = await coordinator.run(task, InstallAction.openExternal);
-      expect(opened.status, 'handed_off');
+      expect(opened.requiresUnverifiedNonHttpsConfirmation, isTrue);
+      expect(host.calls, <String>['install.exportSaf']);
+
+      final openedConfirmed = await coordinator.run(
+        task,
+        InstallAction.openExternal,
+        confirmUnverifiedNonHttps: true,
+      );
+      expect(openedConfirmed.status, 'handed_off');
       expect(host.calls, <String>['install.exportSaf', 'install.openExternal']);
 
       // Install still requires getter task_prepare_install and preserves its error code.
@@ -556,6 +591,82 @@ void main() {
         isNot(contains('GetterBridgeException')),
       );
       expect(getter.operations, isEmpty);
+    },
+  );
+
+  test('Open with another app is blocked when getter rejects the file', () async {
+    final host = _RecordingHostBridge();
+    final coordinator = TaskInstallCoordinator(
+      gateway: _ErrorPrepareGateway('artifact.sha256_mismatch'),
+      hostBridge: host,
+    );
+    final task = RuntimeTaskSnapshot.fromJson(_taskJson());
+    final opened = await coordinator.run(
+      task,
+      InstallAction.openExternal,
+      confirmUnverifiedNonHttps: true,
+    );
+    expect(opened.status, 'failure');
+    expect(opened.errorCode, 'artifact.sha256_mismatch');
+    expect(host.calls, isEmpty);
+  });
+
+  testWidgets(
+    'Open with another app asks for confirmation for an unverified non-HTTPS APK',
+    (tester) async {
+      final getter = _InstallGetter(
+        requireUnverifiedNonHttpsConfirmation: true,
+      );
+      final host = _RecordingHostBridge();
+      await tester.pumpWidget(UpgradeAllApp(getter: getter, hostBridge: host));
+      await _openTasks(tester);
+
+      Future<void> openWithAnotherApp() async {
+        await tester.tap(
+          find.byKey(AppKeys.taskAction('task-apk', 'install-more')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Open with another app'));
+        await tester.pumpAndSettle();
+      }
+
+      await openWithAnotherApp();
+      expect(find.text('Confirm unverified installation'), findsOneWidget);
+      expect(host.calls, isEmpty);
+      await tester.tap(find.text('Cancel').last);
+      await tester.pumpAndSettle();
+      expect(host.calls, isEmpty);
+      expect(find.text('Install cancelled.'), findsWidgets);
+
+      await openWithAnotherApp();
+      expect(find.text('Confirm unverified installation'), findsOneWidget);
+      await tester.tap(find.text('Install anyway'));
+      await tester.pumpAndSettle();
+      expect(
+        getter.preparePayloads.last['confirm_unverified_non_https'],
+        isTrue,
+      );
+      expect(host.calls, <String>['install.openExternal']);
+      expect(getter.installResults, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'Open with another app proceeds without a prompt when getter allows it',
+    (tester) async {
+      final getter = _InstallGetter();
+      final host = _RecordingHostBridge();
+      await tester.pumpWidget(UpgradeAllApp(getter: getter, hostBridge: host));
+      await _openTasks(tester);
+      await tester.tap(
+        find.byKey(AppKeys.taskAction('task-apk', 'install-more')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open with another app'));
+      await tester.pumpAndSettle();
+      expect(find.text('Confirm unverified installation'), findsNothing);
+      expect(getter.operations, contains('task_prepare_install'));
+      expect(host.calls, <String>['install.openExternal']);
     },
   );
 

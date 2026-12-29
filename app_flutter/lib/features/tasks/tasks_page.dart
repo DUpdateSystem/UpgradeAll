@@ -86,6 +86,41 @@ class _TasksPageState extends State<TasksPage> {
       SnackBar(content: Text(summary)),
     );
     await store.refresh();
+    if (result.status == 'success' && action == InstallAction.install) {
+      // The installed version changed; reload Updates, Library and detail.
+      _reloadInstalledState();
+    } else if (result.status == 'handed_off') {
+      // Another app (often the system installer) now has the file. Refresh
+      // the installed state when the user comes back to UpgradeAll.
+      _refreshInstalledStateOnResume = true;
+    }
+  }
+
+  bool _refreshInstalledStateOnResume = false;
+  late final AppLifecycleListener _lifecycleListener;
+
+  void _reloadInstalledState() {
+    if (!mounted) return;
+    ShellScope.maybeRead(context)?.reloadSnapshot();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycleListener = AppLifecycleListener(
+      onResume: () {
+        if (!_refreshInstalledStateOnResume) return;
+        _refreshInstalledStateOnResume = false;
+        _reloadInstalledState();
+        AppServices.of(context).tasks.refresh();
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycleListener.dispose();
+    super.dispose();
   }
 
   Future<bool> _confirmUnverifiedNonHttpsInstall(BuildContext context) async {
