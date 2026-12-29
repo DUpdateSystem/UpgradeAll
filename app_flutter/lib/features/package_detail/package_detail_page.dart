@@ -4,6 +4,7 @@ import '../../app/app_keys.dart';
 import '../../app/runtime_tasks_store.dart';
 import '../../app/services.dart';
 import '../config/config_widgets.dart';
+import '../../shared/app_diagnostic_tile.dart';
 import '../../data/proposed_getter_api.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -383,20 +384,15 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                   ),
                 ),
               ),
-            if (app.diagnostics.isNotEmpty) ...<Widget>[
+            if (appProblemDiagnostics(app).isNotEmpty) ...<Widget>[
               SectionHeader(l10n.detailDiagnostics),
-              for (final diagnostic in app.diagnostics)
-                ListTile(
-                  leading: Icon(Icons.warning_amber, color: scheme.error),
-                  title: Text(
-                    appDiagnosticText(
-                      l10n,
-                      code: diagnostic.code,
-                      message: diagnostic.message,
-                    ),
-                  ),
-                ),
+              for (final diagnostic in appProblemDiagnostics(app))
+                AppDiagnosticTile(diagnostic: diagnostic),
             ],
+            for (final diagnostic in app.diagnostics.where(
+              isNotCheckedDiagnostic,
+            ))
+              AppDiagnosticTile(diagnostic: diagnostic),
             TrackingOptionsSection(
               key: ValueKey<String>('tracking.${app.id}'),
               packageId: app.id,

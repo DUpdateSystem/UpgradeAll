@@ -63,21 +63,21 @@ void main() {
 
   test('raw internal errors and tracebacks are not shown verbatim', () {
     const raw =
-        'package evaluation failed: Lua runtime error in /data/x/9999.lua: boom\n'
+        'package evaluation failed: Lua runtime error in /data/x/9999.lua: could not read release\n'
         'stack traceback:\n\t[C]: in ?';
     final text = appDiagnosticText(
       en,
       code: 'startup.package_eval_failed',
       message: raw,
     );
-    expect(text, en.diagGeneric);
+    expect(text, 'could not read release');
     expect(text.contains('traceback'), isFalse);
     expect(
       startupDiagnosticText(
         en,
         const GetterDiagnostic(code: 'startup.package_eval_failed', message: raw),
       ),
-      en.diagGeneric,
+      'could not read release',
     );
   });
 

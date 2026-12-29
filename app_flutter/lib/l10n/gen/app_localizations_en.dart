@@ -2954,4 +2954,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get summaryNoTrackedApps => 'No apps tracked yet';
+
+  @override
+  String get diagnosticDetails => 'Details';
+
+  @override
+  String get diagnosticCopyDetails => 'Copy details';
 }

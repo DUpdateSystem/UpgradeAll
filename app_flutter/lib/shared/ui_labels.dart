@@ -302,18 +302,83 @@ String diagnosticSeverityLabel(AppLocalizations l10n, String severity) =>
       _ => l10n.diagSeverityInfo,
     };
 
-/// True for raw internal failures (Lua runtime errors, stack tracebacks,
-/// bridge exception dumps, absolute data paths) that must not be shown to
-/// ordinary users.
-bool looksLikeInternalError(String message) {
-  final lower = message.toLowerCase();
-  return lower.contains('stack traceback') ||
-      lower.contains('runtime error') ||
-      lower.contains('exception') ||
-      lower.contains('panicked') ||
-      lower.contains('.lua:') ||
-      RegExp(r'(^|\s)/(data|storage|home|var|tmp)/').hasMatch(message);
+/// The part of a diagnostic before any Lua or Dart stack trace.
+String diagnosticWithoutTraceback(String message) {
+  final match = RegExp(
+    r'(?:^|\s)stack traceback:|(?:^|\n)\s*(?:stack trace:|#0\s+\S)',
+    caseSensitive: false,
+  ).firstMatch(message);
+  return (match == null ? message : message.substring(0, match.start)).trim();
 }
+
+final RegExp _luaError = RegExp(
+  r'^(?:(?:provider-backed )?package evaluation failed:\s*)?'
+  r'Lua (?:runtime|syntax) error in .+?\.lua(?::\d+)?:\s*(.*)$',
+  caseSensitive: false,
+);
+
+/// True when the diagnostic text itself is an internal dump. Ordinary
+/// explanations that merely mention a file path or the word "exception" are
+/// still useful and stay visible.
+bool looksLikeInternalError(String message) {
+  final summary = diagnosticWithoutTraceback(message);
+  if (summary.isEmpty) return message.trim().isNotEmpty;
+  if (_luaError.hasMatch(summary)) return true;
+  if (RegExp(r'^package evaluation failed:', caseSensitive: false)
+      .hasMatch(summary)) {
+    return true;
+  }
+  if (RegExp(
+    r'''^(?:[A-Za-z_][\w.]*Exception(?:\([^)]*\))?|Exception|thread '[^']*' panicked at)''',
+  ).hasMatch(summary)) {
+    return true;
+  }
+  return RegExp(r'^builtin/.+\.lua:\d+').hasMatch(summary);
+}
+
+/// Plain summary of a diagnostic, with stack traces removed. Lua errors keep
+/// their underlying cause when that cause is itself readable.
+String diagnosticPlainSummary(AppLocalizations l10n, String message) {
+  final summary = diagnosticWithoutTraceback(message);
+  final lua = _luaError.firstMatch(summary);
+  if (lua != null) {
+    final cause = lua.group(1)!.trim();
+    if (cause.isEmpty ||
+        cause.toLowerCase().contains('provider cache') ||
+        looksLikeIdentifier(cause) ||
+        RegExp(r'(^|\s)/(data|storage|home|var|tmp)/').hasMatch(cause)) {
+      return l10n.diagGeneric;
+    }
+    final english = l10n.localeName.startsWith('en');
+    final hasHan = RegExp(r'[\u4e00-\u9fff]').hasMatch(cause);
+    if (english || hasHan) return cause;
+    return l10n.diagGeneric;
+  }
+  if (looksLikeInternalError(message)) return l10n.diagGeneric;
+  return summary;
+}
+
+/// A cache-only miss before the first online check is a normal state.
+bool isNotCheckedDiagnostic(GetterDiagnostic d) =>
+    d.code == 'startup.provider_cache_miss';
+
+/// Diagnostics that indicate a problem with [app]. A cache-only miss is
+/// informational. Older getter versions also reported a missing inventory
+/// item for apps that are simply not installed.
+List<GetterDiagnostic> appProblemDiagnostics(AppSummary app) => app.diagnostics
+    .where(
+      (d) =>
+          !isNotCheckedDiagnostic(d) &&
+          !(app.updateStatus == 'not_installed' &&
+              d.code == 'startup.installed_inventory_missing'),
+    )
+    .toList(growable: false);
+
+/// True when every diagnostic is informational and the app has not been
+/// checked yet.
+bool isAppNotCheckedYet(AppSummary app) =>
+    app.diagnostics.any(isNotCheckedDiagnostic) &&
+    appProblemDiagnostics(app).isEmpty;
 
 /// Plain explanation for an app diagnostic shown on the detail page.
 String appDiagnosticText(
@@ -342,11 +407,14 @@ String appDiagnosticText(
       lowerMessage.contains('permission_required')) {
     return l10n.diagPermissionNetwork;
   }
-  if (looksLikeInternalError(message)) return l10n.diagGeneric;
-  if (message.isNotEmpty && !looksLikeIdentifier(message)) {
+  if (looksLikeInternalError(message)) {
+    return diagnosticPlainSummary(l10n, message);
+  }
+  final summary = diagnosticWithoutTraceback(message);
+  if (summary.isNotEmpty && !looksLikeIdentifier(summary)) {
     final english = l10n.localeName.startsWith('en');
     final hasHan = RegExp(r'[\u4e00-\u9fff]').hasMatch(message);
-    if (english || hasHan) return message;
+    if (english || hasHan) return summary;
   }
   return l10n.diagGeneric;
 }
@@ -500,8 +568,8 @@ List<GetterDiagnostic> startupProblemDiagnostics(
 
 /// Plain text for one startup diagnostic.
 String startupDiagnosticText(AppLocalizations l10n, GetterDiagnostic d) {
-  if (looksLikeInternalError(d.message)) return l10n.diagGeneric;
-  return d.message;
+  if (isNotCheckedDiagnostic(d)) return l10n.diagNotCheckedYet;
+  return diagnosticPlainSummary(l10n, d.message);
 }
 
 /// The summary card subtitle carries getter's lifecycle text

@@ -170,6 +170,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
             final permissionGroup = <AppSummary>[];
             final pinned = <AppSummary>[];
             final attention = <AppSummary>[];
+            final notChecked = <AppSummary>[];
             final upToDate = <AppSummary>[];
             for (final app in apps) {
               final e = eligibility.of(app);
@@ -179,8 +180,11 @@ class _UpdatesPageState extends State<UpdatesPage> {
                 permissionGroup.add(app);
               } else if (e.updatable) {
                 available.add(app);
-              } else if (app.updateStatus == 'no_candidates' ||
-                  app.diagnostics.isNotEmpty) {
+              } else if (appProblemDiagnostics(app).isNotEmpty) {
+                attention.add(app);
+              } else if (isAppNotCheckedYet(app)) {
+                notChecked.add(app);
+              } else if (app.updateStatus == 'no_candidates') {
                 attention.add(app);
               } else {
                 upToDate.add(app);
@@ -276,6 +280,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
                       child: _SummaryCard(
                         updateCount: data?.updateCount ?? 0,
                         trackedCount: data == null ? null : apps.length,
+                        hasUncheckedApps: notChecked.isNotEmpty,
                         status: snap.hasError
                             ? l10n.getterUnavailable
                             : data?.status ?? l10n.loading,
@@ -368,6 +373,13 @@ class _UpdatesPageState extends State<UpdatesPage> {
                           ..._section(
                             l10n.sectionAttention,
                             attention,
+                            segments,
+                            eligibility,
+                            tasksStore,
+                          ),
+                          ..._section(
+                            l10n.diagNotCheckedYet,
+                            notChecked,
                             segments,
                             eligibility,
                             tasksStore,
@@ -506,6 +518,7 @@ class _SummaryCard extends StatelessWidget {
 
     /// Number of tracked apps, or null while the snapshot is loading.
     this.trackedCount,
+    this.hasUncheckedApps = false,
     required this.status,
     required this.loading,
     required this.showUpdateAll,
@@ -518,6 +531,7 @@ class _SummaryCard extends StatelessWidget {
 
   final int updateCount;
   final int? trackedCount;
+  final bool hasUncheckedApps;
   final String status;
   final bool loading;
   final bool showUpdateAll;
@@ -532,8 +546,11 @@ class _SummaryCard extends StatelessWidget {
     final narrow = narrowWindow(context);
     // With nothing tracked there is nothing that could be up to date.
     final nothingTracked = trackedCount == 0 && !loading;
+    final unchecked = !nothingTracked && updateCount == 0 && hasUncheckedApps;
     final summaryTitle = nothingTracked
         ? l10n.summaryNoTrackedApps
+        : unchecked
+        ? l10n.diagNotCheckedYet
         : l10n.updatesAvailable(updateCount);
     final hasUpdates = updateCount > 0;
     final onContainer = hasUpdates
@@ -557,6 +574,8 @@ class _SummaryCard extends StatelessWidget {
                     Icon(
                       hasUpdates
                           ? Icons.system_update
+                          : nothingTracked || unchecked
+                          ? Icons.info_outline
                           : Icons.verified_outlined,
                       size: 32,
                       color: onContainer,

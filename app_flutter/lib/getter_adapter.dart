@@ -775,17 +775,28 @@ String? _installedTargetField(Object? target, String key) {
 }
 
 class GetterDiagnostic {
-  const GetterDiagnostic({required this.code, required this.message});
+  const GetterDiagnostic({
+    required this.code,
+    required this.message,
+    this.details,
+  });
 
   factory GetterDiagnostic.fromJson(Map<String, Object?> json) {
     return GetterDiagnostic(
       code: _jsonString(json['code'], 'diagnostic.code'),
       message: _jsonString(json['message'], 'diagnostic.message'),
+      details: json['details'] is String ? json['details'] as String : null,
     );
   }
 
   final String code;
   final String message;
+
+  /// Full original error, when [message] is a summary of it.
+  final String? details;
+
+  String get originalError =>
+      details != null && details!.trim().isNotEmpty ? details! : message;
 }
 
 class RepositorySummary {

@@ -2669,4 +2669,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get summaryNoTrackedApps => '还没有跟踪任何应用';
+
+  @override
+  String get diagnosticDetails => '详细信息';
+
+  @override
+  String get diagnosticCopyDetails => '复制详细信息';
 }

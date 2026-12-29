@@ -1573,5 +1573,7 @@
   "autogenSourceRefreshed": "just updated",
   "autogenSourceStale": "older saved copy",
   "diagNotCheckedYet": "Not checked yet",
-  "summaryNoTrackedApps": "No apps tracked yet"
+  "summaryNoTrackedApps": "No apps tracked yet",
+  "diagnosticDetails": "Details",
+  "diagnosticCopyDetails": "Copy details"
 }

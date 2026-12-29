@@ -4949,6 +4949,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No apps tracked yet'**
   String get summaryNoTrackedApps;
+
+  /// No description provided for @diagnosticDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get diagnosticDetails;
+
+  /// No description provided for @diagnosticCopyDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy details'**
+  String get diagnosticCopyDetails;
 }
 
 class _AppLocalizationsDelegate
