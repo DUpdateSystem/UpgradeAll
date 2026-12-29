@@ -1,3 +1,4 @@
+import '../getter_adapter.dart';
 import 'package_display.dart';
 import '../data/backup_bundle.dart';
 import '../l10n/gen/app_localizations.dart';
@@ -100,8 +101,7 @@ String? configFileDescription(
 String _fallbackFileTitle(AppLocalizations l10n, String path) {
   final segments = path.split('/').where((s) => s.isNotEmpty).toList();
   if (segments.isEmpty) return l10n.configFileOther;
-  final last = segments.last.replaceFirst(RegExp(r'^\.'),
-      '');
+  final last = segments.last.replaceFirst(RegExp(r'^\.'), '');
   final readable = humanizeIdentifier(last);
   return readable.isEmpty ? l10n.configFileOther : readable;
 }
@@ -302,6 +302,19 @@ String diagnosticSeverityLabel(AppLocalizations l10n, String severity) =>
       _ => l10n.diagSeverityInfo,
     };
 
+/// True for raw internal failures (Lua runtime errors, stack tracebacks,
+/// bridge exception dumps, absolute data paths) that must not be shown to
+/// ordinary users.
+bool looksLikeInternalError(String message) {
+  final lower = message.toLowerCase();
+  return lower.contains('stack traceback') ||
+      lower.contains('runtime error') ||
+      lower.contains('exception') ||
+      lower.contains('panicked') ||
+      lower.contains('.lua:') ||
+      RegExp(r'(^|\s)/(data|storage|home|var|tmp)/').hasMatch(message);
+}
+
 /// Plain explanation for an app diagnostic shown on the detail page.
 String appDiagnosticText(
   AppLocalizations l10n, {
@@ -314,6 +327,11 @@ String appDiagnosticText(
     if (c.contains('network')) return l10n.diagPermissionNetwork;
     return l10n.diagPermissionGeneric;
   }
+  if (c == 'startup.provider_cache_miss' ||
+      message.toLowerCase().contains('cache-only miss')) {
+    // Nothing cached yet because the app has not been checked online.
+    return l10n.diagNotCheckedYet;
+  }
   if (c.contains('not_found') || c.contains('404')) {
     return l10n.diagSourceNotFound;
   }
@@ -324,6 +342,7 @@ String appDiagnosticText(
       lowerMessage.contains('permission_required')) {
     return l10n.diagPermissionNetwork;
   }
+  if (looksLikeInternalError(message)) return l10n.diagGeneric;
   if (message.isNotEmpty && !looksLikeIdentifier(message)) {
     final english = l10n.localeName.startsWith('en');
     final hasHan = RegExp(r'[\u4e00-\u9fff]').hasMatch(message);
@@ -397,10 +416,7 @@ String taskStatusLabel(AppLocalizations l10n, String status) =>
 /// "please try again" hint so users never see internal messages.
 String userFacingDetail(AppLocalizations l10n, String raw) {
   var text = raw.trim();
-  text = text.replaceFirst(
-    RegExp(r'^GetterRpcException\([^)]*\):\s*'),
-    '',
-  );
+  text = text.replaceFirst(RegExp(r'^GetterRpcException\([^)]*\):\s*'), '');
   text = text.replaceFirst(
     RegExp(
       r'^(Bad state|Exception|Invalid argument\(s\)|StateError|FormatException):\s*',
@@ -465,3 +481,36 @@ String setupPreferenceLabel(AppLocalizations l10n, String key) => switch (key) {
   'dispenser_url' => l10n.setupPrefDispenserUrl,
   _ => humanizeIdentifier(key),
 };
+
+/// Startup diagnostics that only record routine work getter did on launch,
+/// such as schema migrations. They are not problems.
+const Set<String> routineStartupDiagnosticCodes = <String>{
+  'storage.main_migrations_applied',
+  'storage.cache_migrations_applied',
+  'storage.text_state_migrated',
+  'storage.distdir_migrated',
+};
+
+/// Startup diagnostics worth showing under "Startup problems".
+List<GetterDiagnostic> startupProblemDiagnostics(
+  List<GetterDiagnostic> diagnostics,
+) => diagnostics
+    .where((d) => !routineStartupDiagnosticCodes.contains(d.code))
+    .toList(growable: false);
+
+/// Plain text for one startup diagnostic.
+String startupDiagnosticText(AppLocalizations l10n, GetterDiagnostic d) {
+  if (looksLikeInternalError(d.message)) return l10n.diagGeneric;
+  return d.message;
+}
+
+/// The summary card subtitle carries getter's lifecycle text
+/// ("Getter initialized" / "Getter already initialized"), which is an
+/// internal detail. Hide it and keep real statuses such as loading or errors.
+String getterLifecycleStatusText(AppLocalizations l10n, String status) {
+  final s = status.trim();
+  if (s == 'Getter initialized' || s == 'Getter already initialized') {
+    return '';
+  }
+  return status;
+}

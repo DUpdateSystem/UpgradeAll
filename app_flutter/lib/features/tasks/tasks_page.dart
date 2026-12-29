@@ -274,7 +274,12 @@ class _TaskCard extends StatelessWidget {
                   if (!narrow) ...[
                     PlayStoreAvatarProgress(
                       size: 48,
-                      phase: isActive ? visualPhase : null,
+                      // Waiting for install confirmation is not progress.
+                      phase:
+                          isActive &&
+                              visualPhase != TaskVisualPhase.waitingUser
+                          ? visualPhase
+                          : null,
                       progress: fraction,
                       child: PackageAvatar(name: name, size: 48),
                     ),

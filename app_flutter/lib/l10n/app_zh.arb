@@ -1107,5 +1107,7 @@
   },
   "autogenSourceCache": "已保存的副本",
   "autogenSourceRefreshed": "刚刚更新",
-  "autogenSourceStale": "较早保存的副本"
+  "autogenSourceStale": "较早保存的副本",
+  "diagNotCheckedYet": "尚未检查更新",
+  "summaryNoTrackedApps": "还没有跟踪任何应用"
 }

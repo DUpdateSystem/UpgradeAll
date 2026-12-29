@@ -2663,4 +2663,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get autogenSourceStale => '较早保存的副本';
+
+  @override
+  String get diagNotCheckedYet => '尚未检查更新';
+
+  @override
+  String get summaryNoTrackedApps => '还没有跟踪任何应用';
 }

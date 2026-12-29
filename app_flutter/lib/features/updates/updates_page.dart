@@ -83,9 +83,13 @@ class _UpdatesPageState extends State<UpdatesPage> {
       await grants.apply(lines);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(userFacingDetail(AppLocalizations.of(context), '$error'))));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            userFacingDetail(AppLocalizations.of(context), '$error'),
+          ),
+        ),
+      );
       return;
     }
     if (!mounted) return;
@@ -271,6 +275,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
                     child: ReadableWidth(
                       child: _SummaryCard(
                         updateCount: data?.updateCount ?? 0,
+                        trackedCount: data == null ? null : apps.length,
                         status: snap.hasError
                             ? l10n.getterUnavailable
                             : data?.status ?? l10n.loading,
@@ -288,14 +293,15 @@ class _UpdatesPageState extends State<UpdatesPage> {
                       ),
                     ),
                   ),
-                  if (data != null && data.diagnostics.isNotEmpty)
+                  if (data != null &&
+                      startupProblemDiagnostics(data.diagnostics).isNotEmpty)
                     SliverToBoxAdapter(
                       child: ReadableWidth(
                         child: _BannerCard(
                           icon: Icons.info_outline,
                           title: l10n.startupDiagnostics,
-                          body: data.diagnostics
-                              .map((d) => d.message)
+                          body: startupProblemDiagnostics(data.diagnostics)
+                              .map((d) => startupDiagnosticText(l10n, d))
                               .join('\n'),
                         ),
                       ),
@@ -497,6 +503,9 @@ class _UpdatesPageState extends State<UpdatesPage> {
 class _SummaryCard extends StatelessWidget {
   const _SummaryCard({
     required this.updateCount,
+
+    /// Number of tracked apps, or null while the snapshot is loading.
+    this.trackedCount,
     required this.status,
     required this.loading,
     required this.showUpdateAll,
@@ -508,6 +517,7 @@ class _SummaryCard extends StatelessWidget {
   /// title gets a "· N devices" suffix.
 
   final int updateCount;
+  final int? trackedCount;
   final String status;
   final bool loading;
   final bool showUpdateAll;
@@ -520,6 +530,11 @@ class _SummaryCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final narrow = narrowWindow(context);
+    // With nothing tracked there is nothing that could be up to date.
+    final nothingTracked = trackedCount == 0 && !loading;
+    final summaryTitle = nothingTracked
+        ? l10n.summaryNoTrackedApps
+        : l10n.updatesAvailable(updateCount);
     final hasUpdates = updateCount > 0;
     final onContainer = hasUpdates
         ? scheme.onPrimaryContainer
@@ -551,8 +566,8 @@ class _SummaryCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       deviceLines.isEmpty
-                          ? l10n.updatesAvailable(updateCount)
-                          : '${l10n.updatesAvailable(updateCount)} · '
+                          ? summaryTitle
+                          : '$summaryTitle · '
                                 '${l10n.deviceCount(deviceLines.length)}',
                       style: theme.textTheme.titleLarge?.copyWith(
                         color: hasUpdates ? scheme.onPrimaryContainer : null,
@@ -576,7 +591,7 @@ class _SummaryCard extends StatelessWidget {
                   Flexible(
                     child: deviceLines.isEmpty
                         ? Text(
-                            status,
+                            getterLifecycleStatusText(l10n, status),
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: onContainer,
                             ),

@@ -244,8 +244,15 @@ String runtimeTaskSubtitle(
   AppLocalizations l10n, {
   double? bytesPerSecond,
 }) {
+  // A finished download waiting for install confirmation is still
+  // `running`, which would read as "Downloading". Show only the
+  // confirmation state.
+  final waitingForInstall =
+      task.status == 'running' &&
+      (task.phase.category == 'waiting_user' ||
+          task.phase.category == 'waiting_for_user');
   final parts = <String>[
-    taskStatusLabel(l10n, task.status),
+    if (!waitingForInstall) taskStatusLabel(l10n, task.status),
     taskStatusLabel(l10n, task.phase.category),
   ];
   final downloaded = task.downloadedFile;

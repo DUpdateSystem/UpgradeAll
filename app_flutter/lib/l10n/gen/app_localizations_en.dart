@@ -2948,4 +2948,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autogenSourceStale => 'older saved copy';
+
+  @override
+  String get diagNotCheckedYet => 'Not checked yet';
+
+  @override
+  String get summaryNoTrackedApps => 'No apps tracked yet';
 }

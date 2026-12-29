@@ -4937,6 +4937,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'older saved copy'**
   String get autogenSourceStale;
+
+  /// No description provided for @diagNotCheckedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked yet'**
+  String get diagNotCheckedYet;
+
+  /// No description provided for @summaryNoTrackedApps.
+  ///
+  /// In en, this message translates to:
+  /// **'No apps tracked yet'**
+  String get summaryNoTrackedApps;
 }
 
 class _AppLocalizationsDelegate
