@@ -18,6 +18,8 @@ class DeviceEndpoint {
 
 /// A local editor key is not a remote identity or a connected endpoint.
 typedef PendingDevice = ({String key, String name, String address});
+typedef ReviewPairing =
+    Future<List<String>?> Function(LocalGetterRpcClient, PairingPrompt);
 
 class DeviceRegistry extends ChangeNotifier {
   DeviceRegistry(this.local, {List<DeviceEndpoint>? remotes})
@@ -38,26 +40,26 @@ class DeviceRegistry extends ChangeNotifier {
     await _request('peer_list', const {}, legacyHost: host);
   }
 
-  Future<void> save(
+  Future<bool> save(
     String name,
     String address, {
     required bool force,
-    List<String>? permissions,
+    required ReviewPairing review,
     String? key,
   }) => _request('peer_save', {
     'name': name,
     'address': address,
     'force': force,
-    'permissions': ?permissions,
     'key': ?key,
-  });
+  }, review: force ? null : review);
 
   Future<void> remove(String key) => _request('peer_remove', {'key': key});
 
-  Future<void> _request(
+  Future<bool> _request(
     String action,
     Map<String, Object?> params, {
     DataHostClient? legacyHost,
+    ReviewPairing? review,
   }) async {
     if (_disposed || busy) throw StateError('Device registry unavailable');
     final Object client = local.getter;
@@ -68,21 +70,42 @@ class DeviceRegistry extends ChangeNotifier {
     notifyListeners();
     try {
       final result = await client.localSettings(action, params);
-      if (_disposed) return;
+      if (review != null) {
+        if (result['paired'] == true) return true;
+        final prompt = PairingPrompt.fromJson(
+          result['pairing'] as Map<String, Object?>,
+        );
+        final choices = _disposed ? null : await review(client, prompt);
+        final confirm = choices != null && !_disposed;
+        final reply = await client.localSettings('peer_decide', {
+          'pairing_id': prompt.id,
+          if (confirm) ...{
+            'peer_fingerprint': prompt.peerFingerprint,
+            'permissions': choices,
+          },
+        });
+        if (confirm && reply['paired'] != true) {
+          throw const FormatException('Pairing was not confirmed');
+        }
+        return confirm;
+      }
+      if (_disposed) return false;
       _apply(result);
       _loadFailed = false;
-      if (legacyHost == null || result['legacy_imported'] != false) return;
+      if (legacyHost == null || result['legacy_imported'] != false) return true;
       final records = await legacyHost.remoteDevices();
-      if (_disposed || records == null) return;
+      if (_disposed || records == null) return false;
       final imported = await client.localSettings('peer_list', {
         'legacy': [
           for (final r in records) {'name': r.name, 'endpoint': r.endpoint},
         ],
       });
       if (!_disposed) _apply(imported);
+      return !_disposed;
     } catch (_) {
       if (legacyHost == null) rethrow;
       _loadFailed = true;
+      return false;
     } finally {
       _busy = false;
       if (!_disposed) notifyListeners();

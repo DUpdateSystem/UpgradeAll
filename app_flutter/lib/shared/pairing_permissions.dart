@@ -9,11 +9,11 @@ class PairingPermissionsDialog extends StatefulWidget {
   const PairingPermissionsDialog({
     super.key,
     required this.getter,
-    required this.editDefaults,
+    this.prompt,
   });
 
   final LocalGetterRpcClient getter;
-  final bool editDefaults;
+  final PairingPrompt? prompt;
 
   @override
   State<PairingPermissionsDialog> createState() =>
@@ -25,11 +25,18 @@ class _PairingPermissionsDialogState extends State<PairingPermissionsDialog> {
   final _selected = <String>{};
   bool _failed = false;
   bool _saving = false;
+  bool _verified = false;
 
   @override
   void initState() {
     super.initState();
-    _load();
+    final prompt = widget.prompt;
+    if (prompt == null) {
+      _load();
+    } else {
+      _available = prompt.available;
+      _selected.addAll(prompt.permissions);
+    }
   }
 
   Future<void> _load() async {
@@ -45,13 +52,13 @@ class _PairingPermissionsDialogState extends State<PairingPermissionsDialog> {
   }
 
   Future<void> _submit() async {
-    if (_saving) return;
+    if (_saving || (widget.prompt != null && !_verified)) return;
     setState(() {
       _saving = true;
       _failed = false;
     });
     final choices = _available!.where(_selected.contains).toList();
-    if (widget.editDefaults) {
+    if (widget.prompt == null) {
       try {
         await widget.getter.localSettings('set_pairing_permissions', {
           'permissions': choices,
@@ -71,7 +78,8 @@ class _PairingPermissionsDialogState extends State<PairingPermissionsDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final defaults = widget.editDefaults;
+    final prompt = widget.prompt;
+    final defaults = prompt == null;
     final available = _available;
     return PopScope(
       canPop: !_saving,
@@ -86,6 +94,27 @@ class _PairingPermissionsDialogState extends State<PairingPermissionsDialog> {
               Text(
                 defaults ? l10n.pairingDefaultsHint : l10n.pairingSelectionHint,
               ),
+              if (prompt != null) ...[
+                const SizedBox(height: 12),
+                Text(prompt.address),
+                Text(prompt.peerId),
+                const SizedBox(height: 8),
+                Text(l10n.pairingLocalFingerprint),
+                SelectableText(prompt.localFingerprint),
+                const SizedBox(height: 8),
+                Text(l10n.pairingPeerFingerprint),
+                SelectableText(prompt.peerFingerprint),
+                CheckboxListTile(
+                  key: AppKeys.pairingVerified,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.pairingVerified),
+                  value: _verified,
+                  onChanged: _saving
+                      ? null
+                      : (value) => setState(() => _verified = value == true),
+                ),
+                const Divider(),
+              ],
               if (available != null)
                 for (final id in available)
                   CheckboxListTile(
@@ -127,7 +156,9 @@ class _PairingPermissionsDialogState extends State<PairingPermissionsDialog> {
           ),
           FilledButton(
             key: AppKeys.pairingContinue,
-            onPressed: available == null || _saving ? null : _submit,
+            onPressed: available == null || _saving || (!defaults && !_verified)
+                ? null
+                : _submit,
             child: Text(defaults ? l10n.configSave : l10n.pairingContinue),
           ),
         ],

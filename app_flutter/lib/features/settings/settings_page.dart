@@ -142,10 +142,7 @@ class SettingsPage extends StatelessWidget {
                   subtitle: Text(l10n.pairingDefaultsHint),
                   onTap: () => showDialog<List<String>>(
                     context: context,
-                    builder: (_) => PairingPermissionsDialog(
-                      getter: local,
-                      editDefaults: true,
-                    ),
+                    builder: (_) => PairingPermissionsDialog(getter: local),
                   ),
                 ),
               InstallationSettingsSection(hostBridge: services.hostBridge),

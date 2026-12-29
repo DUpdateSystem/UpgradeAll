@@ -36,6 +36,35 @@ abstract interface class GetterRpcClient {
 /// Only in-process adapters can expose this device's settings.
 abstract interface class LocalGetterRpcClient implements GetterRpcClient {}
 
+/// Identity and initial choices from this device's live Getter session.
+class PairingPrompt {
+  PairingPrompt.fromJson(Map<String, Object?> data)
+    : id = data['pairing_id'] as String,
+      address = data['address'] as String,
+      peerId = data['peer_id'] as String,
+      localFingerprint = data['local_fingerprint'] as String,
+      peerFingerprint = data['peer_fingerprint'] as String,
+      available = List<String>.from(data['available'] as List),
+      permissions = List<String>.from(data['permissions'] as List) {
+    final fingerprint = RegExp(r'^[0-9a-f]{64}$');
+    if (id.isEmpty ||
+        address.isEmpty ||
+        peerId.isEmpty ||
+        !fingerprint.hasMatch(localFingerprint) ||
+        !fingerprint.hasMatch(peerFingerprint)) {
+      throw const FormatException('Incomplete pairing identity');
+    }
+  }
+
+  final String id;
+  final String address;
+  final String peerId;
+  final String localFingerprint;
+  final String peerFingerprint;
+  final List<String> available;
+  final List<String> permissions;
+}
+
 extension LocalSettingsRpc on LocalGetterRpcClient {
   Future<Map<String, Object?>> localSettings(
     String action, [

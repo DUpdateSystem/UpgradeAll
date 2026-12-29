@@ -726,19 +726,31 @@ void main() {
     });
 
     testWidgets(
-      'pairing fails without saving; explicit save, edit and remove use local keys',
+      'only a live pairing asks for a fingerprint check; saving for later stays separate',
       (tester) async {
-        const choices = {
-          'available': _available,
-          'permissions': ['inventory'],
+        final here = 'ab' * 32;
+        final there = 'cd' * 32;
+        Map<String, Object> offer(String id) => {
+          'pairing': {
+            'pairing_id': id,
+            'address': 'pc:7420',
+            'peer_id': _backupId,
+            'local_fingerprint': here,
+            'peer_fingerprint': there,
+            'available': _available,
+            'permissions': ['inventory'],
+          },
         };
         final rpc = _PeerRpc([
-          choices,
-          choices,
-          const GetterRpcException(
-            code: -32001,
-            message: 'pairing unavailable',
-          ),
+          const GetterRpcException(code: -32602, message: 'invalid'),
+          const GetterRpcException(code: -32001, message: 'unavailable'),
+          const GetterRpcException(code: -32010, message: 'unreachable'),
+          const GetterRpcException(code: -32011, message: 'wrong key'),
+          const GetterRpcException(code: -32012, message: 'one-sided'),
+          offer('first'),
+          const GetterRpcException(code: -32013, message: 'cancelled'),
+          offer('second'),
+          const GetterRpcException(code: -32014, message: 'unconfirmed'),
           saved,
           const GetterRpcException(code: -32602, message: 'invalid'),
           {
@@ -748,6 +760,9 @@ void main() {
             'legacy_imported': true,
           },
           empty,
+          offer('third'),
+          {'paired': true},
+          {'paired': true},
           saved,
         ]);
         final shell = ShellController(rpc);
@@ -781,8 +796,35 @@ void main() {
 
         await tester.pumpAndSettle();
         await add();
-        await tap(AppKeys.deviceDialogSave);
+        const request = {
+          'action': 'peer_save',
+          'name': 'pc',
+          'address': 'pc:7420',
+          'force': false,
+        };
         final cache = AppKeys.pairingPermission('cache');
+        for (final text in [
+          'Check the device name',
+          'unavailable',
+          'reach',
+          'does not match',
+          'Only one device',
+        ]) {
+          await tap(AppKeys.deviceDialogSave);
+          expect(rpc.calls.last, request);
+          expect(find.byKey(cache), findsNothing);
+          expect(find.textContaining(text), findsOneWidget);
+        }
+        await tap(AppKeys.deviceDialogSave);
+        expect(find.text(_backupId), findsOneWidget);
+        expect(find.text(here), findsOneWidget);
+        expect(find.text(there), findsOneWidget);
+        expect(
+          tester
+              .widget<FilledButton>(find.byKey(AppKeys.pairingContinue))
+              .onPressed,
+          isNull,
+        );
         expect(
           tester.widget<CheckboxListTile>(find.byKey(cache)).value,
           isFalse,
@@ -790,22 +832,23 @@ void main() {
         await tap(cache);
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
-        expect(rpc.calls.single, {'action': 'pairing_permissions'});
+        expect(rpc.calls.last, {
+          'action': 'peer_decide',
+          'pairing_id': 'first',
+        });
+        expect(find.byKey(AppKeys.deviceDialogStatus), findsNothing);
         await tap(AppKeys.deviceDialogSave);
         expect(
           tester.widget<CheckboxListTile>(find.byKey(cache)).value,
           isFalse,
         );
         await tap(cache);
+        await tap(AppKeys.pairingVerified);
         await tap(AppKeys.pairingContinue);
-        const request = {
-          'action': 'peer_save',
-          'name': 'pc',
-          'address': 'pc:7420',
-          'force': false,
-        };
         expect(rpc.calls.last, {
-          ...request,
+          'action': 'peer_decide',
+          'pairing_id': 'second',
+          'peer_fingerprint': there,
           'permissions': ['inventory', 'cache'],
         });
         expect(shell.devices.pending, isEmpty);
@@ -831,10 +874,33 @@ void main() {
         expect(rpc.calls.last, {'action': 'peer_remove', 'key': 'row'});
         expect(find.byKey(AppKeys.deviceRow('row')), findsNothing);
         await add();
+        await tap(AppKeys.deviceDialogSave);
+        await tap(AppKeys.pairingPermission('inventory'));
+        await tap(AppKeys.pairingVerified);
+        final confirm = tester
+            .widget<FilledButton>(find.byKey(AppKeys.pairingContinue))
+            .onPressed!;
+        confirm();
+        confirm();
+        await tester.pumpAndSettle();
+        expect(rpc.calls.last, {
+          'action': 'peer_decide',
+          'pairing_id': 'third',
+          'peer_fingerprint': there,
+          'permissions': <String>[],
+        });
+        expect(find.byKey(AppKeys.deviceNameField), findsNothing);
+        expect(shell.devices.pending, isEmpty);
+        await add();
+        await tap(AppKeys.deviceDialogSave);
+        expect(rpc.calls.last, request);
+        expect(find.byKey(AppKeys.pairingVerified), findsNothing);
+        expect(find.byKey(AppKeys.deviceNameField), findsNothing);
+        await add();
         await tap(AppKeys.deviceSaveLater);
         expect(
-          rpc.calls.where((call) => call['action'] == 'peer_save'),
-          hasLength(5),
+          rpc.calls.where((call) => call['action'] == 'peer_decide'),
+          hasLength(3),
         );
         expect(rpc.calls.last, {...request, 'force': true});
         expect(find.byKey(AppKeys.deviceRow('row')), findsOneWidget);

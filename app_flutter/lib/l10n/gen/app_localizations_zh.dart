@@ -544,13 +544,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pairingDefaults => '默认配对权限';
 
   @override
-  String get pairingSelection => '本次配对权限';
+  String get pairingSelection => '核对设备与本次权限';
 
   @override
   String get pairingDefaultsHint => '设置配对新设备时默认勾选的权限，不影响已配对设备。';
 
   @override
-  String get pairingSelectionHint => '仅调整本次配对的选项。继续不代表已确认身份或授予权限。';
+  String get pairingSelectionHint => '请对照另一台设备核对两个指纹，再选择允许对方在本机执行的操作。';
+
+  @override
+  String get pairingLocalFingerprint => '本机指纹 · SHA-256';
+
+  @override
+  String get pairingPeerFingerprint => '对方指纹 · SHA-256';
+
+  @override
+  String get pairingVerified => '已在另一台设备上核对两个指纹';
 
   @override
   String get pairingInventory => '读取本机软件清单';
@@ -565,7 +574,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pairingControl => '请求远程控制';
 
   @override
-  String get pairingContinue => '继续';
+  String get pairingContinue => '确认配对';
 
   @override
   String get pairingLoadError => '无法读取配对权限。';
@@ -593,6 +602,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get devicePairError => '配对暂不可用，未保存设备。如需保留地址，请选择「仅保存地址」。';
+
+  @override
+  String get deviceUnreachable => '无法连接设备，未保存。如需保留地址，请选择「仅保存地址」。';
+
+  @override
+  String get deviceIdentityMismatch => '设备身份不匹配。请检查设备及其密钥。';
+
+  @override
+  String get deviceBindingMismatch => '只有一台设备保留了配对记录。请在两台设备上重新核对。';
+
+  @override
+  String get deviceUnconfirmed => '配对尚未确认，请核对两台设备的状态后再试。';
 
   @override
   String get deviceInvalid => '请检查设备名称和地址（主机:端口）。';

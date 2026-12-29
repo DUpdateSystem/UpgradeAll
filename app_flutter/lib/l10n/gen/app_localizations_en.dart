@@ -564,7 +564,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pairingDefaults => 'Default pairing permissions';
 
   @override
-  String get pairingSelection => 'Permissions for this pairing';
+  String get pairingSelection => 'Verify device and permissions';
 
   @override
   String get pairingDefaultsHint =>
@@ -572,7 +572,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pairingSelectionHint =>
-      'Review these choices for this device only. Continuing does not grant access or confirm identity.';
+      'Compare both fingerprints with the other device. Select what the other device may do on this one.';
+
+  @override
+  String get pairingLocalFingerprint => 'This device · SHA-256';
+
+  @override
+  String get pairingPeerFingerprint => 'Other device · SHA-256';
+
+  @override
+  String get pairingVerified =>
+      'I checked both fingerprints on the other device.';
 
   @override
   String get pairingInventory => 'Read this device’s app list';
@@ -587,7 +597,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pairingControl => 'Request remote actions';
 
   @override
-  String get pairingContinue => 'Continue';
+  String get pairingContinue => 'Confirm pairing';
 
   @override
   String get pairingLoadError => 'Could not load pairing permissions.';
@@ -616,6 +626,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get devicePairError =>
       'Pairing is unavailable. Nothing was saved. Choose Save for later to keep just the address.';
+
+  @override
+  String get deviceUnreachable =>
+      'Could not reach the device. Nothing was saved. Choose Save for later to keep just the address.';
+
+  @override
+  String get deviceIdentityMismatch =>
+      'The device identity does not match. Check the device and its key.';
+
+  @override
+  String get deviceBindingMismatch =>
+      'Only one device has a pairing record. Check both devices before pairing again.';
+
+  @override
+  String get deviceUnconfirmed =>
+      'Pairing was not confirmed. Check both devices before retrying.';
 
   @override
   String get deviceInvalid => 'Check the device name and address (host:port).';

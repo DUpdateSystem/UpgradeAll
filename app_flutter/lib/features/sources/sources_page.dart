@@ -614,28 +614,26 @@ class _DeviceDialogState extends State<_DeviceDialog> {
       _error = null;
     });
     try {
-      List<String>? permissions;
-      final Object getter = widget.registry.local.getter;
-      if (!force && getter is LocalGetterRpcClient) {
-        permissions = await showDialog<List<String>>(
-          context: context,
-          builder: (_) =>
-              PairingPermissionsDialog(getter: getter, editDefaults: false),
-        );
-        if (!mounted) return;
-        if (permissions == null) {
-          setState(() => _saving = false);
-          return;
-        }
-      }
-      await widget.registry.save(
+      final saved = await widget.registry.save(
         _name.text,
         _address.text,
         force: force,
-        permissions: permissions,
         key: widget.device?.key,
+        review: (getter, prompt) async {
+          if (!mounted) return null;
+          return showDialog<List<String>>(
+            context: context,
+            builder: (_) =>
+                PairingPermissionsDialog(getter: getter, prompt: prompt),
+          );
+        },
       );
-      if (mounted) Navigator.pop(context);
+      if (!mounted) return;
+      if (saved) {
+        Navigator.pop(context);
+      } else {
+        setState(() => _saving = false);
+      }
     } catch (error) {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context);
@@ -643,6 +641,11 @@ class _DeviceDialogState extends State<_DeviceDialog> {
         _saving = false;
         _error = switch (error) {
           GetterRpcException(code: -32001) => l10n.devicePairError,
+          GetterRpcException(code: -32010) => l10n.deviceUnreachable,
+          GetterRpcException(code: -32011) => l10n.deviceIdentityMismatch,
+          GetterRpcException(code: -32012) => l10n.deviceBindingMismatch,
+          GetterRpcException(code: -32013) => null,
+          GetterRpcException(code: -32014) => l10n.deviceUnconfirmed,
           GetterRpcException(code: -32602) => l10n.deviceInvalid,
           _ => l10n.deviceSaveError,
         };

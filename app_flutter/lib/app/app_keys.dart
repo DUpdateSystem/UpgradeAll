@@ -533,6 +533,7 @@ class AppKeys {
   static const webdavRestore = ValueKey<String>('action.webdav_restore');
   static const webdavList = ValueKey<String>('action.webdav_list');
   static const pairingDefaults = ValueKey<String>('action.pairing_defaults');
+  static const pairingVerified = ValueKey<String>('field.pairing_verified');
   static const pairingContinue = ValueKey<String>('action.pairing_continue');
   static ValueKey<String> pairingPermission(String id) =>
       ValueKey<String>('field.pairing_permission.$id');

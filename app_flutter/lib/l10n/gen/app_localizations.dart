@@ -1059,7 +1059,7 @@ abstract class AppLocalizations {
   /// No description provided for @pairingSelection.
   ///
   /// In en, this message translates to:
-  /// **'Permissions for this pairing'**
+  /// **'Verify device and permissions'**
   String get pairingSelection;
 
   /// No description provided for @pairingDefaultsHint.
@@ -1071,8 +1071,26 @@ abstract class AppLocalizations {
   /// No description provided for @pairingSelectionHint.
   ///
   /// In en, this message translates to:
-  /// **'Review these choices for this device only. Continuing does not grant access or confirm identity.'**
+  /// **'Compare both fingerprints with the other device. Select what the other device may do on this one.'**
   String get pairingSelectionHint;
+
+  /// No description provided for @pairingLocalFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'This device · SHA-256'**
+  String get pairingLocalFingerprint;
+
+  /// No description provided for @pairingPeerFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Other device · SHA-256'**
+  String get pairingPeerFingerprint;
+
+  /// No description provided for @pairingVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'I checked both fingerprints on the other device.'**
+  String get pairingVerified;
 
   /// No description provided for @pairingInventory.
   ///
@@ -1101,7 +1119,7 @@ abstract class AppLocalizations {
   /// No description provided for @pairingContinue.
   ///
   /// In en, this message translates to:
-  /// **'Continue'**
+  /// **'Confirm pairing'**
   String get pairingContinue;
 
   /// No description provided for @pairingLoadError.
@@ -1157,6 +1175,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pairing is unavailable. Nothing was saved. Choose Save for later to keep just the address.'**
   String get devicePairError;
+
+  /// No description provided for @deviceUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the device. Nothing was saved. Choose Save for later to keep just the address.'**
+  String get deviceUnreachable;
+
+  /// No description provided for @deviceIdentityMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The device identity does not match. Check the device and its key.'**
+  String get deviceIdentityMismatch;
+
+  /// No description provided for @deviceBindingMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Only one device has a pairing record. Check both devices before pairing again.'**
+  String get deviceBindingMismatch;
+
+  /// No description provided for @deviceUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing was not confirmed. Check both devices before retrying.'**
+  String get deviceUnconfirmed;
 
   /// No description provided for @deviceInvalid.
   ///
