@@ -12,6 +12,7 @@
 - [x] Move the field allowlist into Getter and consume `startup --peer-summary` in the host integration test. Keep ordinary `startup` unchanged.
 - [x] Verify the 78/79-app frame boundary and restore an offline copy across bounded reads. Check reuse after insertion and keep the old list on disconnect or invalid blocks.
 - [x] Fetch verified blocks by hash from differently ordered copies. Reserve time for another source when the first stops responding.
+- [x] Persist complete per-source inventories in Getter `cache.db`. Verify revision ordering, rollback, reopen, cache clearing and reuse after reopen.
 - [ ] Before network activation, validate worst-case allocations and measure on a low-memory Android device. Do not infer a process memory bound from the frame calculation or the sample heap measurements.
 
 The test target is the isolated `tests/peer-session` workspace in Getter. The old RPC dispatcher, product manifests, listening policy and remote updates are not part of this gate.
