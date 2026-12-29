@@ -76,7 +76,10 @@ class TaskInstallHandoff {
 
 /// Getter runtime operations for the install loop.
 abstract interface class TaskInstallGateway {
-  Future<TaskInstallHandoff> prepareTaskInstall(String taskId);
+  Future<TaskInstallHandoff> prepareTaskInstall(
+    String taskId, {
+    bool confirmUnverifiedNonHttps = false,
+  });
 
   /// [status] is succeeded, failed or canceled.
   Future<RuntimeTaskSnapshot> recordTaskInstallResult(
@@ -100,10 +103,16 @@ class AdapterTaskInstallGateway implements TaskInstallGateway {
   final RuntimeOperationInvoker invoker;
 
   @override
-  Future<TaskInstallHandoff> prepareTaskInstall(String taskId) async {
+  Future<TaskInstallHandoff> prepareTaskInstall(
+    String taskId, {
+    bool confirmUnverifiedNonHttps = false,
+  }) async {
     final data = await invoker.invokeRuntimeOperation(
       'task_prepare_install',
-      payload: <String, Object?>{'task_id': taskId},
+      payload: <String, Object?>{
+        'task_id': taskId,
+        if (confirmUnverifiedNonHttps) 'confirm_unverified_non_https': true,
+      },
     );
     return TaskInstallHandoff.fromJson(data, fallbackTaskId: taskId);
   }
@@ -165,6 +174,11 @@ class PlatformInstallResult {
   final Map<String, Object?> raw;
 
   bool get succeeded => status == 'success';
+
+  /// True when getter blocked install preparation because the APK has no
+  /// expected checksum and was not verified as downloaded over HTTPS.
+  bool get requiresUnverifiedNonHttpsConfirmation =>
+      errorCode == 'installer.unverified_non_https_confirmation_required';
 
   /// Getter task_install_result status, or null when getter should not change
   /// (cancelled export, external hand-off, pending confirmation).
@@ -243,8 +257,9 @@ class TaskInstallCoordinator {
 
   Future<PlatformInstallResult> run(
     RuntimeTaskSnapshot task,
-    InstallAction action,
-  ) async {
+    InstallAction action, {
+    bool confirmUnverifiedNonHttps = false,
+  }) async {
     if (action == InstallAction.exportSaf ||
         action == InstallAction.openExternal) {
       final downloaded = task.downloadedFile;
@@ -265,7 +280,10 @@ class TaskInstallCoordinator {
     }
     final TaskInstallHandoff handoff;
     try {
-      handoff = await gateway.prepareTaskInstall(task.taskId);
+      handoff = await gateway.prepareTaskInstall(
+        task.taskId,
+        confirmUnverifiedNonHttps: confirmUnverifiedNonHttps,
+      );
     } on GetterBridgeException catch (error) {
       return PlatformInstallResult(
         status: 'failure',

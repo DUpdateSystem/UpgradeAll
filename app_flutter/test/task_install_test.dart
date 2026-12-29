@@ -38,10 +38,15 @@ Map<String, Object?> _taskJson({
 
 class _InstallGetter extends FakeGetterAdapter
     implements RuntimeOperationInvoker {
-  _InstallGetter({this.kind = 'android_apk'});
+  _InstallGetter({
+    this.kind = 'android_apk',
+    this.requireUnverifiedNonHttpsConfirmation = false,
+  });
 
   final String kind;
+  final bool requireUnverifiedNonHttpsConfirmation;
   final List<String> operations = <String>[];
+  final List<Map<String, Object?>> preparePayloads = <Map<String, Object?>>[];
   final List<Map<String, Object?>> installResults = <Map<String, Object?>>[];
 
   @override
@@ -67,6 +72,16 @@ class _InstallGetter extends FakeGetterAdapter
   }) async {
     operations.add(operation);
     if (operation == 'task_prepare_install') {
+      preparePayloads.add(payload);
+      if (requireUnverifiedNonHttpsConfirmation &&
+          payload['confirm_unverified_non_https'] != true) {
+        throw const GetterBridgeException(
+          GetterError(
+            code: 'installer.unverified_non_https_confirmation_required',
+            message: 'runtime task requires confirmation',
+          ),
+        );
+      }
       final taskId = payload['task_id']! as String;
       final magisk = kind == 'magisk_module';
       return <String, Object?>{
@@ -286,7 +301,10 @@ class _RecordingHostBridge implements HostBridgeClient {
 
 class _FailingPrepareGateway implements TaskInstallGateway {
   @override
-  Future<TaskInstallHandoff> prepareTaskInstall(String taskId) async {
+  Future<TaskInstallHandoff> prepareTaskInstall(
+    String taskId, {
+    bool confirmUnverifiedNonHttps = false,
+  }) async {
     throw const GetterBridgeException(
       GetterError(
         code: 'installer.task_plan_missing',
@@ -579,6 +597,64 @@ void main() {
       'Install failed.',
     );
   });
+
+  testWidgets(
+    'unverified non-HTTPS APK prompts user; cancel installs nothing, confirm installs',
+    (tester) async {
+      // Cancel path: dialog shown, Cancel installs nothing.
+      final cancelGetter = _InstallGetter(
+        requireUnverifiedNonHttpsConfirmation: true,
+      );
+      final cancelHost = _RecordingHostBridge()..installerMethod = 'shizuku';
+      await tester.pumpWidget(
+        UpgradeAllApp(getter: cancelGetter, hostBridge: cancelHost),
+      );
+      await _openTasks(tester);
+
+      await tester.tap(find.byKey(AppKeys.taskAction('task-apk', 'install')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Confirm unverified installation'), findsOneWidget);
+      expect(cancelHost.calls, isEmpty);
+
+      await tester.tap(find.text('Cancel').last);
+      await tester.pumpAndSettle();
+
+      expect(cancelHost.calls, isEmpty);
+      expect(cancelGetter.preparePayloads.length, 1);
+      expect(cancelGetter.installResults, isEmpty);
+      expect(find.text('Install cancelled.'), findsWidgets);
+
+      // Confirm path: retries task_prepare_install with confirm_unverified_non_https=true
+      // and proceeds even for silent installers (e.g. Shizuku).
+      final confirmGetter = _InstallGetter(
+        requireUnverifiedNonHttpsConfirmation: true,
+      );
+      final confirmHost = _RecordingHostBridge()..installerMethod = 'shizuku';
+      await tester.pumpWidget(
+        UpgradeAllApp(getter: confirmGetter, hostBridge: confirmHost),
+      );
+      await _openTasks(tester);
+
+      await tester.tap(find.byKey(AppKeys.taskAction('task-apk', 'install')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Confirm unverified installation'), findsOneWidget);
+      await tester.tap(find.text('Install anyway'));
+      await tester.pumpAndSettle();
+
+      expect(confirmGetter.preparePayloads.length, 2);
+      expect(
+        confirmGetter.preparePayloads.last['confirm_unverified_non_https'],
+        isTrue,
+      );
+      expect(confirmHost.calls, <String>[
+        'install.preferences',
+        'install.shizukuApk',
+      ]);
+      expect(confirmGetter.installResults.single['status'], 'succeeded');
+    },
+  );
 
   test('describeInstallResult covers cancel and external open', () {
     expect(

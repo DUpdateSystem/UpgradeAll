@@ -2574,23 +2574,29 @@ abstract class AppLocalizations {
   /// **'Review permissions'**
   String get setupReviewPermissions;
 
-  /// No description provided for @taskInstallFailed.
+  /// No description provided for @taskInstallUnverifiedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Install failed'**
-  String get taskInstallFailed;
+  /// **'Confirm unverified installation'**
+  String get taskInstallUnverifiedTitle;
 
-  /// No description provided for @taskOpenFailed.
+  /// No description provided for @taskInstallUnverifiedBody.
   ///
   /// In en, this message translates to:
-  /// **'Open failed'**
-  String get taskOpenFailed;
+  /// **'This APK has no published checksum and was not verified as downloaded over HTTPS. Only continue if you trust the source.'**
+  String get taskInstallUnverifiedBody;
 
-  /// No description provided for @taskSaveFailed.
+  /// No description provided for @taskInstallUnverifiedConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Save failed'**
-  String get taskSaveFailed;
+  /// **'Install anyway'**
+  String get taskInstallUnverifiedConfirm;
+
+  /// No description provided for @taskInstallErrorUnverifiedConfirmationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmation is required because this APK has no checksum and was not verified over HTTPS.'**
+  String get taskInstallErrorUnverifiedConfirmationRequired;
 
   /// No description provided for @taskInstallErrorPlanMissing.
   ///

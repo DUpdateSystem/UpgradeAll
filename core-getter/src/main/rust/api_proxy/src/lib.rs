@@ -1129,6 +1129,8 @@ fn runtime_operation_with_runtime(
 #[derive(Debug, Deserialize)]
 struct TaskPrepareInstallPayload {
     task_id: String,
+    #[serde(default)]
+    confirm_unverified_non_https: bool,
 }
 
 /// Returns the verified platform install handoff (Android APK or Magisk module)
@@ -1145,10 +1147,13 @@ fn task_prepare_install(
             "task_id is required".to_owned(),
         ));
     }
-    let handoff = getter::operations::app::prepare_platform_install_for_task(
+    let handoff = getter::operations::app::prepare_platform_install_for_task_with_options(
         runtime,
         data_dir,
         &request.task_id,
+        getter::operations::app::TaskInstallPrepareOptions {
+            confirm_unverified_non_https: request.confirm_unverified_non_https,
+        },
     )
     .map_err(BridgeOperationError::App)?;
     serde_json::to_value(handoff)

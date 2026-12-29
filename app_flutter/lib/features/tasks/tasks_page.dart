@@ -52,6 +52,22 @@ class _TasksPageState extends State<TasksPage> {
     PlatformInstallResult result;
     try {
       result = await coordinator.run(task, action);
+      if (result.requiresUnverifiedNonHttpsConfirmation && mounted) {
+        final confirmed = await _confirmUnverifiedNonHttpsInstall(context);
+        if (!mounted) return;
+        if (!confirmed) {
+          result = const PlatformInstallResult(
+            status: 'cancelled',
+            installer: 'getter',
+          );
+        } else {
+          result = await coordinator.run(
+            task,
+            action,
+            confirmUnverifiedNonHttps: true,
+          );
+        }
+      }
     } catch (error) {
       result = PlatformInstallResult(
         status: 'failure',
@@ -70,6 +86,28 @@ class _TasksPageState extends State<TasksPage> {
       SnackBar(content: Text(summary)),
     );
     await store.refresh();
+  }
+
+  Future<bool> _confirmUnverifiedNonHttpsInstall(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.taskInstallUnverifiedTitle),
+        content: Text(l10n.taskInstallUnverifiedBody),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.taskInstallUnverifiedConfirm),
+          ),
+        ],
+      ),
+    );
+    return confirmed == true;
   }
 
   @override
@@ -443,6 +481,9 @@ String? describeInstallErrorCode(
   AppLocalizations? l10n,
 }) {
   return switch (errorCode) {
+    'installer.unverified_non_https_confirmation_required' =>
+      l10n?.taskInstallErrorUnverifiedConfirmationRequired ??
+          'Confirmation is required because this APK has no checksum and was not verified over HTTPS.',
     'installer.task_plan_missing' =>
       l10n?.taskInstallErrorPlanMissing ??
           'This download cannot be installed directly. Use “Open with another app” or “Save to…”.',
@@ -509,10 +550,10 @@ String describeInstallResult(
         return mapped;
       }
       final prefix = action == InstallAction.exportSaf
-          ? (l10n?.taskSaveFailed ?? 'Save failed')
+          ? 'Save failed'
           : action == InstallAction.openExternal
-          ? (l10n?.taskOpenFailed ?? 'Open failed')
-          : (l10n?.taskInstallFailed ?? 'Install failed');
+          ? 'Open failed'
+          : 'Install failed';
       final detail = result.message?.trim();
       if (detail == null ||
           detail.isEmpty ||

@@ -2,7 +2,6 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1398,13 +1397,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setupReviewPermissions => '查看权限';
 
   @override
-  String get taskInstallFailed => '安装失败';
+  String get taskInstallUnverifiedTitle => '确认安装未校验的 APK';
 
   @override
-  String get taskOpenFailed => '打开失败';
+  String get taskInstallUnverifiedBody =>
+      '此 APK 没有可供验证的校验值，且未能确认通过 HTTPS 下载。仅在信任该来源时继续安装。';
 
   @override
-  String get taskSaveFailed => '保存失败';
+  String get taskInstallUnverifiedConfirm => '仍要安装';
+
+  @override
+  String get taskInstallErrorUnverifiedConfirmationRequired =>
+      '此 APK 没有校验值且未确认通过 HTTPS 下载，需要你确认后才能安装。';
 
   @override
   String get taskInstallErrorPlanMissing => '此下载无法直接安装，请使用“用其他应用打开”或“保存到…”。';

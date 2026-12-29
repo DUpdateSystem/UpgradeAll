@@ -2,7 +2,6 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1459,13 +1458,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setupReviewPermissions => 'Review permissions';
 
   @override
-  String get taskInstallFailed => 'Install failed';
+  String get taskInstallUnverifiedTitle => 'Confirm unverified installation';
 
   @override
-  String get taskOpenFailed => 'Open failed';
+  String get taskInstallUnverifiedBody =>
+      'This APK has no published checksum and was not verified as downloaded over HTTPS. Only continue if you trust the source.';
 
   @override
-  String get taskSaveFailed => 'Save failed';
+  String get taskInstallUnverifiedConfirm => 'Install anyway';
+
+  @override
+  String get taskInstallErrorUnverifiedConfirmationRequired =>
+      'Confirmation is required because this APK has no checksum and was not verified over HTTPS.';
 
   @override
   String get taskInstallErrorPlanMissing =>
