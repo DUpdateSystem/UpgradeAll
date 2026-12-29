@@ -454,7 +454,7 @@ void main() {
       expect(rpc.writeCount, 1);
       expect(editor.controller!.text, 'MAKEOPTS = "-j8"\n');
       expect(
-        find.text('Saved and formatted etc/portage/make.conf.lua'),
+        find.text('Saved and formatted General update settings'),
         findsOneWidget,
       );
 

@@ -327,11 +327,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String apiMissingBody(String api) {
-    return 'This information is not available yet.';
-  }
-
-  @override
   String get selectPackage => 'Select an app to see details';
 
   @override
@@ -481,7 +476,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get addPackageUnknown => 'No source can recognize this yet';
+  String get addPackageUnknown => 'No source recognizes this';
 
   @override
   String get addPackageContinue => 'Continue';
@@ -1409,11 +1404,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discoverOfficialConfigured => 'Added';
 
   @override
-  String discoverOfficialConfiguredBody(String alias) {
-    return 'Added as source $alias.';
-  }
-
-  @override
   String get discoverOfficialAdd => 'Add & sync';
 
   @override
@@ -1539,25 +1529,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autogenPasteUrlQuickFill => 'Paste URL to quick-fill';
 
   @override
-  String get autogenSupportedSources => 'Supported autogen sources';
+  String get autogenSupportedSources => 'Add from';
 
   @override
-  String get autogenGithubSource => 'GitHub Android APK autogen';
+  String get autogenGithubSource => 'GitHub project';
 
   @override
-  String get autogenGitlabSource => 'GitLab Android APK autogen';
+  String get autogenGitlabSource => 'GitLab project';
 
   @override
   String autogenForgeSourceBody(String forge) {
-    return 'Generate an Android APK package from $forge releases';
+    return 'Track an Android app published in $forge releases';
   }
 
   @override
-  String get autogenInstalledSourceTitle => 'Installed apps autogen';
+  String get autogenInstalledSourceTitle => 'Apps on this device';
 
   @override
   String get autogenInstalledSourceBody =>
-      'Scan installed apps and the F-Droid catalog to generate fallback packages';
+      'Find installed apps that UpgradeAll can keep up to date, including apps from F-Droid';
 
   @override
   String get autogenUrlLabel => 'Project URL';
@@ -1568,7 +1558,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String autogenForgeFormDescription(String forge) {
-    return 'Fill in the Android package and the $forge project to generate a package';
+    return 'Enter the $forge project and the Android package name of its app.';
   }
 
   @override
@@ -1607,7 +1597,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autogenRepoNotFound => 'Repository not found';
 
   @override
-  String get autogenRepoCheckNeedsInput => 'Enter owner and repository first';
+  String get autogenRepoCheckNeedsInput =>
+      'Enter the owner and repository first';
 
   @override
   String get autogenRepoCheckFailed => 'Could not check the repository';
@@ -1623,7 +1614,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autogenInputIncomplete =>
-      'Owner, repository, and Android package are required';
+      'Enter the owner, repository and Android package name.';
 
   @override
   String autogenPreviewSummary(int candidates, int skipped) {
@@ -2776,20 +2767,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autogenTitle => 'Add apps automatically';
 
   @override
-  String get autogenPreviewInstalled => 'Preview apps found on this device';
+  String get autogenPreviewInstalled => 'Find apps on this device';
 
   @override
   String get autogenRefreshFdroid => 'Refresh F-Droid catalog';
 
   @override
-  String get autogenPreviewFdroid => 'Match installed apps with F-Droid';
+  String get autogenPreviewFdroid => 'Match with F-Droid';
 
   @override
   String get autogenBridgeUnavailable =>
       'Adding apps automatically is not available on this connection.';
-
-  @override
-  String get autogenReady => 'Ready to look for apps that can be tracked.';
 
   @override
   String get autogenWorking => 'Working…';
@@ -2805,11 +2793,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String autogenSummary(int candidates, int skipped) {
-    return '$candidates can be added, $skipped skipped';
-  }
-
-  @override
   String autogenScanStats(int seen, int returned, int system, int self) {
     return 'Checked $seen apps, kept $returned, skipped $system system apps and UpgradeAll itself ($self)';
   }
@@ -2822,9 +2805,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autogenDiagnostics => 'Problems';
-
-  @override
-  String get autogenApplyAll => 'Add all';
 
   @override
   String get autogenGithubSection => 'Generate from a GitHub repository';
@@ -2852,7 +2832,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autogenFailed => 'Could not add apps.';
 
   @override
-  String get autogenConfirmTitle => 'Add generated apps?';
+  String get autogenConfirmTitle => 'Add these apps?';
 
   @override
   String autogenTargetRepo(String repo) {
@@ -3240,25 +3220,17 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count packages',
-      one: '1 package',
+      other: '$count apps added',
+      one: '1 app added',
     );
-    return 'Applied $_temp0';
+    return '$_temp0';
   }
 
   @override
-  String get autogenApplyConfirmTitle => 'Apply generated packages?';
+  String get autogenPackagesToWrite => 'Apps to add:';
 
   @override
-  String autogenTargetRepository(String repo) {
-    return 'Target repository: $repo';
-  }
-
-  @override
-  String get autogenPackagesToWrite => 'Packages to write:';
-
-  @override
-  String get autogenApplyAction => 'Apply';
+  String get autogenApplyAction => 'Add';
 
   @override
   String autogenSkipCovered(String repo) {
@@ -3642,4 +3614,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get webSignInUnreachable =>
       'Could not reach the server. Check that it is running and try again.';
+
+  @override
+  String get autogenPasteUrlBody =>
+      'Fill in the form from a GitHub or GitLab link';
+
+  @override
+  String get addPackageUnknownBody =>
+      'Check the link, or add the app another way below.';
 }

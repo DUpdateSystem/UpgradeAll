@@ -5,6 +5,7 @@ import '../../data/getter_config_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/package_display.dart';
 import '../../shared/ui_labels.dart';
+import '../../shared/user_facing_error.dart';
 import '../../shared/widgets.dart';
 
 /// Runs `repo.sync` and displays per-repository results including partial
@@ -95,10 +96,9 @@ class _RepoSyncSheetState extends State<_RepoSyncSheet> {
                   ),
                 )
               else if (_error != null)
-                StatusBadge(
-                  label: _error!,
-                  tone: StatusTone.error,
-                  icon: Icons.error_outline,
+                Text(
+                  describeRawErrorText(_error!, l10n),
+                  style: TextStyle(color: scheme.error),
                 )
               else if (report != null) ...<Widget>[
                 Text(

@@ -752,7 +752,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(AppKeys.installedAutogenConfirmDialog), findsOneWidget);
-      expect(find.text('Saved to: autogen'), findsOneWidget);
+      expect(find.text('Saved to: Generated from your device'), findsOneWidget);
       expect(
         find.byKey(
           AppKeys.autogenConfirmCandidateRow(
@@ -887,7 +887,7 @@ void main() {
     await tester.tap(find.byKey(AppKeys.autogenSourceInstalled));
     await tester.pumpAndSettle();
 
-    final button = tester.widget<ElevatedButton>(
+    final button = tester.widget<FilledButton>(
       find.byKey(AppKeys.previewInstalledAutogen),
     );
     expect(button.onPressed, isNull);

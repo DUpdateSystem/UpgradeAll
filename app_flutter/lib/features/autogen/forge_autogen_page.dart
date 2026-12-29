@@ -6,10 +6,12 @@ import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/user_facing_error.dart';
 import 'autogen_platform.dart';
-import 'autogen_skipped_tile.dart';
+import 'autogen_results.dart';
 import 'autogen_url_parser.dart';
 import 'installed_app_picker_dialog.dart';
 import 'repository_existence_checker.dart';
+import '../../shared/page_layout.dart';
+import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
 
 /// Page 2 of Autogen: dedicated form for one forge (GitHub or GitLab)
@@ -206,11 +208,7 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
   Future<void> _confirmAndApply() async {
     final preview = _previewResult;
     if (preview == null) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => _ApplyDialog(preview: preview),
-    );
-    if (confirmed != true || !mounted) return;
+    if (!await confirmAutogenApply(context, preview) || !mounted) return;
     setState(() {
       _running = true;
       _error = null;
@@ -322,244 +320,164 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
     final forgeName = _isGitlab ? 'GitLab' : 'GitHub';
     return Scaffold(
       key: AppKeys.forgeAutogenRoute,
-      appBar: AppBar(title: Text(title)),
+      appBar: PageAppBar(
+        title: Text(title),
+        maxContentWidth: kFormContentWidth,
+      ),
       body: SafeSystemInsets(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: <Widget>[
-                Card(
+        child: ReadableWidth(
+          maxWidth: kFormContentWidth,
+          child: ListView(
+            padding: const EdgeInsets.only(top: 8, bottom: 32),
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
                   key: AppKeys.forgeAutogenContextHeader,
-                  margin: EdgeInsets.zero,
-                  child: ListTile(
-                    leading: const Icon(Icons.auto_fix_high),
-                    title: Text(title, style: theme.textTheme.titleMedium),
-                    subtitle: Text(l10n.autogenForgeFormDescription(forgeName)),
+                  l10n.autogenForgeFormDescription(forgeName),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: 16),
-                TextField(
-                  key: AppKeys.githubAutogenAndroidPackageField,
-                  controller: _androidPackage,
-                  decoration: InputDecoration(
-                    labelText: l10n.autogenAndroidPackage,
-                    suffixIcon: IconButton(
-                      key: AppKeys.autogenPickInstalledApp,
-                      tooltip: l10n.autogenPickInstalledApp,
-                      icon: const Icon(Icons.apps),
-                      onPressed: _pickInstalledApp,
-                    ),
-                  ),
-                  textInputAction: TextInputAction.next,
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: <Widget>[
-                    Expanded(
-                      child: TextField(
-                        key: AppKeys.githubAutogenOwnerField,
-                        controller: _owner,
-                        decoration: InputDecoration(
-                          labelText: l10n.autogenOwnerLabel(forgeName),
-                        ),
-                        autocorrect: false,
-                        textInputAction: TextInputAction.next,
-                        onChanged: (_) => setState(() => _checkResult = null),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Text(
-                        '/',
-                        key: AppKeys.autogenOwnerRepoSeparator,
-                        style: theme.textTheme.headlineSmall,
-                      ),
-                    ),
-                    Expanded(
-                      child: TextField(
-                        key: AppKeys.githubAutogenRepoField,
-                        controller: _repo,
-                        decoration: InputDecoration(
-                          labelText: l10n.autogenRepositoryLabel(forgeName),
-                        ),
-                        autocorrect: false,
-                        textInputAction: TextInputAction.next,
-                        onChanged: (_) => setState(() => _checkResult = null),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: <Widget>[
-                    OutlinedButton.icon(
-                      key: AppKeys.autogenCheckRepo,
-                      onPressed: _checking ? null : _checkRepository,
-                      icon: const Icon(Icons.travel_explore),
-                      label: Text(l10n.autogenCheckRepository),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(child: _checkStatus(l10n)),
-                  ],
-                ),
-                if (_isGitlab) ...<Widget>[
-                  const SizedBox(height: 16),
-                  TextField(
-                    key: AppKeys.gitlabAutogenHostField,
-                    controller: _host,
-                    decoration: InputDecoration(
-                      labelText: l10n.autogenGitlabHost,
-                      hintText: 'gitlab.com',
-                    ),
-                    autocorrect: false,
-                    keyboardType: TextInputType.url,
-                  ),
-                ],
-                const SizedBox(height: 16),
-                TextField(
-                  key: AppKeys.githubAutogenDisplayNameField,
-                  controller: _displayName,
-                  decoration: InputDecoration(
-                    labelText: l10n.autogenDisplayNameOptional,
-                  ),
-                  textInputAction: TextInputAction.done,
-                ),
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  key: AppKeys.previewGithubAutogen,
-                  onPressed: _running || !canUseBridge ? null : _preview,
-                  icon: const Icon(Icons.code),
-                  label: Text(
-                    _running ? l10n.autogenWorking : l10n.autogenPreview,
-                  ),
-                ),
-                if (!canUseBridge)
+              ),
+              const SizedBox(height: 16),
+              GroupedCard(
+                children: <Widget>[
                   Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Text(
-                      key: AppKeys.installedAutogenBridgeUnavailable,
-                      l10n.autogenBridgeUnavailable,
-                    ),
-                  ),
-                if (_error != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 16),
-                    child: Text(
-                      key: AppKeys.installedAutogenError,
-                      describeGetterError(
-                        _error!,
-                        AppLocalizations.of(context),
-                      ),
-                    ),
-                  ),
-                if (preview != null) ...<Widget>[
-                  const Divider(height: 32),
-                  Text(
-                    key: AppKeys.installedAutogenPreview,
-                    l10n.autogenPreviewSummary(
-                      preview.summary.candidateCount,
-                      preview.summary.skippedCount,
-                    ),
-                  ),
-                  ...preview.candidates.map(
-                    (candidate) => ListTile(
-                      key: AppKeys.autogenCandidateRow(candidate.packageId),
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(candidate.displayName),
-                      subtitle: Text(candidate.packageId),
-                    ),
-                  ),
-                  ...preview.skipped.map(
-                    (skipped) => AutogenSkippedTile(
-                      skipped: skipped,
-                      getter: widget.getter,
-                    ),
-                  ),
-                  ...preview.diagnostics.map(
-                    (diagnostic) => ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(diagnostic.code),
-                      subtitle: Text(diagnostic.message),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  FilledButton.icon(
-                    key: AppKeys.applyInstalledAutogen,
-                    onPressed: _running || preview.candidates.isEmpty
-                        ? null
-                        : _confirmAndApply,
-                    icon: const Icon(Icons.check),
-                    label: Text(l10n.autogenApply),
+                    padding: const EdgeInsets.all(16),
+                    child: _form(l10n, forgeName, canUseBridge),
                   ),
                 ],
-                if (applyResult != null) ...<Widget>[
-                  const Divider(height: 32),
-                  Text(
-                    key: AppKeys.installedAutogenApplied,
-                    l10n.autogenApplied(applyResult.appliedCount),
+              ),
+              if (_error != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: NoticeCard(
+                    key: AppKeys.installedAutogenError,
+                    tone: StatusTone.error,
+                    icon: Icons.error_outline,
+                    title: describeGetterError(_error!, l10n),
                   ),
-                  ...applyResult.applied.map(
-                    (applied) => ListTile(
-                      key: AppKeys.autogenAppliedRow(applied.packageId),
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(applied.packageId),
-                      subtitle: null,
-                    ),
-                  ),
-                ],
-              ],
-            ),
+                ),
+              if (preview != null)
+                AutogenPreviewSection(
+                  preview: preview,
+                  getter: widget.getter,
+                  onApply: _running ? null : _confirmAndApply,
+                ),
+              if (applyResult != null)
+                AutogenAppliedSection(result: applyResult),
+            ],
           ),
         ),
       ),
     );
   }
-}
 
-class _ApplyDialog extends StatelessWidget {
-  const _ApplyDialog({required this.preview});
-
-  final InstalledAutogenPreview preview;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      key: AppKeys.installedAutogenConfirmDialog,
-      title: Text(l10n.autogenApplyConfirmTitle),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _form(AppLocalizations l10n, String forgeName, bool canUseBridge) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        TextField(
+          key: AppKeys.githubAutogenAndroidPackageField,
+          controller: _androidPackage,
+          decoration: InputDecoration(
+            labelText: l10n.autogenAndroidPackage,
+            suffixIcon: IconButton(
+              key: AppKeys.autogenPickInstalledApp,
+              tooltip: l10n.autogenPickInstalledApp,
+              icon: const Icon(Icons.apps),
+              onPressed: _pickInstalledApp,
+            ),
+          ),
+          textInputAction: TextInputAction.next,
+        ),
+        const SizedBox(height: 16),
+        Row(
           children: <Widget>[
-            Text(l10n.autogenTargetRepository(preview.targetRepoId)),
-            const SizedBox(height: 12),
-            Text(l10n.autogenPackagesToWrite),
-            const SizedBox(height: 8),
-            ...preview.candidates.map(
-              (candidate) => Padding(
-                key: AppKeys.autogenConfirmCandidateRow(candidate.packageId),
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text(candidate.packageId),
+            Expanded(
+              child: TextField(
+                key: AppKeys.githubAutogenOwnerField,
+                controller: _owner,
+                decoration: InputDecoration(
+                  labelText: l10n.autogenOwnerLabel(forgeName),
+                ),
+                autocorrect: false,
+                textInputAction: TextInputAction.next,
+                onChanged: (_) => setState(() => _checkResult = null),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text(
+                '/',
+                key: AppKeys.autogenOwnerRepoSeparator,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+            ),
+            Expanded(
+              child: TextField(
+                key: AppKeys.githubAutogenRepoField,
+                controller: _repo,
+                decoration: InputDecoration(
+                  labelText: l10n.autogenRepositoryLabel(forgeName),
+                ),
+                autocorrect: false,
+                textInputAction: TextInputAction.next,
+                onChanged: (_) => setState(() => _checkResult = null),
               ),
             ),
           ],
         ),
-      ),
-      actions: <Widget>[
-        TextButton(
-          key: AppKeys.cancelInstalledAutogenApply,
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+        const SizedBox(height: 8),
+        Row(
+          children: <Widget>[
+            OutlinedButton.icon(
+              key: AppKeys.autogenCheckRepo,
+              onPressed: _checking ? null : _checkRepository,
+              icon: const Icon(Icons.travel_explore),
+              label: Text(l10n.autogenCheckRepository),
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: _checkStatus(l10n)),
+          ],
         ),
+        if (_isGitlab) ...<Widget>[
+          const SizedBox(height: 16),
+          TextField(
+            key: AppKeys.gitlabAutogenHostField,
+            controller: _host,
+            decoration: InputDecoration(
+              labelText: l10n.autogenGitlabHost,
+              hintText: 'gitlab.com',
+            ),
+            autocorrect: false,
+            keyboardType: TextInputType.url,
+          ),
+        ],
+        const SizedBox(height: 16),
+        TextField(
+          key: AppKeys.githubAutogenDisplayNameField,
+          controller: _displayName,
+          decoration: InputDecoration(
+            labelText: l10n.autogenDisplayNameOptional,
+          ),
+          textInputAction: TextInputAction.done,
+        ),
+        const SizedBox(height: 16),
         FilledButton(
-          key: AppKeys.confirmInstalledAutogenApply,
-          onPressed: () => Navigator.of(context).pop(true),
-          child: Text(l10n.autogenApplyAction),
+          key: AppKeys.previewGithubAutogen,
+          onPressed: _running || !canUseBridge ? null : _preview,
+          child: Text(_running ? l10n.autogenWorking : l10n.autogenPreview),
         ),
+        if (!canUseBridge)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Text(
+              key: AppKeys.installedAutogenBridgeUnavailable,
+              l10n.autogenBridgeUnavailable,
+            ),
+          ),
       ],
     );
   }

@@ -600,12 +600,6 @@ abstract class AppLocalizations {
   /// **'No update is needed right now.'**
   String noUpdateTask(String status);
 
-  /// No description provided for @apiMissingBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This information is not available yet.'**
-  String apiMissingBody(String api);
-
   /// No description provided for @selectPackage.
   ///
   /// In en, this message translates to:
@@ -885,7 +879,7 @@ abstract class AppLocalizations {
   /// No description provided for @addPackageUnknown.
   ///
   /// In en, this message translates to:
-  /// **'No source can recognize this yet'**
+  /// **'No source recognizes this'**
   String get addPackageUnknown;
 
   /// No description provided for @addPackageContinue.
@@ -2466,12 +2460,6 @@ abstract class AppLocalizations {
   /// **'Added'**
   String get discoverOfficialConfigured;
 
-  /// No description provided for @discoverOfficialConfiguredBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Added as source {alias}.'**
-  String discoverOfficialConfiguredBody(String alias);
-
   /// No description provided for @discoverOfficialAdd.
   ///
   /// In en, this message translates to:
@@ -2631,37 +2619,37 @@ abstract class AppLocalizations {
   /// No description provided for @autogenSupportedSources.
   ///
   /// In en, this message translates to:
-  /// **'Supported autogen sources'**
+  /// **'Add from'**
   String get autogenSupportedSources;
 
   /// No description provided for @autogenGithubSource.
   ///
   /// In en, this message translates to:
-  /// **'GitHub Android APK autogen'**
+  /// **'GitHub project'**
   String get autogenGithubSource;
 
   /// No description provided for @autogenGitlabSource.
   ///
   /// In en, this message translates to:
-  /// **'GitLab Android APK autogen'**
+  /// **'GitLab project'**
   String get autogenGitlabSource;
 
   /// No description provided for @autogenForgeSourceBody.
   ///
   /// In en, this message translates to:
-  /// **'Generate an Android APK package from {forge} releases'**
+  /// **'Track an Android app published in {forge} releases'**
   String autogenForgeSourceBody(String forge);
 
   /// No description provided for @autogenInstalledSourceTitle.
   ///
   /// In en, this message translates to:
-  /// **'Installed apps autogen'**
+  /// **'Apps on this device'**
   String get autogenInstalledSourceTitle;
 
   /// No description provided for @autogenInstalledSourceBody.
   ///
   /// In en, this message translates to:
-  /// **'Scan installed apps and the F-Droid catalog to generate fallback packages'**
+  /// **'Find installed apps that UpgradeAll can keep up to date, including apps from F-Droid'**
   String get autogenInstalledSourceBody;
 
   /// No description provided for @autogenUrlLabel.
@@ -2679,7 +2667,7 @@ abstract class AppLocalizations {
   /// No description provided for @autogenForgeFormDescription.
   ///
   /// In en, this message translates to:
-  /// **'Fill in the Android package and the {forge} project to generate a package'**
+  /// **'Enter the {forge} project and the Android package name of its app.'**
   String autogenForgeFormDescription(String forge);
 
   /// No description provided for @autogenPickInstalledApp.
@@ -2745,7 +2733,7 @@ abstract class AppLocalizations {
   /// No description provided for @autogenRepoCheckNeedsInput.
   ///
   /// In en, this message translates to:
-  /// **'Enter owner and repository first'**
+  /// **'Enter the owner and repository first'**
   String get autogenRepoCheckNeedsInput;
 
   /// No description provided for @autogenRepoCheckFailed.
@@ -2775,7 +2763,7 @@ abstract class AppLocalizations {
   /// No description provided for @autogenInputIncomplete.
   ///
   /// In en, this message translates to:
-  /// **'Owner, repository, and Android package are required'**
+  /// **'Enter the owner, repository and Android package name.'**
   String get autogenInputIncomplete;
 
   /// No description provided for @autogenPreviewSummary.
@@ -4563,7 +4551,7 @@ abstract class AppLocalizations {
   /// No description provided for @autogenPreviewInstalled.
   ///
   /// In en, this message translates to:
-  /// **'Preview apps found on this device'**
+  /// **'Find apps on this device'**
   String get autogenPreviewInstalled;
 
   /// No description provided for @autogenRefreshFdroid.
@@ -4575,7 +4563,7 @@ abstract class AppLocalizations {
   /// No description provided for @autogenPreviewFdroid.
   ///
   /// In en, this message translates to:
-  /// **'Match installed apps with F-Droid'**
+  /// **'Match with F-Droid'**
   String get autogenPreviewFdroid;
 
   /// No description provided for @autogenBridgeUnavailable.
@@ -4583,12 +4571,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Adding apps automatically is not available on this connection.'**
   String get autogenBridgeUnavailable;
-
-  /// No description provided for @autogenReady.
-  ///
-  /// In en, this message translates to:
-  /// **'Ready to look for apps that can be tracked.'**
-  String get autogenReady;
 
   /// No description provided for @autogenWorking.
   ///
@@ -4607,12 +4589,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved catalog: {key}'**
   String autogenCacheKey(String key);
-
-  /// No description provided for @autogenSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'{candidates} can be added, {skipped} skipped'**
-  String autogenSummary(int candidates, int skipped);
 
   /// No description provided for @autogenScanStats.
   ///
@@ -4637,12 +4613,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Problems'**
   String get autogenDiagnostics;
-
-  /// No description provided for @autogenApplyAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Add all'**
-  String get autogenApplyAll;
 
   /// No description provided for @autogenGithubSection.
   ///
@@ -4695,7 +4665,7 @@ abstract class AppLocalizations {
   /// No description provided for @autogenConfirmTitle.
   ///
   /// In en, this message translates to:
-  /// **'Add generated apps?'**
+  /// **'Add these apps?'**
   String get autogenConfirmTitle;
 
   /// No description provided for @autogenTargetRepo.
@@ -5361,31 +5331,19 @@ abstract class AppLocalizations {
   /// No description provided for @autogenApplied.
   ///
   /// In en, this message translates to:
-  /// **'Applied {count, plural, =1{1 package} other{{count} packages}}'**
+  /// **'{count, plural, =1{1 app added} other{{count} apps added}}'**
   String autogenApplied(int count);
-
-  /// No description provided for @autogenApplyConfirmTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply generated packages?'**
-  String get autogenApplyConfirmTitle;
-
-  /// No description provided for @autogenTargetRepository.
-  ///
-  /// In en, this message translates to:
-  /// **'Target repository: {repo}'**
-  String autogenTargetRepository(String repo);
 
   /// No description provided for @autogenPackagesToWrite.
   ///
   /// In en, this message translates to:
-  /// **'Packages to write:'**
+  /// **'Apps to add:'**
   String get autogenPackagesToWrite;
 
   /// No description provided for @autogenApplyAction.
   ///
   /// In en, this message translates to:
-  /// **'Apply'**
+  /// **'Add'**
   String get autogenApplyAction;
 
   /// No description provided for @autogenSkipCovered.
@@ -5975,6 +5933,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not reach the server. Check that it is running and try again.'**
   String get webSignInUnreachable;
+
+  /// No description provided for @autogenPasteUrlBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the form from a GitHub or GitLab link'**
+  String get autogenPasteUrlBody;
+
+  /// No description provided for @addPackageUnknownBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the link, or add the app another way below.'**
+  String get addPackageUnknownBody;
 }
 
 class _AppLocalizationsDelegate

@@ -362,6 +362,9 @@ class _DashedLinePainter extends CustomPainter {
       oldDelegate.color != color;
 }
 
+/// Corner radius of cards and grouped rows (matches the card theme).
+const double kGroupRadius = 16;
+
 /// Inset rounded group of related rows, separated by hairlines
 /// (Material grouped list / Apple HIG inset grouped list).
 class GroupedCard extends StatelessWidget {
@@ -393,6 +396,47 @@ class GroupedCard extends StatelessWidget {
                 Divider(height: 1, indent: narrow ? 16 : dividerIndent),
               child,
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One row of a [GroupedCard]-style group, for lists long enough to need lazy
+/// building.
+class GroupedListItem extends StatelessWidget {
+  const GroupedListItem({
+    super.key,
+    required this.first,
+    required this.last,
+    required this.child,
+    this.dividerIndent = 56,
+  });
+
+  final bool first;
+  final bool last;
+  final Widget child;
+  final double dividerIndent;
+
+  @override
+  Widget build(BuildContext context) {
+    final narrow = narrowWindow(context);
+    const radius = Radius.circular(kGroupRadius);
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: narrow ? 4 : 16),
+      child: Material(
+        color: Theme.of(context).cardTheme.color,
+        clipBehavior: Clip.antiAlias,
+        borderRadius: BorderRadius.vertical(
+          top: first ? radius : Radius.zero,
+          bottom: last ? radius : Radius.zero,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            if (!first) Divider(height: 1, indent: narrow ? 16 : dividerIndent),
+            child,
           ],
         ),
       ),

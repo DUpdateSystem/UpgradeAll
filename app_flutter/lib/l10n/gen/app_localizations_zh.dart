@@ -309,11 +309,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String apiMissingBody(String api) {
-    return '这项信息暂时还无法显示。';
-  }
-
-  @override
   String get selectPackage => '选择一个应用查看详情';
 
   @override
@@ -457,7 +452,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get addPackageUnknown => '暂时没有来源能识别它';
+  String get addPackageUnknown => '没有来源能识别它';
 
   @override
   String get addPackageContinue => '继续';
@@ -1325,11 +1320,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get discoverOfficialConfigured => '已添加';
 
   @override
-  String discoverOfficialConfiguredBody(String alias) {
-    return '已添加为来源 $alias。';
-  }
-
-  @override
   String get discoverOfficialAdd => '添加并同步';
 
   @override
@@ -1436,24 +1426,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autogenPasteUrlQuickFill => '粘贴 URL 快速填写';
 
   @override
-  String get autogenSupportedSources => '支持的自动生成来源';
+  String get autogenSupportedSources => '添加方式';
 
   @override
-  String get autogenGithubSource => 'GitHub Android APK 自动生成';
+  String get autogenGithubSource => 'GitHub 项目';
 
   @override
-  String get autogenGitlabSource => 'GitLab Android APK 自动生成';
+  String get autogenGitlabSource => 'GitLab 项目';
 
   @override
   String autogenForgeSourceBody(String forge) {
-    return '根据 $forge Releases 生成 Android APK 软件包';
+    return '追踪在 $forge 发布的 Android 应用';
   }
 
   @override
-  String get autogenInstalledSourceTitle => '已安装应用自动生成';
+  String get autogenInstalledSourceTitle => '本机已安装的应用';
 
   @override
-  String get autogenInstalledSourceBody => '扫描已安装应用和 F-Droid 目录以生成兜底软件包';
+  String get autogenInstalledSourceBody =>
+      '查找 UpgradeAll 可以持续更新的已安装应用，包括来自 F-Droid 的应用';
 
   @override
   String get autogenUrlLabel => '项目 URL';
@@ -1463,7 +1454,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String autogenForgeFormDescription(String forge) {
-    return '填写 Android 包名和 $forge 项目以生成软件包';
+    return '填写 $forge 项目及其应用的 Android 包名。';
   }
 
   @override
@@ -1501,7 +1492,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autogenRepoNotFound => '仓库不存在';
 
   @override
-  String get autogenRepoCheckNeedsInput => '请先填写 owner 和 repository';
+  String get autogenRepoCheckNeedsInput => '请先填写所有者和仓库';
 
   @override
   String get autogenRepoCheckFailed => '无法检查仓库';
@@ -1516,7 +1507,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autogenPreview => '预览';
 
   @override
-  String get autogenInputIncomplete => 'owner、repository 和 Android 包名均为必填';
+  String get autogenInputIncomplete => '请填写所有者、仓库和 Android 包名。';
 
   @override
   String autogenPreviewSummary(int candidates, int skipped) {
@@ -2479,22 +2470,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get logLevelError => '错误';
 
   @override
-  String get autogenTitle => '自动生成应用';
+  String get autogenTitle => '自动添加应用';
 
   @override
-  String get autogenPreviewInstalled => '预览本机已安装的应用';
+  String get autogenPreviewInstalled => '查找本机应用';
 
   @override
   String get autogenRefreshFdroid => '刷新 F-Droid 目录';
 
   @override
-  String get autogenPreviewFdroid => '将已安装应用与 F-Droid 匹配';
+  String get autogenPreviewFdroid => '与 F-Droid 匹配';
 
   @override
   String get autogenBridgeUnavailable => '当前连接无法自动生成应用。';
-
-  @override
-  String get autogenReady => '准备查找可以追踪的应用。';
 
   @override
   String get autogenWorking => '处理中…';
@@ -2510,11 +2498,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String autogenSummary(int candidates, int skipped) {
-    return '可添加 $candidates 个，跳过 $skipped 个';
-  }
-
-  @override
   String autogenScanStats(int seen, int returned, int system, int self) {
     return '检查了 $seen 个应用，保留 $returned 个，跳过 $system 个系统应用和 UpgradeAll 自身（$self 个）';
   }
@@ -2527,9 +2510,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get autogenDiagnostics => '问题';
-
-  @override
-  String get autogenApplyAll => '全部添加';
 
   @override
   String get autogenGithubSection => '从 GitHub 仓库添加';
@@ -2556,7 +2536,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autogenFailed => '无法生成应用。';
 
   @override
-  String get autogenConfirmTitle => '添加生成的应用？';
+  String get autogenConfirmTitle => '添加这些应用？';
 
   @override
   String autogenTargetRepo(String repo) {
@@ -2932,18 +2912,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get autogenApplyConfirmTitle => '应用生成的软件包？';
+  String get autogenPackagesToWrite => '将添加的应用：';
 
   @override
-  String autogenTargetRepository(String repo) {
-    return '目标仓库：$repo';
-  }
-
-  @override
-  String get autogenPackagesToWrite => '将写入的软件包：';
-
-  @override
-  String get autogenApplyAction => '应用';
+  String get autogenApplyAction => '添加';
 
   @override
   String autogenSkipCovered(String repo) {
@@ -3285,4 +3257,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get webSignInUnreachable => '无法连接服务器，请确认它正在运行后重试。';
+
+  @override
+  String get autogenPasteUrlBody => '用 GitHub 或 GitLab 链接自动填写表单';
+
+  @override
+  String get addPackageUnknownBody => '请检查链接，或用下面的其他方式添加。';
 }
