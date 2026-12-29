@@ -1565,20 +1565,21 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       candidates,
       locale: localeName,
-      other: '$candidates candidates',
-      one: '1 candidate',
+      other: '$candidates apps to add',
+      one: '1 app to add',
+      zero: 'No new apps to add',
     );
     String _temp1 = intl.Intl.pluralLogic(
       skipped,
       locale: localeName,
-      other: '$skipped skipped',
-      one: '1 skipped',
+      other: ' · $skipped not added',
+      zero: '',
     );
-    return '$_temp0, $_temp1';
+    return '$_temp0$_temp1';
   }
 
   @override
-  String get autogenApply => 'Apply all candidates';
+  String get autogenApply => 'Add all listed apps';
 
   @override
   String autogenApplied(int count) {
@@ -1626,4 +1627,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get fdroidRefreshNeedsPermission =>
       'Refreshing the F-Droid catalog needs permission to use F-Droid and connect to f-droid.org.';
+
+  @override
+  String get autogenCandidatesTitle => 'Apps you can add';
 }

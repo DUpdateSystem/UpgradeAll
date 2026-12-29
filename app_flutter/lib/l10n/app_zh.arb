@@ -486,9 +486,9 @@
   "autogenPreview": "预览",
   "autogenBridgeUnavailable": "getter 自动生成桥接未连接",
   "autogenInputIncomplete": "owner、repository 和 Android 包名均为必填",
-  "autogenPreviewSummary": "{candidates} 个候选，{skipped} 个跳过",
+  "autogenPreviewSummary": "{candidates, plural, =0{没有可添加的新应用} other{可添加 {candidates} 个应用}}{skipped, plural, =0{} other{ · {skipped} 个未添加}}",
   "@autogenPreviewSummary": {"placeholders": {"candidates": {"type": "int"}, "skipped": {"type": "int"}}},
-  "autogenApply": "应用全部候选",
+  "autogenApply": "添加列出的全部应用",
   "autogenApplied": "已应用 {count} 个软件包",
   "@autogenApplied": {"placeholders": {"count": {"type": "int"}}},
   "autogenApplyConfirmTitle": "应用生成的软件包？",
@@ -502,5 +502,6 @@
   "autogenSkipOther": "已跳过",
   "autogenOpenExisting": "打开",
   "autogenTrackFailed": "无法追踪此应用，请重试。",
-  "fdroidRefreshNeedsPermission": "刷新 F-Droid 目录需要允许使用 F-Droid 并连接 f-droid.org。"
+  "fdroidRefreshNeedsPermission": "刷新 F-Droid 目录需要允许使用 F-Droid 并连接 f-droid.org。",
+  "autogenCandidatesTitle": "可添加的应用"
 }

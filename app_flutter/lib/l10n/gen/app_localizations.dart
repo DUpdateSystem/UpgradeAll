@@ -2757,13 +2757,13 @@ abstract class AppLocalizations {
   /// No description provided for @autogenPreviewSummary.
   ///
   /// In en, this message translates to:
-  /// **'{candidates, plural, =1{1 candidate} other{{candidates} candidates}}, {skipped, plural, =1{1 skipped} other{{skipped} skipped}}'**
+  /// **'{candidates, plural, =0{No new apps to add} =1{1 app to add} other{{candidates} apps to add}}{skipped, plural, =0{} other{ · {skipped} not added}}'**
   String autogenPreviewSummary(int candidates, int skipped);
 
   /// No description provided for @autogenApply.
   ///
   /// In en, this message translates to:
-  /// **'Apply all candidates'**
+  /// **'Add all listed apps'**
   String get autogenApply;
 
   /// No description provided for @autogenApplied.
@@ -2831,6 +2831,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Refreshing the F-Droid catalog needs permission to use F-Droid and connect to f-droid.org.'**
   String get fdroidRefreshNeedsPermission;
+
+  /// No description provided for @autogenCandidatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps you can add'**
+  String get autogenCandidatesTitle;
 }
 
 class _AppLocalizationsDelegate

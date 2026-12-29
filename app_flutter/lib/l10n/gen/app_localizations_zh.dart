@@ -1496,11 +1496,23 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String autogenPreviewSummary(int candidates, int skipped) {
-    return '$candidates 个候选，$skipped 个跳过';
+    String _temp0 = intl.Intl.pluralLogic(
+      candidates,
+      locale: localeName,
+      other: '可添加 $candidates 个应用',
+      zero: '没有可添加的新应用',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: ' · $skipped 个未添加',
+      zero: '',
+    );
+    return '$_temp0$_temp1';
   }
 
   @override
-  String get autogenApply => '应用全部候选';
+  String get autogenApply => '添加列出的全部应用';
 
   @override
   String autogenApplied(int count) {
@@ -1541,4 +1553,7 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get fdroidRefreshNeedsPermission =>
       '刷新 F-Droid 目录需要允许使用 F-Droid 并连接 f-droid.org。';
+
+  @override
+  String get autogenCandidatesTitle => '可添加的应用';
 }

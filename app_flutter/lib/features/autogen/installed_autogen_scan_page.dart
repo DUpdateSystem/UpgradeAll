@@ -334,7 +334,7 @@ class _InstalledAutogenScanPageState extends State<InstalledAutogenScanPage> {
                 ),
               ),
             const SizedBox(height: 16),
-            Text('Candidates', style: Theme.of(context).textTheme.titleMedium),
+            Text(l10n.autogenCandidatesTitle, style: Theme.of(context).textTheme.titleMedium),
             ListView.builder(
               key: AppKeys.installedAutogenCandidatesList,
               shrinkWrap: true,
@@ -394,7 +394,7 @@ class _InstalledAutogenScanPageState extends State<InstalledAutogenScanPage> {
                   ? null
                   : _confirmAndApplyInstalledAutogen,
               icon: const Icon(Icons.check),
-              label: const Text('Apply all candidates'),
+              label: Text(l10n.autogenApply),
             ),
           ],
           if (applyResult != null) ...<Widget>[

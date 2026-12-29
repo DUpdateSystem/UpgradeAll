@@ -86,7 +86,8 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(AutogenSkipKeys.open(coveredId)), findsOneWidget);
-    expect(find.text('0 candidates, 1 skipped'), findsOneWidget);
+    expect(find.text('No new apps to add · 1 not added'), findsOneWidget);
+    expect(find.textContaining('candidates'), findsNothing);
     expect(find.textContaining('/data/user/0/'), findsNothing);
   });
 
