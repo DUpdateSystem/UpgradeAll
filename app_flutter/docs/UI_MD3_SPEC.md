@@ -130,6 +130,12 @@ Require the user to check both fingerprints before enabling **Confirm pairing**.
 the address form and sends no permission selection. A confirmed reconnect skips review. A mismatch
 requires a separate identity check, not another automatic prompt. The production transport is still off.
 
+**Stored pairings:** After first confirmation or a verified reconnect, reload the local device list once.
+Show one row per paired UUID with **Paired · Connection unknown**. Show each manual address with its
+own edit and remove actions. Removing an address keeps the pairing. A passive peer can have no address.
+Do not create a connected endpoint from a stored record. If the read fails, keep the previous list and
+show the load error without asking for confirmation again.
+
 **Planned, after secure sessions are enabled:** Add starts pairing. If the device is offline,
 show an error and offer **Save for later** without saving automatically.
 While Getter runs, it retries known offline nodes every 30 seconds. When a pending node becomes

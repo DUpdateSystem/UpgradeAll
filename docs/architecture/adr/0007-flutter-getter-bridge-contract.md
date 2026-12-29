@@ -111,9 +111,9 @@ Only `LocalGetterRpcClient` can request these additional `local.settings` action
 | --- | --- | --- |
 | `pairing_permissions` | Optional `permissions` array for one preview | Return `available` and preselected `permissions` without writing |
 | `set_pairing_permissions` | Required `permissions` array | Replace only the local preset and return the same shape |
-| `peer_list` | Optional `legacy` array of `{name, endpoint}` | List pending peers, or import legacy entries once and list them |
+| `peer_list` | Optional `legacy` array of `{name, endpoint}` | List pending and paired devices, optionally importing legacy addresses once |
 | `peer_save` | `address`, optional `name`, optional local `key` for edits, `force` (default false), optional `permissions` for ordinary add only | Ordinary add requires pairing. Explicit save for later or editing an existing seed uses `force: true` |
-| `peer_remove` | `key` | Remove only this local entry |
+| `peer_remove` | `key` | Remove one manual address or pending entry. Keep any binding and its permissions |
 | `peer_decide` | `pairing_id`, with both `peer_fingerprint` and `permissions` to confirm, or neither to cancel | Answer only the pending prompt for this local connection |
 
 UPA and [Getter CLI](../../../core-getter/src/main/rust/getter/docs/adr/0006-package-centric-cli-command-contract.md#pairing-permission-presets) use the same local defaults. `inventory`, `cache`, `forward` and `control` start checked. An explicit `[]` means none. A preset never grants access or changes existing grants. UPA sends the address first, without requesting the preset separately.
@@ -124,7 +124,9 @@ The bridge reserves errors for unreachable (`-32010`), identity mismatch (`-3201
 
 The production bridge still reports pairing unavailable and rejects decisions without a live prompt. The host-only TLS test verifies first contact and `Admission::Bound` on reconnect. The Flutter test supplies a mock `{paired:true}` reconnect response. A separate local-settings test injects the unreachable error; it does not dial a device.
 
-Successful list, address-only save, edit and remove operations return `{legacy_imported, peers: [{key, id: null, name, seeds}]}`. `seeds` has one canonical address or is empty when a legacy address needs correction. Getter returns `-32602` for invalid input, `-32603` for storage errors and `-32001` when pairing is unavailable. UPA must not retry with `force: true` unless the user chooses **Save for later**.
+Successful list, address-only save, edit and remove operations return `{legacy_imported, peers}`. A pending row has `{key, id: null, name, seeds}`. Its `seeds` contains one canonical address or is empty when a legacy address needs correction. A paired row has `{key, id, name, seeds, permissions, manual: [{key, name, address}]}`. The UUID and local permissions come from the active binding. An empty permission array grants nothing. Only the keys in `manual` select editable addresses on a paired device. A passive peer can have none.
+
+After `{paired:true}` on add or confirmation, UPA requests `peer_list` once from the same local Getter. It does not infer connectivity or create a package endpoint. A failed refresh retains the previous list, reports a load error and does not request another decision. Getter returns `-32602` for invalid input, `-32603` for storage errors and `-32001` when pairing is unavailable. UPA must not retry with `force: true` unless the user chooses **Save for later**.
 
 On startup UPA first reads the registry. If `legacy_imported` is false and the Android host supplies records, UPA passes only names and endpoints to Getter. The `devices.remote.list` host call with `migration: true` returns the original `remote_devices` string as `devices_json` without checking token presence. Dart strictly decodes the array of `{id, name, endpoint}` records before forwarding names and endpoints. The older call without the flag keeps its existing response. An unavailable host or a failed read does not complete migration. A successful empty list does. A malformed list causes a load error and UPA retries on the next startup. Neither a saved token nor the old `remote_N` key becomes a peer credential. The old preferences remain unchanged for rollback. Pending rows appear in Sources and Settings, never as active adapters or local fallback data in Updates or Library. See [Getter ADR-0004](../../../core-getter/src/main/rust/getter/docs/adr/0004-sqlite-main-db-and-cache-db.md#pending-device-addresses).
 
