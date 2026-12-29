@@ -1287,5 +1287,9 @@
   },
   "updateCheckDownloadReady": "已准备好下载更新",
   "updateCheckUpToDate": "已是最新版本",
-  "updateCheckNoCandidates": "暂未找到可下载的版本"
+  "updateCheckNoCandidates": "暂未找到可下载的版本",
+  "permissionsRequiredCount": "需要授予 {count} 项权限",
+  "@permissionsRequiredCount": {"placeholders": {"count": {"type": "int"}}},
+  "detailPermissionCheckError": "检查更新前需要授予权限：{permissions}。请点按下方横幅允许。",
+  "@detailPermissionCheckError": {"placeholders": {"permissions": {"type": "String"}}}
 }

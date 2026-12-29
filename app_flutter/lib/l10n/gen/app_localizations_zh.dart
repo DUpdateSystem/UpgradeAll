@@ -3266,4 +3266,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get updateCheckNoCandidates => '暂未找到可下载的版本';
+
+  @override
+  String permissionsRequiredCount(int count) {
+    return '需要授予 $count 项权限';
+  }
+
+  @override
+  String detailPermissionCheckError(String permissions) {
+    return '检查更新前需要授予权限：$permissions。请点按下方横幅允许。';
+  }
 }

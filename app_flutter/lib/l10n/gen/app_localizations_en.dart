@@ -3622,4 +3622,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateCheckNoCandidates => 'No downloadable version found';
+
+  @override
+  String permissionsRequiredCount(int count) {
+    return '$count permissions required';
+  }
+
+  @override
+  String detailPermissionCheckError(String permissions) {
+    return 'Permissions required before checking: $permissions. Tap the banner below to allow.';
+  }
 }

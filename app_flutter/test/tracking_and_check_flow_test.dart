@@ -61,7 +61,7 @@ void main() {
 
       // Initial Updates row shows stale permission diagnostic.
       expect(
-        find.textContaining('This app needs internet access to check for updates.'),
+        find.textContaining('Permission required: Use of the github source'),
         findsOneWidget,
       );
 
@@ -81,7 +81,7 @@ void main() {
       expect(find.byKey(AppKeys.downloadsRoute), findsNothing);
       expect(find.text('2.3.15'), findsWidgets);
       expect(
-        find.textContaining('This app needs internet access to check for updates.'),
+        find.textContaining('Permission required: Use of the github source'),
         findsNothing,
       );
       expect(
@@ -93,7 +93,7 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
       expect(
-        find.textContaining('This app needs internet access to check for updates.'),
+        find.textContaining('Permission required: Use of the github source'),
         findsNothing,
       );
 

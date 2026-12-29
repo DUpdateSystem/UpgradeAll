@@ -5945,6 +5945,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No downloadable version found'**
   String get updateCheckNoCandidates;
+
+  /// No description provided for @permissionsRequiredCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} permissions required'**
+  String permissionsRequiredCount(int count);
+
+  /// No description provided for @detailPermissionCheckError.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions required before checking: {permissions}. Tap the banner below to allow.'**
+  String detailPermissionCheckError(String permissions);
 }
 
 class _AppLocalizationsDelegate

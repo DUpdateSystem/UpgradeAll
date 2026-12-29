@@ -78,6 +78,8 @@ class _PackageDetailViewState extends State<PackageDetailView> {
   /// Snapshot copy reloaded after the user grants a missing permission.
   bool _authorizing = false;
 
+  List<String> _missingFromCheckError = const <String>[];
+
   AppSummary get _currentApp => _refreshedApp ?? widget.app;
 
   String? get _pin => _pinOverridden ? _localPin : _currentApp.pinVersion;
@@ -93,6 +95,8 @@ class _PackageDetailViewState extends State<PackageDetailView> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _insight ??= _insightSource?.loadPackageInsight(widget.app.id);
+    final services = AppServices.of(context);
+    services.grants.ensureCatalog(services.getter).catchError((_) {});
   }
 
   @override
@@ -106,6 +110,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       _refreshedApp = null;
       _checkedUpdate = null;
       _pendingAction = null;
+      _missingFromCheckError = const <String>[];
       _insight = _insightSource?.loadPackageInsight(widget.app.id);
     }
   }
@@ -262,9 +267,20 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       });
     } catch (error) {
       if (!mounted) return;
+      final raw = error.toString();
+      final missingIds = parsePermissionRequiredIds(raw);
       setState(() {
         _status = null;
-        _error = userFacingDetail(l10n, error.toString());
+        if (missingIds != null && missingIds.isNotEmpty) {
+          _missingFromCheckError = missingIds;
+          final sep = l10n.localeName.startsWith('zh') ? '、' : ', ';
+          final names = missingIds
+              .map((id) => permissionDisplayName(id, l10n))
+              .join(sep);
+          _error = l10n.detailPermissionCheckError(names);
+        } else {
+          _error = userFacingDetail(l10n, raw);
+        }
       });
     } finally {
       if (mounted) setState(() => _checkingUpdate = false);
@@ -349,6 +365,17 @@ class _PackageDetailViewState extends State<PackageDetailView> {
   /// Tapping the permission banner: if internet access for app scripts is
   /// still missing, ask with the ADR-0015 confirmation sheet and grant it;
   /// otherwise open the permissions page.
+  List<PendingGrant> _pendingGrantsFor(
+    SourcePermissionGrantStore grants,
+    AppSummary app,
+  ) => grants.pendingGrantsForPackage(
+    packageId: app.id,
+    packageName: app.name,
+    hasFreeNetworkWarning: app.hasFreeNetworkWarning,
+    diagnosticMessages: app.diagnostics.map((d) => d.message),
+    extraRequiredIds: _missingFromCheckError,
+  );
+
   Future<void> _authorizeNetwork() async {
     final services = AppServices.of(context);
     final grants = services.grants;
@@ -358,25 +385,32 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       if (grants.hasRpc) await grants.refresh();
     } catch (_) {}
     if (!mounted) return;
-    const id = SourcePermissionIds.network;
-    if (grants.isPermissionGranted(id)) {
+    final app = _currentApp;
+    final pending = _pendingGrantsFor(grants, app);
+    if (pending.isEmpty) {
       await Navigator.of(context).push<void>(
         MaterialPageRoute<void>(
           builder: (_) => const PermissionsManagementPage(),
         ),
       );
+      if (!mounted) return;
+      setState(() {
+        _error = null;
+        _missingFromCheckError = const <String>[];
+      });
+      await _reloadSnapshotAndApp();
       return;
     }
-    final ok = await confirmPermissionGrants(context, <PendingGrant>[
-      PendingGrant(
-        sectionId: widget.app.id,
-        sectionTitle: widget.app.name,
-        permissionId: id,
-      ),
-    ]);
+    final ok = await confirmPermissionGrants(context, pending);
     if (!ok || !mounted) return;
     try {
-      await grants.grantPermission(id);
+      await grants.apply(pending);
+      if (!mounted) return;
+      setState(() {
+        _error = null;
+        _missingFromCheckError = const <String>[];
+      });
+      await _reloadSnapshotAndApp();
       if (!mounted) return;
       ShellScope.read(context).reloadSnapshot();
       ScaffoldMessenger.of(
@@ -398,6 +432,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
     final app = _currentApp;
     final getter = AppServices.of(context).getter;
     final missingPermissions = permissionRequiredIdsOfApp(app);
+    final grants = AppServices.of(context).grants;
     final pinWriter = getter is TrackedPackagePolicyWriter
         ? getter as TrackedPackagePolicyWriter
         : null;
@@ -675,9 +710,21 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                     ),
                   ),
                 ),
-              )
-            else if (app.hasFreeNetworkWarning)
-              _PermissionBanner(app: app, onAuthorize: _authorizeNetwork),
+              ),
+            ListenableBuilder(
+                listenable: grants,
+                builder: (context, _) {
+                  final pending = _pendingGrantsFor(grants, app);
+                  if (!app.hasFreeNetworkWarning && pending.isEmpty) {
+                    return const SizedBox.shrink();
+                  }
+                  return _PermissionBanner(
+                    app: app,
+                    pending: pending,
+                    onAuthorize: _authorizeNetwork,
+                  );
+                },
+              ),
             if (appProblemDiagnostics(app).isNotEmpty) ...<Widget>[
               SectionHeader(l10n.detailDiagnostics),
               for (final diagnostic in appProblemDiagnostics(app))
@@ -1016,53 +1063,57 @@ class _InsightSections extends StatelessWidget {
 
 /// Tappable permission banner on the package detail page.
 class _PermissionBanner extends StatelessWidget {
-  const _PermissionBanner({required this.app, required this.onAuthorize});
+  const _PermissionBanner({
+    required this.app,
+    required this.pending,
+    required this.onAuthorize,
+  });
 
   final AppSummary app;
+  final List<PendingGrant> pending;
   final Future<void> Function() onAuthorize;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final grants = AppServices.of(context).grants;
-    return ListenableBuilder(
-      listenable: grants,
-      builder: (context, _) {
-        final granted = grants.isPermissionGranted(SourcePermissionIds.network);
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: Card(
-            color: scheme.tertiaryContainer,
-            clipBehavior: Clip.antiAlias,
-            child: ListTile(
-              key: AppKeys.detailPermissionBanner,
-              leading: narrowWindow(context)
-                  ? null
-                  : Icon(
-                      granted ? Icons.verified_user_outlined : Icons.public,
-                      color: scheme.onTertiaryContainer,
-                    ),
-              title: Text(
-                granted
-                    ? l10n.permissionBannerGranted
-                    : l10n.networkAccessRequired,
-              ),
-              subtitle: Text(
-                granted
-                    ? l10n.permissionBannerManage
-                    : '${l10n.permissionAllowNetworkBody} ${l10n.permissionBannerTapHint}',
-              ),
-              textColor: scheme.onTertiaryContainer,
-              trailing: Icon(
-                Icons.chevron_right,
-                color: scheme.onTertiaryContainer,
-              ),
-              onTap: onAuthorize,
-            ),
+    final granted = pending.isEmpty;
+    final singleNetworkOnly =
+        pending.length == 1 &&
+        pending.single.permissionId == SourcePermissionIds.network;
+    final title = granted
+        ? l10n.permissionBannerGranted
+        : singleNetworkOnly
+        ? l10n.networkAccessRequired
+        : l10n.permissionsRequiredCount(pending.length);
+    final subtitle = granted
+        ? l10n.permissionBannerManage
+        : singleNetworkOnly
+        ? '${l10n.permissionAllowNetworkBody} ${l10n.permissionBannerTapHint}'
+        : '${pending.map((p) => permissionDisplayName(p.permissionId, l10n)).join(' · ')} · ${l10n.permissionBannerTapHint}';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Card(
+        color: scheme.tertiaryContainer,
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          key: AppKeys.detailPermissionBanner,
+          leading: narrowWindow(context)
+              ? null
+              : Icon(
+                  granted ? Icons.verified_user_outlined : Icons.public,
+                  color: scheme.onTertiaryContainer,
+                ),
+          title: Text(title),
+          subtitle: Text(subtitle),
+          textColor: scheme.onTertiaryContainer,
+          trailing: Icon(
+            Icons.chevron_right,
+            color: scheme.onTertiaryContainer,
           ),
-        );
-      },
+          onTap: onAuthorize,
+        ),
+      ),
     );
   }
 }
