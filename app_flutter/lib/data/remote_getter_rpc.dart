@@ -57,7 +57,8 @@ class RemoteGetterRpcClient implements GetterRpcClient {
   RemoteGetterRpcClient(
     this.endpoint, {
     this.tokenProvider,
-    this.timeout = const Duration(seconds: 8),
+    this.timeout = const Duration(seconds: 30),
+    this.timeoutProvider,
   });
 
   final RemoteEndpoint endpoint;
@@ -65,6 +66,11 @@ class RemoteGetterRpcClient implements GetterRpcClient {
   /// Supplies the optional bearer token (HTTP endpoints only).
   final Future<String?> Function()? tokenProvider;
   final Duration timeout;
+
+  /// Optional dynamic timeout supplier (e.g. user-configured HTTP timeout in Settings).
+  final Duration Function()? timeoutProvider;
+
+  Duration get effectiveTimeout => timeoutProvider?.call() ?? timeout;
 
   int _nextId = 1;
 
@@ -161,11 +167,15 @@ class RemoteProbeResult {
     required this.reachable,
     this.trackedCount,
     this.message,
+    this.errorCode,
+    this.worldListResult,
   });
 
   final bool reachable;
   final int? trackedCount;
   final String? message;
+  final int? errorCode;
+  final Map<String, Object?>? worldListResult;
 }
 
 /// Calls `world.list` to check that the endpoint is a reachable getter.
@@ -176,9 +186,14 @@ Future<RemoteProbeResult> probeRemoteGetter(GetterRpcClient client) async {
     return RemoteProbeResult(
       reachable: true,
       trackedCount: entries is List ? entries.length : 0,
+      worldListResult: result,
     );
   } on GetterRpcException catch (error) {
-    return RemoteProbeResult(reachable: false, message: error.message);
+    return RemoteProbeResult(
+      reachable: false,
+      message: error.message,
+      errorCode: error.code,
+    );
   } catch (error) {
     return RemoteProbeResult(reachable: false, message: error.toString());
   }

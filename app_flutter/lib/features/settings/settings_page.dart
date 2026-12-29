@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
 import '../../app/app_settings.dart';
 import '../../app/services.dart';
+import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
@@ -204,6 +206,10 @@ class SettingsPage extends StatelessWidget {
                 title: Text(l10n.logs),
                 onTap: () => push(const LogsPage()),
               ),
+              if (services.getter is HttpTimeoutConfigurable)
+                _HttpTimeoutSettingTile(
+                  configurable: services.getter as HttpTimeoutConfigurable,
+                ),
               SectionHeader(l10n.settingsAbout),
               ListTile(
                 leading: const Icon(Icons.info_outline),
@@ -213,6 +219,121 @@ class SettingsPage extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+
+class _HttpTimeoutSettingTile extends StatefulWidget {
+  const _HttpTimeoutSettingTile({required this.configurable});
+
+  final HttpTimeoutConfigurable configurable;
+
+  @override
+  State<_HttpTimeoutSettingTile> createState() =>
+      _HttpTimeoutSettingTileState();
+}
+
+class _HttpTimeoutSettingTileState extends State<_HttpTimeoutSettingTile> {
+  static const List<int> _snapPoints = <int>[15, 30, 60];
+  late int _seconds = widget.configurable.httpTimeoutSeconds.clamp(1, 3600);
+  late final TextEditingController _controller = TextEditingController(
+    text: _seconds.toString(),
+  );
+  String? _errorText;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  int _applySnap(double raw) {
+    final rounded = raw.round().clamp(1, 60);
+    for (final snap in _snapPoints) {
+      if ((rounded - snap).abs() <= 2) return snap;
+    }
+    return rounded;
+  }
+
+  void _commit(int value, {bool updateText = true}) {
+    widget.configurable.setHttpTimeoutSeconds(value);
+    setState(() {
+      _seconds = value;
+      _errorText = null;
+      if (updateText) {
+        _controller.text = value.toString();
+      }
+    });
+  }
+
+  void _onTextChanged(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) {
+      setState(() => _errorText = '>= 1');
+      return;
+    }
+    final parsed = int.tryParse(trimmed);
+    if (parsed == null || parsed < 1) {
+      setState(() => _errorText = '>= 1');
+      return;
+    }
+    _commit(parsed, updateText: false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isZh = Localizations.localeOf(context).languageCode == 'zh';
+    final title = isZh ? 'HTTP 请求超时' : 'HTTP request timeout';
+    final subtitle = isZh
+        ? '弱网下可调大超时（秒，整数 ≥ 1，常用 15 / 30 / 60s）'
+        : 'Request timeout in seconds (integer >= 1; snaps at 15 / 30 / 60s)';
+
+    return ListTile(
+      key: const ValueKey<String>('settings-http-timeout-tile'),
+      leading: const Icon(Icons.timer_outlined),
+      title: Text(title),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(subtitle),
+          const SizedBox(height: 8),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Slider(
+                  key: const ValueKey<String>('settings-http-timeout-slider'),
+                  value: _seconds.clamp(1, 60).toDouble(),
+                  min: 1,
+                  max: 60,
+                  divisions: 59,
+                  label: '${_seconds.clamp(1, 60)}s',
+                  onChanged: (value) => _commit(_applySnap(value)),
+                ),
+              ),
+              const SizedBox(width: 12),
+              SizedBox(
+                width: 84,
+                child: TextField(
+                  key: const ValueKey<String>('settings-http-timeout-input'),
+                  controller: _controller,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: <TextInputFormatter>[
+                    FilteringTextInputFormatter.digitsOnly,
+                  ],
+                  decoration: InputDecoration(
+                    isDense: true,
+                    suffixText: 's',
+                    errorText: _errorText,
+                    border: const OutlineInputBorder(),
+                  ),
+                  onChanged: _onTextChanged,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

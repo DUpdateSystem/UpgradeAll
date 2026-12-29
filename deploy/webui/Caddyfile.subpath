@@ -23,14 +23,18 @@ upgradeall.example.com {
         }
 
         # Entrypoints & manifests: always revalidate so new releases reach users immediately
-        @entrypoints path / /index.html /flutter_bootstrap.js /sw.js /manifest.json /precache_manifest.json /version.json
+        @entrypoints path / /index.html /flutter_bootstrap.js /sw.js /manifest.json /precache_manifest.json /resume_manifest.json /version.json
         header @entrypoints Cache-Control "no-cache"
 
         # Content-hashed Flutter assets (main.dart.<hash>.wasm/js/mjs, hashed assets/*)
-        @hashed path_regexp hashed \.[0-9a-f]{8,}\.(js|mjs|wasm|json|bin|otf|ttf)$
+        @hashed path_regexp hashed \.[0-9a-f]{8,}\.(js|mjs|wasm|json|bin|otf|ttf|woff2)$
         header @hashed Cache-Control "public, max-age=31536000, immutable"
 
-        # Locally bundled CanvasKit is not content-hashed; use revalidation/short TTL, not immutable
+        # Versioned immutable raw sidecars & assets
+    @versioned path /_v/* /v/*
+    header @versioned Cache-Control "public, max-age=31536000, immutable"
+
+    # Locally bundled CanvasKit is not content-hashed; use revalidation/short TTL, not immutable
         @canvaskit path /canvaskit/*
         header @canvaskit Cache-Control "public, no-cache"
 

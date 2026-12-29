@@ -15,6 +15,9 @@ abstract interface class WebSessionStorage {
   String? readCachedSnapshotJson();
   void writeCachedSnapshotJson(String json);
   void clearCachedSnapshot();
+
+  int? readHttpTimeoutSeconds();
+  void writeHttpTimeoutSeconds(int seconds);
 }
 
 WebSessionStorage createDefaultWebSessionStorage() =>
@@ -24,6 +27,7 @@ WebSessionStorage createDefaultWebSessionStorage() =>
 class InMemoryWebSessionStorage implements WebSessionStorage {
   String? _token;
   String? _snapshotJson;
+  int? _httpTimeoutSeconds;
 
   @override
   String? readToken() => _token;
@@ -42,6 +46,12 @@ class InMemoryWebSessionStorage implements WebSessionStorage {
 
   @override
   void clearCachedSnapshot() => _snapshotJson = null;
+
+  @override
+  int? readHttpTimeoutSeconds() => _httpTimeoutSeconds;
+
+  @override
+  void writeHttpTimeoutSeconds(int seconds) => _httpTimeoutSeconds = seconds;
 }
 
 /// Returns the document base URI (`document.baseURI` on web, respecting

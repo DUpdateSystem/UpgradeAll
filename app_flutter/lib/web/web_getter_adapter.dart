@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import '../data/getter_rpc.dart';
@@ -45,14 +46,33 @@ RemoteEndpoint defaultSameOriginRpcEndpoint([Uri? baseUri]) {
 ///   banner rather than silently masking failures.
 /// - Unsupported Android/local-only operations fail honestly with
 ///   [GetterBridgeException] or [UnsupportedError].
+const int defaultWebHttpTimeoutSeconds = 30;
+
+const Set<String> _idempotentReadMethods = <String>{
+  'world.list',
+  'repo.list',
+  'repo.packages',
+  'permissions.list',
+  'package.check_update',
+};
+
 class WebGetterAdapter
-    implements GetterAdapter, GetterRpcClient, CachedSnapshotProvider {
+    implements
+        GetterAdapter,
+        GetterRpcClient,
+        CachedSnapshotProvider,
+        HttpTimeoutConfigurable {
   WebGetterAdapter({
     required this.client,
     required this.storage,
     required this.displayName,
     this.onUnauthorized,
-  }) {
+    Map<String, Object?>? initialWorldResult,
+    this.retryBackoff = const <Duration>[
+      Duration(milliseconds: 400),
+      Duration(milliseconds: 1200),
+    ],
+  }) : _pendingInitialWorldResult = initialWorldResult {
     final cached = readCachedSnapshot();
     if (cached != null) {
       for (final app in cached.apps) {
@@ -71,12 +91,25 @@ class WebGetterAdapter
   final String displayName;
   final void Function()? onUnauthorized;
 
+  final List<Duration> retryBackoff;
+  Map<String, Object?>? _pendingInitialWorldResult;
   bool _cacheCleared = false;
   Future<GetterSnapshot>? _inFlightSnapshot;
+  final Map<String, Future<Object?>> _inFlightReads = <String, Future<Object?>>{};
   List<RepositorySummary> _lastRepositories = const <RepositorySummary>[];
   List<TrackedPackageSummary> _lastTrackedPackages =
       const <TrackedPackageSummary>[];
   final Map<String, String> _checkedLatestVersions = <String, String>{};
+
+  @override
+  int get httpTimeoutSeconds =>
+      storage.readHttpTimeoutSeconds() ?? defaultWebHttpTimeoutSeconds;
+
+  @override
+  void setHttpTimeoutSeconds(int seconds) {
+    if (seconds < 1) return;
+    storage.writeHttpTimeoutSeconds(seconds);
+  }
 
   @override
   bool get supportsLegacyRoomImport => false;
@@ -286,19 +319,83 @@ class WebGetterAdapter
     RuntimeTaskCleanMode mode = RuntimeTaskCleanMode.defaultMode,
   }) async => const <RuntimeTaskSnapshot>[];
 
+  bool _isRetryableRpcError(Object error) {
+    if (error is TimeoutException) return true;
+    if (error is GetterRpcException) {
+      // Never retry auth (401/403) or client/method errors (-32600..-32602).
+      if (error.code == -32001 || error.code == -32003) return false;
+      if (error.code == -32600 || error.code == -32601 || error.code == -32602) {
+        return false;
+      }
+      return error.code == -32603;
+    }
+    return false;
+  }
+
+  String _canonicalReadKey(String method, Map<String, Object?> params) {
+    if (params.isEmpty) return method;
+    final keys = params.keys.toList()..sort();
+    final ordered = <String, Object?>{for (final k in keys) k: params[k]};
+    return '$method::${jsonEncode(ordered)}';
+  }
+
+  Future<Object?> _callWithOptionalRetry(
+    String method,
+    Map<String, Object?> params, {
+    required bool isIdempotentRead,
+  }) async {
+    var attempt = 0;
+    while (true) {
+      try {
+        return await client.jsonRpc(method, params);
+      } on GetterRpcException catch (error) {
+        if (error.code == -32001) {
+          onUnauthorized?.call();
+          rethrow;
+        }
+        if (!isIdempotentRead ||
+            !_isRetryableRpcError(error) ||
+            attempt >= retryBackoff.length) {
+          rethrow;
+        }
+      } catch (error) {
+        if (!isIdempotentRead ||
+            !_isRetryableRpcError(error) ||
+            attempt >= retryBackoff.length) {
+          rethrow;
+        }
+      }
+      final delay = retryBackoff[attempt++];
+      if (delay > Duration.zero) {
+        await Future<void>.delayed(delay);
+      }
+    }
+  }
+
   @override
   Future<Object?> jsonRpc(
     String method, [
     Map<String, Object?> params = const <String, Object?>{},
-  ]) async {
-    try {
-      return await client.jsonRpc(method, params);
-    } on GetterRpcException catch (error) {
-      if (error.code == -32001) {
-        onUnauthorized?.call();
-      }
-      rethrow;
+  ]) {
+    final isRead = _idempotentReadMethods.contains(method);
+    if (!isRead) {
+      // Never auto-retry mutations; invalidate in-flight read deduplication
+      // so the next read reconciles true server state even if a response drops.
+      return _callWithOptionalRetry(method, params, isIdempotentRead: false)
+          .whenComplete(_inFlightReads.clear);
     }
+    final key = _canonicalReadKey(method, params);
+    final existing = _inFlightReads[key];
+    if (existing != null) return existing;
+    final future = _callWithOptionalRetry(
+      method,
+      params,
+      isIdempotentRead: true,
+    ).whenComplete(() {
+      _inFlightReads.remove(key);
+    });
+    _inFlightReads[key] = future;
+    return future;
   }
 
   Future<Map<String, Object?>> _rpcMap(
@@ -416,15 +513,27 @@ class WebGetterAdapter
   }
 
   Future<GetterSnapshot> _fetchSnapshot() async {
+    final initialWorld = _pendingInitialWorldResult;
+    _pendingInitialWorldResult = null;
+
+    var repoListFailedTransiently = false;
     final results = await Future.wait<Map<String, Object?>>(<
       Future<Map<String, Object?>>
     >[
-      _rpcMap('world.list'),
+      if (initialWorld != null)
+        Future<Map<String, Object?>>.value(initialWorld)
+      else
+        _rpcMap('world.list'),
       _rpcMap('repo.list').catchError((Object err) {
         if (err is GetterRpcException && err.code == -32001) {
           throw err;
         }
-        // Gracefully tolerate older servers without repo.list by returning empty.
+        if (err is GetterRpcException && err.code == -32601) {
+          // Older server without repo.list method.
+          return const <String, Object?>{'repositories': <Object?>[]};
+        }
+        // Transient network/timeout/5xx failure: never wipe cached repositories.
+        repoListFailedTransiently = true;
         return const <String, Object?>{'repositories': <Object?>[]};
       }),
     ]);
@@ -432,7 +541,12 @@ class WebGetterAdapter
     final worldResult = results[0];
     final repoResult = results[1];
 
-    final repositories = _parseRepositories(repoResult['repositories']);
+    final repositories = repoListFailedTransiently
+        ? (_lastRepositories.isNotEmpty
+            ? _lastRepositories
+            : (readCachedSnapshot()?.repositories ??
+                const <RepositorySummary>[]))
+        : _parseRepositories(repoResult['repositories']);
     final displayNames = <String, String>{};
     final worldEntries = worldResult['entries'];
     if (worldEntries is List &&

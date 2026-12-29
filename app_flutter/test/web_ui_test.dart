@@ -322,4 +322,116 @@ void main() {
     expect(storage.readCachedSnapshotJson(), isNull);
     expect(find.byKey(const ValueKey<String>('web-token-field')), findsOneWidget);
   });
+
+  testWidgets(
+    'WebSessionGate renders cached snapshot offline on reload and preserves token on network/403 errors',
+    (tester) async {
+      final storage = InMemoryWebSessionStorage()
+        ..writeToken('good-token')
+        ..writeCachedSnapshotJson(
+          '{"cachedAt":"2026-12-29T00:00:00Z","apps":[{"id":"github/UpgradeAll","name":"UpgradeAll"}],"repositories":[{"id":"official","priority":10}]}',
+        );
+      final client = _FakeWebRpcClient(validToken: 'good-token', token: 'good-token')
+        ..failWorldList = true;
+
+      await tester.pumpWidget(
+        WebSessionGate(
+          endpoint: RemoteEndpoint(host: '127.0.0.1', port: 7420, httpUri: Uri.parse('http://127.0.0.1:7420/rpc')),
+          storage: storage,
+          clientFactory: (_, _) => client,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // App renders cached snapshot immediately even though world.list failed.
+      expect(find.text('UpgradeAll'), findsWidgets);
+      // Saved token is preserved (not cleared on network failure).
+      expect(storage.readToken(), 'good-token');
+      // Cached snapshot is preserved too.
+      expect(storage.readCachedSnapshotJson(), isNotNull);
+    },
+  );
+
+  test(
+    'WebGetterAdapter preserves cached repos on transient repo.list failure, retries idempotent reads, and never retries mutations',
+    () async {
+      final storage = InMemoryWebSessionStorage()
+        ..writeCachedSnapshotJson(
+          '{"cachedAt":"2026-12-29T00:00:00Z","apps":[],"repositories":[{"id":"official","priority":10}]}',
+        );
+      var worldCalls = 0;
+      var repoListCalls = 0;
+      var addCalls = 0;
+      var unauthorizedFired = false;
+
+      final fakeClient = _CallbackRpcClient((method, params) async {
+        if (method == 'world.list') {
+          worldCalls++;
+          if (worldCalls == 1) {
+            throw const GetterRpcException(code: -32603, message: 'transient timeout');
+          }
+          return <String, Object?>{'entries': <Object?>[]};
+        }
+        if (method == 'repo.list') {
+          repoListCalls++;
+          throw const GetterRpcException(code: -32603, message: 'network drop');
+        }
+        if (method == 'world.add') {
+          addCalls++;
+          throw const GetterRpcException(code: -32603, message: 'lost response');
+        }
+        if (method == 'permissions.list') {
+          throw const GetterRpcException(code: -32003, message: 'Access denied by IP allowlist');
+        }
+        return <String, Object?>{};
+      });
+
+      final adapter = WebGetterAdapter(
+        client: fakeClient,
+        storage: storage,
+        displayName: '127.0.0.1',
+        onUnauthorized: () => unauthorizedFired = true,
+        retryBackoff: const <Duration>[Duration.zero, Duration.zero],
+      );
+
+      final snap = await adapter.loadSnapshot();
+      // world.list failed once and succeeded on retry (2 calls).
+      expect(worldCalls, 2);
+      // repo.list retried (1 + 2 = 3 calls) and failed transiently -> cached repo preserved!
+      expect(repoListCalls, 3);
+      expect(snap.repositories.map((r) => r.id), <String>['official']);
+
+      // 403 (-32003) does NOT trigger onUnauthorized.
+      await expectLater(
+        () => adapter.jsonRpc('permissions.list'),
+        throwsA(isA<GetterRpcException>()),
+      );
+      expect(unauthorizedFired, isFalse);
+
+      // Mutations are NEVER auto-retried.
+      await expectLater(
+        () => adapter.jsonRpc('world.add', <String, Object?>{'package_id': 'a/b'}),
+        throwsA(isA<GetterRpcException>()),
+      );
+      expect(addCalls, 1);
+
+      // HTTP timeout setting persists and rejects < 1.
+      expect(adapter.httpTimeoutSeconds, 30);
+      adapter.setHttpTimeoutSeconds(60);
+      expect(adapter.httpTimeoutSeconds, 60);
+      adapter.setHttpTimeoutSeconds(0);
+      expect(adapter.httpTimeoutSeconds, 60);
+    },
+  );
+}
+
+class _CallbackRpcClient implements GetterRpcClient {
+  _CallbackRpcClient(this._handler);
+  final Future<Object?> Function(String method, Map<String, Object?> params) _handler;
+
+  @override
+  Future<Object?> jsonRpc(
+    String method, [
+    Map<String, Object?> params = const <String, Object?>{},
+  ]) => _handler(method, params);
 }

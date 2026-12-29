@@ -51,7 +51,10 @@ class _WebSessionGateState extends State<WebSessionGate> {
     final savedToken = _storage.readToken();
     if (savedToken != null && savedToken.isNotEmpty) {
       _tokenController.text = savedToken;
-      _signInWithToken(savedToken, silent: true);
+      // Offline-first: mount the app immediately with the saved token so any
+      // cached snapshot renders right away while background refresh runs.
+      // Only an explicit HTTP 401 (-32001) or manual sign-out clears the token.
+      _adapter = _makeAdapter(_makeClient(savedToken));
     }
   }
 
@@ -67,7 +70,25 @@ class _WebSessionGateState extends State<WebSessionGate> {
     return RemoteGetterRpcClient(
       _endpoint,
       tokenProvider: () async => token,
-      timeout: const Duration(seconds: 60),
+      timeout: const Duration(seconds: defaultWebHttpTimeoutSeconds),
+      timeoutProvider: () => Duration(
+        seconds:
+            _storage.readHttpTimeoutSeconds() ?? defaultWebHttpTimeoutSeconds,
+      ),
+    );
+  }
+
+  WebGetterAdapter _makeAdapter(
+    GetterRpcClient client, {
+    Map<String, Object?>? initialWorldResult,
+  }) {
+    final display = _endpoint.httpUri?.host ?? _endpoint.host;
+    return WebGetterAdapter(
+      client: client,
+      storage: _storage,
+      displayName: display,
+      onUnauthorized: _signOut,
+      initialWorldResult: initialWorldResult,
     );
   }
 
@@ -87,14 +108,20 @@ class _WebSessionGateState extends State<WebSessionGate> {
     final probe = await probeRemoteGetter(client);
     if (!mounted) return;
     if (!probe.reachable) {
-      if (silent) {
+      final isUnauthorized = probe.errorCode == -32001;
+      final isForbidden = probe.errorCode == -32003;
+      if (silent && isUnauthorized) {
         _storage.clearToken();
       }
       final msg = probe.message ?? '';
       final lower = msg.toLowerCase();
-      final code = lower.contains('unauthorized') || lower.contains('invalid or missing token')
+      final code = isUnauthorized ||
+              lower.contains('unauthorized') ||
+              lower.contains('invalid or missing token')
           ? 'unauthorized'
-          : lower.contains('allowlist') || lower.contains('forbidden')
+          : isForbidden ||
+                lower.contains('allowlist') ||
+                lower.contains('forbidden')
           ? 'forbidden'
           : (msg.isEmpty ? 'unreachable' : msg);
       setState(() {
@@ -105,12 +132,9 @@ class _WebSessionGateState extends State<WebSessionGate> {
       return;
     }
     _storage.writeToken(token);
-    final display = _endpoint.httpUri?.host ?? _endpoint.host;
-    final adapter = WebGetterAdapter(
-      client: client,
-      storage: _storage,
-      displayName: display,
-      onUnauthorized: _signOut,
+    final adapter = _makeAdapter(
+      client,
+      initialWorldResult: probe.worldListResult,
     );
     setState(() {
       _checking = false;

@@ -9,6 +9,13 @@ abstract interface class CachedSnapshotProvider {
   GetterSnapshot? readCachedSnapshot();
 }
 
+/// Optional interface for remote/web adapters whose HTTP timeout can be
+/// configured from Settings (unsigned integer seconds >= 1).
+abstract interface class HttpTimeoutConfigurable {
+  int get httpTimeoutSeconds;
+  void setHttpTimeoutSeconds(int seconds);
+}
+
 abstract interface class GetterAdapter {
   bool get supportsLegacyRoomImport;
 

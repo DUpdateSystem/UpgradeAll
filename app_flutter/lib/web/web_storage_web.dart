@@ -14,6 +14,7 @@ String _storagePrefix() {
 class _BrowserWebSessionStorage implements WebSessionStorage {
   String get _tokenKey => '${_storagePrefix()}.token';
   String get _snapshotKey => '${_storagePrefix()}.snapshot';
+  String get _timeoutKey => '${_storagePrefix()}.http_timeout_secs';
 
   JSObject? _storage(String name) {
     try {
@@ -69,6 +70,20 @@ class _BrowserWebSessionStorage implements WebSessionStorage {
 
   @override
   void clearCachedSnapshot() => _remove('localStorage', _snapshotKey);
+
+  @override
+  int? readHttpTimeoutSeconds() {
+    final raw = _get('localStorage', _timeoutKey);
+    if (raw == null) return null;
+    final parsed = int.tryParse(raw.trim());
+    return (parsed != null && parsed >= 1) ? parsed : null;
+  }
+
+  @override
+  void writeHttpTimeoutSeconds(int seconds) {
+    if (seconds < 1) return;
+    _set('localStorage', _timeoutKey, seconds.toString());
+  }
 }
 
 WebSessionStorage createPlatformWebSessionStorage() =>

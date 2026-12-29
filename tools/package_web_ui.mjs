@@ -1,10 +1,13 @@
 #!/usr/bin/env node
-// Builds UpgradeAll Flutter Web UI for maximum runtime performance (--wasm -O4)
-// and precompresses static assets at maximum compression (.br quality 11, .gz level 9)
-// for zero-overhead serving via Caddy, Nginx, or getter --web-dir.
+// Builds UpgradeAll Flutter Web UI for maximum runtime performance (--wasm -O4),
+// subsets the primary CJK font to a compact WOFF2 UI subset (with on-demand
+// self-hosted fallback slices for remaining characters), emits versioned raw
+// sidecars + resume_manifest.json for IndexedDB Range/If-Range first-load resume,
+// and precompresses static assets (libdeflate-12 gzip + Brotli 11).
 
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
@@ -34,6 +37,7 @@ for (let i = 0; i < argv.length; i++) {
     fail('Unknown argument: ' + arg);
   }
 }
+
 const repoRoot = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const flutterDir = path.join(repoRoot, 'app_flutter');
 const webBuildDir = path.join(flutterDir, 'build', 'web');
@@ -50,6 +54,112 @@ const COMPRESSIBLE_EXTS = new Set([
   '.otf',
   '.txt',
 ]);
+
+function findExecutable(envVar, name) {
+  if (process.env[envVar] && fs.existsSync(process.env[envVar])) {
+    return process.env[envVar];
+  }
+  const which = spawnSync('which', [name], { encoding: 'utf8' });
+  if (which.status === 0) {
+    const p = which.stdout.trim();
+    if (p && fs.existsSync(p)) return p;
+  }
+  return null;
+}
+
+const libdeflateBin = findExecutable('LIBDEFLATE_GZIP', 'libdeflate-gzip');
+const pyftsubsetBin = findExecutable('PYFTSUBSET', 'pyftsubset');
+const woff2CompressBin = findExecutable('WOFF2_COMPRESS', 'woff2_compress');
+
+function compressGzipBest(filePath, rawBuf) {
+  if (libdeflateBin) {
+    try {
+      return execFileSync(libdeflateBin, ['-12', '-c', filePath], {
+        maxBuffer: 1 << 28,
+      });
+    } catch (_) {}
+  }
+  return zlib.gzipSync(rawBuf, { level: zlib.constants.Z_BEST_COMPRESSION });
+}
+
+function sha256Hex(buf) {
+  return crypto.createHash('sha256').update(buf).digest('hex');
+}
+
+function buildCjkUiSubset() {
+  const srcOtf = path.join(webBuildDir, 'fonts', 'NotoSansSC-L1.otf');
+  if (!fs.existsSync(srcOtf) || !pyftsubsetBin) {
+    return 'fonts/NotoSansSC-L1.otf';
+  }
+  // Collect all unique characters from l10n ARB files + ASCII + common CJK UI symbols
+  const chars = new Set();
+  for (let cp = 0x20; cp <= 0x7e; cp++) chars.add(String.fromCodePoint(cp));
+  for (const extra of '，。、：；！？（）【】《》“”‘’·—…￥%°±×÷✓✔✕×→←↑↓') {
+    chars.add(extra);
+  }
+  const l10nDir = path.join(flutterDir, 'lib', 'l10n');
+  if (fs.existsSync(l10nDir)) {
+    for (const f of fs.readdirSync(l10nDir)) {
+      if (!f.endsWith('.arb')) continue;
+      try {
+        const obj = JSON.parse(fs.readFileSync(path.join(l10nDir, f), 'utf8'));
+        for (const [k, v] of Object.entries(obj)) {
+          if (k.startsWith('@') || typeof v !== 'string') continue;
+          for (const ch of v) chars.add(ch);
+        }
+      } catch (_) {}
+    }
+  }
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'upa-fontsub-'));
+  try {
+    const textFile = path.join(tmpDir, 'ui.txt');
+    fs.writeFileSync(textFile, Array.from(chars).join(''), 'utf8');
+    const subOtf = path.join(tmpDir, 'ui-subset.otf');
+    execFileSync(
+      pyftsubsetBin,
+      [
+        srcOtf,
+        '--text-file=' + textFile,
+        '--output-file=' + subOtf,
+        '--layout-features=*',
+        '--no-hinting',
+        '--desubroutinize',
+      ],
+      { stdio: 'pipe' }
+    );
+    let outBuf;
+    let ext;
+    if (woff2CompressBin) {
+      execFileSync(woff2CompressBin, [subOtf], { stdio: 'pipe' });
+      const subWoff2 = subOtf.replace(/\.otf$/, '.woff2');
+      outBuf = fs.readFileSync(subWoff2);
+      ext = 'woff2';
+    } else {
+      outBuf = fs.readFileSync(subOtf);
+      ext = 'otf';
+    }
+    const shortHash = sha256Hex(outBuf).slice(0, 8);
+    // Remove any previous NotoSansSC-UI.* subset files
+    const fontsDir = path.join(webBuildDir, 'fonts');
+    for (const f of fs.readdirSync(fontsDir)) {
+      if (/^NotoSansSC-UI\./.test(f)) {
+        fs.unlinkSync(path.join(fontsDir, f));
+      }
+    }
+    const relOut = 'fonts/NotoSansSC-UI.' + shortHash + '.' + ext;
+    fs.writeFileSync(path.join(webBuildDir, relOut), outBuf);
+    console.log(
+      'Generated CJK UI subset ' + relOut + ' (' + chars.size + ' chars, ' +
+      (outBuf.length / 1024).toFixed(1) + ' KiB)'
+    );
+    return relOut;
+  } catch (err) {
+    console.warn('CJK font subsetting skipped:', err.message);
+    return 'fonts/NotoSansSC-L1.otf';
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+}
 
 if (!skipBuild) {
   console.log('Building Flutter Web (--release --wasm -O4 --no-web-resources-cdn --web-content-hash)...');
@@ -89,48 +199,55 @@ function walk(dir) {
   return out;
 }
 
-// Apply the requested base path before compressing the output. This also lets
-// --skip-build repackage an existing build for another hosting path.
-if (skipBuild && baseHref !== undefined) {
-  const indexFile = path.join(webBuildDir, 'index.html');
-  const index = fs.readFileSync(indexFile, 'utf8');
-  const baseTag = /<base\s+href=["'][^"']*["']\s*\/?>/i;
-  if (!baseTag.test(index)) fail('No <base href> found in ' + indexFile);
-  fs.writeFileSync(indexFile, index.replace(baseTag, '<base href="' + baseHref + '">'), 'utf8');
+// Clean stale precompressed sidecars and previous _v/ sidecar directory.
+const versionedRawRoot = path.join(webBuildDir, '_v');
+if (fs.existsSync(versionedRawRoot)) {
+  fs.rmSync(versionedRawRoot, { recursive: true, force: true });
 }
-
-// Remove any stale precompressed sidecars from earlier builds so outdated
-// .br/.gz files can never be served alongside newly built assets.
 for (const f of walk(webBuildDir)) {
   if (f.endsWith('.gz') || f.endsWith('.br')) {
     fs.unlinkSync(f);
   }
 }
 
-// Stamp a deterministic build version into build/web/sw.js from
-// precache_manifest.json so every new deployment changes sw.js bytes and
-// triggers automatic browser Service Worker cache rotation.
-const manifestFile = path.join(webBuildDir, 'precache_manifest.json');
-const swBuildFile = path.join(webBuildDir, 'sw.js');
-if (fs.existsSync(manifestFile) && fs.existsSync(swBuildFile)) {
-  const buildHash = crypto
-    .createHash('sha256')
-    .update(fs.readFileSync(manifestFile))
-    .digest('hex')
-    .slice(0, 16);
-  const swText = fs.readFileSync(swBuildFile, 'utf8');
-  const version = baseHref === undefined
-    ? buildHash
-    : crypto.createHash('sha256').update(buildHash).update(baseHref).digest('hex').slice(0, 16);
-  fs.writeFileSync(
-    swBuildFile,
-    skipBuild && baseHref !== undefined
-      ? swText.replace(/const BUILD_VERSION = '[^']*';/, "const BUILD_VERSION = '" + version + "';")
-      : swText.replace('__UPGRADEALL_BUILD_VERSION__', version),
-    'utf8'
+// Build compact CJK UI subset WOFF2 and stamp it into index.html.
+const cjkFontRel = buildCjkUiSubset();
+const indexFile = path.join(webBuildDir, 'index.html');
+if (fs.existsSync(indexFile)) {
+  let index = fs.readFileSync(indexFile, 'utf8');
+  if (skipBuild && baseHref !== undefined) {
+    const baseTag = /<base\s+href=["'][^"']*["']\s*\/?>/i;
+    if (!baseTag.test(index)) fail('No <base href> found in ' + indexFile);
+    index = index.replace(baseTag, '<base href="' + baseHref + '">');
+  }
+  index = index.replace(
+    /<meta\s+name="upgradeall-cjk-font"\s+content="[^"]*"\s*\/?>/i,
+    '<meta name="upgradeall-cjk-font" content="' + cjkFontRel + '">'
   );
+  fs.writeFileSync(indexFile, index, 'utf8');
 }
 
+// Compute deterministic build version from precache_manifest.json + CJK font path.
+const manifestFile = path.join(webBuildDir, 'precache_manifest.json');
+const swBuildFile = path.join(webBuildDir, 'sw.js');
+let buildVersion = 'dev';
+if (fs.existsSync(manifestFile)) {
+  const h = crypto.createHash('sha256')
+    .update(fs.readFileSync(manifestFile))
+    .update(cjkFontRel);
+  if (baseHref !== undefined) h.update(baseHref);
+  buildVersion = h.digest('hex').slice(0, 16);
+  if (fs.existsSync(swBuildFile)) {
+    const swText = fs.readFileSync(swBuildFile, 'utf8');
+    fs.writeFileSync(
+      swBuildFile,
+      swText.replace(/const BUILD_VERSION = '[^']*';/, "const BUILD_VERSION = '" + buildVersion + "';"),
+      'utf8'
+    );
+  }
+}
+
+// Precompress static assets (libdeflate-12 gzip + Brotli 11 w24).
 const files = walk(webBuildDir).filter(
   (f) => !f.endsWith('.gz') && !f.endsWith('.br') && !f.endsWith('.map')
 );
@@ -151,10 +268,11 @@ for (const file of files) {
     continue;
   }
 
-  const gz = zlib.gzipSync(data, { level: zlib.constants.Z_BEST_COMPRESSION });
+  const gz = compressGzipBest(file, data);
   const br = zlib.brotliCompressSync(data, {
     params: {
       [zlib.constants.BROTLI_PARAM_QUALITY]: zlib.constants.BROTLI_MAX_QUALITY,
+      [zlib.constants.BROTLI_PARAM_LGWIN]: 24,
       [zlib.constants.BROTLI_PARAM_SIZE_HINT]: data.length,
     },
   });
@@ -175,8 +293,78 @@ for (const file of files) {
   compressedCount++;
 }
 
+// Emit immutable raw sidecars under _v/<buildVersion>/ and resume_manifest.json
+// for the large first-load assets so resume_loader.js can Range-resume over
+// compressed bytes on both plain LAN HTTP and HTTPS.
+const resumeAssets = {};
+const candidateRels = [
+  'canvaskit/skwasm.wasm',
+  'canvaskit/skwasm_heavy.wasm',
+  cjkFontRel,
+];
+for (const entry of fs.readdirSync(webBuildDir)) {
+  if (/^main\.dart\.[0-9a-f]+\.wasm$/.test(entry) || entry === 'main.dart.wasm') {
+    candidateRels.push(entry);
+  }
+}
+
+for (const rel of candidateRels) {
+  const full = path.join(webBuildDir, rel);
+  if (!fs.existsSync(full)) continue;
+  const rawBuf = fs.readFileSync(full);
+  const rawSha = sha256Hex(rawBuf);
+  const ext = path.extname(rel).toLowerCase();
+  const mime =
+    ext === '.wasm'
+      ? 'application/wasm'
+      : ext === '.woff2'
+        ? 'font/woff2'
+        : ext === '.otf'
+          ? 'font/otf'
+          : 'application/octet-stream';
+
+  const entryObj = {
+    rawSize: rawBuf.length,
+    sha256: rawSha,
+    mime,
+  };
+
+  const gzSrc = full + '.gz';
+  if (fs.existsSync(gzSrc)) {
+    const gzBuf = fs.readFileSync(gzSrc);
+    const gzRel = '_v/' + buildVersion + '/' + rel + '.gz';
+    const gzDest = path.join(webBuildDir, gzRel);
+    fs.mkdirSync(path.dirname(gzDest), { recursive: true });
+    fs.writeFileSync(gzDest, gzBuf);
+    entryObj.gz = {
+      url: gzRel,
+      size: gzBuf.length,
+      sha256: sha256Hex(gzBuf),
+    };
+  } else {
+    const rawRel = '_v/' + buildVersion + '/' + rel;
+    const rawDest = path.join(webBuildDir, rawRel);
+    fs.mkdirSync(path.dirname(rawDest), { recursive: true });
+    fs.writeFileSync(rawDest, rawBuf);
+    entryObj.raw = {
+      url: rawRel,
+      size: rawBuf.length,
+      sha256: rawSha,
+    };
+  }
+  resumeAssets[rel] = entryObj;
+}
+
+const resumeManifestPath = path.join(webBuildDir, 'resume_manifest.json');
+const resumeManifestBuf = Buffer.from(
+  JSON.stringify({ version: buildVersion, assets: resumeAssets }, null, 2) + '\n',
+  'utf8'
+);
+fs.writeFileSync(resumeManifestPath, resumeManifestBuf);
+
 const fmt = (n) => `${(n / (1024 * 1024)).toFixed(2)} MiB`;
-console.log(`Precompressed ${compressedCount} assets in ${webBuildDir}`);
+console.log(`Precompressed ${compressedCount} assets in ${webBuildDir} (gzip: ${libdeflateBin ? 'libdeflate-12' : 'zlib-9'}, brotli: 11/w24)`);
 console.log(`  Raw total : ${fmt(rawTotal)}`);
-console.log(`  Gzip -9   : ${fmt(gzTotal)} (${((gzTotal / rawTotal) * 100).toFixed(1)}%)`);
+console.log(`  Gzip      : ${fmt(gzTotal)} (${((gzTotal / rawTotal) * 100).toFixed(1)}%)`);
 console.log(`  Brotli -11: ${fmt(brTotal)} (${((brTotal / rawTotal) * 100).toFixed(1)}%)`);
+console.log(`  Resume manifest: ${Object.keys(resumeAssets).length} assets (version ${buildVersion})`);

@@ -82,7 +82,7 @@ Future<Object?> sendRemoteJsonRpc(
     }
     if (status == 403) {
       throw const GetterRpcException(
-        code: -32001,
+        code: -32003,
         message: 'Access denied by server IP allowlist.',
       );
     }
