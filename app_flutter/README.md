@@ -25,6 +25,14 @@ Do not validate the rewrite with an older local Flutter SDK; older Flutter teste
 
 `CliGetterAdapter` is not the final Android production bridge. It exists to keep the getter-owned DTO and error contract executable for dev tests. `MethodChannelGetterAdapter` is the current production bridge slice for direct legacy Room import/report-list, installed-autogen preview/apply, and cache-backed installed F-Droid autogen preview/apply: Flutter renders getter-owned DTOs and passes user choices/paths back to getter, but Room mapping, PackageManager scanning, F-Droid catalog matching/cache lookup, package-id decisions, and `autogen` writes remain in Rust/native getter code.
 
+## Release packages
+
+From the repository root, `just build-flutter-android-release` builds and verifies
+the Android release APK. On Linux, `just package-flutter-linux-release` builds the
+release app and writes an xz-compressed, stripped bundle to `dist/`. The script
+requires `llvm-strip` or GNU `strip`. To package an existing release bundle, run
+`python3 tools/package_linux_release.py --bundle /path/to/release/bundle`.
+
 ## Verification
 
 ```bash

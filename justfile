@@ -59,3 +59,11 @@ verify-workspace-skeleton:
     cargo check --manifest-path {{ PLATFORM_ADAPTER_MANIFEST }} --target aarch64-linux-android
     cd app_flutter && flutter analyze
     ./gradlew --no-daemon projects
+
+# Build optimized distributable packages. Tests continue to use debug builds.
+build-flutter-android-release:
+    cd app_flutter && flutter build apk --release
+    python3 tools/verify_flutter_apk_bridge.py app_flutter/build/app/outputs/flutter-apk/app-release.apk
+
+package-flutter-linux-release:
+    python3 tools/package_linux_release.py
