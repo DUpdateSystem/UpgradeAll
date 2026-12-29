@@ -1050,6 +1050,72 @@ abstract class AppLocalizations {
   /// **'Add device'**
   String get addDevice;
 
+  /// No description provided for @pairingDefaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Default pairing permissions'**
+  String get pairingDefaults;
+
+  /// No description provided for @pairingSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions for this pairing'**
+  String get pairingSelection;
+
+  /// No description provided for @pairingDefaultsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which permissions start checked for new devices. Existing permissions won’t change.'**
+  String get pairingDefaultsHint;
+
+  /// No description provided for @pairingSelectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Review these choices for this device only. Continuing does not grant access or confirm identity.'**
+  String get pairingSelectionHint;
+
+  /// No description provided for @pairingInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Read this device’s app list'**
+  String get pairingInventory;
+
+  /// No description provided for @pairingCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache shared data'**
+  String get pairingCache;
+
+  /// No description provided for @pairingForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward shared data'**
+  String get pairingForward;
+
+  /// No description provided for @pairingControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Request remote actions'**
+  String get pairingControl;
+
+  /// No description provided for @pairingContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get pairingContinue;
+
+  /// No description provided for @pairingLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load pairing permissions.'**
+  String get pairingLoadError;
+
+  /// No description provided for @pairingSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save default permissions.'**
+  String get pairingSaveError;
+
   /// No description provided for @deviceName.
   ///
   /// In en, this message translates to:

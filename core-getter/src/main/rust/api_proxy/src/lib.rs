@@ -2826,6 +2826,28 @@ return package_version {
     }
 
     #[test]
+    fn native_pairing_presets_are_shared_with_local_operations() {
+        use getter::operations::local_settings::{execute, Request};
+        let temp = tempfile::tempdir().unwrap();
+        let path = temp.path().to_str().unwrap();
+        let write = r#"{"jsonrpc":"2.0","id":1,"method":"local.settings","params":{"action":"set_pairing_permissions","permissions":[]}}"#;
+        let result: Value = serde_json::from_str(&json_rpc(path, write)).unwrap();
+        assert_eq!(result["result"]["permissions"], serde_json::json!([]));
+        let read = Request::PairingPermissions { permissions: None };
+        assert_eq!(execute(temp.path(), read).unwrap(), result["result"]);
+        let once = r#"{"jsonrpc":"2.0","id":2,"method":"local.settings","params":{"action":"peer_save","address":"pc:7420","permissions":["inventory"]}}"#;
+        let result: Value = serde_json::from_str(&json_rpc(path, once)).unwrap();
+        assert_eq!(result["error"]["code"], -32001);
+        assert!(result["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("inventory"));
+        let read = r#"{"jsonrpc":"2.0","id":3,"method":"local.settings","params":{"action":"pairing_permissions"}}"#;
+        let result: Value = serde_json::from_str(&json_rpc(path, read)).unwrap();
+        assert_eq!(result["result"]["permissions"], serde_json::json!([]));
+    }
+
+    #[test]
     fn json_rpc_handles_permissions_and_error_envelopes() {
         let temp = tempfile::tempdir().unwrap();
         let data_dir = temp.path().join("data");

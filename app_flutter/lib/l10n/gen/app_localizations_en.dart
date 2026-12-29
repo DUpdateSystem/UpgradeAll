@@ -561,6 +561,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addDevice => 'Add device';
 
   @override
+  String get pairingDefaults => 'Default pairing permissions';
+
+  @override
+  String get pairingSelection => 'Permissions for this pairing';
+
+  @override
+  String get pairingDefaultsHint =>
+      'Choose which permissions start checked for new devices. Existing permissions won’t change.';
+
+  @override
+  String get pairingSelectionHint =>
+      'Review these choices for this device only. Continuing does not grant access or confirm identity.';
+
+  @override
+  String get pairingInventory => 'Read this device’s app list';
+
+  @override
+  String get pairingCache => 'Cache shared data';
+
+  @override
+  String get pairingForward => 'Forward shared data';
+
+  @override
+  String get pairingControl => 'Request remote actions';
+
+  @override
+  String get pairingContinue => 'Continue';
+
+  @override
+  String get pairingLoadError => 'Could not load pairing permissions.';
+
+  @override
+  String get pairingSaveError => 'Could not save default permissions.';
+
+  @override
   String get deviceName => 'Device name';
 
   @override

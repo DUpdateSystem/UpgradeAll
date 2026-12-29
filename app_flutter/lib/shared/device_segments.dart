@@ -42,11 +42,13 @@ class DeviceRegistry extends ChangeNotifier {
     String name,
     String address, {
     required bool force,
+    List<String>? permissions,
     String? key,
   }) => _request('peer_save', {
     'name': name,
     'address': address,
     'force': force,
+    'permissions': ?permissions,
     'key': ?key,
   });
 

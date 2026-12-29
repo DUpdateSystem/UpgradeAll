@@ -541,6 +541,39 @@ class AppLocalizationsZh extends AppLocalizations {
   String get addDevice => '添加设备';
 
   @override
+  String get pairingDefaults => '默认配对权限';
+
+  @override
+  String get pairingSelection => '本次配对权限';
+
+  @override
+  String get pairingDefaultsHint => '设置配对新设备时默认勾选的权限，不影响已配对设备。';
+
+  @override
+  String get pairingSelectionHint => '仅调整本次配对的选项。继续不代表已确认身份或授予权限。';
+
+  @override
+  String get pairingInventory => '读取本机软件清单';
+
+  @override
+  String get pairingCache => '缓存共享数据';
+
+  @override
+  String get pairingForward => '转发共享数据';
+
+  @override
+  String get pairingControl => '请求远程控制';
+
+  @override
+  String get pairingContinue => '继续';
+
+  @override
+  String get pairingLoadError => '无法读取配对权限。';
+
+  @override
+  String get pairingSaveError => '无法保存默认配对权限。';
+
+  @override
   String get deviceName => '设备名称';
 
   @override

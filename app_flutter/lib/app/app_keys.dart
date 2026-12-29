@@ -532,6 +532,10 @@ class AppKeys {
   static const webdavUpload = ValueKey<String>('action.webdav_upload');
   static const webdavRestore = ValueKey<String>('action.webdav_restore');
   static const webdavList = ValueKey<String>('action.webdav_list');
+  static const pairingDefaults = ValueKey<String>('action.pairing_defaults');
+  static const pairingContinue = ValueKey<String>('action.pairing_continue');
+  static ValueKey<String> pairingPermission(String id) =>
+      ValueKey<String>('field.pairing_permission.$id');
   static const deviceNameField = ValueKey<String>('field.device_name');
   static const deviceUrlField = ValueKey<String>('field.device_url');
   static const deviceDialogSave = ValueKey<String>('action.device_save');

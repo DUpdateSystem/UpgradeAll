@@ -6,6 +6,7 @@ import '../../app/services.dart';
 import '../../data/data_host_client.dart';
 import '../../data/getter_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/pairing_permissions.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
 import '../autogen/installed_autogen_page.dart';
@@ -131,6 +132,22 @@ class SettingsPage extends StatelessWidget {
               ),
               BackgroundSettingsSection(hostBridge: services.hostBridge),
               const DevicesSection(),
+              if (services.getter case final LocalGetterRpcClient local)
+                ListTile(
+                  key: AppKeys.pairingDefaults,
+                  leading: narrow
+                      ? null
+                      : const Icon(Icons.fact_check_outlined),
+                  title: Text(l10n.pairingDefaults),
+                  subtitle: Text(l10n.pairingDefaultsHint),
+                  onTap: () => showDialog<List<String>>(
+                    context: context,
+                    builder: (_) => PairingPermissionsDialog(
+                      getter: local,
+                      editDefaults: true,
+                    ),
+                  ),
+                ),
               InstallationSettingsSection(hostBridge: services.hostBridge),
               SectionHeader(l10n.settingsConfiguration),
               ListTile(

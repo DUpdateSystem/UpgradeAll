@@ -31,7 +31,11 @@ const _backup = {
   },
 };
 
+const _available = ['inventory', 'cache', 'forward', 'control'];
+
 class _ConfigRpc extends FakeGetterAdapter implements LocalGetterRpcClient {
+  List<String> selection = _available;
+  int presetWrites = 0;
   final applied = <Map<String, Object?>>[];
   String? previewId = _backupId;
   String nodeId = _localId;
@@ -45,6 +49,12 @@ class _ConfigRpc extends FakeGetterAdapter implements LocalGetterRpcClient {
     switch (params['action']) {
       case 'peer_list':
         return {'peers': [], 'legacy_imported': true};
+      case 'pairing_permissions':
+        return {'available': _available, 'permissions': selection};
+      case 'set_pairing_permissions':
+        presetWrites++;
+        selection = (params['permissions'] as List).cast<String>();
+        return {'available': _available, 'permissions': selection};
       case 'node_id':
         return {'node_id': nodeId, 'preview': false};
       case 'random_node_id':
@@ -270,6 +280,49 @@ void main() {
     await tap(AppKeys.nodeIdConfirm);
     expect(rpc.nodeId, _backupId);
   });
+
+  testWidgets(
+    'pairing presets start selected, survive reopening and allow none',
+    (tester) async {
+      final rpc = _ConfigRpc();
+      tester.view.physicalSize = const Size(480, 2800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(UpgradeAllApp(getter: rpc));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppKeys.openSettings).first);
+      await tester.pumpAndSettle();
+      Future<void> tap(Key key) async {
+        await tester.tap(find.byKey(key));
+        await tester.pumpAndSettle();
+      }
+
+      bool selected(String id) => tester
+          .widget<CheckboxListTile>(find.byKey(AppKeys.pairingPermission(id)))
+          .value!;
+      await tap(AppKeys.pairingDefaults);
+      for (final id in _available) {
+        expect(selected(id), isTrue);
+        await tap(AppKeys.pairingPermission(id));
+      }
+      final submit = tester
+          .widget<FilledButton>(find.byKey(AppKeys.pairingContinue))
+          .onPressed!;
+      submit();
+      submit();
+      await tester.pumpAndSettle();
+      expect(rpc.presetWrites, 1);
+      expect(rpc.selection, isEmpty);
+      await tap(AppKeys.pairingDefaults);
+      for (final id in _available) {
+        expect(selected(id), isFalse);
+      }
+      await tap(AppKeys.pairingPermission('control'));
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(rpc.selection, isEmpty);
+    },
+  );
 
   group('backup page', () {
     testWidgets('exports through SAF and shows the secrets note', (
@@ -675,7 +728,13 @@ void main() {
     testWidgets(
       'pairing fails without saving; explicit save, edit and remove use local keys',
       (tester) async {
+        const choices = {
+          'available': _available,
+          'permissions': ['inventory'],
+        };
         final rpc = _PeerRpc([
+          choices,
+          choices,
           const GetterRpcException(
             code: -32001,
             message: 'pairing unavailable',
@@ -723,13 +782,32 @@ void main() {
         await tester.pumpAndSettle();
         await add();
         await tap(AppKeys.deviceDialogSave);
+        final cache = AppKeys.pairingPermission('cache');
+        expect(
+          tester.widget<CheckboxListTile>(find.byKey(cache)).value,
+          isFalse,
+        );
+        await tap(cache);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(rpc.calls.single, {'action': 'pairing_permissions'});
+        await tap(AppKeys.deviceDialogSave);
+        expect(
+          tester.widget<CheckboxListTile>(find.byKey(cache)).value,
+          isFalse,
+        );
+        await tap(cache);
+        await tap(AppKeys.pairingContinue);
         const request = {
           'action': 'peer_save',
           'name': 'pc',
           'address': 'pc:7420',
           'force': false,
         };
-        expect(rpc.calls.single, request);
+        expect(rpc.calls.last, {
+          ...request,
+          'permissions': ['inventory', 'cache'],
+        });
         expect(shell.devices.pending, isEmpty);
         expect(find.byKey(AppKeys.deviceDialogStatus), findsOneWidget);
         await tap(AppKeys.deviceSaveLater);
@@ -754,7 +832,10 @@ void main() {
         expect(find.byKey(AppKeys.deviceRow('row')), findsNothing);
         await add();
         await tap(AppKeys.deviceSaveLater);
-        expect(rpc.calls, hasLength(6));
+        expect(
+          rpc.calls.where((call) => call['action'] == 'peer_save'),
+          hasLength(5),
+        );
         expect(rpc.calls.last, {...request, 'force': true});
         expect(find.byKey(AppKeys.deviceRow('row')), findsOneWidget);
       },

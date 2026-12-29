@@ -10,6 +10,7 @@ import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/device_segments.dart';
 import '../../shared/package_display.dart';
+import '../../shared/pairing_permissions.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
 import '../autogen/installed_autogen_page.dart';
@@ -613,10 +614,25 @@ class _DeviceDialogState extends State<_DeviceDialog> {
       _error = null;
     });
     try {
+      List<String>? permissions;
+      final Object getter = widget.registry.local.getter;
+      if (!force && getter is LocalGetterRpcClient) {
+        permissions = await showDialog<List<String>>(
+          context: context,
+          builder: (_) =>
+              PairingPermissionsDialog(getter: getter, editDefaults: false),
+        );
+        if (!mounted) return;
+        if (permissions == null) {
+          setState(() => _saving = false);
+          return;
+        }
+      }
       await widget.registry.save(
         _name.text,
         _address.text,
         force: force,
+        permissions: permissions,
         key: widget.device?.key,
       );
       if (mounted) Navigator.pop(context);
