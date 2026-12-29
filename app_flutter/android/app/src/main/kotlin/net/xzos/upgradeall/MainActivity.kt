@@ -88,6 +88,30 @@ class MainActivity : FlutterActivity() {
             }
         }
         bridgeHandler.register(messenger)
+        MethodChannel(messenger, "net.xzos.upgradeall/autogen_platform").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "listInstalledApps" -> getterBridgeExecutor.execute {
+                    try {
+                        val includeSystem = (call.arguments as? Map<*, *>)?.get("include_system_apps") as? Boolean ?: false
+                        val json = AutogenPlatform.listInstalledApps(applicationContext, includeSystem)
+                        mainHandler.post { result.success(json) }
+                    } catch (error: Exception) {
+                        mainHandler.post { result.error("autogen.installed_apps_failed", error.message, null) }
+                    }
+                }
+                "writeGitlabAutogenPackage" -> getterBridgeExecutor.execute {
+                    try {
+                        val args = call.arguments as? Map<*, *>
+                            ?: throw IllegalArgumentException("arguments are required")
+                        val json = AutogenPlatform.writeGitlabPackage(getterDataDir(), args)
+                        mainHandler.post { result.success(json) }
+                    } catch (error: Exception) {
+                        mainHandler.post { result.error("autogen.gitlab_write_failed", error.message, null) }
+                    }
+                }
+                else -> result.notImplemented()
+            }
+        }
         hostBridgeHandler = bridgeHandler
         EventChannel(
             flutterEngine.dartExecutor.binaryMessenger,

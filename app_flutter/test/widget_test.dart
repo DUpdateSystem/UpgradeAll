@@ -593,6 +593,8 @@ void main() {
 
     await openAutogenViaSources(tester);
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppKeys.autogenSourceInstalled));
+    await tester.pumpAndSettle();
     expect(find.byKey(AppKeys.installedAutogenRoute), findsOneWidget);
     expect(find.byKey(AppKeys.installedAutogenReady), findsOneWidget);
 
@@ -643,6 +645,8 @@ void main() {
       await tester.pumpWidget(UpgradeAllApp(getter: getter));
 
       await openAutogenViaSources(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppKeys.autogenSourceGithub));
       await tester.pumpAndSettle();
 
       await tester.enterText(
@@ -719,6 +723,8 @@ void main() {
 
       await openAutogenViaSources(tester);
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppKeys.autogenSourceInstalled));
+      await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(AppKeys.previewInstalledFdroidAutogen));
       await tester.pumpAndSettle();
@@ -770,6 +776,8 @@ void main() {
 
     await openAutogenViaSources(tester);
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppKeys.autogenSourceInstalled));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(AppKeys.refreshDefaultFdroidCatalogCache));
     await tester.pumpAndSettle();
@@ -795,6 +803,8 @@ void main() {
 
     await openAutogenViaSources(tester);
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppKeys.autogenSourceInstalled));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(AppKeys.refreshDefaultFdroidCatalogCache));
     await tester.pumpAndSettle();
@@ -818,6 +828,8 @@ void main() {
 
     await openAutogenViaSources(tester);
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppKeys.autogenSourceInstalled));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(AppKeys.previewInstalledFdroidAutogen));
     await tester.pumpAndSettle();
@@ -840,6 +852,8 @@ void main() {
 
     await openAutogenViaSources(tester);
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppKeys.autogenSourceInstalled));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(AppKeys.previewInstalledFdroidAutogen));
     await tester.pumpAndSettle();
@@ -857,6 +871,8 @@ void main() {
     );
 
     await openAutogenViaSources(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppKeys.autogenSourceInstalled));
     await tester.pumpAndSettle();
 
     final button = tester.widget<ElevatedButton>(

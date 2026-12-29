@@ -1,504 +1,223 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
 import '../../getter_adapter.dart';
+import '../../l10n/gen/app_localizations.dart';
+import 'autogen_platform.dart';
+import 'autogen_url_parser.dart';
+import 'forge_autogen_page.dart';
+import 'installed_autogen_scan_page.dart';
+import 'repository_existence_checker.dart';
 import '../../shared/window_size.dart';
 
-class InstalledAutogenPage extends StatefulWidget {
-  const InstalledAutogenPage({super.key, required this.getter});
+typedef ClipboardTextReader = Future<String?> Function();
+
+Future<String?> _defaultClipboardReader() async {
+  final data = await Clipboard.getData(Clipboard.kTextPlain);
+  return data?.text;
+}
+
+/// Page 1 of Autogen: a hub listing the supported autogen sources plus the
+/// "Paste URL to quick-fill" shortcut. Each source opens its own sub-page.
+class InstalledAutogenPage extends StatelessWidget {
+  const InstalledAutogenPage({
+    super.key,
+    required this.getter,
+    this.platform = const MethodChannelAutogenPlatform(),
+    this.clipboardReader,
+    this.checker,
+  });
 
   final GetterAdapter getter;
+  final AutogenPlatform platform;
+  final ClipboardTextReader? clipboardReader;
+  final RepositoryExistenceChecker? checker;
 
-  @override
-  State<InstalledAutogenPage> createState() => _InstalledAutogenPageState();
-}
-
-enum _AutogenApplyTarget { installed, installedFdroid, github }
-
-class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
-  InstalledAutogenPreview? _preview;
-  FdroidCatalogCacheRefreshResult? _fdroidRefresh;
-  InstalledAutogenApplyResult? _applyResult;
-  GetterError? _error;
-  bool _running = false;
-  _AutogenApplyTarget _applyTarget = _AutogenApplyTarget.installed;
-  String _githubOwner = '';
-  String _githubRepo = '';
-  String _githubAndroidPackage = '';
-  String _githubDisplayName = '';
-
-  Future<void> _refreshDefaultFdroidCatalogCache() async {
-    setState(() {
-      _running = true;
-      _preview = null;
-      _fdroidRefresh = null;
-      _applyResult = null;
-      _error = null;
-    });
-    try {
-      final refresh = await widget.getter.refreshDefaultFdroidCatalogCache();
-      if (!mounted) return;
-      setState(() {
-        _fdroidRefresh = refresh;
-        _running = false;
-      });
-    } on GetterBridgeException catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _error = error.error;
-        _running = false;
-      });
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _error = GetterError(
-          code: 'bridge.fdroid_catalog_refresh_error',
-          message: 'F-Droid catalog refresh bridge failed',
-          detail: error.toString(),
-        );
-        _running = false;
-      });
-    }
-  }
-
-  Future<void> _previewInstalledAutogen() {
-    return _runPreview(
-      () => widget.getter.previewInstalledAutogen(),
-      applyTarget: _AutogenApplyTarget.installed,
-    );
-  }
-
-  Future<void> _previewInstalledFdroidAutogen() {
-    return _runPreview(
-      () => widget.getter.previewInstalledFdroidAutogen(),
-      applyTarget: _AutogenApplyTarget.installedFdroid,
-    );
-  }
-
-  Future<void> _previewGithubAutogen() {
-    final owner = _githubOwner.trim();
-    final repo = _githubRepo.trim();
-    final androidPackage = _githubAndroidPackage.trim();
-    final displayName = _githubDisplayName.trim();
-    if (owner.isEmpty || repo.isEmpty || androidPackage.isEmpty) {
-      setState(() {
-        _preview = null;
-        _applyResult = null;
-        _error = const GetterError(
-          code: 'bridge.github_autogen_input_error',
-          message: 'GitHub autogen input is incomplete',
-          detail: 'Owner, repository, and Android package are required',
-        );
-      });
-      return Future<void>.value();
-    }
-    return _runPreview(
-      () => widget.getter.previewGithubAutogen(
-        GithubAutogenPreviewInput(
-          owner: owner,
-          repo: repo,
-          androidPackage: androidPackage,
-          displayName: displayName.isEmpty ? null : displayName,
+  void _openForge(
+    BuildContext context,
+    AutogenForge forge, {
+    AutogenUrlParseResult? prefill,
+  }) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => ForgeAutogenPage(
+          getter: getter,
+          forge: forge,
+          initialOwner: prefill?.owner ?? '',
+          initialRepository: prefill?.repository ?? '',
+          initialHost: prefill?.host,
+          platform: platform,
+          checker: checker,
         ),
       ),
-      applyTarget: _AutogenApplyTarget.github,
     );
   }
 
-  Future<void> _runPreview(
-    Future<InstalledAutogenPreview> Function() previewer, {
-    required _AutogenApplyTarget applyTarget,
-  }) async {
-    setState(() {
-      _running = true;
-      _preview = null;
-      _applyTarget = applyTarget;
-      _error = null;
-      _applyResult = null;
-    });
-    try {
-      final preview = await previewer();
-      if (!mounted) return;
-      setState(() {
-        _preview = preview;
-        _applyTarget = applyTarget;
-        _running = false;
-      });
-    } on GetterBridgeException catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _error = error.error;
-        _running = false;
-      });
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _error = GetterError(
-          code: 'bridge.installed_autogen_error',
-          message: 'Installed autogen bridge failed',
-          detail: error.toString(),
-        );
-        _running = false;
-      });
-    }
-  }
-
-  Future<void> _confirmAndApplyInstalledAutogen() async {
-    final preview = _preview;
-    if (preview == null) return;
-    final confirmed = await showDialog<bool>(
+  Future<void> _pasteUrl(BuildContext context) async {
+    final parsed = await showDialog<AutogenUrlParseResult>(
       context: context,
-      builder: (context) => _InstalledAutogenApplyDialog(preview: preview),
+      builder: (context) => PasteUrlDialog(
+        clipboardReader: clipboardReader ?? _defaultClipboardReader,
+      ),
     );
-    if (confirmed != true || !mounted) return;
-    await _applyInstalledAutogen(preview);
-  }
-
-  Future<void> _applyInstalledAutogen(InstalledAutogenPreview preview) async {
-    setState(() {
-      _running = true;
-      _error = null;
-    });
-    try {
-      final acceptedPackageIds = preview.candidates
-          .map((candidate) => candidate.packageId)
-          .toList(growable: false);
-      final result = switch (_applyTarget) {
-        _AutogenApplyTarget.installed =>
-          await widget.getter.applyInstalledAutogen(
-            preview,
-            acceptedPackageIds: acceptedPackageIds,
-          ),
-        _AutogenApplyTarget.installedFdroid =>
-          await widget.getter.applyInstalledFdroidAutogen(
-            preview,
-            acceptedPackageIds: acceptedPackageIds,
-          ),
-        _AutogenApplyTarget.github => await widget.getter.applyGithubAutogen(
-          preview,
-          acceptedPackageIds: acceptedPackageIds,
-        ),
-      };
-      if (!mounted) return;
-      setState(() {
-        _preview = null;
-        _applyResult = result;
-        _running = false;
-      });
-    } on GetterBridgeException catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _error = error.error;
-        _running = false;
-      });
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _error = GetterError(
-          code: 'bridge.installed_autogen_error',
-          message: 'Installed autogen bridge failed',
-          detail: error.toString(),
-        );
-        _running = false;
-      });
-    }
+    if (parsed == null || !context.mounted) return;
+    _openForge(context, parsed.forge, prefill: parsed);
   }
 
   @override
   Widget build(BuildContext context) {
-    final preview = _preview;
-    final applyResult = _applyResult;
-    final canUseBridge = widget.getter.supportsInstalledAutogen;
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     return Scaffold(
       key: AppKeys.installedAutogenRoute,
-      appBar: AppBar(title: const Text('Installed autogen')),
+      appBar: AppBar(title: Text(l10n.autogenTitle)),
       body: SafeSystemInsets(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: <Widget>[
-            ElevatedButton.icon(
-              key: AppKeys.previewInstalledAutogen,
-              onPressed: _running || !canUseBridge
-                  ? null
-                  : _previewInstalledAutogen,
-              icon: const Icon(Icons.manage_search),
-              label: Text(_running ? 'Working…' : 'Preview installed autogen'),
-            ),
-            const SizedBox(height: 8),
-            ElevatedButton.icon(
-              key: AppKeys.refreshDefaultFdroidCatalogCache,
-              onPressed: _running || !canUseBridge
-                  ? null
-                  : _refreshDefaultFdroidCatalogCache,
-              icon: const Icon(Icons.sync),
-              label: Text(
-                _running ? 'Working…' : 'Refresh F-Droid catalog cache',
-              ),
-            ),
-            const SizedBox(height: 8),
-            ElevatedButton.icon(
-              key: AppKeys.previewInstalledFdroidAutogen,
-              onPressed: _running || !canUseBridge
-                  ? null
-                  : _previewInstalledFdroidAutogen,
-              icon: const Icon(Icons.apps_outage),
-              label: Text(
-                _running ? 'Working…' : 'Preview installed F-Droid autogen',
-              ),
-            ),
-            if (!canUseBridge)
-              const Padding(
-                padding: EdgeInsets.only(top: 12),
-                child: Text(
-                  key: AppKeys.installedAutogenBridgeUnavailable,
-                  'Getter installed-autogen bridge is not connected',
-                ),
-              ),
-            if (preview == null && _error == null)
-              const Padding(
-                padding: EdgeInsets.only(top: 16),
-                child: Text(
-                  key: AppKeys.installedAutogenReady,
-                  'Ready to preview installed app fallback packages',
-                ),
-              ),
-            if (_error != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 16),
-                child: Text(
-                  key: AppKeys.installedAutogenError,
-                  _formatGetterError(_error!),
-                ),
-              ),
-            if (_fdroidRefresh != null) ...<Widget>[
-              const SizedBox(height: 16),
-              Text(
-                key: AppKeys.fdroidCatalogRefreshStatus,
-                'F-Droid catalog ${_fdroidRefresh!.source}: ${_fdroidRefresh!.appCount} apps, ${_fdroidRefresh!.releaseCount} releases',
-              ),
-              Text('Cache key: ${_fdroidRefresh!.cacheKey}'),
-              if (_fdroidRefresh!.diagnostics.isNotEmpty) ...<Widget>[
-                const SizedBox(height: 8),
-                ListView.builder(
-                  key: AppKeys.fdroidCatalogRefreshDiagnosticsList,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: _fdroidRefresh!.diagnostics.length,
-                  itemBuilder: (context, index) {
-                    final diagnostic = _fdroidRefresh!.diagnostics[index];
-                    return ListTile(
-                      key: AppKeys.fdroidCatalogRefreshDiagnosticRow(index),
-                      title: Text(diagnostic.code),
-                      subtitle: Text(diagnostic.message),
-                    );
-                  },
-                ),
-              ],
-            ],
-            if (preview != null) ...<Widget>[
-              const SizedBox(height: 16),
-              Text(
-                key: AppKeys.installedAutogenPreview,
-                '${preview.summary.candidateCount} candidates, ${preview.summary.skippedCount} skipped',
-              ),
-              if (preview.scanStats != null)
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: ListView(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              children: <Widget>[
                 Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    key: AppKeys.installedAutogenScanStats,
-                    'Seen ${preview.scanStats!.totalSeen}, returned ${preview.scanStats!.returned}, filtered system ${preview.scanStats!.filteredSystem}, filtered self ${preview.scanStats!.filteredSelf}',
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                  child: FilledButton.tonalIcon(
+                    key: AppKeys.autogenPasteUrl,
+                    onPressed: () => _pasteUrl(context),
+                    icon: const Icon(Icons.content_paste_go),
+                    label: Text(l10n.autogenPasteUrlQuickFill),
                   ),
                 ),
-              const SizedBox(height: 16),
-              Text(
-                'Candidates',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              ListView.builder(
-                key: AppKeys.installedAutogenCandidatesList,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: preview.candidates.length,
-                itemBuilder: (context, index) {
-                  final candidate = preview.candidates[index];
-                  return ListTile(
-                    key: AppKeys.autogenCandidateRow(candidate.packageId),
-                    title: Text(candidate.displayName),
-                    subtitle: Text(
-                      '${candidate.packageId} • ${candidate.outputRelativePath}',
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                  child: Text(
+                    l10n.autogenSupportedSources,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: theme.colorScheme.primary,
                     ),
-                  );
-                },
-              ),
-              if (preview.skipped.isNotEmpty) ...<Widget>[
-                const SizedBox(height: 16),
-                Text('Skipped', style: Theme.of(context).textTheme.titleMedium),
-                ListView.builder(
-                  key: AppKeys.installedAutogenSkipsList,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: preview.skipped.length,
-                  itemBuilder: (context, index) {
-                    final skipped = preview.skipped[index];
-                    return ListTile(
-                      key: AppKeys.autogenSkipRow(skipped.packageId),
-                      title: Text(skipped.packageId),
-                      subtitle: Text(
-                        '${skipped.reason}${skipped.coveringRepoId == null ? '' : ' • ${skipped.coveringRepoId}'}',
-                      ),
-                    );
-                  },
+                  ),
+                ),
+                ListTile(
+                  key: AppKeys.autogenSourceGithub,
+                  leading: const Icon(Icons.code),
+                  title: Text(l10n.autogenGithubSource),
+                  subtitle: Text(l10n.autogenForgeSourceBody('GitHub')),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _openForge(context, AutogenForge.github),
+                ),
+                ListTile(
+                  key: AppKeys.autogenSourceGitlab,
+                  leading: const Icon(Icons.source_outlined),
+                  title: Text(l10n.autogenGitlabSource),
+                  subtitle: Text(l10n.autogenForgeSourceBody('GitLab')),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _openForge(context, AutogenForge.gitlab),
+                ),
+                const Divider(),
+                ListTile(
+                  key: AppKeys.autogenSourceInstalled,
+                  leading: const Icon(Icons.manage_search),
+                  title: Text(l10n.autogenInstalledSourceTitle),
+                  subtitle: Text(l10n.autogenInstalledSourceBody),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute<void>(
+                      builder: (_) => InstalledAutogenScanPage(getter: getter),
+                    ),
+                  ),
                 ),
               ],
-              if (preview.diagnostics.isNotEmpty) ...<Widget>[
-                const SizedBox(height: 16),
-                Text(
-                  'Diagnostics',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                ListView.builder(
-                  key: AppKeys.installedAutogenDiagnosticsList,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: preview.diagnostics.length,
-                  itemBuilder: (context, index) {
-                    final diagnostic = preview.diagnostics[index];
-                    return ListTile(
-                      key: AppKeys.autogenDiagnosticRow(index),
-                      title: Text(diagnostic.code),
-                      subtitle: Text(diagnostic.message),
-                    );
-                  },
-                ),
-              ],
-              const SizedBox(height: 16),
-              ElevatedButton.icon(
-                key: AppKeys.applyInstalledAutogen,
-                onPressed: _running || preview.candidates.isEmpty
-                    ? null
-                    : _confirmAndApplyInstalledAutogen,
-                icon: const Icon(Icons.check),
-                label: const Text('Apply all candidates'),
-              ),
-            ],
-            if (applyResult != null) ...<Widget>[
-              const SizedBox(height: 16),
-              Text(
-                key: AppKeys.installedAutogenApplied,
-                'Applied ${applyResult.appliedCount} packages',
-              ),
-              ListView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: applyResult.applied.length,
-                itemBuilder: (context, index) {
-                  final applied = applyResult.applied[index];
-                  return ListTile(
-                    key: AppKeys.autogenAppliedRow(applied.packageId),
-                    title: Text(applied.packageId),
-                    subtitle: Text(applied.outputRelativePath),
-                  );
-                },
-              ),
-            ],
-            const SizedBox(height: 24),
-            Text(
-              'GitHub Android APK autogen',
-              style: Theme.of(context).textTheme.titleMedium,
             ),
-            const SizedBox(height: 8),
-            TextField(
-              key: AppKeys.githubAutogenOwnerField,
-              decoration: const InputDecoration(labelText: 'GitHub owner'),
-              textInputAction: TextInputAction.next,
-              onChanged: (value) => _githubOwner = value,
-            ),
-            TextField(
-              key: AppKeys.githubAutogenRepoField,
-              decoration: const InputDecoration(labelText: 'GitHub repository'),
-              textInputAction: TextInputAction.next,
-              onChanged: (value) => _githubRepo = value,
-            ),
-            TextField(
-              key: AppKeys.githubAutogenAndroidPackageField,
-              decoration: const InputDecoration(labelText: 'Android package'),
-              textInputAction: TextInputAction.next,
-              onChanged: (value) => _githubAndroidPackage = value,
-            ),
-            TextField(
-              key: AppKeys.githubAutogenDisplayNameField,
-              decoration: const InputDecoration(
-                labelText: 'Display name (optional)',
-              ),
-              textInputAction: TextInputAction.done,
-              onChanged: (value) => _githubDisplayName = value,
-            ),
-            const SizedBox(height: 8),
-            ElevatedButton.icon(
-              key: AppKeys.previewGithubAutogen,
-              onPressed: _running || !canUseBridge
-                  ? null
-                  : _previewGithubAutogen,
-              icon: const Icon(Icons.code),
-              label: Text(
-                _running ? 'Working…' : 'Preview GitHub Android APK autogen',
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-String _formatGetterError(GetterError error) {
-  final detail = error.detail;
-  if (detail == null || detail.trim().isEmpty) {
-    return '${error.code}: ${error.message}';
-  }
-  return '${error.code}: ${error.message}\n$detail';
+/// Dialog that reads the clipboard on open and parses the URL on Done.
+class PasteUrlDialog extends StatefulWidget {
+  const PasteUrlDialog({super.key, required this.clipboardReader});
+
+  final ClipboardTextReader clipboardReader;
+
+  @override
+  State<PasteUrlDialog> createState() => _PasteUrlDialogState();
 }
 
-class _InstalledAutogenApplyDialog extends StatelessWidget {
-  const _InstalledAutogenApplyDialog({required this.preview});
+class _PasteUrlDialogState extends State<PasteUrlDialog> {
+  final TextEditingController _controller = TextEditingController();
+  String? _error;
 
-  final InstalledAutogenPreview preview;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _readClipboard());
+  }
+
+  Future<void> _readClipboard() async {
+    String? text;
+    try {
+      text = await widget.clipboardReader();
+    } catch (_) {
+      text = null; // Clipboard denied or unavailable: leave the field empty.
+    }
+    if (!mounted || text == null) return;
+    final trimmed = text.trim();
+    if (trimmed.isEmpty || _controller.text.isNotEmpty) return;
+    setState(() => _controller.text = trimmed);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _done() {
+    final parsed = parseAutogenUrl(_controller.text);
+    if (parsed == null) {
+      setState(
+        () => _error = AppLocalizations.of(context).autogenUrlNotMatched,
+      );
+      return;
+    }
+    Navigator.of(context).pop(parsed);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      key: AppKeys.installedAutogenConfirmDialog,
-      title: const Text('Apply generated packages?'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text('Target repository: ${preview.targetRepoId}'),
-            if (preview.targetRepoPath != null) Text(preview.targetRepoPath!),
-            const SizedBox(height: 12),
-            const Text('Packages to write:'),
-            const SizedBox(height: 8),
-            ...preview.candidates.map(
-              (candidate) => Padding(
-                key: AppKeys.autogenConfirmCandidateRow(candidate.packageId),
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text(candidate.packageId),
-              ),
-            ),
-          ],
+      key: AppKeys.autogenPasteUrlDialog,
+      title: Text(l10n.autogenPasteUrlQuickFill),
+      content: TextField(
+        key: AppKeys.autogenPasteUrlField,
+        controller: _controller,
+        autofocus: true,
+        keyboardType: TextInputType.url,
+        autocorrect: false,
+        decoration: InputDecoration(
+          labelText: l10n.autogenUrlLabel,
+          hintText: 'https://github.com/owner/repo',
+          errorText: _error,
+          errorMaxLines: 3,
         ),
+        onChanged: (_) {
+          if (_error != null) setState(() => _error = null);
+        },
+        onSubmitted: (_) => _done(),
       ),
       actions: <Widget>[
         TextButton(
-          key: AppKeys.cancelInstalledAutogenApply,
-          onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
+          key: AppKeys.autogenPasteUrlCancel,
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
         ),
         FilledButton(
-          key: AppKeys.confirmInstalledAutogenApply,
-          onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Apply'),
+          key: AppKeys.autogenPasteUrlDone,
+          onPressed: _done,
+          child: Text(l10n.done),
         ),
       ],
     );
