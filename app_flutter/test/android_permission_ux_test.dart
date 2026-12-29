@@ -104,7 +104,7 @@ void main() {
         'bridge:google_play',
         'install:future_permission',
       ], zh);
-      expect(multi, contains('coolapk'));
+      expect(multi, contains('CoolApk'));
       expect(multi, contains('google_play'));
       expect(multi, contains('future_permission'));
       expect(multi, isNot(contains('getter.permission_required')));

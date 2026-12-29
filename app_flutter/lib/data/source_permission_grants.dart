@@ -139,9 +139,7 @@ String permissionDisplayName(String permissionId, AppLocalizations l10n) {
   }
   if (permissionId.startsWith('source:')) {
     final sourceId = permissionId.substring('source:'.length);
-    return l10n.permissionUseSource(
-      _builtinSourceDisplayNames[sourceId] ?? sourceId,
-    );
+    return l10n.permissionUseSource(sourceDisplayName(sourceId));
   }
   if (permissionId.startsWith('install:')) {
     return l10n.permissionInstallPackage(
@@ -157,6 +155,10 @@ String permissionDisplayName(String permissionId, AppLocalizations l10n) {
   }
   return permissionId;
 }
+
+/// Brand name of a built-in source, or [sourceId] when it is not built in.
+String sourceDisplayName(String sourceId) =>
+    _builtinSourceDisplayNames[sourceId] ?? sourceId;
 
 const Map<String, String> _builtinSourceDisplayNames = <String, String>{
   'github': 'GitHub',

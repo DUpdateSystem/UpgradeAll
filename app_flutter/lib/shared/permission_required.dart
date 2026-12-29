@@ -78,7 +78,9 @@ String permissionRequiredName(String id, AppLocalizations l10n) {
     return l10n.permissionNameNetworkHost(id.substring('network:host:'.length));
   }
   if (id.startsWith('source:')) {
-    return l10n.permissionNameSource(id.substring('source:'.length));
+    return l10n.permissionNameSource(
+      sourceDisplayName(id.substring('source:'.length)),
+    );
   }
   if (id.startsWith('bridge:')) {
     return l10n.permissionNameBridge(id.substring('bridge:'.length));
@@ -155,13 +157,13 @@ Future<bool> authorizeMissingPermissions(
     await grants.apply(lines);
   } catch (error) {
     if (context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
           content: Text(
             userFacingDetail(AppLocalizations.of(context), '$error'),
           ),
-        ));
+        ),
+      );
     }
     return false;
   }

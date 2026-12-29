@@ -202,9 +202,9 @@ class _PackageDetailViewState extends State<PackageDetailView> {
         final latest = result?.update.selectedVersion;
         setState(() {
           if (error != null) {
-            _status = null;
-            _error = error.toString();
+            _setCheckError(l10n, error);
           } else if (result != null) {
+            _missingFromCheckError = const <String>[];
             if (latest != null && latest.isNotEmpty) {
               _webLatestVersion = latest;
               _status = l10n.unknownStatusWithLatestLine(latest);
@@ -241,20 +241,22 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       });
     } catch (error) {
       if (!mounted) return;
-      final raw = error.toString();
-      final missingIds = parsePermissionRequiredIds(raw);
-      setState(() {
-        _status = null;
-        if (missingIds != null && missingIds.isNotEmpty) {
-          // The permission card explains this error and offers the fix.
-          _missingFromCheckError = missingIds;
-          _error = null;
-        } else {
-          _error = userFacingDetail(l10n, raw);
-        }
-      });
+      setState(() => _setCheckError(l10n, error));
     } finally {
       if (mounted) setState(() => _checkingUpdate = false);
+    }
+  }
+
+  void _setCheckError(AppLocalizations l10n, Object error) {
+    final raw = error.toString();
+    final missingIds = parsePermissionRequiredIds(raw);
+    _status = null;
+    if (missingIds != null && missingIds.isNotEmpty) {
+      // The permission card explains this error and offers the fix.
+      _missingFromCheckError = missingIds;
+      _error = null;
+    } else {
+      _error = userFacingDetail(l10n, raw);
     }
   }
 

@@ -68,7 +68,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
               l10n.updateChecksFailed(
                 summary.errors.length,
                 apps.length,
-                userFacingDetail(l10n, '${summary.errors.values.first}'),
+                _checkErrorText(l10n, '${summary.errors.values.first}'),
               ),
             ),
           ),
@@ -78,6 +78,11 @@ class _UpdatesPageState extends State<UpdatesPage> {
       if (mounted) setState(() => _webChecking = false);
     }
   }
+
+  static String _checkErrorText(AppLocalizations l10n, String raw) =>
+      isPermissionRequiredText(raw)
+      ? humanizePermissionRequiredText(raw, l10n)
+      : userFacingDetail(l10n, raw);
 
   @override
   void dispose() {
