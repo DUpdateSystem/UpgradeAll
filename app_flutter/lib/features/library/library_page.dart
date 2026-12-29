@@ -145,38 +145,45 @@ class _LibraryPageState extends State<LibraryPage> {
                     actions: shellAppBarActions(context),
                   ),
             floatingActionButton: detailOnly ? null : shellFab(context),
-            body: Row(
-              children: <Widget>[
-                if (!detailOnly)
-                  Expanded(
-                    child: _buildList(
-                      context,
-                      visible,
-                      segments,
-                      platforms,
-                      split,
-                      apps,
+            body: Padding(
+              padding: EdgeInsets.only(
+                bottom: !detailOnly && usesShellFab(context)
+                    ? listBottomPaddingForFab(context)
+                    : 0,
+              ),
+              child: Row(
+                children: <Widget>[
+                  if (!detailOnly)
+                    Expanded(
+                      child: _buildList(
+                        context,
+                        visible,
+                        segments,
+                        platforms,
+                        split,
+                        apps,
+                      ),
                     ),
-                  ),
-                if (split) const VerticalDivider(width: 1),
-                if (split || detailOnly)
-                  Expanded(
-                    key: AppKeys.detailPane,
-                    child: selected == null
-                        ? StateView(
-                            key: AppKeys.detailPlaceholder,
-                            icon: Icons.touch_app_outlined,
-                            title: l10n.selectPackage,
-                          )
-                        : PackageDetailView(
-                            key: ValueKey<String>(selected.id),
-                            onBack: detailOnly && usesNavigationMenu(context)
-                                ? back
-                                : null,
-                            app: selected,
-                          ),
-                  ),
-              ],
+                  if (split) const VerticalDivider(width: 1),
+                  if (split || detailOnly)
+                    Expanded(
+                      key: AppKeys.detailPane,
+                      child: selected == null
+                          ? StateView(
+                              key: AppKeys.detailPlaceholder,
+                              icon: Icons.touch_app_outlined,
+                              title: l10n.selectPackage,
+                            )
+                          : PackageDetailView(
+                              key: ValueKey<String>(selected.id),
+                              onBack: detailOnly && usesNavigationMenu(context)
+                                  ? back
+                                  : null,
+                              app: selected,
+                            ),
+                    ),
+                ],
+              ),
             ),
           ),
         );
@@ -270,7 +277,11 @@ class _LibraryPageState extends State<LibraryPage> {
         ? _buildMagiskList(context, visible, segments, allApps, split, prefix)
         : ListView(
             key: AppKeys.appsList,
-            padding: EdgeInsets.only(bottom: listBottomPaddingForFab(context)),
+            padding: EdgeInsets.only(
+              bottom: usesShellFab(context)
+                  ? 16
+                  : listBottomPaddingForFab(context),
+            ),
             children: [
               ...prefix,
               if (visible.isEmpty)
@@ -389,7 +400,11 @@ class _LibraryPageState extends State<LibraryPage> {
         ];
         return ListView(
           key: AppKeys.appsList,
-          padding: EdgeInsets.only(bottom: listBottomPaddingForFab(context)),
+          padding: EdgeInsets.only(
+            bottom: usesShellFab(context)
+                ? 16
+                : listBottomPaddingForFab(context),
+          ),
           children: children,
         );
       },

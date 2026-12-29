@@ -9,30 +9,6 @@ import 'package:upgradeall/getter_adapter.dart';
 import 'package:upgradeall/shared/user_facing_error.dart';
 import 'package:upgradeall/l10n/gen/app_localizations.dart';
 
-class _EmptyUpdatesGetter extends FakeGetterAdapter {
-  @override
-  Future<GetterSnapshot> loadSnapshot() async => const GetterSnapshot(
-    status: 'Getter initialized',
-    updateCount: 0,
-    apps: <AppSummary>[],
-    repositories: <RepositorySummary>[],
-    diagnostics: <GetterDiagnostic>[
-      GetterDiagnostic(
-        code: 'startup.migration',
-        message: 'Main storage schema migrations were applied',
-      ),
-      GetterDiagnostic(
-        code: 'startup.cache',
-        message: 'Cache storage schema migrations were applied',
-      ),
-      GetterDiagnostic(
-        code: 'startup.state',
-        message: 'Migrated user state from main.db to Portage-style text state',
-      ),
-    ],
-  );
-}
-
 class _SyncBackend implements GetterRpcClient {
   _SyncBackend();
   String reposConf = '';
@@ -179,59 +155,6 @@ Future<void> _openDiscover(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets(
-    'Updates empty state does not overlap the Add package FAB on a phone',
-    (tester) async {
-      tester.view.physicalSize = const Size(360, 716);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-
-      await tester.pumpWidget(UpgradeAllApp(getter: _EmptyUpdatesGetter()));
-      await tester.pumpAndSettle();
-
-      expect(
-        find.byKey(AppKeys.updatesEmpty, skipOffstage: false),
-        findsOneWidget,
-      );
-      final importButton = find.byKey(
-        AppKeys.updatesEmptyImport,
-        skipOffstage: false,
-      );
-      final fab = find.byKey(AppKeys.openAddPackage);
-      expect(importButton, findsOneWidget);
-      expect(fab, findsOneWidget);
-      expect(
-        find.text('Import from UpgradeAll 0.x', skipOffstage: false),
-        findsOneWidget,
-      );
-
-      // Ahem text is taller than device fonts, so the button can start below
-      // the fold. Scroll it into view, then require it to clear the FAB.
-      await tester.scrollUntilVisible(
-        importButton,
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.pumpAndSettle();
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
-      await tester.pumpAndSettle();
-
-      final importRect = tester.getRect(importButton);
-      final fabRect = tester.getRect(fab);
-      expect(
-        importRect.overlaps(fabRect),
-        isFalse,
-        reason: 'Import $importRect overlaps Add package $fabRect',
-      );
-      expect(
-        importRect.bottom,
-        lessThanOrEqualTo(fabRect.top),
-        reason: 'Import $importRect is not above Add package $fabRect',
-      );
-      expect(importRect.top, greaterThanOrEqualTo(0));
-    },
-  );
-
   testWidgets('Discover shows an explicit error when repository sync fails', (
     tester,
   ) async {

@@ -159,6 +159,10 @@ device name = endpoint/config. `DeviceCatalogSource`/`DeviceSummary` are app‑s
   margin (16) + gap (16) + bottom safe-area inset (`listBottomPaddingForFab`), so the last rows
   and device dividers can scroll clear of the "Add package" FAB. Wider windows (FAB in the rail)
   use 32 + safe area.
+- On compact Updates and Library pages, the scroll viewport ends above the FAB, so neither
+  the empty-state Import action nor list rows are covered by it, including on the initial
+  view. The Updates empty state reduces its spacing or moves above the startup diagnostics
+  when needed to keep Import visible. The original order and spacing remain when they fit.
 - **Overview card with remote devices:** the title becomes "N updates available · M devices" and
   one line per connected endpoint (local first) shows "<device> · K updates available". With a
   single device the card is unchanged.
