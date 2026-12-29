@@ -1068,13 +1068,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setupHostCapabilityOptional => 'Optional';
 
   @override
-  String get setupHostCapabilityCheck => 'Check capability';
+  String get setupHostCapabilityCheck => 'Check this device';
 
   @override
-  String get setupHostCapabilityGranted => 'Available on this host';
+  String get setupHostCapabilityGranted => 'Available on this device';
 
   @override
-  String get setupHostCapabilityMissing => 'Not available on this host';
+  String get setupHostCapabilityMissing => 'Not available on this device';
 
   @override
   String get setupChoiceRequired => 'Select an option to continue.';
@@ -2925,7 +2925,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Importing from the old version is not available on this connection.';
 
   @override
-  String get migrationReady => 'Ready to show import results';
+  String get migrationReady =>
+      'Bring over the apps you tracked in UpgradeAll 0.x.';
 
   @override
   String get migrationReports => 'Import results';
@@ -3168,8 +3169,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsBackgroundNotifications =>
-      'Background checks & notifications';
+  String get settingsBackgroundNotifications => 'Background & notifications';
 
   @override
   String get settingsInstallation => 'Installation';
@@ -3289,8 +3289,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get webSignInTitle => 'Sign in to UpgradeAll';
 
   @override
-  String get webSignInBody =>
-      'Enter the access token configured on this getter server.';
+  String get webSignInBody => 'Enter the access token set on this server.';
 
   @override
   String get webSignInTokenLabel => 'Access token';
@@ -3333,11 +3332,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get webStaleDataTitle => 'Showing cached data';
+  String get webStaleDataTitle => 'Showing saved data';
 
   @override
   String webStaleDataBody(String error) {
-    return 'Could not refresh from server: $error';
+    return 'Could not refresh from the server. Tap to try again. $error';
   }
 
   @override
@@ -3345,10 +3344,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get webSignInUnauthorized =>
-      'Invalid token. Check GETTER_RPC_TOKEN on the server.';
+      'That token was not accepted. Check the access token set on the server.';
 
   @override
-  String get webSignInForbidden => 'Access denied by the server IP allowlist.';
+  String get webSignInForbidden =>
+      'This server does not allow connections from your network address.';
 
   @override
   String get backupConfirmTitle => 'Restore backup?';
@@ -3632,4 +3632,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String httpTimeoutSeconds(int seconds) {
     return '$seconds s';
   }
+
+  @override
+  String get sourcesAccess => 'Permissions & devices';
+
+  @override
+  String get webdavSaveFailed => 'Could not save the WebDAV settings.';
+
+  @override
+  String get webSignInUnreachable =>
+      'Could not reach the server. Check that it is running and try again.';
 }

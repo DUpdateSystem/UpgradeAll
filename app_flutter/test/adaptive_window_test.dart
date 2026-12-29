@@ -281,7 +281,7 @@ void main() {
         await _tap(tester, AppKeys.taskAction('task-1', 'cancel'));
         await menu(AppKeys.openRepositories);
         await _tap(tester, AppKeys.sourcesDevicesRow);
-        await _tapFinder(tester, find.widgetWithText(TextButton, '添加设备'));
+        await _tap(tester, AppKeys.addDevice);
         expect(find.byKey(AppKeys.deviceNameField), findsOneWidget);
         await _tap(tester, AppKeys.deviceDialogSave);
         await tester.binding.handlePopRoute();

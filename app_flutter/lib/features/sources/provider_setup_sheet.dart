@@ -296,20 +296,9 @@ class _ProviderSetupSheetState extends State<_ProviderSetupSheet> {
                 Row(
                   children: <Widget>[
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            widget.descriptor.displayName,
-                            style: theme.textTheme.titleLarge,
-                          ),
-                          Text(
-                            widget.descriptor.providerId,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        widget.descriptor.displayName,
+                        style: theme.textTheme.titleLarge,
                       ),
                     ),
                     IconButton(
@@ -346,7 +335,7 @@ class _ProviderSetupSheetState extends State<_ProviderSetupSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            _transportError!,
+                            userFacingDetail(l10n, _transportError!),
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: theme.colorScheme.onErrorContainer,
                             ),
@@ -678,7 +667,7 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
               child: Padding(
                 padding: const EdgeInsets.all(10),
                 child: Text(
-                  _localError!,
+                  userFacingDetail(l10n, _localError!),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onErrorContainer,
                   ),
@@ -720,7 +709,9 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
                   )
                 : const Icon(Icons.bolt_outlined),
             title: Text(
-              _isBusy ? l10n.setupStepRunning(step.actionId) : step.actionId,
+              _isBusy
+                  ? l10n.setupStepRunning(humanizeIdentifier(step.actionId))
+                  : humanizeIdentifier(step.actionId),
             ),
           ),
         ),
@@ -959,7 +950,7 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
                   runSpacing: 6,
                   children: <Widget>[
                     StatusBadge(
-                      label: step.capability,
+                      label: humanizeIdentifier(step.capability),
                       tone: StatusTone.neutral,
                     ),
                     if (step.captureHint != null)
@@ -1144,7 +1135,7 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
                   runSpacing: 6,
                   children: <Widget>[
                     StatusBadge(
-                      label: step.capability,
+                      label: humanizeIdentifier(step.capability),
                       tone: StatusTone.tertiary,
                     ),
                     if (step.optional)
@@ -1366,19 +1357,27 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Icon(
                       Icons.error_outline,
                       color: theme.colorScheme.onErrorContainer,
                     ),
-                    const SizedBox(width: 8),
-                    StatusBadge(label: err.code, tone: StatusTone.error),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        err.message,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onErrorContainer,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  err.message,
-                  style: theme.textTheme.bodyMedium?.copyWith(
+                  l10n.setupErrorCode(err.code),
+                  style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onErrorContainer,
                   ),
                 ),
@@ -1407,7 +1406,11 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
                 onPressed: _isBusy
                     ? null
                     : () => widget.onFallbackMode(err.fallbackMode!),
-                child: Text(l10n.setupUseFallback(err.fallbackMode!)),
+                child: Text(
+                  l10n.setupUseFallback(
+                    setupModeLabel(l10n, err.fallbackMode!),
+                  ),
+                ),
               ),
             if (err.recoverable)
               FilledButton.icon(

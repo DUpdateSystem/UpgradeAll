@@ -1893,19 +1893,19 @@ abstract class AppLocalizations {
   /// No description provided for @setupHostCapabilityCheck.
   ///
   /// In en, this message translates to:
-  /// **'Check capability'**
+  /// **'Check this device'**
   String get setupHostCapabilityCheck;
 
   /// No description provided for @setupHostCapabilityGranted.
   ///
   /// In en, this message translates to:
-  /// **'Available on this host'**
+  /// **'Available on this device'**
   String get setupHostCapabilityGranted;
 
   /// No description provided for @setupHostCapabilityMissing.
   ///
   /// In en, this message translates to:
-  /// **'Not available on this host'**
+  /// **'Not available on this device'**
   String get setupHostCapabilityMissing;
 
   /// No description provided for @setupChoiceRequired.
@@ -4815,7 +4815,7 @@ abstract class AppLocalizations {
   /// No description provided for @migrationReady.
   ///
   /// In en, this message translates to:
-  /// **'Ready to show import results'**
+  /// **'Bring over the apps you tracked in UpgradeAll 0.x.'**
   String get migrationReady;
 
   /// No description provided for @migrationReports.
@@ -5247,7 +5247,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsBackgroundNotifications.
   ///
   /// In en, this message translates to:
-  /// **'Background checks & notifications'**
+  /// **'Background & notifications'**
   String get settingsBackgroundNotifications;
 
   /// No description provided for @settingsInstallation.
@@ -5439,7 +5439,7 @@ abstract class AppLocalizations {
   /// No description provided for @webSignInBody.
   ///
   /// In en, this message translates to:
-  /// **'Enter the access token configured on this getter server.'**
+  /// **'Enter the access token set on this server.'**
   String get webSignInBody;
 
   /// No description provided for @webSignInTokenLabel.
@@ -5505,13 +5505,13 @@ abstract class AppLocalizations {
   /// No description provided for @webStaleDataTitle.
   ///
   /// In en, this message translates to:
-  /// **'Showing cached data'**
+  /// **'Showing saved data'**
   String get webStaleDataTitle;
 
   /// No description provided for @webStaleDataBody.
   ///
   /// In en, this message translates to:
-  /// **'Could not refresh from server: {error}'**
+  /// **'Could not refresh from the server. Tap to try again. {error}'**
   String webStaleDataBody(String error);
 
   /// No description provided for @webRetryAction.
@@ -5523,13 +5523,13 @@ abstract class AppLocalizations {
   /// No description provided for @webSignInUnauthorized.
   ///
   /// In en, this message translates to:
-  /// **'Invalid token. Check GETTER_RPC_TOKEN on the server.'**
+  /// **'That token was not accepted. Check the access token set on the server.'**
   String get webSignInUnauthorized;
 
   /// No description provided for @webSignInForbidden.
   ///
   /// In en, this message translates to:
-  /// **'Access denied by the server IP allowlist.'**
+  /// **'This server does not allow connections from your network address.'**
   String get webSignInForbidden;
 
   /// No description provided for @backupConfirmTitle.
@@ -5957,6 +5957,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{seconds} s'**
   String httpTimeoutSeconds(int seconds);
+
+  /// No description provided for @sourcesAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions & devices'**
+  String get sourcesAccess;
+
+  /// No description provided for @webdavSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the WebDAV settings.'**
+  String get webdavSaveFailed;
+
+  /// No description provided for @webSignInUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server. Check that it is running and try again.'**
+  String get webSignInUnreachable;
 }
 
 class _AppLocalizationsDelegate

@@ -1011,13 +1011,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setupHostCapabilityOptional => '可选';
 
   @override
-  String get setupHostCapabilityCheck => '检测宿主能力';
+  String get setupHostCapabilityCheck => '检查本机';
 
   @override
-  String get setupHostCapabilityGranted => '当前宿主已支持';
+  String get setupHostCapabilityGranted => '本机可用';
 
   @override
-  String get setupHostCapabilityMissing => '当前宿主未提供';
+  String get setupHostCapabilityMissing => '本机不可用';
 
   @override
   String get setupChoiceRequired => '请先选择一项再继续。';
@@ -2628,7 +2628,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get migrationBridgeUnavailable => '当前连接无法从旧版导入。';
 
   @override
-  String get migrationReady => '准备显示导入结果';
+  String get migrationReady => '导入你在 UpgradeAll 0.x 中追踪的应用。';
 
   @override
   String get migrationReports => '导入结果';
@@ -2973,7 +2973,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get webSignInTitle => '登录 UpgradeAll';
 
   @override
-  String get webSignInBody => '请输入当前 getter 服务器配置的访问令牌。';
+  String get webSignInBody => '请输入此服务器上设置的访问令牌。';
 
   @override
   String get webSignInTokenLabel => '访问令牌';
@@ -3010,21 +3010,21 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get webStaleDataTitle => '正在显示缓存数据';
+  String get webStaleDataTitle => '正在显示已保存的数据';
 
   @override
   String webStaleDataBody(String error) {
-    return '无法从服务器刷新：$error';
+    return '无法从服务器刷新，点按重试。$error';
   }
 
   @override
   String get webRetryAction => '重试';
 
   @override
-  String get webSignInUnauthorized => '令牌无效，请检查服务器上的 GETTER_RPC_TOKEN。';
+  String get webSignInUnauthorized => '令牌不正确，请核对服务器上设置的访问令牌。';
 
   @override
-  String get webSignInForbidden => '服务器 IP 白名单拒绝了当前访问。';
+  String get webSignInForbidden => '服务器不允许从当前网络地址访问。';
 
   @override
   String get backupConfirmTitle => '恢复备份？';
@@ -3276,4 +3276,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String httpTimeoutSeconds(int seconds) {
     return '$seconds 秒';
   }
+
+  @override
+  String get sourcesAccess => '权限与设备';
+
+  @override
+  String get webdavSaveFailed => '无法保存 WebDAV 设置。';
+
+  @override
+  String get webSignInUnreachable => '无法连接服务器，请确认它正在运行后重试。';
 }

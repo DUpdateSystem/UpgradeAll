@@ -12,6 +12,8 @@ import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/device_segments.dart';
 import '../../shared/package_display.dart';
+import '../../shared/page_layout.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
 import '../autogen/installed_autogen_page.dart';
@@ -85,8 +87,8 @@ class _SourcesPageState extends State<SourcesPage> {
       key: AppKeys.repositoriesRoute,
       appBar: usesNavigationMenu(context)
           ? null
-          : AppBar(
-              titleTextStyle: topLevelTitleTextStyle(context),
+          : PageAppBar(
+              topLevel: true,
               title: Text(l10n.navSources),
               actions: shellAppBarActions(context),
             ),
@@ -125,14 +127,10 @@ class _SourcesPageState extends State<SourcesPage> {
                               _openProvider(setupClient, descriptor),
                         ),
                       ),
-                    SectionHeader(l10n.permissionsTitle),
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: narrow ? 4 : 16,
-                      ),
-                      child: Card(
-                        clipBehavior: Clip.antiAlias,
-                        child: FutureBuilder<void>(
+                    SectionHeader(l10n.sourcesAccess),
+                    GroupedCard(
+                      children: <Widget>[
+                        FutureBuilder<void>(
                           future: _catalog,
                           builder: (context, _) => ListenableBuilder(
                             listenable: grants,
@@ -171,16 +169,7 @@ class _SourcesPageState extends State<SourcesPage> {
                             },
                           ),
                         ),
-                      ),
-                    ),
-                    SectionHeader(l10n.devices),
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: narrow ? 4 : 16,
-                      ),
-                      child: Card(
-                        clipBehavior: Clip.antiAlias,
-                        child: ListenableBuilder(
+                        ListenableBuilder(
                           listenable: shell.devices,
                           builder: (context, _) => ListTile(
                             key: AppKeys.sourcesDevicesRow,
@@ -200,7 +189,7 @@ class _SourcesPageState extends State<SourcesPage> {
                             ),
                           ),
                         ),
-                      ),
+                      ],
                     ),
                     SectionHeader(
                       l10n.sourcesRepositories,
@@ -221,103 +210,47 @@ class _SourcesPageState extends State<SourcesPage> {
                               label: Text(l10n.configRepoSync),
                             ),
                     ),
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: narrow ? 4 : 16,
-                      ),
-                      child: Card(
-                        clipBehavior: Clip.antiAlias,
-                        child: Column(
-                          key: AppKeys.repositoriesList,
-                          children: <Widget>[
-                            for (
-                              var i = 0;
-                              i < repositories.length;
-                              i++
-                            ) ...<Widget>[
-                              if (i > 0) const Divider(height: 1, indent: 72),
-                              ListTile(
-                                key: AppKeys.repoRow(repositories[i].id),
-                                leading: narrow
-                                    ? null
-                                    : CircleAvatar(
-                                        backgroundColor:
-                                            scheme.secondaryContainer,
-                                        foregroundColor:
-                                            scheme.onSecondaryContainer,
-                                        child: Text('${i + 1}'),
-                                      ),
-                                title: Text(
-                                  repositoryDisplayName(
-                                            repositories[i].id,
-                                            l10n,
-                                          ) ==
-                                          l10n.repositoryOther
-                                      ? repositories[i].id
-                                      : repositoryDisplayName(
-                                          repositories[i].id,
-                                          l10n,
-                                        ),
-                                ),
-                                subtitle: narrow
-                                    ? StatusBadge(
-                                        label: l10n.priority(
-                                          repositories[i].priority,
-                                        ),
-                                      )
-                                    : null,
-                                trailing: narrow
-                                    ? null
-                                    : StatusBadge(
-                                        label: l10n.priority(
-                                          repositories[i].priority,
-                                        ),
-                                      ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
+                    GroupedCard(
+                      key: AppKeys.repositoriesList,
+                      dividerIndent: 72,
+                      children: <Widget>[
+                        for (final (i, repository) in repositories.indexed)
+                          _RepositoryTile(
+                            position: i + 1,
+                            repository: repository,
+                          ),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: narrow ? 4 : 16,
-                      ),
-                      child: Card(
-                        clipBehavior: Clip.antiAlias,
-                        child: Column(
-                          children: <Widget>[
-                            ListTile(
-                              key: AppKeys.sourcesOpenDiscover,
-                              leading: narrow
-                                  ? null
-                                  : const Icon(Icons.travel_explore),
-                              title: Text(l10n.discoverBrowse),
-                              trailing: narrow
-                                  ? null
-                                  : const Icon(Icons.chevron_right),
-                              onTap: () => openDiscoverPage(context),
-                            ),
-                            const Divider(height: 1, indent: 56),
-                            ListTile(
-                              key: AppKeys.openInstalledAutogen,
-                              leading: narrow
-                                  ? null
-                                  : const Icon(Icons.auto_fix_high),
-                              title: Text(l10n.sourcesGenerate),
-                              subtitle: Text(l10n.sourcesGenerateBody),
-                              trailing: narrow
-                                  ? null
-                                  : const Icon(Icons.chevron_right),
-                              onTap: () => pushSourcesPage(
-                                context,
-                                InstalledAutogenPage(getter: getter),
-                              ),
-                            ),
-                          ],
+                    const SizedBox(height: 20),
+                    GroupedCard(
+                      children: <Widget>[
+                        ListTile(
+                          key: AppKeys.sourcesOpenDiscover,
+                          leading: narrow
+                              ? null
+                              : const Icon(Icons.travel_explore),
+                          title: Text(l10n.discoverBrowse),
+                          trailing: narrow
+                              ? null
+                              : const Icon(Icons.chevron_right),
+                          onTap: () => openDiscoverPage(context),
                         ),
-                      ),
+                        ListTile(
+                          key: AppKeys.openInstalledAutogen,
+                          leading: narrow
+                              ? null
+                              : const Icon(Icons.auto_fix_high),
+                          title: Text(l10n.sourcesGenerate),
+                          subtitle: Text(l10n.sourcesGenerateBody),
+                          trailing: narrow
+                              ? null
+                              : const Icon(Icons.chevron_right),
+                          onTap: () => pushSourcesPage(
+                            context,
+                            InstalledAutogenPage(getter: getter),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -326,6 +259,36 @@ class _SourcesPageState extends State<SourcesPage> {
           },
         ),
       ),
+    );
+  }
+}
+
+class _RepositoryTile extends StatelessWidget {
+  const _RepositoryTile({required this.position, required this.repository});
+
+  /// 1-based rank; 1 is consulted first.
+  final int position;
+  final RepositorySummary repository;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final narrow = narrowWindow(context);
+    final name = repositoryDisplayName(repository.id, l10n);
+    final priority = StatusBadge(label: l10n.priority(repository.priority));
+    return ListTile(
+      key: AppKeys.repoRow(repository.id),
+      leading: narrow
+          ? null
+          : CircleAvatar(
+              backgroundColor: scheme.secondaryContainer,
+              foregroundColor: scheme.onSecondaryContainer,
+              child: Text('$position'),
+            ),
+      title: Text(name == l10n.repositoryOther ? repository.id : name),
+      subtitle: narrow ? priority : null,
+      trailing: narrow ? null : priority,
     );
   }
 }
@@ -339,12 +302,12 @@ class DevicesManagementPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       key: AppKeys.devicesRoute,
-      appBar: AppBar(title: Text(l10n.devices)),
+      appBar: PageAppBar(title: Text(l10n.devices)),
       body: SafeSystemInsets(
         child: ReadableWidth(
           child: SingleChildScrollView(
             padding: const EdgeInsets.only(bottom: 32),
-            child: kIsWeb ? const SizedBox.shrink() : const DevicesSection(),
+            child: const DevicesSection(editable: !kIsWeb),
           ),
         ),
       ),
@@ -356,10 +319,13 @@ class DevicesManagementPage extends StatelessWidget {
 /// JSON-RPC endpoints. Remote devices can be added, edited, tested, viewed and
 /// removed; optional bearer tokens are stored in the Android Keystore.
 class DevicesSection extends StatefulWidget {
-  const DevicesSection({super.key, this.dataHost});
+  const DevicesSection({super.key, this.dataHost, this.editable = true});
 
   /// Host used for Keystore token storage. Defaults to the platform channel.
   final DataHostClient? dataHost;
+
+  /// False on Web, where the page only talks to the server it came from.
+  final bool editable;
 
   @override
   State<DevicesSection> createState() => _DevicesSectionState();
@@ -387,6 +353,11 @@ class _DevicesSectionState extends State<DevicesSection> {
     return parsed == null ? null : RemoteGetterRpcClient(parsed);
   }
 
+  String _probeFailure(AppLocalizations l10n, String? message) =>
+      message == null
+      ? l10n.deviceUnknownError
+      : userFacingDetail(l10n, message);
+
   Future<void> _edit(
     BuildContext context,
     DeviceRegistry registry, {
@@ -410,7 +381,7 @@ class _DevicesSectionState extends State<DevicesSection> {
         builder: (context, setDialogState) => windowDialog(
           context,
           icon: const Icon(Icons.devices_outlined),
-          title: Text(existing == null ? l10n.addDevice : 'Edit device'),
+          title: Text(existing == null ? l10n.addDevice : l10n.deviceEdit),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
@@ -428,8 +399,8 @@ class _DevicesSectionState extends State<DevicesSection> {
                 decoration: InputDecoration(
                   labelText: l10n.deviceRpcUrl,
                   hintText: 'tcp://192.168.1.20:7420',
-                  helperText:
-                      'host:port, tcp://host:port or http(s)://host:port',
+                  helperText: l10n.deviceAddressHelp,
+                  helperMaxLines: 3,
                 ),
               ),
               const SizedBox(height: 12),
@@ -437,11 +408,10 @@ class _DevicesSectionState extends State<DevicesSection> {
                 key: AppKeys.deviceTokenField,
                 controller: token,
                 obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'Access token (optional)',
-                  helperText:
-                      'Sent as a bearer token to http(s) endpoints; '
-                      'stored in the Android Keystore.',
+                decoration: InputDecoration(
+                  labelText: l10n.deviceTokenLabel,
+                  helperText: l10n.deviceTokenHelp,
+                  helperMaxLines: 3,
                 ),
               ),
               if (dialogStatus != null)
@@ -468,9 +438,7 @@ class _DevicesSectionState extends State<DevicesSection> {
                       final parsed = parseRemoteEndpoint(url.text);
                       if (parsed == null) {
                         setDialogState(() {
-                          dialogStatus =
-                              'Enter a valid getter endpoint, '
-                              'for example tcp://192.168.1.20:7420.';
+                          dialogStatus = l10n.deviceInvalidAddress;
                           dialogError = true;
                         });
                         return;
@@ -492,7 +460,7 @@ class _DevicesSectionState extends State<DevicesSection> {
                         dialogStatus = probe.reachable
                             ? l10n.deviceConnectedCount(probe.trackedCount ?? 0)
                             : l10n.deviceUnreachable(
-                                probe.message ?? l10n.deviceUnknownError,
+                                _probeFailure(l10n, probe.message),
                               );
                       });
                     },
@@ -524,7 +492,7 @@ class _DevicesSectionState extends State<DevicesSection> {
                   ),
                 );
               },
-              child: Text(existing == null ? l10n.add : 'Save'),
+              child: Text(existing == null ? l10n.add : l10n.save),
             ),
           ],
         ),
@@ -589,8 +557,7 @@ class _DevicesSectionState extends State<DevicesSection> {
             )
           : _DeviceStatus(
               AppLocalizations.of(context).deviceUnreachableShort(
-                probe.message ??
-                    AppLocalizations.of(context).deviceUnknownError,
+                _probeFailure(AppLocalizations.of(context), probe.message),
               ),
               error: true,
             );
@@ -631,7 +598,7 @@ class _DevicesSectionState extends State<DevicesSection> {
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
+            child: Text(AppLocalizations.of(context).close),
           ),
         ],
       ),
@@ -655,16 +622,8 @@ class _DevicesSectionState extends State<DevicesSection> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            SectionHeader(
-              l10n.devices,
-              trailing: TextButton.icon(
-                onPressed: () => _edit(context, registry),
-                icon: const Icon(Icons.add),
-                label: Text(l10n.addDevice),
-              ),
-            ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               child: Text(
                 l10n.devicesBody,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -672,102 +631,109 @@ class _DevicesSectionState extends State<DevicesSection> {
                 ),
               ),
             ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Card(
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  children: <Widget>[
-                    for (final e in endpoints)
-                      ListTile(
-                        key: AppKeys.deviceRow(e.device.id),
-                        leading: narrowWindow(context)
-                            ? null
-                            : Icon(
-                                e.device.local
-                                    ? Icons.smartphone
-                                    : Icons.desktop_windows_outlined,
-                              ),
-                        title: Text(
-                          e.device.displayName.isEmpty
-                              ? l10n.localDevice
-                              : e.device.displayName,
+            GroupedCard(
+              children: <Widget>[
+                for (final e in endpoints)
+                  ListTile(
+                    key: AppKeys.deviceRow(e.device.id),
+                    leading: narrowWindow(context)
+                        ? null
+                        : Icon(
+                            e.device.local
+                                ? Icons.smartphone
+                                : Icons.desktop_windows_outlined,
+                          ),
+                    title: Text(
+                      e.device.displayName.isEmpty
+                          ? l10n.localDevice
+                          : e.device.displayName,
+                    ),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          e.device.local
+                              ? l10n.localEndpoint
+                              : e.device.endpoint,
                         ),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              e.device.local
-                                  ? l10n.localEndpoint
-                                  : e.device.endpoint,
+                        if (_testing.contains(e.device.id))
+                          const Padding(
+                            padding: EdgeInsets.only(top: 4),
+                            child: LinearProgressIndicator(),
+                          )
+                        else if (_status[e.device.id] != null)
+                          Text(
+                            _status[e.device.id]!.text,
+                            key: AppKeys.deviceStatus(e.device.id),
+                            style: TextStyle(
+                              color: _status[e.device.id]!.error
+                                  ? Theme.of(context).colorScheme.error
+                                  : Theme.of(context).colorScheme.primary,
                             ),
-                            if (_testing.contains(e.device.id))
-                              const Padding(
-                                padding: EdgeInsets.only(top: 4),
-                                child: LinearProgressIndicator(),
-                              )
-                            else if (_status[e.device.id] != null)
-                              Text(
-                                _status[e.device.id]!.text,
-                                key: AppKeys.deviceStatus(e.device.id),
-                                style: TextStyle(
-                                  color: _status[e.device.id]!.error
-                                      ? Theme.of(context).colorScheme.error
-                                      : Theme.of(context).colorScheme.primary,
-                                ),
+                          ),
+                        if (e.removable)
+                          Wrap(
+                            children: <Widget>[
+                              IconButton(
+                                key: AppKeys.deviceTest(e.device.id),
+                                tooltip: l10n.deviceTestConnection,
+                                icon: const Icon(Icons.wifi_tethering),
+                                onPressed: _testing.contains(e.device.id)
+                                    ? null
+                                    : () => _test(e),
                               ),
-                            if (e.removable)
-                              Wrap(
-                                children: <Widget>[
-                                  IconButton(
-                                    key: AppKeys.deviceTest(e.device.id),
-                                    tooltip: 'Test connection',
-                                    icon: const Icon(Icons.wifi_tethering),
-                                    onPressed: _testing.contains(e.device.id)
-                                        ? null
-                                        : () => _test(e),
-                                  ),
-                                  PopupMenuButton<String>(
-                                    onSelected: (value) {
-                                      if (value == 'edit') {
-                                        _edit(context, registry, existing: e);
-                                      } else if (value == 'view') {
-                                        _view(e);
-                                      } else if (value == 'remove') {
-                                        _remove(registry, e);
-                                      }
-                                    },
-                                    itemBuilder: (context) =>
-                                        <PopupMenuEntry<String>>[
-                                          PopupMenuItem<String>(
-                                            key: AppKeys.deviceEdit(
-                                              e.device.id,
-                                            ),
-                                            value: 'edit',
-                                            child: const Text('Edit'),
-                                          ),
-                                          const PopupMenuItem<String>(
-                                            value: 'view',
-                                            child: Text('View packages'),
-                                          ),
-                                          PopupMenuItem<String>(
-                                            key: AppKeys.deviceRemove(
-                                              e.device.id,
-                                            ),
-                                            value: 'remove',
-                                            child: Text(l10n.removeDevice),
-                                          ),
-                                        ],
-                                  ),
-                                ],
+                              PopupMenuButton<String>(
+                                onSelected: (value) {
+                                  if (value == 'edit') {
+                                    _edit(context, registry, existing: e);
+                                  } else if (value == 'view') {
+                                    _view(e);
+                                  } else if (value == 'remove') {
+                                    _remove(registry, e);
+                                  }
+                                },
+                                itemBuilder: (context) =>
+                                    <PopupMenuEntry<String>>[
+                                      PopupMenuItem<String>(
+                                        key: AppKeys.deviceEdit(e.device.id),
+                                        value: 'edit',
+                                        child: Text(l10n.deviceEditAction),
+                                      ),
+                                      PopupMenuItem<String>(
+                                        value: 'view',
+                                        child: Text(l10n.deviceViewPackages),
+                                      ),
+                                      PopupMenuItem<String>(
+                                        key: AppKeys.deviceRemove(e.device.id),
+                                        value: 'remove',
+                                        child: Text(l10n.removeDevice),
+                                      ),
+                                    ],
                               ),
-                          ],
-                        ),
-                        onTap: e.device.local ? null : () => _view(e),
+                            ],
+                          ),
+                      ],
+                    ),
+                    onTap: e.device.local ? null : () => _view(e),
+                  ),
+                if (widget.editable)
+                  ListTile(
+                    key: AppKeys.addDevice,
+                    leading: narrowWindow(context)
+                        ? null
+                        : Icon(
+                            Icons.add,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                    title: Text(
+                      l10n.addDevice,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.primary,
                       ),
-                  ],
-                ),
-              ),
+                    ),
+                    onTap: () => _edit(context, registry),
+                  ),
+              ],
             ),
           ],
         );

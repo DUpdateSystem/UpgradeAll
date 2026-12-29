@@ -592,9 +592,9 @@
     }
   },
   "setupHostCapabilityOptional": "Optional",
-  "setupHostCapabilityCheck": "Check capability",
-  "setupHostCapabilityGranted": "Available on this host",
-  "setupHostCapabilityMissing": "Not available on this host",
+  "setupHostCapabilityCheck": "Check this device",
+  "setupHostCapabilityGranted": "Available on this device",
+  "setupHostCapabilityMissing": "Not available on this device",
   "setupChoiceRequired": "Select an option to continue.",
   "setupRetry": "Retry",
   "setupUseFallback": "Switch to {mode}",
@@ -1503,7 +1503,7 @@
   "migrationStart": "Start import",
   "migrationRunning": "Importing…",
   "migrationBridgeUnavailable": "Importing from the old version is not available on this connection.",
-  "migrationReady": "Ready to show import results",
+  "migrationReady": "Bring over the apps you tracked in UpgradeAll 0.x.",
   "migrationReports": "Import results",
   "migrationReportImported": "{message} • imported {count}",
   "@migrationReportImported": {
@@ -1610,7 +1610,7 @@
   "permissionsEmpty": "No permissions have been requested.",
   "devicesCount": "{count} devices",
   "@devicesCount": {"placeholders": {"count": {"type": "int"}}},
-  "settingsBackgroundNotifications": "Background checks & notifications",
+  "settingsBackgroundNotifications": "Background & notifications",
   "settingsInstallation": "Installation",
   "backgroundSummaryEvery": "{state} · every {hours} h",
   "@backgroundSummaryEvery": {"placeholders": {"state": {"type": "String"}, "hours": {"type": "int"}}},
@@ -1648,7 +1648,7 @@
   "fdroidRefreshNeedsPermission": "Refreshing the F-Droid catalog needs permission to use F-Droid and connect to f-droid.org.",
   "autogenCandidatesTitle": "Apps you can add",
   "webSignInTitle": "Sign in to UpgradeAll",
-  "webSignInBody": "Enter the access token configured on this getter server.",
+  "webSignInBody": "Enter the access token set on this server.",
   "webSignInTokenLabel": "Access token",
   "webSignInTokenHint": "Paste your server token",
   "webSignInTokenRequired": "Please enter the server access token.",
@@ -1673,18 +1673,12 @@
       }
     }
   },
-  "webStaleDataTitle": "Showing cached data",
-  "webStaleDataBody": "Could not refresh from server: {error}",
-  "@webStaleDataBody": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "webStaleDataTitle": "Showing saved data",
+  "webStaleDataBody": "Could not refresh from the server. Tap to try again. {error}",
+  "@webStaleDataBody": {"placeholders": {"error": {"type": "String"}}},
   "webRetryAction": "Retry",
-  "webSignInUnauthorized": "Invalid token. Check GETTER_RPC_TOKEN on the server.",
-  "webSignInForbidden": "Access denied by the server IP allowlist.",
+  "webSignInUnauthorized": "That token was not accepted. Check the access token set on the server.",
+  "webSignInForbidden": "This server does not allow connections from your network address.",
   "backupConfirmTitle": "Restore backup?",
   "backupConfirmBody": "{source} contains {count} files{created}.\n\nRestoring overwrites the matching getter configuration files on this device. Files not in the backup are kept.",
   "@backupConfirmBody": {"placeholders": {"source": {"type": "String"}, "count": {"type": "int"}, "created": {"type": "String"}}},
@@ -1776,5 +1770,8 @@
   "httpTimeoutUnit": "s",
   "httpTimeoutInvalid": "At least 1",
   "httpTimeoutSeconds": "{seconds} s",
-  "@httpTimeoutSeconds": {"placeholders": {"seconds": {"type": "int"}}}
+  "@httpTimeoutSeconds": {"placeholders": {"seconds": {"type": "int"}}},
+  "sourcesAccess": "Permissions & devices",
+  "webdavSaveFailed": "Could not save the WebDAV settings.",
+  "webSignInUnreachable": "Could not reach the server. Check that it is running and try again."
 }

@@ -5,7 +5,9 @@ import '../../app/services.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../legacy_migration_platform.dart';
+import '../../shared/page_layout.dart';
 import '../../shared/upgradeall_logo.dart';
+import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
 
 class MigrationPage extends StatefulWidget {
@@ -205,96 +207,102 @@ class _MigrationPageState extends State<MigrationPage> {
       );
     }
     final canImportLegacyRoom = widget.getter.supportsLegacyRoomImport;
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       key: AppKeys.migrationRoute,
-      appBar: AppBar(title: Text(AppLocalizations.of(context).migrationTitle)),
+      appBar: PageAppBar(title: Text(l10n.migrationTitle)),
       body: SafeSystemInsets(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: <Widget>[
-            ElevatedButton.icon(
-              key: AppKeys.startLegacyMigration,
-              onPressed: _running || !canImportLegacyRoom
-                  ? null
-                  : _startMigration,
-              icon: const Icon(Icons.move_down),
-              label: Text(
-                _running
-                    ? AppLocalizations.of(context).migrationRunning
-                    : _error != null
-                    ? AppLocalizations.of(context).retry
-                    : AppLocalizations.of(context).migrationStart,
-              ),
-            ),
-            if (!canImportLegacyRoom)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Text(
-                  key: AppKeys.migrationBridgeUnavailable,
-                  AppLocalizations.of(context).migrationBridgeUnavailable,
-                ),
-              ),
-            const SizedBox(height: 16),
-            if (_status == null && _error == null && _reports.isEmpty)
-              Text(
-                key: AppKeys.migrationReady,
-                AppLocalizations.of(context).migrationReady,
-              ),
-            if (_status != null)
-              Text(
-                key: AppKeys.migrationStatus,
-                _statusText(AppLocalizations.of(context)),
-              ),
-            if (_importResult != null || _reports.isNotEmpty)
-              _recoveryNote(context),
-            if (_importResult != null)
-              ..._importDetails(context, _importResult!),
-            if (_error != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Text(
-                  key: AppKeys.migrationError,
-                  Localizations.localeOf(context).languageCode == 'en'
-                      ? _error!.message
-                      : AppLocalizations.of(context).migrationFailed,
-                ),
-              ),
-            if (_reports.isNotEmpty) ...<Widget>[
-              const SizedBox(height: 16),
-              Text(
-                AppLocalizations.of(context).migrationReports,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              ListView.builder(
-                key: AppKeys.migrationReportsList,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: _reports.length,
-                itemBuilder: (context, index) {
-                  final report = _reports[index];
-                  return ListTile(
-                    title: Text(report.message),
-                    subtitle: Column(
+        child: ReadableWidth(
+          child: ListView(
+            padding: const EdgeInsets.only(top: 8, bottom: 32),
+            children: <Widget>[
+              GroupedCard(
+                children: <Widget>[
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          AppLocalizations.of(context).migrationReportImported(
-                            report.message,
-                            report.importedRecords,
+                      children: <Widget>[
+                        if (_status == null &&
+                            _error == null &&
+                            _reports.isEmpty)
+                          Text(
+                            key: AppKeys.migrationReady,
+                            l10n.migrationReady,
+                          ),
+                        if (_status != null)
+                          Text(key: AppKeys.migrationStatus, _statusText(l10n)),
+                        if (_error != null)
+                          Text(
+                            key: AppKeys.migrationError,
+                            l10n.localeName.startsWith('en')
+                                ? _error!.message
+                                : l10n.migrationFailed,
+                            style: TextStyle(color: scheme.error),
+                          ),
+                        if (_importResult != null || _reports.isNotEmpty)
+                          _recoveryNote(context),
+                        if (_importResult != null)
+                          ..._importDetails(context, _importResult!),
+                        const SizedBox(height: 16),
+                        FilledButton.icon(
+                          key: AppKeys.startLegacyMigration,
+                          onPressed: _running || !canImportLegacyRoom
+                              ? null
+                              : _startMigration,
+                          icon: const Icon(Icons.move_down),
+                          label: Text(
+                            _running
+                                ? l10n.migrationRunning
+                                : _error != null
+                                ? l10n.retry
+                                : l10n.migrationStart,
                           ),
                         ),
-                        ...report.warnings.map((w) => _warning(context, w)),
+                        if (!canImportLegacyRoom)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: Text(
+                              key: AppKeys.migrationBridgeUnavailable,
+                              l10n.migrationBridgeUnavailable,
+                              style: TextStyle(color: scheme.onSurfaceVariant),
+                            ),
+                          ),
                       ],
                     ),
-                    trailing: report.ok
-                        ? const Icon(Icons.check_circle, color: Colors.green)
-                        : const Icon(Icons.error, color: Colors.red),
-                  );
-                },
+                  ),
+                ],
               ),
+              if (_reports.isNotEmpty) ...<Widget>[
+                SectionHeader(l10n.migrationReports),
+                GroupedCard(
+                  key: AppKeys.migrationReportsList,
+                  children: <Widget>[
+                    for (final report in _reports)
+                      ListTile(
+                        leading: report.ok
+                            ? Icon(Icons.check_circle, color: scheme.primary)
+                            : Icon(Icons.error, color: scheme.error),
+                        title: Text(report.message),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              l10n.migrationReportImported(
+                                report.message,
+                                report.importedRecords,
+                              ),
+                            ),
+                            ...report.warnings.map((w) => _warning(context, w)),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

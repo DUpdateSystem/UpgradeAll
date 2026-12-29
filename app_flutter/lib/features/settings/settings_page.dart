@@ -138,6 +138,8 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final narrow = narrowWindow(context);
+    // Phones need the width for the full labels.
+    final showThemeIcons = MediaQuery.sizeOf(context).width >= 480;
     final settings = AppSettingsScope.of(context);
     final services = AppServices.of(context);
     final shell = ShellScope.of(context);
@@ -180,23 +182,23 @@ class _SettingsPageState extends State<SettingsPage> {
                             ButtonSegment<ThemeMode>(
                               value: ThemeMode.system,
                               label: _themeSegmentLabel(l10n.themeSystem),
-                              icon: narrow
-                                  ? null
-                                  : const Icon(Icons.brightness_auto),
+                              icon: showThemeIcons
+                                  ? const Icon(Icons.brightness_auto)
+                                  : null,
                             ),
                             ButtonSegment<ThemeMode>(
                               value: ThemeMode.light,
                               label: _themeSegmentLabel(l10n.themeLight),
-                              icon: narrow
-                                  ? null
-                                  : const Icon(Icons.light_mode_outlined),
+                              icon: showThemeIcons
+                                  ? const Icon(Icons.light_mode_outlined)
+                                  : null,
                             ),
                             ButtonSegment<ThemeMode>(
                               value: ThemeMode.dark,
                               label: _themeSegmentLabel(l10n.themeDark),
-                              icon: narrow
-                                  ? null
-                                  : const Icon(Icons.dark_mode_outlined),
+                              icon: showThemeIcons
+                                  ? const Icon(Icons.dark_mode_outlined)
+                                  : null,
                             ),
                           ],
                           selected: <ThemeMode>{settings.themeMode},

@@ -209,6 +209,7 @@ class AppKeys {
   static const summaryDeviceLines = ValueKey<String>(
     'state.summary_device_lines',
   );
+  static const addDevice = ValueKey<String>('devices.add');
   static const settingsSignOut = ValueKey<String>('settings.sign_out');
   static const shellNavigation = ValueKey<String>('shell.navigation');
   static const openUpdates = ValueKey<String>('action.open_updates');
@@ -333,7 +334,6 @@ class AppKeys {
   static const grantConfirmSheet = ValueKey<String>('dialog.grant_permissions');
   static const confirmGrant = ValueKey<String>('action.confirm_grant');
   static const cancelGrant = ValueKey<String>('action.cancel_grant');
-  static const grantAllPending = ValueKey<String>('action.grant_all_pending');
   static const authorizeAndUpdate = ValueKey<String>(
     'action.authorize_and_update',
   );

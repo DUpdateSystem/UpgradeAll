@@ -82,6 +82,7 @@ void main() {
       );
       await tester.pump();
       await tester.ensureVisible(find.byKey(AppKeys.applyFreshInstallSetup));
+      await tester.pump();
       await tester.tap(find.byKey(AppKeys.applyFreshInstallSetup));
       await tester.pumpAndSettle();
 
@@ -476,6 +477,7 @@ void main() {
       prepare = () async => {'found': true, 'database_path': '/private/new.db'};
       final retry = find.byKey(AppKeys.startLegacyMigration);
       await tester.ensureVisible(retry);
+      await tester.pump();
       expect(retry.hitTestable(), findsOneWidget);
       await tester.tap(retry);
       await tester.pumpAndSettle();
@@ -909,7 +911,7 @@ void main() {
     await openViaSettings(tester, AppKeys.openMigration);
     await tester.pumpAndSettle();
 
-    final button = tester.widget<ElevatedButton>(
+    final button = tester.widget<FilledButton>(
       find.byKey(AppKeys.startLegacyMigration),
     );
     expect(button.onPressed, isNull);

@@ -386,39 +386,33 @@ class ProviderSetupSectionState extends State<ProviderSetupSection>
             ),
           )
         else if (widget.compact)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Card(
-              clipBehavior: Clip.antiAlias,
-              child: Column(
-                key: AppKeys.providerSetupList,
-                children: <Widget>[
-                  for (var i = 0; i < _descriptors.length; i++) ...<Widget>[
-                    if (i > 0) const Divider(height: 1, indent: 56),
-                    _ProviderSetupRow(
-                      descriptor: _descriptors[i],
-                      status: _statuses[_descriptors[i].providerId],
-                      pendingPermissions: _pendingPermissionCount(
-                        _descriptors[i].providerId,
-                      ),
-                      onTap: widget.onOpenProvider == null
-                          ? null
-                          : () => widget.onOpenProvider!(_descriptors[i]),
-                    ),
-                  ],
-                ],
-              ),
-            ),
+          GroupedCard(
+            key: AppKeys.providerSetupList,
+            children: <Widget>[
+              for (final descriptor in _descriptors)
+                _ProviderSetupRow(
+                  descriptor: descriptor,
+                  status: _statuses[descriptor.providerId],
+                  pendingPermissions: _pendingPermissionCount(
+                    descriptor.providerId,
+                  ),
+                  onTap: widget.onOpenProvider == null
+                      ? null
+                      : () => widget.onOpenProvider!(descriptor),
+                ),
+            ],
           )
         else
           Column(
             key: AppKeys.providerSetupList,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               for (final descriptor in _descriptors)
                 if (widget.onlyProviderId == null ||
                     descriptor.providerId == widget.onlyProviderId)
                   _ProviderSetupCard(
                     descriptor: descriptor,
+                    showName: widget.onlyProviderId == null,
                     status: _statuses[descriptor.providerId],
                     selectedModeId:
                         _selectedModes[descriptor.providerId] ??
@@ -450,6 +444,7 @@ class ProviderSetupSectionState extends State<ProviderSetupSection>
 class _ProviderSetupCard extends StatelessWidget {
   const _ProviderSetupCard({
     required this.descriptor,
+    required this.showName,
     required this.status,
     required this.selectedModeId,
     required this.busy,
@@ -463,6 +458,9 @@ class _ProviderSetupCard extends StatelessWidget {
   });
 
   final SetupDescriptor descriptor;
+
+  /// False on the provider's own page, whose title is already the name.
+  final bool showName;
   final SetupStatus? status;
   final String selectedModeId;
   final bool busy;
@@ -505,43 +503,30 @@ class _ProviderSetupCard extends StatelessWidget {
             status!.state == SetupStatusState.ready);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       child: Card(
         key: AppKeys.providerSetupCard(descriptor.providerId),
         clipBehavior: Clip.antiAlias,
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              if (showName) ...<Widget>[
+                Text(
+                  descriptor.displayName,
+                  style: theme.textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+              ],
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
                 children: <Widget>[
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          descriptor.displayName,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
-                    alignment: WrapAlignment.end,
-                    children: <Widget>[
-                      if (privacy != null)
-                        StatusBadge(label: privacy.$1, tone: privacy.$2),
-                      if (statusBadge != null)
-                        StatusBadge(
-                          label: statusBadge.$1,
-                          tone: statusBadge.$2,
-                        ),
-                    ],
-                  ),
+                  if (statusBadge != null)
+                    StatusBadge(label: statusBadge.$1, tone: statusBadge.$2),
+                  if (privacy != null)
+                    StatusBadge(label: privacy.$1, tone: privacy.$2),
                 ],
               ),
               if (status?.identityLabel != null ||
@@ -618,7 +603,10 @@ class _ProviderSetupCard extends StatelessWidget {
                   runSpacing: 4,
                   children: <Widget>[
                     for (final cap in capabilities)
-                      StatusBadge(label: cap, tone: StatusTone.neutral),
+                      StatusBadge(
+                        label: setupCapabilityLabel(l10n, cap),
+                        tone: StatusTone.neutral,
+                      ),
                   ],
                 ),
               ],
@@ -658,29 +646,11 @@ class _ProviderSetupCard extends StatelessWidget {
                   ],
                 ),
               ],
-              const SizedBox(height: 10),
+              const SizedBox(height: 16),
               Wrap(
                 spacing: 8,
-                runSpacing: 6,
-                alignment: WrapAlignment.end,
+                runSpacing: 8,
                 children: <Widget>[
-                  if (canReset)
-                    TextButton(
-                      key: AppKeys.providerSetupReset(descriptor.providerId),
-                      onPressed: busy ? null : onReset,
-                      child: Text(l10n.setupReset),
-                    ),
-                  OutlinedButton(
-                    key: AppKeys.providerSetupConfigure(descriptor.providerId),
-                    onPressed: busy
-                        ? null
-                        : () => onConfigure(selectedMode?.id ?? ''),
-                    child: Text(
-                      status?.state == SetupStatusState.ready
-                          ? l10n.setupSwitchMode
-                          : l10n.setupConfigure,
-                    ),
-                  ),
                   if (canQuickStart)
                     FilledButton.icon(
                       key: AppKeys.providerSetupQuickStart(
@@ -695,6 +665,23 @@ class _ProviderSetupCard extends StatelessWidget {
                             )
                           : const Icon(Icons.bolt, size: 18),
                       label: Text(l10n.setupQuickStart),
+                    ),
+                  OutlinedButton(
+                    key: AppKeys.providerSetupConfigure(descriptor.providerId),
+                    onPressed: busy
+                        ? null
+                        : () => onConfigure(selectedMode?.id ?? ''),
+                    child: Text(
+                      status?.state == SetupStatusState.ready
+                          ? l10n.setupSwitchMode
+                          : l10n.setupConfigure,
+                    ),
+                  ),
+                  if (canReset)
+                    TextButton(
+                      key: AppKeys.providerSetupReset(descriptor.providerId),
+                      onPressed: busy ? null : onReset,
+                      child: Text(l10n.setupReset),
                     ),
                 ],
               ),
