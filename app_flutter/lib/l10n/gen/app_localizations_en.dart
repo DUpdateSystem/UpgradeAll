@@ -279,9 +279,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get latestLabel => 'Latest';
 
   @override
-  String get repositoryLabel => 'Source';
-
-  @override
   String get packageIdLabel => 'App package name';
 
   @override
@@ -306,10 +303,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get networkAccessRequired => 'Network access required';
 
   @override
-  String get networkAccessRequiredBody =>
-      'This app\'s update source needs internet access. Allow it so UpgradeAll can check for updates.';
-
-  @override
   String get update => 'Update';
 
   @override
@@ -332,14 +325,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String noUpdateTask(String status) {
     return 'No update is needed right now.';
   }
-
-  @override
-  String submittedTask(String taskId) {
-    return 'Added to your tasks.';
-  }
-
-  @override
-  String get apiMissing => 'Not available yet';
 
   @override
   String apiMissingBody(String api) {
@@ -1530,9 +1515,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get permissionRequiredCodeLabel => 'Waiting for your authorization';
-
-  @override
   String get permissionRequiredDetailBody =>
       'This package cannot be checked until you grant the missing permission. Nothing is granted until you confirm.';
 
@@ -1662,9 +1644,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get backgroundSection => 'Background & notifications';
-
-  @override
   String get backgroundLoading => 'Loading background check settings…';
 
   @override
@@ -1762,9 +1741,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String backgroundLastCheckFailed(String error) {
     return 'Last check failed: $error';
   }
-
-  @override
-  String get installSection => 'Installation';
 
   @override
   String get installMethodTitle => 'How to install apps';
@@ -3222,9 +3198,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get installerRootName => 'Root';
 
   @override
-  String get permissionBannerTapHint => 'Tap to allow';
-
-  @override
   String get permissionBannerGranted => 'Internet access allowed';
 
   @override
@@ -3629,7 +3602,34 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String detailPermissionCheckError(String permissions) {
-    return 'Permissions required before checking: $permissions. Tap the banner below to allow.';
+  String get submittedTask => 'Added to your tasks.';
+
+  @override
+  String get permissionsGranted => 'Permissions allowed';
+
+  @override
+  String updateChecksFailed(int failed, int total, String detail) {
+    return 'Could not check $failed of $total apps. $detail';
+  }
+
+  @override
+  String get installAvailability => 'Other ways to install';
+
+  @override
+  String get httpTimeoutTitle => 'Request timeout';
+
+  @override
+  String get httpTimeoutBody =>
+      'How long to wait for a source to answer. Try 60 seconds on a slow connection.';
+
+  @override
+  String get httpTimeoutUnit => 's';
+
+  @override
+  String get httpTimeoutInvalid => 'At least 1';
+
+  @override
+  String httpTimeoutSeconds(int seconds) {
+    return '$seconds s';
   }
 }

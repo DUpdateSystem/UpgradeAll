@@ -262,9 +262,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get latestLabel => '最新';
 
   @override
-  String get repositoryLabel => '来源';
-
-  @override
   String get packageIdLabel => '应用包名';
 
   @override
@@ -289,9 +286,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get networkAccessRequired => '需要网络访问权限';
 
   @override
-  String get networkAccessRequiredBody => '该应用的更新来源需要联网权限，授权后才能检查更新。';
-
-  @override
   String get update => '更新';
 
   @override
@@ -313,14 +307,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String noUpdateTask(String status) {
     return '目前不需要更新。';
   }
-
-  @override
-  String submittedTask(String taskId) {
-    return '已加入任务列表。';
-  }
-
-  @override
-  String get apiMissing => '暂未提供';
 
   @override
   String apiMissingBody(String api) {
@@ -1433,9 +1419,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get permissionRequiredCodeLabel => '等待你的授权';
-
-  @override
   String get permissionRequiredDetailBody => '授予缺少的权限之前无法检查该软件包。确认之后才会授予。';
 
   @override
@@ -1553,9 +1536,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get backgroundSection => '后台检查与通知';
-
-  @override
   String get backgroundLoading => '正在加载后台检查设置…';
 
   @override
@@ -1626,9 +1606,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String backgroundLastCheckFailed(String error) {
     return '上次检查失败：$error';
   }
-
-  @override
-  String get installSection => '安装';
 
   @override
   String get installMethodTitle => '应用安装方式';
@@ -2916,9 +2893,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get installerRootName => 'Root 权限安装';
 
   @override
-  String get permissionBannerTapHint => '点按以允许';
-
-  @override
   String get permissionBannerGranted => '已允许联网';
 
   @override
@@ -3273,7 +3247,33 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String detailPermissionCheckError(String permissions) {
-    return '检查更新前需要授予权限：$permissions。请点按下方横幅允许。';
+  String get submittedTask => '已加入任务列表。';
+
+  @override
+  String get permissionsGranted => '权限已允许';
+
+  @override
+  String updateChecksFailed(int failed, int total, String detail) {
+    return '有 $failed/$total 个应用检查失败。$detail';
+  }
+
+  @override
+  String get installAvailability => '其他安装方式';
+
+  @override
+  String get httpTimeoutTitle => '请求超时';
+
+  @override
+  String get httpTimeoutBody => '等待来源响应的最长时间。网络较慢时可以调到 60 秒。';
+
+  @override
+  String get httpTimeoutUnit => '秒';
+
+  @override
+  String get httpTimeoutInvalid => '至少为 1';
+
+  @override
+  String httpTimeoutSeconds(int seconds) {
+    return '$seconds 秒';
   }
 }

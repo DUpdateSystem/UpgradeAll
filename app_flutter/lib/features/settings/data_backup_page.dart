@@ -211,7 +211,6 @@ class _DataBackupPageState extends State<DataBackupPage> {
             maxLines: 12,
             decoration: InputDecoration(
               hintText: AppLocalizations.of(context).backupPasteHint,
-              border: OutlineInputBorder(),
             ),
           ),
         ),

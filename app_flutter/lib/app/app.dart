@@ -164,6 +164,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
       tasks: _tasks,
       grants: _grants,
       hostBridge: widget.hostBridge,
+      onSignOut: widget.onSignOut,
       child: AppSettingsScope(
         settings: _settings,
         child: ShellScope(

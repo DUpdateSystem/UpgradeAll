@@ -841,7 +841,6 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
               decoration: InputDecoration(
                 labelText: field.label,
                 hintText: field.placeholder,
-                border: const OutlineInputBorder(),
               ),
               validator: validateText,
             ),
@@ -871,7 +870,6 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
               decoration: InputDecoration(
                 labelText: field.label,
                 hintText: field.placeholder,
-                border: const OutlineInputBorder(),
                 suffixIcon: IconButton(
                   tooltip: isObscured
                       ? AppLocalizations.of(context).show
@@ -902,10 +900,7 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
         return DropdownButtonFormField<String>(
           key: AppKeys.providerSetupField(field.id),
           initialValue: _selectValues[field.id],
-          decoration: InputDecoration(
-            labelText: field.label,
-            border: const OutlineInputBorder(),
-          ),
+          decoration: InputDecoration(labelText: field.label),
           items: <DropdownMenuItem<String>>[
             for (final opt in field.options)
               DropdownMenuItem<String>(

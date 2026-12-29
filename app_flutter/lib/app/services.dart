@@ -18,6 +18,7 @@ class AppServices extends InheritedWidget {
     required this.tasks,
     required this.grants,
     this.hostBridge = const MethodChannelHostBridgeClient(),
+    this.onSignOut,
     required super.child,
   });
 
@@ -28,6 +29,9 @@ class AppServices extends InheritedWidget {
 
   /// Android host bridge (installers, SAF export, Play/root setup).
   final HostBridgeClient hostBridge;
+
+  /// Ends the browser session; null when the app is not signed in to one.
+  final VoidCallback? onSignOut;
 
   static AppServices of(BuildContext context) {
     final services = context.dependOnInheritedWidgetOfExactType<AppServices>();
@@ -40,7 +44,8 @@ class AppServices extends InheritedWidget {
       getter != oldWidget.getter ||
       legacyMigrationPlatform != oldWidget.legacyMigrationPlatform ||
       tasks != oldWidget.tasks ||
-      grants != oldWidget.grants;
+      grants != oldWidget.grants ||
+      onSignOut != oldWidget.onSignOut;
 }
 
 enum ShellDestination { updates, library, tasks, sources }

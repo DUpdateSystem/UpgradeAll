@@ -190,10 +190,14 @@ class _BackgroundSettingsSectionState extends State<BackgroundSettingsSection>
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SectionHeader(l10n.backgroundSection),
-          ListTile(
-            leading: Icon(Icons.schedule),
-            title: Text(l10n.backgroundLoading),
+          const SizedBox(height: 8),
+          GroupedCard(
+            children: <Widget>[
+              ListTile(
+                leading: const Icon(Icons.schedule),
+                title: Text(l10n.backgroundLoading),
+              ),
+            ],
           ),
         ],
       );
@@ -202,11 +206,15 @@ class _BackgroundSettingsSectionState extends State<BackgroundSettingsSection>
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SectionHeader(l10n.backgroundSection),
-          ListTile(
-            leading: Icon(Icons.schedule),
-            title: Text(l10n.backgroundChecks),
-            subtitle: Text(l10n.backgroundAndroidOnly),
+          const SizedBox(height: 8),
+          GroupedCard(
+            children: <Widget>[
+              ListTile(
+                leading: const Icon(Icons.schedule),
+                title: Text(l10n.backgroundChecks),
+                subtitle: Text(l10n.backgroundAndroidOnly),
+              ),
+            ],
           ),
         ],
       );
@@ -220,140 +228,157 @@ class _BackgroundSettingsSectionState extends State<BackgroundSettingsSection>
       key: AppKeys.backgroundSettings,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SectionHeader(l10n.backgroundSection),
-        SwitchListTile(
-          key: AppKeys.backgroundChecksSwitch,
-          secondary: narrow ? null : const Icon(Icons.schedule),
-          title: Text(l10n.backgroundChecks),
-          subtitle: Text(
-            settings.lastResultSummary(l10n) ?? l10n.backgroundChecksBody,
-          ),
-          value: settings.enabled,
-          onChanged: (value) => _save(
-            () => widget.hostBridge.setBackgroundCheckConfig(enabled: value),
-          ),
-        ),
-        ListTile(
-          key: AppKeys.backgroundIntervalTile,
-          enabled: settings.enabled,
-          leading: narrow ? null : const Icon(Icons.timelapse_outlined),
-          title: Text(l10n.backgroundInterval),
-          subtitle: DropdownButton<int>(
-            isExpanded: true,
-            key: AppKeys.backgroundIntervalDropdown,
-            value: settings.intervalHours,
-            onChanged: settings.enabled
-                ? (value) {
-                    if (value == null) return;
-                    _save(
-                      () => widget.hostBridge.setBackgroundCheckConfig(
-                        intervalHours: value,
-                      ),
-                    );
-                  }
-                : null,
-            items: <DropdownMenuItem<int>>[
-              for (final hours in options)
-                DropdownMenuItem<int>(
-                  value: hours,
-                  child: Text(l10n.backgroundEveryHours(hours)),
-                ),
-            ],
-          ),
-        ),
-        SwitchListTile(
-          key: AppKeys.backgroundWifiOnlySwitch,
-          secondary: narrow ? null : const Icon(Icons.wifi_outlined),
-          title: Text(l10n.backgroundWifiOnly),
-          subtitle: Text(l10n.backgroundWifiOnlyBody),
-          value: settings.wifiOnly,
-          onChanged: settings.enabled
-              ? (value) => _save(
-                  () => widget.hostBridge.setBackgroundCheckConfig(
-                    wifiOnly: value,
-                  ),
-                )
-              : null,
-        ),
-        SwitchListTile(
-          key: AppKeys.backgroundChargingOnlySwitch,
-          secondary: narrow
-              ? null
-              : const Icon(Icons.battery_charging_full_outlined),
-          title: Text(l10n.backgroundChargingOnly),
-          value: settings.chargingOnly,
-          onChanged: settings.enabled
-              ? (value) => _save(
-                  () => widget.hostBridge.setBackgroundCheckConfig(
-                    chargingOnly: value,
-                  ),
-                )
-              : null,
-        ),
-        SwitchListTile(
-          key: AppKeys.notifyUpdatesSwitch,
-          secondary: narrow ? null : const Icon(Icons.notifications_outlined),
-          title: Text(l10n.backgroundNotify),
-          subtitle: Text(l10n.backgroundNotifyBody),
-          value: settings.notifyUpdates,
-          onChanged: (value) => _save(
-            () => widget.hostBridge.setBackgroundCheckConfig(
-              notifyUpdates: value,
-            ),
-          ),
-        ),
-        ListTile(
-          key: AppKeys.notificationPermissionTile,
-          leading: narrow
-              ? null
-              : const Icon(Icons.notifications_active_outlined),
-          title: Wrap(
-            spacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: <Widget>[
-              Text(l10n.backgroundNotifications),
-              StatusBadge(
-                key: AppKeys.notificationPermissionBadge,
-                label: settings.notificationsGranted
-                    ? l10n.backgroundNotificationsAllowed
-                    : l10n.backgroundNotificationsBlocked,
-                tone: settings.notificationsGranted
-                    ? StatusTone.primary
-                    : StatusTone.neutral,
+        const SizedBox(height: 8),
+        GroupedCard(
+          children: <Widget>[
+            SwitchListTile(
+              key: AppKeys.backgroundChecksSwitch,
+              secondary: narrow ? null : const Icon(Icons.schedule),
+              title: Text(l10n.backgroundChecks),
+              subtitle: Text(
+                settings.lastResultSummary(l10n) ?? l10n.backgroundChecksBody,
               ),
-            ],
-          ),
-          subtitle: Text(
-            settings.notificationsGranted
-                ? l10n.backgroundNotificationsAllowedBody
-                : l10n.backgroundNotificationsBlockedBody,
-          ),
-          trailing: settings.notificationsGranted
-              ? null
-              : TextButton(
-                  key: AppKeys.notificationPermissionGrant,
-                  onPressed: _requestingPermission
-                      ? null
-                      : _requestNotifications,
-                  child: Text(
-                    _requestingPermission
-                        ? l10n.backgroundWaiting
-                        : l10n.backgroundAllow,
-                  ),
-                ),
+              value: settings.enabled,
+              onChanged: (value) => _save(
+                () =>
+                    widget.hostBridge.setBackgroundCheckConfig(enabled: value),
+              ),
+            ),
+            ListTile(
+              key: AppKeys.backgroundIntervalTile,
+              enabled: settings.enabled,
+              leading: narrow ? null : const Icon(Icons.timelapse_outlined),
+              title: Text(l10n.backgroundInterval),
+              subtitle: DropdownButton<int>(
+                isExpanded: true,
+                key: AppKeys.backgroundIntervalDropdown,
+                value: settings.intervalHours,
+                onChanged: settings.enabled
+                    ? (value) {
+                        if (value == null) return;
+                        _save(
+                          () => widget.hostBridge.setBackgroundCheckConfig(
+                            intervalHours: value,
+                          ),
+                        );
+                      }
+                    : null,
+                items: <DropdownMenuItem<int>>[
+                  for (final hours in options)
+                    DropdownMenuItem<int>(
+                      value: hours,
+                      child: Text(l10n.backgroundEveryHours(hours)),
+                    ),
+                ],
+              ),
+            ),
+            SwitchListTile(
+              key: AppKeys.backgroundWifiOnlySwitch,
+              secondary: narrow ? null : const Icon(Icons.wifi_outlined),
+              title: Text(l10n.backgroundWifiOnly),
+              subtitle: Text(l10n.backgroundWifiOnlyBody),
+              value: settings.wifiOnly,
+              onChanged: settings.enabled
+                  ? (value) => _save(
+                      () => widget.hostBridge.setBackgroundCheckConfig(
+                        wifiOnly: value,
+                      ),
+                    )
+                  : null,
+            ),
+            SwitchListTile(
+              key: AppKeys.backgroundChargingOnlySwitch,
+              secondary: narrow
+                  ? null
+                  : const Icon(Icons.battery_charging_full_outlined),
+              title: Text(l10n.backgroundChargingOnly),
+              value: settings.chargingOnly,
+              onChanged: settings.enabled
+                  ? (value) => _save(
+                      () => widget.hostBridge.setBackgroundCheckConfig(
+                        chargingOnly: value,
+                      ),
+                    )
+                  : null,
+            ),
+          ],
         ),
-        ListTile(
-          key: AppKeys.backgroundRunNow,
-          leading: const Icon(Icons.play_circle_outline),
-          title: Text(l10n.backgroundRunNow),
-          subtitle: Text(l10n.backgroundRunNowBody),
-          trailing: _runningNow
-              ? const SizedBox.square(
-                  dimension: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : null,
-          onTap: _runningNow ? null : _runNow,
+        const SizedBox(height: 20),
+        GroupedCard(
+          children: <Widget>[
+            SwitchListTile(
+              key: AppKeys.notifyUpdatesSwitch,
+              secondary: narrow
+                  ? null
+                  : const Icon(Icons.notifications_outlined),
+              title: Text(l10n.backgroundNotify),
+              subtitle: Text(l10n.backgroundNotifyBody),
+              value: settings.notifyUpdates,
+              onChanged: (value) => _save(
+                () => widget.hostBridge.setBackgroundCheckConfig(
+                  notifyUpdates: value,
+                ),
+              ),
+            ),
+            ListTile(
+              key: AppKeys.notificationPermissionTile,
+              leading: narrow
+                  ? null
+                  : const Icon(Icons.notifications_active_outlined),
+              title: Wrap(
+                spacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: <Widget>[
+                  Text(l10n.backgroundNotifications),
+                  StatusBadge(
+                    key: AppKeys.notificationPermissionBadge,
+                    label: settings.notificationsGranted
+                        ? l10n.backgroundNotificationsAllowed
+                        : l10n.backgroundNotificationsBlocked,
+                    tone: settings.notificationsGranted
+                        ? StatusTone.primary
+                        : StatusTone.neutral,
+                  ),
+                ],
+              ),
+              subtitle: Text(
+                settings.notificationsGranted
+                    ? l10n.backgroundNotificationsAllowedBody
+                    : l10n.backgroundNotificationsBlockedBody,
+              ),
+              trailing: settings.notificationsGranted
+                  ? null
+                  : TextButton(
+                      key: AppKeys.notificationPermissionGrant,
+                      onPressed: _requestingPermission
+                          ? null
+                          : _requestNotifications,
+                      child: Text(
+                        _requestingPermission
+                            ? l10n.backgroundWaiting
+                            : l10n.backgroundAllow,
+                      ),
+                    ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        GroupedCard(
+          children: <Widget>[
+            ListTile(
+              key: AppKeys.backgroundRunNow,
+              leading: narrow ? null : const Icon(Icons.play_circle_outline),
+              title: Text(l10n.backgroundRunNow),
+              subtitle: Text(l10n.backgroundRunNowBody),
+              trailing: _runningNow
+                  ? const SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : null,
+              onTap: _runningNow ? null : _runNow,
+            ),
+          ],
         ),
       ],
     );

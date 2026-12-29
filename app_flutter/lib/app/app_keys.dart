@@ -209,6 +209,7 @@ class AppKeys {
   static const summaryDeviceLines = ValueKey<String>(
     'state.summary_device_lines',
   );
+  static const settingsSignOut = ValueKey<String>('settings.sign_out');
   static const shellNavigation = ValueKey<String>('shell.navigation');
   static const openUpdates = ValueKey<String>('action.open_updates');
   static const openAddPackage = ValueKey<String>('action.open_add_package');

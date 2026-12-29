@@ -119,7 +119,6 @@ class _ConfigEntriesPageState extends State<ConfigEntriesPage> {
           autofocus: true,
           decoration: InputDecoration(
             labelText: _isWorldSets ? l10n.configSetName : l10n.configAtomLabel,
-            border: const OutlineInputBorder(),
           ),
         ),
         actions: <Widget>[
@@ -190,10 +189,7 @@ class _ConfigEntriesPageState extends State<ConfigEntriesPage> {
             TextField(
               controller: controller,
               autofocus: true,
-              decoration: InputDecoration(
-                hintText: l10n.configTagFavorite,
-                border: OutlineInputBorder(),
-              ),
+              decoration: InputDecoration(hintText: l10n.configTagFavorite),
             ),
             const SizedBox(height: 8),
             ActionChip(
@@ -255,10 +251,7 @@ class _ConfigEntriesPageState extends State<ConfigEntriesPage> {
           autofocus: true,
           minLines: 2,
           maxLines: 5,
-          decoration: InputDecoration(
-            hintText: l10n.configNoteHint,
-            border: const OutlineInputBorder(),
-          ),
+          decoration: InputDecoration(hintText: l10n.configNoteHint),
         ),
         actions: <Widget>[
           TextButton(

@@ -116,7 +116,6 @@ void main() {
         diagnosticDisplayMessage(app.diagnostics.first, zh),
         isNot(contains('getter.permission_required')),
       );
-      expect(diagnosticDisplayCode(app.diagnostics.first, zh), '等待你的授权');
     });
   });
 
@@ -215,9 +214,10 @@ void main() {
       expect(find.byKey(AppKeys.appDetailRoute), findsOneWidget);
 
       expect(find.textContaining('getter.permission_required'), findsNothing);
-      expect(find.text('需要授予网络访问权限'), findsWidgets);
+      // One prompt only: no second card, banner or diagnostic row.
+      expect(find.text('需要授予网络访问权限'), findsOneWidget);
+      expect(find.byKey(AppKeys.detailPermissionBanner), findsOneWidget);
       expect(find.text('permission_required'), findsNothing);
-      expect(find.text('等待你的授权'), findsOneWidget);
       final button = find.byKey(AppKeys.detailAuthorizePermission);
       expect(button, findsOneWidget);
 
@@ -243,7 +243,7 @@ void main() {
         isTrue,
       );
       expect(find.byKey(AppKeys.detailAuthorizePermission), findsNothing);
-      expect(find.text('等待你的授权'), findsNothing);
+      expect(find.text('需要授予网络访问权限'), findsNothing);
     },
   );
 

@@ -206,7 +206,6 @@ class _ConfigOverviewPageState extends State<ConfigOverviewPage> {
           keyboardType: TextInputType.url,
           decoration: const InputDecoration(
             hintText: 'https://mirror.example.org/',
-            border: OutlineInputBorder(),
           ),
         ),
         actions: <Widget>[
@@ -589,19 +588,13 @@ class _ConfigOverviewPageState extends State<ConfigOverviewPage> {
             TextField(
               key: AppKeys.configHttpProxyField,
               controller: _httpProxyController,
-              decoration: InputDecoration(
-                labelText: l10n.configHttpProxy,
-                border: const OutlineInputBorder(),
-              ),
+              decoration: InputDecoration(labelText: l10n.configHttpProxy),
             ),
             const SizedBox(height: 8),
             TextField(
               key: AppKeys.configHttpsProxyField,
               controller: _httpsProxyController,
-              decoration: InputDecoration(
-                labelText: l10n.configHttpsProxy,
-                border: const OutlineInputBorder(),
-              ),
+              decoration: InputDecoration(labelText: l10n.configHttpsProxy),
             ),
             const SizedBox(height: 8),
             Row(

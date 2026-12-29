@@ -122,17 +122,6 @@ String diagnosticDisplayMessage(
   return permissionRequiredSummary(ids, l10n);
 }
 
-/// Localized subtitle (code) for a diagnostic row.
-String diagnosticDisplayCode(
-  GetterDiagnostic diagnostic,
-  AppLocalizations l10n,
-) {
-  if (isPermissionRequiredDiagnostic(diagnostic)) {
-    return l10n.permissionRequiredCodeLabel;
-  }
-  return diagnostic.code;
-}
-
 List<PendingGrant> pendingGrantsForPermissionIds(
   Iterable<String> ids, {
   required String sectionId,

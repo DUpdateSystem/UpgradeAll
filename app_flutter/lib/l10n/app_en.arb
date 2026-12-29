@@ -154,7 +154,6 @@
   },
   "installedLabel": "Installed",
   "latestLabel": "Latest",
-  "repositoryLabel": "Source",
   "packageIdLabel": "App package name",
   "detailChangelog": "What's new",
   "detailVersions": "Versions",
@@ -163,7 +162,6 @@
   "detailSecurity": "Security advisories",
   "noAdvisories": "No known advisories for the installed version",
   "networkAccessRequired": "Network access required",
-  "networkAccessRequiredBody": "This app's update source needs internet access. Allow it so UpgradeAll can check for updates.",
   "update": "Update",
   "checkUpdate": "Check update",
   "pinVersion": "Pin version",
@@ -178,15 +176,6 @@
       }
     }
   },
-  "submittedTask": "Added to your tasks.",
-  "@submittedTask": {
-    "placeholders": {
-      "taskId": {
-        "type": "String"
-      }
-    }
-  },
-  "apiMissing": "Not available yet",
   "apiMissingBody": "This information is not available yet.",
   "@apiMissingBody": {
     "placeholders": {
@@ -872,7 +861,6 @@
   "permissionRequiredGeneric": "Permission required",
   "permissionRequiredTapToAuthorize": "{summary}. Tap Authorize to review and grant it.",
   "@permissionRequiredTapToAuthorize": {"placeholders": {"summary": {"type": "String"}}},
-  "permissionRequiredCodeLabel": "Waiting for your authorization",
   "permissionRequiredDetailBody": "This package cannot be checked until you grant the missing permission. Nothing is granted until you confirm.",
   "authorizeAttention": "Authorize",
   "summaryNeedsIntervention": "Action required",
@@ -910,7 +898,6 @@
   "autogenInputIncomplete": "Owner, repository, and Android package are required",
   "autogenPreviewSummary": "{candidates, plural, =0{No new apps to add} =1{1 app to add} other{{candidates} apps to add}}{skipped, plural, =0{} other{ · {skipped} not added}}",
   "@autogenPreviewSummary": {"placeholders": {"candidates": {"type": "int"}, "skipped": {"type": "int"}}},
-  "backgroundSection": "Background & notifications",
   "backgroundLoading": "Loading background check settings…",
   "backgroundAndroidOnly": "Periodic background checks and notifications are available on Android.",
   "backgroundInterval": "Check interval",
@@ -957,7 +944,6 @@
       }
     }
   },
-  "installSection": "Installation",
   "installMethodTitle": "How to install apps",
   "installMethodSystem": "System installer",
   "installMethodShizuku": "Shizuku",
@@ -1634,7 +1620,6 @@
   "installerSystemName": "System installer",
   "installerShizukuName": "Shizuku",
   "installerRootName": "Root",
-  "permissionBannerTapHint": "Tap to allow",
   "permissionBannerGranted": "Internet access allowed",
   "permissionBannerManage": "Tap to manage permissions",
   "errorGeneric": "Something went wrong. Please try again.",
@@ -1781,6 +1766,15 @@
   "updateCheckNoCandidates": "No downloadable version found",
   "permissionsRequiredCount": "{count} permissions required",
   "@permissionsRequiredCount": {"placeholders": {"count": {"type": "int"}}},
-  "detailPermissionCheckError": "Permissions required before checking: {permissions}. Tap the banner below to allow.",
-  "@detailPermissionCheckError": {"placeholders": {"permissions": {"type": "String"}}}
+  "submittedTask": "Added to your tasks.",
+  "permissionsGranted": "Permissions allowed",
+  "updateChecksFailed": "Could not check {failed} of {total} apps. {detail}",
+  "@updateChecksFailed": {"placeholders": {"failed": {"type": "int"}, "total": {"type": "int"}, "detail": {"type": "String"}}},
+  "installAvailability": "Other ways to install",
+  "httpTimeoutTitle": "Request timeout",
+  "httpTimeoutBody": "How long to wait for a source to answer. Try 60 seconds on a slow connection.",
+  "httpTimeoutUnit": "s",
+  "httpTimeoutInvalid": "At least 1",
+  "httpTimeoutSeconds": "{seconds} s",
+  "@httpTimeoutSeconds": {"placeholders": {"seconds": {"type": "int"}}}
 }

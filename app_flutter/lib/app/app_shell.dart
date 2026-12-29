@@ -8,6 +8,7 @@ import '../features/sources/sources_page.dart';
 import '../features/tasks/tasks_page.dart';
 import '../features/updates/updates_page.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../shared/upgradeall_logo.dart';
 import '../shared/window_size.dart';
 import 'app_keys.dart';
 import 'services.dart';
@@ -19,11 +20,16 @@ import 'services.dart';
 /// * other compact (<600dp): NavigationBar + per-page FAB and settings.
 /// * medium (600–839dp): collapsed NavigationRail with FAB and settings.
 /// * expanded (840–1199dp): collapsed rail; list–detail panes inside pages.
-/// * large/extra-large (≥1200dp): expanded NavigationRail.
+/// * large/extra-large (≥1200dp): labelled sidebar whose brand, Add app,
+///   destinations, settings and sign-out rows share one left edge.
 class AppShell extends StatelessWidget {
   const AppShell({super.key, this.onSignOut});
 
   final VoidCallback? onSignOut;
+
+  static const ValueKey<String> webSignOutKey = ValueKey<String>(
+    'web-signout-button',
+  );
 
   static void openSettings(BuildContext context) {
     Navigator.of(
@@ -120,43 +126,38 @@ class AppShell extends StatelessWidget {
             bottom: false,
             child: Row(
               children: <Widget>[
-                if (!size.usesNavigationBar)
+                if (extended)
+                  _Sidebar(
+                    key: AppKeys.shellNavigation,
+                    destinations: destinations,
+                    selectedIndex: selected,
+                    onSelected: (index) => shell.select(visibleKinds[index]),
+                    onSignOut: onSignOut,
+                  )
+                else if (!size.usesNavigationBar)
                   NavigationRail(
                     scrollable: true,
                     leadingAtTop: !short,
                     key: AppKeys.shellNavigation,
-                    extended: extended,
-                    minExtendedWidth: 220,
                     selectedIndex: selected,
-                    labelType: extended
-                        ? NavigationRailLabelType.none
-                        : NavigationRailLabelType.all,
-                    groupAlignment: -0.85,
+                    labelType: NavigationRailLabelType.all,
+                    groupAlignment: -1,
                     onDestinationSelected: (index) =>
                         shell.select(visibleKinds[index]),
                     leading: Padding(
-                      padding: const EdgeInsets.only(top: 8, bottom: 16),
-                      child: extended
-                          ? FloatingActionButton.extended(
-                              key: AppKeys.openAddPackage,
-                              heroTag: 'rail-fab',
-                              elevation: 0,
-                              onPressed: () => openAddPackage(context),
-                              icon: const Icon(Icons.add),
-                              label: Text(l10n.addPackage),
-                            )
-                          : FloatingActionButton(
-                              key: AppKeys.openAddPackage,
-                              heroTag: 'rail-fab',
-                              elevation: 0,
-                              tooltip: l10n.addPackage,
-                              onPressed: () => openAddPackage(context),
-                              child: const Icon(Icons.add),
-                            ),
+                      padding: const EdgeInsets.only(top: 8, bottom: 12),
+                      child: FloatingActionButton(
+                        key: AppKeys.openAddPackage,
+                        heroTag: 'rail-fab',
+                        elevation: 0,
+                        tooltip: l10n.addPackage,
+                        onPressed: () => openAddPackage(context),
+                        child: const Icon(Icons.add),
+                      ),
                     ),
                     trailingAtBottom: !short,
                     trailing: Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
+                      padding: const EdgeInsets.only(bottom: 12),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
@@ -168,7 +169,7 @@ class AppShell extends StatelessWidget {
                           ),
                           if (onSignOut != null)
                             IconButton(
-                              key: const ValueKey<String>('web-signout-button'),
+                              key: webSignOutKey,
                               tooltip: l10n.webSignOutAction,
                               icon: const Icon(Icons.logout_outlined),
                               onPressed: onSignOut,
@@ -214,35 +215,49 @@ class AppShell extends StatelessWidget {
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+              children: <Widget>[
                 for (final (i, d) in destinations.indexed)
-                  TextButton.icon(
+                  _NavigationRow(
                     key: d.key,
-                    icon: i == shell.current.index ? d.selectedIcon : d.icon,
-                    label: Text(d.label),
-                    onPressed: () {
+                    icon: visibleKinds[i] == shell.current
+                        ? d.selectedIcon
+                        : d.icon,
+                    label: d.label,
+                    selected: visibleKinds[i] == shell.current,
+                    onTap: () {
                       Navigator.pop(dialog);
-                      shell.select(ShellDestination.values[i]);
+                      shell.select(visibleKinds[i]);
                     },
                   ),
-                TextButton.icon(
+                const Divider(height: 9),
+                _NavigationRow(
                   key: AppKeys.openAddPackage,
                   icon: const Icon(Icons.add),
-                  label: Text(l10n.addPackage),
-                  onPressed: () {
+                  label: l10n.addPackage,
+                  onTap: () {
                     Navigator.pop(dialog);
                     openAddPackage(context);
                   },
                 ),
-                TextButton.icon(
+                _NavigationRow(
                   key: AppKeys.openSettings,
                   icon: const Icon(Icons.settings_outlined),
-                  label: Text(l10n.settings),
-                  onPressed: () {
+                  label: l10n.settings,
+                  onTap: () {
                     Navigator.pop(dialog);
                     openSettings(context);
                   },
                 ),
+                if (onSignOut case final signOut?)
+                  _NavigationRow(
+                    key: webSignOutKey,
+                    icon: const Icon(Icons.logout_outlined),
+                    label: l10n.webSignOutAction,
+                    onTap: () {
+                      Navigator.pop(dialog);
+                      signOut();
+                    },
+                  ),
               ],
             ),
           ),
@@ -303,6 +318,192 @@ class _Destination {
   final Widget icon;
   final Widget selectedIcon;
   final String label;
+}
+
+/// Labelled navigation for large windows: brand, primary action and
+/// destinations at the top, app-level actions at the bottom.
+class _Sidebar extends StatelessWidget {
+  const _Sidebar({
+    super.key,
+    required this.destinations,
+    required this.selectedIndex,
+    required this.onSelected,
+    this.onSignOut,
+  });
+
+  final List<_Destination> destinations;
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+  final VoidCallback? onSignOut;
+
+  static const double _width = 248;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Material(
+      color: scheme.surfaceContainerLow,
+      child: SafeArea(
+        right: false,
+        child: SizedBox(
+          width: _width,
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              primary: false,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
+                            child: Row(
+                              children: <Widget>[
+                                const UpgradeAllLogo(size: 32),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    l10n.appTitle,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.titleMedium,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          _NavigationRow(
+                            key: AppKeys.openAddPackage,
+                            icon: const Icon(Icons.add),
+                            label: l10n.addPackage,
+                            prominent: true,
+                            onTap: () => AppShell.openAddPackage(context),
+                          ),
+                          const SizedBox(height: 16),
+                          for (final (i, d) in destinations.indexed)
+                            _NavigationRow(
+                              key: d.key,
+                              icon: i == selectedIndex
+                                  ? d.selectedIcon
+                                  : d.icon,
+                              label: d.label,
+                              selected: i == selectedIndex,
+                              onTap: () => onSelected(i),
+                            ),
+                        ],
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            _NavigationRow(
+                              key: AppKeys.openSettings,
+                              icon: const Icon(Icons.settings_outlined),
+                              label: l10n.settings,
+                              onTap: () => AppShell.openSettings(context),
+                            ),
+                            if (onSignOut case final signOut?)
+                              _NavigationRow(
+                                key: AppShell.webSignOutKey,
+                                icon: const Icon(Icons.logout_outlined),
+                                label: l10n.webSignOutAction,
+                                onTap: signOut,
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One icon + label row, shared by the sidebar and the compact menu so every
+/// entry has the same height, left edge and highlight shape.
+class _NavigationRow extends StatelessWidget {
+  const _NavigationRow({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.selected = false,
+    this.prominent = false,
+  });
+
+  final Widget icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool selected;
+
+  /// Filled primary action (Add app).
+  final bool prominent;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final foreground = prominent
+        ? scheme.onPrimaryContainer
+        : selected
+        ? scheme.onSecondaryContainer
+        : scheme.onSurfaceVariant;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: prominent
+            ? scheme.primaryContainer
+            : selected
+            ? scheme.secondaryContainer
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(prominent ? 16 : 24),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: <Widget>[
+                  IconTheme.merge(
+                    data: IconThemeData(color: foreground, size: 24),
+                    child: icon,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: foreground,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Common top app bar actions for shell pages: settings only on compact

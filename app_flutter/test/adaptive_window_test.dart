@@ -338,10 +338,14 @@ void main() {
       ]) {
         await _resize(tester, size);
         expect(find.byKey(AppKeys.checkPackageUpdate(_id)), findsOneWidget);
+        // Compact: bottom bar. Medium/expanded: rail. Large: labelled sidebar.
         expect(
           find.byType(NavigationRail),
-          size.width >= 600 ? findsOneWidget : findsNothing,
+          size.width >= 600 && size.width < 1200
+              ? findsOneWidget
+              : findsNothing,
         );
+        expect(find.byKey(AppKeys.shellNavigation), findsOneWidget);
         expect(
           find.byKey(AppKeys.appsList),
           size.width >= 840 ? findsOneWidget : findsNothing,

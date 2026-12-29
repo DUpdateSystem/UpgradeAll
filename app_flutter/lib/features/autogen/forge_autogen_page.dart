@@ -345,7 +345,6 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
                   controller: _androidPackage,
                   decoration: InputDecoration(
                     labelText: l10n.autogenAndroidPackage,
-                    border: const OutlineInputBorder(),
                     suffixIcon: IconButton(
                       key: AppKeys.autogenPickInstalledApp,
                       tooltip: l10n.autogenPickInstalledApp,
@@ -365,7 +364,6 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
                         controller: _owner,
                         decoration: InputDecoration(
                           labelText: l10n.autogenOwnerLabel(forgeName),
-                          border: const OutlineInputBorder(),
                         ),
                         autocorrect: false,
                         textInputAction: TextInputAction.next,
@@ -386,7 +384,6 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
                         controller: _repo,
                         decoration: InputDecoration(
                           labelText: l10n.autogenRepositoryLabel(forgeName),
-                          border: const OutlineInputBorder(),
                         ),
                         autocorrect: false,
                         textInputAction: TextInputAction.next,
@@ -416,7 +413,6 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
                     decoration: InputDecoration(
                       labelText: l10n.autogenGitlabHost,
                       hintText: 'gitlab.com',
-                      border: const OutlineInputBorder(),
                     ),
                     autocorrect: false,
                     keyboardType: TextInputType.url,
@@ -428,7 +424,6 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
                   controller: _displayName,
                   decoration: InputDecoration(
                     labelText: l10n.autogenDisplayNameOptional,
-                    border: const OutlineInputBorder(),
                   ),
                   textInputAction: TextInputAction.done,
                 ),

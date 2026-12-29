@@ -286,7 +286,6 @@ class _WebSignInPage extends StatelessWidget {
                         decoration: InputDecoration(
                           labelText: l10n.webSignInTokenLabel,
                           hintText: l10n.webSignInTokenHint,
-                          border: const OutlineInputBorder(),
                           suffixIcon: IconButton(
                             onPressed: onToggleObscure,
                             icon: Icon(

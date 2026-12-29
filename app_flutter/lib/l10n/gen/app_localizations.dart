@@ -510,12 +510,6 @@ abstract class AppLocalizations {
   /// **'Latest'**
   String get latestLabel;
 
-  /// No description provided for @repositoryLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Source'**
-  String get repositoryLabel;
-
   /// No description provided for @packageIdLabel.
   ///
   /// In en, this message translates to:
@@ -564,12 +558,6 @@ abstract class AppLocalizations {
   /// **'Network access required'**
   String get networkAccessRequired;
 
-  /// No description provided for @networkAccessRequiredBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This app\'s update source needs internet access. Allow it so UpgradeAll can check for updates.'**
-  String get networkAccessRequiredBody;
-
   /// No description provided for @update.
   ///
   /// In en, this message translates to:
@@ -611,18 +599,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No update is needed right now.'**
   String noUpdateTask(String status);
-
-  /// No description provided for @submittedTask.
-  ///
-  /// In en, this message translates to:
-  /// **'Added to your tasks.'**
-  String submittedTask(String taskId);
-
-  /// No description provided for @apiMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'Not available yet'**
-  String get apiMissing;
 
   /// No description provided for @apiMissingBody.
   ///
@@ -2622,12 +2598,6 @@ abstract class AppLocalizations {
   /// **'{summary}. Tap Authorize to review and grant it.'**
   String permissionRequiredTapToAuthorize(String summary);
 
-  /// No description provided for @permissionRequiredCodeLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting for your authorization'**
-  String get permissionRequiredCodeLabel;
-
   /// No description provided for @permissionRequiredDetailBody.
   ///
   /// In en, this message translates to:
@@ -2814,12 +2784,6 @@ abstract class AppLocalizations {
   /// **'{candidates, plural, =0{No new apps to add} =1{1 app to add} other{{candidates} apps to add}}{skipped, plural, =0{} other{ · {skipped} not added}}'**
   String autogenPreviewSummary(int candidates, int skipped);
 
-  /// No description provided for @backgroundSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Background & notifications'**
-  String get backgroundSection;
-
   /// No description provided for @backgroundLoading.
   ///
   /// In en, this message translates to:
@@ -2951,12 +2915,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last check failed: {error}'**
   String backgroundLastCheckFailed(String error);
-
-  /// No description provided for @installSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Installation'**
-  String get installSection;
 
   /// No description provided for @installMethodTitle.
   ///
@@ -5340,12 +5298,6 @@ abstract class AppLocalizations {
   /// **'Root'**
   String get installerRootName;
 
-  /// No description provided for @permissionBannerTapHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap to allow'**
-  String get permissionBannerTapHint;
-
   /// No description provided for @permissionBannerGranted.
   ///
   /// In en, this message translates to:
@@ -5952,11 +5904,59 @@ abstract class AppLocalizations {
   /// **'{count} permissions required'**
   String permissionsRequiredCount(int count);
 
-  /// No description provided for @detailPermissionCheckError.
+  /// No description provided for @submittedTask.
   ///
   /// In en, this message translates to:
-  /// **'Permissions required before checking: {permissions}. Tap the banner below to allow.'**
-  String detailPermissionCheckError(String permissions);
+  /// **'Added to your tasks.'**
+  String get submittedTask;
+
+  /// No description provided for @permissionsGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions allowed'**
+  String get permissionsGranted;
+
+  /// No description provided for @updateChecksFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check {failed} of {total} apps. {detail}'**
+  String updateChecksFailed(int failed, int total, String detail);
+
+  /// No description provided for @installAvailability.
+  ///
+  /// In en, this message translates to:
+  /// **'Other ways to install'**
+  String get installAvailability;
+
+  /// No description provided for @httpTimeoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request timeout'**
+  String get httpTimeoutTitle;
+
+  /// No description provided for @httpTimeoutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'How long to wait for a source to answer. Try 60 seconds on a slow connection.'**
+  String get httpTimeoutBody;
+
+  /// No description provided for @httpTimeoutUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'s'**
+  String get httpTimeoutUnit;
+
+  /// No description provided for @httpTimeoutInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 1'**
+  String get httpTimeoutInvalid;
+
+  /// No description provided for @httpTimeoutSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String httpTimeoutSeconds(int seconds);
 }
 
 class _AppLocalizationsDelegate

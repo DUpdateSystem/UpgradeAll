@@ -116,110 +116,123 @@ class _InstallationSettingsSectionState
       key: AppKeys.installationSettings,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SectionHeader(l10n.installSection),
-        ListTile(
-          key: AppKeys.installerMethodTile,
-          leading: narrow ? null : const Icon(Icons.install_mobile_outlined),
-          title: Text(l10n.installMethodTitle),
-          subtitle: Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: SegmentedButton<InstallerMethod>(
-              direction: narrow ? Axis.vertical : Axis.horizontal,
-              showSelectedIcon: false,
-              segments: <ButtonSegment<InstallerMethod>>[
-                for (final method in InstallerMethod.values)
-                  ButtonSegment<InstallerMethod>(
-                    value: method,
-                    label: Text(_methodLabel(l10n, method)),
-                  ),
-              ],
-              selected: <InstallerMethod>{_preferences.installerMethod},
-              onSelectionChanged: (value) => _setMethod(value.first),
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-          child: Text(
-            _methodBody(l10n, _preferences.installerMethod),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-        if (warning != null)
-          ListTile(
-            key: AppKeys.installerWarning,
-            leading: Icon(
-              Icons.warning_amber_outlined,
-              color: Theme.of(context).colorScheme.error,
-            ),
-            title: Text(warning),
-          ),
-        ListTile(
-          key: AppKeys.shizukuStatusTile,
-          leading: narrow ? null : const Icon(Icons.security_outlined),
-          title: Wrap(
-            spacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: <Widget>[
-              Text(l10n.installShizukuTitle),
-              StatusBadge(
-                key: AppKeys.shizukuStatusBadge,
-                label: shizukuState is String
-                    ? _shizukuStateLabel(l10n, shizukuState)
-                    : l10n.statusUnknown,
-                tone: shizukuReady ? StatusTone.primary : StatusTone.neutral,
+        const SizedBox(height: 8),
+        GroupedCard(
+          children: <Widget>[
+            ListTile(
+              key: AppKeys.installerMethodTile,
+              leading: narrow
+                  ? null
+                  : const Icon(Icons.install_mobile_outlined),
+              title: Text(l10n.installMethodTitle),
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 8, bottom: 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    SegmentedButton<InstallerMethod>(
+                      direction: narrow ? Axis.vertical : Axis.horizontal,
+                      showSelectedIcon: false,
+                      segments: <ButtonSegment<InstallerMethod>>[
+                        for (final method in InstallerMethod.values)
+                          ButtonSegment<InstallerMethod>(
+                            value: method,
+                            label: Text(_methodLabel(l10n, method)),
+                          ),
+                      ],
+                      selected: <InstallerMethod>{_preferences.installerMethod},
+                      onSelectionChanged: (value) => _setMethod(value.first),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(_methodBody(l10n, _preferences.installerMethod)),
+                  ],
+                ),
               ),
-            ],
-          ),
-          subtitle: Text(
-            shizukuState is String
-                ? (_shizukuMessage(l10n, shizukuState) ??
-                      l10n.installShizukuUnavailable)
-                : l10n.installShizukuUnavailable,
-          ),
-          trailing: canRequestShizuku
-              ? TextButton(
-                  key: AppKeys.shizukuRequestPermission,
-                  onPressed: _requestingShizuku ? null : _requestShizuku,
-                  child: Text(
-                    _requestingShizuku
-                        ? l10n.backgroundWaiting
-                        : l10n.installGrant,
-                  ),
-                )
-              : null,
-        ),
-        ListTile(
-          key: AppKeys.rootStatusTile,
-          leading: narrow
-              ? null
-              : const Icon(Icons.admin_panel_settings_outlined),
-          title: Wrap(
-            spacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: <Widget>[
-              Text(l10n.installRootTitle),
-              StatusBadge(
-                key: AppKeys.rootStatusBadge,
-                label: _root == null
-                    ? l10n.statusUnknown
-                    : _rootAvailable
-                    ? l10n.statusAvailableLabel
-                    : l10n.statusUnavailableLabel,
-                tone: _rootAvailable ? StatusTone.primary : StatusTone.neutral,
+            ),
+            if (warning != null)
+              ListTile(
+                key: AppKeys.installerWarning,
+                leading: Icon(
+                  Icons.warning_amber_outlined,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+                title: Text(warning),
               ),
-            ],
-          ),
+            SwitchListTile(
+              key: AppKeys.autoDeleteStagedSwitch,
+              secondary: narrow ? null : const Icon(Icons.auto_delete_outlined),
+              title: Text(l10n.installAutoDelete),
+              subtitle: Text(l10n.installAutoDeleteBody),
+              value: _preferences.autoDeleteStagedArtifact,
+              onChanged: _setAutoDelete,
+            ),
+          ],
         ),
-        SwitchListTile(
-          key: AppKeys.autoDeleteStagedSwitch,
-          secondary: narrow ? null : const Icon(Icons.auto_delete_outlined),
-          title: Text(l10n.installAutoDelete),
-          subtitle: Text(l10n.installAutoDeleteBody),
-          value: _preferences.autoDeleteStagedArtifact,
-          onChanged: _setAutoDelete,
+        SectionHeader(l10n.installAvailability),
+        GroupedCard(
+          children: <Widget>[
+            ListTile(
+              key: AppKeys.shizukuStatusTile,
+              leading: narrow ? null : const Icon(Icons.security_outlined),
+              title: Wrap(
+                spacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: <Widget>[
+                  Text(l10n.installShizukuTitle),
+                  StatusBadge(
+                    key: AppKeys.shizukuStatusBadge,
+                    label: shizukuState is String
+                        ? _shizukuStateLabel(l10n, shizukuState)
+                        : l10n.statusUnknown,
+                    tone: shizukuReady
+                        ? StatusTone.primary
+                        : StatusTone.neutral,
+                  ),
+                ],
+              ),
+              subtitle: Text(
+                shizukuState is String
+                    ? (_shizukuMessage(l10n, shizukuState) ??
+                          l10n.installShizukuUnavailable)
+                    : l10n.installShizukuUnavailable,
+              ),
+              trailing: canRequestShizuku
+                  ? TextButton(
+                      key: AppKeys.shizukuRequestPermission,
+                      onPressed: _requestingShizuku ? null : _requestShizuku,
+                      child: Text(
+                        _requestingShizuku
+                            ? l10n.backgroundWaiting
+                            : l10n.installGrant,
+                      ),
+                    )
+                  : null,
+            ),
+            ListTile(
+              key: AppKeys.rootStatusTile,
+              leading: narrow
+                  ? null
+                  : const Icon(Icons.admin_panel_settings_outlined),
+              title: Wrap(
+                spacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: <Widget>[
+                  Text(l10n.installRootTitle),
+                  StatusBadge(
+                    key: AppKeys.rootStatusBadge,
+                    label: _root == null
+                        ? l10n.statusUnknown
+                        : _rootAvailable
+                        ? l10n.statusAvailableLabel
+                        : l10n.statusUnavailableLabel,
+                    tone: _rootAvailable
+                        ? StatusTone.primary
+                        : StatusTone.neutral,
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ],
     );
