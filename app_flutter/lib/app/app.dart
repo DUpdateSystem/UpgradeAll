@@ -10,6 +10,7 @@ import '../getter_adapter.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../legacy_migration_platform.dart';
 import '../shared/device_segments.dart';
+import '../shared/launch_logo.dart';
 import '../shared/window_chrome.dart';
 import '../shared/window_size.dart';
 import 'app_settings.dart';
@@ -168,13 +169,21 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
                   final useDynamic = _settings.useDynamicColor;
                   return MaterialApp(
                     navigatorKey: widget.navigatorKey,
+                    // The launch overlay lives above the navigator so the
+                    // spinning logo can fly into the Updates refresh button.
                     builder: (context, child) =>
                         AnnotatedRegion<SystemUiOverlayStyle>(
                           value: systemOverlayStyleFor(
                             Theme.of(context).brightness,
                           ),
                           child: WindowChromeSync(
-                            child: AdaptiveWindow(child: child!),
+                            child: AdaptiveWindow(
+                              child: LaunchLogoHost(
+                                controller: _launch,
+                                startupPending: _starting,
+                                child: child!,
+                              ),
+                            ),
                           ),
                         ),
                     onGenerateTitle: (context) =>

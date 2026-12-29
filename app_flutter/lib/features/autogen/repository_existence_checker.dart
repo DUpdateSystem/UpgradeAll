@@ -19,10 +19,11 @@ class RepositoryCheckResponse {
   final int statusCode;
 }
 
-typedef RepositoryCheckTransport = Future<RepositoryCheckResponse> Function(
-  Uri uri,
-  Map<String, String> headers,
-);
+typedef RepositoryCheckTransport =
+    Future<RepositoryCheckResponse> Function(
+      Uri uri,
+      Map<String, String> headers,
+    );
 
 /// Checks whether a GitHub/GitLab project exists.
 ///

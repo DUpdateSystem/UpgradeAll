@@ -5,6 +5,7 @@ import '../../app/services.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../legacy_migration_platform.dart';
+import '../../shared/upgradeall_logo.dart';
 import '../../shared/window_size.dart';
 
 class MigrationPage extends StatefulWidget {
@@ -168,7 +169,9 @@ class _MigrationPageState extends State<MigrationPage> {
       return const Scaffold(
         body: SafeSystemInsets(
           top: true,
-          child: Center(child: CircularProgressIndicator()),
+          child: Center(
+            child: SpinningUpgradeAllLogo(spinning: true, size: 96),
+          ),
         ),
       );
     }

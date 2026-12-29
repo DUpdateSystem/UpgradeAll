@@ -185,17 +185,15 @@ class MethodChannelAutogenPlatform implements AutogenPlatform {
     GitlabAutogenInput input,
   ) async {
     try {
-      final response = await _channel.invokeMethod<String>(
-        'writeGitlabAutogenPackage',
-        <String, Object?>{
-          'owner': input.owner.trim(),
-          'repo': input.repo.trim(),
-          'android_package': input.androidPackage.trim(),
-          'display_name': input.effectiveDisplayName,
-          'lua': renderGitlabAutogenLua(input),
-          'metadata': renderGitlabAutogenMetadata(input),
-        },
-      );
+      final response = await _channel
+          .invokeMethod<String>('writeGitlabAutogenPackage', <String, Object?>{
+            'owner': input.owner.trim(),
+            'repo': input.repo.trim(),
+            'android_package': input.androidPackage.trim(),
+            'display_name': input.effectiveDisplayName,
+            'lua': renderGitlabAutogenLua(input),
+            'metadata': renderGitlabAutogenMetadata(input),
+          });
       final envelope = jsonDecode(response ?? '{}') as Map<String, Object?>;
       if (envelope['ok'] != true) {
         throw const GetterBridgeException(
