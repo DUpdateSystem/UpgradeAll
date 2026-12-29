@@ -1,12 +1,17 @@
 /// Local / WebDAV backup bundles for getter user data.
 ///
-/// A bundle is a JSON document listing getter configuration and text-state
-/// files (`etc/portage/**`, `etc/permissions`, `var/lib/portage/world`,
-/// `var/lib/portage/world_sets`, user hooks). Credentials and secrets live in
-/// the Android Keystore secret store, which is never part of getter's config
-/// roots, so they are excluded by construction. Files are read and written
-/// only through getter's `config.classify`, `file.read` and `file.write`
-/// JSON-RPC methods, so getter keeps validating paths and contents.
+/// A bundle is a JSON document listing getter configuration, text-state files
+/// (`etc/portage/**`, `etc/permissions`, `var/lib/portage/world`,
+/// `var/lib/portage/world_sets`, user hooks), and user-owned local/generated
+/// repository recipes (`repo/autogen/**`, `repo/local/**`, etc.).
+///
+/// Credentials and secrets live in the platform secret store, which is never
+/// part of getter's config roots. When talking to a getter that supports
+/// `backup.export` / `backup.restore` JSON-RPC, UpgradeAll delegates export
+/// and atomic restore to getter directly (including portable `repos.conf`
+/// location normalization, URL credential redaction, and ADR-0015 explicit
+/// permission opt-in). Against an older remote getter (`-32601`), it falls
+/// back to `config.classify`, `file.read`, and `file.write`.
 library;
 
 import 'dart:convert';
@@ -15,13 +20,17 @@ import 'getter_config_rpc.dart';
 import 'getter_rpc.dart';
 
 const String kBackupFormat = 'upgradeall-getter-backup';
-const int kBackupVersion = 1;
+const int kBackupVersion = 2;
 
 /// Upper bound for an imported bundle (bytes of UTF-8 JSON).
 const int kMaxBackupBytes = 8 * 1024 * 1024;
 
 /// Read-only built-in defaults are never exported or restored.
 const String kMakeGlobalsPath = 'usr/share/getter/make.globals.lua';
+
+const String kPermissionsPath = 'etc/permissions';
+
+final RegExp _repoAliasPattern = RegExp(r'^[A-Za-z0-9][A-Za-z0-9._-]*$');
 
 class BackupFile {
   const BackupFile({required this.path, required this.content});
@@ -35,20 +44,49 @@ class BackupFile {
   };
 }
 
+class BackupWarning {
+  const BackupWarning({
+    required this.code,
+    required this.path,
+    required this.message,
+  });
+
+  final String code;
+  final String path;
+  final String message;
+
+  static BackupWarning? fromJson(Object? raw) {
+    if (raw is! Map) return null;
+    final code = raw['code'];
+    final path = raw['path'];
+    final message = raw['message'];
+    if (code is! String || path is! String || message is! String) return null;
+    return BackupWarning(code: code, path: path, message: message);
+  }
+}
+
 class BackupBundle {
-  const BackupBundle({required this.files, this.createdAt});
+  const BackupBundle({
+    required this.files,
+    this.createdAt,
+    this.version = kBackupVersion,
+    this.warnings = const <BackupWarning>[],
+  });
 
   final List<BackupFile> files;
   final String? createdAt;
+  final int version;
+  final List<BackupWarning> warnings;
 
-  String encode() =>
-      const JsonEncoder.withIndent('  ').convert(<String, Object?>{
-        'format': kBackupFormat,
-        'version': kBackupVersion,
-        'created_at': createdAt ?? DateTime.now().toUtc().toIso8601String(),
-        'secrets_excluded': true,
-        'files': <Object?>[for (final f in files) f.toJson()],
-      });
+  Map<String, Object?> toJson() => <String, Object?>{
+    'format': kBackupFormat,
+    'version': version,
+    'created_at': createdAt ?? DateTime.now().toUtc().toIso8601String(),
+    'secrets_excluded': true,
+    'files': <Object?>[for (final f in files) f.toJson()],
+  };
+
+  String encode() => const JsonEncoder.withIndent('  ').convert(toJson());
 }
 
 class BackupValidationException implements Exception {
@@ -60,20 +98,116 @@ class BackupValidationException implements Exception {
   String toString() => message;
 }
 
-/// Mirrors getter's `validate_relative_path` roots for user data.
+/// Summary of security-relevant contents inside a [BackupBundle], used to
+/// render an explicit ADR-0015 confirmation dialog before restoring.
+class BackupInspection {
+  const BackupInspection({
+    required this.permissions,
+    required this.hooksAndScripts,
+    required this.localRepoFiles,
+  });
+
+  /// Permission IDs listed in `etc/permissions`.
+  final List<String> permissions;
+
+  /// Hook files and Lua scripts that can execute code in getter.
+  final List<String> hooksAndScripts;
+
+  /// User-owned repository files under `repo/**`.
+  final List<String> localRepoFiles;
+
+  bool get hasPermissions => permissions.isNotEmpty;
+  bool get hasHooksOrScripts => hooksAndScripts.isNotEmpty;
+  bool get hasLocalRepoFiles => localRepoFiles.isNotEmpty;
+}
+
+/// Parses `etc/permissions` lines (ignoring blank lines and `#` comments) and
+/// identifies hooks / executable Lua scripts and local repo files in [bundle].
+BackupInspection inspectBackupBundle(BackupBundle bundle) {
+  final permissions = <String>[];
+  final hooksAndScripts = <String>[];
+  final localRepoFiles = <String>[];
+
+  // Parse package.env so env/*.lua files referenced as per-package config are
+  // still surfaced if they are unreferenced late hooks.
+  final referencedEnvs = <String>{};
+  for (final file in bundle.files) {
+    if (file.path == 'etc/portage/package.env') {
+      for (final rawLine in file.content.split('\n')) {
+        final line = rawLine.split('#').first.trim();
+        if (line.isEmpty) continue;
+        final parts = line.split(RegExp(r'\s+'));
+        if (parts.length > 1) {
+          for (final envName in parts.skip(1)) {
+            if (envName.isNotEmpty) referencedEnvs.add(envName);
+          }
+        }
+      }
+    }
+  }
+
+  for (final file in bundle.files) {
+    final p = file.path;
+    if (p == kPermissionsPath) {
+      for (final rawLine in file.content.split('\n')) {
+        final line = rawLine.split('#').first.trim();
+        if (line.isNotEmpty) permissions.add(line);
+      }
+    }
+    if (p.startsWith('repo/')) {
+      localRepoFiles.add(p);
+    }
+    final isHookOrScript =
+        p.startsWith('etc/portage/hooks/') ||
+        p.startsWith('etc/portage/postsync.d/') ||
+        p.startsWith('etc/portage/repo.postsync.d/') ||
+        p == 'etc/portage/make.conf.lua' ||
+        p.startsWith('etc/portage/make.conf.d/') ||
+        (p.startsWith('repo/') && p.endsWith('.lua')) ||
+        (p.startsWith('etc/portage/env/') &&
+            p.endsWith('.lua') &&
+            !referencedEnvs.contains(
+              p.substring('etc/portage/env/'.length, p.length - 4),
+            ));
+    if (isHookOrScript) {
+      hooksAndScripts.add(p);
+    }
+  }
+
+  return BackupInspection(
+    permissions: permissions,
+    hooksAndScripts: hooksAndScripts,
+    localRepoFiles: localRepoFiles,
+  );
+}
+
+/// Mirrors getter's `validate_backup_path` roots for user data.
 bool isBackupPathAllowed(String path) {
   if (path.isEmpty || path.contains('\x00') || path.contains('\\')) {
     return false;
   }
   if (path.startsWith('/') || path.endsWith('/')) return false;
   if (path.length > 1 && path[1] == ':') return false;
-  for (final segment in path.split('/')) {
+  final segments = path.split('/');
+  for (final segment in segments) {
     if (segment.isEmpty || segment == '.' || segment == '..') return false;
   }
   if (path == kMakeGlobalsPath) return false;
+  if (path.startsWith('repo/')) {
+    if (segments.length < 3) return false;
+    final alias = segments[1];
+    if (!_repoAliasPattern.hasMatch(alias)) return false;
+    for (final seg in segments.skip(2)) {
+      if (seg == '.git' || seg.startsWith('.autogen-transaction-')) {
+        return false;
+      }
+      if (seg.startsWith('.') && seg.endsWith('.tmp')) return false;
+    }
+    return true;
+  }
   return path.startsWith('etc/portage/') ||
       path == 'etc/portage/make.conf' ||
-      path == 'etc/permissions' ||
+      path == kPermissionsPath ||
       path.startsWith('var/lib/portage/');
 }
 
@@ -147,16 +281,30 @@ BackupBundle parseBackupBundle(String text) {
   return BackupBundle(
     files: files,
     createdAt: created is String ? created : null,
+    version: version.toInt(),
   );
 }
 
 class RestoreReport {
-  const RestoreReport({required this.restored, required this.failed});
+  const RestoreReport({
+    required this.restored,
+    required this.failed,
+    this.skipped = const <String>[],
+    this.warnings = const <BackupWarning>[],
+    this.permissionsRestored = false,
+  });
 
   final List<String> restored;
 
   /// path → error message.
   final Map<String, String> failed;
+
+  /// Paths intentionally skipped (e.g. `etc/permissions` when not confirmed).
+  final List<String> skipped;
+
+  final List<BackupWarning> warnings;
+
+  final bool permissionsRestored;
 
   bool get ok => failed.isEmpty;
 }
@@ -169,8 +317,55 @@ class GetterBackupService {
 
   GetterConfigRpcClient get _config => GetterConfigRpcClient(rpc);
 
-  /// Exports existing, non-symlink, user-owned config files.
+  /// Exports existing, non-symlink, user-owned config and local repo files.
+  ///
+  /// Uses getter's `backup.export` RPC when available, falling back to
+  /// `config.classify` + `file.read` against older remote getters.
   Future<BackupBundle> exportBundle() async {
+    try {
+      final result = await rpc.jsonRpcMap('backup.export');
+      final rawBundle = result['bundle'];
+      if (rawBundle is Map) {
+        final rawFiles = rawBundle['files'];
+        final files = <BackupFile>[];
+        if (rawFiles is List) {
+          for (final item in rawFiles) {
+            if (item is Map &&
+                item['path'] is String &&
+                item['content'] is String) {
+              files.add(
+                BackupFile(
+                  path: item['path'] as String,
+                  content: item['content'] as String,
+                ),
+              );
+            }
+          }
+        }
+        files.sort((a, b) => a.path.compareTo(b.path));
+        final warnings = <BackupWarning>[];
+        final rawWarnings = result['warnings'];
+        if (rawWarnings is List) {
+          for (final item in rawWarnings) {
+            final parsed = BackupWarning.fromJson(item);
+            if (parsed != null) warnings.add(parsed);
+          }
+        }
+        final rawVersion = rawBundle['version'];
+        return BackupBundle(
+          files: files,
+          createdAt: rawBundle['created_at'] is String
+              ? rawBundle['created_at'] as String
+              : null,
+          version: rawVersion is num ? rawVersion.toInt() : kBackupVersion,
+          warnings: warnings,
+        );
+      }
+    } on GetterRpcException catch (error) {
+      if (error.code != -32601) rethrow;
+    }
+
+    // Legacy fallback for older remote getters without backup.export.
     final classified = await _config.configClassify();
     final files = <BackupFile>[];
     for (final entry in classified.files) {
@@ -183,11 +378,9 @@ class GetterBackupService {
       files.add(BackupFile(path: entry.path, content: read.bytes));
     }
     files.sort((a, b) => a.path.compareTo(b.path));
-    return BackupBundle(files: files);
+    return BackupBundle(files: files, version: 1);
   }
 
-  /// Writes every file in [bundle] with getter's optimistic `base_hash`.
-  /// Files are independent: one rejected file does not stop the others.
   /// Orders files so referenced definitions (such as `package.env` and
   /// `sets/*`) are written before files that depend on them (`env/*.lua` and
   /// `world_sets`).
@@ -199,15 +392,74 @@ class GetterBackupService {
     return 2;
   }
 
-  Future<RestoreReport> restoreBundle(BackupBundle bundle) async {
+  /// Restores [bundle] into getter.
+  ///
+  /// Uses getter's atomic `backup.restore` RPC when available. Set
+  /// [restorePermissions] to `true` only after the user has explicitly
+  /// confirmed the permission grants in `etc/permissions` (ADR-0015).
+  /// Falls back to `file.read` / `file.write` against older remote getters.
+  Future<RestoreReport> restoreBundle(
+    BackupBundle bundle, {
+    bool restorePermissions = false,
+  }) async {
+    try {
+      final result = await rpc.jsonRpcMap('backup.restore', <String, Object?>{
+        'bundle': bundle.toJson(),
+        'restore_permissions': restorePermissions,
+      });
+      final restored = <String>[
+        if (result['restored'] is List)
+          for (final item in result['restored'] as List)
+            if (item is String) item,
+      ];
+      final skipped = <String>[
+        if (result['skipped'] is List)
+          for (final item in result['skipped'] as List)
+            if (item is String) item,
+      ];
+      final warnings = <BackupWarning>[
+        if (result['warnings'] is List)
+          for (final item in result['warnings'] as List)
+            ?BackupWarning.fromJson(item),
+      ];
+      return RestoreReport(
+        restored: restored,
+        failed: const <String, String>{},
+        skipped: skipped,
+        warnings: warnings,
+        permissionsRestored: result['permissions_restored'] == true,
+      );
+    } on GetterRpcException catch (error) {
+      if (error.code != -32601) {
+        return RestoreReport(
+          restored: const <String>[],
+          failed: <String, String>{'backup': error.message},
+        );
+      }
+    }
+
+    // Legacy fallback for older remote getters without backup.restore.
     final restored = <String>[];
+    final skipped = <String>[];
     final failed = <String, String>{};
+    var permissionsRestored = false;
     final ordered = List<BackupFile>.of(bundle.files)
       ..sort((a, b) {
-        final rankDiff = _restoreOrderRank(a.path).compareTo(_restoreOrderRank(b.path));
+        final rankDiff = _restoreOrderRank(
+          a.path,
+        ).compareTo(_restoreOrderRank(b.path));
         return rankDiff != 0 ? rankDiff : a.path.compareTo(b.path);
       });
     for (final file in ordered) {
+      if (file.path.startsWith('repo/')) {
+        failed[file.path] =
+            'remote getter does not support restoring local repository recipes';
+        continue;
+      }
+      if (file.path == kPermissionsPath && !restorePermissions) {
+        skipped.add(file.path);
+        continue;
+      }
       try {
         final current = await _config.fileRead(file.path);
         if (current.readonly) {
@@ -216,6 +468,7 @@ class GetterBackupService {
         }
         if (current.exists && current.bytes == file.content) {
           restored.add(file.path);
+          if (file.path == kPermissionsPath) permissionsRestored = true;
           continue;
         }
         await _config.fileWrite(
@@ -224,13 +477,19 @@ class GetterBackupService {
           baseHash: current.baseHash,
         );
         restored.add(file.path);
+        if (file.path == kPermissionsPath) permissionsRestored = true;
       } on GetterRpcException catch (error) {
         failed[file.path] = error.message;
       } catch (error) {
         failed[file.path] = error.toString();
       }
     }
-    return RestoreReport(restored: restored, failed: failed);
+    return RestoreReport(
+      restored: restored,
+      failed: failed,
+      skipped: skipped,
+      permissionsRestored: permissionsRestored,
+    );
   }
 }
 

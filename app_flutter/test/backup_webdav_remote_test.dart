@@ -293,7 +293,7 @@ void main() {
     });
 
     test('rejects zero, negative, and non-integer backup versions', () {
-      for (final v in <Object?>[0, -1, 1.5, 2, '1']) {
+      for (final v in <Object?>[0, -1, 1.5, kBackupVersion + 1, '1']) {
         final raw = jsonEncode(<String, Object?>{
           'format': kBackupFormat,
           'version': v,
@@ -676,6 +676,33 @@ void main() {
       final status = tester.widget<Text>(find.byKey(AppKeys.deviceStatus(id)));
       expect(status.data, contains('Unreachable'));
     });
+
+    testWidgets(
+      'restore confirm lists permissions and hooks and skips etc/permissions unless checked',
+      (tester) async {
+        final rpc = _ConfigRpc(<String, String>{});
+        final host = _FakeDataHost()
+          ..importContent = _bundle(<String, String>{
+            'var/lib/portage/world': 'android/org.example.app\n',
+            'etc/permissions': 'source:github\nallow_free_network\n',
+            'etc/portage/hooks/pre.lua': 'return {}\n',
+          });
+        await _pumpPage(tester, rpc, host);
+        await tester.tap(find.byKey(AppKeys.backupImport));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Restore backup?'), findsOneWidget);
+        expect(find.textContaining('source:github'), findsOneWidget);
+        expect(find.textContaining('allow_free_network'), findsOneWidget);
+        expect(find.textContaining('etc/portage/hooks/pre.lua'), findsOneWidget);
+
+        // Confirm without checking the permissions opt-in checkbox.
+        await tester.tap(find.byKey(AppKeys.backupRestoreConfirm));
+        await tester.pumpAndSettle();
+        expect(rpc.files['var/lib/portage/world'], 'android/org.example.app\n');
+        expect(rpc.files.containsKey('etc/permissions'), isFalse);
+      },
+    );
   });
 }
 

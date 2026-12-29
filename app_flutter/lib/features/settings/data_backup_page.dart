@@ -233,32 +233,83 @@ class _DataBackupPageState extends State<DataBackupPage> {
     await _restoreText(text);
   }
 
-  Future<bool> _confirmRestore(BackupBundle bundle, String source) async {
+  Future<({bool confirmed, bool restorePermissions})> _confirmRestore(
+    BackupBundle bundle,
+    String source,
+  ) async {
+    final inspection = inspectBackupBundle(bundle);
+    var restorePermissions = false;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        icon: const Icon(Icons.settings_backup_restore),
-        title: const Text('Restore backup?'),
-        content: Text(
-          '$source contains ${bundle.files.length} files'
-          '${bundle.createdAt == null ? '' : ' (created ${bundle.createdAt})'}.\n\n'
-          'Restoring overwrites the matching getter configuration files on '
-          'this device. Files not in the backup are kept.',
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          icon: const Icon(Icons.settings_backup_restore),
+          title: const Text('Restore backup?'),
+          content: SizedBox(
+            width: 480,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    '$source contains ${bundle.files.length} files'
+                    '${bundle.createdAt == null ? '' : ' (created ${bundle.createdAt})'}.\n\n'
+                    'Restoring overwrites the matching getter configuration files on '
+                    'this device. Files not in the backup are kept.',
+                  ),
+                  if (inspection.hasLocalRepoFiles) ...<Widget>[
+                    const SizedBox(height: 12),
+                    Text(
+                      'Local/generated recipes: ${inspection.localRepoFiles.length} file(s) under repo/.',
+                    ),
+                  ],
+                  if (inspection.hasHooksOrScripts) ...<Widget>[
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Warning: this backup includes Lua scripts or hooks that execute in getter:',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(inspection.hooksAndScripts.map((p) => '• $p').join('\n')),
+                  ],
+                  if (inspection.hasPermissions) ...<Widget>[
+                    const SizedBox(height: 12),
+                    Text(
+                      'Permission grants in etc/permissions (${inspection.permissions.length}):',
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(inspection.permissions.map((p) => '• $p').join('\n')),
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      value: restorePermissions,
+                      onChanged: (value) => setDialogState(
+                        () => restorePermissions = value ?? false,
+                      ),
+                      title: const Text('Also restore these permission grants'),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              key: AppKeys.backupRestoreConfirm,
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Restore'),
+            ),
+          ],
         ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            key: AppKeys.backupRestoreConfirm,
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Restore'),
-          ),
-        ],
       ),
     );
-    return ok == true;
+    return (confirmed: ok == true, restorePermissions: restorePermissions);
   }
 
   Future<void> _restoreText(String text, {String source = 'The backup'}) async {
@@ -279,14 +330,21 @@ class _DataBackupPageState extends State<DataBackupPage> {
     }
     if (!mounted) return;
     setState(() => _busy = false);
-    if (!await _confirmRestore(bundle, source)) {
+    final decision = await _confirmRestore(bundle, source);
+    if (!decision.confirmed) {
       _setStatus('Restore cancelled.');
       return;
     }
     _start();
-    final report = await service.restoreBundle(bundle);
+    final report = await service.restoreBundle(
+      bundle,
+      restorePermissions: decision.restorePermissions,
+    );
     if (report.ok) {
-      _setStatus('Restored ${report.restored.length} files.');
+      final skippedNote = report.skipped.isEmpty
+          ? ''
+          : ' (skipped: ${report.skipped.join(', ')})';
+      _setStatus('Restored ${report.restored.length} files.$skippedNote');
     } else {
       final details = report.failed.entries
           .map((e) => '${e.key}: ${e.value}')
