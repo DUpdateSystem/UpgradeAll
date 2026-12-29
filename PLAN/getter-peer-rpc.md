@@ -31,8 +31,9 @@
 - [x] Refresh UPA's local device list after confirmation. Show a stored binding separately from a live connection.
 - [x] Run ordinary add through the CLI command runner with a trusted test host. Distinguish a loopback refusal from a disabled transport, and verify cancellation, first review and authenticated reconnect through the same runner. The shipped binary still has no pairing host.
 - [x] Bound ordinary CLI review by the connection deadline. With cancellable test input held open, verify no binding, stream closure and a fresh review on the same input. Do not start a background stdin reader.
+- [x] Print a scannable local SPKI fingerprint on the CLI review stream. Preserve both text fingerprints, JSON stdout and the independent confirmation on each device.
 - [ ] Default add starts real pairing. On failure to reach the peer, report the error and offer `--force` without saving. Retry known offline peers every 30 seconds while active. Use heartbeats on existing sessions, separate from reconciliation.
-- [ ] On a later peer connection, start pairing automatically and prompt for confirmation. Support QR or fingerprint checks in UPA, and QR display or text checks in Getter CLI. Do not trust an address or UUID.
+- [ ] On a later peer connection, start pairing automatically and prompt for confirmation. Connect UPA scanning and the CLI review to the product transport. Do not trust an address or UUID.
 - [ ] Measure UI latency, traffic, recovery and stale data under real packet loss, separately and combined with delay and throttling.
 - [ ] Before network activation, validate worst-case allocations and measure on a low-memory Android device. Do not infer a process memory bound from the frame calculation or the sample heap measurements.
 

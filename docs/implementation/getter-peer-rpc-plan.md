@@ -327,6 +327,12 @@ UPA 用模拟本机桥验证两条成功路径。收到 `paired:true` 后仅刷�
 
 [收件表回归](../../core-getter/src/main/rust/getter/crates/getter-rpc/tests/pairing.rs)曾复现两种不一致：本机已经写入授权却返回超时，以及丢弃过期拨号结果之前已删除同址待配对项。现在限时阶段只取得证据。连接持有者在精确截止前接受证据，才允许同步提交授权或合并地址。提交成功才报告成功，持久化跨过截止不改判过期，写入失败按实际错误报告。迟到证据不新增绑定，过期拨号保留原记录供下轮重试。
 
+### 4.18 CLI 核对二维码（受控命令入口）
+
+[Getter CLI](../../core-getter/src/main/rust/getter/docs/adr/0006-package-centric-cli-command-contract.md#pairing-permission-presets)在原提示流打印本机公钥指纹的二维码，保留双方文本指纹。码内只有本机 DER SPKI 的 SHA-256 指纹（64 位小写十六进制文本），不含地址、权限或核对编号。扫码只能核对公钥，不能代替任一方确认。终端不支持 ANSI 颜色、半块字符或发生换行时，可改用文本核对。
+
+[回环测试](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/saved.rs)从配对成功时的 CLI 提示流还原像素，用独立解码器核对载荷与本机临时公钥的指纹。CLI 使用关闭默认功能的 `qrcode`，仅非 Android 宿主实验依赖解码器 `quircs`。这不代表手机相机实测、UPA 扫码接入或发行版已启用配对。
+
 ## 5. 实施顺序、验收与回退
 
 当前 [Getter TCP 入口][getter-rpc] 处理一行后关闭；[Dart 行客户端][dart] 读首个回复后销毁连接。[Android 旧 JNI 入口][jni] 只在回环地址启动占位监听。现有 [操作分派][ops] 还含配置、文件与权限管理，不能整体开放给节点。原[设备 UI 约定 §5–6][ui]的直接端点模式改为 §4.1 的未配对火种迁移。保留旧 RPC 的本机兼容性，不允许未配对条目继续调用旧远端。

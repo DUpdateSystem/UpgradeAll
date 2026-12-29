@@ -139,8 +139,9 @@ show the load error without asking for confirmation again.
 **Planned, after secure sessions are enabled:** Add starts pairing. If the device is offline,
 show an error and offer **Save for later** without saving automatically.
 While Getter runs, it retries known offline nodes every 30 seconds. When a pending node becomes
-reachable, start pairing automatically and ask for confirmation. UPA supports scanning a QR code or
-comparing key fingerprints. Getter CLI displays a QR code and fingerprints but never scans.
+reachable, start pairing automatically and ask for confirmation. UPA will support scanning a QR code or
+comparing key fingerprints. The host-only Getter CLI review already displays both fingerprints and a QR
+code for its own public key fingerprint. The CLI never scans. A scan cannot confirm pairing for either side.
 Neither contact nor a matching UUID grants permission. See the [peer plan](../../docs/implementation/getter-peer-rpc-plan.md#41-一条连接两端都能请求) for implementation gates.
 
 ## 6. Getter API needs (proposed, app side)
