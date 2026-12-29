@@ -24,6 +24,8 @@
 - [x] Exchange independent confirmations on the same isolated TLS stream. Require the peer's matching decision and acknowledgment. Keep unilateral approval, missing replies and stale decisions out of the RPC pool.
 - [x] Persist local grants only after mutual confirmation. Bind both UUIDs and key fingerprints, require the current revision for changes, and check the granting device’s current permissions on every read. Test asymmetric choices, revocation, reopening the policy, identity changes and stale decisions.
 - [x] On a second host TLS stream, resume only matching bindings. Skip first-use permission presets and reject a one-sided binding without a new grant.
+- [x] Use the same Getter contact input for ordinary add and a saved seed in the host TLS check. Only show a one-use identity and permission review after key proof. Distinguish unavailable transport, unreachable address, cancellation, missing confirmation, and a binding that needs review.
+- [x] Show the two fingerprints and editable selection together in UPA when the local bridge supplies a review. Do not prompt before contact or on a confirmed reconnect.
 - [ ] Default add starts real pairing. On failure to reach the peer, report the error and offer `--force` without saving. Retry known offline peers every 30 seconds while active. Use heartbeats on existing sessions, separate from reconciliation.
 - [ ] On a later peer connection, start pairing automatically and prompt for confirmation. Support QR or fingerprint checks in UPA, and QR display or text checks in Getter CLI. Do not trust an address or UUID.
 - [ ] Measure UI latency, traffic, recovery and stale data under real packet loss, separately and combined with delay and throttling.

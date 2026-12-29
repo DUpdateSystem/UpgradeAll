@@ -121,9 +121,14 @@ The pending device stays visible for editing or removal. It does not supply pack
 Import existing RPC entries automatically as pending seeds, without importing tokens or trust.
 
 **Settings → Devices → Default pairing permissions** sets the initial choices for future pairings.
-All four start checked. Saving no selections must keep them all unchecked. Ordinary add displays
-the selection again for this attempt only. Cancel returns to the address form. **Save for later**
-skips the permission dialog. No choice grants access or changes an existing pairing.
+All four start checked. Saving no selections must keep them all unchecked. **Save for later**
+skips identity and permission review. A preset never changes an existing grant.
+
+**Local review UI:** Send the address to Getter first. Only a `pairing` result opens the review.
+Show the address, peer UUID, local and peer SHA-256 fingerprints and editable permissions together.
+Require the user to check both fingerprints before enabling **Confirm pairing**. Cancel returns to
+the address form and sends no permission selection. A confirmed reconnect skips review. A mismatch
+requires a separate identity check, not another automatic prompt. The production transport is still off.
 
 **Planned, after secure sessions are enabled:** Add starts pairing. If the device is offline,
 show an error and offer **Save for later** without saving automatically.
