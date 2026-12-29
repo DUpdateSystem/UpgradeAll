@@ -313,6 +313,12 @@ A 仅允许读清单，B 全不选。B 能读取 A 的合成清单，反向被�
 
 UPA 用模拟本机桥验证两条成功路径。收到 `paired:true` 后仅刷新一次本机 `peer_list`。显示已配对、连接状态未知和全部手动地址。刷新失败保留原清单并显示错误，不重交决定。没有创建远端清单端点，也未启用产品传输。
 
+### 4.16 普通添加走 CLI 命令分派（进程内运行，回环传输）
+
+[Getter CLI 运行接口](../../core-getter/src/main/rust/getter/docs/adr/0006-package-centric-cli-command-contract.md#pairing-permission-presets)接收可选的受信 Rust 宿主，不增加 CLI 参数或远程入口。相同的 `peer add <回环地址> --permission cache,forward` 在未启用传输时仍报 `peer.pairing_unavailable`。注入测试宿主后，连接已绑定但未监听的端口被拒，报 `peer.unreachable`、退出码 1，提示 `--force`。新 CLI 进程读到空清单。
+
+[同一用例](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/saved.rs)随后在该端口监听。取消未保存。再次连接时 CLI 在独立提示流展示指纹和本次预选，改为仅允许 `inventory`。对端也确认后返回 JSON 成功结果。重连未再次提示，新 CLI 进程读到原地址和 `inventory`。测试宿主负责回环 TCP、TLS、内存密钥和受控输入。没有让发行二进制或 JNI 自动联机，未验证终端阻塞读取的超时回收或跨进程私钥恢复。
+
 ## 5. 实施顺序、验收与回退
 
 当前 [Getter TCP 入口][getter-rpc] 处理一行后关闭；[Dart 行客户端][dart] 读首个回复后销毁连接。[Android 旧 JNI 入口][jni] 只在回环地址启动占位监听。现有 [操作分派][ops] 还含配置、文件与权限管理，不能整体开放给节点。原[设备 UI 约定 §5–6][ui]的直接端点模式改为 §4.1 的未配对火种迁移。保留旧 RPC 的本机兼容性，不允许未配对条目继续调用旧远端。
