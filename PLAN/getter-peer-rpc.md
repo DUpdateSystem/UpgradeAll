@@ -21,6 +21,7 @@
 - [x] In virtual time, drive immediate and deferred contact, 30-second offline retries and bounded same-stream heartbeat. Drop overdue attempts and ignore late replies.
 - [x] Share local pairing permission presets between Getter CLI and UPA. Start with inventory, cache, forwarding and control selected. Keep an explicit empty set. Allow a per-attempt `--permission` list or editable checkboxes. Neither a preset nor an address grants access.
 - [x] In a host-only memory stream, require TLS 1.3 hybrid key exchange and mutual ML-DSA key proof. Check both independently supplied fingerprints and reject stale, cancelled and expired local confirmations before opening the lab RPC stream.
+- [x] Exchange independent confirmations on the same isolated TLS stream. Require the peer's matching decision and acknowledgment. Keep unilateral approval, missing replies and stale decisions out of the RPC pool.
 - [ ] Default add starts real pairing. On failure to reach the peer, report the error and offer `--force` without saving. Retry known offline peers every 30 seconds while active. Use heartbeats on existing sessions, separate from reconciliation.
 - [ ] On a later peer connection, start pairing automatically and prompt for confirmation. Support QR or fingerprint checks in UPA, and QR display or text checks in Getter CLI. Do not trust an address or UUID.
 - [ ] Measure UI latency, traffic, recovery and stale data under real packet loss, separately and combined with delay and throttling.
