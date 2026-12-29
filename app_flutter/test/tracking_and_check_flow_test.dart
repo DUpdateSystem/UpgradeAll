@@ -112,6 +112,30 @@ void main() {
       expect(find.byKey(AppKeys.downloadTaskRow('task-v2ray')), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'detail Check update does not offer Download when the latest version is already installed',
+    (tester) async {
+      final getter = _InstalledCheckGetterAdapter();
+      await tester.pumpWidget(UpgradeAllApp(getter: getter));
+      await tester.pumpAndSettle();
+
+      await _openTab(tester, AppKeys.openApps);
+      await tester.tap(find.text('V2rayNG'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(AppKeys.appDetailRoute), findsOneWidget);
+
+      await tester.tap(find.byKey(AppKeys.checkPackageUpdate(_v2rayId)));
+      await tester.pumpAndSettle();
+
+      expect(getter.checkCalls, 1);
+      // The check used the installed version from the refreshed snapshot.
+      expect(getter.checkedInstalledVersions, <String?>['2.3.15']);
+      expect(find.byKey(AppKeys.downloadPackageUpdate(_v2rayId)), findsNothing);
+      expect(find.text('Already up to date'), findsOneWidget);
+      expect(find.textContaining('is ready to download'), findsNothing);
+    },
+  );
 }
 
 class _DiscoverTrackingGetterAdapter extends FakeGetterAdapter
@@ -333,5 +357,66 @@ class _CheckFlowGetterAdapter extends FakeGetterAdapter {
     String? packageId,
   }) async {
     return List<RuntimeTaskSnapshot>.unmodifiable(_tasks);
+  }
+}
+
+/// Snapshot says 2.3.15 is installed, but the check still returns an action
+/// for 2.3.15 (as getter does when it is not told the installed version).
+class _InstalledCheckGetterAdapter extends FakeGetterAdapter {
+  int checkCalls = 0;
+  final List<String?> checkedInstalledVersions = <String?>[];
+
+  @override
+  Future<GetterSnapshot> loadSnapshot() async {
+    return const GetterSnapshot(
+      status: 'Getter already initialized',
+      updateCount: 0,
+      apps: <AppSummary>[
+        AppSummary(
+          id: _v2rayId,
+          name: 'V2rayNG',
+          installedVersion: '2.3.15',
+          latestVersion: '2.3.15',
+          hasFreeNetworkWarning: false,
+          updateStatus: 'up_to_date',
+          repositoryId: 'upgradeall-official',
+        ),
+      ],
+      repositories: <RepositorySummary>[
+        RepositorySummary(id: 'upgradeall-official', priority: 50),
+      ],
+    );
+  }
+
+  @override
+  Future<RuntimeUpdateCheckResult> checkPackageForUpdate(
+    String packageId, {
+    String? repositoryId,
+    String? installedVersion,
+    String? pinVersion,
+  }) async {
+    checkCalls++;
+    checkedInstalledVersions.add(installedVersion);
+    return RuntimeUpdateCheckResult.fromJson(<String, Object?>{
+      'package': <String, Object?>{
+        'id': packageId,
+        'name': 'V2rayNG',
+        'repository': 'upgradeall-official',
+      },
+      'update': <String, Object?>{
+        'package_id': packageId,
+        'status': 'update_available',
+        'installed_version': installedVersion,
+        'effective_local_version': installedVersion,
+        'selected': <String, Object?>{
+          'candidate': <String, Object?>{'version': '2.3.15'},
+        },
+        'actions': <Object?>[],
+      },
+      'action': <String, Object?>{
+        'action_id': 'action-v2ray-2.3.15',
+        'package_id': packageId,
+      },
+    });
   }
 }
