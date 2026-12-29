@@ -109,6 +109,38 @@ class _WebLikeV2rayGetter extends FakeGetterAdapter implements GetterRpcClient {
   }
 }
 
+
+/// Like [_WebLikeV2rayGetter], but the first `permissions.list` answer (loaded
+/// once at startup, before the app source was synced) does not list
+/// `allow_free_network` yet. Later answers include it with its script subject.
+class _StaleFirstListV2rayGetter extends _WebLikeV2rayGetter {
+  int listCalls = 0;
+
+  @override
+  Future<Object?> jsonRpc(
+    String method, [
+    Map<String, Object?> params = const <String, Object?>{},
+  ]) async {
+    if (method == 'permissions.list') {
+      listCalls++;
+      if (listCalls == 1) {
+        final full = _list();
+        final permissions = (full['permissions']! as List<Object?>)
+            .whereType<Map<String, Object?>>()
+            .where((entry) => entry['id'] != 'allow_free_network')
+            .toList();
+        return <String, Object?>{
+          'permissions': permissions,
+          'pending': _missing()
+              .where((id) => id != 'allow_free_network')
+              .toList(),
+        };
+      }
+    }
+    return super.jsonRpc(method, params);
+  }
+}
+
 void main() {
   testWidgets(
     'initial detail permission card lists allow_free_network from permissions.list, so one Grant all covers Check update',
@@ -160,6 +192,31 @@ void main() {
       expect(find.byKey(AppKeys.grantConfirmSheet), findsNothing);
       expect(find.text('3 permissions required'), findsNothing);
       expect(find.textContaining('Internet access for app scripts'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'detail opened after a stale first permissions.list re-reads it and shows allow_free_network right away',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final getter = _StaleFirstListV2rayGetter();
+      await tester.pumpWidget(UpgradeAllApp(getter: getter));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('V2rayNG').first);
+      await tester.pumpAndSettle();
+
+      expect(getter.listCalls, greaterThan(1));
+      expect(find.byKey(AppKeys.detailPermissionBanner), findsOneWidget);
+      expect(find.text('3 permissions required'), findsOneWidget);
+      expect(
+        find.textContaining('Internet access for app scripts'),
+        findsOneWidget,
+      );
+      expect(find.text('2 permissions required'), findsNothing);
     },
   );
 }

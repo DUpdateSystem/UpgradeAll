@@ -1133,6 +1133,7 @@
   "taskFailureDetail": "{prefix}：{detail}",
   "show": "显示",
   "hide": "隐藏",
+  "serverUnreachable": "无法连接服务器，请检查网络连接后重试。",
   "errorDetailHidden": "请稍后重试。",
   "autogenSkipDuplicate": "这个应用在列表中重复出现了。",
   "discoverInvalidReason": "无法读取这个应用的信息。",

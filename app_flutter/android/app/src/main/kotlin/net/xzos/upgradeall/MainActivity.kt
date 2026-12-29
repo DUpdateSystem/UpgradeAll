@@ -55,7 +55,26 @@ class MainActivity : FlutterActivity() {
             }
         }
         super.onCreate(savedInstanceState)
+        // FlutterActivity.onCreate ends with
+        // configureStatusBarForFullscreenFlutterExperience(), which paints the
+        // status bar translucent black (0x40000000) on API < 35 and resets the
+        // decor system UI flags. That showed as a gray status bar and black
+        // navigation bar for the frames between activity start and Flutter's
+        // first frame. Restore the transparent edge-to-edge bars right away.
+        restoreTransparentSystemBars()
         applySystemBarAppearance()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun restoreTransparentSystemBars() {
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+        window.clearFlags(
+            WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS or
+                WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION,
+        )
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+        WindowCompat.setDecorFitsSystemWindows(window, false)
     }
 
     /**

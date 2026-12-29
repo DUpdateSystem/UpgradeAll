@@ -125,7 +125,30 @@ class _PackageDetailViewState extends State<PackageDetailView> {
     super.didChangeDependencies();
     _insight ??= _insightSource?.loadPackageInsight(widget.app.id);
     final services = AppServices.of(context);
-    services.grants.ensureCatalog(services.getter).catchError((_) {});
+    if (_permissionsRefreshedFor != widget.app.id) {
+      _permissionsRefreshedFor = widget.app.id;
+      _refreshPermissions(services);
+    }
+  }
+
+  /// Package id whose permissions were re-read when this detail opened.
+  String? _permissionsRefreshedFor;
+
+  /// Re-reads `permissions.list` when the detail opens.
+  ///
+  /// The grant store loads `permissions.list` once (often right after sign-in,
+  /// before any app source is synced). On the Web UI that first answer can
+  /// predate the repository sync, so it does not list `allow_free_network`
+  /// with its `script:<package>:<file>` subjects yet, and the initial card
+  /// would only show the source permissions until Authorize re-read the list.
+  Future<void> _refreshPermissions(AppServices services) async {
+    try {
+      // Wait for the first load so an identical in-flight read is not reused.
+      await services.grants.ensureCatalog(services.getter);
+      if (services.grants.hasRpc) await services.grants.refresh();
+    } catch (_) {
+      // Keep showing the permissions already known.
+    }
   }
 
   @override
@@ -141,6 +164,8 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       _pendingAction = null;
       _missingFromCheckError = const <String>[];
       _insight = _insightSource?.loadPackageInsight(widget.app.id);
+      _permissionsRefreshedFor = widget.app.id;
+      _refreshPermissions(AppServices.of(context));
     }
   }
 

@@ -2989,6 +2989,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hide => 'Hide';
 
   @override
+  String get serverUnreachable =>
+      'Cannot reach the server. Check the connection and try again.';
+
+  @override
   String get errorDetailHidden => 'Please try again.';
 
   @override
