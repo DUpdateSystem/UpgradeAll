@@ -438,6 +438,11 @@ class _ConfigOverviewPageState extends State<ConfigOverviewPage> {
         values.makeopts.parallelJobs ?? parseMakeOptsJobs(rawMakeOpts);
     final isOutOfRange = parsedJobs != null && parsedJobs > sliderMax;
     final displayJobs = (parsedJobs ?? sliderMin).clamp(sliderMin, sliderMax);
+    // A plain `-jN` reads as a number; anything else is shown as written.
+    final plainJobs =
+        rawMakeOpts.isEmpty ||
+        (!isOutOfRange && RegExp(r'^-j\d+$').hasMatch(rawMakeOpts));
+    final jobsLabel = plainJobs ? '$displayJobs' : rawMakeOpts;
     final sliderValue = (_sliderDraft ?? displayJobs.toDouble()).clamp(
       sliderMin.toDouble(),
       sliderMax.toDouble(),
@@ -517,12 +522,10 @@ class _ConfigOverviewPageState extends State<ConfigOverviewPage> {
               Text(l10n.configMakeOpts, style: theme.textTheme.titleSmall),
               const SizedBox(height: 4),
               Text(
-                l10n.configMakeOptsCurrent(
-                  rawMakeOpts.isEmpty ? '-j$displayJobs' : rawMakeOpts,
-                ),
+                l10n.configMakeOptsCurrent(jobsLabel),
                 key: AppKeys.configMakeOptsValue,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  fontFamily: 'monospace',
+                  color: scheme.onSurfaceVariant,
                 ),
               ),
               if (isOutOfRange) ...<Widget>[
@@ -540,11 +543,10 @@ class _ConfigOverviewPageState extends State<ConfigOverviewPage> {
                 max: sliderMax.toDouble(),
                 divisions: sliderMax - sliderMin,
                 value: sliderValue,
+                padding: const EdgeInsets.symmetric(vertical: 16),
                 label: _sliderDraft != null
-                    ? '-j${sliderValue.round()}'
-                    : isOutOfRange
-                    ? rawMakeOpts
-                    : '-j$displayJobs',
+                    ? '${sliderValue.round()}'
+                    : jobsLabel,
                 onChanged: _saving
                     ? null
                     : (v) => setState(() => _sliderDraft = v),
