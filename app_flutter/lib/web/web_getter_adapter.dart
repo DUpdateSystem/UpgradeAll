@@ -3,13 +3,15 @@ import 'dart:convert';
 import '../data/getter_rpc.dart';
 import '../data/remote_getter_rpc.dart';
 import '../getter_adapter.dart';
+import 'web_cjk_font.dart';
 import 'web_storage.dart';
 
 /// Builds the default same-origin `/rpc` endpoint from `Uri.base`, never
-/// hardcoding `http://` or `https://`.
+/// hardcoding `http://` or `https://` and never treating SPA sub-routes
+/// (like `/updates/foo`) as the RPC base path.
 RemoteEndpoint defaultSameOriginRpcEndpoint([Uri? baseUri]) {
   final base = baseUri ?? Uri.base;
-  final rpcUri = base.resolve('rpc');
+  final rpcUri = base.resolve('/rpc');
   final port = rpcUri.hasPort
       ? rpcUri.port
       : (rpcUri.scheme == 'https' ? 443 : 80);
@@ -20,13 +22,24 @@ RemoteEndpoint defaultSameOriginRpcEndpoint([Uri? baseUri]) {
   );
 }
 
-/// Web UI [GetterAdapter] backed by a same-origin getter HTTP JSON-RPC server.
+/// Web UI [GetterAdapter] backed by an authenticated same-origin getter HTTP
+/// JSON-RPC server.
 ///
-/// - Deduplicates concurrent `loadSnapshot()` calls to avoid redundant RPC traffic.
-/// - Caches the last-loaded (non-secret) package list in [WebSessionStorage]
-///   so repeat loads can render immediately and refresh in the background.
-/// - Clears the cached package list on sign-out.
-class WebGetterAdapter extends FakeGetterAdapter implements GetterRpcClient {
+/// Implements [GetterAdapter] directly (never extends [FakeGetterAdapter]) so
+/// no fake data or fake success can reach the production Web UI:
+/// - `loadSnapshot()` fetches real tracked packages (`world.list`) and real
+///   repositories (`repo.list`) in parallel and deduplicates concurrent calls.
+/// - Packages use honest `updateStatus: 'unknown'` because a server-side
+///   getter has no local OS/Android installed-app inventory.
+/// - `checkPackageForUpdate()` calls real `package.check_update` JSON-RPC
+///   and records the returned latest version.
+/// - Non-secret snapshot data is cached in [WebSessionStorage] for immediate
+///   first render; refresh errors are propagated so the UI can show a stale
+///   banner rather than silently masking failures.
+/// - Unsupported Android/local-only operations fail honestly with
+///   [GetterBridgeException] or [UnsupportedError].
+class WebGetterAdapter
+    implements GetterAdapter, GetterRpcClient, CachedSnapshotProvider {
   WebGetterAdapter({
     required this.client,
     required this.storage,
@@ -40,22 +53,231 @@ class WebGetterAdapter extends FakeGetterAdapter implements GetterRpcClient {
   final void Function()? onUnauthorized;
 
   Future<GetterSnapshot>? _inFlightSnapshot;
+  List<RepositorySummary> _lastRepositories = const <RepositorySummary>[];
+  List<TrackedPackageSummary> _lastTrackedPackages =
+      const <TrackedPackageSummary>[];
+  final Map<String, String> _checkedLatestVersions = <String, String>{};
 
   @override
-  Future<List<RuntimeTaskSnapshot>> listRuntimeTasks({bool active = false, String? packageId}) async =>
-      const <RuntimeTaskSnapshot>[];
+  bool get supportsLegacyRoomImport => false;
+
+  @override
+  bool get supportsInstalledAutogen => false;
+
+  @override
+  bool get supportsPlatformInstallPreparation => false;
+
+  @override
+  void initialize() {}
+
+  @override
+  List<RepositorySummary> listRepositories() => _lastRepositories;
+
+  @override
+  List<TrackedPackageSummary> listTrackedPackages() => _lastTrackedPackages;
+
+  @override
+  PackageEvaluation evaluatePackage(String packageId, {String? repositoryId}) {
+    throw UnsupportedError(
+      'Synchronous package evaluation is not available in the Web UI; '
+      'use async checkPackageForUpdate instead.',
+    );
+  }
+
+  @override
+  Future<PlatformInstallHandoff> prepareInstall(String packageId) {
+    return Future<PlatformInstallHandoff>.error(
+      UnsupportedError(
+        'Platform install preparation is not available in the Web UI.',
+      ),
+    );
+  }
+
+  Never _unsupported(String feature) {
+    throw GetterBridgeException(
+      GetterError(
+        code: 'web.unsupported',
+        message: '$feature is not available in the Web UI.',
+      ),
+    );
+  }
+
+  @override
+  Future<List<MigrationReportSummary>> readMigrationReports() async =>
+      const <MigrationReportSummary>[];
+
+  @override
+  Future<LegacyMigrationImportResult> importLegacyRoomDatabase(
+    String databasePath,
+  ) async => _unsupported('Legacy Room database import');
+
+  @override
+  Future<InstalledAutogenPreview> previewInstalledAutogen({
+    InstalledAutogenScanOptions options = const InstalledAutogenScanOptions(),
+  }) async => _unsupported('Android installed-app autogen');
+
+  @override
+  Future<InstalledAutogenApplyResult> applyInstalledAutogen(
+    InstalledAutogenPreview preview, {
+    List<String>? acceptedPackageIds,
+  }) async => _unsupported('Android installed-app autogen');
+
+  @override
+  Future<FreshInstallSetupPreview> previewFreshInstallSetup({
+    InstalledAutogenScanOptions options = const InstalledAutogenScanOptions(),
+  }) async => _unsupported('Fresh-install Android setup');
+
+  @override
+  Future<FreshInstallSetupApplyResult> applyFreshInstallSetup(
+    FreshInstallSetupPreview preview, {
+    List<String>? acceptedPackageIds,
+  }) async => _unsupported('Fresh-install Android setup');
+
+  @override
+  Future<InstalledAutogenPreview> previewInstalledFdroidAutogen({
+    InstalledAutogenScanOptions options = const InstalledAutogenScanOptions(),
+  }) async => _unsupported('Installed F-Droid autogen');
+
+  @override
+  Future<InstalledAutogenPreview> previewGithubAutogen(
+    GithubAutogenPreviewInput input,
+  ) async => _unsupported('GitHub autogen preview');
+
+  @override
+  Future<InstalledAutogenApplyResult> applyGithubAutogen(
+    InstalledAutogenPreview preview, {
+    List<String>? acceptedPackageIds,
+  }) async => _unsupported('GitHub autogen apply');
+
+  @override
+  Future<FdroidCatalogCacheRefreshResult>
+  refreshDefaultFdroidCatalogCache() async =>
+      _unsupported('Local F-Droid catalog cache refresh');
+
+  @override
+  Future<InstalledAutogenPreview> previewFdroidAutogen(
+    Map<String, Object?> payload,
+  ) async => _unsupported('F-Droid autogen preview');
+
+  @override
+  Future<InstalledAutogenApplyResult> applyFdroidAutogen(
+    InstalledAutogenPreview preview, {
+    List<String>? acceptedPackageIds,
+  }) async => _unsupported('F-Droid autogen apply');
+
+  @override
+  Future<InstalledAutogenApplyResult> applyInstalledFdroidAutogen(
+    InstalledAutogenPreview preview, {
+    List<String>? acceptedPackageIds,
+  }) async => _unsupported('Installed F-Droid autogen apply');
+
+  @override
+  Future<RuntimeUpdateCheckResult> checkPackageForUpdate(
+    String packageId, {
+    String? repositoryId,
+    String? installedVersion,
+    String? pinVersion,
+  }) async {
+    final params = <String, Object?>{
+      'package_id': packageId,
+      'repository_id': ?repositoryId,
+      'installed_version': ?installedVersion,
+      'pin_version': ?pinVersion,
+    };
+    final result = await _rpcMap('package.check_update', params);
+    final parsed = RuntimeUpdateCheckResult.fromJson(result);
+    final latest = parsed.update.selectedVersion;
+    if (latest != null && latest.isNotEmpty) {
+      _checkedLatestVersions[packageId] = latest;
+    }
+    return parsed;
+  }
+
+  @override
+  Future<RuntimeTaskSnapshot> submitRuntimeAction(String actionId) async =>
+      _unsupported('Server-side download/install tasks');
 
   @override
   Stream<RuntimeNotificationEnvelope> runtimeNotificationEnvelopes() =>
       const Stream<RuntimeNotificationEnvelope>.empty();
 
   @override
+  Future<List<RuntimeTaskSnapshot>> listRuntimeTasks({
+    bool active = false,
+    String? packageId,
+  }) async => const <RuntimeTaskSnapshot>[];
+
+  @override
+  Future<RuntimeTaskSnapshot> getRuntimeTask(String taskId) async =>
+      _unsupported('Runtime task inspection');
+
+  @override
+  Future<RuntimeTaskSnapshot> startRuntimeTask(String taskId) async =>
+      _unsupported('Runtime task control');
+
+  @override
+  Future<RuntimeTaskSnapshot> pauseRuntimeTask(String taskId) async =>
+      _unsupported('Runtime task control');
+
+  @override
+  Future<RuntimeTaskSnapshot> resumeRuntimeTask(String taskId) async =>
+      _unsupported('Runtime task control');
+
+  @override
+  Future<RuntimeTaskSnapshot> cancelRuntimeTask(String taskId) async =>
+      _unsupported('Runtime task control');
+
+  @override
+  Future<RuntimeTaskSnapshot> retryRuntimeTask(String taskId) async =>
+      _unsupported('Runtime task control');
+
+  @override
+  Future<RuntimeTaskSnapshot> removeRuntimeTask(String taskId) async =>
+      _unsupported('Runtime task control');
+
+  @override
+  Future<RuntimeTaskSnapshot> sendRuntimeUserResult(
+    String taskId,
+    RuntimeUserResult result, {
+    String? reason,
+  }) async => _unsupported('Runtime task user results');
+
+  @override
+  Future<List<RuntimeTaskSnapshot>> cleanRuntimeTasks({
+    RuntimeTaskCleanMode mode = RuntimeTaskCleanMode.defaultMode,
+  }) async => const <RuntimeTaskSnapshot>[];
+
+  @override
   Future<Object?> jsonRpc(
     String method, [
     Map<String, Object?> params = const <String, Object?>{},
-  ]) => client.jsonRpc(method, params);
+  ]) async {
+    try {
+      return await client.jsonRpc(method, params);
+    } on GetterRpcException catch (error) {
+      if (error.code == -32001) {
+        onUnauthorized?.call();
+      }
+      rethrow;
+    }
+  }
 
-  /// Reads the last cached non-secret package list, or null if none is stored.
+  Future<Map<String, Object?>> _rpcMap(
+    String method, [
+    Map<String, Object?> params = const <String, Object?>{},
+  ]) async {
+    final result = await jsonRpc(method, params);
+    if (result is Map<String, Object?>) return result;
+    if (result is Map) return result.cast<String, Object?>();
+    throw GetterRpcException(
+      code: -32603,
+      message: 'Getter JSON-RPC $method returned a non-object result',
+      data: result,
+    );
+  }
+
+  /// Reads the last cached non-secret snapshot (apps + repositories), or null.
+  @override
   GetterSnapshot? readCachedSnapshot() {
     final raw = storage.readCachedSnapshotJson();
     if (raw == null || raw.isEmpty) return null;
@@ -70,38 +292,68 @@ class WebGetterAdapter extends FakeGetterAdapter implements GetterRpcClient {
         final id = item['id'];
         final name = item['name'];
         if (id is! String || name is! String) continue;
+        final latest = item['latestVersion'] as String?;
         apps.add(
           AppSummary(
             id: id,
             name: name,
             installedVersion: null,
-            latestVersion: null,
+            latestVersion: latest,
+            updateStatus: 'unknown',
             hasFreeNetworkWarning: false,
             repositoryId: item['repositoryId'] as String?,
             pinVersion: item['pinVersion'] as String?,
           ),
         );
       }
+      final repos = <RepositorySummary>[];
+      final rawRepos = decoded['repositories'];
+      if (rawRepos is List) {
+        for (final item in rawRepos) {
+          if (item is! Map) continue;
+          final id = item['id'];
+          final priority = item['priority'];
+          if (id is! String || priority is! num) continue;
+          repos.add(
+            RepositorySummary(
+              id: id,
+              priority: priority.toInt(),
+            ),
+          );
+        }
+      }
       return GetterSnapshot(
         status: displayName,
         updateCount: 0,
         apps: apps,
-        repositories: const <RepositorySummary>[],
+        repositories: repos,
       );
     } catch (_) {
       return null;
     }
   }
 
-  void _writeCachedSnapshot(List<AppSummary> apps) {
+  void _writeCachedSnapshot(
+    List<AppSummary> apps,
+    List<RepositorySummary> repositories,
+  ) {
     final payload = jsonEncode(<String, Object?>{
+      'cachedAt': DateTime.now().toUtc().toIso8601String(),
       'apps': <Map<String, Object?>>[
         for (final app in apps)
           <String, Object?>{
             'id': app.id,
             'name': app.name,
+            if (app.latestVersion != null) 'latestVersion': app.latestVersion,
             if (app.repositoryId != null) 'repositoryId': app.repositoryId,
             if (app.pinVersion != null) 'pinVersion': app.pinVersion,
+          },
+      ],
+      'repositories': <Map<String, Object?>>[
+        for (final repo in repositories)
+          <String, Object?>{
+            'id': repo.id,
+            'priority': repo.priority,
           },
       ],
     });
@@ -120,26 +372,27 @@ class WebGetterAdapter extends FakeGetterAdapter implements GetterRpcClient {
   }
 
   Future<GetterSnapshot> _fetchSnapshot() async {
-    final Map<String, Object?> result;
-    try {
-      result = await client.jsonRpcMap('world.list');
-    } on GetterRpcException catch (error) {
-      if (error.code == -32001) {
-        onUnauthorized?.call();
-      }
-      final cached = readCachedSnapshot();
-      if (cached != null) return cached;
-      return GetterSnapshot(
-        status: 'Server unreachable: ${error.message}',
-        updateCount: 0,
-        apps: const <AppSummary>[],
-        repositories: const <RepositorySummary>[],
-      );
-    }
+    final results = await Future.wait<Map<String, Object?>>(<
+      Future<Map<String, Object?>>
+    >[
+      _rpcMap('world.list'),
+      _rpcMap('repo.list').catchError((Object err) {
+        if (err is GetterRpcException && err.code == -32001) {
+          throw err;
+        }
+        // Gracefully tolerate older servers without repo.list by returning empty.
+        return const <String, Object?>{'repositories': <Object?>[]};
+      }),
+    ]);
 
-    final entries = result['entries'];
+    final worldResult = results[0];
+    final repoResult = results[1];
+
+    final repositories = _parseRepositories(repoResult['repositories']);
     final apps = <AppSummary>[];
+    final tracked = <TrackedPackageSummary>[];
     final seen = <String>{};
+    final entries = worldResult['entries'];
     if (entries is List) {
       for (final entry in entries) {
         if (entry is! Map) continue;
@@ -147,7 +400,11 @@ class WebGetterAdapter extends FakeGetterAdapter implements GetterRpcClient {
         if (packageId is! String || packageId.isEmpty) continue;
         if (!seen.add(packageId)) continue;
         final repo = entry['resolved_repository'] ?? entry['repository'];
-        final pin = entry['pin_version'];
+        final repoId = repo is String ? repo : null;
+        final pin = entry['pin_version'] is String
+            ? entry['pin_version'] as String
+            : null;
+        final latest = _checkedLatestVersions[packageId];
         apps.add(
           AppSummary(
             id: packageId,
@@ -155,20 +412,53 @@ class WebGetterAdapter extends FakeGetterAdapter implements GetterRpcClient {
                 ? packageId.substring(packageId.indexOf('/') + 1)
                 : packageId,
             installedVersion: null,
-            latestVersion: null,
+            latestVersion: latest,
+            updateStatus: 'unknown',
             hasFreeNetworkWarning: false,
-            repositoryId: repo is String ? repo : null,
-            pinVersion: pin is String ? pin : null,
+            repositoryId: repoId,
+            pinVersion: pin,
+          ),
+        );
+        tracked.add(
+          TrackedPackageSummary(
+            id: packageId,
+            enabled: true,
+            favorite: false,
+            pinVersion: pin,
+            repositoryId: repoId,
+            packageResolution: 'official_repository_package',
           ),
         );
       }
     }
-    _writeCachedSnapshot(apps);
+
+    _lastRepositories = List<RepositorySummary>.unmodifiable(repositories);
+    _lastTrackedPackages = List<TrackedPackageSummary>.unmodifiable(tracked);
+    if (apps.any((a) => containsCjk(a.name) || containsCjk(a.id)) ||
+        repositories.any((r) => containsCjk(r.id))) {
+      ensureWebCjkFontLoaded();
+    }
+    _writeCachedSnapshot(apps, repositories);
     return GetterSnapshot(
       status: displayName,
       updateCount: 0,
       apps: apps,
-      repositories: const <RepositorySummary>[],
+      repositories: repositories,
     );
+  }
+
+  List<RepositorySummary> _parseRepositories(Object? raw) {
+    if (raw is! List) return const <RepositorySummary>[];
+    final out = <RepositorySummary>[];
+    for (final item in raw) {
+      if (item is! Map) continue;
+      final id = item['id'];
+      if (id is! String || id.isEmpty) continue;
+      final priority = item['priority'] is num
+          ? (item['priority'] as num).toInt()
+          : 0;
+      out.add(RepositorySummary(id: id, priority: priority));
+    }
+    return out;
   }
 }

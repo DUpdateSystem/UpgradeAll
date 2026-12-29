@@ -266,7 +266,13 @@
   "removeDevice": "Remove device",
   "add": "Add",
   "deviceCount": "{count, plural, =1{1 device} other{{count} devices}}",
-  "@deviceCount": {"placeholders": {"count": {"type": "int"}}},
+  "@deviceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "grantAll": "Grant all",
   "grantAllPending": "Grant all pending",
   "authorizeAndUpdate": "Authorize and update",
@@ -277,7 +283,9 @@
   "revokePermission": "Revoke {name}",
   "@revokePermission": {
     "placeholders": {
-      "name": {"type": "String"}
+      "name": {
+        "type": "String"
+      }
     }
   },
   "grantBuiltinSources": "Grant built-in sources",
@@ -295,14 +303,26 @@
   "configReadonly": "Read-only",
   "configAdvancedCardTitle": "Advanced mode",
   "configAdvancedCardBody": "{path} does not match the simple template. Simple controls are hidden to keep your Lua intact.",
-  "@configAdvancedCardBody": {"placeholders": {"path": {"type": "String"}}},
+  "@configAdvancedCardBody": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "configOpenRawFile": "Open in editor",
   "configOpenFile": "Open file",
   "configConflictBanner": "This file changed on disk (base_hash mismatch). Reload before saving.",
   "configReload": "Reload",
   "configSave": "Save",
   "configSaved": "Saved {path}",
-  "@configSaved": {"placeholders": {"path": {"type": "String"}}},
+  "@configSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "configRawEditorSlice2bNote": "Plain-text editor with base_hash conflict checking. Syntax highlighting & diagnostics arrive in the next editor upgrade.",
   "configValidationErrors": "Validation diagnostics",
   "configMakeConfSection": "make.conf.lua",
@@ -312,9 +332,24 @@
   "configFeatureLocked": "Locked on by getter",
   "configMakeOpts": "Concurrency (MAKEOPTS)",
   "configMakeOptsOutOfRange": "Current value {raw} exceeds slider max {max} and is preserved untouched until you change it.",
-  "@configMakeOptsOutOfRange": {"placeholders": {"raw": {"type": "String"}, "max": {"type": "int"}}},
+  "@configMakeOptsOutOfRange": {
+    "placeholders": {
+      "raw": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "configMakeOptsCurrent": "Current: {raw}",
-  "@configMakeOptsCurrent": {"placeholders": {"raw": {"type": "String"}}},
+  "@configMakeOptsCurrent": {
+    "placeholders": {
+      "raw": {
+        "type": "String"
+      }
+    }
+  },
   "configMirrors": "Mirrors (GENTOO_MIRRORS)",
   "configAddMirror": "Add mirror URL",
   "configProxySection": "Proxy",
@@ -340,9 +375,21 @@
   "configEditNote": "Edit note",
   "configNoteHint": "Leave empty to clear note lines",
   "configEntryVersion": "Version: {version}",
-  "@configEntryVersion": {"placeholders": {"version": {"type": "String"}}},
+  "@configEntryVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "configEntryPinned": "Pinned: {version}",
-  "@configEntryPinned": {"placeholders": {"version": {"type": "String"}}},
+  "@configEntryPinned": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "configMaskNotice": "Mask rules block package versions and are separate from version pins.",
   "configWorld": "World",
   "configWorldSets": "World sets",
@@ -350,7 +397,19 @@
   "configRepoSync": "Sync repositories",
   "configRepoSyncRunning": "Syncing repositories…",
   "configRepoSyncDone": "Synced {synced} · Skipped {skipped} · Failed {failed}",
-  "@configRepoSyncDone": {"placeholders": {"synced": {"type": "int"}, "skipped": {"type": "int"}, "failed": {"type": "int"}}},
+  "@configRepoSyncDone": {
+    "placeholders": {
+      "synced": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
   "configRepoSyncPartialFailure": "Some repositories failed to sync",
   "configRepoSyncSynced": "Synced",
   "configRepoSyncSkipped": "Skipped",
@@ -358,14 +417,32 @@
   "configRepoSyncChanged": "Changed",
   "configRepoSyncEmpty": "No repositories processed.",
   "configLoadFailed": "Failed to load: {error}",
-  "@configLoadFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@configLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "configClose": "Close",
   "configCancel": "Cancel",
   "configDelete": "Delete",
   "configLine": "Line {line}",
-  "@configLine": {"placeholders": {"line": {"type": "int"}}},
+  "@configLine": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
   "configSavedFormatted": "Saved and formatted {path}",
-  "@configSavedFormatted": {"placeholders": {"path": {"type": "String"}}},
+  "@configSavedFormatted": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "configEditorUndo": "Undo",
   "configEditorRedo": "Redo",
   "configEditorWrap": "Wrap",
@@ -376,11 +453,32 @@
   "configEditorFormatOnSaveNote": "Canonical U8 Lua formatting (2-space indent, 100 columns, double quotes, call parens, LF) is applied by getter on Save.",
   "configEditorNoDiagnostics": "No issues",
   "configEditorErrorCount": "{count, plural, =1{1 error} other{{count} errors}}",
-  "@configEditorErrorCount": {"placeholders": {"count": {"type": "int"}}},
+  "@configEditorErrorCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "configEditorWarningCount": "{count, plural, =1{1 warning} other{{count} warnings}}",
-  "@configEditorWarningCount": {"placeholders": {"count": {"type": "int"}}},
+  "@configEditorWarningCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "configEditorCursorPos": "Ln {line}, Col {column}",
-  "@configEditorCursorPos": {"placeholders": {"line": {"type": "int"}, "column": {"type": "int"}}},
+  "@configEditorCursorPos": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      }
+    }
+  },
   "configEditorNoCompletions": "No suggestions at cursor.",
   "configEditorNoHover": "No docs for token at cursor.",
   "configEditorHoverType": "Type",
@@ -396,7 +494,13 @@
   "verifying": "Verifying…",
   "paused": "Paused",
   "etaRemaining": "{eta} left",
-  "@etaRemaining": {"placeholders": {"eta": {"type": "String"}}},
+  "@etaRemaining": {
+    "placeholders": {
+      "eta": {
+        "type": "String"
+      }
+    }
+  },
   "speedStalled": "Waiting for data…",
   "setupSectionTitle": "Provider setup",
   "setupSectionBody": "All built-in and third-party Lua sources share the same privacy-first setup flow. Secrets stay in host secure storage.",
@@ -411,25 +515,61 @@
   "setupStateUnavailable": "Unavailable",
   "setupStateError": "Error",
   "setupRetryAfter": "Retry in {seconds}s",
-  "@setupRetryAfter": {"placeholders": {"seconds": {"type": "int"}}},
+  "@setupRetryAfter": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "setupRecommended": "Recommended",
   "setupQuickStart": "Quick enable",
   "setupConfigure": "Configure",
   "setupSwitchMode": "Switch mode",
   "setupReset": "Reset",
   "setupResetConfirmTitle": "Reset {provider}?",
-  "@setupResetConfirmTitle": {"placeholders": {"provider": {"type": "String"}}},
+  "@setupResetConfirmTitle": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
   "setupResetConfirmBody": "Clears stored credentials and resets the provider setup state.",
   "setupResetDone": "{provider} reset",
-  "@setupResetDone": {"placeholders": {"provider": {"type": "String"}}},
+  "@setupResetDone": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
   "setupQuickStartDone": "{provider} is ready",
-  "@setupQuickStartDone": {"placeholders": {"provider": {"type": "String"}}},
+  "@setupQuickStartDone": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
   "setupThirdPartyBadge": "Lua module",
   "setupEmpty": "No setup providers reported by getter.",
   "setupLoadFailed": "Failed to load setup providers: {error}",
-  "@setupLoadFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@setupLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "setupStepRunning": "Running {action}…",
-  "@setupStepRunning": {"placeholders": {"action": {"type": "String"}}},
+  "@setupStepRunning": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
   "setupStepRun": "Run",
   "setupFieldRequired": "This field is required.",
   "setupFieldInvalidPattern": "Value does not match the required format.",
@@ -442,9 +582,21 @@
   "setupWebLoginUnavailable": "In-app WebView login is not available on this host. Copy the URL to finish externally, then continue.",
   "setupDeviceCodeLabel": "Verification code",
   "setupDeviceExpiresIn": "Expires in {seconds}s",
-  "@setupDeviceExpiresIn": {"placeholders": {"seconds": {"type": "int"}}},
+  "@setupDeviceExpiresIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "setupDevicePollInterval": "Checks every {seconds}s",
-  "@setupDevicePollInterval": {"placeholders": {"seconds": {"type": "int"}}},
+  "@setupDevicePollInterval": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "setupHostCapabilityOptional": "Optional",
   "setupHostCapabilityCheck": "Check capability",
   "setupHostCapabilityGranted": "Available on this host",
@@ -452,14 +604,26 @@
   "setupChoiceRequired": "Select an option to continue.",
   "setupRetry": "Retry",
   "setupUseFallback": "Switch to {mode}",
-  "@setupUseFallback": {"placeholders": {"mode": {"type": "String"}}},
+  "@setupUseFallback": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
   "setupDone": "Done",
   "setupClose": "Close",
   "setupPreferences": "Preferences",
   "setupCapabilities": "Capabilities",
   "setupActiveMode": "Active mode",
   "setupErrorCode": "Error code: {code}",
-  "@setupErrorCode": {"placeholders": {"code": {"type": "String"}}},
+  "@setupErrorCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "setupStoredSecretsNotice": "Credentials are sent straight to secure host storage and never exposed to Lua.",
   "setupRefresh": "Refresh",
   "logsEmptyBody": "Runtime logs from getter appear here after checks, downloads and syncs.",
@@ -472,18 +636,45 @@
   "logsClearConfirmBody": "This removes every entry from getter's in-memory log buffer.",
   "logsCancel": "Cancel",
   "logsCleared": "Cleared {count} log entries",
-  "@logsCleared": {"placeholders": {"count": {"type": "int"}}},
+  "@logsCleared": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "logsCopied": "Copied {count} log entries",
-  "@logsCopied": {"placeholders": {"count": {"type": "int"}}},
+  "@logsCopied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "logsLevelAll": "All",
   "logsLevelInfo": "Info+",
   "logsLevelWarn": "Warn+",
   "logsLevelError": "Error",
   "logsSearchHint": "Filter by target, message or fields",
   "logsStats": "{buffered} of {capacity} buffered",
-  "@logsStats": {"placeholders": {"buffered": {"type": "int"}, "capacity": {"type": "int"}}},
+  "@logsStats": {
+    "placeholders": {
+      "buffered": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
   "logsDropped": "{count} dropped since last poll",
-  "@logsDropped": {"placeholders": {"count": {"type": "int"}}},
+  "@logsDropped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "logsLoadFailed": "Could not load logs",
   "logsRetry": "Retry",
   "logsNoMatch": "No logs match the current filters",
@@ -507,7 +698,13 @@
   "trackingLoadFailed": "Could not load tracking options",
   "trackingNotTracked": "This package is not in world or a selected set, so it has no tracking options.",
   "trackingSaveFailed": "Could not save: {error}",
-  "@trackingSaveFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@trackingSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "trackingPinTitle": "Pin local baseline version",
   "trackingPinBody": "Writes # pin-version on the tracked entry. It overrides the local version used as the comparison baseline; it does not lock updates to that version.",
   "trackingPinLabel": "Baseline version",
@@ -528,7 +725,13 @@
   "trackingSaveTagsNotes": "Save tags & note",
   "trackingOpenInEditor": "Open in Lua editor",
   "trackingAdvancedFile": "{path} is an advanced file",
-  "@trackingAdvancedFile": {"placeholders": {"path": {"type": "String"}}},
+  "@trackingAdvancedFile": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "trackingAdvancedBody": "Simple controls are hidden for advanced files. Edit it in the Lua editor.",
   "discoverTitle": "Discover packages",
   "discoverReload": "Reload",
@@ -538,11 +741,32 @@
   "discoverUntrack": "Untrack",
   "discoverTrackedBadge": "Tracked",
   "discoverTracked": "Now tracking {name}",
-  "@discoverTracked": {"placeholders": {"name": {"type": "String"}}},
+  "@discoverTracked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "discoverUntracked": "Stopped tracking {name}",
-  "@discoverUntracked": {"placeholders": {"name": {"type": "String"}}},
+  "@discoverUntracked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "discoverResultCount": "{visible} of {total} packages",
-  "@discoverResultCount": {"placeholders": {"visible": {"type": "int"}, "total": {"type": "int"}}},
+  "@discoverResultCount": {
+    "placeholders": {
+      "visible": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "discoverNoMatches": "No packages match",
   "discoverEmptyTitle": "No repository packages yet",
   "discoverEmptyBody": "Add and sync the official Lua package repository to browse its packages.",
@@ -554,37 +778,127 @@
   "discoverOfficialBody": "Add DUpdateSystem/UpgradeAll-rules to etc/portage/repos.conf and sync it.",
   "discoverOfficialConfigured": "Configured",
   "discoverOfficialConfiguredBody": "Configured as repository {alias}.",
-  "@discoverOfficialConfiguredBody": {"placeholders": {"alias": {"type": "String"}}},
+  "@discoverOfficialConfiguredBody": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
   "discoverOfficialAdd": "Add & sync",
   "discoverOfficialSync": "Sync",
   "discoverOfficialAdded": "Added and synced {alias}",
-  "@discoverOfficialAdded": {"placeholders": {"alias": {"type": "String"}}},
+  "@discoverOfficialAdded": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
   "discoverOfficialSynced": "Synced {alias}",
-  "@discoverOfficialSynced": {"placeholders": {"alias": {"type": "String"}}},
+  "@discoverOfficialSynced": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
   "discoverOfficialSyncFailed": "Sync of {alias} failed: {error}",
-  "@discoverOfficialSyncFailed": {"placeholders": {"alias": {"type": "String"}, "error": {"type": "String"}}},
+  "@discoverOfficialSyncFailed": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "discoverRepoSynced": "synced",
   "discoverRepoNotSynced": "not synced",
   "discoverRepoBranch": "branch {branch}",
-  "@discoverRepoBranch": {"placeholders": {"branch": {"type": "String"}}},
+  "@discoverRepoBranch": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
   "discoverRepoBranchMismatch": "Checked out {actual}, but sync-git-branch is {expected}. Sync to switch.",
-  "@discoverRepoBranchMismatch": {"placeholders": {"actual": {"type": "String"}, "expected": {"type": "String"}}},
+  "@discoverRepoBranchMismatch": {
+    "placeholders": {
+      "actual": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      }
+    }
+  },
   "discoverRepoPackageCount": "{count} packages",
-  "@discoverRepoPackageCount": {"placeholders": {"count": {"type": "int"}}},
+  "@discoverRepoPackageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "discoverInvalidPackages": "{count} invalid packages",
-  "@discoverInvalidPackages": {"placeholders": {"count": {"type": "int"}}},
+  "@discoverInvalidPackages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "discoverBrowse": "Browse repository packages",
   "discoverBrowseBody": "Discover packages from configured Lua repositories and track them.",
   "setupPermissionsGranted": "Permissions granted",
   "setupPermissionsPending": "{count} permissions pending",
-  "@setupPermissionsPending": {"placeholders": {"count": {"type": "int"}}},
-  "setupReviewPermissions": "Review permissions"
-,
+  "@setupPermissionsPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "setupReviewPermissions": "Review permissions",
   "webSignInTitle": "Sign in to UpgradeAll",
   "webSignInBody": "Enter the access token configured on this getter server.",
   "webSignInTokenLabel": "Access token",
   "webSignInTokenHint": "Paste your server token",
   "webSignInTokenRequired": "Please enter the server access token.",
   "webSignInAction": "Sign in",
-  "webSignOutAction": "Sign out"
+  "webSignOutAction": "Sign out",
+  "statusUnknown": "Status unknown",
+  "statusUnknownLine": "Installed version unknown",
+  "unknownStatusWithLatestLine": "Latest {latest} · installed version unknown",
+  "@unknownStatusWithLatestLine": {
+    "placeholders": {
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionStatusUnknown": "Status unknown",
+  "statusUnknownSummary": "{count, plural, =1{1 package has unknown status} other{{count} packages have unknown status}}",
+  "@statusUnknownSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "webStaleDataTitle": "Showing cached data",
+  "webStaleDataBody": "Could not refresh from server: {error}",
+  "@webStaleDataBody": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "webRetryAction": "Retry",
+  "webSignInUnauthorized": "Invalid token. Check GETTER_RPC_TOKEN on the server.",
+  "webSignInForbidden": "Access denied by the server IP allowlist."
 }

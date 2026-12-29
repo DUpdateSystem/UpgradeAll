@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
@@ -171,6 +172,7 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ),
               ),
+              if (!kIsWeb || services.getter.supportsLegacyRoomImport)
               ListTile(
                 key: AppKeys.openMigration,
                 leading: const Icon(Icons.move_down),
@@ -183,6 +185,7 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ),
               ),
+              if (!kIsWeb || services.getter.supportsInstalledAutogen)
               ListTile(
                 leading: const Icon(Icons.auto_fix_high),
                 title: Text(l10n.sourcesGenerate),

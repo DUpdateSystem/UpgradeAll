@@ -1,16 +1,22 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:upgradeall/app/app.dart';
 import 'package:upgradeall/data/getter_rpc.dart';
 import 'package:upgradeall/data/remote_getter_rpc.dart';
+import 'package:upgradeall/getter_adapter.dart';
 import 'package:upgradeall/web/web_getter_adapter.dart';
 import 'package:upgradeall/web/web_session_gate.dart';
 import 'package:upgradeall/web/web_storage.dart';
 
 class _FakeWebRpcClient implements GetterRpcClient {
-  _FakeWebRpcClient({required this.validToken, required this.token});
+  _FakeWebRpcClient({
+    required this.validToken,
+    required this.token,
+  });
 
   final String validToken;
   final String token;
+  bool failWorldList = false;
   int calls = 0;
 
   @override
@@ -26,6 +32,12 @@ class _FakeWebRpcClient implements GetterRpcClient {
       );
     }
     if (method == 'world.list') {
+      if (failWorldList) {
+        throw const GetterRpcException(
+          code: -32603,
+          message: 'Server temporarily unreachable',
+        );
+      }
       return <String, Object?>{
         'entries': <Map<String, Object?>>[
           <String, Object?>{
@@ -39,26 +51,41 @@ class _FakeWebRpcClient implements GetterRpcClient {
         ],
       };
     }
+    if (method == 'repo.list') {
+      return <String, Object?>{
+        'repositories': <Map<String, Object?>>[
+          <String, Object?>{
+            'id': 'official',
+            'name': 'official',
+            'priority': 10,
+            'api_version': '1',
+          },
+        ],
+      };
+    }
+    if (method == 'permissions.list') {
+      return <String, Object?>{'permissions': <Object?>[]};
+    }
     return <String, Object?>{};
   }
 }
 
 void main() {
-  test('defaultSameOriginRpcEndpoint preserves scheme and resolves /rpc', () {
+  test('defaultSameOriginRpcEndpoint resolves /rpc even from nested SPA routes', () {
     final httpEp = defaultSameOriginRpcEndpoint(
-      Uri.parse('http://192.168.1.10:7420/library'),
+      Uri.parse('http://192.168.1.10:7420/updates/detail/pkg'),
     );
     expect(httpEp.httpUri.toString(), 'http://192.168.1.10:7420/rpc');
     expect(httpEp.port, 7420);
 
     final httpsEp = defaultSameOriginRpcEndpoint(
-      Uri.parse('https://upa.example.com/'),
+      Uri.parse('https://upa.example.com/sources/repos'),
     );
     expect(httpsEp.httpUri.toString(), 'https://upa.example.com/rpc');
     expect(httpsEp.port, 443);
   });
 
-  test('WebGetterAdapter caches non-secret package list and clears on sign-out', () async {
+  test('WebGetterAdapter implements real GetterAdapter (no FakeGetterAdapter), loads repos, uses unknown status, and fails honestly on unsupported ops', () async {
     final storage = InMemoryWebSessionStorage();
     final rpc = _FakeWebRpcClient(validToken: 'good', token: 'good');
     final adapter = WebGetterAdapter(
@@ -67,20 +94,70 @@ void main() {
       displayName: 'server.local',
     );
 
+    expect(adapter, isNot(isA<FakeGetterAdapter>()));
+    expect(adapter.supportsLegacyRoomImport, isFalse);
+    expect(adapter.supportsInstalledAutogen, isFalse);
+    expect(adapter.supportsPlatformInstallPreparation, isFalse);
+
     expect(adapter.readCachedSnapshot(), isNull);
     final snap = await adapter.loadSnapshot();
     expect(snap.apps.length, 2);
     expect(snap.apps.first.id, 'github/UpgradeAll');
+    expect(snap.apps.first.updateStatus, 'unknown');
+    expect(snap.repositories.length, 1);
+    expect(snap.repositories.first.id, 'official');
 
+    // Cached snapshot preserves both apps and repositories.
     final cached = adapter.readCachedSnapshot();
     expect(cached, isNotNull);
     expect(cached!.apps.length, 2);
+    expect(cached.repositories.length, 1);
+
+    // Refresh error propagates honestly instead of silently returning stale cache.
+    rpc.failWorldList = true;
+    await expectLater(adapter.loadSnapshot(), throwsA(isA<GetterRpcException>()));
+
+    // Unsupported local/Android actions fail honestly.
+    await expectLater(
+      adapter.submitRuntimeAction('act-1'),
+      throwsA(isA<GetterBridgeException>()),
+    );
+    await expectLater(
+      adapter.previewInstalledAutogen(),
+      throwsA(isA<GetterBridgeException>()),
+    );
+    await expectLater(
+      adapter.prepareInstall('github/UpgradeAll'),
+      throwsA(isA<UnsupportedError>()),
+    );
 
     adapter.clearCache();
     expect(adapter.readCachedSnapshot(), isNull);
   });
 
-  testWidgets('WebSessionGate rejects wrong token, signs in, shows live packages, and clears on sign-out', (tester) async {
+  testWidgets('UpdatesPage renders cached snapshot immediately and shows stale banner when refresh fails', (tester) async {
+    final storage = InMemoryWebSessionStorage();
+    final rpc = _FakeWebRpcClient(validToken: 'good', token: 'good');
+    final adapter = WebGetterAdapter(
+      client: rpc,
+      storage: storage,
+      displayName: 'server.local',
+    );
+    // Populate cache first.
+    await adapter.loadSnapshot();
+    // Now make live refresh fail.
+    rpc.failWorldList = true;
+
+    await tester.pumpWidget(UpgradeAllApp(getter: adapter));
+    await tester.pumpAndSettle();
+
+    // Cached package is still visible AND stale banner is explicitly shown.
+    expect(find.text('UpgradeAll'), findsWidgets);
+    expect(find.byKey(const ValueKey<String>('web-stale-banner')), findsOneWidget);
+    expect(find.text('Showing cached data'), findsOneWidget);
+  });
+
+  testWidgets('WebSessionGate rejects wrong token, signs in, shows live packages with unknown status, and clears on sign-out', (tester) async {
     final storage = InMemoryWebSessionStorage();
     const endpoint = RemoteEndpoint(
       host: '127.0.0.1',
@@ -98,7 +175,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Wrong token shows error and does not persist token
+    // Wrong token shows localized error and does not persist token
     await tester.enterText(
       find.byKey(const ValueKey<String>('web-token-field')),
       'wrong-token',
@@ -119,10 +196,19 @@ void main() {
     expect(storage.readToken(), 'secret-token');
     expect(storage.readCachedSnapshotJson(), isNotNull);
 
+    // Updates tab shows honest unknown status (not "All up to date")
+    expect(find.text('Status unknown'), findsWidgets);
+    expect(find.text('2 packages have unknown status'), findsOneWidget);
+
     // Switch to Library tab and verify the live package from getter is displayed
     await tester.tap(find.text('Library'));
     await tester.pumpAndSettle();
     expect(find.text('UpgradeAll'), findsWidgets);
+
+    // Switch to Sources tab and verify the real repository is displayed
+    await tester.tap(find.text('Sources'));
+    await tester.pumpAndSettle();
+    expect(find.text('official', skipOffstage: false), findsWidgets);
 
     // Sign out clears both token and cached package list
     await tester.tap(find.byKey(const ValueKey<String>('web-signout-button')));

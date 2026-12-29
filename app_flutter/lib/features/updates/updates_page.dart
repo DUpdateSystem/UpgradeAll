@@ -142,7 +142,11 @@ class _UpdatesPageState extends State<UpdatesPage> {
         grants,
       ]),
       builder: (context, _) {
+        final cached = shell.cachedSnapshot;
         return FutureBuilder<(GetterSnapshot, SegmentContext)>(
+          initialData: cached != null
+              ? (cached, const SegmentContext())
+              : null,
           future: () async {
             await grants.ensureCatalog(_getter);
             final snapshot = await shell.snapshot;
@@ -150,7 +154,8 @@ class _UpdatesPageState extends State<UpdatesPage> {
             return (snapshot, segments);
           }(),
           builder: (context, snap) {
-            final data = snap.data?.$1;
+            final staleError = snap.hasError ? snap.error : null;
+            final data = snap.data?.$1 ?? (staleError != null ? cached : null);
             final segments = snap.data?.$2 ?? const SegmentContext();
             final eligibility = UpdateEligibilityIndex(
               segments.facts,
@@ -165,6 +170,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
             final permissionGroup = <AppSummary>[];
             final pinned = <AppSummary>[];
             final attention = <AppSummary>[];
+            final unknown = <AppSummary>[];
             final upToDate = <AppSummary>[];
             for (final app in apps) {
               final e = eligibility.of(app);
@@ -177,6 +183,8 @@ class _UpdatesPageState extends State<UpdatesPage> {
               } else if (app.updateStatus == 'no_candidates' ||
                   app.diagnostics.isNotEmpty) {
                 attention.add(app);
+              } else if (app.updateStatus == 'unknown') {
+                unknown.add(app);
               } else {
                 upToDate.add(app);
               }
@@ -270,6 +278,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
                     child: ReadableWidth(
                       child: _SummaryCard(
                         updateCount: data?.updateCount ?? 0,
+                        unknownCount: unknown.length,
                         status: snap.hasError
                             ? l10n.getterUnavailable
                             : data?.status ?? l10n.loading,
@@ -287,6 +296,19 @@ class _UpdatesPageState extends State<UpdatesPage> {
                       ),
                     ),
                   ),
+                  if (staleError != null && data != null)
+                    SliverToBoxAdapter(
+                      child: ReadableWidth(
+                        child: _BannerCard(
+                          key: const ValueKey<String>('web-stale-banner'),
+                          icon: Icons.cloud_off_outlined,
+                          title: l10n.webStaleDataTitle,
+                          body: l10n.webStaleDataBody(staleError.toString()),
+                          onTap: shell.reloadSnapshot,
+                          emphasized: true,
+                        ),
+                      ),
+                    ),
                   if (data != null && data.diagnostics.isNotEmpty)
                     SliverToBoxAdapter(
                       child: ReadableWidth(
@@ -322,11 +344,13 @@ class _UpdatesPageState extends State<UpdatesPage> {
                         icon: Icons.inventory_2_outlined,
                         title: l10n.libraryEmpty,
                         body: l10n.importLegacyBody,
-                        action: FilledButton.tonalIcon(
-                          onPressed: _openMigration,
-                          icon: const Icon(Icons.move_down),
-                          label: Text(l10n.importLegacy),
-                        ),
+                        action: _getter.supportsLegacyRoomImport
+                            ? FilledButton.tonalIcon(
+                                onPressed: _openMigration,
+                                icon: const Icon(Icons.move_down),
+                                label: Text(l10n.importLegacy),
+                              )
+                            : null,
                       ),
                     ),
                   SliverToBoxAdapter(
@@ -368,6 +392,13 @@ class _UpdatesPageState extends State<UpdatesPage> {
                           ..._section(
                             l10n.sectionPinned,
                             pinned,
+                            segments,
+                            eligibility,
+                            tasksStore,
+                          ),
+                          ..._section(
+                            l10n.sectionStatusUnknown,
+                            unknown,
                             segments,
                             eligibility,
                             tasksStore,
@@ -496,6 +527,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
 class _SummaryCard extends StatelessWidget {
   const _SummaryCard({
     required this.updateCount,
+    this.unknownCount = 0,
     required this.status,
     required this.loading,
     required this.showUpdateAll,
@@ -507,6 +539,7 @@ class _SummaryCard extends StatelessWidget {
   /// title gets a "· N devices" suffix.
 
   final int updateCount;
+  final int unknownCount;
   final String status;
   final bool loading;
   final bool showUpdateAll;
@@ -541,6 +574,8 @@ class _SummaryCard extends StatelessWidget {
                     Icon(
                       hasUpdates
                           ? Icons.system_update
+                          : unknownCount > 0
+                          ? Icons.help_outline
                           : Icons.verified_outlined,
                       size: 32,
                       color: onContainer,
@@ -550,7 +585,9 @@ class _SummaryCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       deviceLines.isEmpty
-                          ? l10n.updatesAvailable(updateCount)
+                          ? (updateCount == 0 && unknownCount > 0
+                                ? l10n.statusUnknownSummary(unknownCount)
+                                : l10n.updatesAvailable(updateCount))
                           : '${l10n.updatesAvailable(updateCount)} · '
                                 '${l10n.deviceCount(deviceLines.length)}',
                       style: theme.textTheme.titleLarge?.copyWith(

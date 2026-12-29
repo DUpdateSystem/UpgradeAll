@@ -32,7 +32,10 @@ and precompresses static assets into `.br` (Brotli quality 11) and `.gz` (Gzip l
 2. Start `getter` bound to loopback with a strong token (and optional IP allowlist + `--trusted-proxy 127.0.0.1`):
 
    ```bash
-   GETTER_RPC_TOKEN="$(openssl rand -hex 32)" \
+   TOKEN="$(openssl rand -hex 32)"
+   echo "UpgradeAll Web UI token: $TOKEN"
+   # For systemd / long-lived deployments, store GETTER_RPC_TOKEN in a chmod 600 env file.
+   GETTER_RPC_TOKEN="$TOKEN" \
      getter --data-dir /var/lib/getter serve \
      --bind 127.0.0.1:7420 \
      --trusted-proxy 127.0.0.1 \
@@ -46,7 +49,9 @@ and precompresses static assets into `.br` (Brotli quality 11) and `.gz` (Gzip l
 For quick local or LAN use without a separate web server, `getter serve` includes a minimal static file server (ETag/304, precompressed `.br`/`.gz`, MIME types, SPA fallback):
 
 ```bash
-GETTER_RPC_TOKEN="$(openssl rand -hex 32)" \
+TOKEN="$(openssl rand -hex 32)"
+echo "UpgradeAll Web UI token: $TOKEN"
+GETTER_RPC_TOKEN="$TOKEN" \
   getter --data-dir /var/lib/getter serve \
   --expose --bind 0.0.0.0:7420 \
   --allowlist --allow-ip 192.168.1.0/24 \

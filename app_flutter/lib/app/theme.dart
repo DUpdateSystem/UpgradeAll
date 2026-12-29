@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Fallback seed when Material You / wallpaper colors are unavailable.
@@ -14,6 +15,7 @@ ThemeData buildUpgradeAllTheme({
       ColorScheme.fromSeed(seedColor: seed, brightness: brightness);
   return ThemeData(
     useMaterial3: true,
+    fontFamilyFallback: kIsWeb ? const <String>['NotoSansSC'] : null,
     colorScheme: scheme,
     visualDensity: VisualDensity.standard,
     appBarTheme: AppBarTheme(

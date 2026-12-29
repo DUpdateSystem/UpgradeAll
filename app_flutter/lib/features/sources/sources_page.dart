@@ -76,9 +76,11 @@ class _SourcesPageState extends State<SourcesPage> {
               actions: shellAppBarActions(context),
             ),
       body: FutureBuilder<GetterSnapshot>(
+        initialData: shell.cachedSnapshot,
         future: shell.snapshot,
         builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
+          if (snapshot.connectionState != ConnectionState.done &&
+              !snapshot.hasData) {
             return const StateView.loading();
           }
           if (snapshot.hasError) {

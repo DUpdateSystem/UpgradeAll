@@ -5,6 +5,7 @@ import '../app/theme.dart';
 import '../data/getter_rpc.dart';
 import '../data/remote_getter_rpc.dart';
 import '../l10n/gen/app_localizations.dart';
+import 'web_cjk_font.dart';
 import 'web_getter_adapter.dart';
 import 'web_storage.dart';
 
@@ -66,6 +67,7 @@ class _WebSessionGateState extends State<WebSessionGate> {
     return RemoteGetterRpcClient(
       _endpoint,
       tokenProvider: () async => token,
+      timeout: const Duration(seconds: 60),
     );
   }
 
@@ -88,10 +90,17 @@ class _WebSessionGateState extends State<WebSessionGate> {
       if (silent) {
         _storage.clearToken();
       }
+      final msg = probe.message ?? '';
+      final lower = msg.toLowerCase();
+      final code = lower.contains('unauthorized') || lower.contains('invalid or missing token')
+          ? 'unauthorized'
+          : lower.contains('allowlist') || lower.contains('forbidden')
+          ? 'forbidden'
+          : (msg.isEmpty ? 'unreachable' : msg);
       setState(() {
         _checking = false;
         _adapter = null;
-        _errorMessage = probe.message ?? 'unreachable';
+        _errorMessage = code;
       });
       return;
     }
@@ -121,6 +130,15 @@ class _WebSessionGateState extends State<WebSessionGate> {
       _checking = false;
       _errorMessage = null;
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final locale = WidgetsBinding.instance.platformDispatcher.locale;
+    if (locale.languageCode == 'zh') {
+      ensureWebCjkFontLoaded();
+    }
   }
 
   @override

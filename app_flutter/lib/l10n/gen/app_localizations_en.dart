@@ -1478,4 +1478,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get webSignOutAction => 'Sign out';
+
+  @override
+  String get statusUnknown => 'Status unknown';
+
+  @override
+  String get statusUnknownLine => 'Installed version unknown';
+
+  @override
+  String unknownStatusWithLatestLine(String latest) {
+    return 'Latest $latest · installed version unknown';
+  }
+
+  @override
+  String get sectionStatusUnknown => 'Status unknown';
+
+  @override
+  String statusUnknownSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count packages have unknown status',
+      one: '1 package has unknown status',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get webStaleDataTitle => 'Showing cached data';
+
+  @override
+  String webStaleDataBody(String error) {
+    return 'Could not refresh from server: $error';
+  }
+
+  @override
+  String get webRetryAction => 'Retry';
+
+  @override
+  String get webSignInUnauthorized =>
+      'Invalid token. Check GETTER_RPC_TOKEN on the server.';
+
+  @override
+  String get webSignInForbidden => 'Access denied by the server IP allowlist.';
 }

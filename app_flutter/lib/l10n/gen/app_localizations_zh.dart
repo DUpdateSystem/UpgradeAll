@@ -1416,4 +1416,40 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get webSignOutAction => '退出登录';
+
+  @override
+  String get statusUnknown => '状态未知';
+
+  @override
+  String get statusUnknownLine => '已安装版本未知';
+
+  @override
+  String unknownStatusWithLatestLine(String latest) {
+    return '最新 $latest · 已安装版本未知';
+  }
+
+  @override
+  String get sectionStatusUnknown => '状态未知';
+
+  @override
+  String statusUnknownSummary(int count) {
+    return '$count 个软件包状态未知';
+  }
+
+  @override
+  String get webStaleDataTitle => '正在显示缓存数据';
+
+  @override
+  String webStaleDataBody(String error) {
+    return '无法从服务器刷新：$error';
+  }
+
+  @override
+  String get webRetryAction => '重试';
+
+  @override
+  String get webSignInUnauthorized => '令牌无效，请检查服务器上的 GETTER_RPC_TOKEN。';
+
+  @override
+  String get webSignInForbidden => '服务器 IP 白名单拒绝了当前访问。';
 }

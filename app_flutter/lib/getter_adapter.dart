@@ -3,6 +3,12 @@
 /// These DTOs are transport/rendering shapes. Product decisions such as
 /// repository overlay resolution, update selection, Lua validation, migration
 /// mapping, and storage behavior belong in Rust getter.
+/// Optional interface implemented by adapters (such as WebGetterAdapter) that
+/// keep a synchronous non-secret cached snapshot for immediate first render.
+abstract interface class CachedSnapshotProvider {
+  GetterSnapshot? readCachedSnapshot();
+}
+
 abstract interface class GetterAdapter {
   bool get supportsLegacyRoomImport;
 

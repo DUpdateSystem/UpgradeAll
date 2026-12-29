@@ -2615,6 +2615,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign out'**
   String get webSignOutAction;
+
+  /// No description provided for @statusUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Status unknown'**
+  String get statusUnknown;
+
+  /// No description provided for @statusUnknownLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed version unknown'**
+  String get statusUnknownLine;
+
+  /// No description provided for @unknownStatusWithLatestLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest {latest} · installed version unknown'**
+  String unknownStatusWithLatestLine(String latest);
+
+  /// No description provided for @sectionStatusUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Status unknown'**
+  String get sectionStatusUnknown;
+
+  /// No description provided for @statusUnknownSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 package has unknown status} other{{count} packages have unknown status}}'**
+  String statusUnknownSummary(int count);
+
+  /// No description provided for @webStaleDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing cached data'**
+  String get webStaleDataTitle;
+
+  /// No description provided for @webStaleDataBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not refresh from server: {error}'**
+  String webStaleDataBody(String error);
+
+  /// No description provided for @webRetryAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get webRetryAction;
+
+  /// No description provided for @webSignInUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid token. Check GETTER_RPC_TOKEN on the server.'**
+  String get webSignInUnauthorized;
+
+  /// No description provided for @webSignInForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Access denied by the server IP allowlist.'**
+  String get webSignInForbidden;
 }
 
 class _AppLocalizationsDelegate
