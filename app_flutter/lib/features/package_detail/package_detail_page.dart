@@ -116,6 +116,18 @@ class _PackageDetailViewState extends State<PackageDetailView> {
     }
   }
 
+  /// True when the version getter selected is the version installed now, so
+  /// there is nothing new to download even if getter issued an action.
+  bool _isSelectedVersionInstalled(RuntimeUpdateCheckResult result) {
+    if (result.update.status == 'up_to_date') return true;
+    final selected = result.update.selectedVersion?.trim();
+    if (selected == null || selected.isEmpty) return false;
+    final installed =
+        (_currentApp.installedVersion ?? result.update.installedVersion)
+            ?.trim();
+    return installed != null && installed == selected;
+  }
+
   String _checkResultStatus(
     AppLocalizations l10n,
     RuntimeUpdateCheckResult result,
@@ -139,6 +151,10 @@ class _PackageDetailViewState extends State<PackageDetailView> {
     final l10n = AppLocalizations.of(context);
     final services = AppServices.of(context);
     final getter = services.getter;
+    // Refresh first so the check uses the version that is installed now,
+    // for example right after an install finished on the Tasks page.
+    await _reloadSnapshotAndApp();
+    if (!mounted) return;
     final current = _currentApp;
     setState(() {
       _checkingUpdate = true;
@@ -152,13 +168,17 @@ class _PackageDetailViewState extends State<PackageDetailView> {
         pinVersion: _pin,
       );
       if (!mounted) return;
+      await _reloadSnapshotAndApp();
+      if (!mounted) return;
+      final alreadyInstalled = _isSelectedVersionInstalled(result);
       setState(() {
         _checkedUpdate = result.update;
-        _pendingAction = result.action;
-        _status = _checkResultStatus(l10n, result);
+        _pendingAction = alreadyInstalled ? null : result.action;
+        _status = alreadyInstalled
+            ? l10n.updateCheckUpToDate
+            : _checkResultStatus(l10n, result);
         _error = null;
       });
-      await _reloadSnapshotAndApp();
     } catch (error) {
       if (!mounted) return;
       setState(() {
