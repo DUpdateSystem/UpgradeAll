@@ -253,7 +253,9 @@ class _ConfigCodeEditorState extends State<ConfigCodeEditor> {
       setState(() => _loadingComplete = false);
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('$err')));
+      ).showSnackBar(SnackBar(
+          content: Text(userFacingDetail(AppLocalizations.of(context), '$err')),
+        ));
     }
   }
 
@@ -310,7 +312,9 @@ class _ConfigCodeEditorState extends State<ConfigCodeEditor> {
       setState(() => _loadingHover = false);
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('$err')));
+      ).showSnackBar(SnackBar(
+          content: Text(userFacingDetail(AppLocalizations.of(context), '$err')),
+        ));
     }
   }
 

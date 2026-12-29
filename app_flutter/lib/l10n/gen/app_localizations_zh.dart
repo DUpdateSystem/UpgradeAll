@@ -160,7 +160,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get getterUnavailable => '无法读取 getter 快照';
+  String get getterUnavailable => '无法加载应用列表';
 
   @override
   String get startupDiagnostics => '启动诊断';
@@ -2901,7 +2901,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get discoverSyncFailedUnknown => '仓库同步没有完成，因此没有下载到软件包。请重新同步。';
+  String get discoverSyncFailedUnknown => '同步没有完成，因此没有下载到应用。请重试。';
 
   @override
   String get autogenApply => '添加列出的全部应用';
@@ -2923,7 +2923,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get autogenSkipCoveredUnknown => '其他仓库已提供此应用，可以直接追踪它。';
+  String get autogenSkipCoveredUnknown => '其他来源已提供此应用，可以直接追踪它。';
 
   @override
   String get autogenSkipOther => '已跳过';
@@ -3003,7 +3003,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String backupConfirmBody(String source, int count, String created) {
-    return '$source包含 $count 个文件$created。\n\n恢复会覆盖此设备上对应的 getter 配置文件。备份中没有的文件会保留。';
+    return '$source包含 $count 个文件$created。\n\n恢复会覆盖此设备上对应的设置文件。备份中没有的文件会保留。';
   }
 
   @override
@@ -3017,7 +3017,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get backupConfirmScriptsWarning => '注意：此备份包含可能在 getter 中运行的脚本或钩子：';
+  String get backupConfirmScriptsWarning => '注意：此备份包含可以在 UpgradeAll 中运行的脚本：';
 
   @override
   String backupConfirmPermissions(int count) {

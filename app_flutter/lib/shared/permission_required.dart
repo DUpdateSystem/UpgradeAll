@@ -17,6 +17,7 @@ import '../data/source_permission_grants.dart';
 import '../features/sources/permission_grant_sheet.dart';
 import '../getter_adapter.dart';
 import '../l10n/gen/app_localizations.dart';
+import 'ui_labels.dart';
 
 const String kPermissionRequiredPrefix = 'getter.permission_required:';
 const String kPermissionRequiredCode = 'permission_required';
@@ -156,7 +157,11 @@ Future<bool> authorizeMissingPermissions(
     if (context.mounted) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('$error')));
+      ).showSnackBar(SnackBar(
+          content: Text(
+            userFacingDetail(AppLocalizations.of(context), '$error'),
+          ),
+        ));
     }
     return false;
   }

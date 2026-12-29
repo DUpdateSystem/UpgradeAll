@@ -5319,7 +5319,7 @@ abstract class AppLocalizations {
   /// No description provided for @discoverSyncFailedUnknown.
   ///
   /// In en, this message translates to:
-  /// **'The repository sync did not finish, so no packages were downloaded. Try syncing again.'**
+  /// **'The sync did not finish, so no apps were downloaded. Try again.'**
   String get discoverSyncFailedUnknown;
 
   /// No description provided for @autogenApply.
@@ -5355,7 +5355,7 @@ abstract class AppLocalizations {
   /// No description provided for @autogenSkipCoveredUnknown.
   ///
   /// In en, this message translates to:
-  /// **'Already provided by another repository. You can track that app instead.'**
+  /// **'Already provided by another source. You can track that app instead.'**
   String get autogenSkipCoveredUnknown;
 
   /// No description provided for @autogenSkipOther.
@@ -5499,7 +5499,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupConfirmBody.
   ///
   /// In en, this message translates to:
-  /// **'{source} contains {count} files{created}.\n\nRestoring overwrites the matching getter configuration files on this device. Files not in the backup are kept.'**
+  /// **'{source} contains {count} files{created}.\n\nRestoring overwrites the matching settings files on this device. Files not in the backup are kept.'**
   String backupConfirmBody(String source, int count, String created);
 
   /// No description provided for @backupConfirmCreated.
@@ -5517,7 +5517,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupConfirmScriptsWarning.
   ///
   /// In en, this message translates to:
-  /// **'Warning: this backup includes scripts or hooks that can run inside getter:'**
+  /// **'Warning: this backup includes scripts that can run inside UpgradeAll:'**
   String get backupConfirmScriptsWarning;
 
   /// No description provided for @backupConfirmPermissions.

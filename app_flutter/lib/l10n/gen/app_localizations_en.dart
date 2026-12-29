@@ -3210,7 +3210,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discoverSyncFailedUnknown =>
-      'The repository sync did not finish, so no packages were downloaded. Try syncing again.';
+      'The sync did not finish, so no apps were downloaded. Try again.';
 
   @override
   String get autogenApply => 'Add all listed apps';
@@ -3239,7 +3239,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autogenSkipCoveredUnknown =>
-      'Already provided by another repository. You can track that app instead.';
+      'Already provided by another source. You can track that app instead.';
 
   @override
   String get autogenSkipOther => 'Skipped';
@@ -3327,7 +3327,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String backupConfirmBody(String source, int count, String created) {
-    return '$source contains $count files$created.\n\nRestoring overwrites the matching getter configuration files on this device. Files not in the backup are kept.';
+    return '$source contains $count files$created.\n\nRestoring overwrites the matching settings files on this device. Files not in the backup are kept.';
   }
 
   @override
@@ -3342,7 +3342,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupConfirmScriptsWarning =>
-      'Warning: this backup includes scripts or hooks that can run inside getter:';
+      'Warning: this backup includes scripts that can run inside UpgradeAll:';
 
   @override
   String backupConfirmPermissions(int count) {
