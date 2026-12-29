@@ -379,9 +379,9 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                   ),
                 ),
               ),
-            if (app.diagnostics.isNotEmpty) ...<Widget>[
+            if (visibleAppDiagnostics(app).isNotEmpty) ...<Widget>[
               SectionHeader(l10n.detailDiagnostics),
-              for (final diagnostic in app.diagnostics)
+              for (final diagnostic in visibleAppDiagnostics(app))
                 ListTile(
                   leading: Icon(Icons.warning_amber, color: scheme.error),
                   title: Text(diagnostic.message),

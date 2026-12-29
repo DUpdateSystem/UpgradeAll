@@ -36,8 +36,8 @@ class UpdateRow extends StatelessWidget {
     String subtitle;
     if (pin != null) {
       subtitle = '${appSummaryLine(app, l10n)} • ${l10n.pinnedTo(pin)}';
-    } else if (app.diagnostics.isNotEmpty) {
-      subtitle = app.diagnostics.first.message;
+    } else if (visibleAppDiagnostics(app).isNotEmpty) {
+      subtitle = visibleAppDiagnostics(app).first.message;
     } else {
       subtitle = appSummaryLine(app, l10n);
     }

@@ -175,7 +175,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
               } else if (e.updatable) {
                 available.add(app);
               } else if (app.updateStatus == 'no_candidates' ||
-                  app.diagnostics.isNotEmpty) {
+                  visibleAppDiagnostics(app).isNotEmpty) {
                 attention.add(app);
               } else {
                 upToDate.add(app);
