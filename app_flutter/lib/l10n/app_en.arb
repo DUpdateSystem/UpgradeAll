@@ -1613,6 +1613,7 @@
   },
   "show": "Show",
   "hide": "Hide",
+  "serverUnreachable": "Cannot reach the server. Check the connection and try again.",
   "errorDetailHidden": "Please try again.",
   "autogenSkipDuplicate": "This app was listed more than once.",
   "discoverInvalidReason": "This app's information could not be read.",

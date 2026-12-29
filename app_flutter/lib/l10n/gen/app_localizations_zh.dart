@@ -2689,6 +2689,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hide => '隐藏';
 
   @override
+  String get serverUnreachable => '无法连接服务器，请检查网络连接后重试。';
+
+  @override
   String get errorDetailHidden => '请稍后重试。';
 
   @override

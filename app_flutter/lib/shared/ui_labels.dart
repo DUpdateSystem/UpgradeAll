@@ -479,6 +479,28 @@ String taskStatusLabel(AppLocalizations l10n, String status) =>
       _ => humanizeIdentifier(status),
     };
 
+/// Browser / transport failures that surface as raw JS or client errors, for
+/// example `Cannot reach server: TypeError: Failed to fetch` when the Web UI
+/// reloads while offline.
+bool _looksLikeNetworkFailure(String text) {
+  final lower = text.toLowerCase();
+  const needles = <String>[
+    'failed to fetch',
+    'clientexception',
+    'networkerror',
+    'network error',
+    'err_internet_disconnected',
+    'err_network',
+    'err_connection',
+    'xmlhttprequest error',
+    'socketexception',
+    'connection refused',
+    'connection closed',
+    'cannot reach server',
+  ];
+  return needles.any(lower.contains);
+}
+
 /// Error detail safe to show to ordinary users.
 ///
 /// Strips exception class prefixes and raw error codes. In non-English
@@ -494,6 +516,7 @@ String userFacingDetail(AppLocalizations l10n, String raw) {
     '',
   );
   if (text.isEmpty) return l10n.errorDetailHidden;
+  if (_looksLikeNetworkFailure(text)) return l10n.serverUnreachable;
   final hasHan = RegExp(r'[\u4e00-\u9fff]').hasMatch(text);
   final english = l10n.localeName.startsWith('en');
   if (!english && !hasHan) return l10n.errorDetailHidden;

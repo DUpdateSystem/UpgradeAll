@@ -4932,6 +4932,12 @@ abstract class AppLocalizations {
   /// **'Hide'**
   String get hide;
 
+  /// No description provided for @serverUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach the server. Check the connection and try again.'**
+  String get serverUnreachable;
+
   /// No description provided for @errorDetailHidden.
   ///
   /// In en, this message translates to:
