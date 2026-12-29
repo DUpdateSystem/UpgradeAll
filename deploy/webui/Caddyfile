@@ -32,7 +32,7 @@ upgradeall.example.com {
 
     # Locally bundled CanvasKit is not content-hashed; use revalidation/short TTL, not immutable
     @canvaskit path /canvaskit/*
-    header @canvaskit Cache-Control "public, max-age=86400"
+    header @canvaskit Cache-Control "public, no-cache"
 
     # SPA fallback only for extensionless routes (never for /rpc or missing assets)
     @spa {

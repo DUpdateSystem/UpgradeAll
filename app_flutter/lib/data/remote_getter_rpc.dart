@@ -83,11 +83,22 @@ class RemoteGetterRpcClient implements GetterRpcClient {
     final token = tokenProvider == null ? null : await tokenProvider!();
     final Object? raw;
     try {
+      final effectiveTimeout = switch (method) {
+        'repo.sync' =>
+          timeout > const Duration(seconds: 300)
+              ? timeout
+              : const Duration(seconds: 300),
+        'package.check_update' =>
+          timeout > const Duration(seconds: 90)
+              ? timeout
+              : const Duration(seconds: 90),
+        _ => timeout,
+      };
       raw = await sendRemoteJsonRpc(
         endpoint,
         request,
         bearerToken: token,
-        timeout: timeout,
+        timeout: effectiveTimeout,
       );
     } on GetterRpcException {
       rethrow;

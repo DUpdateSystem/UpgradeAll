@@ -163,7 +163,10 @@ class _DiscoverPageState extends State<DiscoverPage> {
     } finally {
       if (mounted) setState(() => _addingOfficial = false);
     }
-    if (mounted) await _load();
+    if (mounted) {
+      ShellScope.read(context).reloadSnapshot();
+      await _load();
+    }
   }
 
   Future<void> _toggleTrack(RepositoryPackageEntry entry) async {
@@ -187,6 +190,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
           _tracked.add(id);
         }
       });
+      ShellScope.read(context).reloadSnapshot();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(

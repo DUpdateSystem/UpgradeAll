@@ -3,6 +3,8 @@ import 'dart:js_interop_unsafe';
 
 import 'package:flutter/services.dart';
 
+import 'web_storage.dart';
+
 @JS('fetch')
 external JSPromise<JSObject> _jsFetch(JSString url);
 
@@ -14,7 +16,7 @@ Future<void> ensureWebCjkFontLoadedImpl() {
 
 Future<void> _loadOnce() async {
   try {
-    final fontUrl = Uri.base.resolve('/fonts/NotoSansSC-L1.otf').toString();
+    final fontUrl = documentBaseUri().resolve('fonts/NotoSansSC-L1.otf').toString();
     final response = await _jsFetch(fontUrl.toJS).toDart;
     final ok = (response.getProperty('ok'.toJS) as JSBoolean?)?.toDart ?? false;
     if (!ok) {

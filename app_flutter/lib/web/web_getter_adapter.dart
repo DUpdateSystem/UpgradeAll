@@ -10,8 +10,14 @@ import 'web_storage.dart';
 /// hardcoding `http://` or `https://` and never treating SPA sub-routes
 /// (like `/updates/foo`) as the RPC base path.
 RemoteEndpoint defaultSameOriginRpcEndpoint([Uri? baseUri]) {
-  final base = baseUri ?? Uri.base;
-  final rpcUri = base.resolve('/rpc');
+  final rawBase = baseUri ?? documentBaseUri();
+  // Ensure directory base ends with '/' so resolve('rpc') preserves subpath
+  // hosting (e.g. '/upgradeall/' -> '/upgradeall/rpc') while never treating
+  // a root SPA route as an extra prefix when document.baseURI is '/'.
+  final base = rawBase.path.isEmpty || rawBase.path.endsWith('/')
+      ? rawBase
+      : rawBase.replace(path: '${rawBase.path}/');
+  final rpcUri = base.resolve('rpc');
   final port = rpcUri.hasPort
       ? rpcUri.port
       : (rpcUri.scheme == 'https' ? 443 : 80);
@@ -45,7 +51,19 @@ class WebGetterAdapter
     required this.storage,
     required this.displayName,
     this.onUnauthorized,
-  });
+  }) {
+    final cached = readCachedSnapshot();
+    if (cached != null) {
+      for (final app in cached.apps) {
+        if (app.latestVersion != null && app.latestVersion!.isNotEmpty) {
+          _checkedLatestVersions[app.id] = app.latestVersion!;
+        }
+      }
+      _lastRepositories = List<RepositorySummary>.unmodifiable(
+        cached.repositories,
+      );
+    }
+  }
 
   final GetterRpcClient client;
   final WebSessionStorage storage;
@@ -189,6 +207,25 @@ class WebGetterAdapter
     final latest = parsed.update.selectedVersion;
     if (latest != null && latest.isNotEmpty) {
       _checkedLatestVersions[packageId] = latest;
+      final cached = readCachedSnapshot();
+      if (cached != null) {
+        final updatedApps = <AppSummary>[
+          for (final app in cached.apps)
+            app.id == packageId
+                ? AppSummary(
+                    id: app.id,
+                    name: app.name,
+                    installedVersion: app.installedVersion,
+                    latestVersion: latest,
+                    updateStatus: app.updateStatus,
+                    hasFreeNetworkWarning: app.hasFreeNetworkWarning,
+                    repositoryId: app.repositoryId,
+                    pinVersion: app.pinVersion,
+                  )
+                : app,
+        ];
+        _writeCachedSnapshot(updatedApps, cached.repositories);
+      }
     }
     return parsed;
   }

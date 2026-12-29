@@ -66,3 +66,9 @@ GETTER_RPC_TOKEN="$TOKEN" \
 - **Plain HTTP on LAN**: Core functionality works over plain HTTP at a LAN IP (no secure-context-only APIs). Note that plain HTTP sends the bearer token unencrypted on the wire — use HTTPS (e.g. via Caddy) whenever exposing UpgradeAll outside a trusted LAN.
 - **PWA & Service Worker**: `manifest.json` and `sw.js` are progressive enhancements. Service workers and PWA installation require HTTPS (except on `localhost`); on plain HTTP LAN, the browser relies on standard HTTP caching (`Cache-Control` + ETag).
 - **Never cached**: `/rpc` responses return `Cache-Control: no-store` and are never stored in the service worker cache. The access token stays in `sessionStorage` only (per-tab) and is cleared on sign-out along with the non-secret cached package list.
+
+## Required `getter` Build Features
+
+- `getter-cli` (`getter serve`) enables `getter-operations/lua` by default, which is required for `package.check_update` to evaluate repository Lua package scripts.
+- If embedding `getter-rpc` in a custom binary, build with `getter-operations` feature `lua` enabled (otherwise `package.check_update` returns JSON-RPC `-32601`).
+- **Subpath hosting**: build with `flutter build web --base-href /upgradeall/ ...` — the Web UI derives both `rpc` and `fonts/` relative to `document.baseURI`.

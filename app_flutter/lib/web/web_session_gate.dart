@@ -135,10 +135,7 @@ class _WebSessionGateState extends State<WebSessionGate> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final locale = WidgetsBinding.instance.platformDispatcher.locale;
-    if (locale.languageCode == 'zh') {
-      ensureWebCjkFontLoaded();
-    }
+    ensureWebCjkFontLoaded();
   }
 
   @override

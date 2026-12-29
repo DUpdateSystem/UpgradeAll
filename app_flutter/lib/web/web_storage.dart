@@ -43,3 +43,7 @@ class InMemoryWebSessionStorage implements WebSessionStorage {
   @override
   void clearCachedSnapshot() => _snapshotJson = null;
 }
+
+/// Returns the document base URI (`document.baseURI` on web, respecting
+/// `<base href="...">` for subpath hosting; `Uri.base` on non-web).
+Uri documentBaseUri() => getPlatformDocumentBaseUri();

@@ -6,6 +6,7 @@
 //   users immediately, and cache-first for static app-shell assets.
 
 const CACHE_PREFIX = 'upgradeall-webui-';
+const BUILD_VERSION = '__UPGRADEALL_BUILD_VERSION__';
 const ENTRYPOINTS = new Set([
   '/',
   '/index.html',
@@ -16,6 +17,9 @@ const ENTRYPOINTS = new Set([
 ]);
 
 async function computeCacheName(manifestText) {
+  if (BUILD_VERSION && BUILD_VERSION !== '__UPGRADEALL_BUILD_VERSION__') {
+    return CACHE_PREFIX + BUILD_VERSION;
+  }
   let hash = 2166136261;
   for (let i = 0; i < manifestText.length; i++) {
     hash ^= manifestText.charCodeAt(i);

@@ -88,14 +88,16 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ),
               ),
-              SwitchListTile(
-                key: AppKeys.dynamicColorSwitch,
-                secondary: narrow ? null : const Icon(Icons.palette_outlined),
-                title: Text(l10n.dynamicColor),
-                subtitle: Text(l10n.dynamicColorBody),
-                value: settings.useDynamicColor,
-                onChanged: settings.setUseDynamicColor,
-              ),
+              if (!kIsWeb)
+                SwitchListTile(
+                  key: AppKeys.dynamicColorSwitch,
+                  secondary:
+                      narrow ? null : const Icon(Icons.palette_outlined),
+                  title: Text(l10n.dynamicColor),
+                  subtitle: Text(l10n.dynamicColorBody),
+                  value: settings.useDynamicColor,
+                  onChanged: settings.setUseDynamicColor,
+                ),
               ListTile(
                 key: AppKeys.languageTile,
                 leading: const Icon(Icons.translate),
@@ -128,9 +130,11 @@ class SettingsPage extends StatelessWidget {
                   );
                 },
               ),
-              BackgroundSettingsSection(hostBridge: services.hostBridge),
-              const DevicesSection(),
-              InstallationSettingsSection(hostBridge: services.hostBridge),
+              if (!kIsWeb)
+                BackgroundSettingsSection(hostBridge: services.hostBridge),
+              if (!kIsWeb) const DevicesSection(),
+              if (!kIsWeb)
+                InstallationSettingsSection(hostBridge: services.hostBridge),
               SectionHeader(l10n.settingsConfiguration),
               ListTile(
                 key: AppKeys.openConfiguration,
@@ -155,6 +159,7 @@ class SettingsPage extends StatelessWidget {
                 },
               ),
               SectionHeader(l10n.settingsData),
+              if (!kIsWeb)
               ListTile(
                 key: AppKeys.openBackup,
                 leading: narrow

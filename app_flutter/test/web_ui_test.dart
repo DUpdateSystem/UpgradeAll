@@ -71,18 +71,18 @@ class _FakeWebRpcClient implements GetterRpcClient {
 }
 
 void main() {
-  test('defaultSameOriginRpcEndpoint resolves /rpc even from nested SPA routes', () {
-    final httpEp = defaultSameOriginRpcEndpoint(
-      Uri.parse('http://192.168.1.10:7420/updates/detail/pkg'),
+  test('defaultSameOriginRpcEndpoint derives rpc from document base (root and subpath)', () {
+    final rootEp = defaultSameOriginRpcEndpoint(
+      Uri.parse('http://192.168.1.10:7420/'),
     );
-    expect(httpEp.httpUri.toString(), 'http://192.168.1.10:7420/rpc');
-    expect(httpEp.port, 7420);
+    expect(rootEp.httpUri.toString(), 'http://192.168.1.10:7420/rpc');
+    expect(rootEp.port, 7420);
 
-    final httpsEp = defaultSameOriginRpcEndpoint(
-      Uri.parse('https://upa.example.com/sources/repos'),
+    final subpathEp = defaultSameOriginRpcEndpoint(
+      Uri.parse('https://upa.example.com/upgradeall/'),
     );
-    expect(httpsEp.httpUri.toString(), 'https://upa.example.com/rpc');
-    expect(httpsEp.port, 443);
+    expect(subpathEp.httpUri.toString(), 'https://upa.example.com/upgradeall/rpc');
+    expect(subpathEp.port, 443);
   });
 
   test('WebGetterAdapter implements real GetterAdapter (no FakeGetterAdapter), loads repos, uses unknown status, and fails honestly on unsupported ops', () async {

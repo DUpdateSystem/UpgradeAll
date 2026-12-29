@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
@@ -175,14 +176,16 @@ class _AddPackagePageState extends State<AddPackagePage> {
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => openDiscoverPage(context),
                     ),
-                    const Divider(height: 1, indent: 56),
-                    ListTile(
-                      leading: narrow ? null : const Icon(Icons.phone_android),
-                      title: Text(l10n.addScanInstalled),
-                      subtitle: Text(l10n.addScanInstalledBody),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: _openAutogen,
-                    ),
+                    if (!kIsWeb) ...<Widget>[
+                      const Divider(height: 1, indent: 56),
+                      ListTile(
+                        leading: narrow ? null : const Icon(Icons.phone_android),
+                        title: Text(l10n.addScanInstalled),
+                        subtitle: Text(l10n.addScanInstalledBody),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: _openAutogen,
+                      ),
+                    ],
                     const Divider(height: 1, indent: 56),
                     ListTile(
                       leading: narrow ? null : const Icon(Icons.code),
@@ -191,14 +194,16 @@ class _AddPackagePageState extends State<AddPackagePage> {
                       trailing: const Icon(Icons.chevron_right),
                       onTap: _openAutogen,
                     ),
-                    const Divider(height: 1, indent: 56),
-                    ListTile(
-                      leading: narrow ? null : const Icon(Icons.move_down),
-                      title: Text(l10n.importLegacy),
-                      subtitle: Text(l10n.importLegacyBody),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: _openMigration,
-                    ),
+                    if (!kIsWeb) ...<Widget>[
+                      const Divider(height: 1, indent: 56),
+                      ListTile(
+                        leading: narrow ? null : const Icon(Icons.move_down),
+                        title: Text(l10n.importLegacy),
+                        subtitle: Text(l10n.importLegacyBody),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: _openMigration,
+                      ),
+                    ],
                   ],
                 ),
               ),

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -19,6 +20,7 @@ import '../../shared/update_eligibility.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
 import '../onboarding/fresh_install_setup_page.dart';
+import '../discover/discover_page.dart';
 import '../onboarding/migration_page.dart';
 import '../package_detail/package_detail_page.dart';
 
@@ -343,8 +345,16 @@ class _UpdatesPageState extends State<UpdatesPage> {
                         key: AppKeys.updatesEmpty,
                         icon: Icons.inventory_2_outlined,
                         title: l10n.libraryEmpty,
-                        body: l10n.importLegacyBody,
-                        action: _getter.supportsLegacyRoomImport
+                        body: kIsWeb
+                            ? l10n.discoverEmptyBody
+                            : l10n.importLegacyBody,
+                        action: kIsWeb
+                            ? FilledButton.tonalIcon(
+                                onPressed: () => openDiscoverPage(context),
+                                icon: const Icon(Icons.explore_outlined),
+                                label: Text(l10n.discoverTitle),
+                              )
+                            : _getter.supportsLegacyRoomImport
                             ? FilledButton.tonalIcon(
                                 onPressed: _openMigration,
                                 icon: const Icon(Icons.move_down),

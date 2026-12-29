@@ -73,3 +73,19 @@ class _BrowserWebSessionStorage implements WebSessionStorage {
 
 WebSessionStorage createPlatformWebSessionStorage() =>
     _BrowserWebSessionStorage();
+
+Uri getPlatformDocumentBaseUri() {
+  try {
+    final doc = _window.getProperty('document'.toJS);
+    if (doc.isA<JSObject>()) {
+      final raw = (doc as JSObject).getProperty('baseURI'.toJS);
+      if (raw != null && raw.isA<JSString>()) {
+        final parsed = Uri.tryParse((raw as JSString).toDart);
+        if (parsed != null && parsed.hasScheme && parsed.host.isNotEmpty) {
+          return parsed;
+        }
+      }
+    }
+  } catch (_) {}
+  return Uri.base;
+}

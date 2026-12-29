@@ -6,6 +6,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 
 const args = new Set(process.argv.slice(2));
@@ -61,6 +62,33 @@ function walk(dir) {
     }
   }
   return out;
+}
+
+// Remove any stale precompressed sidecars from earlier builds so outdated
+// .br/.gz files can never be served alongside newly built assets.
+for (const f of walk(webBuildDir)) {
+  if (f.endsWith('.gz') || f.endsWith('.br')) {
+    fs.unlinkSync(f);
+  }
+}
+
+// Stamp a deterministic build version into build/web/sw.js from
+// precache_manifest.json so every new deployment changes sw.js bytes and
+// triggers automatic browser Service Worker cache rotation.
+const manifestFile = path.join(webBuildDir, 'precache_manifest.json');
+const swBuildFile = path.join(webBuildDir, 'sw.js');
+if (fs.existsSync(manifestFile) && fs.existsSync(swBuildFile)) {
+  const buildHash = crypto
+    .createHash('sha256')
+    .update(fs.readFileSync(manifestFile))
+    .digest('hex')
+    .slice(0, 16);
+  const swText = fs.readFileSync(swBuildFile, 'utf8');
+  fs.writeFileSync(
+    swBuildFile,
+    swText.replace('__UPGRADEALL_BUILD_VERSION__', buildHash),
+    'utf8'
+  );
 }
 
 const files = walk(webBuildDir).filter(

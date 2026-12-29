@@ -40,58 +40,84 @@ class PermissionGrantSheet extends StatelessWidget {
       }
       sections[key]!.add(line);
     }
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          narrowWindow(context) ? 8 : 24,
-          0,
-          narrowWindow(context) ? 8 : 24,
-          16,
+    final narrow = narrowWindow(context);
+    final padH = narrow ? 8.0 : 24.0;
+    final bodyItems = <Widget>[
+      Text(l10n.grantConfirmTitle, style: theme.textTheme.titleLarge),
+      const SizedBox(height: 8),
+      Text(
+        l10n.grantConfirmBody,
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
         ),
-        child: Column(
-          key: AppKeys.grantConfirmSheet,
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Text(l10n.grantConfirmTitle, style: theme.textTheme.titleLarge),
-            const SizedBox(height: 8),
-            Text(
-              l10n.grantConfirmBody,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 12),
-            for (final key in order) ...<Widget>[
-              Text(
-                sections[key]!.first.sectionTitle,
-                style: theme.textTheme.titleSmall,
-              ),
-              for (final line in sections[key]!)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  dense: true,
-                  leading: const Icon(Icons.shield_outlined),
-                  title: Text(permissionDisplayName(line.permissionId, l10n)),
+      ),
+      const SizedBox(height: 12),
+      for (final key in order) ...<Widget>[
+        Text(
+          sections[key]!.first.sectionTitle,
+          style: theme.textTheme.titleSmall,
+        ),
+        for (final line in sections[key]!)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            leading: const Icon(Icons.shield_outlined),
+            title: Text(permissionDisplayName(line.permissionId, l10n)),
+          ),
+      ],
+    ];
+    final actions = Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      children: <Widget>[
+        TextButton(
+          key: AppKeys.cancelGrant,
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          key: AppKeys.confirmGrant,
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(l10n.grantAll),
+        ),
+      ],
+    );
+    if (narrow) {
+      return SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(padH, 0, padH, 16),
+          child: Column(
+            key: AppKeys.grantConfirmSheet,
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[...bodyItems, const SizedBox(height: 8), actions],
+          ),
+        ),
+      );
+    }
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.82;
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxHeight),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(padH, 0, padH, 16),
+          child: Column(
+            key: AppKeys.grantConfirmSheet,
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: bodyItems,
+                  ),
                 ),
+              ),
+              const SizedBox(height: 8),
+              actions,
             ],
-            const SizedBox(height: 8),
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              children: <Widget>[
-                TextButton(
-                  key: AppKeys.cancelGrant,
-                  onPressed: () => Navigator.pop(context, false),
-                  child: Text(l10n.cancel),
-                ),
-                FilledButton(
-                  key: AppKeys.confirmGrant,
-                  onPressed: () => Navigator.pop(context, true),
-                  child: Text(l10n.grantAll),
-                ),
-              ],
-            ),
-          ],
+          ),
         ),
       ),
     );

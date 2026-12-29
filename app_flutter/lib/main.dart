@@ -15,6 +15,10 @@ Future<void> main() async {
     WidgetsFlutterBinding.ensureInitialized();
     if (WidgetsBinding.instance.platformDispatcher.locale.languageCode == 'zh') {
       await ensureWebCjkFontLoaded();
+    } else {
+      // Warm offline CJK fallback font in the background so CJK package names
+      // in the catalog render cleanly even when the UI locale is English.
+      ensureWebCjkFontLoaded();
     }
     runApp(const WebSessionGate());
     return;

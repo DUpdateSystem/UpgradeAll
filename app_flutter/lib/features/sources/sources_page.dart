@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
@@ -96,7 +97,7 @@ class _SourcesPageState extends State<SourcesPage> {
             child: ListView(
               padding: const EdgeInsets.only(bottom: 32),
               children: <Widget>[
-                const DevicesSection(),
+                if (!kIsWeb) const DevicesSection(),
                 _BuiltinGrantCard(catalog: _catalog, onGrant: _grant),
                 if (providerSetupRpcClientFor(getter) != null)
                   ListenableBuilder(
@@ -113,10 +114,15 @@ class _SourcesPageState extends State<SourcesPage> {
                       alignment: Alignment.centerLeft,
                       child: FilledButton.tonalIcon(
                         key: AppKeys.repoSyncButton,
-                        onPressed: () => showRepoSyncSheet(
-                          context,
-                          client: configRpcClientFor(getter)!,
-                        ),
+                        onPressed: () async {
+                          await showRepoSyncSheet(
+                            context,
+                            client: configRpcClientFor(getter)!,
+                          );
+                          if (context.mounted) {
+                            ShellScope.read(context).reloadSnapshot();
+                          }
+                        },
                         icon: const Icon(Icons.sync),
                         label: Text(l10n.configRepoSync),
                       ),
