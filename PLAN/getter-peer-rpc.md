@@ -16,6 +16,7 @@
 - [x] Exercise the shared Getter CLI and native node-ID operations and independent ID restore choice, including legacy configuration-only backups. UPA owns the dialog only.
 - [x] Check 10 s RTT, 125 application bytes/s and nine omitted replies in ten using virtual time. Preserve the last verified inventory on timeout.
 - [x] Check receiver deadlines, retries, conflicts, quotas and atomic admission across restarts in temporary SQLite fixtures. Verify that rollback on both clocks cannot expose an older update. Reclaim a marker only when all earlier creations are outside the window. No product command dispatch.
+- [x] Exercise separate origin, relay and target databases. Check local subscriptions, grant revisions, relay clearing, expiry and explicit resend with lost or delayed target receipts. Use synthetic inputs only.
 - [ ] Measure UI latency, traffic, recovery and stale data under real packet loss, separately and combined with delay and throttling.
 - [ ] Before network activation, validate worst-case allocations and measure on a low-memory Android device. Do not infer a process memory bound from the frame calculation or the sample heap measurements.
 
