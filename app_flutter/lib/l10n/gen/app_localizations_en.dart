@@ -1562,15 +1562,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String autogenPreviewSummary(int candidates, int skipped) {
-    return '$candidates candidates, $skipped skipped';
+    String _temp0 = intl.Intl.pluralLogic(
+      candidates,
+      locale: localeName,
+      other: '$candidates apps to add',
+      one: '1 app to add',
+      zero: 'No new apps to add',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: ' · $skipped not added',
+      zero: '',
+    );
+    return '$_temp0$_temp1';
   }
 
   @override
-  String get autogenApply => 'Apply all candidates';
+  String get autogenApply => 'Add all listed apps';
 
   @override
   String autogenApplied(int count) {
-    return 'Applied $count packages';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count packages',
+      one: '1 package',
+    );
+    return 'Applied $_temp0';
   }
 
   @override
@@ -1586,4 +1605,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autogenApplyAction => 'Apply';
+
+  @override
+  String autogenSkipCovered(String repo) {
+    return 'Already provided by $repo. You can track that app instead.';
+  }
+
+  @override
+  String get autogenSkipCoveredUnknown =>
+      'Already provided by another repository. You can track that app instead.';
+
+  @override
+  String get autogenSkipOther => 'Skipped';
+
+  @override
+  String get autogenOpenExisting => 'Open';
+
+  @override
+  String get autogenTrackFailed => 'Could not track this app. Try again.';
+
+  @override
+  String get fdroidRefreshNeedsPermission =>
+      'Refreshing the F-Droid catalog needs permission to use F-Droid and connect to f-droid.org.';
+
+  @override
+  String get autogenCandidatesTitle => 'Apps you can add';
 }

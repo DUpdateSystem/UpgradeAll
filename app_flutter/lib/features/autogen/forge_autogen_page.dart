@@ -4,6 +4,7 @@ import '../../app/app_keys.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
 import 'autogen_platform.dart';
+import 'autogen_skipped_tile.dart';
 import 'autogen_url_parser.dart';
 import 'installed_app_picker_dialog.dart';
 import 'repository_existence_checker.dart';
@@ -60,7 +61,40 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
   bool get _isGitlab => widget.forge == AutogenForge.gitlab;
 
   @override
+  void initState() {
+    super.initState();
+    for (final controller in <TextEditingController>[
+      _owner,
+      _repo,
+      _host,
+      _androidPackage,
+      _displayName,
+    ]) {
+      controller.addListener(_invalidatePreview);
+    }
+  }
+
+  /// A preview belongs to the inputs it was generated from. Drop it as soon
+  /// as any field changes so a stale candidate cannot be applied.
+  void _invalidatePreview() {
+    if (_previewResult == null && _applyResult == null) return;
+    setState(() {
+      _previewResult = null;
+      _applyResult = null;
+    });
+  }
+
+  @override
   void dispose() {
+    for (final controller in <TextEditingController>[
+      _owner,
+      _repo,
+      _host,
+      _androidPackage,
+      _displayName,
+    ]) {
+      controller.removeListener(_invalidatePreview);
+    }
     _owner.dispose();
     _repo.dispose();
     _host.dispose();
@@ -192,6 +226,7 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
         );
       }
       if (!mounted) return;
+      FocusManager.instance.primaryFocus?.unfocus();
       setState(() {
         _previewResult = null;
         _applyResult = result;
@@ -433,17 +468,13 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
                     key: AppKeys.autogenCandidateRow(candidate.packageId),
                     contentPadding: EdgeInsets.zero,
                     title: Text(candidate.displayName),
-                    subtitle: Text(
-                      '${candidate.packageId} • ${candidate.outputRelativePath}',
-                    ),
+                    subtitle: Text(candidate.packageId),
                   ),
                 ),
                 ...preview.skipped.map(
-                  (skipped) => ListTile(
-                    key: AppKeys.autogenSkipRow(skipped.packageId),
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(skipped.packageId),
-                    subtitle: Text(skipped.reason),
+                  (skipped) => AutogenSkippedTile(
+                    skipped: skipped,
+                    getter: widget.getter,
                   ),
                 ),
                 ...preview.diagnostics.map(
@@ -474,7 +505,7 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
                     key: AppKeys.autogenAppliedRow(applied.packageId),
                     contentPadding: EdgeInsets.zero,
                     title: Text(applied.packageId),
-                    subtitle: Text(applied.outputRelativePath),
+                    subtitle: null,
                   ),
                 ),
               ],
@@ -503,7 +534,6 @@ class _ApplyDialog extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(l10n.autogenTargetRepository(preview.targetRepoId)),
-            if (preview.targetRepoPath != null) Text(preview.targetRepoPath!),
             const SizedBox(height: 12),
             Text(l10n.autogenPackagesToWrite),
             const SizedBox(height: 8),

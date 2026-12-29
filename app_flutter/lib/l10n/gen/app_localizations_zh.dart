@@ -1450,12 +1450,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String autogenOwnerLabel(String forge) {
-    return '$forge owner';
+    return '$forge 所有者';
   }
 
   @override
   String autogenRepositoryLabel(String forge) {
-    return '$forge repository';
+    return '$forge 仓库';
   }
 
   @override
@@ -1496,11 +1496,23 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String autogenPreviewSummary(int candidates, int skipped) {
-    return '$candidates 个候选，$skipped 个跳过';
+    String _temp0 = intl.Intl.pluralLogic(
+      candidates,
+      locale: localeName,
+      other: '可添加 $candidates 个应用',
+      zero: '没有可添加的新应用',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: ' · $skipped 个未添加',
+      zero: '',
+    );
+    return '$_temp0$_temp1';
   }
 
   @override
-  String get autogenApply => '应用全部候选';
+  String get autogenApply => '添加列出的全部应用';
 
   @override
   String autogenApplied(int count) {
@@ -1520,4 +1532,28 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get autogenApplyAction => '应用';
+
+  @override
+  String autogenSkipCovered(String repo) {
+    return '$repo 已提供此应用，可以直接追踪它。';
+  }
+
+  @override
+  String get autogenSkipCoveredUnknown => '其他仓库已提供此应用，可以直接追踪它。';
+
+  @override
+  String get autogenSkipOther => '已跳过';
+
+  @override
+  String get autogenOpenExisting => '打开';
+
+  @override
+  String get autogenTrackFailed => '无法追踪此应用，请重试。';
+
+  @override
+  String get fdroidRefreshNeedsPermission =>
+      '刷新 F-Droid 目录需要允许使用 F-Droid 并连接 f-droid.org。';
+
+  @override
+  String get autogenCandidatesTitle => '可添加的应用';
 }
