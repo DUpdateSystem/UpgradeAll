@@ -982,6 +982,8 @@ where
             startup_operations::StartupDiagnostic {
                 code: diagnostic.code,
                 message: diagnostic.message,
+                details: None,
+                severity: None,
             }
         }));
     let mut value = serde_json::to_value(snapshot)
