@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
@@ -5,9 +6,8 @@ import '../../app/runtime_tasks_store.dart';
 import '../../app/services.dart';
 import '../config/config_widgets.dart';
 import '../../data/proposed_getter_api.dart';
-import '../../data/source_permission_grants.dart';
-import '../sources/permission_grant_sheet.dart';
 import '../../getter_adapter.dart';
+import '../../web/web_update_checks.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/download_speed_estimator.dart';
 import '../../shared/expressive_progress.dart';
@@ -60,7 +60,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
   bool _checkingUpdate = false;
   String? _status;
   String? _error;
-  String? _latestVersionOverride;
+  String? _webLatestVersion;
   Future<PackageInsight>? _insight;
   String? _localPin;
   bool _pinOverridden = false;
@@ -86,7 +86,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
     if (oldWidget.app.id != widget.app.id) {
       _status = null;
       _error = null;
-      _latestVersionOverride = null;
+      _webLatestVersion = null;
       _pinOverridden = false;
       _insight = _insightSource?.loadPackageInsight(widget.app.id);
     }
@@ -102,68 +102,62 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       _status = l10n.checking;
       _error = null;
     });
-    Future<void> runCheck({required bool allowPrompt}) async {
+    if (kIsWeb) {
       try {
-        final result = await getter.checkPackageForUpdate(
-          widget.app.id,
-          installedVersion: widget.app.installedVersion,
+        final summary = await runWebUpdateChecks(
+          context,
+          <AppSummary>[widget.app],
           pinVersion: _pin,
+          usePinOverride: true,
         );
-        final action = result.action;
-        if (action == null) {
-          if (!mounted) return;
-          final latest = result.update.selectedVersion;
-          if (latest != null && latest.isNotEmpty) {
-            ShellScope.read(context).reloadSnapshot();
-          }
-          setState(() {
-            if (latest != null && latest.isNotEmpty) {
-              _latestVersionOverride = latest;
-            }
-            _status = latest != null && latest.isNotEmpty
-                ? l10n.unknownStatusWithLatestLine(latest)
-                : l10n.noUpdateTask(result.update.status);
-          });
-          return;
-        }
-        final task = await getter.submitRuntimeAction(action.actionId);
-        await services.tasks.refresh();
         if (!mounted) return;
-        setState(() => _status = l10n.submittedTask(task.taskId));
-        ShellScope.goTo(context, ShellDestination.tasks);
-      } catch (error) {
-        if (!mounted) return;
-        final match = RegExp(
-          r'getter\.permission_required:([a-zA-Z0-9_.:-]+)',
-        ).firstMatch(error.toString());
-        if (allowPrompt && match != null) {
-          final permId = match.group(1)!;
-          final pending = <PendingGrant>[
-            PendingGrant(
-              sectionId: widget.app.repositoryId ?? widget.app.id,
-              sectionTitle: widget.app.name,
-              permissionId: permId,
-            ),
-          ];
-          final confirmed = await confirmPermissionGrants(context, pending);
-          if (!mounted) return;
-          if (confirmed) {
-            await services.grants.apply(pending);
-            if (!mounted) return;
-            await runCheck(allowPrompt: false);
-            return;
-          }
-        }
-        if (!mounted) return;
+        final error = summary.errors[widget.app.id];
+        final result = summary.results[widget.app.id];
+        final latest = result?.update.selectedVersion;
         setState(() {
-          _status = null;
-          _error = error.toString();
+          if (error != null) {
+            _status = null;
+            _error = error.toString();
+          } else if (result != null) {
+            if (latest != null && latest.isNotEmpty) {
+              _webLatestVersion = latest;
+              _status = l10n.unknownStatusWithLatestLine(latest);
+            } else {
+              _status = l10n.noUpdateTask(result.update.status);
+            }
+          }
         });
+        if (result != null && error == null) {
+          ShellScope.read(context).reloadSnapshot();
+        }
+      } finally {
+        if (mounted) setState(() => _checkingUpdate = false);
       }
+      return;
     }
-
     try {
-      await runCheck(allowPrompt: true);
+      final result = await getter.checkPackageForUpdate(
+        widget.app.id,
+        installedVersion: widget.app.installedVersion,
+        pinVersion: _pin,
+      );
+      final action = result.action;
+      if (action == null) {
+        if (!mounted) return;
+        setState(() => _status = l10n.noUpdateTask(result.update.status));
+        return;
+      }
+      final task = await getter.submitRuntimeAction(action.actionId);
+      await services.tasks.refresh();
+      if (!mounted) return;
+      setState(() => _status = l10n.submittedTask(task.taskId));
+      ShellScope.goTo(context, ShellDestination.tasks);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _status = null;
+        _error = error.toString();
+      });
     } finally {
       if (mounted) setState(() => _checkingUpdate = false);
     }
@@ -399,7 +393,12 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                       Icon(Icons.arrow_forward, color: scheme.outline),
                       _VersionCell(
                         label: l10n.latestLabel,
-                        value: displayVersion((_latestVersionOverride ?? app.latestVersion), l10n),
+                        value: displayVersion(
+                          kIsWeb
+                              ? (_webLatestVersion ?? app.latestVersion)
+                              : app.latestVersion,
+                          l10n,
+                        ),
                         highlight: available,
                       ),
                     ],

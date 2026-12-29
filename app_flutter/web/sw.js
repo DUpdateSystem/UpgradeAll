@@ -40,8 +40,14 @@ function extractManifestUrls(manifest) {
   for (const entry of list) {
     const url = typeof entry === 'string' ? entry : entry?.url;
     if (typeof url !== 'string' || !url) continue;
-    // Skip large license notice bundles from eager install precaching.
+    // Skip license notices, compression sidecars, and service workers.
+    // Rendering engines, compiled app bundles, and fonts are cached on first
+    // use so each browser only downloads the variant it actually needs.
     if (url.includes('NOTICES')) continue;
+    if (/\.(br|gz|map)$/.test(url)) continue;
+    if (url.endsWith('.wasm') || /^main\.dart\./.test(url)) continue;
+    if (url.startsWith('canvaskit/') || url.startsWith('fonts/')) continue;
+    if (url === 'sw.js' || url === 'precache_manifest.json') continue;
     urls.add(url);
   }
   return Array.from(urls);
@@ -56,7 +62,7 @@ async function precacheFromManifest() {
   const cache = await caches.open(cacheName);
   await Promise.all(
     urls.map((url) =>
-      cache.add(new Request(url, { cache: 'no-cache' })).catch(() => {})
+      cache.add(new Request(url, { cache: 'default' })).catch(() => {})
     )
   );
   return cacheName;

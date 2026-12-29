@@ -63,6 +63,20 @@ class _AddPackagePageState extends State<AddPackagePage> {
     super.dispose();
   }
 
+  void _openWebCatalog() {
+    final text = _controller.text.trim();
+    final resolution = guessPackageInput(text);
+    var query = text;
+    if (resolution != null) {
+      if (resolution.providerId == 'github') {
+        query = resolution.packageId ?? text;
+      } else if (resolution.providerId == 'fdroid') {
+        query = (resolution.packageId ?? text).split('/').last;
+      }
+    }
+    openDiscoverPage(context, initialQuery: query);
+  }
+
   void _openAutogen() {
     final getter = AppServices.of(context).getter;
     Navigator.of(context).push<void>(
@@ -90,10 +104,11 @@ class _AddPackagePageState extends State<AddPackagePage> {
     final scheme = Theme.of(context).colorScheme;
     final resolution = _resolution;
     final narrow = narrowWindow(context);
-    final next = resolution == null
+    final next =
+        resolution == null && (!kIsWeb || _controller.text.trim().isEmpty)
         ? null
         : FilledButton(
-            onPressed: _openAutogen,
+            onPressed: kIsWeb ? () => _openWebCatalog() : _openAutogen,
             child: Text(l10n.addPackageContinue),
           );
     return Scaffold(
@@ -129,6 +144,11 @@ class _AddPackagePageState extends State<AddPackagePage> {
                 ),
                 onChanged: (value) =>
                     setState(() => _resolution = guessPackageInput(value)),
+                onSubmitted: kIsWeb
+                    ? (value) {
+                        if (value.trim().isNotEmpty) _openWebCatalog();
+                      }
+                    : null,
               ),
               const SizedBox(height: 12),
               if (_controller.text.trim().isNotEmpty)
@@ -155,7 +175,11 @@ class _AddPackagePageState extends State<AddPackagePage> {
                       children: [
                         Text(
                           resolution?.packageId ??
-                              l10n.apiMissingBody('package.resolve_input'),
+                              (kIsWeb
+                                  ? l10n.discoverBrowseBody
+                                  : l10n.apiMissingBody(
+                                      'package.resolve_input',
+                                    )),
                         ),
                         if (narrow) ?next,
                       ],
@@ -179,7 +203,9 @@ class _AddPackagePageState extends State<AddPackagePage> {
                     if (!kIsWeb) ...<Widget>[
                       const Divider(height: 1, indent: 56),
                       ListTile(
-                        leading: narrow ? null : const Icon(Icons.phone_android),
+                        leading: narrow
+                            ? null
+                            : const Icon(Icons.phone_android),
                         title: Text(l10n.addScanInstalled),
                         subtitle: Text(l10n.addScanInstalledBody),
                         trailing: const Icon(Icons.chevron_right),
@@ -190,9 +216,18 @@ class _AddPackagePageState extends State<AddPackagePage> {
                     ListTile(
                       leading: narrow ? null : const Icon(Icons.code),
                       title: Text(l10n.addFromGithub),
-                      subtitle: Text(l10n.addFromGithubBody),
+                      subtitle: Text(
+                        kIsWeb
+                            ? l10n.discoverBrowseBody
+                            : l10n.addFromGithubBody,
+                      ),
                       trailing: const Icon(Icons.chevron_right),
-                      onTap: _openAutogen,
+                      onTap: kIsWeb
+                          ? () => openDiscoverPage(
+                              context,
+                              initialCategory: 'github',
+                            )
+                          : _openAutogen,
                     ),
                     if (!kIsWeb) ...<Widget>[
                       const Divider(height: 1, indent: 56),

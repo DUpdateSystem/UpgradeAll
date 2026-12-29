@@ -10,6 +10,7 @@ import '../../app/app_shell.dart';
 import '../../app/runtime_tasks_store.dart';
 import '../../app/services.dart';
 import '../../getter_adapter.dart';
+import '../../web/web_update_checks.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/device_segments.dart';
 import '../../shared/download_speed_estimator.dart';
@@ -40,6 +41,42 @@ class UpdatesPage extends StatefulWidget {
 
 class _UpdatesPageState extends State<UpdatesPage> {
   final UpdateSelectionController _selection = UpdateSelectionController();
+  bool _webChecking = false;
+
+  Future<void> _checkAllOnWeb(List<AppSummary> apps) async {
+    if (_webChecking) return;
+    if (apps.isEmpty) {
+      ShellScope.read(context).reloadSnapshot();
+      return;
+    }
+    setState(() => _webChecking = true);
+    try {
+      final summary = await runWebUpdateChecks(
+        context,
+        List<AppSummary>.of(apps),
+      );
+      if (!mounted) return;
+      ShellScope.read(context).reloadSnapshot();
+      if (summary.errors.isNotEmpty) {
+        final l10n = AppLocalizations.of(context);
+        final first = summary.errors.entries.first;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              [
+                l10n.failed,
+                '(${summary.errors.length}/${apps.length}):',
+                '${first.key}:',
+                first.value.toString(),
+              ].join(' '),
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _webChecking = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -146,9 +183,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
       builder: (context, _) {
         final cached = shell.cachedSnapshot;
         return FutureBuilder<(GetterSnapshot, SegmentContext)>(
-          initialData: cached != null
-              ? (cached, const SegmentContext())
-              : null,
+          initialData: cached != null ? (cached, const SegmentContext()) : null,
           future: () async {
             await grants.ensureCatalog(_getter);
             final snapshot = await shell.snapshot;
@@ -213,17 +248,26 @@ class _UpdatesPageState extends State<UpdatesPage> {
             final actions = shellAppBarActions(
               context,
               leading: [
-                IconButton(
-                  key: AppKeys.selectPackages,
-                  tooltip: l10n.selectPackages,
-                  icon: const Icon(Icons.checklist),
-                  onPressed: () => _selection.enterManual(),
-                ),
+                if (!kIsWeb)
+                  IconButton(
+                    key: AppKeys.selectPackages,
+                    tooltip: l10n.selectPackages,
+                    icon: const Icon(Icons.checklist),
+                    onPressed: () => _selection.enterManual(),
+                  ),
                 IconButton(
                   key: AppKeys.refreshUpdates,
                   tooltip: l10n.checkForUpdates,
-                  icon: const Icon(Icons.refresh),
-                  onPressed: shell.reloadSnapshot,
+                  icon: kIsWeb && _webChecking
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.refresh),
+                  onPressed: kIsWeb
+                      ? (_webChecking ? null : () => _checkAllOnWeb(apps))
+                      : shell.reloadSnapshot,
                 ),
               ],
             );
@@ -287,6 +331,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
                         deviceLines: _deviceStatusLines(l10n, apps, segments),
                         loading: snap.connectionState != ConnectionState.done,
                         showUpdateAll:
+                            !kIsWeb &&
                             _selection.mode != SelectionMode.updateAll &&
                             updateAllCount > 0,
                         onUpdateAll: () {

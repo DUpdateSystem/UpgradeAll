@@ -72,3 +72,15 @@ GETTER_RPC_TOKEN="$TOKEN" \
 - `getter-cli` (`getter serve`) enables `getter-operations/lua` by default, which is required for `package.check_update` to evaluate repository Lua package scripts.
 - If embedding `getter-rpc` in a custom binary, build with `getter-operations` feature `lua` enabled (otherwise `package.check_update` returns JSON-RPC `-32601`).
 - **Subpath hosting**: build with `flutter build web --base-href /upgradeall/ ...` — the Web UI derives both `rpc` and `fonts/` relative to `document.baseURI`.
+
+## Optional Fallback Fonts
+
+The default package includes a self-hosted Simplified Chinese fallback font, which the browser loads after startup. For rare characters and additional scripts, mirror selected Flutter fallback slices after packaging:
+
+```bash
+node tools/fetch_web_fallback_fonts.mjs
+# Only selected font families:
+node tools/fetch_web_fallback_fonts.mjs --families notosanssc,notosansarabic
+```
+
+This downloads fonts once on the packaging machine. Deployed browsers fetch individual slices from the same origin only when needed. The default selection is Chinese, Japanese, Korean, Arabic, Hebrew, Thai, Devanagari, symbols, and emoji. Run the command again after rebuilding the web package.
