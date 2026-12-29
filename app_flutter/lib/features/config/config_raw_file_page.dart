@@ -6,6 +6,7 @@ import '../../app/app_keys.dart';
 import '../../data/getter_config_rpc.dart';
 import '../../data/getter_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/page_layout.dart';
 import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import 'config_code_editor.dart';
@@ -41,6 +42,9 @@ class ConfigRawFilePage extends StatefulWidget {
   @override
   State<ConfigRawFilePage> createState() => _ConfigRawFilePageState();
 }
+
+/// Code needs more room than prose, but still lines up with the title.
+const double _editorWidth = 1200;
 
 class _ConfigRawFilePageState extends State<ConfigRawFilePage> {
   final TextEditingController _controller = TextEditingController();
@@ -205,8 +209,20 @@ class _ConfigRawFilePageState extends State<ConfigRawFilePage> {
           SnackBar(
             content: Text(
               formattedChanged
-                  ? l10n.configSavedFormatted(widget.path)
-                  : l10n.configSaved(widget.path),
+                  ? l10n.configSavedFormatted(
+                      configFileTitle(
+                        l10n,
+                        path: written.path,
+                        kind: written.kind,
+                      ),
+                    )
+                  : l10n.configSaved(
+                      configFileTitle(
+                        l10n,
+                        path: written.path,
+                        kind: written.kind,
+                      ),
+                    ),
             ),
           ),
         );
@@ -247,7 +263,8 @@ class _ConfigRawFilePageState extends State<ConfigRawFilePage> {
 
     return Scaffold(
       key: AppKeys.configRawFileRoute,
-      appBar: AppBar(
+      appBar: PageAppBar(
+        maxContentWidth: _editorWidth,
         title: Text(
           configFileTitle(l10n, path: widget.path, kind: _file?.kind ?? ''),
           overflow: TextOverflow.ellipsis,
@@ -291,45 +308,45 @@ class _ConfigRawFilePageState extends State<ConfigRawFilePage> {
                 ),
               )
             : ReadableWidth(
+                maxWidth: _editorWidth,
                 child: Padding(
                   padding: const EdgeInsets.all(12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 6,
-                        children: <Widget>[
-                          ConfigModeBadge(mode: _file!.mode),
-                          if (readonly)
-                            StatusBadge(
+                      if (configFileDescription(
+                            l10n,
+                            path: widget.path,
+                            kind: _file!.kind,
+                          )
+                          case final description?)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: Text(
+                            description,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      if (readonly)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: StatusBadge(
                               label: l10n.configReadonly,
-                              tone: StatusTone.neutral,
                               icon: Icons.lock_outline,
                             ),
-                          if (configFileDescription(
-                                l10n,
-                                path: widget.path,
-                                kind: _file!.kind,
-                              )
-                              case final description?)
-                            StatusBadge(
-                              label: description,
-                              tone: StatusTone.neutral,
-                            ),
-                        ],
-                      ),
+                          ),
+                        ),
                       if (_hasConflict) ...<Widget>[
                         const SizedBox(height: 10),
                         ConfigConflictBanner(onReload: _load),
                       ],
                       if (_error != null && _diagnostics.isEmpty) ...<Widget>[
                         const SizedBox(height: 10),
-                        StatusBadge(
-                          label: _error!,
-                          tone: StatusTone.error,
-                          icon: Icons.error_outline,
-                        ),
+                        ConfigErrorNotice(error: _error!),
                       ],
                       const SizedBox(height: 10),
                       Expanded(

@@ -154,7 +154,6 @@
   },
   "installedLabel": "Installed",
   "latestLabel": "Latest",
-  "repositoryLabel": "Source",
   "packageIdLabel": "App package name",
   "detailChangelog": "What's new",
   "detailVersions": "Versions",
@@ -163,7 +162,6 @@
   "detailSecurity": "Security advisories",
   "noAdvisories": "No known advisories for the installed version",
   "networkAccessRequired": "Network access required",
-  "networkAccessRequiredBody": "This app's update source needs internet access. Allow it so UpgradeAll can check for updates.",
   "update": "Update",
   "checkUpdate": "Check update",
   "pinVersion": "Pin version",
@@ -174,23 +172,6 @@
   "@noUpdateTask": {
     "placeholders": {
       "status": {
-        "type": "String"
-      }
-    }
-  },
-  "submittedTask": "Added to your tasks.",
-  "@submittedTask": {
-    "placeholders": {
-      "taskId": {
-        "type": "String"
-      }
-    }
-  },
-  "apiMissing": "Not available yet",
-  "apiMissingBody": "This information is not available yet.",
-  "@apiMissingBody": {
-    "placeholders": {
-      "api": {
         "type": "String"
       }
     }
@@ -255,7 +236,7 @@
       }
     }
   },
-  "addPackageUnknown": "No source can recognize this yet",
+  "addPackageUnknown": "No source recognizes this",
   "addPackageContinue": "Continue",
   "addPackageOtherWays": "Other ways to add",
   "addScanInstalled": "Scan installed apps",
@@ -603,9 +584,9 @@
     }
   },
   "setupHostCapabilityOptional": "Optional",
-  "setupHostCapabilityCheck": "Check capability",
-  "setupHostCapabilityGranted": "Available on this host",
-  "setupHostCapabilityMissing": "Not available on this host",
+  "setupHostCapabilityCheck": "Check this device",
+  "setupHostCapabilityGranted": "Available on this device",
+  "setupHostCapabilityMissing": "Not available on this device",
   "setupChoiceRequired": "Select an option to continue.",
   "setupRetry": "Retry",
   "setupUseFallback": "Switch to {mode}",
@@ -782,14 +763,6 @@
   "discoverOfficialTitle": "Official app source",
   "discoverOfficialBody": "Add the official UpgradeAll app source (DUpdateSystem/UpgradeAll-rules) and sync it.",
   "discoverOfficialConfigured": "Added",
-  "discoverOfficialConfiguredBody": "Added as source {alias}.",
-  "@discoverOfficialConfiguredBody": {
-    "placeholders": {
-      "alias": {
-        "type": "String"
-      }
-    }
-  },
   "discoverOfficialAdd": "Add & sync",
   "discoverOfficialSync": "Sync",
   "discoverOfficialAdded": "Added and synced {alias}",
@@ -872,23 +845,22 @@
   "permissionRequiredGeneric": "Permission required",
   "permissionRequiredTapToAuthorize": "{summary}. Tap Authorize to review and grant it.",
   "@permissionRequiredTapToAuthorize": {"placeholders": {"summary": {"type": "String"}}},
-  "permissionRequiredCodeLabel": "Waiting for your authorization",
   "permissionRequiredDetailBody": "This package cannot be checked until you grant the missing permission. Nothing is granted until you confirm.",
   "authorizeAttention": "Authorize",
   "summaryNeedsIntervention": "Action required",
   "summaryNeedsAttentionBody": "{count, plural, =1{1 package needs attention} other{{count} packages need attention}}",
   "@summaryNeedsAttentionBody": {"placeholders": {"count": {"type": "int"}}},
   "autogenPasteUrlQuickFill": "Paste URL to quick-fill",
-  "autogenSupportedSources": "Supported autogen sources",
-  "autogenGithubSource": "GitHub Android APK autogen",
-  "autogenGitlabSource": "GitLab Android APK autogen",
-  "autogenForgeSourceBody": "Generate an Android APK package from {forge} releases",
+  "autogenSupportedSources": "Add from",
+  "autogenGithubSource": "GitHub project",
+  "autogenGitlabSource": "GitLab project",
+  "autogenForgeSourceBody": "Track an Android app published in {forge} releases",
   "@autogenForgeSourceBody": {"placeholders": {"forge": {"type": "String"}}},
-  "autogenInstalledSourceTitle": "Installed apps autogen",
-  "autogenInstalledSourceBody": "Scan installed apps and the F-Droid catalog to generate fallback packages",
+  "autogenInstalledSourceTitle": "Apps on this device",
+  "autogenInstalledSourceBody": "Find installed apps that UpgradeAll can keep up to date, including apps from F-Droid",
   "autogenUrlLabel": "Project URL",
   "autogenUrlNotMatched": "This URL does not match a GitHub or GitLab project",
-  "autogenForgeFormDescription": "Fill in the Android package and the {forge} project to generate a package",
+  "autogenForgeFormDescription": "Enter the {forge} project and the Android package name of its app.",
   "@autogenForgeFormDescription": {"placeholders": {"forge": {"type": "String"}}},
   "autogenPickInstalledApp": "Choose an installed app",
   "autogenSearchInstalledApps": "Search by app name or package",
@@ -902,15 +874,14 @@
   "autogenRepoChecking": "Checking…",
   "autogenRepoExists": "Repository exists",
   "autogenRepoNotFound": "Repository not found",
-  "autogenRepoCheckNeedsInput": "Enter owner and repository first",
+  "autogenRepoCheckNeedsInput": "Enter the owner and repository first",
   "autogenRepoCheckFailed": "Could not check the repository",
   "autogenGitlabHost": "GitLab host (optional, for self-hosted)",
   "autogenDisplayNameOptional": "Display name (optional)",
   "autogenPreview": "Preview",
-  "autogenInputIncomplete": "Owner, repository, and Android package are required",
+  "autogenInputIncomplete": "Enter the owner, repository and Android package name.",
   "autogenPreviewSummary": "{candidates, plural, =0{No new apps to add} =1{1 app to add} other{{candidates} apps to add}}{skipped, plural, =0{} other{ · {skipped} not added}}",
   "@autogenPreviewSummary": {"placeholders": {"candidates": {"type": "int"}, "skipped": {"type": "int"}}},
-  "backgroundSection": "Background & notifications",
   "backgroundLoading": "Loading background check settings…",
   "backgroundAndroidOnly": "Periodic background checks and notifications are available on Android.",
   "backgroundInterval": "Check interval",
@@ -957,7 +928,6 @@
       }
     }
   },
-  "installSection": "Installation",
   "installMethodTitle": "How to install apps",
   "installMethodSystem": "System installer",
   "installMethodShizuku": "Shizuku",
@@ -1387,11 +1357,10 @@
   "logLevelWarn": "WARN",
   "logLevelError": "ERROR",
   "autogenTitle": "Add apps automatically",
-  "autogenPreviewInstalled": "Preview apps found on this device",
+  "autogenPreviewInstalled": "Find apps on this device",
   "autogenRefreshFdroid": "Refresh F-Droid catalog",
-  "autogenPreviewFdroid": "Match installed apps with F-Droid",
+  "autogenPreviewFdroid": "Match with F-Droid",
   "autogenBridgeUnavailable": "Adding apps automatically is not available on this connection.",
-  "autogenReady": "Ready to look for apps that can be tracked.",
   "autogenWorking": "Working…",
   "autogenFdroidStatus": "F-Droid app list ({source}): {apps} apps, {releases} versions",
   "@autogenFdroidStatus": {
@@ -1415,17 +1384,6 @@
       }
     }
   },
-  "autogenSummary": "{candidates} can be added, {skipped} skipped",
-  "@autogenSummary": {
-    "placeholders": {
-      "candidates": {
-        "type": "int"
-      },
-      "skipped": {
-        "type": "int"
-      }
-    }
-  },
   "autogenScanStats": "Checked {seen} apps, kept {returned}, skipped {system} system apps and UpgradeAll itself ({self})",
   "@autogenScanStats": {
     "placeholders": {
@@ -1446,7 +1404,6 @@
   "autogenCandidates": "Can be added",
   "autogenSkipped": "Skipped",
   "autogenDiagnostics": "Problems",
-  "autogenApplyAll": "Add all",
   "autogenGithubSection": "Generate from a GitHub repository",
   "autogenGithubOwner": "GitHub owner",
   "autogenGithubRepo": "GitHub repository",
@@ -1455,7 +1412,7 @@
   "autogenPreviewGithub": "Preview GitHub app",
   "autogenGithubIncomplete": "Fill in the owner, repository and Android package name.",
   "autogenFailed": "Could not add apps.",
-  "autogenConfirmTitle": "Add generated apps?",
+  "autogenConfirmTitle": "Add these apps?",
   "autogenTargetRepo": "Saved to: {repo}",
   "@autogenTargetRepo": {
     "placeholders": {
@@ -1517,7 +1474,7 @@
   "migrationStart": "Start import",
   "migrationRunning": "Importing…",
   "migrationBridgeUnavailable": "Importing from the old version is not available on this connection.",
-  "migrationReady": "Ready to show import results",
+  "migrationReady": "Bring over the apps you tracked in UpgradeAll 0.x.",
   "migrationReports": "Import results",
   "migrationReportImported": "{message} • imported {count}",
   "@migrationReportImported": {
@@ -1624,7 +1581,7 @@
   "permissionsEmpty": "No permissions have been requested.",
   "devicesCount": "{count} devices",
   "@devicesCount": {"placeholders": {"count": {"type": "int"}}},
-  "settingsBackgroundNotifications": "Background checks & notifications",
+  "settingsBackgroundNotifications": "Background & notifications",
   "settingsInstallation": "Installation",
   "backgroundSummaryEvery": "{state} · every {hours} h",
   "@backgroundSummaryEvery": {"placeholders": {"state": {"type": "String"}, "hours": {"type": "int"}}},
@@ -1634,7 +1591,6 @@
   "installerSystemName": "System installer",
   "installerShizukuName": "Shizuku",
   "installerRootName": "Root",
-  "permissionBannerTapHint": "Tap to allow",
   "permissionBannerGranted": "Internet access allowed",
   "permissionBannerManage": "Tap to manage permissions",
   "errorGeneric": "Something went wrong. Please try again.",
@@ -1645,25 +1601,22 @@
   "errorNetworkFailed": "Could not reach the network. Check the connection and try again.",
   "discoverSyncFailedBanner": "Could not sync {alias}. {error}",
   "@discoverSyncFailedBanner": {"placeholders": {"alias": {"type": "String"}, "error": {"type": "String"}}},
-  "discoverSyncFailedUnknown": "The repository sync did not finish, so no packages were downloaded. Try syncing again.",
+  "discoverSyncFailedUnknown": "The sync did not finish, so no apps were downloaded. Try again.",
   "autogenApply": "Add all listed apps",
-  "autogenApplied": "Applied {count, plural, =1{1 package} other{{count} packages}}",
+  "autogenApplied": "{count, plural, =1{1 app added} other{{count} apps added}}",
   "@autogenApplied": {"placeholders": {"count": {"type": "int"}}},
-  "autogenApplyConfirmTitle": "Apply generated packages?",
-  "autogenTargetRepository": "Target repository: {repo}",
-  "@autogenTargetRepository": {"placeholders": {"repo": {"type": "String"}}},
-  "autogenPackagesToWrite": "Packages to write:",
-  "autogenApplyAction": "Apply",
+  "autogenPackagesToWrite": "Apps to add:",
+  "autogenApplyAction": "Add",
   "autogenSkipCovered": "Already provided by {repo}. You can track that app instead.",
   "@autogenSkipCovered": {"placeholders": {"repo": {"type": "String"}}},
-  "autogenSkipCoveredUnknown": "Already provided by another repository. You can track that app instead.",
+  "autogenSkipCoveredUnknown": "Already provided by another source. You can track that app instead.",
   "autogenSkipOther": "Skipped",
   "autogenOpenExisting": "Open",
   "autogenTrackFailed": "Could not track this app. Try again.",
   "fdroidRefreshNeedsPermission": "Refreshing the F-Droid catalog needs permission to use F-Droid and connect to f-droid.org.",
   "autogenCandidatesTitle": "Apps you can add",
   "webSignInTitle": "Sign in to UpgradeAll",
-  "webSignInBody": "Enter the access token configured on this getter server.",
+  "webSignInBody": "Enter the access token set on this server.",
   "webSignInTokenLabel": "Access token",
   "webSignInTokenHint": "Paste your server token",
   "webSignInTokenRequired": "Please enter the server access token.",
@@ -1688,26 +1641,20 @@
       }
     }
   },
-  "webStaleDataTitle": "Showing cached data",
-  "webStaleDataBody": "Could not refresh from server: {error}",
-  "@webStaleDataBody": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "webStaleDataTitle": "Showing saved data",
+  "webStaleDataBody": "Could not refresh from the server. Tap to try again. {error}",
+  "@webStaleDataBody": {"placeholders": {"error": {"type": "String"}}},
   "webRetryAction": "Retry",
-  "webSignInUnauthorized": "Invalid token. Check GETTER_RPC_TOKEN on the server.",
-  "webSignInForbidden": "Access denied by the server IP allowlist.",
+  "webSignInUnauthorized": "That token was not accepted. Check the access token set on the server.",
+  "webSignInForbidden": "This server does not allow connections from your network address.",
   "backupConfirmTitle": "Restore backup?",
-  "backupConfirmBody": "{source} contains {count} files{created}.\n\nRestoring overwrites the matching getter configuration files on this device. Files not in the backup are kept.",
+  "backupConfirmBody": "{source} contains {count} files{created}.\n\nRestoring overwrites the matching settings files on this device. Files not in the backup are kept.",
   "@backupConfirmBody": {"placeholders": {"source": {"type": "String"}, "count": {"type": "int"}, "created": {"type": "String"}}},
   "backupConfirmCreated": " (created {date})",
   "@backupConfirmCreated": {"placeholders": {"date": {"type": "String"}}},
   "backupConfirmLocalRecipes": "Local or generated package files: {count}",
   "@backupConfirmLocalRecipes": {"placeholders": {"count": {"type": "int"}}},
-  "backupConfirmScriptsWarning": "Warning: this backup includes scripts or hooks that can run inside getter:",
+  "backupConfirmScriptsWarning": "Warning: this backup includes scripts that can run inside UpgradeAll:",
   "backupConfirmPermissions": "Permission grants in this backup ({count}):",
   "@backupConfirmPermissions": {"placeholders": {"count": {"type": "int"}}},
   "backupConfirmRestorePermissions": "Also restore these permission grants",
@@ -1781,6 +1728,20 @@
   "updateCheckNoCandidates": "No downloadable version found",
   "permissionsRequiredCount": "{count} permissions required",
   "@permissionsRequiredCount": {"placeholders": {"count": {"type": "int"}}},
-  "detailPermissionCheckError": "Permissions required before checking: {permissions}. Tap the banner below to allow.",
-  "@detailPermissionCheckError": {"placeholders": {"permissions": {"type": "String"}}}
+  "submittedTask": "Added to your tasks.",
+  "permissionsGranted": "Permissions allowed",
+  "updateChecksFailed": "Could not check {failed} of {total} apps. {detail}",
+  "@updateChecksFailed": {"placeholders": {"failed": {"type": "int"}, "total": {"type": "int"}, "detail": {"type": "String"}}},
+  "installAvailability": "Other ways to install",
+  "httpTimeoutTitle": "Request timeout",
+  "httpTimeoutBody": "How long to wait for a source to answer. Try 60 seconds on a slow connection.",
+  "httpTimeoutUnit": "s",
+  "httpTimeoutInvalid": "At least 1",
+  "httpTimeoutSeconds": "{seconds} s",
+  "@httpTimeoutSeconds": {"placeholders": {"seconds": {"type": "int"}}},
+  "sourcesAccess": "Permissions & devices",
+  "webdavSaveFailed": "Could not save the WebDAV settings.",
+  "webSignInUnreachable": "Could not reach the server. Check that it is running and try again.",
+  "autogenPasteUrlBody": "Fill in the form from a GitHub or GitLab link",
+  "addPackageUnknownBody": "Check the link, or add the app another way below."
 }

@@ -18,6 +18,7 @@ import '../../shared/expressive_progress.dart';
 import '../../shared/launch_logo.dart';
 import '../../shared/package_display.dart';
 import '../../shared/package_platform.dart';
+import '../../shared/page_layout.dart';
 import '../../shared/permission_required.dart';
 import '../../shared/ui_labels.dart';
 import '../../shared/update_eligibility.dart';
@@ -27,7 +28,6 @@ import '../onboarding/fresh_install_setup_page.dart';
 import '../discover/discover_page.dart';
 import '../onboarding/migration_page.dart';
 import '../package_detail/package_detail_page.dart';
-
 import '../sources/permission_grant_sheet.dart';
 import 'update_selection.dart';
 
@@ -62,16 +62,14 @@ class _UpdatesPageState extends State<UpdatesPage> {
       ShellScope.read(context).reloadSnapshot();
       if (summary.errors.isNotEmpty) {
         final l10n = AppLocalizations.of(context);
-        final first = summary.errors.entries.first;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              [
-                l10n.failed,
-                '(${summary.errors.length}/${apps.length}):',
-                '${first.key}:',
-                first.value.toString(),
-              ].join(' '),
+              l10n.updateChecksFailed(
+                summary.errors.length,
+                apps.length,
+                _checkErrorText(l10n, '${summary.errors.values.first}'),
+              ),
             ),
           ),
         );
@@ -80,6 +78,11 @@ class _UpdatesPageState extends State<UpdatesPage> {
       if (mounted) setState(() => _webChecking = false);
     }
   }
+
+  static String _checkErrorText(AppLocalizations l10n, String raw) =>
+      isPermissionRequiredText(raw)
+      ? humanizePermissionRequiredText(raw, l10n)
+      : userFacingDetail(l10n, raw);
 
   @override
   void dispose() {
@@ -295,6 +298,9 @@ class _UpdatesPageState extends State<UpdatesPage> {
                 ),
               ],
             );
+            final startupProblems = startupProblemDiagnostics(
+              data?.diagnostics ?? const <GetterDiagnostic>[],
+            );
             // Keep the empty state while a rebuild refreshes existing data.
             final showEmpty =
                 (snap.connectionState == ConnectionState.done ||
@@ -309,8 +315,30 @@ class _UpdatesPageState extends State<UpdatesPage> {
                 body: SafeSystemInsets(
                   child: CustomScrollView(
                     slivers: <Widget>[
-                      if (selecting)
+                      if (menu)
                         SliverAppBar(
+                          key: selecting ? AppKeys.selectionBar : null,
+                          leading: selecting
+                              ? IconButton(
+                                  key: AppKeys.cancelSelection,
+                                  tooltip: l10n.cancelSelection,
+                                  icon: const Icon(Icons.close),
+                                  onPressed: _selection.exit,
+                                )
+                              : null,
+                          actions: selecting
+                              ? <Widget>[
+                                  if (manual)
+                                    IconButton(
+                                      tooltip: l10n.selectAll,
+                                      onPressed: selectAll,
+                                      icon: const Icon(Icons.select_all),
+                                    ),
+                                ]
+                              : actions,
+                        )
+                      else if (selecting)
+                        SliverPageAppBar(
                           key: AppKeys.selectionBar,
                           leading: IconButton(
                             key: AppKeys.cancelSelection,
@@ -318,32 +346,21 @@ class _UpdatesPageState extends State<UpdatesPage> {
                             icon: const Icon(Icons.close),
                             onPressed: _selection.exit,
                           ),
-                          title: menu
-                              ? null
-                              : Text(
-                                  _selection.mode == SelectionMode.updateAll
-                                      ? l10n.updateAll
-                                      : l10n.selectedCount(manualCount),
-                                ),
+                          title: _selection.mode == SelectionMode.updateAll
+                              ? l10n.updateAll
+                              : l10n.selectedCount(manualCount),
                           actions: <Widget>[
-                            if (manual && !menu)
+                            if (manual)
                               TextButton(
                                 onPressed: selectAll,
                                 child: Text(l10n.selectAll),
                               ),
-                            if (manual && menu)
-                              IconButton(
-                                tooltip: l10n.selectAll,
-                                onPressed: selectAll,
-                                icon: const Icon(Icons.select_all),
-                              ),
+                            const SizedBox(width: 4),
                           ],
                         )
-                      else if (menu)
-                        SliverAppBar(actions: actions)
                       else
-                        SliverAppBar.medium(
-                          title: Text(l10n.navUpdates),
+                        SliverPageAppBar(
+                          title: l10n.navUpdates,
                           actions: actions,
                         ),
                       if (menu && manual)
@@ -397,21 +414,6 @@ class _UpdatesPageState extends State<UpdatesPage> {
                           ),
                         ),
                       ),
-                      if (staleError != null && data != null)
-                        SliverToBoxAdapter(
-                          child: ReadableWidth(
-                            child: _BannerCard(
-                              key: const ValueKey<String>('web-stale-banner'),
-                              icon: Icons.cloud_off_outlined,
-                              title: l10n.webStaleDataTitle,
-                              body: l10n.webStaleDataBody(
-                                staleError.toString(),
-                              ),
-                              onTap: shell.reloadSnapshot,
-                              emphasized: true,
-                            ),
-                          ),
-                        ),
                       if (showEmpty)
                         SliverToBoxAdapter(
                           child: ReadableWidth(
@@ -488,6 +490,53 @@ class _UpdatesPageState extends State<UpdatesPage> {
                       SliverToBoxAdapter(
                         child: ReadableWidth(
                           child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              for (final banner in <Widget>[
+                                if (staleError != null && data != null)
+                                  NoticeCard(
+                                    key: const ValueKey<String>(
+                                      'web-stale-banner',
+                                    ),
+                                    icon: Icons.cloud_off_outlined,
+                                    title: l10n.webStaleDataTitle,
+                                    body: l10n.webStaleDataBody(
+                                      userFacingDetail(l10n, '$staleError'),
+                                    ),
+                                    onTap: shell.reloadSnapshot,
+                                    tone: StatusTone.tertiary,
+                                  ),
+                                if (data?.setup.needsPackageSetup ?? false)
+                                  NoticeCard(
+                                    key: AppKeys.openFreshInstallSetup,
+                                    icon: Icons.auto_awesome,
+                                    title: l10n.setUpInstalledApps,
+                                    body: l10n.setUpInstalledAppsBody,
+                                    onTap: _openFreshInstallSetup,
+                                    tone: StatusTone.tertiary,
+                                  ),
+                                if (startupProblems.isNotEmpty)
+                                  NoticeCard(
+                                    icon: Icons.info_outline,
+                                    title: l10n.startupDiagnostics,
+                                    body: startupProblems
+                                        .map(
+                                          (d) => startupDiagnosticText(l10n, d),
+                                        )
+                                        .join('\n'),
+                                  ),
+                              ])
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: banner,
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      SliverToBoxAdapter(
+                        child: ReadableWidth(
+                          child: Column(
                             key: AppKeys.updatesList,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: <Widget>[
@@ -552,17 +601,25 @@ class _UpdatesPageState extends State<UpdatesPage> {
                                 tasksStore,
                               ),
                               if (upToDate.isNotEmpty)
-                                ExpansionTile(
-                                  shape: const Border(),
-                                  collapsedShape: const Border(),
-                                  title: Text(
-                                    l10n.showUpToDate(upToDate.length),
-                                  ),
-                                  children: _rows(
-                                    upToDate,
-                                    segments,
-                                    eligibility,
-                                    tasksStore,
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 20),
+                                  child: GroupedCard(
+                                    children: <Widget>[
+                                      ExpansionTile(
+                                        shape: const Border(),
+                                        collapsedShape: const Border(),
+                                        title: Text(
+                                          l10n.showUpToDate(upToDate.length),
+                                        ),
+                                        children: _rows(
+                                          upToDate,
+                                          segments,
+                                          eligibility,
+                                          tasksStore,
+                                          grouped: false,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               SizedBox(
@@ -575,34 +632,6 @@ class _UpdatesPageState extends State<UpdatesPage> {
                           ),
                         ),
                       ),
-                      if (data != null &&
-                          startupProblemDiagnostics(
-                            data.diagnostics,
-                          ).isNotEmpty)
-                        SliverToBoxAdapter(
-                          child: ReadableWidth(
-                            child: _BannerCard(
-                              icon: Icons.info_outline,
-                              title: l10n.startupDiagnostics,
-                              body: startupProblemDiagnostics(data.diagnostics)
-                                  .map((d) => startupDiagnosticText(l10n, d))
-                                  .join('\n'),
-                            ),
-                          ),
-                        ),
-                      if (data?.setup.needsPackageSetup ?? false)
-                        SliverToBoxAdapter(
-                          child: ReadableWidth(
-                            child: _BannerCard(
-                              key: AppKeys.openFreshInstallSetup,
-                              icon: Icons.auto_awesome,
-                              title: l10n.setUpInstalledApps,
-                              body: l10n.setUpInstalledAppsBody,
-                              onTap: _openFreshInstallSetup,
-                              emphasized: true,
-                            ),
-                          ),
-                        ),
                     ],
                   ),
                 ),
@@ -743,13 +772,15 @@ class _UpdatesPageState extends State<UpdatesPage> {
   }
 
   /// Rows of one section, segmented by device (local first, then remotes)
-  /// with dashed device-name dividers when remote endpoints exist.
+  /// with dashed device-name dividers when remote endpoints exist. Each
+  /// device's rows form one card unless [grouped] is false.
   List<Widget> _rows(
     List<AppSummary> apps,
     SegmentContext segments,
     UpdateEligibilityIndex eligibility,
     RuntimeTasksStore tasksStore, {
     Future<void> Function(List<PendingGrant> lines)? onAuthorize,
+    bool grouped = true,
   }) {
     final deviceSegments = groupByDevice(apps, segments);
     final widgets = <Widget>[];
@@ -757,8 +788,8 @@ class _UpdatesPageState extends State<UpdatesPage> {
       if (segments.hasRemoteHosts) {
         widgets.add(DeviceDivider(device: segment.device));
       }
-      for (final app in segment.items) {
-        widgets.add(
+      final rows = <Widget>[
+        for (final app in segment.items)
           UpdateRow(
             app: app,
             eligibility: eligibility.of(app),
@@ -768,7 +799,11 @@ class _UpdatesPageState extends State<UpdatesPage> {
             platformTag: segments.platformOf(app),
             onAuthorize: onAuthorize,
           ),
-        );
+      ];
+      if (grouped) {
+        widgets.add(GroupedCard(dividerIndent: 72, children: rows));
+      } else {
+        widgets.addAll(rows);
       }
     }
     return widgets;
@@ -975,40 +1010,4 @@ class _DeviceLine {
 
   final bool local;
   final String text;
-}
-
-class _BannerCard extends StatelessWidget {
-  const _BannerCard({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.body,
-    this.onTap,
-    this.emphasized = false,
-  });
-
-  final IconData icon;
-  final String title;
-  final String body;
-  final VoidCallback? onTap;
-  final bool emphasized;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Card(
-        color: emphasized ? scheme.tertiaryContainer : null,
-        clipBehavior: Clip.antiAlias,
-        child: ListTile(
-          leading: narrowWindow(context) ? null : Icon(icon),
-          title: Text(title),
-          subtitle: Text(body),
-          trailing: onTap == null ? null : const Icon(Icons.chevron_right),
-          onTap: onTap,
-        ),
-      ),
-    );
-  }
 }

@@ -4,11 +4,13 @@ import '../../app/app_keys.dart';
 import '../../app/services.dart';
 import '../../data/source_permission_grants.dart';
 import '../sources/permission_grant_sheet.dart';
-import 'autogen_skipped_tile.dart';
+import 'autogen_results.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/user_facing_error.dart';
+import '../../shared/page_layout.dart';
 import '../../shared/ui_labels.dart';
+import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
 
 class InstalledAutogenScanPage extends StatefulWidget {
@@ -90,9 +92,13 @@ class _InstalledAutogenScanPageState extends State<InstalledAutogenScanPage> {
       await AppServices.of(context).grants.apply(lines);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('$error')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            userFacingDetail(AppLocalizations.of(context), '$error'),
+          ),
+        ),
+      );
       return;
     }
     if (!mounted) return;
@@ -154,11 +160,7 @@ class _InstalledAutogenScanPageState extends State<InstalledAutogenScanPage> {
   Future<void> _confirmAndApplyInstalledAutogen() async {
     final preview = _preview;
     if (preview == null) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => _InstalledAutogenApplyDialog(preview: preview),
-    );
-    if (confirmed != true || !mounted) return;
+    if (!await confirmAutogenApply(context, preview) || !mounted) return;
     await _applyInstalledAutogen(preview);
   }
 
@@ -213,306 +215,147 @@ class _InstalledAutogenScanPageState extends State<InstalledAutogenScanPage> {
   Widget build(BuildContext context) {
     final preview = _preview;
     final applyResult = _applyResult;
+    final refresh = _fdroidRefresh;
     final canUseBridge = widget.getter.supportsInstalledAutogen;
+    final idle = !_running && canUseBridge;
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       key: AppKeys.installedAutogenRoute,
-      appBar: AppBar(
-        title: Text(AppLocalizations.of(context).autogenInstalledSourceTitle),
+      appBar: PageAppBar(
+        title: Text(l10n.autogenInstalledSourceTitle),
+        maxContentWidth: kFormContentWidth,
       ),
       body: SafeSystemInsets(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: <Widget>[
-            ElevatedButton.icon(
-              key: AppKeys.previewInstalledAutogen,
-              onPressed: _running || !canUseBridge
-                  ? null
-                  : _previewInstalledAutogen,
-              icon: const Icon(Icons.manage_search),
-              label: Text(
-                _running ? l10n.autogenWorking : l10n.autogenPreviewInstalled,
-              ),
-            ),
-            const SizedBox(height: 8),
-            ElevatedButton.icon(
-              key: AppKeys.refreshDefaultFdroidCatalogCache,
-              onPressed: _running || !canUseBridge
-                  ? null
-                  : _refreshDefaultFdroidCatalogCache,
-              icon: const Icon(Icons.sync),
-              label: Text(
-                _running ? l10n.autogenWorking : l10n.autogenRefreshFdroid,
-              ),
-            ),
-            const SizedBox(height: 8),
-            ElevatedButton.icon(
-              key: AppKeys.previewInstalledFdroidAutogen,
-              onPressed: _running || !canUseBridge
-                  ? null
-                  : _previewInstalledFdroidAutogen,
-              icon: const Icon(Icons.apps_outage),
-              label: Text(
-                _running ? l10n.autogenWorking : l10n.autogenPreviewFdroid,
-              ),
-            ),
-            if (!canUseBridge)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Text(
-                  key: AppKeys.installedAutogenBridgeUnavailable,
-                  l10n.autogenBridgeUnavailable,
-                ),
-              ),
-            if (preview == null && _error == null)
-              Padding(
-                padding: const EdgeInsets.only(top: 16),
-                child: Text(
-                  key: AppKeys.installedAutogenReady,
-                  l10n.autogenReady,
-                ),
-              ),
-            if (_error != null && _fdroidMissingPermissions.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      key: AppKeys.installedAutogenError,
-                      l10n.fdroidRefreshNeedsPermission,
+        child: ReadableWidth(
+          maxWidth: kFormContentWidth,
+          child: ListView(
+            padding: const EdgeInsets.only(top: 8, bottom: 32),
+            children: <Widget>[
+              GroupedCard(
+                children: <Widget>[
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          key: canUseBridge
+                              ? AppKeys.installedAutogenReady
+                              : AppKeys.installedAutogenBridgeUnavailable,
+                          canUseBridge
+                              ? l10n.autogenInstalledSourceBody
+                              : l10n.autogenBridgeUnavailable,
+                        ),
+                        const SizedBox(height: 16),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: <Widget>[
+                            FilledButton.icon(
+                              key: AppKeys.previewInstalledAutogen,
+                              onPressed: idle ? _previewInstalledAutogen : null,
+                              icon: const Icon(Icons.manage_search),
+                              label: Text(l10n.autogenPreviewInstalled),
+                            ),
+                            OutlinedButton.icon(
+                              key: AppKeys.previewInstalledFdroidAutogen,
+                              onPressed: idle
+                                  ? _previewInstalledFdroidAutogen
+                                  : null,
+                              icon: const Icon(Icons.apps_outage),
+                              label: Text(l10n.autogenPreviewFdroid),
+                            ),
+                            TextButton.icon(
+                              key: AppKeys.refreshDefaultFdroidCatalogCache,
+                              onPressed: idle
+                                  ? _refreshDefaultFdroidCatalogCache
+                                  : null,
+                              icon: const Icon(Icons.sync),
+                              label: Text(l10n.autogenRefreshFdroid),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    FilledButton.tonalIcon(
-                      key: fdroidRefreshGrantKey,
-                      onPressed: _running
-                          ? null
-                          : _grantFdroidRefreshPermissions,
-                      icon: const Icon(Icons.shield_outlined),
-                      label: Text(l10n.grantAll),
-                    ),
-                  ],
-                ),
-              )
-            else if (_error != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 16),
-                child: Text(
-                  key: AppKeys.installedAutogenError,
-                  describeGetterError(_error!, l10n),
-                ),
+                  ),
+                ],
               ),
-            if (_fdroidRefresh != null) ...<Widget>[
-              const SizedBox(height: 16),
-              Text(
-                key: AppKeys.fdroidCatalogRefreshStatus,
-                l10n.autogenFdroidStatus(
-                  switch (_fdroidRefresh!.source) {
-                    'cache' => l10n.autogenSourceCache,
-                    'refreshed' => l10n.autogenSourceRefreshed,
-                    'stale' => l10n.autogenSourceStale,
-                    final other => other,
-                  },
-                  _fdroidRefresh!.appCount,
-                  _fdroidRefresh!.releaseCount,
-                ),
-              ),
-              if (_fdroidRefresh!.diagnostics.isNotEmpty) ...<Widget>[
-                const SizedBox(height: 8),
-                ListView.builder(
-                  key: AppKeys.fdroidCatalogRefreshDiagnosticsList,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: _fdroidRefresh!.diagnostics.length,
-                  itemBuilder: (context, index) {
-                    final diagnostic = _fdroidRefresh!.diagnostics[index];
-                    return ListTile(
-                      key: AppKeys.fdroidCatalogRefreshDiagnosticRow(index),
-                      title: Text(
-                        diagnostic.message.isNotEmpty
-                            ? appDiagnosticText(
-                                l10n,
-                                code: diagnostic.code,
-                                message: diagnostic.message,
-                              )
-                            : l10n.autogenDiagnostics,
-                      ),
-                    );
-                  },
-                ),
-              ],
-            ],
-            if (preview != null) ...<Widget>[
-              const SizedBox(height: 16),
-              Text(
-                key: AppKeys.installedAutogenPreview,
-                l10n.autogenSummary(
-                  preview.summary.candidateCount,
-                  preview.summary.skippedCount,
-                ),
-              ),
-              if (preview.scanStats != null)
+              if (_running)
                 Padding(
-                  padding: const EdgeInsets.only(top: 8),
+                  padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+                  child: Semantics(
+                    label: l10n.autogenWorking,
+                    child: const LinearProgressIndicator(),
+                  ),
+                ),
+              if (_error != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: _fdroidMissingPermissions.isNotEmpty
+                      ? NoticeCard(
+                          key: AppKeys.installedAutogenError,
+                          tone: StatusTone.tertiary,
+                          icon: Icons.shield_outlined,
+                          title: l10n.permissionRequiredGeneric,
+                          body: l10n.fdroidRefreshNeedsPermission,
+                          action: FilledButton(
+                            key: fdroidRefreshGrantKey,
+                            onPressed: _running
+                                ? null
+                                : _grantFdroidRefreshPermissions,
+                            child: Text(l10n.grantAll),
+                          ),
+                        )
+                      : NoticeCard(
+                          key: AppKeys.installedAutogenError,
+                          tone: StatusTone.error,
+                          icon: Icons.error_outline,
+                          title: l10n.autogenFailed,
+                          body: describeGetterError(_error!, l10n),
+                        ),
+                ),
+              if (refresh != null) ...<Widget>[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
                   child: Text(
-                    key: AppKeys.installedAutogenScanStats,
-                    l10n.autogenScanStats(
-                      preview.scanStats!.totalSeen,
-                      preview.scanStats!.returned,
-                      preview.scanStats!.filteredSystem,
-                      preview.scanStats!.filteredSelf,
+                    key: AppKeys.fdroidCatalogRefreshStatus,
+                    l10n.autogenFdroidStatus(
+                      switch (refresh.source) {
+                        'cache' => l10n.autogenSourceCache,
+                        'refreshed' => l10n.autogenSourceRefreshed,
+                        'stale' => l10n.autogenSourceStale,
+                        final other => other,
+                      },
+                      refresh.appCount,
+                      refresh.releaseCount,
                     ),
                   ),
                 ),
-              const SizedBox(height: 16),
-              Text(
-                l10n.autogenCandidates,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              ListView.builder(
-                key: AppKeys.installedAutogenCandidatesList,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: preview.candidates.length,
-                itemBuilder: (context, index) {
-                  final candidate = preview.candidates[index];
-                  return ListTile(
-                    key: AppKeys.autogenCandidateRow(candidate.packageId),
-                    title: Text(candidate.displayName),
-                    subtitle: Text(candidate.packageId),
-                  );
-                },
-              ),
-              if (preview.skipped.isNotEmpty) ...<Widget>[
-                const SizedBox(height: 16),
-                Text(
-                  l10n.autogenSkipped,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                ListView.builder(
-                  key: AppKeys.installedAutogenSkipsList,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: preview.skipped.length,
-                  itemBuilder: (context, index) {
-                    final skipped = preview.skipped[index];
-                    return AutogenSkippedTile(
-                      skipped: skipped,
-                      getter: widget.getter,
-                    );
-                  },
-                ),
-              ],
-              if (preview.diagnostics.isNotEmpty) ...<Widget>[
-                const SizedBox(height: 16),
-                Text(
-                  l10n.autogenDiagnostics,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                ListView.builder(
-                  key: AppKeys.installedAutogenDiagnosticsList,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: preview.diagnostics.length,
-                  itemBuilder: (context, index) {
-                    final diagnostic = preview.diagnostics[index];
-                    return ListTile(
-                      key: AppKeys.autogenDiagnosticRow(index),
-                      title: Text(
-                        diagnostic.message.isNotEmpty
-                            ? appDiagnosticText(
-                                l10n,
-                                code: diagnostic.code,
-                                message: diagnostic.message,
-                              )
-                            : l10n.autogenDiagnostics,
+                GroupedCard(
+                  key: AppKeys.fdroidCatalogRefreshDiagnosticsList,
+                  dividerIndent: 16,
+                  children: <Widget>[
+                    for (final (i, diagnostic) in refresh.diagnostics.indexed)
+                      AutogenDiagnosticTile(
+                        key: AppKeys.fdroidCatalogRefreshDiagnosticRow(i),
+                        code: diagnostic.code,
+                        message: diagnostic.message,
                       ),
-                    );
-                  },
+                  ],
                 ),
               ],
-              const SizedBox(height: 16),
-              ElevatedButton.icon(
-                key: AppKeys.applyInstalledAutogen,
-                onPressed: _running || preview.candidates.isEmpty
-                    ? null
-                    : _confirmAndApplyInstalledAutogen,
-                icon: const Icon(Icons.check),
-                label: Text(l10n.autogenApplyAll),
-              ),
+              if (preview != null)
+                AutogenPreviewSection(
+                  preview: preview,
+                  getter: widget.getter,
+                  onApply: _running ? null : _confirmAndApplyInstalledAutogen,
+                ),
+              if (applyResult != null)
+                AutogenAppliedSection(result: applyResult),
             ],
-            if (applyResult != null) ...<Widget>[
-              const SizedBox(height: 16),
-              Text(
-                key: AppKeys.installedAutogenApplied,
-                l10n.autogenApplied(applyResult.appliedCount),
-              ),
-              ListView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: applyResult.applied.length,
-                itemBuilder: (context, index) {
-                  final applied = applyResult.applied[index];
-                  return ListTile(
-                    key: AppKeys.autogenAppliedRow(applied.packageId),
-                    title: Text(applied.packageId),
-                    subtitle: null,
-                  );
-                },
-              ),
-            ],
-          ],
+          ),
         ),
       ),
-    );
-  }
-}
-
-class _InstalledAutogenApplyDialog extends StatelessWidget {
-  const _InstalledAutogenApplyDialog({required this.preview});
-
-  final InstalledAutogenPreview preview;
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      key: AppKeys.installedAutogenConfirmDialog,
-      title: Text(AppLocalizations.of(context).autogenConfirmTitle),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              AppLocalizations.of(
-                context,
-              ).autogenTargetRepo(preview.targetRepoId),
-            ),
-            const SizedBox(height: 12),
-            Text(AppLocalizations.of(context).autogenPackagesToWrite),
-            const SizedBox(height: 8),
-            ...preview.candidates.map(
-              (candidate) => Padding(
-                key: AppKeys.autogenConfirmCandidateRow(candidate.packageId),
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text(candidate.packageId),
-              ),
-            ),
-          ],
-        ),
-      ),
-      actions: <Widget>[
-        TextButton(
-          key: AppKeys.cancelInstalledAutogenApply,
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
-        ),
-        FilledButton(
-          key: AppKeys.confirmInstalledAutogenApply,
-          onPressed: () => Navigator.of(context).pop(true),
-          child: Text(AppLocalizations.of(context).apply),
-        ),
-      ],
     );
   }
 }

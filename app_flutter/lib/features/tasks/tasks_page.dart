@@ -11,6 +11,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../shared/download_speed_estimator.dart';
 import '../../shared/expressive_progress.dart';
 import '../../shared/package_display.dart';
+import '../../shared/page_layout.dart';
 import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
@@ -337,9 +338,9 @@ class _TasksPageState extends State<TasksPage> {
       key: AppKeys.downloadsRoute,
       appBar: menu
           ? null
-          : AppBar(
+          : PageAppBar(
+              topLevel: true,
               title: Text(l10n.navTasks),
-              titleTextStyle: topLevelTitleTextStyle(context),
               actions: shellAppBarActions(context, leading: [clean]),
             ),
       body: SafeSystemInsets(
@@ -352,7 +353,7 @@ class _TasksPageState extends State<TasksPage> {
                 icon: Icons.cloud_off,
                 textKey: AppKeys.downloadsEmpty,
                 title: l10n.tasksUnavailable,
-                body: '${store.error}',
+                body: userFacingDetail(l10n, '${store.error}'),
               );
             }
             final tasks = store.tasks;
@@ -483,7 +484,7 @@ class _TaskCard extends StatelessWidget {
       child: Card(
         key: AppKeys.downloadTaskRow(task.taskId),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[

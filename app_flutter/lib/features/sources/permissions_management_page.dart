@@ -4,6 +4,8 @@ import '../../app/app_keys.dart';
 import '../../app/services.dart';
 import '../../data/source_permission_grants.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/page_layout.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
 import 'permission_grant_sheet.dart';
@@ -37,9 +39,13 @@ class _PermissionsManagementPageState extends State<PermissionsManagementPage> {
       if (mounted) ShellScope.maybeRead(context)?.reloadSnapshot();
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('$error')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            userFacingDetail(AppLocalizations.of(context), '$error'),
+          ),
+        ),
+      );
     }
   }
 
@@ -68,151 +74,121 @@ class _PermissionsManagementPageState extends State<PermissionsManagementPage> {
     final grants = AppServices.of(context).grants;
     return Scaffold(
       key: AppKeys.permissionsRoute,
-      appBar: AppBar(title: Text(l10n.permissionsTitle)),
-      body: ReadableWidth(
-        child: FutureBuilder<void>(
-          future: _catalog,
-          builder: (context, catalog) {
-            if (catalog.connectionState != ConnectionState.done) {
-              return const StateView.loading();
-            }
-            return ListenableBuilder(
-              listenable: grants,
-              builder: (context, _) {
-                final global = grants.globalPermissions;
-                final profiles = grants.profiles;
-                final pendingAll = grants.pendingAllGrants();
-                final builtinPending = grants.builtinProfiles
-                    .where((profile) => profile.pending(grants).isNotEmpty)
-                    .toList(growable: false);
-                return SingleChildScrollView(
-                  padding: const EdgeInsets.only(bottom: 32),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                        child: Text(
-                          l10n.permissionsIntro,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                      if (pendingAll.isNotEmpty)
+      appBar: PageAppBar(title: Text(l10n.permissionsTitle)),
+      body: SafeSystemInsets(
+        child: ReadableWidth(
+          child: FutureBuilder<void>(
+            future: _catalog,
+            builder: (context, catalog) {
+              if (catalog.connectionState != ConnectionState.done) {
+                return const StateView.loading();
+              }
+              return ListenableBuilder(
+                listenable: grants,
+                builder: (context, _) {
+                  final global = grants.globalPermissions;
+                  final profiles = grants.profiles;
+                  final pendingAll = grants.pendingAllGrants();
+                  final builtinPending = grants.builtinProfiles
+                      .where((profile) => profile.pending(grants).isNotEmpty)
+                      .toList(growable: false);
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.only(bottom: 32),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                          child: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: FilledButton(
-                              key: AppKeys.grantAllPermissions,
-                              onPressed: () => _confirmAndApply(pendingAll),
-                              child: Text(l10n.grantAllPending),
+                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                          child: Text(
+                            l10n.permissionsIntro,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ),
-                      if (builtinPending.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                          child: Card(
-                            color: theme.colorScheme.tertiaryContainer,
-                            child: Padding(
-                              padding: const EdgeInsets.all(16),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                        if (pendingAll.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 16),
+                            child: NoticeCard(
+                              tone: StatusTone.tertiary,
+                              icon: Icons.gpp_maybe_outlined,
+                              title: l10n.permissionsSummaryPending(
+                                grants.allPendingPermissionIds.length,
+                              ),
+                              action: Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
                                 children: <Widget>[
-                                  Text(
-                                    l10n.grantBuiltinSources,
-                                    style: theme.textTheme.titleMedium,
+                                  FilledButton(
+                                    key: AppKeys.grantAllPermissions,
+                                    onPressed: () =>
+                                        _confirmAndApply(pendingAll),
+                                    child: Text(l10n.grantAllPending),
                                   ),
-                                  const SizedBox(height: 4),
-                                  Text(l10n.builtinSourcesBody),
-                                  const SizedBox(height: 12),
-                                  Align(
-                                    alignment: AlignmentDirectional.centerEnd,
-                                    child: FilledButton.tonal(
+                                  if (builtinPending.isNotEmpty)
+                                    TextButton(
                                       key: AppKeys.grantBuiltinSources,
                                       onPressed: () => _confirmAndApply(
                                         grants.pendingForProfiles(
                                           builtinPending,
                                         ),
                                       ),
-                                      child: Text(l10n.grantAll),
+                                      child: Text(l10n.grantBuiltinSources),
                                     ),
-                                  ),
                                 ],
                               ),
                             ),
                           ),
-                        ),
-                      if (global.isEmpty && profiles.isEmpty)
-                        const Padding(
-                          padding: EdgeInsets.all(24),
-                          child: Center(child: _EmptyPermissions()),
-                        ),
-                      if (global.isNotEmpty) ...<Widget>[
-                        SectionHeader(l10n.permissionsScriptsSection),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Card(
-                            clipBehavior: Clip.antiAlias,
-                            child: Column(
-                              children: <Widget>[
-                                for (var i = 0; i < global.length; i++) ...[
-                                  if (i > 0)
-                                    const Divider(height: 1, indent: 16),
-                                  _GlobalPermissionTile(
-                                    record: global[i],
-                                    onGrant: () => _grantOne(
-                                      global[i].id,
-                                      l10n.permissionsScriptsSection,
-                                    ),
-                                    onRevoke: () => _run(
-                                      () =>
-                                          grants.revokePermission(global[i].id),
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
+                        if (global.isEmpty && profiles.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.all(24),
+                            child: Center(child: _EmptyPermissions()),
                           ),
-                        ),
-                      ],
-                      if (profiles.isNotEmpty) ...<Widget>[
-                        SectionHeader(
-                          l10n.permissionsSourcesSection,
-                          trailing: pendingAll.isEmpty
-                              ? null
-                              : TextButton(
-                                  key: AppKeys.grantAllPending,
-                                  onPressed: () => _confirmAndApply(pendingAll),
-                                  child: Text(l10n.grantAllPending),
+                        if (global.isNotEmpty) ...<Widget>[
+                          SectionHeader(l10n.permissionsScriptsSection),
+                          GroupedCard(
+                            children: <Widget>[
+                              for (final record in global)
+                                _GlobalPermissionTile(
+                                  record: record,
+                                  onGrant: () => _grantOne(
+                                    record.id,
+                                    l10n.permissionsScriptsSection,
+                                  ),
+                                  onRevoke: () => _run(
+                                    () => grants.revokePermission(record.id),
+                                  ),
                                 ),
-                        ),
-                        for (final profile in profiles)
-                          _SourcePermissionGroup(
-                            profile: profile,
-                            grants: grants,
-                            onGrantAll: () => _confirmAndApply(
-                              grants.pendingForProfiles(
-                                <SourcePermissionProfile>[profile],
-                              ),
-                            ),
-                            onRevoke: (id) => _run(
-                              () => grants.revokeSource(
-                                sourceId: profile.id,
-                                permissionId: id,
-                              ),
-                            ),
-                            onGrantOne: (id) => _grantOne(id, profile.name),
+                            ],
                           ),
+                        ],
+                        if (profiles.isNotEmpty) ...<Widget>[
+                          SectionHeader(l10n.permissionsSourcesSection),
+                          for (final profile in profiles)
+                            _SourcePermissionGroup(
+                              profile: profile,
+                              grants: grants,
+                              onGrantAll: () => _confirmAndApply(
+                                grants.pendingForProfiles(
+                                  <SourcePermissionProfile>[profile],
+                                ),
+                              ),
+                              onRevoke: (id) => _run(
+                                () => grants.revokeSource(
+                                  sourceId: profile.id,
+                                  permissionId: id,
+                                ),
+                              ),
+                              onGrantOne: (id) => _grantOne(id, profile.name),
+                            ),
+                        ],
                       ],
-                    ],
-                  ),
-                );
-              },
-            );
-          },
+                    ),
+                  );
+                },
+              );
+            },
+          ),
         ),
       ),
     );
@@ -309,7 +285,7 @@ class _SourcePermissionGroup extends StatelessWidget {
             child: Text(l10n.grantAll),
           );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: EdgeInsets.fromLTRB(narrow ? 4 : 16, 0, narrow ? 4 : 16, 12),
       child: Card(
         key: AppKeys.providerRow(profile.id),
         clipBehavior: Clip.antiAlias,
@@ -348,7 +324,7 @@ class _SourcePermissionGroup extends StatelessWidget {
                       ? IconButton(
                           key: AppKeys.revokeSourcePermission(profile.id, id),
                           tooltip: l10n.revokePermission(name),
-                          icon: const Icon(Icons.close),
+                          icon: const Icon(Icons.remove_circle_outline),
                           onPressed: () => onRevoke(id),
                         )
                       : TextButton(
@@ -357,7 +333,6 @@ class _SourcePermissionGroup extends StatelessWidget {
                           child: Text(l10n.permissionGrantAction),
                         );
                   return ListTile(
-                    dense: true,
                     leading: narrow
                         ? null
                         : Icon(

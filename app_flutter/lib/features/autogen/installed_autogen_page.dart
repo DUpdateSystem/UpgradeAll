@@ -9,6 +9,8 @@ import 'autogen_url_parser.dart';
 import 'forge_autogen_page.dart';
 import 'installed_autogen_scan_page.dart';
 import 'repository_existence_checker.dart';
+import '../../shared/page_layout.dart';
+import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
 
 typedef ClipboardTextReader = Future<String?> Function();
@@ -101,67 +103,65 @@ class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     return Scaffold(
       key: AppKeys.installedAutogenRoute,
-      appBar: AppBar(title: Text(l10n.autogenTitle)),
+      appBar: PageAppBar(
+        title: Text(l10n.autogenTitle),
+        maxContentWidth: kFormContentWidth,
+      ),
       body: SafeSystemInsets(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: ListView(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              children: <Widget>[
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                  child: FilledButton.tonalIcon(
+        child: ReadableWidth(
+          maxWidth: kFormContentWidth,
+          child: ListView(
+            padding: const EdgeInsets.only(top: 8, bottom: 32),
+            children: <Widget>[
+              GroupedCard(
+                children: <Widget>[
+                  ListTile(
                     key: AppKeys.autogenPasteUrl,
-                    onPressed: () => _pasteUrl(context),
-                    icon: const Icon(Icons.content_paste_go),
-                    label: Text(l10n.autogenPasteUrlQuickFill),
+                    leading: const Icon(Icons.content_paste_go),
+                    title: Text(l10n.autogenPasteUrlQuickFill),
+                    subtitle: Text(l10n.autogenPasteUrlBody),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _pasteUrl(context),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                  child: Text(
-                    l10n.autogenSupportedSources,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: theme.colorScheme.primary,
+                ],
+              ),
+              SectionHeader(l10n.autogenSupportedSources),
+              GroupedCard(
+                children: <Widget>[
+                  ListTile(
+                    key: AppKeys.autogenSourceGithub,
+                    leading: const Icon(Icons.code),
+                    title: Text(l10n.autogenGithubSource),
+                    subtitle: Text(l10n.autogenForgeSourceBody('GitHub')),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _openForge(context, AutogenForge.github),
+                  ),
+                  ListTile(
+                    key: AppKeys.autogenSourceGitlab,
+                    leading: const Icon(Icons.source_outlined),
+                    title: Text(l10n.autogenGitlabSource),
+                    subtitle: Text(l10n.autogenForgeSourceBody('GitLab')),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _openForge(context, AutogenForge.gitlab),
+                  ),
+                  ListTile(
+                    key: AppKeys.autogenSourceInstalled,
+                    leading: const Icon(Icons.manage_search),
+                    title: Text(l10n.autogenInstalledSourceTitle),
+                    subtitle: Text(l10n.autogenInstalledSourceBody),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            InstalledAutogenScanPage(getter: widget.getter),
+                      ),
                     ),
                   ),
-                ),
-                ListTile(
-                  key: AppKeys.autogenSourceGithub,
-                  leading: const Icon(Icons.code),
-                  title: Text(l10n.autogenGithubSource),
-                  subtitle: Text(l10n.autogenForgeSourceBody('GitHub')),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => _openForge(context, AutogenForge.github),
-                ),
-                ListTile(
-                  key: AppKeys.autogenSourceGitlab,
-                  leading: const Icon(Icons.source_outlined),
-                  title: Text(l10n.autogenGitlabSource),
-                  subtitle: Text(l10n.autogenForgeSourceBody('GitLab')),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => _openForge(context, AutogenForge.gitlab),
-                ),
-                const Divider(),
-                ListTile(
-                  key: AppKeys.autogenSourceInstalled,
-                  leading: const Icon(Icons.manage_search),
-                  title: Text(l10n.autogenInstalledSourceTitle),
-                  subtitle: Text(l10n.autogenInstalledSourceBody),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push<void>(
-                    MaterialPageRoute<void>(
-                      builder: (_) =>
-                          InstalledAutogenScanPage(getter: widget.getter),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+                ],
+              ),
+            ],
           ),
         ),
       ),

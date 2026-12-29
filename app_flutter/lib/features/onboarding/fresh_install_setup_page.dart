@@ -5,9 +5,11 @@ import '../../app/services.dart';
 import '../../data/source_permission_grants.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/page_layout.dart';
 import '../../shared/ui_labels.dart';
-import '../sources/permission_grant_sheet.dart';
+import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
+import '../sources/permission_grant_sheet.dart';
 
 class FreshInstallSetupPage extends StatefulWidget {
   const FreshInstallSetupPage({super.key, required this.getter});
@@ -56,27 +58,23 @@ class _FreshInstallSetupPageState extends State<FreshInstallSetupPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(AppLocalizations.of(context).setupInstalledTitle),
-      ),
+      appBar: PageAppBar(title: Text(l10n.setupInstalledTitle)),
       body: SafeSystemInsets(
         child: FutureBuilder<FreshInstallSetupPreview>(
           future: _preview,
           builder: (context, snapshot) {
             if (snapshot.hasError) {
-              return Center(
-                child: Text(
-                  AppLocalizations.of(
-                    context,
-                  ).setupPreviewUnavailable('${snapshot.error}'),
+              return StateView(
+                icon: Icons.error_outline,
+                title: l10n.setupPreviewUnavailable(
+                  userFacingDetail(l10n, '${snapshot.error}'),
                 ),
               );
             }
             final preview = snapshot.data;
-            if (preview == null) {
-              return const Center(child: CircularProgressIndicator());
-            }
+            if (preview == null) return const StateView.loading();
             final fdroid = preview.candidates
                 .where((candidate) => candidate.category == 'fdroid')
                 .toList(growable: false);
@@ -85,60 +83,71 @@ class _FreshInstallSetupPageState extends State<FreshInstallSetupPage> {
                   (candidate) => candidate.category == 'installed_fallback',
                 )
                 .toList(growable: false);
-            return ListView(
-              padding: const EdgeInsets.all(16),
-              children: <Widget>[
-                _BuiltinSetupGrant(catalog: _catalog),
-                if (_applyError != null)
-                  ListTile(
-                    leading: const Icon(Icons.error_outline),
-                    title: Text(
-                      AppLocalizations.of(context).setupApplyFailed(
-                        userFacingDetail(
-                          AppLocalizations.of(context),
-                          _applyError!,
+            return ReadableWidth(
+              child: ListView(
+                padding: const EdgeInsets.only(top: 8, bottom: 32),
+                children: <Widget>[
+                  _BuiltinSetupGrant(catalog: _catalog),
+                  if (_applyError != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: NoticeCard(
+                        tone: StatusTone.error,
+                        icon: Icons.error_outline,
+                        title: l10n.setupApplyFailed(
+                          userFacingDetail(l10n, _applyError!),
                         ),
                       ),
                     ),
-                  ),
-                for (final diagnostic in preview.diagnostics)
-                  ListTile(
-                    leading: const Icon(Icons.info_outline),
-                    title: Text(
-                      appDiagnosticText(
-                        AppLocalizations.of(context),
-                        code: diagnostic.code,
-                        message: diagnostic.message,
+                  if (preview.diagnostics.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: GroupedCard(
+                        children: <Widget>[
+                          for (final diagnostic in preview.diagnostics)
+                            ListTile(
+                              leading: const Icon(Icons.info_outline),
+                              title: Text(
+                                appDiagnosticText(
+                                  l10n,
+                                  code: diagnostic.code,
+                                  message: diagnostic.message,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  if (fdroid.isNotEmpty) ...<Widget>[
+                    const SectionHeader('F-Droid'),
+                    GroupedCard(
+                      dividerIndent: 16,
+                      children: <Widget>[...fdroid.map(_candidateTile)],
+                    ),
+                  ],
+                  if (fallback.isNotEmpty) ...<Widget>[
+                    SectionHeader(l10n.setupInstalledFallback),
+                    GroupedCard(
+                      dividerIndent: 16,
+                      children: <Widget>[...fallback.map(_candidateTile)],
+                    ),
+                  ],
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+                    child: FilledButton(
+                      key: AppKeys.applyFreshInstallSetup,
+                      onPressed: _applying || _selected.isEmpty
+                          ? null
+                          : () => _apply(preview),
+                      child: Text(
+                        _applying
+                            ? l10n.setupApplying
+                            : l10n.setupTrackSelected,
                       ),
                     ),
                   ),
-                if (fdroid.isNotEmpty) ...<Widget>[
-                  const Text(
-                    'F-Droid',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  ...fdroid.map(_candidateTile),
                 ],
-                if (fallback.isNotEmpty) ...<Widget>[
-                  Text(
-                    AppLocalizations.of(context).setupInstalledFallback,
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  ...fallback.map(_candidateTile),
-                ],
-                const SizedBox(height: 16),
-                FilledButton(
-                  key: AppKeys.applyFreshInstallSetup,
-                  onPressed: _applying || _selected.isEmpty
-                      ? null
-                      : () => _apply(preview),
-                  child: Text(
-                    _applying
-                        ? AppLocalizations.of(context).setupApplying
-                        : AppLocalizations.of(context).setupTrackSelected,
-                  ),
-                ),
-              ],
+              ),
             );
           },
         ),
@@ -188,57 +197,38 @@ class _BuiltinSetupGrant extends StatelessWidget {
                 .where((profile) => profile.pending(grants).isNotEmpty)
                 .toList(growable: false);
             if (builtin.isEmpty) return const SizedBox.shrink();
-            return Card(
-              margin: const EdgeInsets.only(bottom: 16),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      l10n.grantBuiltinSources,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(l10n.builtinSourcesBody),
-                    const SizedBox(height: 8),
-                    for (final profile in builtin)
-                      Text(
-                        '${profile.name}: ${profile.pending(grants).map((id) => permissionDisplayName(id, l10n)).join(', ')}',
+            return NoticeCard(
+              tone: StatusTone.tertiary,
+              icon: Icons.shield_outlined,
+              title: l10n.grantBuiltinSources,
+              body: <String>[
+                l10n.builtinSourcesBody,
+                for (final profile in builtin)
+                  '• ${profile.name}: ${profile.pending(grants).map((id) => permissionDisplayName(id, l10n)).join(', ')}',
+              ].join('\n'),
+              action: FilledButton(
+                key: AppKeys.grantBuiltinSources,
+                onPressed: () async {
+                  final lines = grants.pendingForProfiles(builtin);
+                  final ok = await confirmPermissionGrants(context, lines);
+                  if (!ok || !context.mounted) return;
+                  try {
+                    await grants.apply(lines);
+                  } catch (error) {
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          userFacingDetail(
+                            AppLocalizations.of(context),
+                            '$error',
+                          ),
+                        ),
                       ),
-                    const SizedBox(height: 12),
-                    Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: FilledButton(
-                        key: AppKeys.grantBuiltinSources,
-                        onPressed: () async {
-                          final lines = grants.pendingForProfiles(builtin);
-                          final ok = await confirmPermissionGrants(
-                            context,
-                            lines,
-                          );
-                          if (!ok || !context.mounted) return;
-                          try {
-                            await grants.apply(lines);
-                          } catch (error) {
-                            if (!context.mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  userFacingDetail(
-                                    AppLocalizations.of(context),
-                                    '$error',
-                                  ),
-                                ),
-                              ),
-                            );
-                          }
-                        },
-                        child: Text(l10n.grantAll),
-                      ),
-                    ),
-                  ],
-                ),
+                    );
+                  }
+                },
+                child: Text(l10n.grantAll),
               ),
             );
           },

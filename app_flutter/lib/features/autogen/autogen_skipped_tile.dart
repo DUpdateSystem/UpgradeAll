@@ -145,7 +145,6 @@ class _AutogenSkippedTileState extends State<AutogenSkippedTile> {
     // lazy ListView keep the same content below the skipped rows.
     return ListTile(
       key: AppKeys.autogenSkipRow(skipped.packageId),
-      contentPadding: EdgeInsets.zero,
       title: Text(skipped.packageId),
       subtitle: Text(autogenSkipReasonText(l10n, skipped)),
       trailing: !_covered

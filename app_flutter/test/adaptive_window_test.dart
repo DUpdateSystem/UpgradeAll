@@ -281,7 +281,7 @@ void main() {
         await _tap(tester, AppKeys.taskAction('task-1', 'cancel'));
         await menu(AppKeys.openRepositories);
         await _tap(tester, AppKeys.sourcesDevicesRow);
-        await _tapFinder(tester, find.widgetWithText(TextButton, '添加设备'));
+        await _tap(tester, AppKeys.addDevice);
         expect(find.byKey(AppKeys.deviceNameField), findsOneWidget);
         await _tap(tester, AppKeys.deviceDialogSave);
         await tester.binding.handlePopRoute();
@@ -338,10 +338,14 @@ void main() {
       ]) {
         await _resize(tester, size);
         expect(find.byKey(AppKeys.checkPackageUpdate(_id)), findsOneWidget);
+        // Compact: bottom bar. Medium/expanded: rail. Large: labelled sidebar.
         expect(
           find.byType(NavigationRail),
-          size.width >= 600 ? findsOneWidget : findsNothing,
+          size.width >= 600 && size.width < 1200
+              ? findsOneWidget
+              : findsNothing,
         );
+        expect(find.byKey(AppKeys.shellNavigation), findsOneWidget);
         expect(
           find.byKey(AppKeys.appsList),
           size.width >= 840 ? findsOneWidget : findsNothing,

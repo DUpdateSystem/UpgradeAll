@@ -39,7 +39,7 @@ String appSummaryLine(AppSummary app, AppLocalizations l10n) =>
 
 String repositoryDisplayName(String id, AppLocalizations l10n) => switch (id) {
   'local' => l10n.repositoryLocal,
-  'official' => l10n.repositoryOfficial,
+  'upgradeall-official' || 'official' => l10n.repositoryOfficial,
   'autogen' => l10n.repositoryAutogen,
   _ => l10n.repositoryOther,
 };
@@ -246,17 +246,20 @@ String? formatTransferMetrics({
 
 /// Status and phase labels for a task card, without repeats.
 ///
-/// A finished download waiting for install confirmation is still `running`,
-/// which would read as "Downloading", so only the confirmation state is
-/// shown. When the status and the phase read the same (for example both
+/// A task that is installing or waiting for install confirmation is still
+/// `running`, which would read as "Downloading", so only the phase is shown. When the status and the phase read the same (for example both
 /// "Done"), the label is shown once.
 List<String> taskStateLabels(AppLocalizations l10n, RuntimeTaskSnapshot task) {
-  final waitingForInstall =
+  final pastDownload =
       task.status == 'running' &&
-      (task.phase.category == 'waiting_user' ||
-          task.phase.category == 'waiting_for_user');
+      const <String>{
+        'install',
+        'installing',
+        'waiting_user',
+        'waiting_for_user',
+      }.contains(task.phase.category);
   final phase = taskStatusLabel(l10n, task.phase.category);
-  if (waitingForInstall) return <String>[phase];
+  if (pastDownload) return <String>[phase];
   final status = taskStatusLabel(l10n, task.status);
   if (status == phase) return <String>[status];
   return <String>[status, phase];

@@ -5,6 +5,8 @@ import '../app/theme.dart';
 import '../data/getter_rpc.dart';
 import '../data/remote_getter_rpc.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../shared/ui_labels.dart';
+import '../shared/upgradeall_logo.dart';
 import 'web_cjk_font.dart';
 import 'web_getter_adapter.dart';
 import 'web_storage.dart';
@@ -222,7 +224,10 @@ class _WebSignInPage extends StatelessWidget {
     final resolvedError = switch (errorMessage) {
       null => null,
       'empty' => l10n.webSignInTokenRequired,
-      _ => errorMessage,
+      'unauthorized' => l10n.webSignInUnauthorized,
+      'forbidden' => l10n.webSignInForbidden,
+      'unreachable' => l10n.webSignInUnreachable,
+      final detail => userFacingDetail(l10n, detail),
     };
 
     return Scaffold(
@@ -241,12 +246,8 @@ class _WebSignInPage extends StatelessWidget {
                     children: <Widget>[
                       Row(
                         children: <Widget>[
-                          Icon(
-                            Icons.system_update_alt,
-                            size: 32,
-                            color: scheme.primary,
-                          ),
-                          const SizedBox(width: 12),
+                          const UpgradeAllLogo(size: 40),
+                          const SizedBox(width: 16),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -286,8 +287,8 @@ class _WebSignInPage extends StatelessWidget {
                         decoration: InputDecoration(
                           labelText: l10n.webSignInTokenLabel,
                           hintText: l10n.webSignInTokenHint,
-                          border: const OutlineInputBorder(),
                           suffixIcon: IconButton(
+                            tooltip: obscureToken ? l10n.show : l10n.hide,
                             onPressed: onToggleObscure,
                             icon: Icon(
                               obscureToken

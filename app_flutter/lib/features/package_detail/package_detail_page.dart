@@ -15,6 +15,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../shared/download_speed_estimator.dart';
 import '../../shared/expressive_progress.dart';
 import '../../shared/package_display.dart';
+import '../../shared/page_layout.dart';
 import '../../shared/app_diagnostic_tile.dart';
 import '../../shared/permission_required.dart';
 import '../../shared/ui_labels.dart';
@@ -38,8 +39,12 @@ class PackageDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       key: AppKeys.appDetailRoute,
-      appBar: AppBar(title: Text(app.name)),
-      body: SafeSystemInsets(child: PackageDetailView(app: app)),
+      appBar: PageAppBar(title: Text(app.name)),
+      body: SafeSystemInsets(
+        child: ReadableWidth(
+          child: PackageDetailView(app: app, showName: false),
+        ),
+      ),
     );
   }
 }
@@ -49,14 +54,17 @@ class PackageDetailView extends StatefulWidget {
   const PackageDetailView({
     super.key,
     required this.app,
-    this.showHeader = true,
+    this.showName = true,
     this.onBack,
   });
 
   final VoidCallback? onBack;
 
   final AppSummary app;
-  final bool showHeader;
+
+  /// Whether the header repeats the app name. False when the surrounding page
+  /// already shows it as its title.
+  final bool showName;
 
   @override
   State<PackageDetailView> createState() => _PackageDetailViewState();
@@ -75,9 +83,10 @@ class _PackageDetailViewState extends State<PackageDetailView> {
   RuntimeUpdateSummary? _checkedUpdate;
   RuntimeIssuedAction? _pendingAction;
 
-  /// Snapshot copy reloaded after the user grants a missing permission.
   bool _authorizing = false;
 
+  /// Permissions getter asked for during the last check, on top of the ones
+  /// in the snapshot's diagnostics.
   List<String> _missingFromCheckError = const <String>[];
 
   AppSummary get _currentApp => _refreshedApp ?? widget.app;
@@ -112,41 +121,6 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       _pendingAction = null;
       _missingFromCheckError = const <String>[];
       _insight = _insightSource?.loadPackageInsight(widget.app.id);
-    }
-  }
-
-  Future<void> _authorizePermissions(AppSummary app, List<String> ids) async {
-    if (_authorizing) return;
-    final getter = AppServices.of(context).getter;
-    final granted = await authorizeMissingPermissions(
-      context,
-      pendingGrantsForPermissionIds(
-        ids,
-        sectionId: app.id,
-        sectionTitle: app.name,
-      ),
-    );
-    if (!granted || !mounted) return;
-    setState(() => _authorizing = true);
-    try {
-      final snapshot = await getter.loadSnapshot();
-      if (!mounted) return;
-      for (final candidate in snapshot.apps) {
-        if (candidate.id == widget.app.id) {
-          setState(() {
-            _refreshedApp = candidate;
-            _error = null;
-          });
-          break;
-        }
-      }
-      if (mounted) {
-        setState(() => _insight = _insightSource?.loadPackageInsight(app.id));
-      }
-    } catch (_) {
-      // The shell snapshot was already reloaded; keep showing the last copy.
-    } finally {
-      if (mounted) setState(() => _authorizing = false);
     }
   }
 
@@ -228,9 +202,9 @@ class _PackageDetailViewState extends State<PackageDetailView> {
         final latest = result?.update.selectedVersion;
         setState(() {
           if (error != null) {
-            _status = null;
-            _error = error.toString();
+            _setCheckError(l10n, error);
           } else if (result != null) {
+            _missingFromCheckError = const <String>[];
             if (latest != null && latest.isNotEmpty) {
               _webLatestVersion = latest;
               _status = l10n.unknownStatusWithLatestLine(latest);
@@ -267,23 +241,22 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       });
     } catch (error) {
       if (!mounted) return;
-      final raw = error.toString();
-      final missingIds = parsePermissionRequiredIds(raw);
-      setState(() {
-        _status = null;
-        if (missingIds != null && missingIds.isNotEmpty) {
-          _missingFromCheckError = missingIds;
-          final sep = l10n.localeName.startsWith('zh') ? '、' : ', ';
-          final names = missingIds
-              .map((id) => permissionDisplayName(id, l10n))
-              .join(sep);
-          _error = l10n.detailPermissionCheckError(names);
-        } else {
-          _error = userFacingDetail(l10n, raw);
-        }
-      });
+      setState(() => _setCheckError(l10n, error));
     } finally {
       if (mounted) setState(() => _checkingUpdate = false);
+    }
+  }
+
+  void _setCheckError(AppLocalizations l10n, Object error) {
+    final raw = error.toString();
+    final missingIds = parsePermissionRequiredIds(raw);
+    _status = null;
+    if (missingIds != null && missingIds.isNotEmpty) {
+      // The permission card explains this error and offers the fix.
+      _missingFromCheckError = missingIds;
+      _error = null;
+    } else {
+      _error = userFacingDetail(l10n, raw);
     }
   }
 
@@ -298,18 +271,18 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       _error = null;
     });
     try {
-      final task = await getter.submitRuntimeAction(action.actionId);
+      await getter.submitRuntimeAction(action.actionId);
       await services.tasks.refresh();
       if (!mounted) return;
       setState(() {
         _pendingAction = null;
-        _status = l10n.submittedTask(task.taskId);
+        _status = l10n.submittedTask;
       });
       ShellScope.goTo(context, ShellDestination.tasks);
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _error = error.toString();
+        _error = userFacingDetail(l10n, '$error');
       });
     } finally {
       if (mounted) setState(() => _submittingDownload = false);
@@ -362,65 +335,79 @@ class _PackageDetailViewState extends State<PackageDetailView> {
     ShellScope.read(context).reloadSnapshot();
   }
 
-  /// Tapping the permission banner: if internet access for app scripts is
-  /// still missing, ask with the ADR-0015 confirmation sheet and grant it;
-  /// otherwise open the permissions page.
+  /// Everything this app still needs, merged from the grant store, the
+  /// snapshot diagnostics and the last check.
   List<PendingGrant> _pendingGrantsFor(
     SourcePermissionGrantStore grants,
     AppSummary app,
-  ) => grants.pendingGrantsForPackage(
-    packageId: app.id,
-    packageName: app.name,
-    hasFreeNetworkWarning: app.hasFreeNetworkWarning,
-    diagnosticMessages: app.diagnostics.map((d) => d.message),
-    extraRequiredIds: _missingFromCheckError,
-  );
+  ) {
+    final pending = grants.pendingGrantsForPackage(
+      packageId: app.id,
+      packageName: app.name,
+      hasFreeNetworkWarning: app.hasFreeNetworkWarning,
+      diagnosticMessages: app.diagnostics.map((d) => d.message),
+      extraRequiredIds: _missingFromCheckError,
+    );
+    if (pending.isNotEmpty) return pending;
+    // getter still reports a missing permission the store considers granted
+    // (for example it was revoked elsewhere): getter is right.
+    return pendingGrantsForPermissionIds(
+      <String>[...?permissionRequiredIdsOfApp(app), ..._missingFromCheckError],
+      sectionId: app.id,
+      sectionTitle: app.name,
+    );
+  }
 
-  Future<void> _authorizeNetwork() async {
+  /// Single entry point of the permission card: one ADR-0015 confirmation for
+  /// everything the app needs, then a reload that clears stale errors.
+  Future<void> _authorize() async {
+    if (_authorizing) return;
     final services = AppServices.of(context);
     final grants = services.grants;
     final l10n = AppLocalizations.of(context);
+    setState(() => _authorizing = true);
     try {
-      await grants.ensureCatalog(services.getter);
-      if (grants.hasRpc) await grants.refresh();
-    } catch (_) {}
-    if (!mounted) return;
-    final app = _currentApp;
-    final pending = _pendingGrantsFor(grants, app);
-    if (pending.isEmpty) {
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(
-          builder: (_) => const PermissionsManagementPage(),
-        ),
+      try {
+        await grants.ensureCatalog(services.getter);
+        if (grants.hasRpc) await grants.refresh();
+      } catch (_) {
+        // Fall back to what is already known; apply() reports real failures.
+      }
+      if (!mounted) return;
+      final pending = _pendingGrantsFor(grants, _currentApp);
+      if (pending.isEmpty) {
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) => const PermissionsManagementPage(),
+          ),
+        );
+      } else {
+        final ok = await confirmPermissionGrants(context, pending);
+        if (!ok || !mounted) return;
+        await grants.apply(pending);
+      }
+      if (!mounted) return;
+      setState(() {
+        _error = null;
+        _missingFromCheckError = const <String>[];
+      });
+      await _reloadSnapshotAndApp();
+      if (!mounted) return;
+      setState(
+        () => _insight = _insightSource?.loadPackageInsight(widget.app.id),
       );
-      if (!mounted) return;
-      setState(() {
-        _error = null;
-        _missingFromCheckError = const <String>[];
-      });
-      await _reloadSnapshotAndApp();
-      return;
-    }
-    final ok = await confirmPermissionGrants(context, pending);
-    if (!ok || !mounted) return;
-    try {
-      await grants.apply(pending);
-      if (!mounted) return;
-      setState(() {
-        _error = null;
-        _missingFromCheckError = const <String>[];
-      });
-      await _reloadSnapshotAndApp();
-      if (!mounted) return;
-      ShellScope.read(context).reloadSnapshot();
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.permissionBannerGranted)));
+      if (pending.isNotEmpty) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.permissionsGranted)));
+      }
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('$error')));
+      ).showSnackBar(SnackBar(content: Text(userFacingDetail(l10n, '$error'))));
+    } finally {
+      if (mounted) setState(() => _authorizing = false);
     }
   }
 
@@ -431,7 +418,11 @@ class _PackageDetailViewState extends State<PackageDetailView> {
     final scheme = theme.colorScheme;
     final app = _currentApp;
     final getter = AppServices.of(context).getter;
-    final missingPermissions = permissionRequiredIdsOfApp(app);
+    // Missing permissions have their own card.
+    final problems = <GetterDiagnostic>[
+      for (final d in appProblemDiagnostics(app))
+        if (!isPermissionRequiredDiagnostic(d)) d,
+    ];
     final grants = AppServices.of(context).grants;
     final pinWriter = getter is TrackedPackagePolicyWriter
         ? getter as TrackedPackagePolicyWriter
@@ -487,16 +478,10 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        if (widget.showHeader)
+                        if (widget.showName) ...<Widget>[
                           Text(app.name, style: theme.textTheme.headlineSmall),
-                        SelectableText(
-                          app.id,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                            fontFamily: 'monospace',
-                          ),
-                        ),
-                        const SizedBox(height: 8),
+                          const SizedBox(height: 8),
+                        ],
                         Wrap(
                           spacing: 8,
                           runSpacing: 8,
@@ -532,13 +517,21 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                               ),
                           ],
                         ),
+                        const SizedBox(height: 8),
+                        SelectableText(
+                          app.id,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
                       ],
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Wrap(
@@ -574,14 +567,9 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                         _checkingUpdate ? l10n.checking : l10n.checkUpdate,
                       ),
                     ),
-                  Tooltip(
-                    message: pinWriter == null
-                        ? l10n.apiMissingBody('tracked.set_policy')
-                        : '',
-                    child: OutlinedButton.icon(
-                      onPressed: pinWriter == null
-                          ? null
-                          : () => _togglePin(pinWriter),
+                  if (pinWriter != null)
+                    OutlinedButton.icon(
+                      onPressed: () => _togglePin(pinWriter),
                       icon: narrow
                           ? null
                           : Icon(
@@ -593,7 +581,6 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                         _pin == null ? l10n.pinVersion : l10n.unpinVersion,
                       ),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -646,108 +633,33 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                 ),
               ),
             ),
-            if (missingPermissions != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: Card(
-                  color: scheme.tertiaryContainer,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            if (!narrow) ...<Widget>[
-                              Icon(
-                                Icons.shield_outlined,
-                                color: scheme.onTertiaryContainer,
-                              ),
-                              const SizedBox(width: 16),
-                            ],
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  Text(
-                                    permissionRequiredSummary(
-                                      missingPermissions,
-                                      l10n,
-                                    ),
-                                    style: theme.textTheme.titleMedium
-                                        ?.copyWith(
-                                          color: scheme.onTertiaryContainer,
-                                        ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    l10n.permissionRequiredDetailBody,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: scheme.onTertiaryContainer,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        Align(
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: FilledButton.icon(
-                            key: AppKeys.detailAuthorizePermission,
-                            onPressed: _authorizing
-                                ? null
-                                : () => _authorizePermissions(
-                                    app,
-                                    missingPermissions,
-                                  ),
-                            icon: const Icon(Icons.shield_outlined),
-                            label: Text(l10n.authorizePermission),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
             ListenableBuilder(
-                listenable: grants,
-                builder: (context, _) {
-                  final pending = _pendingGrantsFor(grants, app);
-                  if (!app.hasFreeNetworkWarning && pending.isEmpty) {
-                    return const SizedBox.shrink();
-                  }
-                  return _PermissionBanner(
-                    app: app,
-                    pending: pending,
-                    onAuthorize: _authorizeNetwork,
-                  );
-                },
+              listenable: grants,
+              builder: (context, _) => _PermissionPrompt(
+                app: app,
+                pending: _pendingGrantsFor(grants, app),
+                busy: _authorizing,
+                onAuthorize: _authorize,
               ),
-            if (appProblemDiagnostics(app).isNotEmpty) ...<Widget>[
+            ),
+            if (problems.isNotEmpty) ...<Widget>[
               SectionHeader(l10n.detailDiagnostics),
-              for (final diagnostic in appProblemDiagnostics(app))
-                if (missingPermissions != null &&
-                    isPermissionRequiredDiagnostic(diagnostic))
-                  ListTile(
-                    leading: Icon(Icons.warning_amber, color: scheme.error),
-                    title: Text(diagnosticDisplayMessage(diagnostic, l10n)),
-                    subtitle: Text(diagnosticDisplayCode(diagnostic, l10n)),
-                    trailing: AuthorizePermissionButton(
-                      onPressed: _authorizing
-                          ? null
-                          : () =>
-                                _authorizePermissions(app, missingPermissions),
-                    ),
-                  )
-                else
-                  AppDiagnosticTile(diagnostic: diagnostic),
+              GroupedCard(
+                children: <Widget>[
+                  for (final diagnostic in problems)
+                    AppDiagnosticTile(diagnostic: diagnostic),
+                ],
+              ),
             ],
             for (final diagnostic in app.diagnostics.where(
               isNotCheckedDiagnostic,
             ))
-              AppDiagnosticTile(diagnostic: diagnostic),
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: GroupedCard(
+                  children: <Widget>[AppDiagnosticTile(diagnostic: diagnostic)],
+                ),
+              ),
             TrackingOptionsSection(
               key: ValueKey<String>('tracking.${app.id}'),
               packageId: app.id,
@@ -758,18 +670,6 @@ class _PackageDetailViewState extends State<PackageDetailView> {
               },
             ),
             _InsightSections(insight: _insight, app: app),
-            SectionHeader(l10n.packageIdLabel),
-            ListTile(
-              leading: const Icon(Icons.tag),
-              title: Text(l10n.packageIdLabel),
-              subtitle: Text(app.id),
-            ),
-            if (app.repositoryId != null)
-              ListTile(
-                leading: const Icon(Icons.layers_outlined),
-                title: Text(l10n.repositoryLabel),
-                subtitle: Text(repositoryDisplayName(app.repositoryId!, l10n)),
-              ),
           ],
         );
       },
@@ -929,23 +829,7 @@ class _InsightSections extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    if (insight == null) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          SectionHeader(l10n.detailChangelog),
-          const ApiMissingTile(api: 'package.insight → releases[].changelog'),
-          SectionHeader(l10n.detailVersions),
-          const ApiMissingTile(api: 'package.insight → releases[]'),
-          SectionHeader(l10n.detailSources),
-          const ApiMissingTile(
-            api: 'package.insight → sources[] (overlay chain)',
-          ),
-          SectionHeader(l10n.detailSecurity),
-          const ApiMissingTile(api: 'package.advisories (OSV)'),
-        ],
-      );
-    }
+    if (insight == null) return const SizedBox.shrink();
     return FutureBuilder<PackageInsight>(
       future: insight,
       builder: (context, snapshot) {
@@ -957,10 +841,17 @@ class _InsightSections extends StatelessWidget {
         }
         final data = snapshot.data;
         if (data == null) {
-          return ListTile(
-            leading: const Icon(Icons.error_outline),
-            title: Text(l10n.errorTitle),
-            subtitle: Text('${snapshot.error}'),
+          return Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: GroupedCard(
+              children: <Widget>[
+                ListTile(
+                  leading: const Icon(Icons.error_outline),
+                  title: Text(l10n.errorTitle),
+                  subtitle: Text(userFacingDetail(l10n, '${snapshot.error}')),
+                ),
+              ],
+            ),
           );
         }
         final theme = Theme.of(context);
@@ -997,63 +888,62 @@ class _InsightSections extends StatelessWidget {
               ),
             ],
             SectionHeader(l10n.detailSecurity),
-            if (data.advisories.isEmpty)
-              ListTile(
-                leading: Icon(Icons.shield_outlined, color: scheme.primary),
-                title: Text(l10n.noAdvisories),
-              )
-            else
-              for (final advisory in data.advisories)
-                ListTile(
-                  leading: Icon(Icons.gpp_maybe, color: scheme.error),
-                  title: Text(advisorySeverityLabel(l10n, advisory.severity)),
-                  subtitle: Text(
-                    advisory.fixedIn == null
-                        ? advisory.summary
-                        : '${advisory.summary}\n→ ${advisory.fixedIn}',
-                  ),
-                ),
-            SectionHeader(l10n.detailVersions),
-            for (final release in data.releases)
-              ListTile(
-                dense: true,
-                leading: Icon(
-                  release.version == app.installedVersion
-                      ? Icons.check_circle
-                      : Icons.circle_outlined,
-                  color: release.version == app.installedVersion
-                      ? scheme.primary
-                      : scheme.outline,
-                ),
-                title: Text(release.version),
-                subtitle: Text(
-                  <String>[
-                    if (release.publishedAt != null)
-                      MaterialLocalizations.of(
-                        context,
-                      ).formatMediumDate(release.publishedAt!),
-                    ...release.artifactNames,
-                  ].join(' · '),
-                ),
-                trailing: release.channel == 'stable'
-                    ? null
-                    : StatusBadge(
-                        label: releaseChannelLabel(l10n, release.channel),
-                        tone: StatusTone.tertiary,
+            GroupedCard(
+              children: <Widget>[
+                if (data.advisories.isEmpty)
+                  ListTile(
+                    leading: Icon(Icons.shield_outlined, color: scheme.primary),
+                    title: Text(l10n.noAdvisories),
+                  )
+                else
+                  for (final advisory in data.advisories)
+                    ListTile(
+                      leading: Icon(Icons.gpp_maybe, color: scheme.error),
+                      title: Text(
+                        advisorySeverityLabel(l10n, advisory.severity),
                       ),
+                      subtitle: Text(
+                        advisory.fixedIn == null
+                            ? advisory.summary
+                            : '${advisory.summary}\n→ ${advisory.fixedIn}',
+                      ),
+                    ),
+              ],
+            ),
+            if (data.releases.isNotEmpty) ...<Widget>[
+              SectionHeader(l10n.detailVersions),
+              GroupedCard(
+                children: <Widget>[
+                  for (final release in data.releases)
+                    _ReleaseTile(
+                      release: release,
+                      installed: release.version == app.installedVersion,
+                    ),
+                ],
               ),
-            SectionHeader(l10n.detailSources),
-            for (final source in data.sources)
-              ListTile(
-                leading: Icon(
-                  source.active
-                      ? Icons.radio_button_checked
-                      : Icons.layers_outlined,
-                  color: source.active ? scheme.primary : scheme.outline,
-                ),
-                title: Text(repositoryDisplayName(source.repositoryId, l10n)),
-                subtitle: source.detail == null ? null : Text(source.detail!),
+            ],
+            if (data.sources.isNotEmpty) ...<Widget>[
+              SectionHeader(l10n.detailSources),
+              GroupedCard(
+                children: <Widget>[
+                  for (final source in data.sources)
+                    ListTile(
+                      leading: Icon(
+                        source.active
+                            ? Icons.radio_button_checked
+                            : Icons.layers_outlined,
+                        color: source.active ? scheme.primary : scheme.outline,
+                      ),
+                      title: Text(
+                        repositoryDisplayName(source.repositoryId, l10n),
+                      ),
+                      subtitle: source.detail == null
+                          ? null
+                          : Text(source.detail!),
+                    ),
+                ],
               ),
+            ],
           ],
         );
       },
@@ -1061,57 +951,115 @@ class _InsightSections extends StatelessWidget {
   }
 }
 
-/// Tappable permission banner on the package detail page.
-class _PermissionBanner extends StatelessWidget {
-  const _PermissionBanner({
-    required this.app,
-    required this.pending,
-    required this.onAuthorize,
-  });
+class _ReleaseTile extends StatelessWidget {
+  const _ReleaseTile({required this.release, required this.installed});
 
-  final AppSummary app;
-  final List<PendingGrant> pending;
-  final Future<void> Function() onAuthorize;
+  final PackageRelease release;
+  final bool installed;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final granted = pending.isEmpty;
-    final singleNetworkOnly =
-        pending.length == 1 &&
-        pending.single.permissionId == SourcePermissionIds.network;
-    final title = granted
-        ? l10n.permissionBannerGranted
-        : singleNetworkOnly
+    final details = <String>[
+      if (release.publishedAt != null)
+        MaterialLocalizations.of(
+          context,
+        ).formatMediumDate(release.publishedAt!),
+      ...release.artifactNames,
+    ].join(' · ');
+    return ListTile(
+      leading: Icon(
+        installed ? Icons.check_circle : Icons.circle_outlined,
+        color: installed ? scheme.primary : scheme.outline,
+      ),
+      title: Text(release.version),
+      subtitle: details.isEmpty ? null : Text(details),
+      trailing: installed
+          ? StatusBadge(label: l10n.installedLabel, tone: StatusTone.primary)
+          : release.channel == 'stable'
+          ? null
+          : StatusBadge(
+              label: releaseChannelLabel(l10n, release.channel),
+              tone: StatusTone.tertiary,
+            ),
+    );
+  }
+}
+
+/// The only permission surface on the detail page.
+///
+/// While something is missing it is a card with one Authorize button; once
+/// everything is allowed it becomes a quiet row that opens permission
+/// management.
+class _PermissionPrompt extends StatelessWidget {
+  const _PermissionPrompt({
+    required this.app,
+    required this.pending,
+    required this.busy,
+    required this.onAuthorize,
+  });
+
+  final AppSummary app;
+  final List<PendingGrant> pending;
+  final bool busy;
+  final VoidCallback onAuthorize;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    // Non-null (possibly empty, when the ids could not be read) while getter
+    // refuses to check the app.
+    final blockedBy = permissionRequiredIdsOfApp(app);
+    if (pending.isEmpty && blockedBy == null) {
+      if (!app.hasFreeNetworkWarning) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: GroupedCard(
+          children: <Widget>[
+            ListTile(
+              key: AppKeys.detailPermissionBanner,
+              leading: narrowWindow(context)
+                  ? null
+                  : const Icon(Icons.verified_user_outlined),
+              title: Text(l10n.permissionBannerGranted),
+              subtitle: Text(l10n.permissionBannerManage),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: onAuthorize,
+            ),
+          ],
+        ),
+      );
+    }
+
+    final ids = <String>[for (final grant in pending) grant.permissionId];
+    final onlyNetwork =
+        ids.length == 1 && ids.single == SourcePermissionIds.network;
+    final title = ids.length > 1
+        ? l10n.permissionsRequiredCount(ids.length)
+        : onlyNetwork && blockedBy == null
         ? l10n.networkAccessRequired
-        : l10n.permissionsRequiredCount(pending.length);
-    final subtitle = granted
-        ? l10n.permissionBannerManage
-        : singleNetworkOnly
-        ? '${l10n.permissionAllowNetworkBody} ${l10n.permissionBannerTapHint}'
-        : '${pending.map((p) => permissionDisplayName(p.permissionId, l10n)).join(' · ')} · ${l10n.permissionBannerTapHint}';
+        : permissionRequiredSummary(ids, l10n);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: Card(
-        color: scheme.tertiaryContainer,
-        clipBehavior: Clip.antiAlias,
-        child: ListTile(
-          key: AppKeys.detailPermissionBanner,
-          leading: narrowWindow(context)
-              ? null
-              : Icon(
-                  granted ? Icons.verified_user_outlined : Icons.public,
-                  color: scheme.onTertiaryContainer,
-                ),
-          title: Text(title),
-          subtitle: Text(subtitle),
-          textColor: scheme.onTertiaryContainer,
-          trailing: Icon(
-            Icons.chevron_right,
-            color: scheme.onTertiaryContainer,
-          ),
-          onTap: onAuthorize,
+      padding: const EdgeInsets.only(top: 12),
+      child: NoticeCard(
+        key: AppKeys.detailPermissionBanner,
+        tone: StatusTone.tertiary,
+        icon: Icons.shield_outlined,
+        title: title,
+        onTap: busy ? null : onAuthorize,
+        body: <String>[
+          if (ids.length > 1)
+            for (final id in ids) '• ${permissionDisplayName(id, l10n)}',
+          onlyNetwork && blockedBy == null
+              ? l10n.permissionAllowNetworkBody
+              : l10n.permissionRequiredDetailBody,
+        ].join('\n'),
+        action: FilledButton.icon(
+          key: AppKeys.detailAuthorizePermission,
+          onPressed: busy ? null : onAuthorize,
+          icon: const Icon(Icons.shield_outlined),
+          label: Text(l10n.authorizePermission),
         ),
       ),
     );

@@ -12,7 +12,8 @@ const Color kUpgradeAllLogoGreen = Color(0xFF11A96A);
 ///
 /// The ring is black in the official artwork; on dark surfaces it uses the
 /// theme's 'onSurface' color so it stays visible. The tiles keep their
-/// official translucent light gray.
+/// official translucent light gray and fade out at icon sizes, where they
+/// would read as a checkerboard behind the mark.
 class UpgradeAllLogo extends StatelessWidget {
   const UpgradeAllLogo({
     super.key,
@@ -56,6 +57,9 @@ class _UpgradeAllLogoPainter extends CustomPainter {
 
   static const double _art = 200;
 
+  static const double _tilesHiddenBelow = 40;
+  static const double _tilesFullFrom = 80;
+
   static final List<RRect> _tiles = <RRect>[
     for (final y in const <double>[0, 73.53, 147.06])
       for (final x in const <double>[0, 73.91, 147.83])
@@ -94,7 +98,11 @@ class _UpgradeAllLogoPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final scale = math.min(size.width, size.height) / _art;
+    final side = math.min(size.width, size.height);
+    final scale = side / _art;
+    final tileOpacity =
+        ((side - _tilesHiddenBelow) / (_tilesFullFrom - _tilesHiddenBelow))
+            .clamp(0.0, 1.0);
     canvas.save();
     canvas.translate(
       (size.width - _art * scale) / 2,
@@ -102,7 +110,7 @@ class _UpgradeAllLogoPainter extends CustomPainter {
     );
     canvas.scale(scale);
     final tilePaint = Paint()
-      ..color = const Color(0xFFE6E6E6).withValues(alpha: 0.35);
+      ..color = const Color(0xFFE6E6E6).withValues(alpha: 0.35 * tileOpacity);
     for (final tile in _tiles) {
       canvas.drawRRect(tile, tilePaint);
     }

@@ -5,6 +5,7 @@ import '../../app/services.dart';
 import '../../data/getter_config_rpc.dart';
 import '../../data/getter_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/page_layout.dart';
 import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import 'config_entries_page.dart';
@@ -206,7 +207,6 @@ class _ConfigOverviewPageState extends State<ConfigOverviewPage> {
           keyboardType: TextInputType.url,
           decoration: const InputDecoration(
             hintText: 'https://mirror.example.org/',
-            border: OutlineInputBorder(),
           ),
         ),
         actions: <Widget>[
@@ -250,7 +250,7 @@ class _ConfigOverviewPageState extends State<ConfigOverviewPage> {
 
     return Scaffold(
       key: AppKeys.configRoute,
-      appBar: AppBar(
+      appBar: PageAppBar(
         title: Text(l10n.configurationTitle),
         actions: <Widget>[
           if (client != null) ...<Widget>[
@@ -289,118 +289,119 @@ class _ConfigOverviewPageState extends State<ConfigOverviewPage> {
                   children: <Widget>[
                     if (_hasConflict)
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                        padding: const EdgeInsets.only(top: 8),
                         child: ConfigConflictBanner(onReload: _load),
                       ),
                     if (_error != null)
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                        child: StatusBadge(
-                          label: _error!,
-                          tone: StatusTone.error,
-                        ),
+                        padding: const EdgeInsets.only(top: 8),
+                        child: ConfigErrorNotice(error: _error!),
                       ),
                     SectionHeader(l10n.configMakeConfSection),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: (_makeConfClass?.isSimple ?? false)
-                          ? _buildSimpleMakeConf(context)
-                          : ConfigAdvancedModeCard(
-                              path: _makeConfPath,
-                              reasons:
-                                  _makeConfClass?.reasons ??
-                                  _makeConfFile?.reasons ??
-                                  const <ClassificationReason>[],
-                              onOpenEditor: () => _openRawFile(_makeConfPath),
-                            ),
-                    ),
-                    SectionHeader(l10n.configFilesSection),
-                    ListTile(
-                      key: AppKeys.openHooks,
-                      leading: const Icon(Icons.webhook_outlined),
-                      title: Text(l10n.configHooksTitle),
-                      subtitle: Text(l10n.configHooksBody),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: _openHooks,
-                    ),
-                    ListTile(
-                      leading: const Icon(Icons.public_outlined),
-                      title: Text(l10n.configWorld),
-                      subtitle: Text(l10n.configFileWorldBody),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () =>
-                          _openEntries('world', title: l10n.configWorld),
-                    ),
-                    ListTile(
-                      leading: const Icon(Icons.workspaces_outlined),
-                      title: Text(l10n.configWorldSets),
-                      subtitle: Text(l10n.configFileWorldSetsBody),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => _openEntries(
-                        'world_sets',
-                        title: l10n.configWorldSets,
+                    if (_makeConfClass?.isSimple ?? false)
+                      _buildSimpleMakeConf(context)
+                    else
+                      ConfigAdvancedModeCard(
+                        path: _makeConfPath,
+                        reasons:
+                            _makeConfClass?.reasons ??
+                            _makeConfFile?.reasons ??
+                            const <ClassificationReason>[],
+                        onOpenEditor: () => _openRawFile(_makeConfPath),
                       ),
-                    ),
-                    for (final file
-                        in _classified?.files ?? const <ClassifiedFileEntry>[])
-                      if (file.path != _makeConfPath &&
-                          file.path != 'var/lib/portage/world' &&
-                          file.path != 'var/lib/portage/world_sets')
+                    SectionHeader(l10n.configFilesSection),
+                    GroupedCard(
+                      children: <Widget>[
                         ListTile(
-                          key: AppKeys.configFileTile(file.path),
-                          leading: Icon(
-                            file.readonly
-                                ? Icons.lock_outline
-                                : file.isSimple
-                                ? Icons.tune_outlined
-                                : Icons.code_outlined,
+                          key: AppKeys.openHooks,
+                          leading: const Icon(Icons.webhook_outlined),
+                          title: Text(l10n.configHooksTitle),
+                          subtitle: Text(l10n.configHooksBody),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: _openHooks,
+                        ),
+                        ListTile(
+                          leading: const Icon(Icons.public_outlined),
+                          title: Text(l10n.configWorld),
+                          subtitle: Text(l10n.configFileWorldBody),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () =>
+                              _openEntries('world', title: l10n.configWorld),
+                        ),
+                        ListTile(
+                          leading: const Icon(Icons.workspaces_outlined),
+                          title: Text(l10n.configWorldSets),
+                          subtitle: Text(l10n.configFileWorldSetsBody),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => _openEntries(
+                            'world_sets',
+                            title: l10n.configWorldSets,
                           ),
-                          title: Text(
-                            configFileTitle(
-                              l10n,
-                              path: file.path,
-                              kind: file.kind,
-                            ),
-                          ),
-                          subtitle: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              if (configFileDescription(
-                                    l10n,
-                                    path: file.path,
-                                    kind: file.kind,
-                                  )
-                                  case final description?)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 4),
-                                  child: Text(description),
+                        ),
+                        for (final file
+                            in _classified?.files ??
+                                const <ClassifiedFileEntry>[])
+                          if (file.path != _makeConfPath &&
+                              file.path != 'var/lib/portage/world' &&
+                              file.path != 'var/lib/portage/world_sets')
+                            ListTile(
+                              key: AppKeys.configFileTile(file.path),
+                              leading: Icon(
+                                file.readonly
+                                    ? Icons.lock_outline
+                                    : file.isSimple
+                                    ? Icons.tune_outlined
+                                    : Icons.code_outlined,
+                              ),
+                              title: Text(
+                                configFileTitle(
+                                  l10n,
+                                  path: file.path,
+                                  kind: file.kind,
                                 ),
-                              Wrap(
-                                spacing: 6,
-                                runSpacing: 4,
+                              ),
+                              subtitle: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
-                                  ConfigModeBadge(mode: file.mode),
-                                  if (file.readonly)
-                                    StatusBadge(
-                                      label: l10n.configReadonly,
-                                      tone: StatusTone.neutral,
+                                  if (configFileDescription(
+                                        l10n,
+                                        path: file.path,
+                                        kind: file.kind,
+                                      )
+                                      case final description?)
+                                    Padding(
+                                      padding: const EdgeInsets.only(bottom: 4),
+                                      child: Text(description),
                                     ),
+                                  Wrap(
+                                    spacing: 6,
+                                    runSpacing: 4,
+                                    children: <Widget>[
+                                      if (!file.isSimple)
+                                        ConfigModeBadge(mode: file.mode),
+                                      if (file.readonly)
+                                        StatusBadge(
+                                          label: l10n.configReadonly,
+                                          tone: StatusTone.neutral,
+                                        ),
+                                    ],
+                                  ),
                                 ],
                               ),
-                            ],
-                          ),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () {
-                            if (_isHookKind(file.kind)) {
-                              _openHooks();
-                            } else if (file.isSimple &&
-                                _entryKinds.contains(file.kind)) {
-                              _openEntries(_logicalFileName(file));
-                            } else {
-                              _openRawFile(file.path);
-                            }
-                          },
-                        ),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: () {
+                                if (_isHookKind(file.kind)) {
+                                  _openHooks();
+                                } else if (file.isSimple &&
+                                    _entryKinds.contains(file.kind)) {
+                                  _openEntries(_logicalFileName(file));
+                                } else {
+                                  _openRawFile(file.path);
+                                }
+                              },
+                            ),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -437,211 +438,207 @@ class _ConfigOverviewPageState extends State<ConfigOverviewPage> {
         values.makeopts.parallelJobs ?? parseMakeOptsJobs(rawMakeOpts);
     final isOutOfRange = parsedJobs != null && parsedJobs > sliderMax;
     final displayJobs = (parsedJobs ?? sliderMin).clamp(sliderMin, sliderMax);
+    // A plain `-jN` reads as a number; anything else is shown as written.
+    final plainJobs =
+        rawMakeOpts.isEmpty ||
+        (!isOutOfRange && RegExp(r'^-j\d+$').hasMatch(rawMakeOpts));
+    final jobsLabel = plainJobs ? '$displayJobs' : rawMakeOpts;
     final sliderValue = (_sliderDraft ?? displayJobs.toDouble()).clamp(
       sliderMin.toDouble(),
       sliderMax.toDouble(),
     );
 
-    return Card(
+    return GroupedCard(
       key: AppKeys.configSimpleControls,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    l10n.configFileMakeConfBody,
-                    style: theme.textTheme.bodyMedium,
-                  ),
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                l10n.configFileMakeConfBody,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
                 ),
-                ConfigModeBadge(mode: ConfigMode.simple),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Text(l10n.configAcceptKeywords, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: <Widget>[
-                for (final kw in keywordChoices)
-                  FilterChip(
-                    label: Text(configKeywordLabel(l10n, kw)),
-                    selected: values.acceptKeywords.tokens.contains(kw),
-                    onSelected: _saving
-                        ? null
-                        : (selected) {
-                            final next = <String>[
-                              for (final t in values.acceptKeywords.tokens)
-                                if (t != kw) t,
-                              if (selected) kw,
-                            ];
-                            _setConfig('ACCEPT_KEYWORDS', next);
-                          },
-                  ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Text(l10n.configFeatures, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: <Widget>[
-                for (final feat in featureChoices)
-                  FilterChip(
-                    label: Text(configFeatureLabel(l10n, feat)),
-                    selected:
-                        lockedFeatures.contains(feat) ||
-                        values.features.tokens.contains(feat),
-                    tooltip: lockedFeatures.contains(feat)
-                        ? l10n.configFeatureLocked
-                        : null,
-                    onSelected: (_saving || lockedFeatures.contains(feat))
-                        ? null
-                        : (selected) {
-                            final next = <String>[
-                              for (final t in values.features.tokens)
-                                if (t != feat) t,
-                              if (selected) feat,
-                            ];
-                            _setConfig('FEATURES', next);
-                          },
-                  ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Text(l10n.configMakeOpts, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 4),
-            Text(
-              l10n.configMakeOptsCurrent(
-                rawMakeOpts.isEmpty ? '-j$displayJobs' : rawMakeOpts,
               ),
-              key: AppKeys.configMakeOptsValue,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontFamily: 'monospace',
+              const SizedBox(height: 16),
+              Text(
+                l10n.configAcceptKeywords,
+                style: theme.textTheme.titleSmall,
               ),
-            ),
-            if (isOutOfRange) ...<Widget>[
-              const SizedBox(height: 6),
-              StatusBadge(
-                key: AppKeys.configMakeOptsPreservedNotice,
-                label: l10n.configMakeOptsOutOfRange(rawMakeOpts, sliderMax),
-                tone: StatusTone.tertiary,
-                icon: Icons.info_outline,
-              ),
-            ],
-            Slider(
-              key: AppKeys.configMakeOptsSlider,
-              min: sliderMin.toDouble(),
-              max: sliderMax.toDouble(),
-              divisions: sliderMax - sliderMin,
-              value: sliderValue,
-              label: _sliderDraft != null
-                  ? '-j${sliderValue.round()}'
-                  : isOutOfRange
-                  ? rawMakeOpts
-                  : '-j$displayJobs',
-              onChanged: _saving
-                  ? null
-                  : (v) => setState(() => _sliderDraft = v),
-              onChangeEnd: _saving
-                  ? null
-                  : (v) {
-                      final nextJobs = v.round();
-                      setState(() => _sliderDraft = null);
-                      if (parsedJobs == nextJobs) return;
-                      _setConfig('MAKEOPTS', '-j$nextJobs');
-                    },
-            ),
-            const SizedBox(height: 12),
-            Text(l10n.configMirrors, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: <Widget>[
-                for (final mirror in values.gentooMirrors)
-                  InputChip(
-                    label: Text(mirror),
-                    onDeleted: _saving
-                        ? null
-                        : () {
-                            final next = values.gentooMirrors
-                                .where((m) => m != mirror)
-                                .toList(growable: false);
-                            _setConfig('GENTOO_MIRRORS', next);
-                          },
-                  ),
-                ActionChip(
-                  avatar: const Icon(Icons.add, size: 16),
-                  label: Text(l10n.configAddMirror),
-                  onPressed: _saving ? null : _addMirror,
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Text(l10n.configProxySection, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 8),
-            TextField(
-              key: AppKeys.configHttpProxyField,
-              controller: _httpProxyController,
-              decoration: InputDecoration(
-                labelText: l10n.configHttpProxy,
-                border: const OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              key: AppKeys.configHttpsProxyField,
-              controller: _httpsProxyController,
-              decoration: InputDecoration(
-                labelText: l10n.configHttpsProxy,
-                border: const OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                TextButton.icon(
-                  onPressed: () => _openRawFile(_makeConfPath),
-                  icon: const Icon(Icons.code_outlined),
-                  label: Text(l10n.configOpenRawFile),
-                ),
-                FilledButton.tonal(
-                  key: AppKeys.configSaveProxy,
-                  onPressed: _saving
-                      ? null
-                      : () async {
-                          final http = _httpProxyController.text.trim();
-                          final https = _httpsProxyController.text.trim();
-                          await _setConfig(
-                            'http_proxy',
-                            http.isEmpty ? null : http,
-                          );
-                          if (!mounted || _hasConflict || _error != null) {
-                            return;
-                          }
-                          await _setConfig(
-                            'https_proxy',
-                            https.isEmpty ? null : https,
-                          );
-                        },
-                  child: Text(l10n.configSaveProxy),
-                ),
-              ],
-            ),
-            if (_saving) ...<Widget>[
               const SizedBox(height: 8),
-              LinearProgressIndicator(color: scheme.primary),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: <Widget>[
+                  for (final kw in keywordChoices)
+                    FilterChip(
+                      label: Text(configKeywordLabel(l10n, kw)),
+                      selected: values.acceptKeywords.tokens.contains(kw),
+                      onSelected: _saving
+                          ? null
+                          : (selected) {
+                              final next = <String>[
+                                for (final t in values.acceptKeywords.tokens)
+                                  if (t != kw) t,
+                                if (selected) kw,
+                              ];
+                              _setConfig('ACCEPT_KEYWORDS', next);
+                            },
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Text(l10n.configFeatures, style: theme.textTheme.titleSmall),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: <Widget>[
+                  for (final feat in featureChoices)
+                    FilterChip(
+                      label: Text(configFeatureLabel(l10n, feat)),
+                      selected:
+                          lockedFeatures.contains(feat) ||
+                          values.features.tokens.contains(feat),
+                      tooltip: lockedFeatures.contains(feat)
+                          ? l10n.configFeatureLocked
+                          : null,
+                      onSelected: (_saving || lockedFeatures.contains(feat))
+                          ? null
+                          : (selected) {
+                              final next = <String>[
+                                for (final t in values.features.tokens)
+                                  if (t != feat) t,
+                                if (selected) feat,
+                              ];
+                              _setConfig('FEATURES', next);
+                            },
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Text(l10n.configMakeOpts, style: theme.textTheme.titleSmall),
+              const SizedBox(height: 4),
+              Text(
+                l10n.configMakeOptsCurrent(jobsLabel),
+                key: AppKeys.configMakeOptsValue,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+              if (isOutOfRange) ...<Widget>[
+                const SizedBox(height: 6),
+                StatusBadge(
+                  key: AppKeys.configMakeOptsPreservedNotice,
+                  label: l10n.configMakeOptsOutOfRange(rawMakeOpts, sliderMax),
+                  tone: StatusTone.tertiary,
+                  icon: Icons.info_outline,
+                ),
+              ],
+              Slider(
+                key: AppKeys.configMakeOptsSlider,
+                min: sliderMin.toDouble(),
+                max: sliderMax.toDouble(),
+                divisions: sliderMax - sliderMin,
+                value: sliderValue,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                label: _sliderDraft != null
+                    ? '${sliderValue.round()}'
+                    : jobsLabel,
+                onChanged: _saving
+                    ? null
+                    : (v) => setState(() => _sliderDraft = v),
+                onChangeEnd: _saving
+                    ? null
+                    : (v) {
+                        final nextJobs = v.round();
+                        setState(() => _sliderDraft = null);
+                        if (parsedJobs == nextJobs) return;
+                        _setConfig('MAKEOPTS', '-j$nextJobs');
+                      },
+              ),
+              const SizedBox(height: 12),
+              Text(l10n.configMirrors, style: theme.textTheme.titleSmall),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: <Widget>[
+                  for (final mirror in values.gentooMirrors)
+                    InputChip(
+                      label: Text(mirror),
+                      onDeleted: _saving
+                          ? null
+                          : () {
+                              final next = values.gentooMirrors
+                                  .where((m) => m != mirror)
+                                  .toList(growable: false);
+                              _setConfig('GENTOO_MIRRORS', next);
+                            },
+                    ),
+                  ActionChip(
+                    avatar: const Icon(Icons.add, size: 16),
+                    label: Text(l10n.configAddMirror),
+                    onPressed: _saving ? null : _addMirror,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Text(l10n.configProxySection, style: theme.textTheme.titleSmall),
+              const SizedBox(height: 8),
+              TextField(
+                key: AppKeys.configHttpProxyField,
+                controller: _httpProxyController,
+                decoration: InputDecoration(labelText: l10n.configHttpProxy),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                key: AppKeys.configHttpsProxyField,
+                controller: _httpsProxyController,
+                decoration: InputDecoration(labelText: l10n.configHttpsProxy),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  TextButton.icon(
+                    onPressed: () => _openRawFile(_makeConfPath),
+                    icon: const Icon(Icons.code_outlined),
+                    label: Text(l10n.configOpenRawFile),
+                  ),
+                  FilledButton.tonal(
+                    key: AppKeys.configSaveProxy,
+                    onPressed: _saving
+                        ? null
+                        : () async {
+                            final http = _httpProxyController.text.trim();
+                            final https = _httpsProxyController.text.trim();
+                            await _setConfig(
+                              'http_proxy',
+                              http.isEmpty ? null : http,
+                            );
+                            if (!mounted || _hasConflict || _error != null) {
+                              return;
+                            }
+                            await _setConfig(
+                              'https_proxy',
+                              https.isEmpty ? null : https,
+                            );
+                          },
+                    child: Text(l10n.configSaveProxy),
+                  ),
+                ],
+              ),
+              if (_saving) ...<Widget>[
+                const SizedBox(height: 8),
+                LinearProgressIndicator(color: scheme.primary),
+              ],
             ],
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }

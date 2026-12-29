@@ -164,6 +164,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
       tasks: _tasks,
       grants: _grants,
       hostBridge: widget.hostBridge,
+      onSignOut: widget.onSignOut,
       child: AppSettingsScope(
         settings: _settings,
         child: ShellScope(
@@ -185,10 +186,12 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
                           ),
                           child: WindowChromeSync(
                             child: AdaptiveWindow(
-                              child: LaunchLogoHost(
-                                controller: _launch,
-                                startupPending: _starting,
-                                child: child!,
+                              child: _WideSnackBars(
+                                child: LaunchLogoHost(
+                                  controller: _launch,
+                                  startupPending: _starting,
+                                  child: child!,
+                                ),
                               ),
                             ),
                           ),
@@ -242,5 +245,28 @@ class HostDevicePersistence implements DevicePersistence {
   @override
   Future<void> save(List<RemoteDeviceRecord> devices) async {
     await host.saveRemoteDevices(devices);
+  }
+}
+
+/// Keeps messages at a readable width instead of spanning a wide window.
+class _WideSnackBars extends StatelessWidget {
+  const _WideSnackBars({required this.child});
+
+  static const double _width = 480;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final wide = MediaQuery.sizeOf(context).width >= 600;
+    return Theme(
+      data: theme.copyWith(
+        snackBarTheme: theme.snackBarTheme.copyWith(
+          width: wide ? _width : null,
+        ),
+      ),
+      child: child,
+    );
   }
 }

@@ -5,6 +5,7 @@ import '../../app/app_keys.dart';
 import '../../app/services.dart';
 import '../../data/proposed_getter_api.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/page_layout.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
 import '../autogen/installed_autogen_page.dart';
@@ -132,7 +133,6 @@ class _AddPackagePageState extends State<AddPackagePage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
     final resolution = _resolution;
     final narrow = narrowWindow(context);
     final next =
@@ -144,15 +144,19 @@ class _AddPackagePageState extends State<AddPackagePage> {
           );
     return Scaffold(
       key: AppKeys.addPackageRoute,
-      appBar: AppBar(title: Text(l10n.addPackage)),
+      appBar: PageAppBar(
+        title: Text(l10n.addPackage),
+        maxContentWidth: kFormContentWidth,
+      ),
       body: SafeSystemInsets(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: ListView(
-              padding: EdgeInsets.all(narrow ? 4 : 16),
-              children: <Widget>[
-                TextField(
+        child: ReadableWidth(
+          maxWidth: kFormContentWidth,
+          child: ListView(
+            padding: const EdgeInsets.only(top: 8, bottom: 32),
+            children: <Widget>[
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: narrow ? 4 : 16),
+                child: TextField(
                   key: AppKeys.addPackageInput,
                   controller: _controller,
                   autofocus: true,
@@ -166,7 +170,7 @@ class _AddPackagePageState extends State<AddPackagePage> {
                         : IconButton(
                             tooltip: MaterialLocalizations.of(
                               context,
-                            ).deleteButtonTooltip,
+                            ).clearButtonTooltip,
                             icon: const Icon(Icons.clear),
                             onPressed: () => setState(() {
                               _controller.clear();
@@ -182,109 +186,112 @@ class _AddPackagePageState extends State<AddPackagePage> {
                         }
                       : null,
                 ),
-                const SizedBox(height: 12),
-                if (_controller.text.trim().isNotEmpty)
-                  Card(
+              ),
+              if (_controller.text.trim().isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: NoticeCard(
                     key: AppKeys.addPackageDetected,
-                    color: resolution == null
-                        ? scheme.surfaceContainerHighest
-                        : scheme.secondaryContainer,
-                    child: ListTile(
-                      leading: narrow
-                          ? null
-                          : Icon(
-                              resolution == null
-                                  ? Icons.help_outline
-                                  : Icons.check_circle_outline,
-                            ),
-                      title: Text(
-                        resolution == null
-                            ? l10n.addPackageUnknown
-                            : l10n.addPackageDetected(
-                                resolution.providerId == 'package_id'
-                                    ? l10n.packageIdLabel
-                                    : resolution.providerName,
-                              ),
-                      ),
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            resolution?.packageId ??
-                                (kIsWeb
-                                    ? l10n.discoverBrowseBody
-                                    : l10n.apiMissingBody(
-                                        'package.resolve_input',
-                                      )),
+                    tone: resolution == null
+                        ? StatusTone.neutral
+                        : StatusTone.primary,
+                    icon: resolution == null
+                        ? Icons.help_outline
+                        : Icons.check_circle_outline,
+                    title: resolution == null
+                        ? l10n.addPackageUnknown
+                        : l10n.addPackageDetected(
+                            resolution.providerId == 'package_id'
+                                ? l10n.packageIdLabel
+                                : resolution.providerName,
                           ),
-                          if (narrow) ?next,
-                        ],
-                      ),
-                      trailing: narrow ? null : next,
-                    ),
-                  ),
-                SectionHeader(l10n.addPackageOtherWays),
-                Card(
-                  clipBehavior: Clip.antiAlias,
-                  child: Column(
-                    children: <Widget>[
-                      ListTile(
-                        key: AppKeys.addPackageDiscover,
-                        leading: narrow
-                            ? null
-                            : const Icon(Icons.travel_explore),
-                        title: Text(l10n.discoverBrowse),
-                        subtitle: Text(l10n.discoverBrowseBody),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => openDiscoverPage(context),
-                      ),
-                      if (!kIsWeb) ...<Widget>[
-                        const Divider(height: 1, indent: 56),
-                        ListTile(
-                          leading: narrow
-                              ? null
-                              : const Icon(Icons.phone_android),
-                          title: Text(l10n.addScanInstalled),
-                          subtitle: Text(l10n.addScanInstalledBody),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: _openAutogen,
-                        ),
-                      ],
-                      const Divider(height: 1, indent: 56),
-                      ListTile(
-                        leading: narrow ? null : const Icon(Icons.code),
-                        title: Text(l10n.addFromGithub),
-                        subtitle: Text(
-                          kIsWeb
-                              ? l10n.discoverBrowseBody
-                              : l10n.addFromGithubBody,
-                        ),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: kIsWeb
-                            ? () => openDiscoverPage(
-                                context,
-                                initialCategory: 'github',
-                              )
-                            : _openAutogen,
-                      ),
-                      if (!kIsWeb) ...<Widget>[
-                        const Divider(height: 1, indent: 56),
-                        ListTile(
-                          leading: narrow ? null : const Icon(Icons.move_down),
-                          title: Text(l10n.importLegacy),
-                          subtitle: Text(l10n.importLegacyBody),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: _openMigration,
-                        ),
-                      ],
-                    ],
+                    body: _detectedText(resolution, l10n),
+                    action: next,
                   ),
                 ),
-              ],
-            ),
+              SectionHeader(l10n.addPackageOtherWays),
+              GroupedCard(
+                children: <Widget>[
+                  _OtherWay(
+                    key: AppKeys.addPackageDiscover,
+                    icon: Icons.travel_explore,
+                    title: l10n.discoverBrowse,
+                    body: l10n.discoverBrowseBody,
+                    onTap: () => openDiscoverPage(context),
+                  ),
+                  if (!kIsWeb)
+                    _OtherWay(
+                      icon: Icons.phone_android,
+                      title: l10n.addScanInstalled,
+                      body: l10n.addScanInstalledBody,
+                      onTap: _openAutogen,
+                    ),
+                  _OtherWay(
+                    icon: Icons.code,
+                    title: l10n.addFromGithub,
+                    body: kIsWeb
+                        ? l10n.discoverBrowseBody
+                        : l10n.addFromGithubBody,
+                    onTap: kIsWeb
+                        ? () => openDiscoverPage(
+                            context,
+                            initialCategory: 'github',
+                          )
+                        : _openAutogen,
+                  ),
+                  if (!kIsWeb)
+                    _OtherWay(
+                      icon: Icons.move_down,
+                      title: l10n.importLegacy,
+                      body: l10n.importLegacyBody,
+                      onTap: _openMigration,
+                    ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
     );
   }
+
+  static String _detectedText(
+    PackageInputResolution? resolution,
+    AppLocalizations l10n,
+  ) {
+    final id = resolution?.packageId;
+    if (id == null) {
+      return kIsWeb ? l10n.discoverBrowseBody : l10n.addPackageUnknownBody;
+    }
+    // The title already names the source; keep only the project or app.
+    return switch (resolution!.providerId) {
+      'github' => id.replaceFirst('github/', ''),
+      'fdroid' => id.split('/').last,
+      _ => id,
+    };
+  }
+}
+
+class _OtherWay extends StatelessWidget {
+  const _OtherWay({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.body,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String body;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    leading: narrowWindow(context) ? null : Icon(icon),
+    title: Text(title),
+    subtitle: Text(body),
+    trailing: const Icon(Icons.chevron_right),
+    onTap: onTap,
+  );
 }

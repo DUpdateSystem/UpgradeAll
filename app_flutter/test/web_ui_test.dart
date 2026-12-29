@@ -279,7 +279,7 @@ void main() {
         find.byKey(const ValueKey<String>('web-stale-banner')),
         findsOneWidget,
       );
-      expect(find.text('Showing cached data'), findsOneWidget);
+      expect(find.text('Showing saved data'), findsOneWidget);
     },
   );
 

@@ -248,7 +248,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(AppKeys.forgeAutogenRoute), findsOneWidget);
     expect(find.byKey(AppKeys.forgeAutogenContextHeader), findsOneWidget);
-    expect(find.text('GitLab Android APK autogen'), findsWidgets);
+    expect(find.text('GitLab project'), findsOneWidget);
     expect(find.byKey(AppKeys.gitlabAutogenHostField), findsOneWidget);
   });
 
@@ -486,11 +486,8 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.byKey(AppKeys.autogenCandidateRow(id)), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.byKey(AppKeys.applyInstalledAutogen),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.ensureVisible(find.byKey(AppKeys.applyInstalledAutogen));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(AppKeys.applyInstalledAutogen));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(AppKeys.confirmInstalledAutogenApply));

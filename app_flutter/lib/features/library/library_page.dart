@@ -9,6 +9,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../shared/device_segments.dart';
 import '../../shared/package_display.dart';
 import '../../shared/package_platform.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
 import '../package_detail/package_detail_page.dart';
@@ -96,16 +97,19 @@ class _LibraryPageState extends State<LibraryPage> {
       builder: (context, snapshot) {
         if (!snapshot.hasData &&
             snapshot.connectionState != ConnectionState.done) {
-          return const StateView.loading();
+          return _stateScaffold(context, const StateView.loading());
         }
         if (snapshot.hasError) {
-          return StateView(
-            icon: Icons.cloud_off,
-            title: l10n.getterUnavailable,
-            body: '${snapshot.error}',
-            action: FilledButton.tonal(
-              onPressed: shell.reloadSnapshot,
-              child: Text(l10n.retry),
+          return _stateScaffold(
+            context,
+            StateView(
+              icon: Icons.cloud_off,
+              title: l10n.getterUnavailable,
+              body: userFacingDetail(l10n, '${snapshot.error}'),
+              action: FilledButton.tonal(
+                onPressed: shell.reloadSnapshot,
+                child: Text(l10n.retry),
+              ),
             ),
           );
         }
@@ -126,68 +130,114 @@ class _LibraryPageState extends State<LibraryPage> {
           if (app.id == _selectedId) selected = app;
         }
         final detailOnly = !split && selected != null;
+        final menu = usesNavigationMenu(context);
         void back() => setState(() => _selectedId = null);
         return PopScope(
           canPop: !detailOnly,
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop && detailOnly) back();
           },
-          child: Scaffold(
-            key: AppKeys.appsRoute,
-            appBar: detailOnly && !usesNavigationMenu(context)
-                ? AppBar(
-                    key: AppKeys.appDetailRoute,
-                    leading: BackButton(onPressed: back),
-                    title: Text(selected.name),
-                  )
-                : usesNavigationMenu(context)
-                ? null
-                : AppBar(
-                    title: Text(l10n.navLibrary),
-                    titleTextStyle: topLevelTitleTextStyle(context),
-                    actions: shellAppBarActions(context),
-                  ),
-            floatingActionButton: detailOnly ? null : shellFab(context),
-            body: SafeSystemInsets(
-              child: Row(
-                children: <Widget>[
-                  if (!detailOnly)
-                    Expanded(
-                      child: _buildList(
-                        context,
-                        visible,
-                        segments,
-                        platforms,
-                        split,
-                        apps,
-                      ),
+          child: split
+              ? Scaffold(
+                  key: AppKeys.appsRoute,
+                  body: SafeSystemInsets(
+                    child: Row(
+                      children: <Widget>[
+                        SizedBox(
+                          width: _listPaneWidth(context),
+                          // A nested scaffold keeps the title bar on the list
+                          // pane and its scrolled-under tint independent of
+                          // the detail pane.
+                          child: Scaffold(
+                            appBar: _listAppBar(context),
+                            body: _buildList(
+                              context,
+                              visible,
+                              segments,
+                              platforms,
+                              split,
+                              apps,
+                            ),
+                          ),
+                        ),
+                        const VerticalDivider(width: 1),
+                        Expanded(
+                          key: AppKeys.detailPane,
+                          child: SafeArea(
+                            left: false,
+                            right: false,
+                            bottom: false,
+                            child: selected == null
+                                ? StateView(
+                                    key: AppKeys.detailPlaceholder,
+                                    icon: Icons.touch_app_outlined,
+                                    title: l10n.selectPackage,
+                                  )
+                                : ReadableWidth(
+                                    child: PackageDetailView(
+                                      key: ValueKey<String>(selected.id),
+                                      app: selected,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                      ],
                     ),
-                  if (split) const VerticalDivider(width: 1),
-                  if (split || detailOnly)
-                    Expanded(
-                      key: AppKeys.detailPane,
-                      child: selected == null
-                          ? StateView(
-                              key: AppKeys.detailPlaceholder,
-                              icon: Icons.touch_app_outlined,
-                              title: l10n.selectPackage,
-                            )
-                          : PackageDetailView(
+                  ),
+                )
+              : Scaffold(
+                  key: AppKeys.appsRoute,
+                  appBar: menu
+                      ? null
+                      : detailOnly
+                      ? AppBar(
+                          key: AppKeys.appDetailRoute,
+                          leading: BackButton(onPressed: back),
+                          title: Text(selected.name),
+                        )
+                      : _listAppBar(context),
+                  floatingActionButton: detailOnly ? null : shellFab(context),
+                  body: SafeSystemInsets(
+                    child: detailOnly
+                        ? KeyedSubtree(
+                            key: AppKeys.detailPane,
+                            child: PackageDetailView(
                               key: ValueKey<String>(selected.id),
-                              onBack: detailOnly && usesNavigationMenu(context)
-                                  ? back
-                                  : null,
+                              onBack: menu ? back : null,
+                              showName: menu,
                               app: selected,
                             ),
-                    ),
-                ],
-              ),
-            ),
-          ),
+                          )
+                        : _buildList(
+                            context,
+                            visible,
+                            segments,
+                            platforms,
+                            split,
+                            apps,
+                          ),
+                  ),
+                ),
         );
       },
     );
   }
+
+  static double _listPaneWidth(BuildContext context) =>
+      windowSizeClassOf(context).usesExtendedRail ? 400 : 360;
+
+  PreferredSizeWidget _listAppBar(BuildContext context) => AppBar(
+    title: Text(AppLocalizations.of(context).navLibrary),
+    titleTextStyle: topLevelTitleTextStyle(context),
+    actions: shellAppBarActions(context),
+  );
+
+  /// Loading and error states keep the page title and its actions.
+  Widget _stateScaffold(BuildContext context, Widget body) => Scaffold(
+    key: AppKeys.appsRoute,
+    appBar: usesNavigationMenu(context) ? null : _listAppBar(context),
+    body: SafeSystemInsets(child: body),
+  );
 
   Widget _buildList(
     BuildContext context,

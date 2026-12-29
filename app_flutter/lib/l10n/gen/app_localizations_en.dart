@@ -279,9 +279,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get latestLabel => 'Latest';
 
   @override
-  String get repositoryLabel => 'Source';
-
-  @override
   String get packageIdLabel => 'App package name';
 
   @override
@@ -306,10 +303,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get networkAccessRequired => 'Network access required';
 
   @override
-  String get networkAccessRequiredBody =>
-      'This app\'s update source needs internet access. Allow it so UpgradeAll can check for updates.';
-
-  @override
   String get update => 'Update';
 
   @override
@@ -331,19 +324,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String noUpdateTask(String status) {
     return 'No update is needed right now.';
-  }
-
-  @override
-  String submittedTask(String taskId) {
-    return 'Added to your tasks.';
-  }
-
-  @override
-  String get apiMissing => 'Not available yet';
-
-  @override
-  String apiMissingBody(String api) {
-    return 'This information is not available yet.';
   }
 
   @override
@@ -496,7 +476,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get addPackageUnknown => 'No source can recognize this yet';
+  String get addPackageUnknown => 'No source recognizes this';
 
   @override
   String get addPackageContinue => 'Continue';
@@ -1083,13 +1063,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setupHostCapabilityOptional => 'Optional';
 
   @override
-  String get setupHostCapabilityCheck => 'Check capability';
+  String get setupHostCapabilityCheck => 'Check this device';
 
   @override
-  String get setupHostCapabilityGranted => 'Available on this host';
+  String get setupHostCapabilityGranted => 'Available on this device';
 
   @override
-  String get setupHostCapabilityMissing => 'Not available on this host';
+  String get setupHostCapabilityMissing => 'Not available on this device';
 
   @override
   String get setupChoiceRequired => 'Select an option to continue.';
@@ -1424,11 +1404,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discoverOfficialConfigured => 'Added';
 
   @override
-  String discoverOfficialConfiguredBody(String alias) {
-    return 'Added as source $alias.';
-  }
-
-  @override
   String get discoverOfficialAdd => 'Add & sync';
 
   @override
@@ -1530,9 +1505,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get permissionRequiredCodeLabel => 'Waiting for your authorization';
-
-  @override
   String get permissionRequiredDetailBody =>
       'This package cannot be checked until you grant the missing permission. Nothing is granted until you confirm.';
 
@@ -1557,25 +1529,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autogenPasteUrlQuickFill => 'Paste URL to quick-fill';
 
   @override
-  String get autogenSupportedSources => 'Supported autogen sources';
+  String get autogenSupportedSources => 'Add from';
 
   @override
-  String get autogenGithubSource => 'GitHub Android APK autogen';
+  String get autogenGithubSource => 'GitHub project';
 
   @override
-  String get autogenGitlabSource => 'GitLab Android APK autogen';
+  String get autogenGitlabSource => 'GitLab project';
 
   @override
   String autogenForgeSourceBody(String forge) {
-    return 'Generate an Android APK package from $forge releases';
+    return 'Track an Android app published in $forge releases';
   }
 
   @override
-  String get autogenInstalledSourceTitle => 'Installed apps autogen';
+  String get autogenInstalledSourceTitle => 'Apps on this device';
 
   @override
   String get autogenInstalledSourceBody =>
-      'Scan installed apps and the F-Droid catalog to generate fallback packages';
+      'Find installed apps that UpgradeAll can keep up to date, including apps from F-Droid';
 
   @override
   String get autogenUrlLabel => 'Project URL';
@@ -1586,7 +1558,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String autogenForgeFormDescription(String forge) {
-    return 'Fill in the Android package and the $forge project to generate a package';
+    return 'Enter the $forge project and the Android package name of its app.';
   }
 
   @override
@@ -1625,7 +1597,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autogenRepoNotFound => 'Repository not found';
 
   @override
-  String get autogenRepoCheckNeedsInput => 'Enter owner and repository first';
+  String get autogenRepoCheckNeedsInput =>
+      'Enter the owner and repository first';
 
   @override
   String get autogenRepoCheckFailed => 'Could not check the repository';
@@ -1641,7 +1614,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autogenInputIncomplete =>
-      'Owner, repository, and Android package are required';
+      'Enter the owner, repository and Android package name.';
 
   @override
   String autogenPreviewSummary(int candidates, int skipped) {
@@ -1660,9 +1633,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0$_temp1';
   }
-
-  @override
-  String get backgroundSection => 'Background & notifications';
 
   @override
   String get backgroundLoading => 'Loading background check settings…';
@@ -1762,9 +1732,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String backgroundLastCheckFailed(String error) {
     return 'Last check failed: $error';
   }
-
-  @override
-  String get installSection => 'Installation';
 
   @override
   String get installMethodTitle => 'How to install apps';
@@ -2800,20 +2767,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autogenTitle => 'Add apps automatically';
 
   @override
-  String get autogenPreviewInstalled => 'Preview apps found on this device';
+  String get autogenPreviewInstalled => 'Find apps on this device';
 
   @override
   String get autogenRefreshFdroid => 'Refresh F-Droid catalog';
 
   @override
-  String get autogenPreviewFdroid => 'Match installed apps with F-Droid';
+  String get autogenPreviewFdroid => 'Match with F-Droid';
 
   @override
   String get autogenBridgeUnavailable =>
       'Adding apps automatically is not available on this connection.';
-
-  @override
-  String get autogenReady => 'Ready to look for apps that can be tracked.';
 
   @override
   String get autogenWorking => 'Working…';
@@ -2829,11 +2793,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String autogenSummary(int candidates, int skipped) {
-    return '$candidates can be added, $skipped skipped';
-  }
-
-  @override
   String autogenScanStats(int seen, int returned, int system, int self) {
     return 'Checked $seen apps, kept $returned, skipped $system system apps and UpgradeAll itself ($self)';
   }
@@ -2846,9 +2805,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autogenDiagnostics => 'Problems';
-
-  @override
-  String get autogenApplyAll => 'Add all';
 
   @override
   String get autogenGithubSection => 'Generate from a GitHub repository';
@@ -2876,7 +2832,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autogenFailed => 'Could not add apps.';
 
   @override
-  String get autogenConfirmTitle => 'Add generated apps?';
+  String get autogenConfirmTitle => 'Add these apps?';
 
   @override
   String autogenTargetRepo(String repo) {
@@ -2949,7 +2905,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Importing from the old version is not available on this connection.';
 
   @override
-  String get migrationReady => 'Ready to show import results';
+  String get migrationReady =>
+      'Bring over the apps you tracked in UpgradeAll 0.x.';
 
   @override
   String get migrationReports => 'Import results';
@@ -3192,8 +3149,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsBackgroundNotifications =>
-      'Background checks & notifications';
+  String get settingsBackgroundNotifications => 'Background & notifications';
 
   @override
   String get settingsInstallation => 'Installation';
@@ -3220,9 +3176,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get installerRootName => 'Root';
-
-  @override
-  String get permissionBannerTapHint => 'Tap to allow';
 
   @override
   String get permissionBannerGranted => 'Internet access allowed';
@@ -3257,7 +3210,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discoverSyncFailedUnknown =>
-      'The repository sync did not finish, so no packages were downloaded. Try syncing again.';
+      'The sync did not finish, so no apps were downloaded. Try again.';
 
   @override
   String get autogenApply => 'Add all listed apps';
@@ -3267,25 +3220,17 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count packages',
-      one: '1 package',
+      other: '$count apps added',
+      one: '1 app added',
     );
-    return 'Applied $_temp0';
+    return '$_temp0';
   }
 
   @override
-  String get autogenApplyConfirmTitle => 'Apply generated packages?';
+  String get autogenPackagesToWrite => 'Apps to add:';
 
   @override
-  String autogenTargetRepository(String repo) {
-    return 'Target repository: $repo';
-  }
-
-  @override
-  String get autogenPackagesToWrite => 'Packages to write:';
-
-  @override
-  String get autogenApplyAction => 'Apply';
+  String get autogenApplyAction => 'Add';
 
   @override
   String autogenSkipCovered(String repo) {
@@ -3294,7 +3239,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autogenSkipCoveredUnknown =>
-      'Already provided by another repository. You can track that app instead.';
+      'Already provided by another source. You can track that app instead.';
 
   @override
   String get autogenSkipOther => 'Skipped';
@@ -3316,8 +3261,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get webSignInTitle => 'Sign in to UpgradeAll';
 
   @override
-  String get webSignInBody =>
-      'Enter the access token configured on this getter server.';
+  String get webSignInBody => 'Enter the access token set on this server.';
 
   @override
   String get webSignInTokenLabel => 'Access token';
@@ -3360,11 +3304,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get webStaleDataTitle => 'Showing cached data';
+  String get webStaleDataTitle => 'Showing saved data';
 
   @override
   String webStaleDataBody(String error) {
-    return 'Could not refresh from server: $error';
+    return 'Could not refresh from the server. Tap to try again. $error';
   }
 
   @override
@@ -3372,17 +3316,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get webSignInUnauthorized =>
-      'Invalid token. Check GETTER_RPC_TOKEN on the server.';
+      'That token was not accepted. Check the access token set on the server.';
 
   @override
-  String get webSignInForbidden => 'Access denied by the server IP allowlist.';
+  String get webSignInForbidden =>
+      'This server does not allow connections from your network address.';
 
   @override
   String get backupConfirmTitle => 'Restore backup?';
 
   @override
   String backupConfirmBody(String source, int count, String created) {
-    return '$source contains $count files$created.\n\nRestoring overwrites the matching getter configuration files on this device. Files not in the backup are kept.';
+    return '$source contains $count files$created.\n\nRestoring overwrites the matching settings files on this device. Files not in the backup are kept.';
   }
 
   @override
@@ -3397,7 +3342,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupConfirmScriptsWarning =>
-      'Warning: this backup includes scripts or hooks that can run inside getter:';
+      'Warning: this backup includes scripts that can run inside UpgradeAll:';
 
   @override
   String backupConfirmPermissions(int count) {
@@ -3629,7 +3574,52 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String detailPermissionCheckError(String permissions) {
-    return 'Permissions required before checking: $permissions. Tap the banner below to allow.';
+  String get submittedTask => 'Added to your tasks.';
+
+  @override
+  String get permissionsGranted => 'Permissions allowed';
+
+  @override
+  String updateChecksFailed(int failed, int total, String detail) {
+    return 'Could not check $failed of $total apps. $detail';
   }
+
+  @override
+  String get installAvailability => 'Other ways to install';
+
+  @override
+  String get httpTimeoutTitle => 'Request timeout';
+
+  @override
+  String get httpTimeoutBody =>
+      'How long to wait for a source to answer. Try 60 seconds on a slow connection.';
+
+  @override
+  String get httpTimeoutUnit => 's';
+
+  @override
+  String get httpTimeoutInvalid => 'At least 1';
+
+  @override
+  String httpTimeoutSeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get sourcesAccess => 'Permissions & devices';
+
+  @override
+  String get webdavSaveFailed => 'Could not save the WebDAV settings.';
+
+  @override
+  String get webSignInUnreachable =>
+      'Could not reach the server. Check that it is running and try again.';
+
+  @override
+  String get autogenPasteUrlBody =>
+      'Fill in the form from a GitHub or GitLab link';
+
+  @override
+  String get addPackageUnknownBody =>
+      'Check the link, or add the app another way below.';
 }

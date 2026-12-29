@@ -525,7 +525,7 @@ void main() {
     expect(find.byKey(AppKeys.providerDetailRoute), findsOneWidget);
     expect(izzy, findsOneWidget);
     expect(
-      find.descendant(of: izzy, matching: find.text('check_updates')),
+      find.descendant(of: izzy, matching: find.text('Check for updates')),
       findsOneWidget,
     );
     expect(

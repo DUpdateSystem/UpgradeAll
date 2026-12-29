@@ -341,7 +341,10 @@ void main() {
       expect(rpc.calls, contains('provider.setup.submit'));
 
       // Reset opens confirmation dialog and calls provider.setup.reset.
-      await tester.tap(find.byKey(AppKeys.providerSetupReset('google_play')));
+      final reset = find.byKey(AppKeys.providerSetupReset('google_play'));
+      await tester.ensureVisible(reset);
+      await tester.pumpAndSettle();
+      await tester.tap(reset);
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Reset'));
       await tester.pumpAndSettle();
@@ -751,7 +754,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('rate_limited'), findsOneWidget);
+      expect(find.text('Error code: rate_limited'), findsOneWidget);
       expect(find.text('Too many requests'), findsOneWidget);
       await tester.tap(find.byKey(AppKeys.providerSetupFallback));
       await tester.tap(find.byKey(AppKeys.providerSetupRetry));

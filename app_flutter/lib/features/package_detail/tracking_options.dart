@@ -478,7 +478,7 @@ class _TrackingOptionsSectionState extends State<TrackingOptionsSection>
     super.build(context); // Keep alive while scrolled off a lazy list.
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final children = <Widget>[SectionHeader(l10n.trackingOptionsTitle)];
+    final children = <Widget>[];
     final state = _state;
     if (widget.client == null) {
       children.add(
@@ -517,7 +517,7 @@ class _TrackingOptionsSectionState extends State<TrackingOptionsSection>
     if (_mutationError != null) {
       children.add(
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          padding: const EdgeInsets.all(16),
           child: Text(
             key: AppKeys.trackingError,
             l10n.trackingSaveFailed(userFacingDetail(l10n, _mutationError!)),
@@ -529,7 +529,10 @@ class _TrackingOptionsSectionState extends State<TrackingOptionsSection>
     return Column(
       key: AppKeys.trackingOptions,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: children,
+      children: <Widget>[
+        SectionHeader(l10n.trackingOptionsTitle),
+        GroupedCard(children: children),
+      ],
     );
   }
 
@@ -554,7 +557,7 @@ class _TrackingOptionsSectionState extends State<TrackingOptionsSection>
     } else {
       out.add(
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -575,7 +578,6 @@ class _TrackingOptionsSectionState extends State<TrackingOptionsSection>
                 decoration: InputDecoration(
                   labelText: l10n.trackingPinLabel,
                   hintText: widget.installedVersion,
-                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 8),
@@ -676,7 +678,7 @@ class _TrackingOptionsSectionState extends State<TrackingOptionsSection>
     if (entryEditable) {
       out.add(
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -687,7 +689,6 @@ class _TrackingOptionsSectionState extends State<TrackingOptionsSection>
                 decoration: InputDecoration(
                   labelText: l10n.trackingTagsLabel,
                   helperText: l10n.trackingTagsHelp,
-                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 12),
@@ -697,10 +698,7 @@ class _TrackingOptionsSectionState extends State<TrackingOptionsSection>
                 enabled: enabled,
                 minLines: 1,
                 maxLines: 4,
-                decoration: InputDecoration(
-                  labelText: l10n.trackingNoteLabel,
-                  border: const OutlineInputBorder(),
-                ),
+                decoration: InputDecoration(labelText: l10n.trackingNoteLabel),
               ),
               const SizedBox(height: 8),
               Align(
@@ -739,6 +737,7 @@ class _TrackingOptionsSectionState extends State<TrackingOptionsSection>
         ListTile(
           leading: const Icon(Icons.edit_note),
           title: Text(l10n.trackingOpenInEditor),
+          trailing: const Icon(Icons.chevron_right),
           onTap: () => _openEditor(location.path),
         ),
       );

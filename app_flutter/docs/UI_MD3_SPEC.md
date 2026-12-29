@@ -30,9 +30,11 @@ replaced by a download bar).
 | --- | --- | --- |
 | compact | < 600 | Bottom `NavigationBar` |
 | medium / expanded | 600–1199 | `NavigationRail` |
-| large / extra‑large | ≥ 1200 | Extended rail; Library becomes list–detail (≥ 840 list 400dp + detail) |
+| large / extra‑large | ≥ 1200 | Labelled sidebar, 248 wide; Library is list–detail from 840 |
 
-Settings is reached from the gear icon in the app bar (compact) or the bottom of the rail.
+Settings is reached from the gear icon in the app bar (compact) or from the rail or sidebar.
+In the sidebar, Add app, the four destinations, Settings and Sign out (web) are rows with the
+same icon and label edges. Settings and Sign out sit at the bottom.
 Secondary pages: package detail, add package, settings, logs, migration, installed autogen.
 
 ## 4. Updates page
@@ -157,7 +159,7 @@ device name = endpoint/config. `DeviceCatalogSource`/`DeviceSummary` are app‑s
 
 - **FAB overlap:** Updates and Library lists get bottom padding = extended FAB height (56) + FAB
   margin (16) + gap (16) + bottom safe-area inset (`listBottomPaddingForFab`), so the last rows
-  and device dividers can scroll clear of the "Add package" FAB. Wider windows (FAB in the rail)
+  and device dividers can scroll clear of the "Add app" FAB. Wider windows (FAB in the rail)
   use 32 + safe area.
 - **Overview card with remote devices:** the title becomes "N updates available · M devices" and
   one line per connected endpoint (local first) shows "<device> · K updates available". With a
@@ -166,3 +168,24 @@ device name = endpoint/config. `DeviceCatalogSource`/`DeviceSummary` are app‑s
   progress known). Once progress data arrives it switches to a determinate circular indicator in
   the same position and size (animated, 300 ms). The linear progress bar was removed from rows.
   A small "%" is shown to the left of the ring in a fixed-width slot so the ring does not move.
+
+## 9. Page layout
+
+Shared pieces live in `lib/shared/page_layout.dart` and `lib/shared/widgets.dart`. Use them for
+new pages instead of page-specific padding and cards.
+
+- **One column per page.** Lists use a centered column of at most 840, forms and settings 720.
+  `PageAppBar` and `SliverPageAppBar` place the title and actions on the same edges as that
+  column, so the title and content line up at every width.
+- **Grouped rows.** Related rows share one `GroupedCard` with inset dividers. Lists that can be
+  long use `GroupedListItem`, which looks the same and builds rows lazily.
+- **One notice style.** Prompts, warnings and errors that need a decision use `NoticeCard`, with
+  at most one main action.
+- **Titles are not repeated.** Body content does not restate the page title. The package detail
+  page has the app name in its title bar only. The Library detail pane has no title bar, so its
+  header shows the name.
+- **One permission prompt.** Package detail shows one notice for missing permissions, whether
+  they were known up front or came from a failed check. Authorize opens the ADR-0015
+  confirmation sheet and clears the earlier check error.
+- **Plain wording.** Visible text does not contain raw permission ids, file paths or error codes
+  unless the user opens details.

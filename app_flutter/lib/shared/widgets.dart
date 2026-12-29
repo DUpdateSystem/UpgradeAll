@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app/app_keys.dart';
 import '../data/proposed_getter_api.dart';
 import '../l10n/gen/app_localizations.dart';
+import 'page_layout.dart';
 import 'window_size.dart';
 
 /// Centered empty / error / loading state following M3 guidance:
@@ -361,28 +362,192 @@ class _DashedLinePainter extends CustomPainter {
       oldDelegate.color != color;
 }
 
-/// Inline marker for UI that is designed but waits on a getter API.
-class ApiMissingTile extends StatelessWidget {
-  const ApiMissingTile({super.key, required this.api});
+/// Corner radius of cards and grouped rows (matches the card theme).
+const double kGroupRadius = 16;
 
-  final String api;
+/// Inset rounded group of related rows, separated by hairlines
+/// (Material grouped list / Apple HIG inset grouped list).
+class GroupedCard extends StatelessWidget {
+  const GroupedCard({
+    super.key,
+    required this.children,
+    this.dividerIndent = 56,
+  });
+
+  final List<Widget> children;
+
+  /// Start of the hairlines; 56 lines them up with text after a row icon.
+  final double dividerIndent;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    return ListTile(
-      leading: Icon(Icons.construction_outlined, color: scheme.outline),
-      title: Text(l10n.apiMissing),
-      subtitle: Text(l10n.apiMissingBody(api)),
+    if (children.isEmpty) return const SizedBox.shrink();
+    final narrow = narrowWindow(context);
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: narrow ? 4 : 16),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        margin: EdgeInsets.zero,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            for (final (i, child) in children.indexed) ...<Widget>[
+              if (i > 0)
+                Divider(height: 1, indent: narrow ? 16 : dividerIndent),
+              child,
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One row of a [GroupedCard]-style group, for lists long enough to need lazy
+/// building.
+class GroupedListItem extends StatelessWidget {
+  const GroupedListItem({
+    super.key,
+    required this.first,
+    required this.last,
+    required this.child,
+    this.dividerIndent = 56,
+  });
+
+  final bool first;
+  final bool last;
+  final Widget child;
+  final double dividerIndent;
+
+  @override
+  Widget build(BuildContext context) {
+    final narrow = narrowWindow(context);
+    const radius = Radius.circular(kGroupRadius);
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: narrow ? 4 : 16),
+      child: Material(
+        color: Theme.of(context).cardTheme.color,
+        clipBehavior: Clip.antiAlias,
+        borderRadius: BorderRadius.vertical(
+          top: first ? radius : Radius.zero,
+          bottom: last ? radius : Radius.zero,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            if (!first) Divider(height: 1, indent: narrow ? 16 : dividerIndent),
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Colored message card for something the user should know or act on.
+///
+/// [action] sits below the text on its own line so long labels never squeeze
+/// the message.
+class NoticeCard extends StatelessWidget {
+  const NoticeCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.body,
+    this.action,
+    this.onTap,
+    this.tone = StatusTone.neutral,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? body;
+  final Widget? action;
+  final VoidCallback? onTap;
+  final StatusTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final (background, foreground) = switch (tone) {
+      StatusTone.primary => (
+        scheme.primaryContainer,
+        scheme.onPrimaryContainer,
+      ),
+      StatusTone.tertiary => (
+        scheme.tertiaryContainer,
+        scheme.onTertiaryContainer,
+      ),
+      StatusTone.error => (scheme.errorContainer, scheme.onErrorContainer),
+      StatusTone.neutral => (scheme.surfaceContainerLow, scheme.onSurface),
+    };
+    final narrow = narrowWindow(context);
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: narrow ? 4 : 16),
+      child: Card(
+        margin: EdgeInsets.zero,
+        color: background,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: EdgeInsets.all(narrow ? 12 : 16),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                if (!narrow) ...<Widget>[
+                  Icon(icon, color: foreground),
+                  const SizedBox(width: 16),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        title,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: foreground,
+                        ),
+                      ),
+                      if (body != null) ...<Widget>[
+                        const SizedBox(height: 4),
+                        Text(
+                          body!,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: foreground,
+                          ),
+                        ),
+                      ],
+                      if (action != null) ...<Widget>[
+                        const SizedBox(height: 12),
+                        action!,
+                      ],
+                    ],
+                  ),
+                ),
+                if (onTap != null && action == null && !narrow) ...<Widget>[
+                  const SizedBox(width: 8),
+                  Icon(Icons.chevron_right, color: foreground),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
 
 /// Keeps single-pane content at a readable measure on wide windows
-/// (M3 layout: body region with margins on expanded+ widths).
+/// (M3 layout: body region with margins on expanded+ widths). Pages with a
+/// [PageAppBar] must use the same width so the title lines up.
 class ReadableWidth extends StatelessWidget {
-  const ReadableWidth({super.key, required this.child, this.maxWidth = 960});
+  const ReadableWidth({
+    super.key,
+    required this.child,
+    this.maxWidth = kPageContentWidth,
+  });
 
   final Widget child;
   final double maxWidth;
@@ -403,10 +568,9 @@ class ReadableWidth extends StatelessWidget {
 /// Sources).
 ///
 /// Material Design 3 gives a medium top app bar a headlineMedium (28sp)
-/// title, which is what the Updates page uses through SliverAppBar.medium.
-/// The other top-level pages use a standard AppBar whose default titleLarge
-/// (22sp) looked smaller than the Updates title, so they share this style to
-/// keep one clear hierarchy: page title (28sp) > card / list item titles
+/// title, which is what the Updates page uses on phones. Every other top-level
+/// bar is a single row whose default titleLarge (22sp) looked smaller than the
+/// Updates title, so they share this style to keep one clear hierarchy: page title (28sp) > card / list item titles
 /// (titleMedium, 16sp) > section headers (titleSmall, 14sp).
 TextStyle? topLevelTitleTextStyle(BuildContext context) {
   final theme = Theme.of(context);

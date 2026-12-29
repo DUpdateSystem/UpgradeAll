@@ -160,7 +160,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get getterUnavailable => '无法读取 getter 快照';
+  String get getterUnavailable => '无法加载应用列表';
 
   @override
   String get startupDiagnostics => '启动诊断';
@@ -262,9 +262,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get latestLabel => '最新';
 
   @override
-  String get repositoryLabel => '来源';
-
-  @override
   String get packageIdLabel => '应用包名';
 
   @override
@@ -289,9 +286,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get networkAccessRequired => '需要网络访问权限';
 
   @override
-  String get networkAccessRequiredBody => '该应用的更新来源需要联网权限，授权后才能检查更新。';
-
-  @override
   String get update => '更新';
 
   @override
@@ -312,19 +306,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String noUpdateTask(String status) {
     return '目前不需要更新。';
-  }
-
-  @override
-  String submittedTask(String taskId) {
-    return '已加入任务列表。';
-  }
-
-  @override
-  String get apiMissing => '暂未提供';
-
-  @override
-  String apiMissingBody(String api) {
-    return '这项信息暂时还无法显示。';
   }
 
   @override
@@ -471,7 +452,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get addPackageUnknown => '暂时没有来源能识别它';
+  String get addPackageUnknown => '没有来源能识别它';
 
   @override
   String get addPackageContinue => '继续';
@@ -1025,13 +1006,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setupHostCapabilityOptional => '可选';
 
   @override
-  String get setupHostCapabilityCheck => '检测宿主能力';
+  String get setupHostCapabilityCheck => '检查本机';
 
   @override
-  String get setupHostCapabilityGranted => '当前宿主已支持';
+  String get setupHostCapabilityGranted => '本机可用';
 
   @override
-  String get setupHostCapabilityMissing => '当前宿主未提供';
+  String get setupHostCapabilityMissing => '本机不可用';
 
   @override
   String get setupChoiceRequired => '请先选择一项再继续。';
@@ -1339,11 +1320,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get discoverOfficialConfigured => '已添加';
 
   @override
-  String discoverOfficialConfiguredBody(String alias) {
-    return '已添加为来源 $alias。';
-  }
-
-  @override
   String get discoverOfficialAdd => '添加并同步';
 
   @override
@@ -1433,9 +1409,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get permissionRequiredCodeLabel => '等待你的授权';
-
-  @override
   String get permissionRequiredDetailBody => '授予缺少的权限之前无法检查该软件包。确认之后才会授予。';
 
   @override
@@ -1453,24 +1426,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autogenPasteUrlQuickFill => '粘贴 URL 快速填写';
 
   @override
-  String get autogenSupportedSources => '支持的自动生成来源';
+  String get autogenSupportedSources => '添加方式';
 
   @override
-  String get autogenGithubSource => 'GitHub Android APK 自动生成';
+  String get autogenGithubSource => 'GitHub 项目';
 
   @override
-  String get autogenGitlabSource => 'GitLab Android APK 自动生成';
+  String get autogenGitlabSource => 'GitLab 项目';
 
   @override
   String autogenForgeSourceBody(String forge) {
-    return '根据 $forge Releases 生成 Android APK 软件包';
+    return '追踪在 $forge 发布的 Android 应用';
   }
 
   @override
-  String get autogenInstalledSourceTitle => '已安装应用自动生成';
+  String get autogenInstalledSourceTitle => '本机已安装的应用';
 
   @override
-  String get autogenInstalledSourceBody => '扫描已安装应用和 F-Droid 目录以生成兜底软件包';
+  String get autogenInstalledSourceBody =>
+      '查找 UpgradeAll 可以持续更新的已安装应用，包括来自 F-Droid 的应用';
 
   @override
   String get autogenUrlLabel => '项目 URL';
@@ -1480,7 +1454,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String autogenForgeFormDescription(String forge) {
-    return '填写 Android 包名和 $forge 项目以生成软件包';
+    return '填写 $forge 项目及其应用的 Android 包名。';
   }
 
   @override
@@ -1518,7 +1492,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autogenRepoNotFound => '仓库不存在';
 
   @override
-  String get autogenRepoCheckNeedsInput => '请先填写 owner 和 repository';
+  String get autogenRepoCheckNeedsInput => '请先填写所有者和仓库';
 
   @override
   String get autogenRepoCheckFailed => '无法检查仓库';
@@ -1533,7 +1507,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autogenPreview => '预览';
 
   @override
-  String get autogenInputIncomplete => 'owner、repository 和 Android 包名均为必填';
+  String get autogenInputIncomplete => '请填写所有者、仓库和 Android 包名。';
 
   @override
   String autogenPreviewSummary(int candidates, int skipped) {
@@ -1551,9 +1525,6 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0$_temp1';
   }
-
-  @override
-  String get backgroundSection => '后台检查与通知';
 
   @override
   String get backgroundLoading => '正在加载后台检查设置…';
@@ -1626,9 +1597,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String backgroundLastCheckFailed(String error) {
     return '上次检查失败：$error';
   }
-
-  @override
-  String get installSection => '安装';
 
   @override
   String get installMethodTitle => '应用安装方式';
@@ -2502,22 +2470,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get logLevelError => '错误';
 
   @override
-  String get autogenTitle => '自动生成应用';
+  String get autogenTitle => '自动添加应用';
 
   @override
-  String get autogenPreviewInstalled => '预览本机已安装的应用';
+  String get autogenPreviewInstalled => '查找本机应用';
 
   @override
   String get autogenRefreshFdroid => '刷新 F-Droid 目录';
 
   @override
-  String get autogenPreviewFdroid => '将已安装应用与 F-Droid 匹配';
+  String get autogenPreviewFdroid => '与 F-Droid 匹配';
 
   @override
   String get autogenBridgeUnavailable => '当前连接无法自动生成应用。';
-
-  @override
-  String get autogenReady => '准备查找可以追踪的应用。';
 
   @override
   String get autogenWorking => '处理中…';
@@ -2533,11 +2498,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String autogenSummary(int candidates, int skipped) {
-    return '可添加 $candidates 个，跳过 $skipped 个';
-  }
-
-  @override
   String autogenScanStats(int seen, int returned, int system, int self) {
     return '检查了 $seen 个应用，保留 $returned 个，跳过 $system 个系统应用和 UpgradeAll 自身（$self 个）';
   }
@@ -2550,9 +2510,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get autogenDiagnostics => '问题';
-
-  @override
-  String get autogenApplyAll => '全部添加';
 
   @override
   String get autogenGithubSection => '从 GitHub 仓库添加';
@@ -2579,7 +2536,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autogenFailed => '无法生成应用。';
 
   @override
-  String get autogenConfirmTitle => '添加生成的应用？';
+  String get autogenConfirmTitle => '添加这些应用？';
 
   @override
   String autogenTargetRepo(String repo) {
@@ -2651,7 +2608,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get migrationBridgeUnavailable => '当前连接无法从旧版导入。';
 
   @override
-  String get migrationReady => '准备显示导入结果';
+  String get migrationReady => '导入你在 UpgradeAll 0.x 中追踪的应用。';
 
   @override
   String get migrationReports => '导入结果';
@@ -2916,9 +2873,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get installerRootName => 'Root 权限安装';
 
   @override
-  String get permissionBannerTapHint => '点按以允许';
-
-  @override
   String get permissionBannerGranted => '已允许联网';
 
   @override
@@ -2947,7 +2901,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get discoverSyncFailedUnknown => '仓库同步没有完成，因此没有下载到软件包。请重新同步。';
+  String get discoverSyncFailedUnknown => '同步没有完成，因此没有下载到应用。请重试。';
 
   @override
   String get autogenApply => '添加列出的全部应用';
@@ -2958,18 +2912,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get autogenApplyConfirmTitle => '应用生成的软件包？';
+  String get autogenPackagesToWrite => '将添加的应用：';
 
   @override
-  String autogenTargetRepository(String repo) {
-    return '目标仓库：$repo';
-  }
-
-  @override
-  String get autogenPackagesToWrite => '将写入的软件包：';
-
-  @override
-  String get autogenApplyAction => '应用';
+  String get autogenApplyAction => '添加';
 
   @override
   String autogenSkipCovered(String repo) {
@@ -2977,7 +2923,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get autogenSkipCoveredUnknown => '其他仓库已提供此应用，可以直接追踪它。';
+  String get autogenSkipCoveredUnknown => '其他来源已提供此应用，可以直接追踪它。';
 
   @override
   String get autogenSkipOther => '已跳过';
@@ -2999,7 +2945,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get webSignInTitle => '登录 UpgradeAll';
 
   @override
-  String get webSignInBody => '请输入当前 getter 服务器配置的访问令牌。';
+  String get webSignInBody => '请输入此服务器上设置的访问令牌。';
 
   @override
   String get webSignInTokenLabel => '访问令牌';
@@ -3036,28 +2982,28 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get webStaleDataTitle => '正在显示缓存数据';
+  String get webStaleDataTitle => '正在显示已保存的数据';
 
   @override
   String webStaleDataBody(String error) {
-    return '无法从服务器刷新：$error';
+    return '无法从服务器刷新，点按重试。$error';
   }
 
   @override
   String get webRetryAction => '重试';
 
   @override
-  String get webSignInUnauthorized => '令牌无效，请检查服务器上的 GETTER_RPC_TOKEN。';
+  String get webSignInUnauthorized => '令牌不正确，请核对服务器上设置的访问令牌。';
 
   @override
-  String get webSignInForbidden => '服务器 IP 白名单拒绝了当前访问。';
+  String get webSignInForbidden => '服务器不允许从当前网络地址访问。';
 
   @override
   String get backupConfirmTitle => '恢复备份？';
 
   @override
   String backupConfirmBody(String source, int count, String created) {
-    return '$source包含 $count 个文件$created。\n\n恢复会覆盖此设备上对应的 getter 配置文件。备份中没有的文件会保留。';
+    return '$source包含 $count 个文件$created。\n\n恢复会覆盖此设备上对应的设置文件。备份中没有的文件会保留。';
   }
 
   @override
@@ -3071,7 +3017,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get backupConfirmScriptsWarning => '注意：此备份包含可能在 getter 中运行的脚本或钩子：';
+  String get backupConfirmScriptsWarning => '注意：此备份包含可以在 UpgradeAll 中运行的脚本：';
 
   @override
   String backupConfirmPermissions(int count) {
@@ -3273,7 +3219,48 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String detailPermissionCheckError(String permissions) {
-    return '检查更新前需要授予权限：$permissions。请点按下方横幅允许。';
+  String get submittedTask => '已加入任务列表。';
+
+  @override
+  String get permissionsGranted => '权限已允许';
+
+  @override
+  String updateChecksFailed(int failed, int total, String detail) {
+    return '有 $failed/$total 个应用检查失败。$detail';
   }
+
+  @override
+  String get installAvailability => '其他安装方式';
+
+  @override
+  String get httpTimeoutTitle => '请求超时';
+
+  @override
+  String get httpTimeoutBody => '等待来源响应的最长时间。网络较慢时可以调到 60 秒。';
+
+  @override
+  String get httpTimeoutUnit => '秒';
+
+  @override
+  String get httpTimeoutInvalid => '至少为 1';
+
+  @override
+  String httpTimeoutSeconds(int seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String get sourcesAccess => '权限与设备';
+
+  @override
+  String get webdavSaveFailed => '无法保存 WebDAV 设置。';
+
+  @override
+  String get webSignInUnreachable => '无法连接服务器，请确认它正在运行后重试。';
+
+  @override
+  String get autogenPasteUrlBody => '用 GitHub 或 GitLab 链接自动填写表单';
+
+  @override
+  String get addPackageUnknownBody => '请检查链接，或用下面的其他方式添加。';
 }

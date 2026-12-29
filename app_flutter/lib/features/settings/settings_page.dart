@@ -9,6 +9,7 @@ import '../../data/host_bridge_client.dart';
 import '../../data/task_install.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/page_layout.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
 import '../autogen/installed_autogen_page.dart';
@@ -22,32 +23,6 @@ import 'data_backup_page.dart';
 import '../../data/data_host_client.dart';
 import 'installation_settings_section.dart';
 import 'logs_page.dart';
-
-/// Inset rounded group card (Apple HIG / Material 3 grouped list).
-class SettingsGroup extends StatelessWidget {
-  const SettingsGroup({super.key, required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: narrowWindow(context) ? 4 : 16),
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            for (var i = 0; i < children.length; i++) ...<Widget>[
-              if (i > 0) const Divider(height: 1, indent: 56),
-              children[i],
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 String installerMethodName(InstallerMethod method, AppLocalizations l10n) =>
     switch (method) {
@@ -67,7 +42,7 @@ class BackgroundSettingsPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       key: AppKeys.backgroundSettingsRoute,
-      appBar: AppBar(title: Text(l10n.settingsBackgroundNotifications)),
+      appBar: PageAppBar(title: Text(l10n.settingsBackgroundNotifications)),
       body: SafeSystemInsets(
         child: ReadableWidth(
           child: SingleChildScrollView(
@@ -91,7 +66,7 @@ class InstallationSettingsPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       key: AppKeys.installationSettingsRoute,
-      appBar: AppBar(title: Text(l10n.settingsInstallation)),
+      appBar: PageAppBar(title: Text(l10n.settingsInstallation)),
       body: SafeSystemInsets(
         child: ReadableWidth(
           child: SingleChildScrollView(
@@ -163,6 +138,8 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final narrow = narrowWindow(context);
+    // Phones need the width for the full labels.
+    final showThemeIcons = MediaQuery.sizeOf(context).width >= 480;
     final settings = AppSettingsScope.of(context);
     final services = AppServices.of(context);
     final shell = ShellScope.of(context);
@@ -178,297 +155,299 @@ class _SettingsPageState extends State<SettingsPage> {
 
     return Scaffold(
       key: AppKeys.settingsRoute,
-      appBar: AppBar(title: Text(l10n.settings)),
+      appBar: PageAppBar(title: Text(l10n.settings)),
       body: SafeSystemInsets(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 840),
-            child: SingleChildScrollView(
-              key: AppKeys.settingsShell,
-              padding: const EdgeInsets.only(bottom: 32),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  SectionHeader(l10n.settingsAppearance),
-                  SettingsGroup(
-                    children: <Widget>[
-                      ListTile(
-                        key: AppKeys.themeModeTile,
-                        leading: narrow
-                            ? null
-                            : const Icon(Icons.brightness_6_outlined),
-                        title: Text(l10n.themeMode),
-                        subtitle: Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: SegmentedButton<ThemeMode>(
-                            direction: narrow ? Axis.vertical : Axis.horizontal,
-                            showSelectedIcon: false,
-                            segments: <ButtonSegment<ThemeMode>>[
-                              ButtonSegment<ThemeMode>(
-                                value: ThemeMode.system,
-                                label: _themeSegmentLabel(l10n.themeSystem),
-                                icon: narrow
-                                    ? null
-                                    : const Icon(Icons.brightness_auto),
-                              ),
-                              ButtonSegment<ThemeMode>(
-                                value: ThemeMode.light,
-                                label: _themeSegmentLabel(l10n.themeLight),
-                                icon: narrow
-                                    ? null
-                                    : const Icon(Icons.light_mode_outlined),
-                              ),
-                              ButtonSegment<ThemeMode>(
-                                value: ThemeMode.dark,
-                                label: _themeSegmentLabel(l10n.themeDark),
-                                icon: narrow
-                                    ? null
-                                    : const Icon(Icons.dark_mode_outlined),
-                              ),
-                            ],
-                            selected: <ThemeMode>{settings.themeMode},
-                            onSelectionChanged: (value) =>
-                                settings.setThemeMode(value.first),
-                          ),
+        child: ReadableWidth(
+          child: SingleChildScrollView(
+            key: AppKeys.settingsShell,
+            padding: const EdgeInsets.only(bottom: 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                SectionHeader(l10n.settingsAppearance),
+                GroupedCard(
+                  children: <Widget>[
+                    ListTile(
+                      key: AppKeys.themeModeTile,
+                      leading: narrow
+                          ? null
+                          : const Icon(Icons.brightness_6_outlined),
+                      title: Text(l10n.themeMode),
+                      subtitle: Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: SegmentedButton<ThemeMode>(
+                          direction: narrow ? Axis.vertical : Axis.horizontal,
+                          showSelectedIcon: false,
+                          segments: <ButtonSegment<ThemeMode>>[
+                            ButtonSegment<ThemeMode>(
+                              value: ThemeMode.system,
+                              label: _themeSegmentLabel(l10n.themeSystem),
+                              icon: showThemeIcons
+                                  ? const Icon(Icons.brightness_auto)
+                                  : null,
+                            ),
+                            ButtonSegment<ThemeMode>(
+                              value: ThemeMode.light,
+                              label: _themeSegmentLabel(l10n.themeLight),
+                              icon: showThemeIcons
+                                  ? const Icon(Icons.light_mode_outlined)
+                                  : null,
+                            ),
+                            ButtonSegment<ThemeMode>(
+                              value: ThemeMode.dark,
+                              label: _themeSegmentLabel(l10n.themeDark),
+                              icon: showThemeIcons
+                                  ? const Icon(Icons.dark_mode_outlined)
+                                  : null,
+                            ),
+                          ],
+                          selected: <ThemeMode>{settings.themeMode},
+                          onSelectionChanged: (value) =>
+                              settings.setThemeMode(value.first),
                         ),
                       ),
-                      if (!kIsWeb) ...<Widget>[
-                        SwitchListTile(
-                          key: AppKeys.dynamicColorSwitch,
-                          secondary: narrow
-                              ? null
-                              : const Icon(Icons.palette_outlined),
-                          title: Text(l10n.dynamicColor),
-                          subtitle: Text(l10n.dynamicColorBody),
-                          value: settings.useDynamicColor,
-                          onChanged: settings.setUseDynamicColor,
-                        ),
-                      ],
-                      ListTile(
-                        key: AppKeys.languageTile,
-                        leading: narrow ? null : const Icon(Icons.translate),
-                        title: Text(l10n.language),
-                        subtitle: Text(localeLabel),
-                        trailing: narrow
+                    ),
+                    if (!kIsWeb) ...<Widget>[
+                      SwitchListTile(
+                        key: AppKeys.dynamicColorSwitch,
+                        secondary: narrow
                             ? null
-                            : const Icon(Icons.chevron_right),
-                        onTap: () async {
-                          final choice = await showDialog<String>(
-                            context: context,
-                            builder: (context) => SimpleDialog(
-                              insetPadding: const EdgeInsets.all(8),
-                              title: usesNavigationMenu(context)
-                                  ? null
-                                  : Text(l10n.language),
-                              children: <Widget>[
-                                for (final (value, label) in <(String, String)>[
-                                  ('system', l10n.languageSystem),
-                                  ('en', 'English'),
-                                  ('zh', '简体中文'),
-                                ])
-                                  SimpleDialogOption(
-                                    onPressed: () =>
-                                        Navigator.pop(context, value),
-                                    child: Text(label),
-                                  ),
-                              ],
-                            ),
-                          );
-                          if (choice == null) return;
-                          settings.setLocaleOverride(
-                            choice == 'system' ? null : Locale(choice),
-                          );
-                        },
+                            : const Icon(Icons.palette_outlined),
+                        title: Text(l10n.dynamicColor),
+                        subtitle: Text(l10n.dynamicColorBody),
+                        value: settings.useDynamicColor,
+                        onChanged: settings.setUseDynamicColor,
                       ),
                     ],
-                  ),
-                  SectionHeader(l10n.settingsUpdates),
-                  SettingsGroup(
-                    children: <Widget>[
-                      if (!kIsWeb) ...<Widget>[
-                        ListTile(
-                          key: AppKeys.settingsBackgroundRow,
-                          leading: narrow ? null : const Icon(Icons.schedule),
-                          title: Text(l10n.settingsBackgroundNotifications),
-                          subtitle: _backgroundSummary(l10n) == null
-                              ? null
-                              : Text(_backgroundSummary(l10n)!),
-                          trailing: narrow
-                              ? null
-                              : const Icon(Icons.chevron_right),
-                          onTap: () => push(
-                            BackgroundSettingsPage(
-                              hostBridge: services.hostBridge,
-                            ),
-                          ),
-                        ),
-                      ],
-                      if (!kIsWeb) ...<Widget>[
-                        ListTile(
-                          key: AppKeys.settingsInstallationRow,
-                          leading: narrow
-                              ? null
-                              : const Icon(Icons.install_mobile_outlined),
-                          title: Text(l10n.settingsInstallation),
-                          subtitle: installation == null
-                              ? null
-                              : Text(
-                                  installerMethodName(
-                                    installation.installerMethod,
-                                    l10n,
-                                  ),
+                    ListTile(
+                      key: AppKeys.languageTile,
+                      leading: narrow ? null : const Icon(Icons.translate),
+                      title: Text(l10n.language),
+                      subtitle: Text(localeLabel),
+                      trailing: narrow ? null : const Icon(Icons.chevron_right),
+                      onTap: () async {
+                        final choice = await showDialog<String>(
+                          context: context,
+                          builder: (context) => SimpleDialog(
+                            insetPadding: const EdgeInsets.all(8),
+                            title: usesNavigationMenu(context)
+                                ? null
+                                : Text(l10n.language),
+                            children: <Widget>[
+                              for (final (value, label) in <(String, String)>[
+                                ('system', l10n.languageSystem),
+                                ('en', 'English'),
+                                ('zh', '简体中文'),
+                              ])
+                                SimpleDialogOption(
+                                  onPressed: () =>
+                                      Navigator.pop(context, value),
+                                  child: Text(label),
                                 ),
-                          trailing: narrow
-                              ? null
-                              : const Icon(Icons.chevron_right),
-                          onTap: () => push(
-                            InstallationSettingsPage(
-                              hostBridge: services.hostBridge,
-                            ),
+                            ],
                           ),
-                        ),
-                      ],
-                      ListenableBuilder(
-                        listenable: shell.devices,
-                        builder: (context, _) => ListTile(
-                          key: AppKeys.settingsDevicesRow,
-                          leading: narrow
-                              ? null
-                              : const Icon(Icons.devices_outlined),
-                          title: Text(l10n.devices),
-                          subtitle: Text(
-                            l10n.deviceCount(shell.devices.endpoints.length),
+                        );
+                        if (choice == null) return;
+                        settings.setLocaleOverride(
+                          choice == 'system' ? null : Locale(choice),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+                SectionHeader(l10n.settingsUpdates),
+                GroupedCard(
+                  children: <Widget>[
+                    if (!kIsWeb) ...<Widget>[
+                      ListTile(
+                        key: AppKeys.settingsBackgroundRow,
+                        leading: narrow ? null : const Icon(Icons.schedule),
+                        title: Text(l10n.settingsBackgroundNotifications),
+                        subtitle: _backgroundSummary(l10n) == null
+                            ? null
+                            : Text(_backgroundSummary(l10n)!),
+                        trailing: narrow
+                            ? null
+                            : const Icon(Icons.chevron_right),
+                        onTap: () => push(
+                          BackgroundSettingsPage(
+                            hostBridge: services.hostBridge,
                           ),
-                          trailing: narrow
-                              ? null
-                              : const Icon(Icons.chevron_right),
-                          onTap: () => push(const DevicesManagementPage()),
                         ),
                       ),
                     ],
-                  ),
-                  SectionHeader(l10n.settingsConfiguration),
-                  SettingsGroup(
+                    if (!kIsWeb) ...<Widget>[
+                      ListTile(
+                        key: AppKeys.settingsInstallationRow,
+                        leading: narrow
+                            ? null
+                            : const Icon(Icons.install_mobile_outlined),
+                        title: Text(l10n.settingsInstallation),
+                        subtitle: installation == null
+                            ? null
+                            : Text(
+                                installerMethodName(
+                                  installation.installerMethod,
+                                  l10n,
+                                ),
+                              ),
+                        trailing: narrow
+                            ? null
+                            : const Icon(Icons.chevron_right),
+                        onTap: () => push(
+                          InstallationSettingsPage(
+                            hostBridge: services.hostBridge,
+                          ),
+                        ),
+                      ),
+                    ],
+                    ListenableBuilder(
+                      listenable: shell.devices,
+                      builder: (context, _) => ListTile(
+                        key: AppKeys.settingsDevicesRow,
+                        leading: narrow
+                            ? null
+                            : const Icon(Icons.devices_outlined),
+                        title: Text(l10n.devices),
+                        subtitle: Text(
+                          l10n.deviceCount(shell.devices.endpoints.length),
+                        ),
+                        trailing: narrow
+                            ? null
+                            : const Icon(Icons.chevron_right),
+                        onTap: () => push(const DevicesManagementPage()),
+                      ),
+                    ),
+                    if (services.getter is HttpTimeoutConfigurable)
+                      _HttpTimeoutSettingTile(
+                        configurable:
+                            services.getter as HttpTimeoutConfigurable,
+                      ),
+                  ],
+                ),
+                SectionHeader(l10n.settingsConfiguration),
+                GroupedCard(
+                  children: <Widget>[
+                    ListTile(
+                      key: AppKeys.openConfiguration,
+                      leading: narrow ? null : const Icon(Icons.tune_outlined),
+                      title: Text(l10n.configurationTitle),
+                      subtitle: Text(l10n.configurationBody),
+                      trailing: narrow ? null : const Icon(Icons.chevron_right),
+                      onTap: () => push(const ConfigOverviewPage()),
+                    ),
+                    ListTile(
+                      leading: narrow
+                          ? null
+                          : const Icon(Icons.webhook_outlined),
+                      title: Text(l10n.configHooksTitle),
+                      subtitle: Text(l10n.configHooksBody),
+                      trailing: narrow ? null : const Icon(Icons.chevron_right),
+                      onTap: () {
+                        final client = configRpcClientFor(services.getter);
+                        if (client == null) {
+                          push(const ConfigOverviewPage());
+                          return;
+                        }
+                        push(HooksPage(client: client));
+                      },
+                    ),
+                  ],
+                ),
+                SectionHeader(l10n.settingsData),
+                GroupedCard(
+                  children: <Widget>[
+                    if (!kIsWeb) ...<Widget>[
+                      ListTile(
+                        key: AppKeys.openBackup,
+                        leading: narrow
+                            ? null
+                            : const Icon(Icons.settings_backup_restore),
+                        title: Text(l10n.backupTitle),
+                        subtitle: Text(l10n.backupEntryBody),
+                        trailing: narrow
+                            ? null
+                            : const Icon(Icons.chevron_right),
+                        onTap: () => push(
+                          DataBackupPage(
+                            getter: services.getter,
+                            host: const MethodChannelDataHostClient(),
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (!kIsWeb ||
+                        services.getter.supportsLegacyRoomImport) ...<Widget>[
+                      ListTile(
+                        key: AppKeys.openMigration,
+                        leading: narrow ? null : const Icon(Icons.move_down),
+                        title: Text(l10n.importLegacy),
+                        subtitle: Text(l10n.importLegacyBody),
+                        trailing: narrow
+                            ? null
+                            : const Icon(Icons.chevron_right),
+                        onTap: () => push(
+                          MigrationPage(
+                            getter: services.getter,
+                            legacyMigrationPlatform:
+                                services.legacyMigrationPlatform,
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (!kIsWeb ||
+                        services.getter.supportsInstalledAutogen) ...<Widget>[
+                      ListTile(
+                        leading: narrow
+                            ? null
+                            : const Icon(Icons.auto_fix_high),
+                        title: Text(l10n.sourcesGenerate),
+                        subtitle: Text(l10n.sourcesGenerateBody),
+                        trailing: narrow
+                            ? null
+                            : const Icon(Icons.chevron_right),
+                        onTap: () =>
+                            push(InstalledAutogenPage(getter: services.getter)),
+                      ),
+                    ],
+                    ListTile(
+                      key: AppKeys.openLogs,
+                      leading: narrow
+                          ? null
+                          : const Icon(Icons.receipt_long_outlined),
+                      title: Text(l10n.logs),
+                      trailing: narrow ? null : const Icon(Icons.chevron_right),
+                      onTap: () => push(const LogsPage()),
+                    ),
+                  ],
+                ),
+                SectionHeader(l10n.settingsAbout),
+                GroupedCard(
+                  children: <Widget>[
+                    ListTile(
+                      leading: narrow ? null : const Icon(Icons.info_outline),
+                      title: Text(l10n.appTitle),
+                      subtitle: Text('0.20.0-alpha.4 · ${l10n.aboutBody}'),
+                    ),
+                  ],
+                ),
+                if (services.onSignOut case final signOut?) ...<Widget>[
+                  const SizedBox(height: 20),
+                  GroupedCard(
                     children: <Widget>[
                       ListTile(
-                        key: AppKeys.openConfiguration,
-                        leading: narrow
-                            ? null
-                            : const Icon(Icons.tune_outlined),
-                        title: Text(l10n.configurationTitle),
-                        subtitle: Text(l10n.configurationBody),
-                        trailing: narrow
-                            ? null
-                            : const Icon(Icons.chevron_right),
-                        onTap: () => push(const ConfigOverviewPage()),
-                      ),
-                      ListTile(
-                        leading: narrow
-                            ? null
-                            : const Icon(Icons.webhook_outlined),
-                        title: Text(l10n.configHooksTitle),
-                        subtitle: Text(l10n.configHooksBody),
-                        trailing: narrow
-                            ? null
-                            : const Icon(Icons.chevron_right),
+                        key: AppKeys.settingsSignOut,
+                        leading: narrow ? null : const Icon(Icons.logout),
+                        title: Text(l10n.webSignOutAction),
                         onTap: () {
-                          final client = configRpcClientFor(services.getter);
-                          if (client == null) {
-                            push(const ConfigOverviewPage());
-                            return;
-                          }
-                          push(HooksPage(client: client));
+                          Navigator.of(context).popUntil((r) => r.isFirst);
+                          signOut();
                         },
-                      ),
-                    ],
-                  ),
-                  SectionHeader(l10n.settingsData),
-                  SettingsGroup(
-                    children: <Widget>[
-                      if (!kIsWeb) ...<Widget>[
-                        ListTile(
-                          key: AppKeys.openBackup,
-                          leading: narrow
-                              ? null
-                              : const Icon(Icons.settings_backup_restore),
-                          title: Text(l10n.backupTitle),
-                          subtitle: Text(l10n.backupEntryBody),
-                          trailing: narrow
-                              ? null
-                              : const Icon(Icons.chevron_right),
-                          onTap: () => push(
-                            DataBackupPage(
-                              getter: services.getter,
-                              host: const MethodChannelDataHostClient(),
-                            ),
-                          ),
-                        ),
-                      ],
-                      if (!kIsWeb ||
-                          services.getter.supportsLegacyRoomImport) ...<Widget>[
-                        ListTile(
-                          key: AppKeys.openMigration,
-                          leading: narrow ? null : const Icon(Icons.move_down),
-                          title: Text(l10n.importLegacy),
-                          subtitle: Text(l10n.importLegacyBody),
-                          trailing: narrow
-                              ? null
-                              : const Icon(Icons.chevron_right),
-                          onTap: () => push(
-                            MigrationPage(
-                              getter: services.getter,
-                              legacyMigrationPlatform:
-                                  services.legacyMigrationPlatform,
-                            ),
-                          ),
-                        ),
-                      ],
-                      if (!kIsWeb ||
-                          services.getter.supportsInstalledAutogen) ...<Widget>[
-                        ListTile(
-                          leading: narrow
-                              ? null
-                              : const Icon(Icons.auto_fix_high),
-                          title: Text(l10n.sourcesGenerate),
-                          subtitle: Text(l10n.sourcesGenerateBody),
-                          trailing: narrow
-                              ? null
-                              : const Icon(Icons.chevron_right),
-                          onTap: () => push(
-                            InstalledAutogenPage(getter: services.getter),
-                          ),
-                        ),
-                      ],
-                      ListTile(
-                        key: AppKeys.openLogs,
-                        leading: narrow
-                            ? null
-                            : const Icon(Icons.receipt_long_outlined),
-                        title: Text(l10n.logs),
-                        trailing: narrow
-                            ? null
-                            : const Icon(Icons.chevron_right),
-                        onTap: () => push(const LogsPage()),
-                      ),
-                      if (services.getter is HttpTimeoutConfigurable)
-                        _HttpTimeoutSettingTile(
-                          configurable:
-                              services.getter as HttpTimeoutConfigurable,
-                        ),
-                    ],
-                  ),
-                  SectionHeader(l10n.settingsAbout),
-                  SettingsGroup(
-                    children: <Widget>[
-                      ListTile(
-                        leading: narrow ? null : const Icon(Icons.info_outline),
-                        title: Text(l10n.appTitle),
-                        subtitle: Text('0.20.0-alpha.4 · ${l10n.aboutBody}'),
                       ),
                     ],
                   ),
                 ],
-              ),
+              ],
             ),
           ),
         ),
@@ -487,6 +466,8 @@ Widget _themeSegmentLabel(String text) => FittedBox(
   child: Text(text, maxLines: 1, softWrap: false),
 );
 
+/// Request timeout: a 1–60 s slider that snaps to 15, 30 and 60, and a whole
+/// number field that also accepts longer timeouts.
 class _HttpTimeoutSettingTile extends StatefulWidget {
   const _HttpTimeoutSettingTile({required this.configurable});
 
@@ -503,12 +484,27 @@ class _HttpTimeoutSettingTileState extends State<_HttpTimeoutSettingTile> {
   late final TextEditingController _controller = TextEditingController(
     text: _seconds.toString(),
   );
-  String? _errorText;
+  final FocusNode _focus = FocusNode();
+  bool _invalid = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_restoreInvalidText);
+  }
 
   @override
   void dispose() {
+    _focus.dispose();
     _controller.dispose();
     super.dispose();
+  }
+
+  /// Leaving the field empty or at 0 keeps the timeout that is in effect.
+  void _restoreInvalidText() {
+    if (_focus.hasFocus || !_invalid) return;
+    setState(() => _invalid = false);
+    _controller.text = '$_seconds';
   }
 
   int _applySnap(double raw) {
@@ -519,76 +515,76 @@ class _HttpTimeoutSettingTileState extends State<_HttpTimeoutSettingTile> {
     return rounded;
   }
 
-  void _commit(int value, {bool updateText = true}) {
+  void _commit(int value) {
     widget.configurable.setHttpTimeoutSeconds(value);
     setState(() {
       _seconds = value;
-      _errorText = null;
-      if (updateText) {
-        _controller.text = value.toString();
-      }
+      _invalid = false;
     });
   }
 
   void _onTextChanged(String raw) {
-    final trimmed = raw.trim();
-    if (trimmed.isEmpty) {
-      setState(() => _errorText = '>= 1');
-      return;
-    }
-    final parsed = int.tryParse(trimmed);
+    final parsed = int.tryParse(raw.trim());
     if (parsed == null || parsed < 1) {
-      setState(() => _errorText = '>= 1');
+      setState(() => _invalid = true);
       return;
     }
-    _commit(parsed, updateText: false);
+    _commit(parsed);
   }
 
   @override
   Widget build(BuildContext context) {
-    final isZh = Localizations.localeOf(context).languageCode == 'zh';
-    final title = isZh ? 'HTTP 请求超时' : 'HTTP request timeout';
-    final subtitle = isZh
-        ? '弱网下可调大超时（秒，整数 ≥ 1，常用 15 / 30 / 60s）'
-        : 'Request timeout in seconds (integer >= 1; snaps at 15 / 30 / 60s)';
-
+    final l10n = AppLocalizations.of(context);
+    final sliderValue = _seconds.clamp(1, 60);
     return ListTile(
       key: const ValueKey<String>('settings-http-timeout-tile'),
-      leading: const Icon(Icons.timer_outlined),
-      title: Text(title),
+      leading: narrowWindow(context) ? null : const Icon(Icons.timer_outlined),
+      title: Text(l10n.httpTimeoutTitle),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(subtitle),
+          Text(l10n.httpTimeoutBody),
           const SizedBox(height: 8),
           Row(
             children: <Widget>[
               Expanded(
                 child: Slider(
                   key: const ValueKey<String>('settings-http-timeout-slider'),
-                  value: _seconds.clamp(1, 60).toDouble(),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 12,
+                  ),
+                  value: sliderValue.toDouble(),
                   min: 1,
                   max: 60,
                   divisions: 59,
-                  label: '${_seconds.clamp(1, 60)}s',
-                  onChanged: (value) => _commit(_applySnap(value)),
+                  label: l10n.httpTimeoutSeconds(sliderValue),
+                  semanticFormatterCallback: (value) =>
+                      l10n.httpTimeoutSeconds(value.round()),
+                  onChanged: (value) {
+                    final seconds = _applySnap(value);
+                    _controller.text = '$seconds';
+                    _commit(seconds);
+                  },
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 16),
               SizedBox(
-                width: 84,
+                width: 88,
                 child: TextField(
                   key: const ValueKey<String>('settings-http-timeout-input'),
                   controller: _controller,
+                  focusNode: _focus,
                   keyboardType: TextInputType.number,
+                  textAlign: TextAlign.end,
                   inputFormatters: <TextInputFormatter>[
                     FilteringTextInputFormatter.digitsOnly,
                   ],
                   decoration: InputDecoration(
                     isDense: true,
-                    suffixText: 's',
-                    errorText: _errorText,
-                    border: const OutlineInputBorder(),
+                    suffixText: l10n.httpTimeoutUnit,
+                    errorText: _invalid ? l10n.httpTimeoutInvalid : null,
+                    errorMaxLines: 2,
                   ),
                   onChanged: _onTextChanged,
                 ),
