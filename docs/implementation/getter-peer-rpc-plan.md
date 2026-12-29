@@ -341,6 +341,12 @@ UPA 用模拟本机桥验证两条成功路径。收到 `paired:true` 后仅刷�
 
 [双端宿主测试](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/grants.rs)在另一 CLI 进程撤权。原 TLS 流继续心跳，下一次清单读取被拒。重连后仍拒绝。通过本机 `set_peer_permissions` 恢复读取权限后，同流读取成功。未同步对端授权副本，未接通产品传输。
 
+### 4.20 UPA 设备权限（模拟本机桥）
+
+「来源」和「设置」共用[设备列表](../../app_flutter/docs/UI_MD3_SPEC.md#51-add-a-device-before-it-is-reachable)。每台已配对设备有一个「设备权限」入口，即使没有手动地址。每次打开都向本机 Getter 读取当前授权，显示对端 UUID、绑定指纹和可改选项。保存提交打开时的 `base_hash` 和全部选择，取消不写入。待配对火种没有该入口。
+
+[组件测试](../../app_flutter/test/backup_webdav_remote_test.dart)验证仅允许读取清单的设备可撤空，重开仍为空，默认配对权限仍全选。过期编辑或保存答复的指纹不符时，不当作成功，也不自动重试。用户须重开核对最新选择。测试没有连接真实节点或改变在线状态。
+
 ## 5. 实施顺序、验收与回退
 
 当前 [Getter TCP 入口][getter-rpc] 处理一行后关闭；[Dart 行客户端][dart] 读首个回复后销毁连接。[Android 旧 JNI 入口][jni] 只在回环地址启动占位监听。现有 [操作分派][ops] 还含配置、文件与权限管理，不能整体开放给节点。原[设备 UI 约定 §5–6][ui]的直接端点模式改为 §4.1 的未配对火种迁移。保留旧 RPC 的本机兼容性，不允许未配对条目继续调用旧远端。

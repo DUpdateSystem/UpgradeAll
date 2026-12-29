@@ -136,6 +136,13 @@ own edit and remove actions. Removing an address keeps the pairing. A passive pe
 Do not create a connected endpoint from a stored record. If the read fails, keep the previous list and
 show the load error without asking for confirmation again.
 
+**Device permissions:** Show one action per paired device in Sources and Settings, even without an address.
+Pending addresses have no permission editor. Each opening reads the current grant from local Getter.
+Show the bound UUID, key fingerprint and editable permissions. Saving an empty selection revokes all
+access but keeps the pairing. Cancel makes no change. Do not initiate contact or edit pairing defaults.
+If the save fails or the reply does not match, disable submission and ask the user to reopen the editor.
+Never replay the selection with a new `base_hash`.
+
 **Planned, after secure sessions are enabled:** Add starts pairing. If the device is offline,
 show an error and offer **Save for later** without saving automatically.
 While Getter runs, it retries known offline nodes every 30 seconds. When a pending node becomes
