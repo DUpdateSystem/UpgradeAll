@@ -10,6 +10,7 @@ import '../getter_adapter.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../legacy_migration_platform.dart';
 import '../shared/device_segments.dart';
+import '../shared/launch_logo.dart';
 import '../shared/window_chrome.dart';
 import '../shared/window_size.dart';
 import 'app_settings.dart';
@@ -31,6 +32,7 @@ class UpgradeAllApp extends StatefulWidget {
     this.initialDestination = ShellDestination.updates,
     this.navigatorKey,
     this.initialFocusPackageId,
+    this.onSignOut,
   });
 
   final GetterAdapter getter;
@@ -47,13 +49,16 @@ class UpgradeAllApp extends StatefulWidget {
   final SourcePermissionGrantStore? grants;
 
   /// Android host bridge used by install actions.
-  final HostBridgeClient hostBridge;
+  final HostBridgeClient? hostBridge;
 
   final ShellDestination initialDestination;
   final GlobalKey<NavigatorState>? navigatorKey;
 
   /// Package to pre-select in the Library list–detail pane.
   final String? initialFocusPackageId;
+
+  /// Optional sign-out callback used by the browser-hosted Web UI.
+  final VoidCallback? onSignOut;
 
   @override
   State<UpgradeAllApp> createState() => _UpgradeAllAppState();
@@ -77,6 +82,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
     widget.getter,
     hostBridge: widget.hostBridge,
   )..start();
+  final LaunchLogoController _launch = LaunchLogoController();
   late final SourcePermissionGrantStore _grants =
       widget.grants ?? SourcePermissionGrantStore();
 
@@ -95,7 +101,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
 
   /// Restores persisted remote getter endpoints (Android host preferences).
   Future<void> _restoreRemoteDevices() async {
-    if (widget.devices != null) return;
+    if (kIsWeb || widget.devices != null || widget.hostBridge == null) return;
     final registry = _shell.devices;
     registry.persistence ??= HostDevicePersistence(
       const MethodChannelDataHostClient(),
@@ -114,9 +120,10 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
 
   /// Switches to the tab requested by a notification tap (M3).
   Future<void> _applyLaunchDestination() async {
+    if (kIsWeb) return;
     String? destination;
     try {
-      destination = await widget.hostBridge.consumeLaunchDestination();
+      destination = await widget.hostBridge?.consumeLaunchDestination();
     } catch (_) {
       return;
     }
@@ -145,6 +152,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
     if (widget.grants == null) _grants.dispose();
     _shell.dispose();
     _tasks.dispose();
+    _launch.dispose();
     super.dispose();
   }
 
@@ -156,6 +164,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
       tasks: _tasks,
       grants: _grants,
       hostBridge: widget.hostBridge,
+      onSignOut: widget.onSignOut,
       child: AppSettingsScope(
         settings: _settings,
         child: ShellScope(
@@ -168,13 +177,23 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
                   final useDynamic = _settings.useDynamicColor;
                   return MaterialApp(
                     navigatorKey: widget.navigatorKey,
+                    // The launch overlay lives above the navigator so the
+                    // spinning logo can fly into the Updates refresh button.
                     builder: (context, child) =>
                         AnnotatedRegion<SystemUiOverlayStyle>(
                           value: systemOverlayStyleFor(
-                            Theme.of(context).brightness,
+                            _effectiveBrightness(context),
                           ),
                           child: WindowChromeSync(
-                            child: AdaptiveWindow(child: child!),
+                            child: AdaptiveWindow(
+                              child: _WideSnackBars(
+                                child: LaunchLogoHost(
+                                  controller: _launch,
+                                  startupPending: _starting,
+                                  child: child!,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                     onGenerateTitle: (context) =>
@@ -202,7 +221,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
                                 widget.legacyMigrationPlatform,
                             onStartupComplete: _finishStartup,
                           )
-                        : const AppShell(),
+                        : AppShell(onSignOut: widget.onSignOut),
                   );
                 },
               );
@@ -212,6 +231,19 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
       ),
     );
   }
+}
+
+/// Brightness of the theme [MaterialApp] actually shows for [context].
+///
+/// Resolved from the theme mode and the platform brightness instead of
+/// `Theme.of`, so the system bar icons always match the visible theme.
+Brightness _effectiveBrightness(BuildContext context) {
+  final mode = AppSettingsScope.of(context).themeMode;
+  return switch (mode) {
+    ThemeMode.dark => Brightness.dark,
+    ThemeMode.light => Brightness.light,
+    ThemeMode.system => MediaQuery.platformBrightnessOf(context),
+  };
 }
 
 /// Stores remote device records (never tokens) in Android host preferences.
@@ -226,5 +258,28 @@ class HostDevicePersistence implements DevicePersistence {
   @override
   Future<void> save(List<RemoteDeviceRecord> devices) async {
     await host.saveRemoteDevices(devices);
+  }
+}
+
+/// Keeps messages at a readable width instead of spanning a wide window.
+class _WideSnackBars extends StatelessWidget {
+  const _WideSnackBars({required this.child});
+
+  static const double _width = 480;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final wide = MediaQuery.sizeOf(context).width >= 600;
+    return Theme(
+      data: theme.copyWith(
+        snackBarTheme: theme.snackBarTheme.copyWith(
+          width: wide ? _width : null,
+        ),
+      ),
+      child: child,
+    );
   }
 }

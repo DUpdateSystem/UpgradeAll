@@ -1,9 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'data/getter_rpc.dart';
 import 'getter_adapter.dart';
 
-class CliGetterAdapter implements GetterAdapter {
+class CliGetterAdapter implements GetterAdapter, GetterRpcClient {
   const CliGetterAdapter({
     required this.executable,
     required this.dataDir,
@@ -322,6 +323,55 @@ class CliGetterAdapter implements GetterAdapter {
   Future<GetterSnapshot> loadSnapshot() async {
     final json = _runGetter(const <String>['startup']);
     return GetterSnapshot.fromStartupJson(_data(json));
+  }
+
+  @override
+  Future<Object?> jsonRpc(
+    String method, [
+    Map<String, Object?> params = const <String, Object?>{},
+  ]) async {
+    final requestPayload = jsonEncode(<String, Object?>{
+      'jsonrpc': '2.0',
+      'id': 1,
+      'method': method,
+      'params': params,
+    });
+    final process = await Process.start(executable, <String>[
+      '--data-dir',
+      dataDir,
+      'rpc',
+    ], environment: environment.isEmpty ? null : environment);
+    process.stdin.write(requestPayload);
+    await process.stdin.close();
+    final stdoutFuture = process.stdout.transform(utf8.decoder).join();
+    final stderrFuture = process.stderr.transform(utf8.decoder).join();
+    final exitCode = await process.exitCode;
+    final stdoutText = await stdoutFuture;
+    final stderrText = await stderrFuture;
+    final decoded = stdoutText.trim().isEmpty
+        ? <String, Object?>{}
+        : _asMap(jsonDecode(stdoutText), 'getter rpc stdout');
+    if (exitCode != 0 || decoded['ok'] != true) {
+      throw GetterRpcException(
+        code: -32603,
+        message: stderrText.trim().isNotEmpty
+            ? stderrText.trim()
+            : 'getter-cli rpc failed (exit $exitCode)',
+        data: decoded,
+      );
+    }
+    final rpcResponse = _asMap(decoded['data'], 'rpc response');
+    final error = rpcResponse['error'];
+    if (error is Map) {
+      final code = error['code'];
+      final message = error['message'];
+      throw GetterRpcException(
+        code: code is num ? code.toInt() : -32603,
+        message: message is String ? message : 'Getter JSON-RPC error',
+        data: error['data'],
+      );
+    }
+    return rpcResponse['result'];
   }
 
   Map<String, Object?> _runGetter(List<String> commandArgs) {

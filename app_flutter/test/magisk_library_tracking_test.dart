@@ -553,7 +553,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byKey(AppKeys.trackingOptions), findsOneWidget);
-      expect(find.textContaining('does not lock'), findsOneWidget);
+      expect(find.textContaining('This does not stop updates'), findsOneWidget);
 
       await tester.enterText(find.byKey(AppKeys.trackingPinField), '1.2.0');
       await tester.tap(find.byKey(AppKeys.trackingPinSave));

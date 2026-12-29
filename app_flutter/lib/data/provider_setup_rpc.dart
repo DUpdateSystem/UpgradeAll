@@ -91,10 +91,7 @@ enum SetupFormFieldKind {
 
 /// Presence summary for a single `secret_ref` slot (never carries the value).
 class SetupSecretRefStatus {
-  const SetupSecretRefStatus({
-    required this.secretRef,
-    required this.present,
-  });
+  const SetupSecretRefStatus({required this.secretRef, required this.present});
 
   final String secretRef;
   final bool present;
@@ -838,10 +835,7 @@ class ProviderSetupRpcClient {
   }
 
   /// Starts a setup session for [providerId] in optional [mode].
-  Future<SetupTransitionResult> start(
-    String providerId, {
-    String? mode,
-  }) async {
+  Future<SetupTransitionResult> start(String providerId, {String? mode}) async {
     final result = await _rpc.jsonRpcMap(
       'provider.setup.start',
       <String, Object?>{
@@ -917,7 +911,9 @@ Map<String, Object?> _reqMap(Map<String, Object?> json, String key) {
 }
 
 Map<String, Object?> _optMap(Object? raw) {
-  if (raw is Map<String, Object?>) return Map<String, Object?>.unmodifiable(raw);
+  if (raw is Map<String, Object?>) {
+    return Map<String, Object?>.unmodifiable(raw);
+  }
   if (raw is Map) {
     return Map<String, Object?>.unmodifiable(raw.cast<String, Object?>());
   }

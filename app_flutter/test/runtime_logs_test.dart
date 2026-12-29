@@ -384,7 +384,7 @@ void main() {
         hasLength(1),
       );
       expect(server.cleared, 4);
-      expect(find.text('Cleared 4 log entries'), findsOneWidget);
+      expect(find.text('Cleared 4 log messages'), findsOneWidget);
       expect(find.byKey(AppKeys.logsEntry(2)), findsNothing);
       expect(find.byKey(AppKeys.logsEmpty), findsOneWidget);
       expect(find.text('0 of 1000 buffered'), findsOneWidget);
@@ -415,7 +415,7 @@ void main() {
       expect(copied, isNotNull);
       expect(copied, contains('sync finished'));
       expect(copied, isNot(contains('rate limited')));
-      expect(find.text('Copied 2 log entries'), findsOneWidget);
+      expect(find.text('Copied 2 log messages'), findsOneWidget);
     });
 
     testWidgets('shows an error state with retry when loading fails', (

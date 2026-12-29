@@ -6,6 +6,7 @@ import 'package:re_editor/re_editor.dart';
 import '../../app/app_keys.dart';
 import '../../data/getter_config_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/ui_labels.dart';
 import 'config_syntax.dart';
 
 /// Computes how many characters immediately before the cursor should be
@@ -252,7 +253,9 @@ class _ConfigCodeEditorState extends State<ConfigCodeEditor> {
       setState(() => _loadingComplete = false);
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('$err')));
+      ).showSnackBar(SnackBar(
+          content: Text(userFacingDetail(AppLocalizations.of(context), '$err')),
+        ));
     }
   }
 
@@ -309,7 +312,9 @@ class _ConfigCodeEditorState extends State<ConfigCodeEditor> {
       setState(() => _loadingHover = false);
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('$err')));
+      ).showSnackBar(SnackBar(
+          content: Text(userFacingDetail(AppLocalizations.of(context), '$err')),
+        ));
     }
   }
 
@@ -854,14 +859,14 @@ class _HoverDocsSheet extends StatelessWidget {
                   ),
                 ),
                 Chip(
-                  label: Text(info.kind),
+                  label: Text(humanizeIdentifier(info.kind)),
                   visualDensity: VisualDensity.compact,
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
-              info.descriptionI18n,
+              configMessageLabel(l10n, info.descriptionI18n),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
@@ -1036,6 +1041,7 @@ class _DiagnosticsPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Material(
@@ -1072,7 +1078,7 @@ class _DiagnosticsPanel extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      'L${d.line}:${d.column}',
+                      l10n.diagPosition(d.line, d.column),
                       style: theme.textTheme.bodySmall?.copyWith(
                         fontFamily: 'monospace',
                         fontWeight: FontWeight.w600,
@@ -1082,7 +1088,7 @@ class _DiagnosticsPanel extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        d.messageI18n,
+                        configMessageLabel(l10n, d.messageI18n),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: scheme.onSurface,
                         ),

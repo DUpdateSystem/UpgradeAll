@@ -30,7 +30,7 @@ test-flutter-widget:
 
 test-flutter-getter-cli-integration:
     cargo build --manifest-path {{ GETTER_MANIFEST }} -p getter-cli --bin getter-cli
-    cd app_flutter && GETTER_CLI_BIN="../core-getter/src/main/rust/getter/target/debug/getter-cli" flutter test dev_test/cli_getter_adapter_test.dart
+    cd app_flutter && GETTER_CLI_BIN="../core-getter/src/main/rust/getter/target/debug/getter-cli" flutter test dev_test/cli_getter_adapter_test.dart dev_test/backup_e2e_test.dart
 
 test-android-platform-adapter:
     ./gradlew --no-daemon ':core-getter:buildDebugApi_proxyRust[arm64-v8a]' ':core-getter:buildDebugApi_proxyRust[armeabi-v7a]' ':core-getter:buildDebugApi_proxyRust[x86_64]' :core-getter:testDebugUnitTest --tests 'net.xzos.upgradeall.getter.platform.InstalledInventoryCollectorTest' :core-getter:assembleDebug
@@ -67,3 +67,8 @@ build-flutter-android-release:
 
 package-flutter-linux-release:
     python3 tools/package_linux_release.py
+build-flutter-web:
+    cd app_flutter && flutter build web --release --wasm --optimization-level 4 --no-web-resources-cdn --web-content-hash
+
+package-flutter-web *args:
+    node tools/package_web_ui.mjs {{ args }}

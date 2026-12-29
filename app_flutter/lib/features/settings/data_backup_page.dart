@@ -1,10 +1,21 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/gen/app_localizations.dart';
+
 import '../../app/app_keys.dart';
+import '../../app/app_settings.dart';
+import '../../app/services.dart';
+import '../../data/source_permission_grants.dart';
+import '../../getter_adapter.dart';
 import '../../data/backup_bundle.dart';
 import '../../data/data_host_client.dart';
 import '../../data/getter_rpc.dart';
+import '../../shared/ui_labels.dart';
+import '../../shared/page_layout.dart';
 import '../../shared/widgets.dart';
+import 'backup_messages.dart';
 import '../../shared/window_size.dart';
 
 /// Settings → Data: local backup & restore and WebDAV backup & restore
@@ -83,32 +94,48 @@ class _DataBackupPageState extends State<DataBackupPage> {
     });
   }
 
+  AppLocalizations get _l10n => AppLocalizations.of(context);
+
+  /// Host messages are English, so they are only shown in the English UI;
+  /// other languages get the localized [fallback].
   String _message(Map<String, Object?> json, String fallback) {
     final m = json['message'];
-    return m is String && m.isNotEmpty ? m : fallback;
+    final english = Localizations.localeOf(context).languageCode == 'en';
+    return english && m is String && m.isNotEmpty ? m : fallback;
   }
 
   Future<BackupBundle?> _export() async {
     final service = _service;
     if (service == null) {
-      _setStatus(
-        'Backup needs the getter JSON-RPC bridge, which is not available here.',
-        error: true,
-      );
+      _setStatus(_l10n.backupNeedsService, error: true);
       return null;
     }
     try {
-      final bundle = await service.exportBundle();
+      var bundle = await service.exportBundle();
+      final prefs = _collectAppPreferences();
+      if (prefs.isNotEmpty) {
+        bundle = bundle.withAppPreferences(prefs);
+      }
       if (bundle.files.isEmpty) {
+        _setStatus(_l10n.backupNothingToSave, error: true);
+        return null;
+      }
+      // Import, the Android file picker and WebDAV all cap a backup at
+      // kMaxBackupBytes, so refuse to produce one that cannot be restored.
+      if (utf8.encode(bundle.encode()).length > kMaxBackupBytes) {
+        if (!mounted) return null;
         _setStatus(
-          'There is no getter configuration to back up yet.',
+          _l10n.backupTooLarge(kMaxBackupBytes ~/ (1024 * 1024)),
           error: true,
         );
         return null;
       }
       return bundle;
     } catch (error) {
-      _setStatus('Could not read getter configuration: $error', error: true);
+      _setStatus(
+        _l10n.backupReadFailed(userFacingDetail(_l10n, '$error')),
+        error: true,
+      );
       return null;
     }
   }
@@ -124,22 +151,28 @@ class _DataBackupPageState extends State<DataBackupPage> {
     );
     final status = result['status'];
     if (status == 'success') {
-      _setStatus('Backup saved (${bundle.files.length} files).');
+      if (!mounted) return;
+      _setStatus(
+        _withWarnings(_l10n.backupSaved(bundle.files.length), bundle.warnings),
+      );
     } else if (status == 'cancelled') {
-      _setStatus('Export cancelled.');
+      _setStatus(_l10n.backupExportCancelled);
     } else if (status == 'unavailable') {
       if (!mounted) return;
       setState(() => _busy = false);
       await _showTextDialog(
-        'Backup (${bundle.files.length} files)',
+        _l10n.backupTextTitle(bundle.files.length),
         text,
-        note:
-            'The system file picker is only available on Android. '
-            'Copy this backup text and save it somewhere safe.',
+        note: _l10n.backupTextNote,
       );
     } else {
-      _setStatus(_message(result, 'Export failed.'), error: true);
+      _setStatus(_message(result, _l10n.backupExportFailed), error: true);
     }
+  }
+
+  String _withWarnings(String status, List<BackupWarning> warnings) {
+    if (warnings.isEmpty) return status;
+    return appendBackupWarnings(AppLocalizations.of(context), status, warnings);
   }
 
   Future<void> _showTextDialog(String title, String text, {String? note}) {
@@ -166,7 +199,7 @@ class _DataBackupPageState extends State<DataBackupPage> {
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
+            child: Text(AppLocalizations.of(context).close),
           ),
         ],
       ),
@@ -178,28 +211,27 @@ class _DataBackupPageState extends State<DataBackupPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Paste backup'),
+        title: Text(AppLocalizations.of(context).backupPasteTitle),
         content: SizedBox(
           width: 480,
           child: TextField(
             key: AppKeys.backupPasteField,
             controller: controller,
             maxLines: 12,
-            decoration: const InputDecoration(
-              hintText: 'Paste the contents of an UpgradeAll backup file',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              hintText: AppLocalizations.of(context).backupPasteHint,
             ),
           ),
         ),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).backupCancel),
           ),
           FilledButton(
             key: AppKeys.backupPasteConfirm,
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Continue'),
+            child: Text(AppLocalizations.of(context).continueAction),
           ),
         ],
       ),
@@ -216,7 +248,7 @@ class _DataBackupPageState extends State<DataBackupPage> {
     if (status == 'success' && result['content'] is String) {
       text = result['content'] as String;
     } else if (status == 'cancelled') {
-      _setStatus('Restore cancelled.');
+      _setStatus(_l10n.restoreCancelled);
       return;
     } else if (status == 'unavailable') {
       if (!mounted) return;
@@ -225,76 +257,304 @@ class _DataBackupPageState extends State<DataBackupPage> {
       if (text == null) return;
       _start();
     } else {
-      _setStatus(
-        _message(result, 'Could not open the backup file.'),
-        error: true,
-      );
+      _setStatus(_message(result, _l10n.restoreOpenFailed), error: true);
       return;
     }
     await _restoreText(text);
   }
 
-  Future<bool> _confirmRestore(BackupBundle bundle, String source) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        icon: const Icon(Icons.settings_backup_restore),
-        title: const Text('Restore backup?'),
-        content: Text(
-          '$source contains ${bundle.files.length} files'
-          '${bundle.createdAt == null ? '' : ' (created ${bundle.createdAt})'}.\n\n'
-          'Restoring overwrites the matching getter configuration files on '
-          'this device. Files not in the backup are kept.',
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            key: AppKeys.backupRestoreConfirm,
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Restore'),
-          ),
-        ],
-      ),
-    );
-    return ok == true;
+  Map<String, Object?> _collectAppPreferences() {
+    final prefs = <String, Object?>{};
+    final scope = context.getInheritedWidgetOfExactType<AppSettingsScope>();
+    final settings = scope?.notifier;
+    if (settings != null) {
+      prefs['theme_mode'] = settings.themeMode.name;
+      prefs['use_dynamic_color'] = settings.useDynamicColor;
+      prefs['locale'] = settings.localeOverride?.languageCode ?? 'system';
+    }
+    final getter = widget.getter;
+    if (getter is HttpTimeoutConfigurable) {
+      prefs['http_timeout_seconds'] = getter.httpTimeoutSeconds;
+    }
+    return sanitizeBackupAppPreferences(prefs);
   }
 
-  Future<void> _restoreText(String text, {String source = 'The backup'}) async {
+  bool _applyAppPreferences(Map<String, Object?> prefs) {
+    final safe = sanitizeBackupAppPreferences(prefs);
+    if (safe.isEmpty) return false;
+    var applied = false;
+    final scope = context.getInheritedWidgetOfExactType<AppSettingsScope>();
+    final settings = scope?.notifier;
+    if (settings != null) {
+      final mode = safe['theme_mode'];
+      if (mode is String) {
+        settings.setThemeMode(switch (mode) {
+          'dark' => ThemeMode.dark,
+          'light' => ThemeMode.light,
+          _ => ThemeMode.system,
+        });
+        applied = true;
+      }
+      final dynamicColor = safe['use_dynamic_color'];
+      if (dynamicColor is bool) {
+        settings.setUseDynamicColor(dynamicColor);
+        applied = true;
+      }
+      final locale = safe['locale'];
+      if (locale is String) {
+        settings.setLocaleOverride(switch (locale) {
+          'en' => const Locale('en'),
+          'zh' => const Locale('zh'),
+          _ => null,
+        });
+        applied = true;
+      }
+    }
+    final getter = widget.getter;
+    final timeout = safe['http_timeout_seconds'];
+    if (getter is HttpTimeoutConfigurable && timeout is int && timeout >= 1) {
+      getter.setHttpTimeoutSeconds(timeout);
+      applied = true;
+    }
+    return applied;
+  }
+
+  Future<({bool confirmed, bool restorePermissions, bool replace})> _confirmRestore(
+    BackupBundle bundle,
+    String source,
+  ) async {
+    final inspection = inspectBackupBundle(bundle);
+    var restorePermissions = false;
+    var replaceMode = false;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          icon: const Icon(Icons.settings_backup_restore),
+          title: Text(AppLocalizations.of(context).backupConfirmTitle),
+          content: SizedBox(
+            width: 480,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    AppLocalizations.of(context).backupConfirmBody(
+                      source,
+                      bundle.files.length,
+                      bundle.createdAt == null
+                          ? ''
+                          : AppLocalizations.of(context).backupConfirmCreated(
+                              formatBackupCreatedAt(context, bundle.createdAt!),
+                            ),
+                    ),
+                  ),
+                  if (bundle.appPreferences.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: 12),
+                    Text(
+                      AppLocalizations.of(context).backupConfirmPreferences,
+                    ),
+                  ],
+                  if (inspection.hasLocalRepoFiles) ...<Widget>[
+                    const SizedBox(height: 12),
+                    Text(
+                      AppLocalizations.of(context).backupConfirmLocalRecipes(
+                        inspection.localRepoFiles.length,
+                      ),
+                    ),
+                  ],
+                  if (inspection.hasHooksOrScripts) ...<Widget>[
+                    const SizedBox(height: 12),
+                    Text(
+                      AppLocalizations.of(context).backupConfirmScriptsWarning,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      inspection.hooksAndScripts.map((p) => '• $p').join('\n'),
+                    ),
+                  ],
+                  if (inspection.hasPermissions) ...<Widget>[
+                    const SizedBox(height: 12),
+                    Text(
+                      AppLocalizations.of(
+                        context,
+                      ).backupConfirmPermissions(inspection.permissions.length),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      inspection.permissions
+                          .map(
+                            (p) =>
+                                '• ${backupPermissionLabel(p, AppLocalizations.of(context))}',
+                          )
+                          .join('\n'),
+                    ),
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      value: restorePermissions,
+                      onChanged: (value) => setDialogState(
+                        () => restorePermissions = value ?? false,
+                      ),
+                      title: Text(
+                        AppLocalizations.of(
+                          context,
+                        ).backupConfirmRestorePermissions,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  SwitchListTile(
+                    key: AppKeys.backupReplaceSwitch,
+                    contentPadding: EdgeInsets.zero,
+                    value: replaceMode,
+                    onChanged: (value) =>
+                        setDialogState(() => replaceMode = value),
+                    title: Text(
+                      AppLocalizations.of(context).backupReplaceModeTitle,
+                    ),
+                    subtitle: Text(
+                      AppLocalizations.of(context).backupReplaceModeBody,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(AppLocalizations.of(context).backupCancel),
+            ),
+            FilledButton(
+              key: AppKeys.backupRestoreConfirm,
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(AppLocalizations.of(context).backupRestoreAction),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok != true) {
+      return (confirmed: false, restorePermissions: false, replace: false);
+    }
+    if (replaceMode && mounted) {
+      final confirmReplace = await showDialog<bool>(
+        context: context,
+        builder: (context) {
+          final l10n = AppLocalizations.of(context);
+          final scheme = Theme.of(context).colorScheme;
+          return AlertDialog(
+            icon: Icon(Icons.warning_amber_rounded, color: scheme.error),
+            title: Text(l10n.backupReplaceConfirmTitle),
+            content: Text(l10n.backupReplaceConfirmBody),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(l10n.backupCancel),
+              ),
+              FilledButton(
+                key: AppKeys.backupReplaceConfirm,
+                style: FilledButton.styleFrom(
+                  backgroundColor: scheme.error,
+                  foregroundColor: scheme.onError,
+                ),
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(l10n.backupReplaceConfirmAction),
+              ),
+            ],
+          );
+        },
+      );
+      if (confirmReplace != true) {
+        return (confirmed: false, restorePermissions: false, replace: false);
+      }
+    }
+    return (
+      confirmed: true,
+      restorePermissions: restorePermissions,
+      replace: replaceMode,
+    );
+  }
+
+  Future<void> _restoreText(String text, {String? source}) async {
     final BackupBundle bundle;
     try {
       bundle = parseBackupBundle(text);
     } on BackupValidationException catch (error) {
-      _setStatus(error.message, error: true);
+      _setStatus(backupValidationText(_l10n, error), error: true);
       return;
     }
     final service = _service;
     if (service == null) {
-      _setStatus(
-        'Restore needs the getter JSON-RPC bridge, which is not available here.',
-        error: true,
-      );
+      _setStatus(_l10n.restoreNeedsService, error: true);
       return;
     }
     if (!mounted) return;
     setState(() => _busy = false);
-    if (!await _confirmRestore(bundle, source)) {
-      _setStatus('Restore cancelled.');
+    final decision = await _confirmRestore(
+      bundle,
+      source ?? _l10n.restoreSourceFile,
+    );
+    if (!decision.confirmed) {
+      _setStatus(_l10n.restoreCancelled);
       return;
     }
     _start();
-    final report = await service.restoreBundle(bundle);
+    final report = await service.restoreBundle(
+      bundle,
+      restorePermissions: decision.restorePermissions,
+      replace: decision.replace,
+    );
+    if (!mounted) return;
+    if (report.restored.isNotEmpty) {
+      // The tracked apps, repositories and permission grants on disk changed:
+      // reload them from getter so Updates, Library and Sources show the
+      // restored data right away instead of the stale in-memory snapshot.
+      ShellScope.maybeRead(context)?.reloadSnapshot();
+      final grants = AppServices.maybeOf(context)?.grants;
+      if (grants != null && grants.hasRpc) {
+        try {
+          await grants.refresh();
+        } catch (_) {
+          // Best effort; the snapshot reload above already ran.
+        }
+        if (!mounted) return;
+      }
+    }
     if (report.ok) {
-      _setStatus('Restored ${report.restored.length} files.');
+      final prefsRestored = _applyAppPreferences(bundle.appPreferences);
+      final l10n = AppLocalizations.of(context);
+      final base = backupRestoreStatus(l10n, report);
+      _setStatus(
+        prefsRestored
+            ? '$base${l10n.backupSentenceSeparator}${l10n.backupPreferencesRestored}'
+            : base,
+      );
     } else {
       final details = report.failed.entries
           .map((e) => '${e.key}: ${e.value}')
           .join('; ');
+      final l10n = AppLocalizations.of(context);
+      final skippedPermissions = report.skipped.contains(kPermissionsPath);
+      final status = <String>[
+        _l10n.restorePartial(
+          report.restored.length,
+          report.failed.length,
+          details,
+        ),
+        if (skippedPermissions) l10n.backupPermissionsNotRestored,
+      ].join('\n');
       _setStatus(
-        'Restored ${report.restored.length} files, '
-        '${report.failed.length} failed — $details',
+        appendBackupWarnings(
+          l10n,
+          status,
+          report.warnings,
+          permissionsAlreadyShown: skippedPermissions,
+        ),
         error: true,
       );
     }
@@ -311,19 +571,29 @@ class _DataBackupPageState extends State<DataBackupPage> {
       username: _username.text.trim(),
       password: password.isEmpty ? null : password,
     );
-    _password.clear();
     if (!mounted) return false;
-    setState(() => _webdav = saved);
     if (!saved.available) {
-      _setStatus('WebDAV needs the Android host bridge.', error: true);
+      setState(() => _webdav = saved);
+      _setStatus(_l10n.webdavUnavailable, error: true);
       return false;
     }
+    if (!saved.ok) {
+      _setStatus(
+        saved.errorMessage == null
+            ? _l10n.webdavSaveFailed
+            : userFacingDetail(_l10n, saved.errorMessage!),
+        error: true,
+      );
+      return false;
+    }
+    _password.clear();
+    setState(() => _webdav = saved);
     return true;
   }
 
   Future<void> _saveWebDavPressed() async {
     _start();
-    if (await _saveWebDav()) _setStatus('WebDAV settings saved.');
+    if (await _saveWebDav()) _setStatus(_l10n.webdavSaved);
   }
 
   Future<void> _clearWebDavPassword() async {
@@ -337,7 +607,7 @@ class _DataBackupPageState extends State<DataBackupPage> {
     );
     if (!mounted) return;
     setState(() => _webdav = saved);
-    _setStatus('WebDAV password removed.');
+    _setStatus(_l10n.webdavPasswordRemoved);
   }
 
   Future<void> _testWebDav() async {
@@ -355,9 +625,9 @@ class _DataBackupPageState extends State<DataBackupPage> {
           ];
         });
       }
-      _setStatus(_message(result, 'Connected to the WebDAV server.'));
+      _setStatus(_message(result, _l10n.webdavConnected));
     } else {
-      _setStatus(_message(result, 'WebDAV connection failed.'), error: true);
+      _setStatus(_message(result, _l10n.webdavConnectFailed), error: true);
     }
   }
 
@@ -368,11 +638,9 @@ class _DataBackupPageState extends State<DataBackupPage> {
     if (bundle == null) return;
     final result = await widget.host.webdavUpload(content: bundle.encode());
     if (result['ok'] == true) {
-      _setStatus(
-        _message(result, 'Backup uploaded (${bundle.files.length} files).'),
-      );
+      _setStatus(_message(result, _l10n.webdavUploaded(bundle.files.length)));
     } else {
-      _setStatus(_message(result, 'WebDAV upload failed.'), error: true);
+      _setStatus(_message(result, _l10n.webdavUploadFailed), error: true);
     }
   }
 
@@ -381,13 +649,13 @@ class _DataBackupPageState extends State<DataBackupPage> {
     if (!await _saveWebDav()) return;
     final result = await widget.host.webdavDownload(filename: filename);
     if (result['ok'] != true || result['content'] is! String) {
-      _setStatus(_message(result, 'WebDAV download failed.'), error: true);
+      _setStatus(_message(result, _l10n.webdavDownloadFailed), error: true);
       return;
     }
     if (mounted) setState(() => _busy = false);
     await _restoreText(
       result['content'] as String,
-      source: 'The WebDAV backup ${filename ?? _webdav.filename}',
+      source: _l10n.restoreSourceWebdav(filename ?? _webdav.filename),
     );
   }
 
@@ -396,10 +664,7 @@ class _DataBackupPageState extends State<DataBackupPage> {
     if (!await _saveWebDav()) return;
     final result = await widget.host.webdavList();
     if (result['ok'] != true) {
-      _setStatus(
-        _message(result, 'Could not list WebDAV backups.'),
-        error: true,
-      );
+      _setStatus(_message(result, _l10n.webdavListFailed), error: true);
       return;
     }
     final files = result['files'];
@@ -414,205 +679,236 @@ class _DataBackupPageState extends State<DataBackupPage> {
     }
     _setStatus(
       _remoteFiles.isEmpty
-          ? 'No backups found in the WebDAV folder.'
-          : '${_remoteFiles.length} backups found. Tap one to restore it.',
+          ? _l10n.webdavNoBackups
+          : _l10n.webdavFoundBackups(_remoteFiles.length),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final status = _status;
+    final margin = narrowWindow(context) ? 4.0 : 16.0;
     return Scaffold(
       key: AppKeys.dataBackupRoute,
-      appBar: AppBar(title: const Text('Backup & restore')),
+      appBar: PageAppBar(title: Text(_l10n.backupTitle)),
       body: SafeSystemInsets(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 840),
-            child: ListView(
-              padding: const EdgeInsets.only(bottom: 32),
-              children: <Widget>[
-                if (_busy)
-                  const LinearProgressIndicator(key: AppKeys.backupProgress),
-                if (status != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                    child: Card(
-                      key: AppKeys.backupStatus,
-                      color: _statusError
-                          ? theme.colorScheme.errorContainer
-                          : theme.colorScheme.secondaryContainer,
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Text(
-                          status,
-                          style: TextStyle(
-                            color: _statusError
-                                ? theme.colorScheme.onErrorContainer
-                                : theme.colorScheme.onSecondaryContainer,
-                          ),
-                        ),
-                      ),
+        child: ReadableWidth(
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: 32),
+            children: <Widget>[
+              if (_busy)
+                const LinearProgressIndicator(key: AppKeys.backupProgress),
+              if (status != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: NoticeCard(
+                    key: AppKeys.backupStatus,
+                    tone: _statusError ? StatusTone.error : StatusTone.primary,
+                    icon: _statusError
+                        ? Icons.error_outline
+                        : Icons.info_outline,
+                    title: status,
+                  ),
+                ),
+              SectionHeader(
+                _l10n.backupLocalSection,
+                subtitle: _l10n.backupLocalBody,
+              ),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: margin),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: <Widget>[
+                    FilledButton.icon(
+                      key: AppKeys.backupExport,
+                      onPressed: _busy ? null : _exportLocal,
+                      icon: const Icon(Icons.upload_file_outlined),
+                      label: Text(_l10n.backupExport),
                     ),
-                  ),
-                const SectionHeader('Local backup'),
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: Text(
-                    'Backs up getter configuration and tracked packages: files '
-                    'under etc/portage (including repositories and user hooks), '
-                    'world and world_sets. Credentials and secrets (tokens, '
-                    'passwords, cookies) are stored in the Android Keystore and '
-                    'are excluded from backups for security.',
-                  ),
+                    OutlinedButton.icon(
+                      key: AppKeys.backupImport,
+                      onPressed: _busy ? null : _importLocal,
+                      icon: const Icon(Icons.settings_backup_restore),
+                      label: Text(_l10n.backupRestoreFile),
+                    ),
+                  ],
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: <Widget>[
-                      FilledButton.icon(
-                        key: AppKeys.backupExport,
-                        onPressed: _busy ? null : _exportLocal,
-                        icon: const Icon(Icons.upload_file_outlined),
-                        label: const Text('Export backup'),
-                      ),
-                      OutlinedButton.icon(
-                        key: AppKeys.backupImport,
-                        onPressed: _busy ? null : _importLocal,
-                        icon: const Icon(Icons.settings_backup_restore),
-                        label: const Text('Restore from file'),
-                      ),
-                    ],
-                  ),
-                ),
-                const SectionHeader('WebDAV'),
-                if (_loaded && !_webdav.available)
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
-                    child: Text('WebDAV backup needs the Android host bridge.'),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Column(
-                    children: <Widget>[
-                      TextField(
-                        key: AppKeys.webdavUrl,
-                        controller: _url,
-                        keyboardType: TextInputType.url,
-                        decoration: const InputDecoration(
-                          labelText: 'Server URL',
-                          hintText: 'https://dav.example.com/remote.php/dav',
-                        ),
-                      ),
-                      TextField(
-                        key: AppKeys.webdavPath,
-                        controller: _path,
-                        decoration: const InputDecoration(
-                          labelText: 'Remote folder (optional)',
-                          hintText: 'UpgradeAll',
-                        ),
-                      ),
-                      TextField(
-                        key: AppKeys.webdavFilename,
-                        controller: _filename,
-                        decoration: const InputDecoration(
-                          labelText: 'Backup filename',
-                        ),
-                      ),
-                      TextField(
-                        key: AppKeys.webdavUsername,
-                        controller: _username,
-                        decoration: const InputDecoration(
-                          labelText: 'Username (optional)',
-                        ),
-                      ),
-                      TextField(
-                        key: AppKeys.webdavPassword,
-                        controller: _password,
-                        obscureText: true,
-                        decoration: InputDecoration(
-                          labelText: 'Password (optional)',
-                          helperText: _webdav.hasPassword
-                              ? 'A password is stored in the Android Keystore. '
-                                    'Leave empty to keep it.'
-                              : 'Stored encrypted in the Android Keystore.',
-                        ),
-                      ),
-                      if (_webdav.hasPassword)
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: TextButton(
-                            onPressed: _busy ? null : _clearWebDavPassword,
-                            child: const Text('Remove stored password'),
-                          ),
-                        ),
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: <Widget>[
-                          OutlinedButton(
-                            key: AppKeys.webdavSave,
-                            onPressed: _busy ? null : _saveWebDavPressed,
-                            child: const Text('Save'),
-                          ),
-                          OutlinedButton.icon(
-                            key: AppKeys.webdavTest,
-                            onPressed: _busy ? null : _testWebDav,
-                            icon: const Icon(Icons.wifi_tethering),
-                            label: const Text('Test connection'),
-                          ),
-                          FilledButton.icon(
-                            key: AppKeys.webdavUpload,
-                            onPressed: _busy ? null : _uploadWebDav,
-                            icon: const Icon(Icons.cloud_upload_outlined),
-                            label: const Text('Back up to WebDAV'),
-                          ),
-                          OutlinedButton.icon(
-                            key: AppKeys.webdavRestore,
-                            onPressed: _busy ? null : () => _downloadWebDav(),
-                            icon: const Icon(Icons.cloud_download_outlined),
-                            label: const Text('Restore from WebDAV'),
-                          ),
-                          TextButton.icon(
-                            key: AppKeys.webdavList,
-                            onPressed: _busy ? null : _listWebDav,
-                            icon: const Icon(Icons.list),
-                            label: const Text('List backups'),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                if (_remoteFiles.isNotEmpty)
+              ),
+              SectionHeader(
+                _l10n.webdavSection,
+                subtitle: _loaded && !_webdav.available
+                    ? _l10n.webdavUnavailable
+                    : null,
+              ),
+              GroupedCard(
+                children: <Widget>[
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                    child: Card(
-                      clipBehavior: Clip.antiAlias,
-                      child: Column(
-                        children: <Widget>[
-                          for (final file in _remoteFiles)
-                            ListTile(
-                              leading: const Icon(Icons.description_outlined),
-                              title: Text(file),
-                              trailing: const Icon(
-                                Icons.settings_backup_restore,
-                              ),
-                              onTap: _busy ? null : () => _downloadWebDav(file),
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        TextField(
+                          key: AppKeys.webdavUrl,
+                          controller: _url,
+                          keyboardType: TextInputType.url,
+                          decoration: InputDecoration(
+                            labelText: _l10n.webdavUrl,
+                            hintText: 'https://dav.example.com/remote.php/dav',
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        _FieldPair(
+                          first: TextField(
+                            key: AppKeys.webdavPath,
+                            controller: _path,
+                            decoration: InputDecoration(
+                              labelText: _l10n.webdavPath,
+                              hintText: 'UpgradeAll',
                             ),
-                        ],
-                      ),
+                          ),
+                          second: TextField(
+                            key: AppKeys.webdavFilename,
+                            controller: _filename,
+                            decoration: InputDecoration(
+                              labelText: _l10n.webdavFilename,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        _FieldPair(
+                          first: TextField(
+                            key: AppKeys.webdavUsername,
+                            controller: _username,
+                            decoration: InputDecoration(
+                              labelText: _l10n.webdavUsername,
+                            ),
+                          ),
+                          second: TextField(
+                            key: AppKeys.webdavPassword,
+                            controller: _password,
+                            obscureText: true,
+                            decoration: InputDecoration(
+                              labelText: _l10n.webdavPassword,
+                              helperText: _webdav.hasPassword
+                                  ? _l10n.webdavPasswordStored
+                                  : _l10n.webdavPasswordNotStored,
+                              helperMaxLines: 3,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: <Widget>[
+                            OutlinedButton(
+                              key: AppKeys.webdavSave,
+                              onPressed: _busy ? null : _saveWebDavPressed,
+                              child: Text(_l10n.save),
+                            ),
+                            TextButton.icon(
+                              key: AppKeys.webdavTest,
+                              onPressed: _busy ? null : _testWebDav,
+                              icon: const Icon(Icons.wifi_tethering),
+                              label: Text(_l10n.deviceTestConnection),
+                            ),
+                            if (_webdav.hasPassword)
+                              TextButton(
+                                onPressed: _busy ? null : _clearWebDavPassword,
+                                child: Text(_l10n.webdavRemovePassword),
+                              ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-              ],
-            ),
+                ],
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(margin, 16, margin, 0),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: <Widget>[
+                    FilledButton.icon(
+                      key: AppKeys.webdavUpload,
+                      onPressed: _busy ? null : _uploadWebDav,
+                      icon: const Icon(Icons.cloud_upload_outlined),
+                      label: Text(_l10n.webdavUpload),
+                    ),
+                    OutlinedButton.icon(
+                      key: AppKeys.webdavRestore,
+                      onPressed: _busy ? null : () => _downloadWebDav(),
+                      icon: const Icon(Icons.cloud_download_outlined),
+                      label: Text(_l10n.webdavRestore),
+                    ),
+                    TextButton.icon(
+                      key: AppKeys.webdavList,
+                      onPressed: _busy ? null : _listWebDav,
+                      icon: const Icon(Icons.list),
+                      label: Text(_l10n.webdavList),
+                    ),
+                  ],
+                ),
+              ),
+              if (_remoteFiles.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: GroupedCard(
+                    children: <Widget>[
+                      for (final file in _remoteFiles)
+                        ListTile(
+                          leading: const Icon(Icons.description_outlined),
+                          title: Text(file),
+                          trailing: const Icon(Icons.settings_backup_restore),
+                          onTap: _busy ? null : () => _downloadWebDav(file),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
           ),
         ),
       ),
     );
   }
+}
+
+/// Two related fields side by side when there is room, stacked otherwise.
+class _FieldPair extends StatelessWidget {
+  const _FieldPair({required this.first, required this.second});
+
+  final Widget first;
+  final Widget second;
+
+  @override
+  Widget build(BuildContext context) {
+    // A Flex in both cases, so rotating never resets a focused field.
+    final wide = !windowSizeClassOf(context).usesNavigationBar;
+    return Flex(
+      direction: wide ? Axis.horizontal : Axis.vertical,
+      mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Flexible(flex: wide ? 1 : 0, child: first),
+        const SizedBox.square(dimension: 16),
+        Flexible(flex: wide ? 1 : 0, child: second),
+      ],
+    );
+  }
+}
+
+/// Localized, human-readable label for a permission ID listed in a backup's
+/// restore confirmation. Never shows the raw identifier.
+String backupPermissionLabel(String permissionId, AppLocalizations l10n) {
+  final label = permissionDisplayName(permissionId, l10n);
+  if (label != permissionId) return label;
+  if (permissionId.startsWith('script:')) {
+    final parts = permissionId.split(':');
+    if (parts.length >= 2 && parts[1].isNotEmpty) {
+      return l10n.permissionUseSource(parts[1].split('/').last);
+    }
+  }
+  return l10n.backupConfirmOtherPermission;
 }

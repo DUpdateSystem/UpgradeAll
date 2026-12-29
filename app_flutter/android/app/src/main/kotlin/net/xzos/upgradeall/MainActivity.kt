@@ -55,6 +55,63 @@ class MainActivity : FlutterActivity() {
             }
         }
         super.onCreate(savedInstanceState)
+        // FlutterActivity.onCreate ends with
+        // configureStatusBarForFullscreenFlutterExperience(), which paints the
+        // status bar translucent black (0x40000000) on API < 35 and resets the
+        // decor system UI flags. That showed as a gray status bar and black
+        // navigation bar for the frames between activity start and Flutter's
+        // first frame. Restore the transparent edge-to-edge bars right away.
+        restoreTransparentSystemBars()
+        applySystemBarAppearance()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun restoreTransparentSystemBars() {
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+        window.clearFlags(
+            WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS or
+                WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION,
+        )
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+    }
+
+    /**
+     * Whether the Flutter UI is currently dark. Null until Dart reports it;
+     * before that the system (launch theme) night mode decides.
+     */
+    private var systemBarsDark: Boolean? = null
+
+    /**
+     * Status / navigation bar icons must contrast with the app surface:
+     * light icons on the dark theme, dark icons on the light theme. The
+     * launch theme sets this for the system night mode, and Dart reports the
+     * effective in-app theme (which the user can override) once it runs.
+     */
+    private fun applySystemBarAppearance() {
+        val dark = systemBarsDark
+            ?: ((resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES)
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        controller.isAppearanceLightStatusBars = !dark
+        controller.isAppearanceLightNavigationBars = !dark
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        // Returning from another activity (file picker, installer, settings)
+        // can restore the theme defaults; re-apply the app's appearance.
+        if (hasFocus) applySystemBarAppearance()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        applySystemBarAppearance()
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -73,6 +130,16 @@ class MainActivity : FlutterActivity() {
         MethodChannel(messenger, "net.xzos.upgradeall/window").setMethodCallHandler { call, result ->
             when (call.method) {
                 "isScreenRound" -> result.success(resources.configuration.isScreenRound)
+                "setSystemBarsDark" -> {
+                    val dark = call.arguments as? Boolean
+                    if (dark == null) {
+                        result.error("window.invalid_argument", "setSystemBarsDark expects a bool", null)
+                    } else {
+                        systemBarsDark = dark
+                        applySystemBarAppearance()
+                        result.success(null)
+                    }
+                }
                 else -> result.notImplemented()
             }
         }
@@ -108,6 +175,30 @@ class MainActivity : FlutterActivity() {
             }
         }
         bridgeHandler.register(messenger)
+        MethodChannel(messenger, "net.xzos.upgradeall/autogen_platform").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "listInstalledApps" -> getterBridgeExecutor.execute {
+                    try {
+                        val includeSystem = (call.arguments as? Map<*, *>)?.get("include_system_apps") as? Boolean ?: false
+                        val json = AutogenPlatform.listInstalledApps(applicationContext, includeSystem)
+                        mainHandler.post { result.success(json) }
+                    } catch (error: Exception) {
+                        mainHandler.post { result.error("autogen.installed_apps_failed", error.message, null) }
+                    }
+                }
+                "writeGitlabAutogenPackage" -> getterBridgeExecutor.execute {
+                    try {
+                        val args = call.arguments as? Map<*, *>
+                            ?: throw IllegalArgumentException("arguments are required")
+                        val json = AutogenPlatform.writeGitlabPackage(getterDataDir(), args)
+                        mainHandler.post { result.success(json) }
+                    } catch (error: Exception) {
+                        mainHandler.post { result.error("autogen.gitlab_write_failed", error.message, null) }
+                    }
+                }
+                else -> result.notImplemented()
+            }
+        }
         hostBridgeHandler = bridgeHandler
         EventChannel(
             flutterEngine.dartExecutor.binaryMessenger,

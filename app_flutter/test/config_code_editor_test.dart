@@ -192,7 +192,7 @@ void main() {
 
       expect(find.byKey(AppKeys.configCodeEditor), findsOneWidget);
       expect(find.byType(DefaultCodeLineNumber), findsOneWidget);
-      expect(find.text('Lua'), findsOneWidget);
+      expect(find.text('Script'), findsOneWidget);
       expect(find.text('No issues'), findsOneWidget);
       expect(find.byKey(AppKeys.configEditorFormatInfo), findsOneWidget);
       expect(find.byKey(AppKeys.configRawSaveButton), findsOneWidget);
@@ -218,7 +218,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(AppKeys.configCodeEditor), findsOneWidget);
-    expect(find.text('Portage'), findsOneWidget);
+    expect(find.text('App list'), findsOneWidget);
     expect(find.byKey(AppKeys.configEditorFormatInfo), findsNothing);
 
     final reposRpc = _FakeEditorRpc(
@@ -237,7 +237,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('INI'), findsOneWidget);
+    expect(find.text('Settings file'), findsOneWidget);
   });
 
   testWidgets('read-only files show lock badge and disable editing/Save', (
@@ -308,7 +308,10 @@ void main() {
       expect(rpc.diagnosticsCount, greaterThanOrEqualTo(2));
       expect(find.text('1 error'), findsOneWidget);
       expect(find.byKey(AppKeys.configEditorDiagnosticsBanner), findsOneWidget);
-      expect(find.text('config.syntax_error'), findsOneWidget);
+      expect(
+        find.text('There is a writing mistake in this file.'),
+        findsOneWidget,
+      );
     },
   );
 
@@ -388,7 +391,10 @@ void main() {
 
     expect(find.byKey(AppKeys.configEditorHoverSheet), findsOneWidget);
     expect(find.text('FEATURES'), findsOneWidget);
-    expect(find.text('config.features.description'), findsOneWidget);
+    expect(
+      find.text('Extra options that change how installs and builds run.'),
+      findsOneWidget,
+    );
     expect(find.text('Type: incremental_list'), findsOneWidget);
     expect(find.text('Default: userpriv'), findsOneWidget);
     expect(find.text('C7'), findsOneWidget);
@@ -410,7 +416,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(AppKeys.configEditorHoverSheet), findsNothing);
-    expect(find.text('No docs for token at cursor.'), findsOneWidget);
+    expect(find.text('No description for this spot.'), findsOneWidget);
   });
 
   testWidgets(
@@ -448,7 +454,7 @@ void main() {
       expect(rpc.writeCount, 1);
       expect(editor.controller!.text, 'MAKEOPTS = "-j8"\n');
       expect(
-        find.text('Saved and formatted etc/portage/make.conf.lua'),
+        find.text('Saved and formatted General update settings'),
         findsOneWidget,
       );
 

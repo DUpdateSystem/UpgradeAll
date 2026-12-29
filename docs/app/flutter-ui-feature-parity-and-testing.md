@@ -99,11 +99,26 @@ On Android the widget requests `isScreenRound` from `net.xzos.upgradeall/window`
 
 Widths are in logical pixels after insets:
 
-- Below 600: bottom navigation. Below 320 wide or 360 high in this range, a scrollable menu includes the four destinations, Add package and Settings.
-- From 600: a scrollable navigation rail hosts Add package and Settings. At 1200 and 1600 the large and extra-large classes use extended rails.
+- Below 600: bottom navigation. Below 320 wide or 360 high in this range, a scrollable menu includes the four destinations, Add app and Settings.
+- From 600: a scrollable navigation rail hosts Add app and Settings. From 1200 a labelled sidebar replaces the rail, with Add app, the destinations, Settings and Sign out (web) as aligned rows.
+- Page content sits in a centered column with a maximum width, and the page title starts on the same edge as that column.
 - From 840: Library shows the list and selected detail together. Folding or rotating to a narrower viewport keeps the detail open. Back returns to the filtered list. Resizing also preserves manual update selection.
 
-`app_flutter/test/adaptive_window_test.dart` exercises live resize, hinge and inset changes, Android shape responses, and scrolling and tapping with Chinese labels. It uses simulated window metrics and host responses, not a physical watch or foldable. Run `flutter test --no-pub -j 2 test/adaptive_window_test.dart` from `app_flutter`.
+`app_flutter/test/adaptive_window_test.dart` exercises live resize, hinge and inset changes, Android shape responses, and scrolling and tapping with Chinese labels. It uses simulated window metrics and host responses, not a physical watch or foldable. Run `flutter test --no-pub -j 2 test/adaptive_window_test.dart` from `app_flutter`. `test/ui_layout_test.dart` covers sidebar alignment, the single app name and single permission prompt on package detail, and the request timeout control.
+
+## Linux desktop behavior and regression commands
+
+On Linux desktop (`app_flutter/lib/linux/`), `linuxApp()` wires `LinuxGetterAdapter` (FFI to `lib/libapi_proxy.so`, running blocking getter calls in `Isolate.run` and draining runtime notifications after synchronous mutations) and `LinuxAppSettings` (`$XDG_CONFIG_HOME/net.xzos.upgradeall/appearance.json`, tolerating corrupted JSON and read-only directories) with `hostBridge: null`.
+
+- **Platform detection & support boundaries:** `LinuxGetterAdapter` reports `supportsLegacyRoomImport = false`, `supportsInstalledAutogen = false`, and `supportsPlatformInstallPreparation = false`. Android-only host-bridge calls return structured `unavailable` responses rather than throwing.
+- **Build & packaging (Debian 12 / Bookworm glibc 2.36 baseline):**
+  - `CARGO_BUILD_JOBS=1 flutter build linux --release --no-pub` (from `app_flutter`)
+  - `./tools/package-appimage.sh` (from repo root)
+- **Automated regression commands:**
+  - Getter workspace & BDD: `cargo test --workspace` (plus `--no-default-features` and `--features google_play`)
+  - Rust desktop/JNI bridge: `cargo test` in `core-getter/src/main/rust/api_proxy`
+  - Flutter static & widget/unit suite: `flutter analyze` and `flutter test --no-pub` in `app_flutter`
+  - Packaged FFI adapter test: `UPA_BRIDGE=<extracted>/lib/libapi_proxy.so flutter test --no-pub dev_test/linux_getter_adapter_test.dart`
 
 ## Test pyramid
 

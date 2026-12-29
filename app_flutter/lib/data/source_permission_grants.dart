@@ -19,6 +19,26 @@ import 'proposed_getter_api.dart';
 /// Script permission id getter validates on package metadata.
 abstract final class SourcePermissionIds {
   static const network = 'allow_free_network';
+  static const requiredPrefix = 'getter.permission_required:';
+}
+
+/// Extracts missing permission ids from a getter `permission_required`
+/// diagnostic or exception string, or returns null when absent.
+List<String>? parsePermissionRequiredIds(String? text) {
+  if (text == null) return null;
+  final start = text.indexOf(SourcePermissionIds.requiredPrefix);
+  if (start < 0) return null;
+  final rest = text.substring(
+    start + SourcePermissionIds.requiredPrefix.length,
+  );
+  final end = rest.indexOf(RegExp(r'''[\s"')]'''));
+  final raw = end < 0 ? rest : rest.substring(0, end);
+  final ids = raw
+      .split(',')
+      .map((id) => id.trim())
+      .where((id) => id.isNotEmpty)
+      .toList(growable: false);
+  return ids;
 }
 
 /// One permission entry returned by getter's `permissions.list` RPC.
@@ -106,12 +126,39 @@ class PendingGrant {
   String get dedupeKey => '$sectionId|$permissionId|${packageId ?? ''}';
 }
 
+/// Human-readable permission name. Raw ids (`network:host:*`, `source:*` …)
+/// are turned into plain sentences so ordinary users can understand them.
 String permissionDisplayName(String permissionId, AppLocalizations l10n) {
   if (permissionId == SourcePermissionIds.network) {
     return l10n.freeNetworkPermission;
   }
+  if (permissionId.startsWith('network:host:')) {
+    return l10n.permissionConnectHost(
+      permissionId.substring('network:host:'.length),
+    );
+  }
+  if (permissionId.startsWith('source:')) {
+    final sourceId = permissionId.substring('source:'.length);
+    return l10n.permissionUseSource(sourceDisplayName(sourceId));
+  }
+  if (permissionId.startsWith('install:')) {
+    return l10n.permissionInstallPackage(
+      permissionId.substring('install:'.length),
+    );
+  }
+  if (permissionId == 'hook:postsync') return l10n.permissionHookPostsync;
+  if (permissionId == 'hook:repo-postsync') {
+    return l10n.permissionHookRepoPostsync;
+  }
+  if (permissionId.startsWith('bridge:')) {
+    return l10n.permissionBridge(permissionId.substring('bridge:'.length));
+  }
   return permissionId;
 }
+
+/// Brand name of a built-in source, or [sourceId] when it is not built in.
+String sourceDisplayName(String sourceId) =>
+    _builtinSourceDisplayNames[sourceId] ?? sourceId;
 
 const Map<String, String> _builtinSourceDisplayNames = <String, String>{
   'github': 'GitHub',
@@ -160,6 +207,186 @@ class SourcePermissionGrantStore extends ChangeNotifier {
   List<String> get pendingIds => List<String>.unmodifiable(_pendingIds);
 
   Set<String> get grantedIds => Set<String>.unmodifiable(_grantedIds);
+
+  /// Permissions that are not attached to any source: script-level /
+  /// package-level / hook permissions such as `allow_free_network`.
+  ///
+  /// getter reports `allow_free_network` with `script:<package>:<file>`
+  /// subjects, which [_applyPermissionListJson] skips when grouping by source,
+  /// so these must be listed separately or they can never be granted from the
+  /// UI. `allow_free_network` is always included here, even when a source also
+  /// requests it. Without RPC, falls back to `allow_free_network` requested by
+  /// any in-memory profile.
+  List<PermissionStatusRecord> get globalPermissions {
+    final out = <PermissionStatusRecord>[];
+    final seen = <String>{};
+    for (final record in _statuses) {
+      if (!record.requested && !record.granted) continue;
+      final global =
+          record.id == SourcePermissionIds.network ||
+          record.id.startsWith('install:') ||
+          record.id.startsWith('hook:') ||
+          record.subjects.isEmpty ||
+          record.subjects.every(_isPackageOrHookSubject);
+      if (global && seen.add(record.id)) out.add(record);
+    }
+    if (!hasRpc) {
+      final requested = _profiles.any(
+        (profile) => profile.requested.contains(SourcePermissionIds.network),
+      );
+      if (requested && seen.add(SourcePermissionIds.network)) {
+        final granted = _sourceGrants.any(
+          (key) => key.endsWith('|${SourcePermissionIds.network}'),
+        );
+        out.add(
+          PermissionStatusRecord(
+            id: SourcePermissionIds.network,
+            requested: true,
+            granted: granted,
+            subjects: const <String>[],
+          ),
+        );
+      }
+    }
+    // Pending first, then by id, so items waiting for approval are on top.
+    out.sort((a, b) {
+      final ap = a.granted ? 1 : 0;
+      final bp = b.granted ? 1 : 0;
+      if (ap != bp) return ap - bp;
+      if (a.id == SourcePermissionIds.network) return -1;
+      if (b.id == SourcePermissionIds.network) return 1;
+      return a.id.compareTo(b.id);
+    });
+    return out;
+  }
+
+  /// Every permission id still waiting for approval, including script-level
+  /// permissions that no source profile lists.
+  Set<String> get allPendingPermissionIds {
+    final ids = <String>{};
+    if (hasRpc) {
+      ids.addAll(_pendingIds);
+      for (final record in _statuses) {
+        if (record.requested && !record.granted) ids.add(record.id);
+      }
+      return ids;
+    }
+    for (final profile in _profiles) {
+      ids.addAll(profile.pending(this));
+    }
+    return ids;
+  }
+
+  /// Every permission id that is currently granted.
+  Set<String> get allGrantedPermissionIds {
+    if (hasRpc) return <String>{..._grantedIds};
+    return <String>{
+      for (final key in _sourceGrants) key.split('|').last,
+      for (final key in _packageGrants) key.split('|').last,
+    };
+  }
+
+  bool isPermissionGranted(String permissionId) => hasRpc
+      ? _grantedIds.contains(permissionId)
+      : _sourceGrants.any((key) => key.endsWith('|$permissionId')) ||
+            _packageGrants.any((key) => key.endsWith('|$permissionId'));
+
+  /// Confirmation lines for every pending permission, script-level included.
+  List<PendingGrant> pendingAllGrants() {
+    final lines = pendingForProfiles(_profiles);
+    final covered = <String>{for (final line in lines) line.permissionId};
+    for (final id in allPendingPermissionIds.toList()..sort()) {
+      if (covered.add(id)) {
+        lines.add(
+          PendingGrant(sectionId: id, sectionTitle: '', permissionId: id),
+        );
+      }
+    }
+    return lines;
+  }
+
+  /// Every ungranted permission needed by [packageId], collected into one
+  /// deduplicated list for a single ADR-0015 confirmation sheet.
+  List<PendingGrant> pendingGrantsForPackage({
+    required String packageId,
+    required String packageName,
+    bool hasFreeNetworkWarning = false,
+    Iterable<String> diagnosticMessages = const <String>[],
+    Iterable<String> extraRequiredIds = const <String>[],
+    Iterable<String> sourceIds = const <String>[],
+  }) {
+    final ids = <String>[];
+    void addId(String id) {
+      final trimmed = id.trim();
+      if (trimmed.isEmpty) return;
+      if (isPermissionGranted(trimmed)) return;
+      if (!ids.contains(trimmed)) ids.add(trimmed);
+    }
+
+    for (final message in diagnosticMessages) {
+      final parsed = parsePermissionRequiredIds(message);
+      if (parsed != null) {
+        for (final id in parsed) {
+          addId(id);
+        }
+      }
+    }
+    for (final id in extraRequiredIds) {
+      addId(id);
+    }
+    if (hasFreeNetworkWarning) {
+      addId(SourcePermissionIds.network);
+    }
+
+    // Match permissions attached to this package in permissions.list subjects.
+    final scriptPrefix = 'script:$packageId:';
+    final packageSubject = 'package:$packageId';
+    for (final record in _statuses) {
+      if (record.granted || !record.requested) continue;
+      final matchesSubject = record.subjects.any(
+        (s) => s == packageSubject || s.startsWith(scriptPrefix),
+      );
+      if (matchesSubject) addId(record.id);
+    }
+
+    // Match source profiles referenced explicitly or by package id segments
+    // (e.g. android/github/2dust/v2rayNG/... -> github).
+    final matchedSources = <String>{
+      for (final s in sourceIds) s.toLowerCase(),
+    };
+    for (final segment in packageId.toLowerCase().split('/')) {
+      if (segment.isEmpty) continue;
+      matchedSources.add(segment);
+      if (segment == 'f-droid') matchedSources.add('fdroid');
+      if (segment == 'google-play') matchedSources.add('google_play');
+    }
+    for (final profile in _profiles) {
+      final profileId = profile.id.toLowerCase();
+      if (matchedSources.contains(profileId)) {
+        for (final id in profile.pending(this)) {
+          addId(id);
+        }
+      }
+    }
+
+    return <PendingGrant>[
+      for (final id in ids)
+        PendingGrant(
+          sectionId: packageId,
+          sectionTitle: packageName,
+          permissionId: id,
+        ),
+    ];
+  }
+
+  /// Grants one permission id (source, script, install or hook).
+  Future<void> grantPermission(String permissionId) => apply(<PendingGrant>[
+    PendingGrant(
+      sectionId: permissionId,
+      sectionTitle: '',
+      permissionId: permissionId,
+    ),
+  ]);
 
   List<SourcePermissionProfile> get profiles =>
       List<SourcePermissionProfile>.unmodifiable(_profiles);

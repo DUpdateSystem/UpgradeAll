@@ -7,7 +7,9 @@ import 'permission_grant_sheet.dart';
 import '../../data/host_bridge_client.dart';
 import '../../data/provider_setup_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
+import '../../shared/window_size.dart';
 import 'provider_setup_sheet.dart';
 
 const int _kMaxAutoActionHops = 2;
@@ -21,16 +23,29 @@ class ProviderSetupSection extends StatefulWidget {
     super.key,
     required this.client,
     this.hostBridge = const MethodChannelHostBridgeClient(),
+    this.compact = false,
+    this.onlyProviderId,
+    this.onOpenProvider,
   });
 
   final ProviderSetupRpcClient client;
   final HostBridgeClient hostBridge;
 
+  /// Compact grouped rows (one per provider) for the Sources overview.
+  /// Tapping a row calls [onOpenProvider].
+  final bool compact;
+
+  /// Show only this provider (used by the provider detail page).
+  final String? onlyProviderId;
+
+  final ValueChanged<SetupDescriptor>? onOpenProvider;
+
   @override
-  State<ProviderSetupSection> createState() => _ProviderSetupSectionState();
+  State<ProviderSetupSection> createState() => ProviderSetupSectionState();
 }
 
-class _ProviderSetupSectionState extends State<ProviderSetupSection> {
+class ProviderSetupSectionState extends State<ProviderSetupSection>
+    with AutomaticKeepAliveClientMixin {
   List<SetupDescriptor> _descriptors = const <SetupDescriptor>[];
   final Map<String, SetupStatus> _statuses = <String, SetupStatus>{};
   final Map<String, String> _selectedModes = <String, String>{};
@@ -43,6 +58,9 @@ class _ProviderSetupSectionState extends State<ProviderSetupSection> {
     super.initState();
     _load();
   }
+
+  /// Re-reads providers and statuses (after returning from a detail page).
+  Future<void> reload() => _load();
 
   Future<void> _load() async {
     setState(() {
@@ -151,9 +169,13 @@ class _ProviderSetupSectionState extends State<ProviderSetupSection> {
       }
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('$error')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            userFacingDetail(AppLocalizations.of(context), '$error'),
+          ),
+        ),
+      );
     } finally {
       if (mounted) {
         setState(() => _busyProviders.remove(descriptor.providerId));
@@ -217,9 +239,13 @@ class _ProviderSetupSectionState extends State<ProviderSetupSection> {
       );
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('$error')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            userFacingDetail(AppLocalizations.of(context), '$error'),
+          ),
+        ),
+      );
     } finally {
       if (mounted) {
         setState(() => _busyProviders.remove(descriptor.providerId));
@@ -231,9 +257,8 @@ class _ProviderSetupSectionState extends State<ProviderSetupSection> {
   static String permissionSourceIdFor(String providerId) =>
       providerId == 'izzyondroid' ? 'fdroid:izzyondroid' : providerId;
 
-  SourcePermissionGrantStore? get _grants => context
-      .dependOnInheritedWidgetOfExactType<AppServices>()
-      ?.grants;
+  SourcePermissionGrantStore? get _grants =>
+      context.dependOnInheritedWidgetOfExactType<AppServices>()?.grants;
 
   SourcePermissionProfile? _permissionProfile(String providerId) =>
       _grants?.profileFor(permissionSourceIdFor(providerId));
@@ -262,8 +287,7 @@ class _ProviderSetupSectionState extends State<ProviderSetupSection> {
               ListTile(
                 title: Text(profile.name),
                 subtitle: Text(
-                  '${profile.id} · '
-                  '${AppLocalizations.of(context).setupPermissionsGranted}',
+                  AppLocalizations.of(context).setupPermissionsGranted,
                 ),
               ),
               for (final id in profile.requested)
@@ -286,15 +310,23 @@ class _ProviderSetupSectionState extends State<ProviderSetupSection> {
       await grants.apply(lines);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('$error')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            userFacingDetail(AppLocalizations.of(context), '$error'),
+          ),
+        ),
+      );
     }
     if (mounted) setState(() {});
   }
 
   @override
+  bool get wantKeepAlive => true;
+
+  @override
   Widget build(BuildContext context) {
+    super.build(context); // Keep alive while scrolled off a lazy list.
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
@@ -303,23 +335,25 @@ class _ProviderSetupSectionState extends State<ProviderSetupSection> {
       key: AppKeys.providerSetupSection,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SectionHeader(
-          l10n.setupSectionTitle,
-          trailing: IconButton(
-            tooltip: l10n.setupRefresh,
-            onPressed: _loading ? null : _load,
-            icon: const Icon(Icons.refresh),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: Text(
-            l10n.setupSectionBody,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: scheme.onSurfaceVariant,
+        if (widget.onlyProviderId == null)
+          SectionHeader(
+            l10n.setupSectionTitle,
+            trailing: IconButton(
+              tooltip: l10n.setupRefresh,
+              onPressed: _loading ? null : _load,
+              icon: const Icon(Icons.refresh),
             ),
           ),
-        ),
+        if (widget.onlyProviderId == null && !widget.compact)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Text(
+              l10n.setupSectionBody,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ),
         if (_loading)
           const Padding(
             padding: EdgeInsets.all(24),
@@ -333,7 +367,7 @@ class _ProviderSetupSectionState extends State<ProviderSetupSection> {
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: Text(
-                  l10n.setupLoadFailed(_error!),
+                  l10n.setupLoadFailed(userFacingDetail(l10n, _error!)),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: scheme.onErrorContainer,
                   ),
@@ -351,31 +385,55 @@ class _ProviderSetupSectionState extends State<ProviderSetupSection> {
               ),
             ),
           )
-        else
-          Column(
+        else if (widget.compact)
+          GroupedCard(
             key: AppKeys.providerSetupList,
             children: <Widget>[
               for (final descriptor in _descriptors)
-                _ProviderSetupCard(
+                _ProviderSetupRow(
                   descriptor: descriptor,
                   status: _statuses[descriptor.providerId],
-                  selectedModeId:
-                      _selectedModes[descriptor.providerId] ??
-                      descriptor.preferredMode?.id ??
-                      '',
-                  busy: _busyProviders.contains(descriptor.providerId),
-                  onSelectMode: (modeId) => setState(
-                    () => _selectedModes[descriptor.providerId] = modeId,
+                  pendingPermissions: _pendingPermissionCount(
+                    descriptor.providerId,
                   ),
-                  onQuickStart: (mode) => _quickStart(descriptor, mode),
-                  onConfigure: (modeId) => _openSheet(descriptor, modeId),
-                  onReset: () => _reset(descriptor),
-                  permissionProfile: _permissionProfile(descriptor.providerId),
-                  pendingPermissions:
-                      _pendingPermissionCount(descriptor.providerId),
-                  onReviewPermissions: () =>
-                      _reviewPermissions(descriptor.providerId),
+                  onTap: widget.onOpenProvider == null
+                      ? null
+                      : () => widget.onOpenProvider!(descriptor),
                 ),
+            ],
+          )
+        else
+          Column(
+            key: AppKeys.providerSetupList,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              for (final descriptor in _descriptors)
+                if (widget.onlyProviderId == null ||
+                    descriptor.providerId == widget.onlyProviderId)
+                  _ProviderSetupCard(
+                    descriptor: descriptor,
+                    showName: widget.onlyProviderId == null,
+                    status: _statuses[descriptor.providerId],
+                    selectedModeId:
+                        _selectedModes[descriptor.providerId] ??
+                        descriptor.preferredMode?.id ??
+                        '',
+                    busy: _busyProviders.contains(descriptor.providerId),
+                    onSelectMode: (modeId) => setState(
+                      () => _selectedModes[descriptor.providerId] = modeId,
+                    ),
+                    onQuickStart: (mode) => _quickStart(descriptor, mode),
+                    onConfigure: (modeId) => _openSheet(descriptor, modeId),
+                    onReset: () => _reset(descriptor),
+                    permissionProfile: _permissionProfile(
+                      descriptor.providerId,
+                    ),
+                    pendingPermissions: _pendingPermissionCount(
+                      descriptor.providerId,
+                    ),
+                    onReviewPermissions: () =>
+                        _reviewPermissions(descriptor.providerId),
+                  ),
             ],
           ),
       ],
@@ -386,6 +444,7 @@ class _ProviderSetupSectionState extends State<ProviderSetupSection> {
 class _ProviderSetupCard extends StatelessWidget {
   const _ProviderSetupCard({
     required this.descriptor,
+    required this.showName,
     required this.status,
     required this.selectedModeId,
     required this.busy,
@@ -399,6 +458,9 @@ class _ProviderSetupCard extends StatelessWidget {
   });
 
   final SetupDescriptor descriptor;
+
+  /// False on the provider's own page, whose title is already the name.
+  final bool showName;
   final SetupStatus? status;
   final String selectedModeId;
   final bool busy;
@@ -441,49 +503,30 @@ class _ProviderSetupCard extends StatelessWidget {
             status!.state == SetupStatusState.ready);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       child: Card(
         key: AppKeys.providerSetupCard(descriptor.providerId),
         clipBehavior: Clip.antiAlias,
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              if (showName) ...<Widget>[
+                Text(
+                  descriptor.displayName,
+                  style: theme.textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+              ],
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
                 children: <Widget>[
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          descriptor.displayName,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                        Text(
-                          descriptor.providerId,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
-                    alignment: WrapAlignment.end,
-                    children: <Widget>[
-                      if (privacy != null)
-                        StatusBadge(label: privacy.$1, tone: privacy.$2),
-                      if (statusBadge != null)
-                        StatusBadge(
-                          label: statusBadge.$1,
-                          tone: statusBadge.$2,
-                        ),
-                    ],
-                  ),
+                  if (statusBadge != null)
+                    StatusBadge(label: statusBadge.$1, tone: statusBadge.$2),
+                  if (privacy != null)
+                    StatusBadge(label: privacy.$1, tone: privacy.$2),
                 ],
               ),
               if (status?.identityLabel != null ||
@@ -560,7 +603,10 @@ class _ProviderSetupCard extends StatelessWidget {
                   runSpacing: 4,
                   children: <Widget>[
                     for (final cap in capabilities)
-                      StatusBadge(label: cap, tone: StatusTone.neutral),
+                      StatusBadge(
+                        label: setupCapabilityLabel(l10n, cap),
+                        tone: StatusTone.neutral,
+                      ),
                   ],
                 ),
               ],
@@ -600,29 +646,11 @@ class _ProviderSetupCard extends StatelessWidget {
                   ],
                 ),
               ],
-              const SizedBox(height: 10),
+              const SizedBox(height: 16),
               Wrap(
                 spacing: 8,
-                runSpacing: 6,
-                alignment: WrapAlignment.end,
+                runSpacing: 8,
                 children: <Widget>[
-                  if (canReset)
-                    TextButton(
-                      key: AppKeys.providerSetupReset(descriptor.providerId),
-                      onPressed: busy ? null : onReset,
-                      child: Text(l10n.setupReset),
-                    ),
-                  OutlinedButton(
-                    key: AppKeys.providerSetupConfigure(descriptor.providerId),
-                    onPressed: busy
-                        ? null
-                        : () => onConfigure(selectedMode?.id ?? ''),
-                    child: Text(
-                      status?.state == SetupStatusState.ready
-                          ? l10n.setupSwitchMode
-                          : l10n.setupConfigure,
-                    ),
-                  ),
                   if (canQuickStart)
                     FilledButton.icon(
                       key: AppKeys.providerSetupQuickStart(
@@ -638,12 +666,79 @@ class _ProviderSetupCard extends StatelessWidget {
                           : const Icon(Icons.bolt, size: 18),
                       label: Text(l10n.setupQuickStart),
                     ),
+                  OutlinedButton(
+                    key: AppKeys.providerSetupConfigure(descriptor.providerId),
+                    onPressed: busy
+                        ? null
+                        : () => onConfigure(selectedMode?.id ?? ''),
+                    child: Text(
+                      status?.state == SetupStatusState.ready
+                          ? l10n.setupSwitchMode
+                          : l10n.setupConfigure,
+                    ),
+                  ),
+                  if (canReset)
+                    TextButton(
+                      key: AppKeys.providerSetupReset(descriptor.providerId),
+                      onPressed: busy ? null : onReset,
+                      child: Text(l10n.setupReset),
+                    ),
                 ],
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// One compact provider row on the Sources overview.
+class _ProviderSetupRow extends StatelessWidget {
+  const _ProviderSetupRow({
+    required this.descriptor,
+    required this.status,
+    required this.pendingPermissions,
+    required this.onTap,
+  });
+
+  final SetupDescriptor descriptor;
+  final SetupStatus? status;
+  final int pendingPermissions;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final badge = status == null
+        ? null
+        : setupStatusDisplay(status!.state, l10n);
+    final pending = pendingPermissions > 0
+        ? l10n.setupPermissionsPending(pendingPermissions)
+        : null;
+    return ListTile(
+      key: AppKeys.providerSetupRow(descriptor.providerId),
+      leading: narrowWindow(context)
+          ? null
+          : const Icon(Icons.travel_explore_outlined),
+      title: Text(descriptor.displayName),
+      subtitle: badge == null && pending == null
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: <Widget>[
+                  if (badge != null)
+                    StatusBadge(label: badge.$1, tone: badge.$2),
+                  if (pending != null) Text(pending),
+                ],
+              ),
+            ),
+      trailing: narrowWindow(context) ? null : const Icon(Icons.chevron_right),
+      onTap: onTap,
     );
   }
 }

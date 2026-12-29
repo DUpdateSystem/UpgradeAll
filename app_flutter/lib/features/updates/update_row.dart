@@ -9,7 +9,7 @@ class UpdateRow extends StatelessWidget {
     required this.selection,
     required this.task,
     this.speed,
-    required this.platformTag,
+    required this.platforms,
     this.onAuthorize,
   });
 
@@ -18,7 +18,7 @@ class UpdateRow extends StatelessWidget {
   final UpdateSelectionController selection;
   final RuntimeTaskSnapshot? task;
   final DownloadSpeedSample? speed;
-  final String platformTag;
+  final List<String> platforms;
 
   /// Opens the explicit permission confirmation for missing permission ids.
   final Future<void> Function(List<PendingGrant> lines)? onAuthorize;
@@ -40,8 +40,23 @@ class UpdateRow extends StatelessWidget {
     String subtitle;
     if (pin != null) {
       subtitle = '${appSummaryLine(app, l10n)} • ${l10n.pinnedTo(pin)}';
-    } else if (app.diagnostics.isNotEmpty) {
-      subtitle = diagnosticDisplayMessage(app.diagnostics.first, l10n);
+    } else if (appProblemDiagnostics(app).isNotEmpty) {
+      final diagnostic = appProblemDiagnostics(app).first;
+      final permissionText = diagnosticDisplayMessage(diagnostic, l10n);
+      subtitle = permissionText != diagnostic.message
+          ? permissionText
+          : appDiagnosticText(
+              l10n,
+              code: diagnostic.code,
+              message: diagnostic.message,
+            );
+    } else if (isAppNotCheckedYet(app)) {
+      subtitle = app.updateStatus == 'not_installed'
+          ? <String>[
+              appSummaryLine(app, l10n),
+              l10n.diagNotCheckedYet,
+            ].join(' • ')
+          : l10n.diagNotCheckedYet;
     } else {
       subtitle = appSummaryLine(app, l10n);
     }
@@ -116,7 +131,7 @@ class UpdateRow extends StatelessWidget {
           Text(app.name, overflow: TextOverflow.ellipsis),
           PlatformTag(
             key: AppKeys.platformTag(app.id),
-            label: platformTagLabel(platformTag, l10n),
+            label: platformLabels(platforms, l10n),
           ),
         ],
       ),

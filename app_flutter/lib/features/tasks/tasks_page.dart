@@ -4,12 +4,15 @@ import '../../app/app_keys.dart';
 import '../../app/app_shell.dart';
 import '../../app/runtime_tasks_store.dart';
 import '../../app/services.dart';
+import '../../data/host_bridge_client.dart';
 import '../../data/task_install.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/download_speed_estimator.dart';
 import '../../shared/expressive_progress.dart';
 import '../../shared/package_display.dart';
+import '../../shared/page_layout.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
 
@@ -26,32 +29,74 @@ class _TasksPageState extends State<TasksPage> {
   final Map<String, String> _installStatus = <String, String>{};
   final Set<String> _installing = <String>{};
 
-  Future<void> _install(RuntimeTaskSnapshot task, InstallAction action) async {
+  /// Tasks whose install is waiting for the user to allow installing apps.
+  final Map<String, bool> _permissionNeeded = <String, bool>{};
+
+  /// The task to continue when the user returns from Android settings.
+  RuntimeTaskSnapshot? _awaitingPermissionSettings;
+
+  Future<void> _install(
+    RuntimeTaskSnapshot task,
+    InstallAction action, {
+    bool continueAfterPermission = false,
+  }) async {
     final getter = AppServices.of(context).getter;
     final store = AppServices.of(context).tasks;
     final gateway = taskInstallGatewayFor(getter);
-    if (gateway == null) {
+    final host = AppServices.of(context).hostBridge;
+    if (gateway == null || host == null) {
       setState(() {
-        _installStatus[task.taskId] =
-            'Installing is only available on the Android app.';
+        _installStatus[task.taskId] = AppLocalizations.of(
+          context,
+        ).taskInstallAndroidOnly;
       });
       return;
     }
     setState(() {
       _installing.add(task.taskId);
       _installStatus[task.taskId] = switch (action) {
-        InstallAction.install => 'Installing…',
-        InstallAction.exportSaf => 'Choose where to save…',
-        InstallAction.openExternal => 'Opening…',
+        InstallAction.install => AppLocalizations.of(context).taskInstalling,
+        InstallAction.exportSaf => AppLocalizations.of(
+          context,
+        ).taskChooseSaveLocation,
+        InstallAction.openExternal => AppLocalizations.of(context).taskOpening,
       };
     });
     final coordinator = TaskInstallCoordinator(
       gateway: gateway,
-      hostBridge: AppServices.of(context).hostBridge,
+      hostBridge: host,
     );
     PlatformInstallResult result;
+    var confirmedForThisAttempt =
+        continueAfterPermission && (_permissionNeeded[task.taskId] ?? false);
     try {
-      result = await coordinator.run(task, action);
+      result = await coordinator.run(
+        task,
+        action,
+        confirmUnverifiedNonHttps: confirmedForThisAttempt,
+      );
+      final withoutPlan = result.requiresOpenWithoutPlanConfirmation;
+      if ((result.requiresUnverifiedNonHttpsConfirmation || withoutPlan) &&
+          mounted) {
+        final confirmed = await _confirmUnverifiedNonHttpsInstall(
+          context,
+          withoutPlan: withoutPlan,
+        );
+        if (!mounted) return;
+        if (!confirmed) {
+          result = const PlatformInstallResult(
+            status: 'cancelled',
+            installer: 'getter',
+          );
+        } else {
+          confirmedForThisAttempt = true;
+          result = await coordinator.run(
+            task,
+            action,
+            confirmUnverifiedNonHttps: true,
+          );
+        }
+      }
     } catch (error) {
       result = PlatformInstallResult(
         status: 'failure',
@@ -60,14 +105,187 @@ class _TasksPageState extends State<TasksPage> {
       );
     }
     if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    var summary = describeInstallResult(result, action, l10n: l10n);
+    final needsPermission =
+        action == InstallAction.install &&
+        result.errorCode == 'install_permission_required';
+    if (action == InstallAction.install) {
+      if (needsPermission) {
+        _permissionNeeded[task.taskId] = confirmedForThisAttempt;
+      } else {
+        _permissionNeeded.remove(task.taskId);
+      }
+    }
     setState(() {
       _installing.remove(task.taskId);
-      _installStatus[task.taskId] = describeInstallResult(result, action);
+      _installStatus[task.taskId] = summary;
     });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(describeInstallResult(result, action))),
-    );
+    if (needsPermission && host is InstallPermissionHost) {
+      if (continueAfterPermission) {
+        summary = l10n.taskInstallPermissionStillDenied;
+        setState(() => _installStatus[task.taskId] = summary);
+      } else {
+        final open = await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: Text(l10n.taskInstallPermissionTitle),
+            content: Text(l10n.taskInstallPermissionBody),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text(l10n.cancel),
+              ),
+              FilledButton(
+                key: AppKeys.taskAction(
+                  task.taskId,
+                  'permission-dialog-settings',
+                ),
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: Text(l10n.taskInstallOpenPermissionSettings),
+              ),
+            ],
+          ),
+        );
+        if (!mounted) return;
+        if (open == true) {
+          await _openPermissionSettings(task);
+          if (!mounted) return;
+        }
+      }
+      await store.refresh();
+      return;
+    }
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(summary)));
     await store.refresh();
+    if (result.status == 'success' && action == InstallAction.install) {
+      // The installed version changed; reload Updates, Library and detail.
+      _reloadInstalledState();
+    } else if (result.status == 'handed_off') {
+      // Another app (often the system installer) now has the file. Refresh
+      // the installed state when the user comes back to UpgradeAll.
+      _refreshInstalledStateOnResume = true;
+    }
+  }
+
+  Future<void> _openPermissionSettings(RuntimeTaskSnapshot task) async {
+    final HostBridgeClient? host = AppServices.of(context).hostBridge;
+    if (host is! InstallPermissionHost) return;
+    _awaitingPermissionSettings = task;
+    var opened = false;
+    try {
+      opened = await (host as InstallPermissionHost)
+          .openInstallPermissionSettings();
+    } catch (_) {
+      opened = false;
+    }
+    if (!mounted) return;
+    if (!opened) {
+      _awaitingPermissionSettings = null;
+      final message = AppLocalizations.of(
+        context,
+      ).taskInstallPermissionSettingsFailed;
+      setState(() => _installStatus[task.taskId] = message);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  Future<void> _resumeAfterPermissionSettings(RuntimeTaskSnapshot task) async {
+    final HostBridgeClient? host = AppServices.of(context).hostBridge;
+    if (host is! InstallPermissionHost) return;
+    var allowed = false;
+    try {
+      allowed = await (host as InstallPermissionHost).canInstallPackages();
+    } catch (_) {
+      allowed = false;
+    }
+    if (!mounted) return;
+    if (allowed) {
+      await _install(
+        task,
+        InstallAction.install,
+        continueAfterPermission: true,
+      );
+    } else {
+      setState(() {
+        _installStatus[task.taskId] = AppLocalizations.of(
+          context,
+        ).taskInstallPermissionStillDenied;
+      });
+    }
+  }
+
+  bool _refreshInstalledStateOnResume = false;
+  late final AppLifecycleListener _lifecycleListener;
+
+  void _reloadInstalledState() {
+    if (!mounted) return;
+    ShellScope.maybeRead(context)?.reloadSnapshot();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycleListener = AppLifecycleListener(
+      onResume: () {
+        final pending = _awaitingPermissionSettings;
+        if (pending != null) {
+          _awaitingPermissionSettings = null;
+          _resumeAfterPermissionSettings(pending);
+        }
+        if (!_refreshInstalledStateOnResume) return;
+        _refreshInstalledStateOnResume = false;
+        _reloadInstalledState();
+        AppServices.of(context).tasks.refresh();
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycleListener.dispose();
+    super.dispose();
+  }
+
+  Future<bool> _confirmUnverifiedNonHttpsInstall(
+    BuildContext context, {
+    bool withoutPlan = false,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          withoutPlan
+              ? l10n.taskOpenWithoutPlanTitle
+              : l10n.taskInstallUnverifiedTitle,
+        ),
+        content: Text(
+          withoutPlan
+              ? l10n.taskOpenWithoutPlanBody
+              : l10n.taskInstallUnverifiedBody,
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(
+              withoutPlan
+                  ? l10n.taskOpenWithoutPlanConfirm
+                  : l10n.taskInstallUnverifiedConfirm,
+            ),
+          ),
+        ],
+      ),
+    );
+    return confirmed == true;
   }
 
   @override
@@ -89,9 +307,13 @@ class _TasksPageState extends State<TasksPage> {
       await action();
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('$error')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              userFacingDetail(AppLocalizations.of(context), '$error'),
+            ),
+          ),
+        );
       }
     }
     await store.refresh();
@@ -116,9 +338,9 @@ class _TasksPageState extends State<TasksPage> {
       key: AppKeys.downloadsRoute,
       appBar: menu
           ? null
-          : AppBar(
+          : PageAppBar(
+              topLevel: true,
               title: Text(l10n.navTasks),
-              titleTextStyle: topLevelTitleTextStyle(context),
               actions: shellAppBarActions(context, leading: [clean]),
             ),
       body: SafeSystemInsets(
@@ -131,7 +353,7 @@ class _TasksPageState extends State<TasksPage> {
                 icon: Icons.cloud_off,
                 textKey: AppKeys.downloadsEmpty,
                 title: l10n.tasksUnavailable,
-                body: '${store.error}',
+                body: userFacingDetail(l10n, '${store.error}'),
               );
             }
             final tasks = store.tasks;
@@ -191,7 +413,15 @@ class _TasksPageState extends State<TasksPage> {
       onRetry: () => _run(() => getter.retryRuntimeTask(task.taskId)),
       installStatus: _installStatus[task.taskId],
       installBusy: _installing.contains(task.taskId),
-      onInstall: isTaskWaitingForInstall(task)
+      onOpenPermissionSettings:
+          isTaskWaitingForInstall(task) &&
+              _permissionNeeded.containsKey(task.taskId) &&
+              AppServices.of(context).hostBridge is InstallPermissionHost
+          ? () => _openPermissionSettings(task)
+          : null,
+      onInstall:
+          AppServices.of(context).hostBridge != null &&
+              isTaskWaitingForInstall(task)
           ? (action) => _install(task, action)
           : null,
     );
@@ -210,6 +440,7 @@ class _TaskCard extends StatelessWidget {
     this.installStatus,
     this.installBusy = false,
     this.onInstall,
+    this.onOpenPermissionSettings,
   });
 
   final RuntimeTaskSnapshot task;
@@ -222,6 +453,26 @@ class _TaskCard extends StatelessWidget {
   final String? installStatus;
   final bool installBusy;
   final void Function(InstallAction action)? onInstall;
+  final VoidCallback? onOpenPermissionSettings;
+
+  /// While this page is installing the downloaded file, getter still reports
+  /// the task as waiting for install confirmation.
+  bool get _installInProgress =>
+      installBusy &&
+      resolveTaskVisualPhase(task) == TaskVisualPhase.waitingUser;
+
+  List<String> _stateLabels(AppLocalizations l10n, RuntimeTaskSnapshot task) =>
+      _installInProgress
+      ? <String>[l10n.taskInstalling]
+      : taskStateLabels(l10n, task);
+
+  String _subtitle(RuntimeTaskSnapshot task, AppLocalizations l10n) {
+    final subtitle = runtimeTaskSubtitle(task, l10n);
+    if (!_installInProgress) return subtitle;
+    final labels = taskStateLabels(l10n, task).join(' • ');
+    if (labels.isEmpty) return subtitle;
+    return subtitle.replaceFirst(labels, l10n.taskInstalling);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -254,7 +505,7 @@ class _TaskCard extends StatelessWidget {
       child: Card(
         key: AppKeys.downloadTaskRow(task.taskId),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -267,7 +518,11 @@ class _TaskCard extends StatelessWidget {
                   if (!narrow) ...[
                     PlayStoreAvatarProgress(
                       size: 48,
-                      phase: isActive ? visualPhase : null,
+                      // Waiting for install confirmation is not progress.
+                      phase:
+                          isActive && visualPhase != TaskVisualPhase.waitingUser
+                          ? visualPhase
+                          : null,
                       progress: fraction,
                       child: PackageAvatar(name: name, size: 48),
                     ),
@@ -287,8 +542,8 @@ class _TaskCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           metricsLine != null
-                              ? '${task.status} • ${task.phase.category}'
-                              : runtimeTaskSubtitle(task, l10n),
+                              ? _stateLabels(l10n, task).join(' • ')
+                              : _subtitle(task, l10n),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: failed
                                 ? scheme.error
@@ -304,6 +559,7 @@ class _TaskCard extends StatelessWidget {
                     const SizedBox(width: 8),
                     _TaskStatusReadout(
                       visualPhase: visualPhase,
+                      installBusy: installBusy,
                       percent: percent,
                       bytesPerSecond: bps,
                       isStalled: speed?.isStalled ?? false,
@@ -347,7 +603,11 @@ class _TaskCard extends StatelessWidget {
               if (diagnostic != null) ...<Widget>[
                 const SizedBox(height: 8),
                 Text(
-                  diagnostic.message,
+                  appDiagnosticText(
+                    l10n,
+                    code: diagnostic.code,
+                    message: diagnostic.message,
+                  ),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: diagnostic.severity == 'error'
                         ? scheme.error
@@ -365,6 +625,11 @@ class _TaskCard extends StatelessWidget {
                   ),
                 ),
               ],
+              if (task.downloadedFile case final file?)
+                SelectableText(
+                  file.localPath,
+                  style: theme.textTheme.bodySmall,
+                ),
               if (onInstall != null)
                 Align(
                   alignment: Alignment.centerRight,
@@ -375,26 +640,39 @@ class _TaskCard extends StatelessWidget {
                       PopupMenuButton<InstallAction>(
                         key: AppKeys.taskAction(task.taskId, 'install-more'),
                         enabled: !installBusy,
-                        tooltip: 'More install options',
+                        tooltip: l10n.taskMoreInstallOptions,
                         onSelected: onInstall,
                         itemBuilder: (context) =>
-                            const <PopupMenuEntry<InstallAction>>[
+                            <PopupMenuEntry<InstallAction>>[
                               PopupMenuItem<InstallAction>(
                                 value: InstallAction.exportSaf,
-                                child: Text('Save to…'),
+                                child: Text(l10n.taskSaveTo),
                               ),
                               PopupMenuItem<InstallAction>(
                                 value: InstallAction.openExternal,
-                                child: Text('Open with another app'),
+                                child: Text(l10n.taskOpenWith),
                               ),
                             ],
                       ),
+                      if (onOpenPermissionSettings != null)
+                        TextButton(
+                          key: AppKeys.taskAction(
+                            task.taskId,
+                            'permission-settings',
+                          ),
+                          onPressed: installBusy
+                              ? null
+                              : onOpenPermissionSettings,
+                          child: Text(l10n.taskInstallOpenPermissionSettings),
+                        ),
                       FilledButton.tonal(
                         key: AppKeys.taskAction(task.taskId, 'install'),
                         onPressed: installBusy
                             ? null
                             : () => onInstall!(InstallAction.install),
-                        child: Text(installBusy ? 'Working…' : 'Install'),
+                        child: Text(
+                          installBusy ? l10n.taskWorking : l10n.taskInstall,
+                        ),
                       ),
                     ],
                   ),
@@ -440,42 +718,102 @@ class _TaskCard extends StatelessWidget {
   }
 }
 
+/// Maps known getter and Android installer error codes to plain localized text.
+String? describeInstallErrorCode(String? errorCode, {AppLocalizations? l10n}) {
+  return switch (errorCode) {
+    'installer.unverified_non_https_confirmation_required' =>
+      l10n?.taskInstallErrorUnverifiedConfirmationRequired ??
+          'Confirmation is required because this APK has no checksum and was not verified over HTTPS.',
+    'installer.task_plan_missing' =>
+      l10n?.taskInstallErrorPlanMissing ??
+          'This download cannot be installed directly. Use “Open with another app” or “Save to…”.',
+    'artifact.sha256_mismatch' =>
+      l10n?.taskInstallErrorSha256Mismatch ??
+          'The downloaded file failed verification. Please download it again.',
+    'installer.task_artifact_missing' || 'artifact_missing' =>
+      l10n?.taskInstallErrorArtifactMissing ??
+          'The downloaded file is no longer available. Please download it again.',
+    'installer.task_artifact_mismatch' =>
+      l10n?.taskInstallErrorArtifactChanged ??
+          'The downloaded file changed after download. Please download it again.',
+    'runtime.task_not_waiting_for_user' =>
+      l10n?.taskInstallErrorTaskNotReady ??
+          'This download is no longer waiting for installation.',
+    'install_permission_required' =>
+      l10n?.taskInstallErrorPermissionRequired ??
+          'Allow UpgradeAll to install unknown apps in system settings, then try again.',
+    'package_name_mismatch' =>
+      l10n?.taskInstallErrorPackageMismatch ??
+          'This APK does not match the tracked app’s package name and was blocked.',
+    'invalid_artifact' =>
+      l10n?.taskInstallErrorInvalidArtifact ??
+          'The downloaded file is not a valid APK package.',
+    'no_handler' =>
+      l10n?.taskInstallErrorNoHandler ??
+          'No app on this device can open this file.',
+    'root_unavailable' =>
+      l10n?.taskInstallErrorRootUnavailable ??
+          'Root access is unavailable. Choose another installer in Settings.',
+    'shizuku_unavailable' || 'shizuku_permission_required' =>
+      l10n?.taskInstallErrorShizukuUnavailable ??
+          'Shizuku is unavailable or not authorized. Open Shizuku or choose another installer in Settings.',
+    _ => null,
+  };
+}
+
 /// Human-readable status line for a platform install result.
 String describeInstallResult(
   PlatformInstallResult result,
-  InstallAction action,
-) {
-  final detail = result.message;
+  InstallAction action, {
+  AppLocalizations? l10n,
+}) {
   switch (result.status) {
     case 'success':
       if (action == InstallAction.exportSaf) {
-        return 'Saved to the chosen location.';
+        return l10n?.taskSaved ?? 'Saved to the chosen location.';
       }
       if (result.installer == 'magisk_module') {
-        return 'Module installed. Reboot to activate it.';
+        return l10n?.taskModuleInstalled ??
+            'Module installed. Reboot to activate it.';
       }
-      return 'Installed successfully.';
+      return l10n?.taskInstalled ?? 'Installed successfully.';
     case 'handed_off':
-      return 'Opened with another app.';
+      return l10n?.taskOpened ?? 'Opened with another app.';
     case 'aborted':
     case 'cancelled':
     case 'canceled':
+      if (action == InstallAction.openExternal && l10n != null) {
+        return l10n.taskOpenCancelled;
+      }
       return action == InstallAction.exportSaf
-          ? 'Save cancelled.'
-          : 'Install cancelled.';
+          ? l10n?.taskSaveCancelled ?? 'Save cancelled.'
+          : l10n?.taskInstallCancelled ?? 'Install cancelled.';
     default:
+      final mapped = describeInstallErrorCode(result.errorCode, l10n: l10n);
+      if (mapped != null) {
+        return mapped;
+      }
       final prefix = action == InstallAction.exportSaf
-          ? 'Save failed'
+          ? l10n?.taskSaveFailed ?? 'Save failed'
           : action == InstallAction.openExternal
-          ? 'Open failed'
-          : 'Install failed';
-      return detail == null ? '$prefix.' : '$prefix: $detail';
+          ? l10n?.taskOpenFailed ?? 'Open failed'
+          : l10n?.taskInstallFailed ?? 'Install failed';
+      final detail = result.message?.trim();
+      if (detail == null ||
+          detail.isEmpty ||
+          detail.startsWith('GetterBridgeException')) {
+        return '$prefix.';
+      }
+      return l10n == null
+          ? '$prefix: $detail'
+          : l10n.taskFailureDetail(prefix, detail);
   }
 }
 
 class _TaskStatusReadout extends StatelessWidget {
   const _TaskStatusReadout({
     required this.visualPhase,
+    this.installBusy = false,
     required this.percent,
     required this.bytesPerSecond,
     required this.isStalled,
@@ -485,6 +823,7 @@ class _TaskStatusReadout extends StatelessWidget {
   final int? percent;
   final double? bytesPerSecond;
   final bool isStalled;
+  final bool installBusy;
 
   @override
   Widget build(BuildContext context) {
@@ -535,7 +874,9 @@ class _TaskStatusReadout extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
-        taskVisualPhaseLabel(visualPhase, l10n),
+        installBusy && visualPhase == TaskVisualPhase.waitingUser
+            ? l10n.taskInstalling
+            : taskVisualPhaseLabel(visualPhase, l10n),
         style: theme.textTheme.labelSmall?.copyWith(
           color: scheme.onSecondaryContainer,
           fontWeight: FontWeight.w600,

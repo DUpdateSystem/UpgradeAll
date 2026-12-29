@@ -3,6 +3,19 @@
 /// These DTOs are transport/rendering shapes. Product decisions such as
 /// repository overlay resolution, update selection, Lua validation, migration
 /// mapping, and storage behavior belong in Rust getter.
+/// Optional interface implemented by adapters (such as WebGetterAdapter) that
+/// keep a synchronous non-secret cached snapshot for immediate first render.
+abstract interface class CachedSnapshotProvider {
+  GetterSnapshot? readCachedSnapshot();
+}
+
+/// Optional interface for remote/web adapters whose HTTP timeout can be
+/// configured from Settings (unsigned integer seconds >= 1).
+abstract interface class HttpTimeoutConfigurable {
+  int get httpTimeoutSeconds;
+  void setHttpTimeoutSeconds(int seconds);
+}
+
 abstract interface class GetterAdapter {
   bool get supportsLegacyRoomImport;
 
@@ -595,6 +608,7 @@ class GetterSnapshot {
     required this.repositories,
     this.setup = const GetterSetupState(state: 'ready'),
     this.diagnostics = const <GetterDiagnostic>[],
+    this.updateStatusKnown = true,
   });
 
   factory GetterSnapshot.fromStartupJson(Map<String, Object?> json) {
@@ -652,6 +666,12 @@ class GetterSnapshot {
   final List<AppSummary> apps;
   final List<RepositorySummary> repositories;
   final List<GetterDiagnostic> diagnostics;
+
+  /// False when this snapshot lists packages without evaluating whether they
+  /// are installed or up to date (remote getter endpoints: `world.list`
+  /// carries no installation or update state, and an unreachable endpoint
+  /// returns nothing). Such packages use the app-side status `unknown`.
+  final bool updateStatusKnown;
 }
 
 class GetterSetupState {
@@ -681,6 +701,7 @@ class AppSummary {
     this.repositoryId,
     this.pinVersion,
     this.diagnostics = const <GetterDiagnostic>[],
+    this.platforms = const [],
     this.installedTargetKind,
     this.installedTargetId,
   });
@@ -723,6 +744,7 @@ class AppSummary {
             ),
           )
           .toList(growable: false),
+      platforms: packagePlatforms(json),
       installedTargetKind: _installedTargetField(
         json['installed_target'],
         'kind',
@@ -743,6 +765,7 @@ class AppSummary {
   final String? pinVersion;
   final bool hasFreeNetworkWarning;
   final List<GetterDiagnostic> diagnostics;
+  final List<String> platforms;
 
   /// `installed_target.kind` from `startup`: `android_package`,
   /// `magisk_module`, or `generic`. Null when getter reported none.
@@ -768,6 +791,13 @@ class AppSummary {
   }
 }
 
+List<String> packagePlatforms(Map<String, Object?> json) =>
+    _jsonList(json['platforms'] ?? const [], 'platforms')
+        .map((item) => _jsonString(item, 'platform').trim().toLowerCase())
+        .where((tag) => tag.isNotEmpty)
+        .toSet()
+        .toList(growable: false);
+
 String? _installedTargetField(Object? target, String key) {
   if (target is! Map) return null;
   final value = target[key];
@@ -775,17 +805,28 @@ String? _installedTargetField(Object? target, String key) {
 }
 
 class GetterDiagnostic {
-  const GetterDiagnostic({required this.code, required this.message});
+  const GetterDiagnostic({
+    required this.code,
+    required this.message,
+    this.details,
+  });
 
   factory GetterDiagnostic.fromJson(Map<String, Object?> json) {
     return GetterDiagnostic(
       code: _jsonString(json['code'], 'diagnostic.code'),
       message: _jsonString(json['message'], 'diagnostic.message'),
+      details: json['details'] is String ? json['details'] as String : null,
     );
   }
 
   final String code;
   final String message;
+
+  /// Full original error, when [message] is a summary of it.
+  final String? details;
+
+  String get originalError =>
+      details != null && details!.trim().isNotEmpty ? details! : message;
 }
 
 class RepositorySummary {
@@ -976,10 +1017,23 @@ class RuntimeUpdateCheckResult {
     required this.package,
     required this.update,
     required this.action,
+    this.diagnostics = const [],
   });
 
   factory RuntimeUpdateCheckResult.fromJson(Map<String, Object?> json) {
     return RuntimeUpdateCheckResult(
+      // Lua may have recovered from a failed provider call. Keep its final result.
+      diagnostics: [
+        for (final call in _jsonList(
+          json['provider_calls'] ?? const [],
+          'provider_calls',
+        ))
+          for (final item in _jsonList(
+            _jsonMap(call, 'provider call')['diagnostics'] ?? const [],
+            'diagnostics',
+          ))
+            GetterDiagnostic.fromJson(_jsonMap(item, 'diagnostic')),
+      ],
       package: RuntimePackageSummary.fromJson(
         _jsonMap(json['package'], 'runtime.package'),
       ),
@@ -997,6 +1051,7 @@ class RuntimeUpdateCheckResult {
   final RuntimePackageSummary package;
   final RuntimeUpdateSummary update;
   final RuntimeIssuedAction? action;
+  final List<GetterDiagnostic> diagnostics;
 }
 
 class RuntimePackageSummary {

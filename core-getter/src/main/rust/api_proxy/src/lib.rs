@@ -1,5 +1,8 @@
 extern crate jni;
 
+#[cfg(target_os = "linux")]
+mod desktop;
+
 #[cfg(target_os = "android")]
 use getter::core::provider_setup::{SecretStore, SecretStoreError};
 use getter::operations::autogen::{self, AutogenAcceptance, AutogenOperationError};
@@ -982,6 +985,8 @@ where
             startup_operations::StartupDiagnostic {
                 code: diagnostic.code,
                 message: diagnostic.message,
+                details: None,
+                severity: None,
             }
         }));
     let mut value = serde_json::to_value(snapshot)
@@ -1182,6 +1187,8 @@ fn runtime_operation_with_runtime(
 #[derive(Debug, Deserialize)]
 struct TaskPrepareInstallPayload {
     task_id: String,
+    #[serde(default)]
+    confirm_unverified_non_https: bool,
 }
 
 /// Returns the verified platform install handoff (Android APK or Magisk module)
@@ -1198,10 +1205,13 @@ fn task_prepare_install(
             "task_id is required".to_owned(),
         ));
     }
-    let handoff = getter::operations::app::prepare_platform_install_for_task(
+    let handoff = getter::operations::app::prepare_platform_install_for_task_with_options(
         runtime,
         data_dir,
         &request.task_id,
+        getter::operations::app::TaskInstallPrepareOptions {
+            confirm_unverified_non_https: request.confirm_unverified_non_https,
+        },
     )
     .map_err(BridgeOperationError::App)?;
     serde_json::to_value(handoff)
@@ -1276,7 +1286,10 @@ fn json_rpc(data_dir: &str, request: &str) -> String {
     if trimmed.is_empty() {
         return json_rpc_error_envelope(-32602, "data_dir is required");
     }
-    let data_dir_path = Path::new(trimmed);
+    json_rpc_at(Path::new(trimmed), request)
+}
+
+fn json_rpc_at(data_dir_path: &Path, request: &str) -> String {
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         ensure_host_secret_store_registered(data_dir_path);
         let is_provider_setup = serde_json::from_str::<Value>(request)
@@ -1291,6 +1304,10 @@ fn json_rpc(data_dir: &str, request: &str) -> String {
         if is_provider_setup {
             let host = provider_setup_host_for_data_dir(data_dir_path);
             provider_setup_rpc::handle_json_rpc_with_host(&host, request)
+        } else if let Some(response) =
+            getter::rpc::permissions::handle_server_control_json_rpc(data_dir_path, request)
+        {
+            response
         } else {
             getter::operations::handle_json_rpc_at(data_dir_path, request)
         }
@@ -1457,6 +1474,10 @@ struct AndroidGooglePlayBridge;
 
 #[cfg(target_os = "android")]
 impl GooglePlayBridgeTransport for AndroidGooglePlayBridge {
+    fn is_available(&self) -> bool {
+        upgradeall_platform_adapter::android::google_play_is_available()
+    }
+
     fn fetch_release(
         &self,
         request: &GooglePlayBridgeRequest,
@@ -1887,6 +1908,8 @@ mod tests {
                     path: PathBuf::from("/getter/downloads/app.apk"),
                     sha256: "a".repeat(64),
                     status: "downloaded".into(),
+                    integrity_source: None,
+                    transport_security: None,
                 },
             },
         };
@@ -2008,11 +2031,8 @@ mod tests {
             .is_some());
     }
 
-    #[test]
-    fn github_autogen_bridge_preview_and_apply_write_package_directories_from_cache() {
-        let temp = tempfile::tempdir().unwrap();
-        let data_dir = temp.path().join("data");
-        let cache_db = open_cache_db(&data_dir).unwrap();
+    pub(super) fn cache_github_releases(data_dir: &Path) {
+        let cache_db = open_cache_db(data_dir).unwrap();
         getter::operations::github_releases::read_or_refresh_github_releases(
             &cache_db,
             getter::operations::github_releases::GithubReleaseConfig {
@@ -2025,6 +2045,13 @@ mod tests {
             || Ok(GITHUB_RELEASES_FIXTURE.to_owned()),
         )
         .unwrap();
+    }
+
+    #[test]
+    fn github_autogen_bridge_preview_and_apply_write_package_directories_from_cache() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("data");
+        cache_github_releases(&data_dir);
 
         let preview = preview_github_autogen(
             &json!({
@@ -2975,6 +3002,52 @@ return package_version {
     }
 
     #[test]
+    #[test]
+    fn json_rpc_routes_backup_export_and_restore() {
+        let temp = tempfile::tempdir().unwrap();
+        let src = temp.path().join("src");
+        std::fs::create_dir_all(src.join("var/lib/portage")).unwrap();
+        std::fs::create_dir_all(src.join("repo/autogen/android/org.example.gen")).unwrap();
+        std::fs::write(src.join("var/lib/portage/world"), "android/org.example.gen\n").unwrap();
+        std::fs::write(
+            src.join("repo/autogen/android/org.example.gen/metadata.jsonc"),
+            "{}\n",
+        )
+        .unwrap();
+        let exported: Value = serde_json::from_str(&json_rpc(
+            &src.to_string_lossy(),
+            r#"{"jsonrpc":"2.0","id":1,"method":"backup.export","params":{}}"#,
+        ))
+        .unwrap();
+        let bundle = exported["result"]["bundle"].clone();
+        assert!(bundle["files"].is_array(), "backup.export failed: {exported}");
+        let paths: Vec<&str> = bundle["files"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|f| f["path"].as_str())
+            .collect();
+        assert!(paths.contains(&"repo/autogen/android/org.example.gen/metadata.jsonc"));
+
+        let dst = temp.path().join("dst");
+        std::fs::create_dir_all(&dst).unwrap();
+        let request = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "backup.restore",
+            "params": { "bundle": bundle, "restore_permissions": false },
+        });
+        let restored: Value = serde_json::from_str(&json_rpc(
+            &dst.to_string_lossy(),
+            &request.to_string(),
+        ))
+        .unwrap();
+        assert!(restored["result"]["restored"].is_array(), "backup.restore failed: {restored}");
+        assert!(dst
+            .join("repo/autogen/android/org.example.gen/metadata.jsonc")
+            .is_file());
+    }
+
     fn json_rpc_handles_permissions_and_error_envelopes() {
         let temp = tempfile::tempdir().unwrap();
         let data_dir = temp.path().join("data");
@@ -3050,6 +3123,13 @@ return package_version {
             });
         }
 
+        // Use the ABI here so parallel tests never compete for the same queue.
+        #[cfg(target_os = "linux")]
+        let drained = {
+            let temp = tempfile::tempdir().unwrap();
+            desktop::tests::call(temp.path(), "drainRuntimeNotifications", json!({}))["data"].take()
+        };
+        #[cfg(not(target_os = "linux"))]
         let drained = drain_runtime_notifications().expect("drain notifications");
         let notifications = drained["notifications"].as_array().expect("notifications");
 

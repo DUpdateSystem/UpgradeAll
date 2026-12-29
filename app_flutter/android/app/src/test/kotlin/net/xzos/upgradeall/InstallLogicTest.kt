@@ -518,4 +518,17 @@ class PrivilegedInstallLogicTest {
         val subdir = File(dist, "task-dir").apply { mkdirs() }
         assertEquals("not_a_file", PrivilegedInstallLogic.deleteStagedArtifact(subdir.path, roots).reason)
     }
+
+    @Test
+    fun verifiesExpectedPackageNameAgainstApkManifest() {
+        assertNull(InstallLogic.verifyExpectedPackageName(null, "com.example.app"))
+        assertNull(InstallLogic.verifyExpectedPackageName("   ", "com.example.app"))
+        assertNull(InstallLogic.verifyExpectedPackageName("com.inklin.qrcodescanner", "com.inklin.qrcodescanner"))
+
+        val missing = InstallLogic.verifyExpectedPackageName("com.inklin.qrcodescanner", null)
+        assertTrue(missing != null && missing.contains("Could not read package name"))
+
+        val mismatch = InstallLogic.verifyExpectedPackageName("com.inklin.qrcodescanner", "com.evil.spoof")
+        assertTrue(mismatch != null && mismatch.contains("com.evil.spoof") && mismatch.contains("com.inklin.qrcodescanner"))
+    }
 }

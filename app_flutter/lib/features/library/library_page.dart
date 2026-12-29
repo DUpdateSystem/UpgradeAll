@@ -9,6 +9,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../shared/device_segments.dart';
 import '../../shared/package_display.dart';
 import '../../shared/package_platform.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
 import '../package_detail/package_detail_page.dart';
@@ -59,7 +60,7 @@ class _LibraryPageState extends State<LibraryPage> {
         !app.id.toLowerCase().contains(q)) {
       return false;
     }
-    if (_platform != null && segments.platformOf(app) != _platform) {
+    if (_platform != null && !segments.platformsOf(app).contains(_platform)) {
       return false;
     }
     return switch (_filter) {
@@ -86,7 +87,9 @@ class _LibraryPageState extends State<LibraryPage> {
     final l10n = AppLocalizations.of(context);
     final shell = ShellScope.of(context);
     final split = windowSizeClassOf(context).usesSplitPane;
+    final cached = shell.cachedSnapshot;
     return FutureBuilder<(GetterSnapshot, SegmentContext)>(
+      initialData: cached != null ? (cached, const SegmentContext()) : null,
       future: () async {
         final snapshot = await shell.snapshot;
         return (snapshot, await shell.segmentContext);
@@ -94,16 +97,19 @@ class _LibraryPageState extends State<LibraryPage> {
       builder: (context, snapshot) {
         if (!snapshot.hasData &&
             snapshot.connectionState != ConnectionState.done) {
-          return const StateView.loading();
+          return _stateScaffold(context, const StateView.loading());
         }
         if (snapshot.hasError) {
-          return StateView(
-            icon: Icons.cloud_off,
-            title: l10n.getterUnavailable,
-            body: '${snapshot.error}',
-            action: FilledButton.tonal(
-              onPressed: shell.reloadSnapshot,
-              child: Text(l10n.retry),
+          return _stateScaffold(
+            context,
+            StateView(
+              icon: Icons.cloud_off,
+              title: l10n.getterUnavailable,
+              body: userFacingDetail(l10n, '${snapshot.error}'),
+              action: FilledButton.tonal(
+                onPressed: shell.reloadSnapshot,
+                child: Text(l10n.retry),
+              ),
             ),
           );
         }
@@ -114,7 +120,7 @@ class _LibraryPageState extends State<LibraryPage> {
             (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
           );
         final platforms =
-            <String>{for (final a in apps) segments.platformOf(a)}.toList()
+            <String>{for (final a in apps) ...segments.platformsOf(a)}.toList()
               ..sort((a, b) {
                 final o = platformTagOrder(a).compareTo(platformTagOrder(b));
                 return o != 0 ? o : a.compareTo(b);
@@ -124,68 +130,137 @@ class _LibraryPageState extends State<LibraryPage> {
           if (app.id == _selectedId) selected = app;
         }
         final detailOnly = !split && selected != null;
+        final menu = usesNavigationMenu(context);
         void back() => setState(() => _selectedId = null);
         return PopScope(
           canPop: !detailOnly,
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop && detailOnly) back();
           },
-          child: Scaffold(
-            key: AppKeys.appsRoute,
-            appBar: detailOnly && !usesNavigationMenu(context)
-                ? AppBar(
-                    key: AppKeys.appDetailRoute,
-                    leading: BackButton(onPressed: back),
-                    title: Text(selected.name),
-                  )
-                : usesNavigationMenu(context)
-                ? null
-                : AppBar(
-                    title: Text(l10n.navLibrary),
-                    titleTextStyle: topLevelTitleTextStyle(context),
-                    actions: shellAppBarActions(context),
-                  ),
-            floatingActionButton: detailOnly ? null : shellFab(context),
-            body: SafeSystemInsets(
-              child: Row(
-                children: <Widget>[
-                  if (!detailOnly)
-                    Expanded(
-                      child: _buildList(
-                        context,
-                        visible,
-                        segments,
-                        platforms,
-                        split,
-                        apps,
-                      ),
+          child: split
+              ? Scaffold(
+                  key: AppKeys.appsRoute,
+                  body: SafeSystemInsets(
+                    child: Row(
+                      children: <Widget>[
+                        SizedBox(
+                          width: _listPaneWidth(context),
+                          // A nested scaffold keeps the title bar on the list
+                          // pane and its scrolled-under tint independent of
+                          // the detail pane.
+                          child: Scaffold(
+                            appBar: _listAppBar(context),
+                            body: _pullToRefresh(
+                              context,
+                              _buildList(
+                                context,
+                                visible,
+                                segments,
+                                platforms,
+                                split,
+                                apps,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const VerticalDivider(width: 1),
+                        Expanded(
+                          key: AppKeys.detailPane,
+                          child: SafeArea(
+                            left: false,
+                            right: false,
+                            bottom: false,
+                            child: selected == null
+                                ? StateView(
+                                    key: AppKeys.detailPlaceholder,
+                                    icon: Icons.touch_app_outlined,
+                                    title: l10n.selectPackage,
+                                  )
+                                : ReadableWidth(
+                                    child: PackageDetailView(
+                                      key: ValueKey<String>(selected.id),
+                                      app: selected,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                      ],
                     ),
-                  if (split) const VerticalDivider(width: 1),
-                  if (split || detailOnly)
-                    Expanded(
-                      key: AppKeys.detailPane,
-                      child: selected == null
-                          ? StateView(
-                              key: AppKeys.detailPlaceholder,
-                              icon: Icons.touch_app_outlined,
-                              title: l10n.selectPackage,
-                            )
-                          : PackageDetailView(
+                  ),
+                )
+              : Scaffold(
+                  key: AppKeys.appsRoute,
+                  appBar: menu
+                      ? null
+                      : detailOnly
+                      ? AppBar(
+                          key: AppKeys.appDetailRoute,
+                          leading: BackButton(onPressed: back),
+                          title: Text(selected.name),
+                        )
+                      : _listAppBar(context),
+                  floatingActionButton: detailOnly ? null : shellFab(context),
+                  body: SafeSystemInsets(
+                    child: detailOnly
+                        ? KeyedSubtree(
+                            key: AppKeys.detailPane,
+                            child: PackageDetailView(
                               key: ValueKey<String>(selected.id),
-                              onBack: detailOnly && usesNavigationMenu(context)
-                                  ? back
-                                  : null,
+                              onBack: menu ? back : null,
+                              showName: menu,
                               app: selected,
                             ),
-                    ),
-                ],
-              ),
-            ),
-          ),
+                          )
+                        : _pullToRefresh(
+                            context,
+                            _buildList(
+                              context,
+                              visible,
+                              segments,
+                              platforms,
+                              split,
+                              apps,
+                            ),
+                          ),
+                  ),
+                ),
         );
       },
     );
   }
+
+  static double _listPaneWidth(BuildContext context) =>
+      windowSizeClassOf(context).usesExtendedRail ? 400 : 360;
+
+  PreferredSizeWidget _listAppBar(BuildContext context) => AppBar(
+    title: Text(AppLocalizations.of(context).navLibrary),
+    titleTextStyle: topLevelTitleTextStyle(context),
+    actions: shellAppBarActions(context),
+  );
+
+  /// Loading and error states keep the page title and its actions.
+  /// Pull down to reload the tracked apps from getter (for example after a
+  /// backup restore), instead of only re-showing the in-memory snapshot.
+  Widget _pullToRefresh(BuildContext context, Widget child) {
+    final shell = ShellScope.read(context);
+    return RefreshIndicator(
+      onRefresh: () async {
+        shell.reloadSnapshot();
+        try {
+          await shell.snapshot;
+        } catch (_) {
+          // The page shows the load error itself.
+        }
+      },
+      child: child,
+    );
+  }
+
+  Widget _stateScaffold(BuildContext context, Widget body) => Scaffold(
+    key: AppKeys.appsRoute,
+    appBar: usesNavigationMenu(context) ? null : _listAppBar(context),
+    body: SafeSystemInsets(child: body),
+  );
 
   Widget _buildList(
     BuildContext context,
@@ -206,7 +281,7 @@ class _LibraryPageState extends State<LibraryPage> {
         children.add(
           _LibraryRow(
             app: app,
-            platformTag: segments.platformOf(app),
+            platforms: segments.platformsOf(app),
             selected: split && app.id == _selectedId,
             onTap: () => setState(() => _selectedId = app.id),
           ),
@@ -273,6 +348,7 @@ class _LibraryPageState extends State<LibraryPage> {
         ? _buildMagiskList(context, visible, segments, allApps, split, prefix)
         : ListView(
             key: AppKeys.appsList,
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.only(bottom: listBottomPaddingForFab(context)),
             children: [
               ...prefix,
@@ -353,7 +429,7 @@ class _LibraryPageState extends State<LibraryPage> {
             for (final app in tracked)
               _LibraryRow(
                 app: app,
-                platformTag: segments.platformOf(app),
+                platforms: segments.platformsOf(app),
                 installedModule: app.magiskModuleId == null
                     ? null
                     : installedById[app.magiskModuleId!],
@@ -392,6 +468,7 @@ class _LibraryPageState extends State<LibraryPage> {
         ];
         return ListView(
           key: AppKeys.appsList,
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.only(bottom: listBottomPaddingForFab(context)),
           children: children,
         );
@@ -403,14 +480,14 @@ class _LibraryPageState extends State<LibraryPage> {
 class _LibraryRow extends StatelessWidget {
   const _LibraryRow({
     required this.app,
-    required this.platformTag,
+    required this.platforms,
     required this.selected,
     required this.onTap,
     this.installedModule,
   });
 
   final AppSummary app;
-  final String platformTag;
+  final List<String> platforms;
 
   /// Matching installed Magisk module, when the root inventory reported it.
   final RootModuleInventoryItem? installedModule;
@@ -454,7 +531,7 @@ class _LibraryRow extends StatelessWidget {
             Text(app.name, overflow: TextOverflow.ellipsis),
             PlatformTag(
               key: AppKeys.platformTag(app.id),
-              label: platformTagLabel(platformTag, l10n),
+              label: platformLabels(platforms, l10n),
             ),
           ],
         ),

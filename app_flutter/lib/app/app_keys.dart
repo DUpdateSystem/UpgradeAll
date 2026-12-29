@@ -2,6 +2,56 @@ import 'package:flutter/foundation.dart';
 
 /// Stable widget keys used by widget/integration tests and automation.
 class AppKeys {
+  static const autogenPasteUrl = ValueKey<String>('action.autogen_paste_url');
+  static const autogenPasteUrlDialog = ValueKey<String>(
+    'dialog.autogen_paste_url',
+  );
+  static const autogenPasteUrlField = ValueKey<String>(
+    'input.autogen_paste_url',
+  );
+  static const autogenPasteUrlDone = ValueKey<String>(
+    'action.autogen_paste_url_done',
+  );
+  static const autogenPasteUrlCancel = ValueKey<String>(
+    'action.autogen_paste_url_cancel',
+  );
+  static const autogenSourceGithub = ValueKey<String>(
+    'action.autogen_source_github',
+  );
+  static const autogenSourceGitlab = ValueKey<String>(
+    'action.autogen_source_gitlab',
+  );
+  static const autogenSourceInstalled = ValueKey<String>(
+    'action.autogen_source_installed',
+  );
+  static const forgeAutogenRoute = ValueKey<String>('route.forge_autogen');
+  static const forgeAutogenContextHeader = ValueKey<String>(
+    'state.forge_autogen_context',
+  );
+  static const autogenPickInstalledApp = ValueKey<String>(
+    'action.autogen_pick_installed_app',
+  );
+  static const installedAppPickerDialog = ValueKey<String>(
+    'dialog.installed_app_picker',
+  );
+  static const installedAppPickerSearch = ValueKey<String>(
+    'input.installed_app_picker_search',
+  );
+  static const installedAppPickerEmpty = ValueKey<String>(
+    'state.installed_app_picker_empty',
+  );
+  static const autogenOwnerRepoSeparator = ValueKey<String>(
+    'state.autogen_owner_repo_separator',
+  );
+  static const autogenCheckRepo = ValueKey<String>('action.autogen_check_repo');
+  static const autogenRepoCheckStatus = ValueKey<String>(
+    'state.autogen_repo_check_status',
+  );
+  static const gitlabAutogenHostField = ValueKey<String>(
+    'input.gitlab_autogen_host',
+  );
+  static ValueKey<String> installedAppPickerRow(String packageName) =>
+      ValueKey<String>('state.installed_app_picker.$packageName');
   static const homeRoute = ValueKey<String>('route.home');
   static const appsRoute = ValueKey<String>('route.apps');
   static const appDetailRoute = ValueKey<String>('route.app_detail');
@@ -131,6 +181,8 @@ class AppKeys {
 
   static ValueKey<String> checkPackageUpdate(String packageId) =>
       ValueKey<String>('action.check_update.$packageId');
+  static ValueKey<String> downloadPackageUpdate(String packageId) =>
+      ValueKey<String>('action.download_update.$packageId');
   static ValueKey<String> appRow(String packageId) =>
       ValueKey<String>('state.app.$packageId');
   static ValueKey<String> repoRow(String repositoryId) =>
@@ -157,6 +209,8 @@ class AppKeys {
   static const summaryDeviceLines = ValueKey<String>(
     'state.summary_device_lines',
   );
+  static const addDevice = ValueKey<String>('devices.add');
+  static const settingsSignOut = ValueKey<String>('settings.sign_out');
   static const shellNavigation = ValueKey<String>('shell.navigation');
   static const openUpdates = ValueKey<String>('action.open_updates');
   static const openAddPackage = ValueKey<String>('action.open_add_package');
@@ -280,7 +334,6 @@ class AppKeys {
   static const grantConfirmSheet = ValueKey<String>('dialog.grant_permissions');
   static const confirmGrant = ValueKey<String>('action.confirm_grant');
   static const cancelGrant = ValueKey<String>('action.cancel_grant');
-  static const grantAllPending = ValueKey<String>('action.grant_all_pending');
   static const authorizeAndUpdate = ValueKey<String>(
     'action.authorize_and_update',
   );
@@ -481,6 +534,12 @@ class AppKeys {
   static const discoverOfficialAdd = ValueKey<String>(
     'action.discover_official_add',
   );
+  static const discoverSyncError = ValueKey<String>(
+    'state.discover_sync_error',
+  );
+  static const updatesEmptyImport = ValueKey<String>(
+    'action.updates_empty_import',
+  );
   static const discoverOfficialConfigured = ValueKey<String>(
     'state.discover_official_configured',
   );
@@ -548,4 +607,56 @@ class AppKeys {
       ValueKey<String>('action.device_remove.$id');
   static ValueKey<String> deviceStatus(String id) =>
       ValueKey<String>('state.device_status.$id');
+
+  static ValueKey<String> providerSetupRow(String id) =>
+      ValueKey<String>('row.provider_setup.$id');
+  static const providerDetailRoute = ValueKey<String>('route.provider_detail');
+  static const sourcesPermissionsRow = ValueKey<String>(
+    'row.sources_permissions',
+  );
+  static const sourcesDevicesRow = ValueKey<String>('row.sources_devices');
+  static const permissionsRoute = ValueKey<String>('route.permissions');
+  static const devicesRoute = ValueKey<String>('route.devices');
+  static const grantAllPermissions = ValueKey<String>(
+    'action.grant_all_permissions',
+  );
+  static ValueKey<String> globalPermissionRow(String id) =>
+      ValueKey<String>('row.global_permission.$id');
+  static ValueKey<String> grantPermission(String id) =>
+      ValueKey<String>('action.grant_permission.$id');
+  static ValueKey<String> revokePermission(String id) =>
+      ValueKey<String>('action.revoke_permission.$id');
+  static const settingsBackgroundRow = ValueKey<String>(
+    'row.settings_background',
+  );
+  static const settingsInstallationRow = ValueKey<String>(
+    'row.settings_installation',
+  );
+  static const settingsDevicesRow = ValueKey<String>('row.settings_devices');
+  static const backgroundSettingsRoute = ValueKey<String>(
+    'route.background_settings',
+  );
+  static const installationSettingsRoute = ValueKey<String>(
+    'route.installation_settings',
+  );
+  static const detailPermissionBanner = ValueKey<String>(
+    'banner.detail_permission',
+  );
+
+  static const settingsNetworkTlsRow = ValueKey<String>(
+    'settings.network_tls_row',
+  );
+  static const networkTlsRoute = ValueKey<String>('route.network_tls');
+  static const tlsPrioritySegment = ValueKey<String>('network.tls_priority');
+  static const tlsAddCaButton = ValueKey<String>('network.tls_add_ca');
+  static const serverExposeSwitch = ValueKey<String>('network.server_expose');
+  static const serverAllowlistSwitch = ValueKey<String>(
+    'network.server_allowlist',
+  );
+  static const serverAddIpButton = ValueKey<String>('network.server_add_ip');
+  static const serverSaveButton = ValueKey<String>('network.server_save');
+  static const backupReplaceSwitch = ValueKey<String>('backup.replace_mode');
+  static const backupReplaceConfirm = ValueKey<String>(
+    'backup.replace_confirm',
+  );
 }

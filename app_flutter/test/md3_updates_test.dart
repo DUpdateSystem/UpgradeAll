@@ -116,7 +116,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(AppKeys.selectionBar), findsOneWidget);
-    expect(find.text('Select packages'), findsOneWidget);
+    expect(find.text('Select apps'), findsOneWidget);
     expect(checkboxOf(tester, fdroid).value, isFalse);
     final updateButton = tester.widget<FloatingActionButton>(
       find.byKey(AppKeys.updateSelected),
@@ -304,6 +304,8 @@ void main() {
     await tester.pumpAndSettle();
     await openShellDestination(tester, AppKeys.openRepositories);
 
+    await tester.tap(find.byKey(AppKeys.sourcesDevicesRow));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Add device'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).at(0), 'xz-desktop');

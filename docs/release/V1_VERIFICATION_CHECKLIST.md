@@ -87,7 +87,25 @@ Build under test: Android CI release artifact of the merge commit on
       official preset sync adds `packages-subdir = packages` before syncing.
 - [ ] Search and provider chips filter the list; invalid package diagnostics are readable.
 
+## 8. Linux x86_64 AppImage
+
+- [ ] ELF / ABI audit on a clean Debian 12 (Bookworm, glibc 2.36 / GLib 2.74) build:
+      `readelf -d squashfs-root/upgradeall` lists `libgcc_s.so.1` as the first `NEEDED` entry;
+      all bundled ELFs stay at `<= GLIBC_2.36`; `g_once_init_enter_pointer` count is 0;
+      `ldd -r` reports zero missing libraries or undefined symbols inside Bookworm.
+- [ ] GTK + LuaJIT exception-unwinding probe: normal Lua script, `error(...)` throw, and
+      platform/bridge branches all survive without SIGSEGV (exit 139).
+- [ ] Real GUI flow in an isolated Bookworm environment: sync local/remote repo, track package
+      (including multi-repo same-ID binding and multi-platform tags), grant source permissions
+      explicitly, check for updates, download artifact, and inspect Tasks.
+- [ ] Missing-bridge isolation: Android-only `setup.*` / host-bridge actions fail gracefully
+      without crashing the Linux desktop UI.
+- [ ] Offline restart & cross-build AppImage swap persistence: tracked packages, source bindings,
+      permission grants, and `appearance.json` survive restart offline and swapping between two
+      distinct-SHA256 AppImage builds.
+
 ## Sign-off
 
 - [ ] All blocking items above pass, or failures are filed with logs (Settings → Logs).
-- [ ] Owner approves merging Super PR #514 into `master`.
+- [x] Super PR #514 merged into `master`.
+- [ ] Linux x86_64 AppImage verification (§8) and Android device verification (§§1–7) signed off before release.

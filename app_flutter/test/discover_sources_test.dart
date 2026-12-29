@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:upgradeall/app/app.dart';
@@ -227,6 +229,19 @@ class _Getter extends FakeGetterAdapter
 
   final _Backend backend;
   final _Catalog catalog;
+  Completer<GetterSnapshot>? refresh;
+  String? checkedRepo;
+
+  @override
+  Future<RuntimeUpdateCheckResult> checkPackageForUpdate(
+    String packageId, {
+    String? repositoryId,
+    String? installedVersion,
+    String? pinVersion,
+  }) async {
+    checkedRepo = repositoryId;
+    throw StateError('Check recorded');
+  }
 
   @override
   Future<Object?> jsonRpc(
@@ -239,7 +254,9 @@ class _Getter extends FakeGetterAdapter
       catalog.listRepositoryPackages();
 
   @override
-  Future<GetterSnapshot> loadSnapshot() async => const GetterSnapshot(
+  Future<GetterSnapshot> loadSnapshot() async => refresh?.future ?? initial;
+
+  static const initial = GetterSnapshot(
     status: 'ready',
     updateCount: 0,
     apps: <AppSummary>[],
@@ -430,7 +447,7 @@ void main() {
     // Track NewPipe through atom.add on world.
     await tester.tap(find.byKey(AppKeys.discoverTrackToggle(_newpipe)));
     await tester.pumpAndSettle();
-    expect(backend.world, contains(_newpipe));
+    expect(backend.world, contains('$_newpipe::upgradeall-official'));
     expect(find.byKey(AppKeys.discoverTrackedBadge(_newpipe)), findsOneWidget);
 
     // Untrack Termux through atom.remove.
@@ -442,6 +459,71 @@ void main() {
         .where((c) => c.$1 == 'atom.add' || c.$1 == 'atom.remove')
         .toList();
     expect(atomCalls.map((c) => c.$2['file']), everyElement('world'));
+  });
+
+  testWidgets(
+    'Discover binds only the selected repository and checks that row',
+    (tester) async {
+      tester.view.physicalSize = const Size(1200, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final backend = _Backend();
+      final getter = _Getter(
+        backend,
+        _Catalog([
+          _packages.first,
+          const RepositoryPackageEntry(
+            repositoryId: 'overlay',
+            packageId: _termux,
+            displayName: 'Overlay Termux',
+          ),
+        ]),
+      );
+      await tester.pumpWidget(_discoverApp(getter));
+      await _openDiscover(tester);
+      final row = find.byKey(AppKeys.discoverRow('overlay', _termux));
+      await tester.tap(
+        find.descendant(
+          of: row,
+          matching: find.byKey(AppKeys.discoverTrackToggle(_termux)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(backend.world, ['$_termux::overlay']);
+      expect(find.byKey(AppKeys.discoverTrackedBadge(_termux)), findsOneWidget);
+      await tester.tap(find.text('Overlay Termux'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppKeys.checkPackageUpdate(_termux)));
+      await tester.pumpAndSettle();
+      expect(getter.checkedRepo, 'overlay');
+    },
+  );
+
+  testWidgets('Sources keeps its position while the snapshot refreshes', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(410, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final getter = _Getter(_Backend(), _Catalog(_packages));
+    await tester.pumpWidget(_discoverApp(getter));
+    await tester.pumpAndSettle();
+    final discover = find.byKey(AppKeys.sourcesOpenDiscover);
+    await tester.scrollUntilVisible(
+      discover,
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    final y = tester.getTopLeft(discover).dy;
+    getter.refresh = Completer<GetterSnapshot>();
+    ShellScope.read(tester.element(discover)).reloadSnapshot();
+    await tester.pump();
+    expect(discover, findsOneWidget);
+    expect(tester.getTopLeft(discover).dy, closeTo(y, 1));
+    getter.refresh!.complete(_Getter.initial);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(discover).dy, closeTo(y, 1));
   });
 
   testWidgets('Discover empty state offers the official repo preset', (
@@ -479,6 +561,37 @@ void main() {
     expect(find.byKey(AppKeys.discoverRoute), findsOneWidget);
   });
 
+  testWidgets(
+    'Sources keeps Discover in place when scrolling back from permissions',
+    (tester) async {
+      tester.view.physicalSize = const Size(400, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final backend = _Backend();
+      await tester.pumpWidget(
+        UpgradeAllApp(
+          getter: _Getter(backend, _Catalog(_packages)),
+          grants: SourcePermissionGrantStore(rpcClient: backend),
+          initialDestination: ShellDestination.sources,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final scrollable = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(
+        find.byKey(AppKeys.openInstalledAutogen),
+        200,
+        scrollable: scrollable,
+      );
+      await tester.pumpAndSettle();
+      final discover = find.byKey(AppKeys.sourcesOpenDiscover);
+      await tester.scrollUntilVisible(discover, -100, scrollable: scrollable);
+      await tester.pump();
+      final top = tester.getTopLeft(discover).dy;
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(discover).dy, closeTo(top, 1));
+    },
+  );
+
   testWidgets('Sources shows IzzyOnDroid and LSPosed setup cards with grants', (
     tester,
   ) async {
@@ -496,35 +609,49 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    // Compact overview: one row per provider.
+    final izzyRow = find.byKey(AppKeys.providerSetupRow('izzyondroid'));
+    final lspRow = find.byKey(AppKeys.providerSetupRow('lsposed'));
+    expect(izzyRow, findsOneWidget);
+    expect(lspRow, findsOneWidget);
+    expect(
+      find.descendant(of: izzyRow, matching: find.text('IzzyOnDroid')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: lspRow, matching: find.text('LSPosed')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: izzyRow,
+        matching: find.text('2 permissions pending'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(AppKeys.providerSetupCard('izzyondroid')), findsNothing);
+
+    // Drill down into the IzzyOnDroid detail page.
+    await tester.tap(izzyRow);
+    await tester.pumpAndSettle();
     final izzy = find.byKey(AppKeys.providerSetupCard('izzyondroid'));
-    final lsp = find.byKey(AppKeys.providerSetupCard('lsposed'));
-    await tester.scrollUntilVisible(
-      izzy,
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    expect(find.byKey(AppKeys.providerDetailRoute), findsOneWidget);
     expect(izzy, findsOneWidget);
-    expect(lsp, findsOneWidget);
     expect(
-      find.descendant(of: izzy, matching: find.text('IzzyOnDroid')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: lsp, matching: find.text('LSPosed')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: izzy, matching: find.text('check_updates')),
+      find.descendant(of: izzy, matching: find.text('Check for updates')),
       findsOneWidget,
     );
     expect(
       find.byKey(AppKeys.providerSetupPermissions('izzyondroid')),
       findsOneWidget,
     );
-    expect(
-      find.descendant(of: izzy, matching: find.text('2 permissions pending')),
-      findsOneWidget,
-    );
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(lspRow);
+    await tester.pumpAndSettle();
+    final lsp = find.byKey(AppKeys.providerSetupCard('lsposed'));
+    expect(lsp, findsOneWidget);
     expect(
       find.descendant(of: lsp, matching: find.text('Permissions granted')),
       findsOneWidget,
@@ -838,9 +965,9 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(AppKeys.discoverRepoStatusRow('upgradeall-official')),
-        matching: find.textContaining('packages-subdir packages'),
+        matching: find.textContaining('packages-subdir'),
       ),
-      findsOneWidget,
+      findsNothing,
     );
     expect(
       find.descendant(
@@ -854,7 +981,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(AppKeys.discoverInvalidPackages), findsOneWidget);
-    expect(find.text('1 invalid packages'), findsOneWidget);
+    expect(find.text('1 app could not be read'), findsOneWidget);
     await tester.tap(find.byKey(AppKeys.discoverInvalidPackages));
     await tester.pumpAndSettle();
     expect(find.textContaining('android/app/broken'), findsOneWidget);

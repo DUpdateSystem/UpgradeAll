@@ -104,7 +104,7 @@ void main() {
         'bridge:google_play',
         'install:future_permission',
       ], zh);
-      expect(multi, contains('coolapk'));
+      expect(multi, contains('CoolApk'));
       expect(multi, contains('google_play'));
       expect(multi, contains('future_permission'));
       expect(multi, isNot(contains('getter.permission_required')));
@@ -116,7 +116,6 @@ void main() {
         diagnosticDisplayMessage(app.diagnostics.first, zh),
         isNot(contains('getter.permission_required')),
       );
-      expect(diagnosticDisplayCode(app.diagnostics.first, zh), '等待你的授权');
     });
   });
 
@@ -152,7 +151,7 @@ void main() {
       await tester.tap(authorize);
       await tester.pumpAndSettle();
       expect(find.byKey(AppKeys.grantConfirmSheet), findsOneWidget);
-      expect(find.text('联网权限（allow_free_network）'), findsOneWidget);
+      expect(find.text('允许应用脚本联网'), findsOneWidget);
 
       // Declining grants nothing.
       await tester.tap(find.byKey(AppKeys.cancelGrant));
@@ -215,9 +214,10 @@ void main() {
       expect(find.byKey(AppKeys.appDetailRoute), findsOneWidget);
 
       expect(find.textContaining('getter.permission_required'), findsNothing);
-      expect(find.text('需要授予网络访问权限'), findsWidgets);
+      // One prompt only: no second card, banner or diagnostic row.
+      expect(find.text('需要授予网络访问权限'), findsOneWidget);
+      expect(find.byKey(AppKeys.detailPermissionBanner), findsOneWidget);
       expect(find.text('permission_required'), findsNothing);
-      expect(find.text('等待你的授权'), findsOneWidget);
       final button = find.byKey(AppKeys.detailAuthorizePermission);
       expect(button, findsOneWidget);
 
@@ -243,7 +243,7 @@ void main() {
         isTrue,
       );
       expect(find.byKey(AppKeys.detailAuthorizePermission), findsNothing);
-      expect(find.text('等待你的授权'), findsNothing);
+      expect(find.text('需要授予网络访问权限'), findsNothing);
     },
   );
 
@@ -311,7 +311,7 @@ void main() {
         find.descendant(of: card, matching: find.text('2 个软件包需要处理')),
         findsOneWidget,
       );
-      expect(find.text('所有软件包均已是最新'), findsNothing);
+      expect(find.text('所有应用均已是最新'), findsNothing);
       expect(
         find.descendant(
           of: card,
@@ -349,7 +349,7 @@ void main() {
       await tester.pumpAndSettle();
       final card = find.byKey(AppKeys.updateSummary);
       expect(
-        find.descendant(of: card, matching: find.text('所有软件包均已是最新')),
+        find.descendant(of: card, matching: find.text('所有应用均已是最新')),
         findsOneWidget,
       );
       expect(find.text('需要干预'), findsNothing);
@@ -427,7 +427,7 @@ void main() {
     expect(section, findsWidgets);
     final sectionSize = fontSizeOf(section);
 
-    final item = find.text('official');
+    final item = find.text(zh.repositoryOfficial);
     expect(item, findsWidgets);
     final itemSize = fontSizeOf(item);
 

@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Transparent, edge-to-edge system bars whose icons contrast with [brightness].
@@ -33,6 +34,7 @@ ThemeData buildUpgradeAllTheme({
       ColorScheme.fromSeed(seedColor: seed, brightness: brightness);
   return ThemeData(
     useMaterial3: true,
+    fontFamilyFallback: kIsWeb ? const <String>['NotoSansSC'] : null,
     colorScheme: scheme,
     visualDensity: VisualDensity.standard,
     appBarTheme: AppBarTheme(
@@ -45,6 +47,7 @@ ThemeData buildUpgradeAllTheme({
     ),
     cardTheme: CardThemeData(
       elevation: 0,
+      margin: EdgeInsets.zero,
       color: scheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
@@ -53,19 +56,25 @@ ThemeData buildUpgradeAllTheme({
       indicatorColor: scheme.secondaryContainer,
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
     ),
+    dividerTheme: DividerThemeData(
+      color: scheme.outlineVariant.withValues(alpha: 0.6),
+      thickness: 1,
+    ),
     navigationRailTheme: NavigationRailThemeData(
-      backgroundColor: scheme.surface,
+      backgroundColor: scheme.surfaceContainerLow,
       indicatorColor: scheme.secondaryContainer,
       selectedIconTheme: IconThemeData(color: scheme.onSecondaryContainer),
       unselectedIconTheme: IconThemeData(color: scheme.onSurfaceVariant),
     ),
     inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide.none,
+      border: _inputBorder(scheme.outline),
+      enabledBorder: _inputBorder(scheme.outline),
+      disabledBorder: _inputBorder(
+        scheme.outlineVariant.withValues(alpha: 0.5),
       ),
+      focusedBorder: _inputBorder(scheme.primary, width: 2),
+      errorBorder: _inputBorder(scheme.error),
+      focusedErrorBorder: _inputBorder(scheme.error, width: 2),
     ),
     chipTheme: ChipThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -76,3 +85,9 @@ ThemeData buildUpgradeAllTheme({
     ),
   );
 }
+
+OutlineInputBorder _inputBorder(Color color, {double width = 1}) =>
+    OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide(color: color, width: width),
+    );
