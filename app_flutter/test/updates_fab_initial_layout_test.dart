@@ -5,9 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:upgradeall/app/app.dart';
 import 'package:upgradeall/app/app_keys.dart';
-import 'package:upgradeall/app/services.dart';
+import 'package:upgradeall/features/add_package/add_package_page.dart';
 import 'package:upgradeall/features/onboarding/migration_page.dart';
-import 'package:upgradeall/features/updates/updates_page.dart';
 import 'package:upgradeall/getter_adapter.dart';
 
 const _diagnostics = <GetterDiagnostic>[
@@ -105,29 +104,6 @@ Finder get _viewport => find
     )
     .first;
 
-void _expectClearOfFab(WidgetTester tester, Finder content) {
-  final fab = find.byType(FloatingActionButton);
-  expect(fab, findsOneWidget);
-  final fabRect = tester.getRect(fab);
-  final viewportRect = tester.getRect(_viewport);
-  for (var i = 0; i < content.evaluate().length; i++) {
-    final rect = tester.getRect(content.at(i));
-    final visible = rect.intersect(viewportRect);
-    final paintsOverFab =
-        visible.width > 0 && visible.height > 0 && visible.overlaps(fabRect);
-    expect(
-      paintsOverFab,
-      isFalse,
-      reason: 'Updates content $rect overlaps Add package $fabRect',
-    );
-  }
-  expect(
-    viewportRect.bottom,
-    lessThanOrEqualTo(fabRect.top),
-    reason: 'Updates viewport $viewportRect extends under FAB $fabRect',
-  );
-}
-
 void _expectInitialScroll(WidgetTester tester) {
   final scrollable = find
       .descendant(of: _viewport, matching: find.byType(Scrollable))
@@ -172,11 +148,17 @@ void main() {
     skipOffstage: false,
   );
 
+  final addButton = find.descendant(
+    of: find.byKey(AppKeys.updatesEmpty, skipOffstage: false),
+    matching: find.byKey(AppKeys.openAddPackage, skipOffstage: false),
+    skipOffstage: false,
+  );
+
   for (final phone in _phones) {
     for (final withDiagnostics in [false, true]) {
       for (final scale in phone == _emulator ? [1.0, 1.15, 1.5] : [1.0]) {
         testWidgets(
-          'Updates empty-state actions avoid the FAB initially on $phone '
+          'Updates empty-state actions are visible initially on $phone '
           '(diagnostics: $withDiagnostics, text scale: $scale)',
           (tester) async {
             _setPhone(tester, phone, textScale: scale);
@@ -186,52 +168,77 @@ void main() {
               ),
             );
 
+            final mustBeVisible = phone.requiresVisibleImport && scale <= 1.15;
+            void expectVisibleActions() {
+              expect(find.byType(FloatingActionButton), findsNothing);
+              expect(find.byKey(AppKeys.openAddPackage), findsOneWidget);
+              _expectInitialScroll(tester);
+              if (!mustBeVisible) return;
+              final viewport = tester.getRect(_viewport);
+              final summary = tester.getRect(find.byKey(AppKeys.updateSummary));
+              for (final action in [addButton, importButton]) {
+                expect(action, findsOneWidget);
+                final rect = tester.getRect(action);
+                expect(
+                  rect.top,
+                  greaterThanOrEqualTo(summary.bottom),
+                  reason: '$action at $rect is above the summary $summary',
+                );
+                expect(rect.top, greaterThanOrEqualTo(viewport.top));
+                expect(
+                  rect.bottom,
+                  lessThanOrEqualTo(viewport.bottom + 0.01),
+                  reason: '$action at $rect is outside $viewport',
+                );
+                expect(rect.left, greaterThanOrEqualTo(viewport.left));
+                expect(rect.right, lessThanOrEqualTo(viewport.right));
+                expect(action.hitTestable(), findsOneWidget);
+                if (withDiagnostics) {
+                  final diagnostics = find.text(
+                    'Startup diagnostics',
+                    skipOffstage: false,
+                  );
+                  if (diagnostics.evaluate().isNotEmpty) {
+                    expect(
+                      rect.bottom,
+                      lessThanOrEqualTo(tester.getRect(diagnostics).top),
+                    );
+                  }
+                }
+              }
+              expect(
+                tester
+                    .getRect(addButton)
+                    .overlaps(tester.getRect(importButton)),
+                isFalse,
+              );
+            }
+
             // Check the first frame that contains the empty state, without
             // scrolling, as well as every subsequent frame until it settles.
             var seen = false;
             for (var frame = 0; frame < 30; frame++) {
               if (importButton.evaluate().isNotEmpty) {
                 seen = true;
-                _expectClearOfFab(tester, importButton);
+                expectVisibleActions();
               }
               await tester.pump(const Duration(milliseconds: 50));
             }
             await tester.pumpAndSettle();
             expect(seen, isTrue);
-            _expectInitialScroll(tester);
+            expectVisibleActions();
             expect(
               find.text('Startup diagnostics', skipOffstage: false),
               withDiagnostics ? findsOneWidget : findsNothing,
             );
+            expect(tester.widget<FilledButton>(addButton), isA<FilledButton>());
+            expect(tester.widget(importButton), isA<TextButton>());
 
-            final fabRect = tester.getRect(find.byKey(AppKeys.openAddPackage));
-            final importRect = tester.getRect(importButton);
-            final viewportRect = tester.getRect(_viewport);
-            if (phone.requiresVisibleImport && scale <= 1.15) {
-              expect(
-                importRect.overlaps(fabRect),
-                isFalse,
-                reason: 'Import $importRect overlaps Add package $fabRect',
-              );
-              expect(
-                importRect.bottom,
-                lessThanOrEqualTo(viewportRect.bottom + 0.01),
-                reason: 'Import $importRect is outside $viewportRect',
-              );
-              expect(importButton.hitTestable(), findsOneWidget);
-            } else {
-              // On very small screens or with large text, the action may be
-              // below the viewport. It must still be reachable by scrolling.
-              final scrollable = find
-                  .descendant(of: _viewport, matching: find.byType(Scrollable))
-                  .first;
-              await tester.scrollUntilVisible(
-                importButton,
-                100,
-                scrollable: scrollable,
-              );
+            if (!mustBeVisible) {
+              // On very small screens or with large text, the actions may be
+              // below the viewport. They must still be reachable by scrolling.
+              await tester.ensureVisible(importButton);
               await tester.pumpAndSettle();
-              _expectClearOfFab(tester, importButton);
             }
 
             await tester.tap(importButton);
@@ -244,54 +251,123 @@ void main() {
     }
   }
 
-  for (final phone in _phones) {
-    testWidgets('Populated Updates rows avoid the FAB initially on $phone', (
+  testWidgets('Empty-state Add package opens the add page', (tester) async {
+    _setPhone(tester, _emulator);
+    await tester.pumpWidget(
+      UpgradeAllApp(getter: _UpdatesGetter(withDiagnostics: true)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(addButton);
+    await tester.pumpAndSettle();
+    expect(find.byType(AddPackagePage), findsOneWidget);
+  });
+
+  for (final size in const [Size(700, 1000), Size(1280, 800)]) {
+    testWidgets('Wide empty Updates keeps Add package at $size', (
       tester,
     ) async {
-      _setPhone(tester, phone);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        UpgradeAllApp(getter: _UpdatesGetter(withDiagnostics: true, count: 5)),
+        UpgradeAllApp(getter: _UpdatesGetter(withDiagnostics: true)),
       );
-      await tester.pump();
-      final rows = find.byType(UpdateRow, skipOffstage: false);
-      _expectClearOfFab(tester, rows);
       await tester.pumpAndSettle();
-      expect(rows, findsWidgets);
-      _expectInitialScroll(tester);
-      _expectClearOfFab(tester, rows);
 
-      await tester.drag(_viewport, const Offset(0, -3000));
-      await tester.pumpAndSettle();
-      _expectClearOfFab(tester, rows);
-      expect(
-        tester.getRect(rows.last).bottom,
-        lessThanOrEqualTo(
-          tester.getRect(find.byType(FloatingActionButton)).top,
-        ),
+      final railAdd = find.descendant(
+        of: find.byKey(AppKeys.shellNavigation),
+        matching: find.byKey(AppKeys.openAddPackage),
       );
+      expect(find.byKey(AppKeys.openAddPackage), findsOneWidget);
+      expect(railAdd.hitTestable(), findsOneWidget);
+      final inlineAdd = find.descendant(
+        of: find.byKey(AppKeys.updatesEmpty),
+        matching: find.byWidgetPredicate((widget) => widget is FilledButton),
+      );
+      expect(inlineAdd.hitTestable(), findsOneWidget);
+      await tester.tap(inlineAdd);
+      await tester.pumpAndSettle();
+      expect(find.byType(AddPackagePage), findsOneWidget);
 
-      await tester.drag(_viewport, const Offset(0, 3000));
+      Navigator.of(tester.element(find.byType(AddPackagePage))).pop();
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(AppKeys.selectPackages));
+      await tester.tap(railAdd);
       await tester.pumpAndSettle();
-      expect(find.byKey(AppKeys.updateSelected), findsOneWidget);
-      _expectClearOfFab(tester, rows);
-      expect(tester.takeException(), isNull);
+      expect(find.byType(AddPackagePage), findsOneWidget);
     });
   }
 
-  testWidgets('Sources has no floating action button covering its content', (
+  testWidgets('Populated Updates and Library scroll underneath the FAB', (
+    tester,
+  ) async {
+    _setPhone(tester, const _Phone(Size(1080, 1920), 3));
+    await tester.pumpWidget(
+      UpgradeAllApp(getter: _UpdatesGetter(withDiagnostics: true, count: 8)),
+    );
+    await tester.pumpAndSettle();
+    final fab = find.byKey(AppKeys.openAddPackage);
+    expect(tester.widget(fab), isA<FloatingActionButton>());
+    expect(
+      tester.getRect(_viewport).bottom,
+      greaterThanOrEqualTo(tester.getRect(fab).bottom),
+    );
+    expect(
+      tester
+          .widget<SizedBox>(
+            find.byKey(AppKeys.listBottomSpacer, skipOffstage: false),
+          )
+          .height,
+      88,
+    );
+
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(AppKeys.shellNavigation),
+        matching: find.byKey(AppKeys.openApps),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.widget(fab), isA<FloatingActionButton>());
+    final library = find.byKey(AppKeys.appsList);
+    expect(
+      tester.getRect(library).bottom,
+      greaterThanOrEqualTo(tester.getRect(fab).bottom),
+    );
+    expect(
+      (tester.widget<ListView>(library).padding! as EdgeInsets).bottom,
+      88,
+    );
+  });
+
+  testWidgets('Empty Updates shows the Library FAB after switching pages', (
     tester,
   ) async {
     _setPhone(tester, _emulator);
     await tester.pumpWidget(
-      UpgradeAllApp(
-        getter: _UpdatesGetter(withDiagnostics: true),
-        initialDestination: ShellDestination.sources,
-      ),
+      UpgradeAllApp(getter: _UpdatesGetter(withDiagnostics: false)),
     );
     await tester.pumpAndSettle();
-    expect(find.byKey(AppKeys.repositoriesRoute), findsOneWidget);
+    expect(find.byType(FloatingActionButton), findsNothing);
+
+    Future<void> open(Key key) async {
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(AppKeys.shellNavigation),
+          matching: find.byKey(key),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await open(AppKeys.openApps);
+    expect(
+      tester.widget(find.byKey(AppKeys.openAddPackage)),
+      isA<FloatingActionButton>(),
+    );
+    await open(AppKeys.openUpdates);
+    expect(find.byType(FloatingActionButton), findsNothing);
+    expect(addButton.hitTestable(), findsOneWidget);
+    await open(AppKeys.openRepositories);
     expect(find.byType(FloatingActionButton), findsNothing);
   });
 }

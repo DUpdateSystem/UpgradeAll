@@ -364,9 +364,8 @@ void main() {
     await tester.scrollUntilVisible(spacer, 400, scrollable: scrollable);
     await tester.pumpAndSettle();
 
-    // Compact Updates reserves the FAB area outside the scroll viewport,
-    // leaving only a small gap after the last row.
-    expect(tester.getSize(spacer).height, 16);
+    // Compact: extended FAB 56 + margin 16 + gap 16 (+ safe area 0 here).
+    expect(tester.getSize(spacer).height, 88);
     final fab = tester.getRect(find.byKey(AppKeys.openAddPackage));
     // Spacer bottom == end of list content; it ends at/above the FAB top.
     expect(tester.getRect(spacer).bottom, lessThanOrEqualTo(fab.top));
@@ -381,11 +380,7 @@ void main() {
     await openShellDestination(tester, AppKeys.openApps);
 
     final list = tester.widget<ListView>(find.byKey(AppKeys.appsList));
-    expect((list.padding! as EdgeInsets).bottom, 16);
-    expect(
-      tester.getRect(find.byKey(AppKeys.appsList)).bottom,
-      lessThanOrEqualTo(tester.getRect(find.byKey(AppKeys.openAddPackage)).top),
-    );
+    expect((list.padding! as EdgeInsets).bottom, 88);
 
     final remote = find.byKey(
       AppKeys.deviceDivider('pc-1'),
