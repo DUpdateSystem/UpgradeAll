@@ -87,6 +87,26 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+        MethodChannel(messenger, "net.xzos.upgradeall/user_certificates").setMethodCallHandler { call, result ->
+            if (call.method != "getUserCertificates") {
+                result.notImplemented()
+            } else {
+                Thread {
+                    try {
+                        val store = java.security.KeyStore.getInstance("AndroidCAStore")
+                        store.load(null)
+                        val certificates = store.aliases().toList()
+                            .filter { it.startsWith("user:") }
+                            .mapNotNull { store.getCertificate(it)?.encoded }
+                        mainHandler.post { result.success(certificates) }
+                    } catch (e: Exception) {
+                        mainHandler.post {
+                            result.error("user_certificates_unavailable", e.message, null)
+                        }
+                    }
+                }.start()
+            }
+        }
         bridgeHandler.register(messenger)
         hostBridgeHandler = bridgeHandler
         EventChannel(
