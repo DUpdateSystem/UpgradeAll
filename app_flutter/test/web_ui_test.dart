@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:upgradeall/app/app.dart';
@@ -70,6 +72,61 @@ class _FakeWebRpcClient implements GetterRpcClient {
   }
 }
 
+class _CatalogWebRpcClient extends _FakeWebRpcClient {
+  _CatalogWebRpcClient() : super(validToken: 'good', token: 'good');
+
+  bool failCatalog = false;
+  Completer<void>? checkGate;
+
+  @override
+  Future<Object?> jsonRpc(
+    String method, [
+    Map<String, Object?> params = const <String, Object?>{},
+  ]) async {
+    if (method == 'repo.packages') {
+      if (failCatalog) {
+        throw const GetterRpcException(
+          code: -32603,
+          message: 'Catalog unavailable',
+        );
+      }
+      return <String, Object?>{
+        'packages': <Object?>[
+          <String, Object?>{
+            'repo': 'other',
+            'id': 'github/UpgradeAll',
+            'display_name': 'Other repository name',
+          },
+          <String, Object?>{
+            'repo': 'official',
+            'id': 'github/UpgradeAll',
+            'display_name': 'UpgradeAll Catalog',
+          },
+        ],
+      };
+    }
+    if (method == 'package.check_update') {
+      await checkGate?.future;
+      return <String, Object?>{
+        'package': <String, Object?>{
+          'id': 'github/UpgradeAll',
+          'name': 'UpgradeAll',
+          'repository': 'official',
+        },
+        'update': <String, Object?>{
+          'package_id': 'github/UpgradeAll',
+          'status': 'update_available',
+          'selected': <String, Object?>{
+            'candidate': <String, Object?>{'version': '2.3.15'},
+          },
+          'actions': <Object?>[],
+        },
+      };
+    }
+    return super.jsonRpc(method, params);
+  }
+}
+
 void main() {
   test('defaultSameOriginRpcEndpoint derives rpc from document base (root and subpath)', () {
     final rootEp = defaultSameOriginRpcEndpoint(
@@ -133,6 +190,54 @@ void main() {
 
     adapter.clearCache();
     expect(adapter.readCachedSnapshot(), isNull);
+  });
+
+  test('WebGetterAdapter uses catalog display names and preserves repository priority', () async {
+    final rpc = _CatalogWebRpcClient();
+    final adapter = WebGetterAdapter(
+      client: rpc,
+      storage: InMemoryWebSessionStorage(),
+      displayName: 'server.local',
+    );
+    final snapshot = await adapter.loadSnapshot();
+    expect(snapshot.apps.first.name, 'UpgradeAll Catalog');
+    expect(snapshot.apps.last.name, 'org.fdroid.fdroid');
+
+    rpc.failCatalog = true;
+    final fallback = await adapter.loadSnapshot();
+    expect(fallback.apps.first.name, 'UpgradeAll Catalog');
+  });
+
+  test('WebGetterAdapter clears checked versions and ignores responses after sign-out', () async {
+    final rpc = _CatalogWebRpcClient();
+    final storage = InMemoryWebSessionStorage();
+    final adapter = WebGetterAdapter(
+      client: rpc,
+      storage: storage,
+      displayName: 'server.local',
+    );
+    await adapter.loadSnapshot();
+    await adapter.checkPackageForUpdate('github/UpgradeAll');
+    expect(adapter.readCachedSnapshot()!.apps.first.latestVersion, '2.3.15');
+    expect((await adapter.loadSnapshot()).apps.first.latestVersion, '2.3.15');
+
+    rpc.checkGate = Completer<void>();
+    final pendingCheck = adapter.checkPackageForUpdate('github/UpgradeAll');
+    adapter.clearCache();
+    expect(storage.readCachedSnapshotJson(), isNull);
+    expect(adapter.listTrackedPackages(), isEmpty);
+    rpc.checkGate!.complete();
+    await pendingCheck;
+    expect(storage.readCachedSnapshotJson(), isNull);
+
+    await adapter.loadSnapshot();
+    expect(storage.readCachedSnapshotJson(), isNull);
+    final next = WebGetterAdapter(
+      client: rpc,
+      storage: storage,
+      displayName: 'server.local',
+    );
+    expect((await next.loadSnapshot()).apps.first.latestVersion, isNull);
   });
 
   testWidgets('UpdatesPage renders cached snapshot immediately and shows stale banner when refresh fails', (tester) async {

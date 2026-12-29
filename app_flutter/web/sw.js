@@ -7,14 +7,10 @@
 
 const CACHE_PREFIX = 'upgradeall-webui-';
 const BUILD_VERSION = '__UPGRADEALL_BUILD_VERSION__';
-const ENTRYPOINTS = new Set([
-  '/',
-  '/index.html',
-  '/flutter_bootstrap.js',
-  '/manifest.json',
-  '/precache_manifest.json',
-  '/version.json',
-]);
+const ENTRYPOINTS = new Set(
+  ['./', 'index.html', 'flutter_bootstrap.js', 'manifest.json', 'precache_manifest.json', 'version.json']
+    .map((entry) => new URL(entry, self.location.href).pathname)
+);
 
 async function computeCacheName(manifestText) {
   if (BUILD_VERSION && BUILD_VERSION !== '__UPGRADEALL_BUILD_VERSION__') {

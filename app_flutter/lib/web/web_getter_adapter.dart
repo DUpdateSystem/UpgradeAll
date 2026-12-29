@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../data/getter_rpc.dart';
 import '../data/remote_getter_rpc.dart';
+import '../data/repository_catalog.dart';
 import '../getter_adapter.dart';
 import 'web_cjk_font.dart';
 import 'web_storage.dart';
@@ -70,6 +71,7 @@ class WebGetterAdapter
   final String displayName;
   final void Function()? onUnauthorized;
 
+  bool _cacheCleared = false;
   Future<GetterSnapshot>? _inFlightSnapshot;
   List<RepositorySummary> _lastRepositories = const <RepositorySummary>[];
   List<TrackedPackageSummary> _lastTrackedPackages =
@@ -205,7 +207,7 @@ class WebGetterAdapter
     final result = await _rpcMap('package.check_update', params);
     final parsed = RuntimeUpdateCheckResult.fromJson(result);
     final latest = parsed.update.selectedVersion;
-    if (latest != null && latest.isNotEmpty) {
+    if (!_cacheCleared && latest != null && latest.isNotEmpty) {
       _checkedLatestVersions[packageId] = latest;
       final cached = readCachedSnapshot();
       if (cached != null) {
@@ -374,6 +376,7 @@ class WebGetterAdapter
     List<AppSummary> apps,
     List<RepositorySummary> repositories,
   ) {
+    if (_cacheCleared) return;
     final payload = jsonEncode(<String, Object?>{
       'cachedAt': DateTime.now().toUtc().toIso8601String(),
       'apps': <Map<String, Object?>>[
@@ -398,6 +401,10 @@ class WebGetterAdapter
   }
 
   void clearCache() {
+    _cacheCleared = true;
+    _checkedLatestVersions.clear();
+    _lastRepositories = const <RepositorySummary>[];
+    _lastTrackedPackages = const <TrackedPackageSummary>[];
     storage.clearCachedSnapshot();
   }
 
@@ -426,6 +433,27 @@ class WebGetterAdapter
     final repoResult = results[1];
 
     final repositories = _parseRepositories(repoResult['repositories']);
+    final displayNames = <String, String>{};
+    final worldEntries = worldResult['entries'];
+    if (worldEntries is List &&
+        worldEntries.isNotEmpty &&
+        repositories.isNotEmpty) {
+      try {
+        final catalog = parseRepoPackages(await _rpcMap('repo.packages'));
+        for (final entry in catalog.packages) {
+          final name = entry.displayName.trim();
+          if (entry.packageId.isEmpty || name.isEmpty) continue;
+          displayNames['${entry.repositoryId}\n${entry.packageId}'] = name;
+          displayNames.putIfAbsent(entry.packageId, () => name);
+        }
+      } catch (error) {
+        if (error is GetterRpcException && error.code == -32001) rethrow;
+        // Keep showing tracked packages if the catalog is temporarily unavailable.
+        for (final app in readCachedSnapshot()?.apps ?? const <AppSummary>[]) {
+          displayNames.putIfAbsent(app.id, () => app.name);
+        }
+      }
+    }
     final apps = <AppSummary>[];
     final tracked = <TrackedPackageSummary>[];
     final seen = <String>{};
@@ -445,9 +473,12 @@ class WebGetterAdapter
         apps.add(
           AppSummary(
             id: packageId,
-            name: packageId.contains('/')
-                ? packageId.substring(packageId.indexOf('/') + 1)
-                : packageId,
+            name:
+                displayNames['$repoId\n$packageId'] ??
+                displayNames[packageId] ??
+                (packageId.contains('/')
+                    ? packageId.substring(packageId.indexOf('/') + 1)
+                    : packageId),
             installedVersion: null,
             latestVersion: latest,
             updateStatus: 'unknown',

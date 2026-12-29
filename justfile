@@ -63,5 +63,5 @@ verify-workspace-skeleton:
 build-flutter-web:
     cd app_flutter && flutter build web --release --wasm --optimization-level 4 --no-web-resources-cdn --web-content-hash
 
-package-flutter-web:
-    node tools/package_web_ui.mjs
+package-flutter-web *args:
+    node tools/package_web_ui.mjs {{ args }}

@@ -1,7 +1,7 @@
 # Sample Caddyfile for UpgradeAll Web UI + getter JSON-RPC (automatic HTTPS).
 #
 # Start getter on localhost with a token and trusted proxy:
-#   GETTER_RPC_TOKEN="<strong-random-token>" getter --data-dir /var/lib/getter serve \
+#   GETTER_RPC_TOKEN="<strong-random-token>" getter-cli --data-dir /var/lib/getter serve \
 #     --bind 127.0.0.1:7420 --trusted-proxy 127.0.0.1 --allowlist --allow-ip 192.168.1.0/24
 #
 # Replace upgradeall.example.com with your domain (or :8080 for plain HTTP on a LAN).

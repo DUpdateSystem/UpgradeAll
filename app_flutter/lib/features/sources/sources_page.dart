@@ -252,6 +252,7 @@ class _SourcesPageState extends State<SourcesPage> {
                         }
                         return Column(
                           key: AppKeys.providersList,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
                             for (final profile in items)
                               _SourcePermissionCard(

@@ -9,8 +9,31 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 
-const args = new Set(process.argv.slice(2));
-const skipBuild = args.has('--skip-build');
+const argv = process.argv.slice(2);
+let skipBuild = false;
+let baseHref;
+function fail(message) {
+  console.error(message);
+  console.error('Usage: node tools/package_web_ui.mjs [--skip-build] [--base-href /subpath/]');
+  process.exit(1);
+}
+for (let i = 0; i < argv.length; i++) {
+  const arg = argv[i];
+  if (arg === '--skip-build') {
+    skipBuild = true;
+  } else if (arg === '--base-href' || arg.startsWith('--base-href=')) {
+    baseHref = arg === '--base-href' ? argv[++i] : arg.slice('--base-href='.length);
+    if (
+      typeof baseHref !== 'string' ||
+      !/^\/(?:[A-Za-z0-9._~-]+\/)*$/.test(baseHref) ||
+      baseHref.split('/').some((part) => part === '.' || part === '..')
+    ) {
+      fail('Invalid --base-href: use / or an absolute path with a trailing slash, such as /upgradeall/');
+    }
+  } else {
+    fail('Unknown argument: ' + arg);
+  }
+}
 const repoRoot = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const flutterDir = path.join(repoRoot, 'app_flutter');
 const webBuildDir = path.join(flutterDir, 'build', 'web');
@@ -41,6 +64,8 @@ if (!skipBuild) {
       '4',
       '--no-web-resources-cdn',
       '--web-content-hash',
+      '--base-href',
+      baseHref || '/',
     ],
     { cwd: flutterDir, stdio: 'inherit' }
   );
@@ -64,6 +89,16 @@ function walk(dir) {
   return out;
 }
 
+// Apply the requested base path before compressing the output. This also lets
+// --skip-build repackage an existing build for another hosting path.
+if (skipBuild && baseHref !== undefined) {
+  const indexFile = path.join(webBuildDir, 'index.html');
+  const index = fs.readFileSync(indexFile, 'utf8');
+  const baseTag = /<base\s+href=["'][^"']*["']\s*\/?>/i;
+  if (!baseTag.test(index)) fail('No <base href> found in ' + indexFile);
+  fs.writeFileSync(indexFile, index.replace(baseTag, '<base href="' + baseHref + '">'), 'utf8');
+}
+
 // Remove any stale precompressed sidecars from earlier builds so outdated
 // .br/.gz files can never be served alongside newly built assets.
 for (const f of walk(webBuildDir)) {
@@ -84,9 +119,14 @@ if (fs.existsSync(manifestFile) && fs.existsSync(swBuildFile)) {
     .digest('hex')
     .slice(0, 16);
   const swText = fs.readFileSync(swBuildFile, 'utf8');
+  const version = baseHref === undefined
+    ? buildHash
+    : crypto.createHash('sha256').update(buildHash).update(baseHref).digest('hex').slice(0, 16);
   fs.writeFileSync(
     swBuildFile,
-    swText.replace('__UPGRADEALL_BUILD_VERSION__', buildHash),
+    skipBuild && baseHref !== undefined
+      ? swText.replace(/const BUILD_VERSION = '[^']*';/, "const BUILD_VERSION = '" + version + "';")
+      : swText.replace('__UPGRADEALL_BUILD_VERSION__', version),
     'utf8'
   );
 }
