@@ -1456,4 +1456,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupReviewPermissions => 'Review permissions';
+
+  @override
+  String get downloadAction => 'Download';
+
+  @override
+  String updateCheckReadyToDownload(String version) {
+    return 'Latest version $version is ready to download';
+  }
+
+  @override
+  String get updateCheckDownloadReady => 'An update is ready to download';
+
+  @override
+  String get updateCheckUpToDate => 'Already up to date';
+
+  @override
+  String get updateCheckNoCandidates => 'No downloadable version found';
 }

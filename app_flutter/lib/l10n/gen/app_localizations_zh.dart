@@ -1395,4 +1395,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get setupReviewPermissions => '查看权限';
+
+  @override
+  String get downloadAction => '下载';
+
+  @override
+  String updateCheckReadyToDownload(String version) {
+    return '已检测到最新版本 $version，可点击下载';
+  }
+
+  @override
+  String get updateCheckDownloadReady => '已准备好下载更新';
+
+  @override
+  String get updateCheckUpToDate => '已是最新版本';
+
+  @override
+  String get updateCheckNoCandidates => '暂未找到可下载的版本';
 }

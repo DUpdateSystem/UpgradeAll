@@ -131,6 +131,8 @@ class AppKeys {
 
   static ValueKey<String> checkPackageUpdate(String packageId) =>
       ValueKey<String>('action.check_update.$packageId');
+  static ValueKey<String> downloadPackageUpdate(String packageId) =>
+      ValueKey<String>('action.download_update.$packageId');
   static ValueKey<String> appRow(String packageId) =>
       ValueKey<String>('state.app.$packageId');
   static ValueKey<String> repoRow(String repositoryId) =>

@@ -152,6 +152,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
           : result.alreadyConfigured
           ? l10n.discoverOfficialSynced(result.alias)
           : l10n.discoverOfficialAdded(result.alias);
+      ShellScope.maybeRead(context)?.reloadSnapshot();
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(message)));
@@ -187,6 +188,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
           _tracked.add(id);
         }
       });
+      ShellScope.maybeRead(context)?.reloadSnapshot();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(

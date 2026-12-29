@@ -451,5 +451,17 @@
   "setupPermissionsGranted": "权限已授予",
   "setupPermissionsPending": "{count} 项权限待授予",
   "@setupPermissionsPending": {"placeholders": {"count": {"type": "int"}}},
-  "setupReviewPermissions": "查看权限"
+  "setupReviewPermissions": "查看权限",
+  "downloadAction": "下载",
+  "updateCheckReadyToDownload": "已检测到最新版本 {version}，可点击下载",
+  "@updateCheckReadyToDownload": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckDownloadReady": "已准备好下载更新",
+  "updateCheckUpToDate": "已是最新版本",
+  "updateCheckNoCandidates": "暂未找到可下载的版本"
 }

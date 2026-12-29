@@ -578,5 +578,17 @@
   "setupPermissionsGranted": "Permissions granted",
   "setupPermissionsPending": "{count} permissions pending",
   "@setupPermissionsPending": {"placeholders": {"count": {"type": "int"}}},
-  "setupReviewPermissions": "Review permissions"
+  "setupReviewPermissions": "Review permissions",
+  "downloadAction": "Download",
+  "updateCheckReadyToDownload": "Latest version {version} is ready to download",
+  "@updateCheckReadyToDownload": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckDownloadReady": "An update is ready to download",
+  "updateCheckUpToDate": "Already up to date",
+  "updateCheckNoCandidates": "No downloadable version found"
 }

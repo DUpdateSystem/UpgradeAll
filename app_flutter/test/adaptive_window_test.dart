@@ -276,6 +276,7 @@ void main() {
         await menu(AppKeys.openApps);
         await _tap(tester, AppKeys.appRow(_id));
         await _tap(tester, AppKeys.checkPackageUpdate(_id));
+        await _tap(tester, AppKeys.downloadPackageUpdate(_id));
         expect(find.byKey(AppKeys.downloadsRoute), findsOneWidget);
         await _tap(tester, AppKeys.taskAction('task-1', 'cancel'));
         await menu(AppKeys.openRepositories);

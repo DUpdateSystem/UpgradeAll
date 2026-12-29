@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
+import '../../app/services.dart';
 import '../../getter_adapter.dart';
 
 class InstalledAutogenPage extends StatefulWidget {
@@ -179,6 +180,7 @@ class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
         ),
       };
       if (!mounted) return;
+      ShellScope.maybeRead(context)?.reloadSnapshot();
       setState(() {
         _preview = null;
         _applyResult = result;

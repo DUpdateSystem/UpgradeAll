@@ -2573,6 +2573,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Review permissions'**
   String get setupReviewPermissions;
+
+  /// No description provided for @downloadAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get downloadAction;
+
+  /// No description provided for @updateCheckReadyToDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest version {version} is ready to download'**
+  String updateCheckReadyToDownload(String version);
+
+  /// No description provided for @updateCheckDownloadReady.
+  ///
+  /// In en, this message translates to:
+  /// **'An update is ready to download'**
+  String get updateCheckDownloadReady;
+
+  /// No description provided for @updateCheckUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Already up to date'**
+  String get updateCheckUpToDate;
+
+  /// No description provided for @updateCheckNoCandidates.
+  ///
+  /// In en, this message translates to:
+  /// **'No downloadable version found'**
+  String get updateCheckNoCandidates;
 }
 
 class _AppLocalizationsDelegate
