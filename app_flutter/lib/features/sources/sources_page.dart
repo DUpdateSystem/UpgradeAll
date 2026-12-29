@@ -235,7 +235,8 @@ class _SourcesPageState extends State<SourcesPage> {
                               : const Icon(Icons.chevron_right),
                           onTap: () => openDiscoverPage(context),
                         ),
-                        ListTile(
+                        if (AppServices.of(context).hostBridge != null)
+                          ListTile(
                           key: AppKeys.openInstalledAutogen,
                           leading: narrow
                               ? null
