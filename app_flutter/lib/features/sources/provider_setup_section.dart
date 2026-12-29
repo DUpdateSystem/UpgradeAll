@@ -30,7 +30,8 @@ class ProviderSetupSection extends StatefulWidget {
   State<ProviderSetupSection> createState() => _ProviderSetupSectionState();
 }
 
-class _ProviderSetupSectionState extends State<ProviderSetupSection> {
+class _ProviderSetupSectionState extends State<ProviderSetupSection>
+    with AutomaticKeepAliveClientMixin {
   List<SetupDescriptor> _descriptors = const <SetupDescriptor>[];
   final Map<String, SetupStatus> _statuses = <String, SetupStatus>{};
   final Map<String, String> _selectedModes = <String, String>{};
@@ -294,7 +295,11 @@ class _ProviderSetupSectionState extends State<ProviderSetupSection> {
   }
 
   @override
+  bool get wantKeepAlive => true;
+
+  @override
   Widget build(BuildContext context) {
+    super.build(context); // Keep alive while scrolled off a lazy list.
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;

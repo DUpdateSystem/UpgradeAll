@@ -89,7 +89,7 @@ class BackgroundSettingsSection extends StatefulWidget {
 }
 
 class _BackgroundSettingsSectionState extends State<BackgroundSettingsSection>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, AutomaticKeepAliveClientMixin {
   BackgroundCheckSettings? _settings;
   bool _runningNow = false;
   bool _requestingPermission = false;
@@ -151,7 +151,11 @@ class _BackgroundSettingsSectionState extends State<BackgroundSettingsSection>
   }
 
   @override
+  bool get wantKeepAlive => true;
+
+  @override
   Widget build(BuildContext context) {
+    super.build(context); // Keep alive while scrolled off a lazy list.
     final settings = _settings;
     if (settings == null) {
       return const Column(

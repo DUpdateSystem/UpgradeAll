@@ -78,6 +78,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
     widget.getter,
     hostBridge: widget.hostBridge,
   )..start();
+  final LaunchLogoController _launch = LaunchLogoController();
   late final SourcePermissionGrantStore _grants =
       widget.grants ?? SourcePermissionGrantStore();
 
@@ -146,6 +147,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
     if (widget.grants == null) _grants.dispose();
     _shell.dispose();
     _tasks.dispose();
+    _launch.dispose();
     super.dispose();
   }
 
