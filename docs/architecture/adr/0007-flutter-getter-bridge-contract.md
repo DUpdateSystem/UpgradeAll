@@ -88,6 +88,21 @@ Internally, Rust/native bridge code scans Android inventory through the platform
 
 The first product click-through update flow is: App detail calls a typed getter update-check operation, receives a getter-issued `action_id`, submits only that `action_id` to the process-lifetime runtime, and opens Downloads to query authoritative task snapshots. The update-check operation may evaluate package Lua through the stable provider host for provider-backed packages, but provider/cache/Manifest logic stays in getter and the Flutter/native request remains package/update oriented: `package_id`, optional `repository_id`, `installed_version`, and `pin_version`. Flutter must not pass provider fixture bodies, cache-mode controls, endpoint URLs, raw provider payloads, or action/download details as product update-check input. GitHub releases may refresh through getter-owned Rust transport on provider-cache miss while preserving Manifest/free-network policy; other provider-backed runtime checks remain cache/bootstrap-backed until their live transport slices are accepted. Flutter may refresh the Downloads page after `RuntimeNotification.task_changed`, but the notification is only a trigger; `task_list`/equivalent runtime queries remain the source of truth.
 
+## Local settings and backups
+
+Getter CLI and the embedded Getter share `getter_operations::local_settings::execute`. Only the native in-process bridge selects JSON-RPC `local.settings`. It requires a request ID. Do not route it through the TCP server, a remote adapter or the generic configuration file APIs.
+
+| `params.action` | Other fields | `result` |
+| --- | --- | --- |
+| `node_id` | none | `node_id` (UUIDv4 string), `preview: false` |
+| `random_node_id` | none | `node_id`, `preview: true`, no write |
+| `set_node_id` | `node_id`, `confirm: true` | Saved `node_id`, `preview: false` |
+| `backup` | none | Portable v1 bundle including a separate `node_id_file` by default |
+| `restore` | Original `content` string, `confirm: false`, `restore_id: false` | `file_count`, nullable `created_at` and `node_id`, `preview: true`, optional `notice` |
+| `restore` | Same `content`, `confirm: true`, `restore_id` boolean | `restored` paths and per-path `failed` messages |
+
+UPA shows one editor in Settings. Random generation only fills the field. Confirm submits the field to Getter. Both document and WebDAV restore display the Getter preview. The ID checkbox starts unchecked and appears only when the preview includes an ID. The help button explains replacement and warns against sharing one ID on two devices. Cancel sends no write. Android system backup and automatic device transfer exclude the raw peer directory and cache database because neither can present that choice. See [Getter ADR-0006](../../../core-getter/src/main/rust/getter/docs/adr/0006-package-centric-cli-command-contract.md#local-node-id-and-portable-backups).
+
 ## Flutter DTOs
 
 The Flutter shell may use DTOs that mirror getter output for rendering:

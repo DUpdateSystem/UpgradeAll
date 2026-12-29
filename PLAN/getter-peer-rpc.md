@@ -13,6 +13,9 @@
 - [x] Verify the 78/79-app frame boundary and restore an offline copy across bounded reads. Check reuse after insertion and keep the old list on disconnect or invalid blocks.
 - [x] Fetch verified blocks by hash from differently ordered copies. Reserve time for another source when the first stops responding.
 - [x] Persist complete per-source inventories in Getter `cache.db`. Verify revision ordering, rollback, reopen, cache clearing and reuse after reopen.
+- [x] Exercise the shared Getter CLI and native node-ID operations and independent ID restore choice, including legacy configuration-only backups. UPA owns the dialog only.
+- [x] Check 10 s RTT, 125 application bytes/s and nine omitted replies in ten using virtual time. Preserve the last verified inventory on timeout.
+- [ ] Measure UI latency, traffic, recovery and stale data under real packet loss, separately and combined with delay and throttling.
 - [ ] Before network activation, validate worst-case allocations and measure on a low-memory Android device. Do not infer a process memory bound from the frame calculation or the sample heap measurements.
 
-The test target is the isolated `tests/peer-session` workspace in Getter. The old RPC dispatcher, product manifests, listening policy and remote updates are not part of this gate.
+Session tests stay in the isolated `tests/peer-session` workspace. Local identity and backup commands live in Getter operations and the CLI. The old network RPC dispatcher, listening policy and remote updates are unchanged.
