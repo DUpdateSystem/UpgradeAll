@@ -8,6 +8,8 @@
 - [x] Check Linux and Android outputs and record resource accounting and remaining platform gates.
 - [x] Measure JSON decoding and heap use across six reads on four endpoints, including net allocations after warmup.
 - [x] Check known, empty, unknown and unavailable data in a single session using a local Getter CLI snapshot.
-- [ ] Before product adoption, validate worst-case allocations and measure on a low-memory Android device. Do not infer a process memory bound from the frame calculation or the sample heap measurements.
+- [x] Run the standalone checks with synthetic data on an Android 16 arm64 handset.
+- [x] Move the field allowlist into Getter and consume `startup --peer-summary` in the host integration test. Keep ordinary `startup` unchanged.
+- [ ] Before network activation, validate worst-case allocations and measure on a low-memory Android device. Do not infer a process memory bound from the frame calculation or the sample heap measurements.
 
 The test target is the isolated `tests/peer-session` workspace in Getter. The old RPC dispatcher, product manifests, listening policy and remote updates are not part of this gate.
