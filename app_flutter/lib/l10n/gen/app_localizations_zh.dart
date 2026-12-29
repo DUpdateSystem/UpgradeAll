@@ -1520,4 +1520,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get autogenApplyAction => '应用';
+
+  @override
+  String autogenSkipCovered(String repo) {
+    return '$repo 已提供此应用，可以直接追踪它。';
+  }
+
+  @override
+  String get autogenSkipCoveredUnknown => '其他仓库已提供此应用，可以直接追踪它。';
+
+  @override
+  String get autogenSkipOther => '已跳过';
+
+  @override
+  String get autogenOpenExisting => '打开';
+
+  @override
+  String get autogenTrackFailed => '无法追踪此应用，请重试。';
 }

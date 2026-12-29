@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
+import 'autogen_skipped_tile.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
 
@@ -172,6 +173,7 @@ class _InstalledAutogenScanPageState extends State<InstalledAutogenScanPage> {
     final preview = _preview;
     final applyResult = _applyResult;
     final canUseBridge = widget.getter.supportsInstalledAutogen;
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       key: AppKeys.installedAutogenRoute,
       appBar: AppBar(
@@ -263,7 +265,10 @@ class _InstalledAutogenScanPageState extends State<InstalledAutogenScanPage> {
             const SizedBox(height: 16),
             Text(
               key: AppKeys.installedAutogenPreview,
-              '${preview.summary.candidateCount} candidates, ${preview.summary.skippedCount} skipped',
+              l10n.autogenPreviewSummary(
+                preview.summary.candidateCount,
+                preview.summary.skippedCount,
+              ),
             ),
             if (preview.scanStats != null)
               Padding(
@@ -285,9 +290,7 @@ class _InstalledAutogenScanPageState extends State<InstalledAutogenScanPage> {
                 return ListTile(
                   key: AppKeys.autogenCandidateRow(candidate.packageId),
                   title: Text(candidate.displayName),
-                  subtitle: Text(
-                    '${candidate.packageId} • ${candidate.outputRelativePath}',
-                  ),
+                  subtitle: Text(candidate.packageId),
                 );
               },
             ),
@@ -301,12 +304,9 @@ class _InstalledAutogenScanPageState extends State<InstalledAutogenScanPage> {
                 itemCount: preview.skipped.length,
                 itemBuilder: (context, index) {
                   final skipped = preview.skipped[index];
-                  return ListTile(
-                    key: AppKeys.autogenSkipRow(skipped.packageId),
-                    title: Text(skipped.packageId),
-                    subtitle: Text(
-                      '${skipped.reason}${skipped.coveringRepoId == null ? '' : ' • ${skipped.coveringRepoId}'}',
-                    ),
+                  return AutogenSkippedTile(
+                    skipped: skipped,
+                    getter: widget.getter,
                   );
                 },
               ),
@@ -346,7 +346,7 @@ class _InstalledAutogenScanPageState extends State<InstalledAutogenScanPage> {
             const SizedBox(height: 16),
             Text(
               key: AppKeys.installedAutogenApplied,
-              'Applied ${applyResult.appliedCount} packages',
+              l10n.autogenApplied(applyResult.appliedCount),
             ),
             ListView.builder(
               shrinkWrap: true,
@@ -357,7 +357,6 @@ class _InstalledAutogenScanPageState extends State<InstalledAutogenScanPage> {
                 return ListTile(
                   key: AppKeys.autogenAppliedRow(applied.packageId),
                   title: Text(applied.packageId),
-                  subtitle: Text(applied.outputRelativePath),
                 );
               },
             ),
@@ -392,7 +391,6 @@ class _InstalledAutogenApplyDialog extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text('Target repository: ${preview.targetRepoId}'),
-            if (preview.targetRepoPath != null) Text(preview.targetRepoPath!),
             const SizedBox(height: 12),
             const Text('Packages to write:'),
             const SizedBox(height: 8),

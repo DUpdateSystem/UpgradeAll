@@ -495,5 +495,11 @@
   "autogenTargetRepository": "目标仓库：{repo}",
   "@autogenTargetRepository": {"placeholders": {"repo": {"type": "String"}}},
   "autogenPackagesToWrite": "将写入的软件包：",
-  "autogenApplyAction": "应用"
+  "autogenApplyAction": "应用",
+  "autogenSkipCovered": "{repo} 已提供此应用，可以直接追踪它。",
+  "@autogenSkipCovered": {"placeholders": {"repo": {"type": "String"}}},
+  "autogenSkipCoveredUnknown": "其他仓库已提供此应用，可以直接追踪它。",
+  "autogenSkipOther": "已跳过",
+  "autogenOpenExisting": "打开",
+  "autogenTrackFailed": "无法追踪此应用，请重试。"
 }

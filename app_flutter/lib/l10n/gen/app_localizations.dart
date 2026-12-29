@@ -2757,7 +2757,7 @@ abstract class AppLocalizations {
   /// No description provided for @autogenPreviewSummary.
   ///
   /// In en, this message translates to:
-  /// **'{candidates} candidates, {skipped} skipped'**
+  /// **'{candidates, plural, =1{1 candidate} other{{candidates} candidates}}, {skipped} skipped'**
   String autogenPreviewSummary(int candidates, int skipped);
 
   /// No description provided for @autogenApply.
@@ -2769,7 +2769,7 @@ abstract class AppLocalizations {
   /// No description provided for @autogenApplied.
   ///
   /// In en, this message translates to:
-  /// **'Applied {count} packages'**
+  /// **'Applied {count, plural, =1{1 package} other{{count} packages}}'**
   String autogenApplied(int count);
 
   /// No description provided for @autogenApplyConfirmTitle.
@@ -2795,6 +2795,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Apply'**
   String get autogenApplyAction;
+
+  /// No description provided for @autogenSkipCovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Already provided by {repo}. You can track that app instead.'**
+  String autogenSkipCovered(String repo);
+
+  /// No description provided for @autogenSkipCoveredUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Already provided by another repository. You can track that app instead.'**
+  String get autogenSkipCoveredUnknown;
+
+  /// No description provided for @autogenSkipOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get autogenSkipOther;
+
+  /// No description provided for @autogenOpenExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get autogenOpenExisting;
+
+  /// No description provided for @autogenTrackFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not track this app. Try again.'**
+  String get autogenTrackFailed;
 }
 
 class _AppLocalizationsDelegate

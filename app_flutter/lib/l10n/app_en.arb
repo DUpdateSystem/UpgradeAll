@@ -613,14 +613,20 @@
   "autogenPreview": "Preview",
   "autogenBridgeUnavailable": "Getter autogen bridge is not connected",
   "autogenInputIncomplete": "Owner, repository, and Android package are required",
-  "autogenPreviewSummary": "{candidates} candidates, {skipped} skipped",
+  "autogenPreviewSummary": "{candidates, plural, =1{1 candidate} other{{candidates} candidates}}, {skipped} skipped",
   "@autogenPreviewSummary": {"placeholders": {"candidates": {"type": "int"}, "skipped": {"type": "int"}}},
   "autogenApply": "Apply all candidates",
-  "autogenApplied": "Applied {count} packages",
+  "autogenApplied": "Applied {count, plural, =1{1 package} other{{count} packages}}",
   "@autogenApplied": {"placeholders": {"count": {"type": "int"}}},
   "autogenApplyConfirmTitle": "Apply generated packages?",
   "autogenTargetRepository": "Target repository: {repo}",
   "@autogenTargetRepository": {"placeholders": {"repo": {"type": "String"}}},
   "autogenPackagesToWrite": "Packages to write:",
-  "autogenApplyAction": "Apply"
+  "autogenApplyAction": "Apply",
+  "autogenSkipCovered": "Already provided by {repo}. You can track that app instead.",
+  "@autogenSkipCovered": {"placeholders": {"repo": {"type": "String"}}},
+  "autogenSkipCoveredUnknown": "Already provided by another repository. You can track that app instead.",
+  "autogenSkipOther": "Skipped",
+  "autogenOpenExisting": "Open",
+  "autogenTrackFailed": "Could not track this app. Try again."
 }
