@@ -306,6 +306,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 package not installed} other{{count} packages not installed}}'**
   String summaryNotInstalled(int count);
 
+  /// No description provided for @summaryUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 package with unknown status} other{{count} packages with unknown status}}'**
+  String summaryUnknown(int count);
+
   /// No description provided for @showUpToDate.
   ///
   /// In en, this message translates to:
@@ -479,6 +485,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not installed'**
   String get statusNotInstalled;
+
+  /// No description provided for @statusUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Status unknown'**
+  String get statusUnknown;
 
   /// No description provided for @pinnedTo.
   ///

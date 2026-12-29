@@ -125,6 +125,7 @@ class ShellController extends ChangeNotifier {
     final packageDevice = <String, String>{};
     final facts = <String, PackageFacts>{};
     final deviceList = <DeviceSummary>[];
+    final unknownStatusDevices = <String>{};
     for (final e in devices.endpoints) {
       deviceList.add(e.device);
       try {
@@ -134,7 +135,12 @@ class ShellController extends ChangeNotifier {
         for (final app in endpointSnapshot.apps) {
           packageDevice[app.id] = e.device.id;
         }
-      } catch (_) {}
+        if (!endpointSnapshot.updateStatusKnown) {
+          unknownStatusDevices.add(e.device.id);
+        }
+      } catch (_) {
+        if (!e.device.local) unknownStatusDevices.add(e.device.id);
+      }
       final getter = e.getter;
       if (getter is PackageFactsSource) {
         try {
@@ -146,6 +152,7 @@ class ShellController extends ChangeNotifier {
       devices: deviceList,
       facts: facts,
       packageDevice: packageDevice,
+      unknownStatusDevices: unknownStatusDevices,
     );
   }
 

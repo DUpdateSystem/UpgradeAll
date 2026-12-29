@@ -142,6 +142,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String summaryUnknown(int count) {
+    return '$count 个软件包状态未知';
+  }
+
+  @override
   String showUpToDate(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -241,6 +246,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get statusNotInstalled => '未安装';
+
+  @override
+  String get statusUnknown => '状态未知';
 
   @override
   String pinnedTo(String version) {
