@@ -209,6 +209,16 @@ class ShizukuApkInstaller(context: Context) {
                 errorCode = "invalid_artifact",
             )
         }
+        verifyApkPackageName(
+            context = appContext,
+            files = resolved.files,
+            expectedPackageName = packageName,
+            installer = PrivilegedInstallLogic.KIND_SHIZUKU_APK,
+            taskId = taskId,
+        )?.let { failure ->
+            resolved.cleanup()
+            return failure
+        }
         return try {
             PrivilegedInstallLogic.installWithSession(
             installer = PrivilegedInstallLogic.KIND_SHIZUKU_APK,

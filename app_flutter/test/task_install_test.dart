@@ -284,6 +284,27 @@ class _RecordingHostBridge implements HostBridgeClient {
   Future<String?> consumeLaunchDestination() async => null;
 }
 
+class _FailingPrepareGateway implements TaskInstallGateway {
+  @override
+  Future<TaskInstallHandoff> prepareTaskInstall(String taskId) async {
+    throw const GetterBridgeException(
+      GetterError(
+        code: 'installer.task_plan_missing',
+        message: 'runtime task has no sealed Android APK install plan',
+      ),
+    );
+  }
+
+  @override
+  Future<RuntimeTaskSnapshot> recordTaskInstallResult(
+    String taskId,
+    String status, {
+    String? message,
+  }) async {
+    return RuntimeTaskSnapshot.fromJson(_taskJson(taskId: taskId));
+  }
+}
+
 Future<void> _openTasks(WidgetTester tester) async {
   await tester.tap(
     find.descendant(
@@ -482,6 +503,81 @@ void main() {
     expect(host.calls, <String>['install.exportSaf']);
     expect(getter.installResults, isEmpty);
     expect(find.text('Saved to the chosen location.'), findsWidgets);
+  });
+
+  testWidgets(
+    'Save to… and Open with another app do not require task_prepare_install',
+    (tester) async {
+      final getter = _InstallGetter();
+      final host = _RecordingHostBridge();
+      final coordinator = TaskInstallCoordinator(
+        gateway: _FailingPrepareGateway(),
+        hostBridge: host,
+      );
+      final task = RuntimeTaskSnapshot.fromJson(_taskJson());
+
+      final saved = await coordinator.run(task, InstallAction.exportSaf);
+      expect(saved.succeeded, isTrue);
+      expect(host.calls, <String>['install.exportSaf']);
+      expect(host.lastArgs!['path'], '/data/getter/downloads/task-apk/F-Droid.apk');
+
+      final opened = await coordinator.run(task, InstallAction.openExternal);
+      expect(opened.status, 'handed_off');
+      expect(host.calls, <String>['install.exportSaf', 'install.openExternal']);
+
+      // Install still requires getter task_prepare_install and preserves its error code.
+      final failedInstall = await coordinator.run(task, InstallAction.install);
+      expect(failedInstall.status, 'failure');
+      expect(failedInstall.errorCode, 'installer.task_plan_missing');
+      expect(
+        describeInstallResult(failedInstall, InstallAction.install),
+        'This download cannot be installed directly. Use “Open with another app” or “Save to…”.',
+      );
+      expect(
+        describeInstallResult(failedInstall, InstallAction.install),
+        isNot(contains('GetterBridgeException')),
+      );
+      expect(getter.operations, isEmpty);
+    },
+  );
+
+  test('describeInstallResult maps known error codes to plain messages', () {
+    expect(
+      describeInstallResult(
+        const PlatformInstallResult(
+          status: 'failure',
+          installer: 'getter',
+          errorCode: 'artifact.sha256_mismatch',
+          message: 'GetterBridgeException: raw internal detail',
+        ),
+        InstallAction.install,
+      ),
+      'The downloaded file failed verification. Please download it again.',
+    );
+    expect(
+      describeInstallResult(
+        const PlatformInstallResult(
+          status: 'failure',
+          installer: 'package_installer',
+          errorCode: 'package_name_mismatch',
+          message: 'raw mismatch',
+        ),
+        InstallAction.install,
+      ),
+      'This APK does not match the tracked app’s package name and was blocked.',
+    );
+    expect(
+      describeInstallResult(
+        const PlatformInstallResult(
+          status: 'failure',
+          installer: 'getter',
+          errorCode: 'handoff_failed',
+          message: 'GetterBridgeException: unexpected internal error',
+        ),
+        InstallAction.install,
+      ),
+      'Install failed.',
+    );
   });
 
   test('describeInstallResult covers cancel and external open', () {

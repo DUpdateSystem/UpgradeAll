@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1395,4 +1396,48 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get setupReviewPermissions => '查看权限';
+
+  @override
+  String get taskInstallFailed => '安装失败';
+
+  @override
+  String get taskOpenFailed => '打开失败';
+
+  @override
+  String get taskSaveFailed => '保存失败';
+
+  @override
+  String get taskInstallErrorPlanMissing => '此下载无法直接安装，请使用“用其他应用打开”或“保存到…”。';
+
+  @override
+  String get taskInstallErrorSha256Mismatch => '已下载文件校验失败，请重新下载。';
+
+  @override
+  String get taskInstallErrorArtifactMissing => '已下载的文件已不存在，请重新下载。';
+
+  @override
+  String get taskInstallErrorArtifactChanged => '文件在下载后发生了变化，请重新下载。';
+
+  @override
+  String get taskInstallErrorTaskNotReady => '此下载已不再等待安装。';
+
+  @override
+  String get taskInstallErrorPermissionRequired =>
+      '请在系统设置中允许 UpgradeAll 安装未知应用，然后重试。';
+
+  @override
+  String get taskInstallErrorPackageMismatch => '此 APK 的包名与追踪的应用不匹配，已阻止安装。';
+
+  @override
+  String get taskInstallErrorInvalidArtifact => '已下载的文件不是有效的 APK 安装包。';
+
+  @override
+  String get taskInstallErrorNoHandler => '设备上没有可以打开此文件的应用。';
+
+  @override
+  String get taskInstallErrorRootUnavailable => '无法获取 Root 权限，请在设置中选择其他安装方式。';
+
+  @override
+  String get taskInstallErrorShizukuUnavailable =>
+      'Shizuku 不可用或未授权，请打开 Shizuku 或在设置中选择其他安装方式。';
 }

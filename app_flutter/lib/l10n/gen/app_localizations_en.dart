@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1456,4 +1457,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupReviewPermissions => 'Review permissions';
+
+  @override
+  String get taskInstallFailed => 'Install failed';
+
+  @override
+  String get taskOpenFailed => 'Open failed';
+
+  @override
+  String get taskSaveFailed => 'Save failed';
+
+  @override
+  String get taskInstallErrorPlanMissing =>
+      'This download cannot be installed directly. Use “Open with another app” or “Save to…”.';
+
+  @override
+  String get taskInstallErrorSha256Mismatch =>
+      'The downloaded file failed verification. Please download it again.';
+
+  @override
+  String get taskInstallErrorArtifactMissing =>
+      'The downloaded file is no longer available. Please download it again.';
+
+  @override
+  String get taskInstallErrorArtifactChanged =>
+      'The downloaded file changed after download. Please download it again.';
+
+  @override
+  String get taskInstallErrorTaskNotReady =>
+      'This download is no longer waiting for installation.';
+
+  @override
+  String get taskInstallErrorPermissionRequired =>
+      'Allow UpgradeAll to install unknown apps in system settings, then try again.';
+
+  @override
+  String get taskInstallErrorPackageMismatch =>
+      'This APK does not match the tracked app’s package name and was blocked.';
+
+  @override
+  String get taskInstallErrorInvalidArtifact =>
+      'The downloaded file is not a valid APK package.';
+
+  @override
+  String get taskInstallErrorNoHandler =>
+      'No app on this device can open this file.';
+
+  @override
+  String get taskInstallErrorRootUnavailable =>
+      'Root access is unavailable. Choose another installer in Settings.';
+
+  @override
+  String get taskInstallErrorShizukuUnavailable =>
+      'Shizuku is unavailable or not authorized. Open Shizuku or choose another installer in Settings.';
 }

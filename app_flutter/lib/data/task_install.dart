@@ -245,9 +245,34 @@ class TaskInstallCoordinator {
     RuntimeTaskSnapshot task,
     InstallAction action,
   ) async {
+    if (action == InstallAction.exportSaf ||
+        action == InstallAction.openExternal) {
+      final downloaded = task.downloadedFile;
+      if (downloaded == null || downloaded.localPath.trim().isEmpty) {
+        return const PlatformInstallResult(
+          status: 'failure',
+          installer: 'getter',
+          errorCode: 'installer.task_artifact_missing',
+        );
+      }
+      final response = action == InstallAction.exportSaf
+          ? await hostBridge.installExportSaf(
+              path: downloaded.localPath,
+              suggestedName: downloaded.fileName,
+            )
+          : await hostBridge.installOpenExternal(path: downloaded.localPath);
+      return PlatformInstallResult.fromJson(response);
+    }
     final TaskInstallHandoff handoff;
     try {
       handoff = await gateway.prepareTaskInstall(task.taskId);
+    } on GetterBridgeException catch (error) {
+      return PlatformInstallResult(
+        status: 'failure',
+        installer: 'getter',
+        message: error.error.message,
+        errorCode: error.error.code,
+      );
     } catch (error) {
       return PlatformInstallResult(
         status: 'failure',
@@ -259,14 +284,8 @@ class TaskInstallCoordinator {
     final Map<String, Object?> response;
     switch (action) {
       case InstallAction.exportSaf:
-        response = await hostBridge.installExportSaf(
-          path: handoff.artifactPath,
-          suggestedName: handoff.artifactFileName,
-        );
       case InstallAction.openExternal:
-        response = await hostBridge.installOpenExternal(
-          path: handoff.artifactPath,
-        );
+        throw StateError('Handled above');
       case InstallAction.install:
         if (handoff.kind == TaskInstallKind.magiskModule) {
           response = await hostBridge.installMagiskModule(

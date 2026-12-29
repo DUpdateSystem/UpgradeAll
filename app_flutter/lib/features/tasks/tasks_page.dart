@@ -60,12 +60,14 @@ class _TasksPageState extends State<TasksPage> {
       );
     }
     if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    final summary = describeInstallResult(result, action, l10n: l10n);
     setState(() {
       _installing.remove(task.taskId);
-      _installStatus[task.taskId] = describeInstallResult(result, action);
+      _installStatus[task.taskId] = summary;
     });
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(describeInstallResult(result, action))),
+      SnackBar(content: Text(summary)),
     );
     await store.refresh();
   }
@@ -435,12 +437,55 @@ class _TaskCard extends StatelessWidget {
   }
 }
 
+/// Maps known getter and Android installer error codes to plain localized text.
+String? describeInstallErrorCode(
+  String? errorCode, {
+  AppLocalizations? l10n,
+}) {
+  return switch (errorCode) {
+    'installer.task_plan_missing' =>
+      l10n?.taskInstallErrorPlanMissing ??
+          'This download cannot be installed directly. Use “Open with another app” or “Save to…”.',
+    'artifact.sha256_mismatch' =>
+      l10n?.taskInstallErrorSha256Mismatch ??
+          'The downloaded file failed verification. Please download it again.',
+    'installer.task_artifact_missing' || 'artifact_missing' =>
+      l10n?.taskInstallErrorArtifactMissing ??
+          'The downloaded file is no longer available. Please download it again.',
+    'installer.task_artifact_mismatch' =>
+      l10n?.taskInstallErrorArtifactChanged ??
+          'The downloaded file changed after download. Please download it again.',
+    'runtime.task_not_waiting_for_user' =>
+      l10n?.taskInstallErrorTaskNotReady ??
+          'This download is no longer waiting for installation.',
+    'install_permission_required' =>
+      l10n?.taskInstallErrorPermissionRequired ??
+          'Allow UpgradeAll to install unknown apps in system settings, then try again.',
+    'package_name_mismatch' =>
+      l10n?.taskInstallErrorPackageMismatch ??
+          'This APK does not match the tracked app’s package name and was blocked.',
+    'invalid_artifact' =>
+      l10n?.taskInstallErrorInvalidArtifact ??
+          'The downloaded file is not a valid APK package.',
+    'no_handler' =>
+      l10n?.taskInstallErrorNoHandler ??
+          'No app on this device can open this file.',
+    'root_unavailable' =>
+      l10n?.taskInstallErrorRootUnavailable ??
+          'Root access is unavailable. Choose another installer in Settings.',
+    'shizuku_unavailable' || 'shizuku_permission_required' =>
+      l10n?.taskInstallErrorShizukuUnavailable ??
+          'Shizuku is unavailable or not authorized. Open Shizuku or choose another installer in Settings.',
+    _ => null,
+  };
+}
+
 /// Human-readable status line for a platform install result.
 String describeInstallResult(
   PlatformInstallResult result,
-  InstallAction action,
-) {
-  final detail = result.message;
+  InstallAction action, {
+  AppLocalizations? l10n,
+}) {
   switch (result.status) {
     case 'success':
       if (action == InstallAction.exportSaf) {
@@ -459,12 +504,22 @@ String describeInstallResult(
           ? 'Save cancelled.'
           : 'Install cancelled.';
     default:
+      final mapped = describeInstallErrorCode(result.errorCode, l10n: l10n);
+      if (mapped != null) {
+        return mapped;
+      }
       final prefix = action == InstallAction.exportSaf
-          ? 'Save failed'
+          ? (l10n?.taskSaveFailed ?? 'Save failed')
           : action == InstallAction.openExternal
-          ? 'Open failed'
-          : 'Install failed';
-      return detail == null ? '$prefix.' : '$prefix: $detail';
+          ? (l10n?.taskOpenFailed ?? 'Open failed')
+          : (l10n?.taskInstallFailed ?? 'Install failed');
+      final detail = result.message?.trim();
+      if (detail == null ||
+          detail.isEmpty ||
+          detail.startsWith('GetterBridgeException')) {
+        return '$prefix.';
+      }
+      return '$prefix: $detail';
   }
 }
 

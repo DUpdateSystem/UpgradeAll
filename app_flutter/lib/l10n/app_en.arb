@@ -578,5 +578,19 @@
   "setupPermissionsGranted": "Permissions granted",
   "setupPermissionsPending": "{count} permissions pending",
   "@setupPermissionsPending": {"placeholders": {"count": {"type": "int"}}},
-  "setupReviewPermissions": "Review permissions"
+  "setupReviewPermissions": "Review permissions",
+  "taskInstallFailed": "Install failed",
+  "taskOpenFailed": "Open failed",
+  "taskSaveFailed": "Save failed",
+  "taskInstallErrorPlanMissing": "This download cannot be installed directly. Use “Open with another app” or “Save to…”.",
+  "taskInstallErrorSha256Mismatch": "The downloaded file failed verification. Please download it again.",
+  "taskInstallErrorArtifactMissing": "The downloaded file is no longer available. Please download it again.",
+  "taskInstallErrorArtifactChanged": "The downloaded file changed after download. Please download it again.",
+  "taskInstallErrorTaskNotReady": "This download is no longer waiting for installation.",
+  "taskInstallErrorPermissionRequired": "Allow UpgradeAll to install unknown apps in system settings, then try again.",
+  "taskInstallErrorPackageMismatch": "This APK does not match the tracked app’s package name and was blocked.",
+  "taskInstallErrorInvalidArtifact": "The downloaded file is not a valid APK package.",
+  "taskInstallErrorNoHandler": "No app on this device can open this file.",
+  "taskInstallErrorRootUnavailable": "Root access is unavailable. Choose another installer in Settings.",
+  "taskInstallErrorShizukuUnavailable": "Shizuku is unavailable or not authorized. Open Shizuku or choose another installer in Settings."
 }

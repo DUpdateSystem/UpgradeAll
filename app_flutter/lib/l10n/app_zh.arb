@@ -451,5 +451,19 @@
   "setupPermissionsGranted": "权限已授予",
   "setupPermissionsPending": "{count} 项权限待授予",
   "@setupPermissionsPending": {"placeholders": {"count": {"type": "int"}}},
-  "setupReviewPermissions": "查看权限"
+  "setupReviewPermissions": "查看权限",
+  "taskInstallFailed": "安装失败",
+  "taskOpenFailed": "打开失败",
+  "taskSaveFailed": "保存失败",
+  "taskInstallErrorPlanMissing": "此下载无法直接安装，请使用“用其他应用打开”或“保存到…”。",
+  "taskInstallErrorSha256Mismatch": "已下载文件校验失败，请重新下载。",
+  "taskInstallErrorArtifactMissing": "已下载的文件已不存在，请重新下载。",
+  "taskInstallErrorArtifactChanged": "文件在下载后发生了变化，请重新下载。",
+  "taskInstallErrorTaskNotReady": "此下载已不再等待安装。",
+  "taskInstallErrorPermissionRequired": "请在系统设置中允许 UpgradeAll 安装未知应用，然后重试。",
+  "taskInstallErrorPackageMismatch": "此 APK 的包名与追踪的应用不匹配，已阻止安装。",
+  "taskInstallErrorInvalidArtifact": "已下载的文件不是有效的 APK 安装包。",
+  "taskInstallErrorNoHandler": "设备上没有可以打开此文件的应用。",
+  "taskInstallErrorRootUnavailable": "无法获取 Root 权限，请在设置中选择其他安装方式。",
+  "taskInstallErrorShizukuUnavailable": "Shizuku 不可用或未授权，请打开 Shizuku 或在设置中选择其他安装方式。"
 }

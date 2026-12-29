@@ -2573,6 +2573,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Review permissions'**
   String get setupReviewPermissions;
+
+  /// No description provided for @taskInstallFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Install failed'**
+  String get taskInstallFailed;
+
+  /// No description provided for @taskOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Open failed'**
+  String get taskOpenFailed;
+
+  /// No description provided for @taskSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Save failed'**
+  String get taskSaveFailed;
+
+  /// No description provided for @taskInstallErrorPlanMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This download cannot be installed directly. Use “Open with another app” or “Save to…”.'**
+  String get taskInstallErrorPlanMissing;
+
+  /// No description provided for @taskInstallErrorSha256Mismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file failed verification. Please download it again.'**
+  String get taskInstallErrorSha256Mismatch;
+
+  /// No description provided for @taskInstallErrorArtifactMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file is no longer available. Please download it again.'**
+  String get taskInstallErrorArtifactMissing;
+
+  /// No description provided for @taskInstallErrorArtifactChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file changed after download. Please download it again.'**
+  String get taskInstallErrorArtifactChanged;
+
+  /// No description provided for @taskInstallErrorTaskNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'This download is no longer waiting for installation.'**
+  String get taskInstallErrorTaskNotReady;
+
+  /// No description provided for @taskInstallErrorPermissionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow UpgradeAll to install unknown apps in system settings, then try again.'**
+  String get taskInstallErrorPermissionRequired;
+
+  /// No description provided for @taskInstallErrorPackageMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'This APK does not match the tracked app’s package name and was blocked.'**
+  String get taskInstallErrorPackageMismatch;
+
+  /// No description provided for @taskInstallErrorInvalidArtifact.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file is not a valid APK package.'**
+  String get taskInstallErrorInvalidArtifact;
+
+  /// No description provided for @taskInstallErrorNoHandler.
+  ///
+  /// In en, this message translates to:
+  /// **'No app on this device can open this file.'**
+  String get taskInstallErrorNoHandler;
+
+  /// No description provided for @taskInstallErrorRootUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Root access is unavailable. Choose another installer in Settings.'**
+  String get taskInstallErrorRootUnavailable;
+
+  /// No description provided for @taskInstallErrorShizukuUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Shizuku is unavailable or not authorized. Open Shizuku or choose another installer in Settings.'**
+  String get taskInstallErrorShizukuUnavailable;
 }
 
 class _AppLocalizationsDelegate
