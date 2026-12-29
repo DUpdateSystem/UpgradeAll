@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
@@ -8,6 +10,7 @@ import '../../data/data_host_client.dart';
 import '../../data/getter_rpc.dart';
 import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
+import 'backup_messages.dart';
 import '../../shared/window_size.dart';
 
 /// Settings → Data: local backup & restore and WebDAV backup & restore
@@ -108,6 +111,16 @@ class _DataBackupPageState extends State<DataBackupPage> {
         _setStatus(_l10n.backupNothingToSave, error: true);
         return null;
       }
+      // Import, the Android file picker and WebDAV all cap a backup at
+      // kMaxBackupBytes, so refuse to produce one that cannot be restored.
+      if (utf8.encode(bundle.encode()).length > kMaxBackupBytes) {
+        if (!mounted) return null;
+        _setStatus(
+          _l10n.backupTooLarge(kMaxBackupBytes ~/ (1024 * 1024)),
+          error: true,
+        );
+        return null;
+      }
       return bundle;
     } catch (error) {
       _setStatus(
@@ -129,7 +142,10 @@ class _DataBackupPageState extends State<DataBackupPage> {
     );
     final status = result['status'];
     if (status == 'success') {
-      _setStatus(_l10n.backupSaved(bundle.files.length));
+      if (!mounted) return;
+      _setStatus(
+        _withWarnings(_l10n.backupSaved(bundle.files.length), bundle.warnings),
+      );
     } else if (status == 'cancelled') {
       _setStatus(_l10n.backupExportCancelled);
     } else if (status == 'unavailable') {
@@ -143,6 +159,11 @@ class _DataBackupPageState extends State<DataBackupPage> {
     } else {
       _setStatus(_message(result, _l10n.backupExportFailed), error: true);
     }
+  }
+
+  String _withWarnings(String status, List<BackupWarning> warnings) {
+    if (warnings.isEmpty) return status;
+    return appendBackupWarnings(AppLocalizations.of(context), status, warnings);
   }
 
   Future<void> _showTextDialog(String title, String text, {String? note}) {
@@ -197,7 +218,7 @@ class _DataBackupPageState extends State<DataBackupPage> {
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context).cancel),
+            child: Text(AppLocalizations.of(context).backupCancel),
           ),
           FilledButton(
             key: AppKeys.backupPasteConfirm,
@@ -234,37 +255,98 @@ class _DataBackupPageState extends State<DataBackupPage> {
     await _restoreText(text);
   }
 
-  Future<bool> _confirmRestore(BackupBundle bundle, String source) async {
+  Future<({bool confirmed, bool restorePermissions})> _confirmRestore(
+    BackupBundle bundle,
+    String source,
+  ) async {
+    final inspection = inspectBackupBundle(bundle);
+    var restorePermissions = false;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        icon: const Icon(Icons.settings_backup_restore),
-        title: Text(AppLocalizations.of(context).restoreConfirmTitle),
-        content: Text(
-          AppLocalizations.of(context).restoreConfirmBody(
-            source,
-            bundle.files.length,
-            bundle.createdAt == null
-                ? ''
-                : AppLocalizations.of(
-                    context,
-                  ).restoreCreatedAt(bundle.createdAt!),
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          icon: const Icon(Icons.settings_backup_restore),
+          title: Text(AppLocalizations.of(context).backupConfirmTitle),
+          content: SizedBox(
+            width: 480,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    AppLocalizations.of(context).backupConfirmBody(
+                      source,
+                      bundle.files.length,
+                      bundle.createdAt == null
+                          ? ''
+                          : AppLocalizations.of(context).backupConfirmCreated(
+                              formatBackupCreatedAt(context, bundle.createdAt!),
+                            ),
+                    ),
+                  ),
+                  if (inspection.hasLocalRepoFiles) ...<Widget>[
+                    const SizedBox(height: 12),
+                    Text(
+                      AppLocalizations.of(context).backupConfirmLocalRecipes(
+                        inspection.localRepoFiles.length,
+                      ),
+                    ),
+                  ],
+                  if (inspection.hasHooksOrScripts) ...<Widget>[
+                    const SizedBox(height: 12),
+                    Text(
+                      AppLocalizations.of(context).backupConfirmScriptsWarning,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      inspection.hooksAndScripts.map((p) => '• $p').join('\n'),
+                    ),
+                  ],
+                  if (inspection.hasPermissions) ...<Widget>[
+                    const SizedBox(height: 12),
+                    Text(
+                      AppLocalizations.of(
+                        context,
+                      ).backupConfirmPermissions(inspection.permissions.length),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(inspection.permissions.map((p) => '• $p').join('\n')),
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      value: restorePermissions,
+                      onChanged: (value) => setDialogState(
+                        () => restorePermissions = value ?? false,
+                      ),
+                      title: Text(
+                        AppLocalizations.of(
+                          context,
+                        ).backupConfirmRestorePermissions,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(AppLocalizations.of(context).backupCancel),
+            ),
+            FilledButton(
+              key: AppKeys.backupRestoreConfirm,
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(AppLocalizations.of(context).backupRestoreAction),
+            ),
+          ],
         ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context).cancel),
-          ),
-          FilledButton(
-            key: AppKeys.backupRestoreConfirm,
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(AppLocalizations.of(context).restoreAction),
-          ),
-        ],
       ),
     );
-    return ok == true;
+    return (confirmed: ok == true, restorePermissions: restorePermissions);
   }
 
   Future<void> _restoreText(String text, {String? source}) async {
@@ -282,23 +364,42 @@ class _DataBackupPageState extends State<DataBackupPage> {
     }
     if (!mounted) return;
     setState(() => _busy = false);
-    if (!await _confirmRestore(bundle, source ?? _l10n.restoreSourceFile)) {
+    final decision = await _confirmRestore(
+      bundle,
+      source ?? _l10n.restoreSourceFile,
+    );
+    if (!decision.confirmed) {
       _setStatus(_l10n.restoreCancelled);
       return;
     }
     _start();
-    final report = await service.restoreBundle(bundle);
+    final report = await service.restoreBundle(
+      bundle,
+      restorePermissions: decision.restorePermissions,
+    );
+    if (!mounted) return;
     if (report.ok) {
-      _setStatus(_l10n.restoreDone(report.restored.length));
+      _setStatus(backupRestoreStatus(AppLocalizations.of(context), report));
     } else {
       final details = report.failed.entries
           .map((e) => '${e.key}: ${e.value}')
           .join('; ');
-      _setStatus(
+      final l10n = AppLocalizations.of(context);
+      final skippedPermissions = report.skipped.contains(kPermissionsPath);
+      final status = <String>[
         _l10n.restorePartial(
           report.restored.length,
           report.failed.length,
           details,
+        ),
+        if (skippedPermissions) l10n.backupPermissionsNotRestored,
+      ].join('\n');
+      _setStatus(
+        appendBackupWarnings(
+          l10n,
+          status,
+          report.warnings,
+          permissionsAlreadyShown: skippedPermissions,
         ),
         error: true,
       );

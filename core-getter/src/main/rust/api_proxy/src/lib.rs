@@ -2975,6 +2975,52 @@ return package_version {
     }
 
     #[test]
+    #[test]
+    fn json_rpc_routes_backup_export_and_restore() {
+        let temp = tempfile::tempdir().unwrap();
+        let src = temp.path().join("src");
+        std::fs::create_dir_all(src.join("var/lib/portage")).unwrap();
+        std::fs::create_dir_all(src.join("repo/autogen/android/org.example.gen")).unwrap();
+        std::fs::write(src.join("var/lib/portage/world"), "android/org.example.gen\n").unwrap();
+        std::fs::write(
+            src.join("repo/autogen/android/org.example.gen/metadata.jsonc"),
+            "{}\n",
+        )
+        .unwrap();
+        let exported: Value = serde_json::from_str(&json_rpc(
+            &src.to_string_lossy(),
+            r#"{"jsonrpc":"2.0","id":1,"method":"backup.export","params":{}}"#,
+        ))
+        .unwrap();
+        let bundle = exported["result"]["bundle"].clone();
+        assert!(bundle["files"].is_array(), "backup.export failed: {exported}");
+        let paths: Vec<&str> = bundle["files"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|f| f["path"].as_str())
+            .collect();
+        assert!(paths.contains(&"repo/autogen/android/org.example.gen/metadata.jsonc"));
+
+        let dst = temp.path().join("dst");
+        std::fs::create_dir_all(&dst).unwrap();
+        let request = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "backup.restore",
+            "params": { "bundle": bundle, "restore_permissions": false },
+        });
+        let restored: Value = serde_json::from_str(&json_rpc(
+            &dst.to_string_lossy(),
+            &request.to_string(),
+        ))
+        .unwrap();
+        assert!(restored["result"]["restored"].is_array(), "backup.restore failed: {restored}");
+        assert!(dst
+            .join("repo/autogen/android/org.example.gen/metadata.jsonc")
+            .is_file());
+    }
+
     fn json_rpc_handles_permissions_and_error_envelopes() {
         let temp = tempfile::tempdir().unwrap();
         let data_dir = temp.path().join("data");

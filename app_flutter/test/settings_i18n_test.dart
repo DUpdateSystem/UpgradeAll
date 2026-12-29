@@ -220,6 +220,9 @@ void main() {
       'taskFailureDetail',
       'percent',
       'progressBytes',
+      // Format-only templates: placeholders and punctuation.
+      'backupWarningItem',
+      'backupDateTime',
     };
     final untranslated = <String>[
       for (final key in enKeys)

@@ -339,7 +339,10 @@ void main() {
       // Switch to Sources tab and verify the real repository is displayed
       await tester.tap(find.text('Sources'));
       await tester.pumpAndSettle();
-      expect(find.text('Official app catalog', skipOffstage: false), findsWidgets);
+      expect(
+        find.text('Official app catalog', skipOffstage: false),
+        findsWidgets,
+      );
 
       // Sign out clears both token and cached package list
       await tester.tap(

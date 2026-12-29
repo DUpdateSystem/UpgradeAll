@@ -1059,14 +1059,6 @@
       }
     }
   },
-  "backupSaved": "Backup saved ({count, plural, =1{1 file} other{{count} files}}).",
-  "@backupSaved": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "backupExportCancelled": "Export cancelled.",
   "backupExportFailed": "Export failed.",
   "backupTextTitle": "Backup ({count, plural, =1{1 file} other{{count} files}})",
@@ -1670,7 +1662,6 @@
   "autogenTrackFailed": "Could not track this app. Try again.",
   "fdroidRefreshNeedsPermission": "Refreshing the F-Droid catalog needs permission to use F-Droid and connect to f-droid.org.",
   "autogenCandidatesTitle": "Apps you can add",
-  "setupReviewPermissions": "Review permissions",
   "webSignInTitle": "Sign in to UpgradeAll",
   "webSignInBody": "Enter the access token configured on this getter server.",
   "webSignInTokenLabel": "Access token",
@@ -1708,5 +1699,48 @@
   },
   "webRetryAction": "Retry",
   "webSignInUnauthorized": "Invalid token. Check GETTER_RPC_TOKEN on the server.",
-  "webSignInForbidden": "Access denied by the server IP allowlist."
+  "webSignInForbidden": "Access denied by the server IP allowlist.",
+  "setupReviewPermissions": "Review permissions",
+  "backupConfirmTitle": "Restore backup?",
+  "backupConfirmBody": "{source} contains {count} files{created}.\n\nRestoring overwrites the matching getter configuration files on this device. Files not in the backup are kept.",
+  "@backupConfirmBody": {"placeholders": {"source": {"type": "String"}, "count": {"type": "int"}, "created": {"type": "String"}}},
+  "backupConfirmCreated": " (created {date})",
+  "@backupConfirmCreated": {"placeholders": {"date": {"type": "String"}}},
+  "backupConfirmLocalRecipes": "Local or generated package files: {count}",
+  "@backupConfirmLocalRecipes": {"placeholders": {"count": {"type": "int"}}},
+  "backupConfirmScriptsWarning": "Warning: this backup includes scripts or hooks that can run inside getter:",
+  "backupConfirmPermissions": "Permission grants in this backup ({count}):",
+  "@backupConfirmPermissions": {"placeholders": {"count": {"type": "int"}}},
+  "backupConfirmRestorePermissions": "Also restore these permission grants",
+  "backupCancel": "Cancel",
+  "backupRestoreAction": "Restore",
+  "backupSourceDefault": "The backup",
+  "backupWarningsTitle": "Notes ({count}):",
+  "@backupWarningsTitle": {"placeholders": {"count": {"type": "int"}}},
+  "backupRestored": "Restored {count, plural, =1{1 file} other{{count} files}}.",
+  "@backupRestored": {"placeholders": {"count": {"type": "int"}}},
+  "backupRestoredSkipped": "Restored {count} files. Skipped: {skipped}.",
+  "@backupRestoredSkipped": {"placeholders": {"count": {"type": "int"}, "skipped": {"type": "String"}}},
+  "backupSaved": "Backup saved ({count, plural, =1{1 file} other{{count} files}}).",
+  "@backupSaved": {"placeholders": {"count": {"type": "int"}}},
+  "backupTooLarge": "The backup is too large to save or restore (limit {limit} MB).",
+  "@backupTooLarge": {"placeholders": {"limit": {"type": "int"}}},
+  "backupPermissionsNotRestored": "Permission grants weren't restored. Your current permissions on this device were kept.",
+  "backupFilePermissions": "Permission grants",
+  "backupFileSources": "App source settings",
+  "backupFileTrackedApps": "Tracked apps",
+  "backupWarningItem": "{file}: {message}",
+  "@backupWarningItem": {"placeholders": {"file": {"type": "String"}, "message": {"type": "String"}}},
+  "backupKeptCredentials": "Kept the sign-in credentials already saved on this device.",
+  "backupRemovedCredentials": "Removed sign-in credentials because backups do not include secrets. You may need to enter them again after restoring.",
+  "backupPossibleSecret": "This file may contain a secret access token. Keep the backup private and move the token to secure storage.",
+  "backupPortableSources": "Adjusted the saved location of an app source so this backup can be used on another device.",
+  "backupSkippedLink": "This link to another file or folder was not backed up.",
+  "backupSkippedBinary": "This file was not backed up because it is not a text file.",
+  "backupWarningUnknown": "There was a problem with part of this backup. Check your backup and restored settings.",
+  "backupUnknownDate": "unknown date",
+  "backupDateTime": "{date}, {time}",
+  "@backupDateTime": {"placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}},
+  "backupListSeparator": ", ",
+  "backupSentenceSeparator": " "
 }

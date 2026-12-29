@@ -1828,11 +1828,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String backupSaved(int count) {
-    return '备份已保存（$count 个文件）。';
-  }
-
-  @override
   String get backupExportCancelled => '已取消导出。';
 
   @override
@@ -3001,9 +2996,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autogenCandidatesTitle => '可添加的应用';
 
   @override
-  String get setupReviewPermissions => '查看权限';
-
-  @override
   String get webSignInTitle => '登录 UpgradeAll';
 
   @override
@@ -3059,4 +3051,122 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get webSignInForbidden => '服务器 IP 白名单拒绝了当前访问。';
+
+  @override
+  String get setupReviewPermissions => '查看权限';
+
+  @override
+  String get backupConfirmTitle => '恢复备份？';
+
+  @override
+  String backupConfirmBody(String source, int count, String created) {
+    return '$source包含 $count 个文件$created。\n\n恢复会覆盖此设备上对应的 getter 配置文件。备份中没有的文件会保留。';
+  }
+
+  @override
+  String backupConfirmCreated(String date) {
+    return '（创建于 $date）';
+  }
+
+  @override
+  String backupConfirmLocalRecipes(int count) {
+    return '本地或自动生成的软件包文件：$count 个';
+  }
+
+  @override
+  String get backupConfirmScriptsWarning => '注意：此备份包含可能在 getter 中运行的脚本或钩子：';
+
+  @override
+  String backupConfirmPermissions(int count) {
+    return '备份中的权限授予（$count 项）：';
+  }
+
+  @override
+  String get backupConfirmRestorePermissions => '同时恢复这些权限授予';
+
+  @override
+  String get backupCancel => '取消';
+
+  @override
+  String get backupRestoreAction => '恢复';
+
+  @override
+  String get backupSourceDefault => '备份';
+
+  @override
+  String backupWarningsTitle(int count) {
+    return '提示（$count 条）：';
+  }
+
+  @override
+  String backupRestored(int count) {
+    return '已恢复 $count 个文件。';
+  }
+
+  @override
+  String backupRestoredSkipped(int count, String skipped) {
+    return '已恢复 $count 个文件。已跳过：$skipped。';
+  }
+
+  @override
+  String backupSaved(int count) {
+    return '备份已保存（$count 个文件）。';
+  }
+
+  @override
+  String backupTooLarge(int limit) {
+    return '备份太大，无法保存或恢复（上限 $limit MB）。';
+  }
+
+  @override
+  String get backupPermissionsNotRestored => '未恢复备份中的权限授予，此设备上现有的权限保持不变。';
+
+  @override
+  String get backupFilePermissions => '权限授予';
+
+  @override
+  String get backupFileSources => '来源设置';
+
+  @override
+  String get backupFileTrackedApps => '已追踪的应用';
+
+  @override
+  String backupWarningItem(String file, String message) {
+    return '$file：$message';
+  }
+
+  @override
+  String get backupKeptCredentials => '已保留此设备上现有的登录凭据。';
+
+  @override
+  String get backupRemovedCredentials => '备份不包含机密信息，已移除登录凭据。恢复后可能需要重新填写。';
+
+  @override
+  String get backupPossibleSecret => '此文件可能包含机密访问令牌。请勿公开此备份，并将令牌移至安全存储。';
+
+  @override
+  String get backupPortableSources => '已调整来源的保存位置，以便在其他设备上使用此备份。';
+
+  @override
+  String get backupSkippedLink => '未备份此指向其他文件或文件夹的链接。';
+
+  @override
+  String get backupSkippedBinary => '此文件不是文本文件，因此未备份。';
+
+  @override
+  String get backupWarningUnknown => '此备份的部分内容出现问题，请检查备份和恢复后的设置。';
+
+  @override
+  String get backupUnknownDate => '日期未知';
+
+  @override
+  String backupDateTime(String date, String time) {
+    return '$date $time';
+  }
+
+  @override
+  String get backupListSeparator => '、';
+
+  @override
+  String get backupSentenceSeparator => '';
 }

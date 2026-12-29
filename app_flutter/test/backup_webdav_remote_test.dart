@@ -10,6 +10,7 @@ import 'package:upgradeall/data/backup_bundle.dart';
 import 'package:upgradeall/data/data_host_client.dart';
 import 'package:upgradeall/data/getter_rpc.dart';
 import 'package:upgradeall/data/remote_getter_rpc.dart';
+import 'package:upgradeall/features/settings/backup_messages.dart';
 import 'package:upgradeall/features/settings/data_backup_page.dart';
 import 'package:upgradeall/features/sources/sources_page.dart';
 import 'package:upgradeall/app/services.dart';
@@ -204,14 +205,15 @@ String _bundle(Map<String, String> files) => jsonEncode(<String, Object?>{
 Future<void> _pumpPage(
   WidgetTester tester,
   _ConfigRpc rpc,
-  _FakeDataHost host,
-) async {
+  _FakeDataHost host, {
+  Locale locale = const Locale('en'),
+}) async {
   tester.view.physicalSize = const Size(500, 3000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
-      locale: const Locale('en'),
+      locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: DataBackupPage(getter: rpc, host: host),
@@ -296,12 +298,15 @@ void main() {
     });
 
     test('rejects zero, negative, and non-integer backup versions', () {
-      for (final v in <Object?>[0, -1, 1.5, 2, '1']) {
+      for (final v in <Object?>[0, -1, 1.5, kBackupVersion + 1, '1']) {
         final raw = jsonEncode(<String, Object?>{
           'format': kBackupFormat,
           'version': v,
           'files': <Object?>[
-            <String, Object?>{'path': 'var/lib/portage/world', 'content': 'a\n'},
+            <String, Object?>{
+              'path': 'var/lib/portage/world',
+              'content': 'a\n',
+            },
           ],
         });
         expect(
@@ -312,27 +317,30 @@ void main() {
       }
     });
 
-    test('restore writes package.env before env/*.lua and sets/* before world_sets', () async {
-      final rpc = _ConfigRpc(<String, String>{});
-      final bundle = parseBackupBundle(
-        _bundle(<String, String>{
-          'etc/portage/env/fast.lua': 'ALLOW_FREE_NETWORK = false\n',
-          'etc/portage/package.env': 'android/org.example.app fast\n',
-          'var/lib/portage/world_sets': '@daily\n',
-          'etc/portage/sets/daily': 'android/org.example.app\n',
-        }),
-      );
-      final report = await GetterBackupService(rpc).restoreBundle(bundle);
-      expect(report.ok, isTrue);
-      expect(
-        rpc.writtenOrder.indexOf('etc/portage/package.env'),
-        lessThan(rpc.writtenOrder.indexOf('etc/portage/env/fast.lua')),
-      );
-      expect(
-        rpc.writtenOrder.indexOf('etc/portage/sets/daily'),
-        lessThan(rpc.writtenOrder.indexOf('var/lib/portage/world_sets')),
-      );
-    });
+    test(
+      'restore writes package.env before env/*.lua and sets/* before world_sets',
+      () async {
+        final rpc = _ConfigRpc(<String, String>{});
+        final bundle = parseBackupBundle(
+          _bundle(<String, String>{
+            'etc/portage/env/fast.lua': 'ALLOW_FREE_NETWORK = false\n',
+            'etc/portage/package.env': 'android/org.example.app fast\n',
+            'var/lib/portage/world_sets': '@daily\n',
+            'etc/portage/sets/daily': 'android/org.example.app\n',
+          }),
+        );
+        final report = await GetterBackupService(rpc).restoreBundle(bundle);
+        expect(report.ok, isTrue);
+        expect(
+          rpc.writtenOrder.indexOf('etc/portage/package.env'),
+          lessThan(rpc.writtenOrder.indexOf('etc/portage/env/fast.lua')),
+        );
+        expect(
+          rpc.writtenOrder.indexOf('etc/portage/sets/daily'),
+          lessThan(rpc.writtenOrder.indexOf('var/lib/portage/world_sets')),
+        );
+      },
+    );
 
     test('restore writes files and reports per-file failures', () async {
       final rpc = _ConfigRpc(<String, String>{
@@ -476,8 +484,14 @@ void main() {
         ..setConfigError = 'Backup filename must not contain path separators';
       await _pumpPage(tester, rpc, host);
 
-      await tester.enterText(find.byKey(AppKeys.webdavUrl), 'https://dav.example.com');
-      await tester.enterText(find.byKey(AppKeys.webdavFilename), '../evil.json');
+      await tester.enterText(
+        find.byKey(AppKeys.webdavUrl),
+        'https://dav.example.com',
+      );
+      await tester.enterText(
+        find.byKey(AppKeys.webdavFilename),
+        '../evil.json',
+      );
       await tester.tap(find.byKey(AppKeys.webdavSave));
       await tester.pumpAndSettle();
 
@@ -679,6 +693,228 @@ void main() {
       final status = tester.widget<Text>(find.byKey(AppKeys.deviceStatus(id)));
       expect(status.data, contains('Could not connect'));
     });
+
+    testWidgets(
+      'restore confirm lists permissions and hooks and skips etc/permissions unless checked',
+      (tester) async {
+        final rpc = _ConfigRpc(<String, String>{});
+        final host = _FakeDataHost()
+          ..importContent = _bundle(<String, String>{
+            'var/lib/portage/world': 'android/org.example.app\n',
+            'etc/permissions': 'source:github\nallow_free_network\n',
+            'etc/portage/hooks/pre.lua': 'return {}\n',
+          });
+        await _pumpPage(tester, rpc, host);
+        await tester.tap(find.byKey(AppKeys.backupImport));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Restore backup?'), findsOneWidget);
+        expect(find.textContaining('source:github'), findsOneWidget);
+        expect(find.textContaining('allow_free_network'), findsOneWidget);
+        expect(
+          find.textContaining('etc/portage/hooks/pre.lua'),
+          findsOneWidget,
+        );
+
+        // Confirm without checking the permissions opt-in checkbox.
+        await tester.tap(find.byKey(AppKeys.backupRestoreConfirm));
+        await tester.pumpAndSettle();
+        expect(rpc.files['var/lib/portage/world'], 'android/org.example.app\n');
+        expect(rpc.files.containsKey('etc/permissions'), isFalse);
+      },
+    );
+  });
+
+  group('readable backup display', () {
+    String timedBundle(String? created) => jsonEncode(<String, Object?>{
+      'format': kBackupFormat,
+      'version': 2,
+      'created_at': created,
+      'files': <Object?>[
+        <String, Object?>{
+          'path': 'var/lib/portage/world',
+          'content': 'android/x',
+        },
+        <String, Object?>{
+          'path': 'etc/permissions',
+          'content': 'source:github\n',
+        },
+      ],
+    });
+
+    for (final language in <String>['en', 'zh']) {
+      final l10n = lookupAppLocalizations(Locale(language));
+
+      testWidgets('default restore explains skipped permissions in $language', (
+        tester,
+      ) async {
+        const created = '2026-12-29T20:50:35.557700Z';
+        final rpc = _BackupRpc();
+        final host = _FakeDataHost()..importContent = timedBundle(created);
+        await _pumpPage(tester, rpc, host, locale: Locale(language));
+        await tester.tap(find.byKey(AppKeys.backupImport));
+        await tester.pumpAndSettle();
+
+        final context = tester.element(find.byType(AlertDialog));
+        final material = MaterialLocalizations.of(context);
+        final local = DateTime.utc(2026, 12, 29, 20, 50, 35).toLocal();
+        final expectedTime = l10n.backupDateTime(
+          material.formatShortDate(local),
+          material.formatTimeOfDay(TimeOfDay.fromDateTime(local)),
+        );
+        expect(find.textContaining(expectedTime), findsOneWidget);
+        expect(find.textContaining('2026'), findsWidgets);
+        expect(find.textContaining('20:50:35'), findsNothing);
+        expect(find.textContaining(created), findsNothing);
+
+        await tester.tap(find.byKey(AppKeys.backupRestoreConfirm));
+        await tester.pumpAndSettle();
+        expect(rpc.restorePermissions, isFalse);
+        expect(
+          _status(tester),
+          '${l10n.backupRestored(1)}${l10n.backupSentenceSeparator}'
+          '${l10n.backupPermissionsNotRestored}',
+        );
+        expect(_status(tester), isNot(contains('etc/permissions')));
+        expect(_status(tester), isNot(contains('restore_permissions')));
+      });
+
+      testWidgets(
+        'restoring permissions keeps genuine and unknown warnings in $language',
+        (tester) async {
+          final rpc = _BackupRpc()
+            ..extraWarnings = <Object?>[
+              <String, Object?>{
+                'code': 'backup.possible_secret_token',
+                'path': 'repo/local/example.lua',
+                'message': 'Possible token',
+              },
+              <String, Object?>{
+                'code': 'backup.future_warning',
+                'path': 'etc/permissions',
+                'message': 'Some entries in etc/permissions need review_later',
+              },
+              'Another warning from a newer version.',
+              <String, Object?>{'code': 'backup.file_was_truncated'},
+            ];
+          final host = _FakeDataHost()
+            ..importContent = timedBundle('2026-12-30T04:50:35+08:00');
+          await _pumpPage(tester, rpc, host, locale: Locale(language));
+          await tester.tap(find.byKey(AppKeys.backupImport));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byType(CheckboxListTile));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(AppKeys.backupRestoreConfirm));
+          await tester.pumpAndSettle();
+
+          expect(rpc.restorePermissions, isTrue);
+          final status = _status(tester);
+          expect(status, contains(l10n.backupRestored(2)));
+          expect(status, isNot(contains(l10n.backupPermissionsNotRestored)));
+          expect(
+            status,
+            contains(
+              l10n.backupWarningItem(
+                'repo/local/example.lua',
+                l10n.backupPossibleSecret,
+              ),
+            ),
+          );
+          expect(
+            status,
+            contains(
+              'Some entries in ${l10n.backupFilePermissions} need review later',
+            ),
+          );
+          expect(status, contains('Another warning from a newer version.'));
+          expect(status, contains('File was truncated'));
+          expect(status, contains(l10n.backupWarningsTitle(4)));
+          expect(status, isNot(contains('backup.')));
+        },
+      );
+    }
+
+    testWidgets('legacy restore and invalid backup dates remain readable', (
+      tester,
+    ) async {
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      final rpc = _ConfigRpc(<String, String>{});
+      final host = _FakeDataHost()
+        ..importContent = timedBundle('2026-02-31T07:50:35Z');
+      await _pumpPage(tester, rpc, host);
+      await tester.tap(find.byKey(AppKeys.backupImport));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining(l10n.backupConfirmCreated(l10n.backupUnknownDate)),
+        findsOneWidget,
+      );
+      expect(find.textContaining('2026-02-31'), findsNothing);
+      await tester.tap(find.byKey(AppKeys.backupRestoreConfirm));
+      await tester.pumpAndSettle();
+      expect(
+        _status(tester),
+        '${l10n.backupRestored(1)} ${l10n.backupPermissionsNotRestored}',
+      );
+    });
+
+    testWidgets('export shows localized credential and skipped-file warnings', (
+      tester,
+    ) async {
+      final l10n = lookupAppLocalizations(const Locale('zh'));
+      final rpc = _BackupRpc();
+      await _pumpPage(tester, rpc, _FakeDataHost(), locale: const Locale('zh'));
+      await tester.tap(find.byKey(AppKeys.backupExport));
+      await tester.pumpAndSettle();
+      final status = _status(tester);
+      expect(status, contains(l10n.backupRemovedCredentials));
+      expect(status, contains(l10n.backupSkippedLink));
+      expect(status, contains(l10n.backupFileSources));
+    });
+
+    test('other skipped files and failed restores retain their warnings', () {
+      final en = lookupAppLocalizations(const Locale('en'));
+      final text = backupRestoreStatus(
+        en,
+        const RestoreReport(
+          restored: <String>['var/lib/portage/world'],
+          failed: <String, String>{},
+          skipped: <String>['etc/permissions', 'repo/local/other.lua'],
+          warnings: <BackupWarning>[
+            BackupWarning(
+              code: 'backup.permissions_skipped',
+              path: 'etc/permissions',
+              message: 'internal',
+            ),
+            BackupWarning(
+              code: 'future',
+              path: '',
+              message:
+                  'Check https://example.com/a_b and repo/local/my_file.lua.',
+            ),
+            BackupWarning(code: '', path: '', message: ''),
+          ],
+        ),
+      );
+      expect(text, contains('Skipped: repo/local/other.lua.'));
+      expect(text, contains('https://example.com/a_b'));
+      expect(text, contains('repo/local/my_file.lua.'));
+      expect(text, contains(en.backupWarningUnknown));
+      expect(text.split(en.backupPermissionsNotRestored).length - 1, 1);
+    });
+
+    testWidgets('partial restore still shows warnings', (tester) async {
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      final rpc = _ConfigRpc(<String, String>{'var/lib/portage/world': 'old'})
+        ..rejectWrites.add('var/lib/portage/world');
+      final host = _FakeDataHost()..importContent = timedBundle(null);
+      await _pumpPage(tester, rpc, host);
+      await tester.tap(find.byKey(AppKeys.backupImport));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppKeys.backupRestoreConfirm));
+      await tester.pumpAndSettle();
+      expect(_status(tester), contains('1 failed'));
+      expect(_status(tester), contains(l10n.backupPermissionsNotRestored));
+    });
   });
 }
 
@@ -693,5 +929,68 @@ class _Persistence implements DevicePersistence {
   @override
   Future<void> save(List<RemoteDeviceRecord> devices) async {
     await host.saveRemoteDevices(devices);
+  }
+}
+
+class _BackupRpc extends _ConfigRpc {
+  _BackupRpc() : super(<String, String>{});
+
+  List<Object?> extraWarnings = <Object?>[];
+  bool? restorePermissions;
+
+  @override
+  Future<Object?> jsonRpc(
+    String method, [
+    Map<String, Object?> params = const <String, Object?>{},
+  ]) async {
+    if (method == 'backup.restore') {
+      final permissions = params['restore_permissions'] == true;
+      restorePermissions = permissions;
+      return <String, Object?>{
+        'restored': <String>[
+          'var/lib/portage/world',
+          if (permissions) 'etc/permissions',
+        ],
+        'skipped': <String>[if (!permissions) 'etc/permissions'],
+        'warnings': <Object?>[
+          if (!permissions)
+            <String, Object?>{
+              'code': 'backup.permissions_skipped',
+              'path': 'etc/permissions',
+              'message':
+                  'Skipped etc/permissions because restore_permissions was not explicitly confirmed.',
+            },
+          ...extraWarnings,
+        ],
+        'permissions_restored': permissions,
+      };
+    }
+    if (method == 'backup.export') {
+      return <String, Object?>{
+        'bundle': <String, Object?>{
+          'format': kBackupFormat,
+          'version': 2,
+          'files': <Object?>[
+            <String, Object?>{
+              'path': 'var/lib/portage/world',
+              'content': 'android/x',
+            },
+          ],
+        },
+        'warnings': <Object?>[
+          <String, Object?>{
+            'code': 'backup.redacted_url_credentials',
+            'path': 'etc/portage/repos.conf',
+            'message': 'Stripped URL credentials',
+          },
+          <String, Object?>{
+            'code': 'backup.skipped_symlink',
+            'path': 'repo/local/link',
+            'message': 'Skipped symlink',
+          },
+        ],
+      };
+    }
+    return super.jsonRpc(method, params);
   }
 }

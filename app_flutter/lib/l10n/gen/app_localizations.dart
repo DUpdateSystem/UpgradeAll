@@ -3312,12 +3312,6 @@ abstract class AppLocalizations {
   /// **'Could not read your settings: {error}'**
   String backupReadFailed(String error);
 
-  /// No description provided for @backupSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Backup saved ({count, plural, =1{1 file} other{{count} files}}).'**
-  String backupSaved(int count);
-
   /// No description provided for @backupExportCancelled.
   ///
   /// In en, this message translates to:
@@ -5484,12 +5478,6 @@ abstract class AppLocalizations {
   /// **'Apps you can add'**
   String get autogenCandidatesTitle;
 
-  /// No description provided for @setupReviewPermissions.
-  ///
-  /// In en, this message translates to:
-  /// **'Review permissions'**
-  String get setupReviewPermissions;
-
   /// No description provided for @webSignInTitle.
   ///
   /// In en, this message translates to:
@@ -5591,6 +5579,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Access denied by the server IP allowlist.'**
   String get webSignInForbidden;
+
+  /// No description provided for @setupReviewPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Review permissions'**
+  String get setupReviewPermissions;
+
+  /// No description provided for @backupConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore backup?'**
+  String get backupConfirmTitle;
+
+  /// No description provided for @backupConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{source} contains {count} files{created}.\n\nRestoring overwrites the matching getter configuration files on this device. Files not in the backup are kept.'**
+  String backupConfirmBody(String source, int count, String created);
+
+  /// No description provided for @backupConfirmCreated.
+  ///
+  /// In en, this message translates to:
+  /// **' (created {date})'**
+  String backupConfirmCreated(String date);
+
+  /// No description provided for @backupConfirmLocalRecipes.
+  ///
+  /// In en, this message translates to:
+  /// **'Local or generated package files: {count}'**
+  String backupConfirmLocalRecipes(int count);
+
+  /// No description provided for @backupConfirmScriptsWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning: this backup includes scripts or hooks that can run inside getter:'**
+  String get backupConfirmScriptsWarning;
+
+  /// No description provided for @backupConfirmPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission grants in this backup ({count}):'**
+  String backupConfirmPermissions(int count);
+
+  /// No description provided for @backupConfirmRestorePermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Also restore these permission grants'**
+  String get backupConfirmRestorePermissions;
+
+  /// No description provided for @backupCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get backupCancel;
+
+  /// No description provided for @backupRestoreAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get backupRestoreAction;
+
+  /// No description provided for @backupSourceDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup'**
+  String get backupSourceDefault;
+
+  /// No description provided for @backupWarningsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes ({count}):'**
+  String backupWarningsTitle(int count);
+
+  /// No description provided for @backupRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored {count, plural, =1{1 file} other{{count} files}}.'**
+  String backupRestored(int count);
+
+  /// No description provided for @backupRestoredSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored {count} files. Skipped: {skipped}.'**
+  String backupRestoredSkipped(int count, String skipped);
+
+  /// No description provided for @backupSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved ({count, plural, =1{1 file} other{{count} files}}).'**
+  String backupSaved(int count);
+
+  /// No description provided for @backupTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup is too large to save or restore (limit {limit} MB).'**
+  String backupTooLarge(int limit);
+
+  /// No description provided for @backupPermissionsNotRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission grants weren\'t restored. Your current permissions on this device were kept.'**
+  String get backupPermissionsNotRestored;
+
+  /// No description provided for @backupFilePermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission grants'**
+  String get backupFilePermissions;
+
+  /// No description provided for @backupFileSources.
+  ///
+  /// In en, this message translates to:
+  /// **'App source settings'**
+  String get backupFileSources;
+
+  /// No description provided for @backupFileTrackedApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracked apps'**
+  String get backupFileTrackedApps;
+
+  /// No description provided for @backupWarningItem.
+  ///
+  /// In en, this message translates to:
+  /// **'{file}: {message}'**
+  String backupWarningItem(String file, String message);
+
+  /// No description provided for @backupKeptCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept the sign-in credentials already saved on this device.'**
+  String get backupKeptCredentials;
+
+  /// No description provided for @backupRemovedCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed sign-in credentials because backups do not include secrets. You may need to enter them again after restoring.'**
+  String get backupRemovedCredentials;
+
+  /// No description provided for @backupPossibleSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'This file may contain a secret access token. Keep the backup private and move the token to secure storage.'**
+  String get backupPossibleSecret;
+
+  /// No description provided for @backupPortableSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjusted the saved location of an app source so this backup can be used on another device.'**
+  String get backupPortableSources;
+
+  /// No description provided for @backupSkippedLink.
+  ///
+  /// In en, this message translates to:
+  /// **'This link to another file or folder was not backed up.'**
+  String get backupSkippedLink;
+
+  /// No description provided for @backupSkippedBinary.
+  ///
+  /// In en, this message translates to:
+  /// **'This file was not backed up because it is not a text file.'**
+  String get backupSkippedBinary;
+
+  /// No description provided for @backupWarningUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'There was a problem with part of this backup. Check your backup and restored settings.'**
+  String get backupWarningUnknown;
+
+  /// No description provided for @backupUnknownDate.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown date'**
+  String get backupUnknownDate;
+
+  /// No description provided for @backupDateTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, {time}'**
+  String backupDateTime(String date, String time);
+
+  /// No description provided for @backupListSeparator.
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get backupListSeparator;
+
+  /// No description provided for @backupSentenceSeparator.
+  ///
+  /// In en, this message translates to:
+  /// **' '**
+  String get backupSentenceSeparator;
 }
 
 class _AppLocalizationsDelegate
