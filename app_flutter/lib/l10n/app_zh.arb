@@ -466,5 +466,21 @@
   "backupRestored": "已恢复 {count} 个文件。",
   "backupRestoredSkipped": "已恢复 {count} 个文件。已跳过：{skipped}。",
   "backupSaved": "备份已保存（{count} 个文件）。",
-  "backupTooLarge": "备份太大，无法保存或恢复（上限 {limit} MB）。"
+  "backupTooLarge": "备份太大，无法保存或恢复（上限 {limit} MB）。",
+  "backupPermissionsNotRestored": "未恢复备份中的权限授予，此设备上现有的权限保持不变。",
+  "backupFilePermissions": "权限授予",
+  "backupFileSources": "来源设置",
+  "backupFileTrackedApps": "已追踪的应用",
+  "backupWarningItem": "{file}：{message}",
+  "backupKeptCredentials": "已保留此设备上现有的登录凭据。",
+  "backupRemovedCredentials": "备份不包含机密信息，已移除登录凭据。恢复后可能需要重新填写。",
+  "backupPossibleSecret": "此文件可能包含机密访问令牌。请勿公开此备份，并将令牌移至安全存储。",
+  "backupPortableSources": "已调整来源的保存位置，以便在其他设备上使用此备份。",
+  "backupSkippedLink": "未备份此指向其他文件或文件夹的链接。",
+  "backupSkippedBinary": "此文件不是文本文件，因此未备份。",
+  "backupWarningUnknown": "此备份的部分内容出现问题，请检查备份和恢复后的设置。",
+  "backupUnknownDate": "日期未知",
+  "backupDateTime": "{date} {time}",
+  "backupListSeparator": "、",
+  "backupSentenceSeparator": ""
 }

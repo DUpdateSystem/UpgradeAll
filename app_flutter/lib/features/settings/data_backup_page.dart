@@ -8,6 +8,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../data/data_host_client.dart';
 import '../../data/getter_rpc.dart';
 import '../../shared/widgets.dart';
+import 'backup_messages.dart';
 
 /// Settings → Data: local backup & restore and WebDAV backup & restore
 /// (replaces the legacy `RestoreActivity`).
@@ -164,9 +165,7 @@ class _DataBackupPageState extends State<DataBackupPage> {
 
   String _withWarnings(String status, List<BackupWarning> warnings) {
     if (warnings.isEmpty) return status;
-    final l10n = AppLocalizations.of(context);
-    final lines = warnings.map((w) => '• ${w.path}: ${w.message}').join('\n');
-    return '$status\n${l10n.backupWarningsTitle(warnings.length)}\n$lines';
+    return appendBackupWarnings(AppLocalizations.of(context), status, warnings);
   }
 
   Future<void> _showTextDialog(String title, String text, {String? note}) {
@@ -286,9 +285,9 @@ class _DataBackupPageState extends State<DataBackupPage> {
                       bundle.files.length,
                       bundle.createdAt == null
                           ? ''
-                          : AppLocalizations.of(
-                              context,
-                            ).backupConfirmCreated(bundle.createdAt!),
+                          : AppLocalizations.of(context).backupConfirmCreated(
+                              formatBackupCreatedAt(context, bundle.createdAt!),
+                            ),
                     ),
                   ),
                   if (inspection.hasLocalRepoFiles) ...<Widget>[
@@ -388,21 +387,25 @@ class _DataBackupPageState extends State<DataBackupPage> {
     );
     if (!mounted) return;
     if (report.ok) {
-      final l10n = AppLocalizations.of(context);
-      final status = report.skipped.isEmpty
-          ? l10n.backupRestored(report.restored.length)
-          : l10n.backupRestoredSkipped(
-              report.restored.length,
-              report.skipped.join(', '),
-            );
-      _setStatus(_withWarnings(status, report.warnings));
+      _setStatus(backupRestoreStatus(AppLocalizations.of(context), report));
     } else {
       final details = report.failed.entries
           .map((e) => '${e.key}: ${e.value}')
           .join('; ');
-      _setStatus(
+      final l10n = AppLocalizations.of(context);
+      final skippedPermissions = report.skipped.contains(kPermissionsPath);
+      final status = <String>[
         'Restored ${report.restored.length} files, '
-        '${report.failed.length} failed — $details',
+            '${report.failed.length} failed — $details',
+        if (skippedPermissions) l10n.backupPermissionsNotRestored,
+      ].join('\n');
+      _setStatus(
+        appendBackupWarnings(
+          l10n,
+          status,
+          report.warnings,
+          permissionsAlreadyShown: skippedPermissions,
+        ),
         error: true,
       );
     }

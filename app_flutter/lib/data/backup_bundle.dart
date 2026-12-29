@@ -55,13 +55,23 @@ class BackupWarning {
   final String path;
   final String message;
 
+  /// Keeps unrecognized warning shapes so a future getter's warning is not
+  /// silently lost.
   static BackupWarning? fromJson(Object? raw) {
-    if (raw is! Map) return null;
-    final code = raw['code'];
-    final path = raw['path'];
-    final message = raw['message'];
-    if (code is! String || path is! String || message is! String) return null;
-    return BackupWarning(code: code, path: path, message: message);
+    if (raw is String) {
+      return BackupWarning(code: '', path: '', message: raw);
+    }
+    if (raw is Map) {
+      final code = raw['code'];
+      final path = raw['path'];
+      final message = raw['message'];
+      return BackupWarning(
+        code: code is String ? code : '',
+        path: path is String ? path : '',
+        message: message is String ? message : '',
+      );
+    }
+    return const BackupWarning(code: '', path: '', message: '');
   }
 }
 

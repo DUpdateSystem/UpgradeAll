@@ -1521,4 +1521,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String backupTooLarge(int limit) {
     return 'The backup is too large to save or restore (limit $limit MB).';
   }
+
+  @override
+  String get backupPermissionsNotRestored =>
+      'Permission grants weren\'t restored. Your current permissions on this device were kept.';
+
+  @override
+  String get backupFilePermissions => 'Permission grants';
+
+  @override
+  String get backupFileSources => 'App source settings';
+
+  @override
+  String get backupFileTrackedApps => 'Tracked apps';
+
+  @override
+  String backupWarningItem(String file, String message) {
+    return '$file: $message';
+  }
+
+  @override
+  String get backupKeptCredentials =>
+      'Kept the sign-in credentials already saved on this device.';
+
+  @override
+  String get backupRemovedCredentials =>
+      'Removed sign-in credentials because backups do not include secrets. You may need to enter them again after restoring.';
+
+  @override
+  String get backupPossibleSecret =>
+      'This file may contain a secret access token. Keep the backup private and move the token to secure storage.';
+
+  @override
+  String get backupPortableSources =>
+      'Adjusted the saved location of an app source so this backup can be used on another device.';
+
+  @override
+  String get backupSkippedLink =>
+      'This link to another file or folder was not backed up.';
+
+  @override
+  String get backupSkippedBinary =>
+      'This file was not backed up because it is not a text file.';
+
+  @override
+  String get backupWarningUnknown =>
+      'There was a problem with part of this backup. Check your backup and restored settings.';
+
+  @override
+  String get backupUnknownDate => 'unknown date';
+
+  @override
+  String backupDateTime(String date, String time) {
+    return '$date, $time';
+  }
+
+  @override
+  String get backupListSeparator => ', ';
+
+  @override
+  String get backupSentenceSeparator => ' ';
 }

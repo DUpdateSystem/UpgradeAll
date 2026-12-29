@@ -2663,6 +2663,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The backup is too large to save or restore (limit {limit} MB).'**
   String backupTooLarge(int limit);
+
+  /// No description provided for @backupPermissionsNotRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission grants weren\'t restored. Your current permissions on this device were kept.'**
+  String get backupPermissionsNotRestored;
+
+  /// No description provided for @backupFilePermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission grants'**
+  String get backupFilePermissions;
+
+  /// No description provided for @backupFileSources.
+  ///
+  /// In en, this message translates to:
+  /// **'App source settings'**
+  String get backupFileSources;
+
+  /// No description provided for @backupFileTrackedApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracked apps'**
+  String get backupFileTrackedApps;
+
+  /// No description provided for @backupWarningItem.
+  ///
+  /// In en, this message translates to:
+  /// **'{file}: {message}'**
+  String backupWarningItem(String file, String message);
+
+  /// No description provided for @backupKeptCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept the sign-in credentials already saved on this device.'**
+  String get backupKeptCredentials;
+
+  /// No description provided for @backupRemovedCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed sign-in credentials because backups do not include secrets. You may need to enter them again after restoring.'**
+  String get backupRemovedCredentials;
+
+  /// No description provided for @backupPossibleSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'This file may contain a secret access token. Keep the backup private and move the token to secure storage.'**
+  String get backupPossibleSecret;
+
+  /// No description provided for @backupPortableSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjusted the saved location of an app source so this backup can be used on another device.'**
+  String get backupPortableSources;
+
+  /// No description provided for @backupSkippedLink.
+  ///
+  /// In en, this message translates to:
+  /// **'This link to another file or folder was not backed up.'**
+  String get backupSkippedLink;
+
+  /// No description provided for @backupSkippedBinary.
+  ///
+  /// In en, this message translates to:
+  /// **'This file was not backed up because it is not a text file.'**
+  String get backupSkippedBinary;
+
+  /// No description provided for @backupWarningUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'There was a problem with part of this backup. Check your backup and restored settings.'**
+  String get backupWarningUnknown;
+
+  /// No description provided for @backupUnknownDate.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown date'**
+  String get backupUnknownDate;
+
+  /// No description provided for @backupDateTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, {time}'**
+  String backupDateTime(String date, String time);
+
+  /// No description provided for @backupListSeparator.
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get backupListSeparator;
+
+  /// No description provided for @backupSentenceSeparator.
+  ///
+  /// In en, this message translates to:
+  /// **' '**
+  String get backupSentenceSeparator;
 }
 
 class _AppLocalizationsDelegate

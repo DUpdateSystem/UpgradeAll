@@ -1458,4 +1458,56 @@ class AppLocalizationsZh extends AppLocalizations {
   String backupTooLarge(int limit) {
     return '备份太大，无法保存或恢复（上限 $limit MB）。';
   }
+
+  @override
+  String get backupPermissionsNotRestored => '未恢复备份中的权限授予，此设备上现有的权限保持不变。';
+
+  @override
+  String get backupFilePermissions => '权限授予';
+
+  @override
+  String get backupFileSources => '来源设置';
+
+  @override
+  String get backupFileTrackedApps => '已追踪的应用';
+
+  @override
+  String backupWarningItem(String file, String message) {
+    return '$file：$message';
+  }
+
+  @override
+  String get backupKeptCredentials => '已保留此设备上现有的登录凭据。';
+
+  @override
+  String get backupRemovedCredentials => '备份不包含机密信息，已移除登录凭据。恢复后可能需要重新填写。';
+
+  @override
+  String get backupPossibleSecret => '此文件可能包含机密访问令牌。请勿公开此备份，并将令牌移至安全存储。';
+
+  @override
+  String get backupPortableSources => '已调整来源的保存位置，以便在其他设备上使用此备份。';
+
+  @override
+  String get backupSkippedLink => '未备份此指向其他文件或文件夹的链接。';
+
+  @override
+  String get backupSkippedBinary => '此文件不是文本文件，因此未备份。';
+
+  @override
+  String get backupWarningUnknown => '此备份的部分内容出现问题，请检查备份和恢复后的设置。';
+
+  @override
+  String get backupUnknownDate => '日期未知';
+
+  @override
+  String backupDateTime(String date, String time) {
+    return '$date $time';
+  }
+
+  @override
+  String get backupListSeparator => '、';
+
+  @override
+  String get backupSentenceSeparator => '';
 }
