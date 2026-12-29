@@ -239,7 +239,7 @@ void main() {
     expect(find.byKey(AppKeys.downloadsRoute), findsOneWidget);
     expect(find.byKey(AppKeys.downloadsList), findsOneWidget);
     expect(find.byKey(AppKeys.downloadTaskRow('task-1')), findsOneWidget);
-    expect(find.text('Queued • Queued'), findsOneWidget);
+    expect(find.text('Queued'), findsOneWidget);
     expect(find.text('Cancel'), findsOneWidget);
   });
 
@@ -251,14 +251,14 @@ void main() {
 
     await openShellDestination(tester, AppKeys.openDownloads);
     await tester.pumpAndSettle();
-    expect(find.text('Queued • Queued'), findsOneWidget);
+    expect(find.text('Queued'), findsOneWidget);
 
     getter.emitRunningTaskNotification();
     // The running task shows an indeterminate spinner; pump fixed frames.
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.text('Downloading • Downloading'), findsOneWidget);
+    expect(find.text('Downloading'), findsOneWidget);
     expect(getter.listCallCount, 2);
   });
 
@@ -276,7 +276,7 @@ void main() {
       find.byKey(AppKeys.downloadTaskRow('task-downloaded')),
       findsOneWidget,
     );
-    expect(find.text('Done • Done • app.apk (12 B)'), findsOneWidget);
+    expect(find.text('Done • app.apk (12 B)'), findsOneWidget);
   });
 
   testWidgets('downloads route exposes getter empty task state', (

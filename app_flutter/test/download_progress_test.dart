@@ -196,9 +196,9 @@ void main() {
       final l10n = await _loadL10n(const Locale('en'));
       expect(
         runtimeTaskSubtitle(_makeTask(status: 'queued', phase: 'queued'), l10n),
-        'Queued • Queued',
+        'Queued',
       );
-      expect(runtimeTaskSubtitle(_makeTask(), l10n), 'Downloading • Downloading');
+      expect(runtimeTaskSubtitle(_makeTask(), l10n), 'Downloading');
       expect(
         runtimeTaskSubtitle(
           _makeTask(
@@ -211,7 +211,7 @@ void main() {
           l10n,
           bytesPerSecond: 1500000,
         ),
-        'Downloading • Downloading • 2.0 MB / 10 MB • 1.5 MB/s',
+        'Downloading • 2.0 MB / 10 MB • 1.5 MB/s',
       );
       expect(
         runtimeTaskSubtitle(
@@ -225,7 +225,7 @@ void main() {
           l10n,
           bytesPerSecond: 999999,
         ),
-        'Downloading • Downloading • 64%',
+        'Downloading • 64%',
       );
     });
   });

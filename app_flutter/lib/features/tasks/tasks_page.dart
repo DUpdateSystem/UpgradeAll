@@ -299,7 +299,7 @@ class _TaskCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           metricsLine != null
-                              ? '${taskStatusLabel(l10n, task.status)} • ${taskStatusLabel(l10n, task.phase.category)}'
+                              ? taskStateLabels(l10n, task).join(' • ')
                               : runtimeTaskSubtitle(task, l10n),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: failed

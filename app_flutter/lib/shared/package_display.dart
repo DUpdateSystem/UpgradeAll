@@ -239,22 +239,30 @@ String? formatTransferMetrics({
   return parts.join(' • ');
 }
 
+/// Status and phase labels for a task card, without repeats.
+///
+/// A finished download waiting for install confirmation is still `running`,
+/// which would read as "Downloading", so only the confirmation state is
+/// shown. When the status and the phase read the same (for example both
+/// "Done"), the label is shown once.
+List<String> taskStateLabels(AppLocalizations l10n, RuntimeTaskSnapshot task) {
+  final waitingForInstall =
+      task.status == 'running' &&
+      (task.phase.category == 'waiting_user' ||
+          task.phase.category == 'waiting_for_user');
+  final phase = taskStatusLabel(l10n, task.phase.category);
+  if (waitingForInstall) return <String>[phase];
+  final status = taskStatusLabel(l10n, task.status);
+  if (status == phase) return <String>[status];
+  return <String>[status, phase];
+}
+
 String runtimeTaskSubtitle(
   RuntimeTaskSnapshot task,
   AppLocalizations l10n, {
   double? bytesPerSecond,
 }) {
-  // A finished download waiting for install confirmation is still
-  // `running`, which would read as "Downloading". Show only the
-  // confirmation state.
-  final waitingForInstall =
-      task.status == 'running' &&
-      (task.phase.category == 'waiting_user' ||
-          task.phase.category == 'waiting_for_user');
-  final parts = <String>[
-    if (!waitingForInstall) taskStatusLabel(l10n, task.status),
-    taskStatusLabel(l10n, task.phase.category),
-  ];
+  final parts = <String>[...taskStateLabels(l10n, task)];
   final downloaded = task.downloadedFile;
   if (downloaded != null) {
     parts.add('${downloaded.fileName} (${formatBytes(downloaded.sizeBytes)})');
