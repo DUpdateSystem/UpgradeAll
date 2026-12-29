@@ -1041,7 +1041,7 @@ abstract class AppLocalizations {
   /// No description provided for @devicesBody.
   ///
   /// In en, this message translates to:
-  /// **'Pairing is not available yet. You can save and edit device addresses without connecting.'**
+  /// **'Saving an address does not connect to the device. Removing an address keeps the pairing.'**
   String get devicesBody;
 
   /// No description provided for @addDevice.
@@ -1169,6 +1169,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unavailable · Pairing pending'**
   String get devicePending;
+
+  /// No description provided for @devicePaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Paired · Connection unknown'**
+  String get devicePaired;
+
+  /// No description provided for @removeDeviceAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove address and keep pairing'**
+  String get removeDeviceAddress;
 
   /// No description provided for @devicePairError.
   ///

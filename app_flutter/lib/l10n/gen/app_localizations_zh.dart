@@ -535,7 +535,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get devices => '设备';
 
   @override
-  String get devicesBody => '暂不支持配对。可以先保存和编辑设备地址，不会连接设备。';
+  String get devicesBody => '仅保存地址不会连接设备。移除地址不会取消配对。';
 
   @override
   String get addDevice => '添加设备';
@@ -599,6 +599,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get devicePending => '不可用 · 等待配对';
+
+  @override
+  String get devicePaired => '已配对 · 连接状态未知';
+
+  @override
+  String get removeDeviceAddress => '移除地址，保留配对';
 
   @override
   String get devicePairError => '配对暂不可用，未保存设备。如需保留地址，请选择「仅保存地址」。';

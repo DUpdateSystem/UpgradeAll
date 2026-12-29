@@ -447,15 +447,14 @@ class _SourcePermissionCard extends StatelessWidget {
   }
 }
 
-/// Only connected endpoints participate in package lists. Pending rows are
-/// local settings shared by Sources and Settings.
+/// Saved devices are local settings. Only connected endpoints supply packages.
 class DevicesSection extends StatelessWidget {
   const DevicesSection({super.key});
 
   Future<void> _edit(
     BuildContext context,
     DeviceRegistry registry, [
-    PendingDevice? device,
+    DeviceAddress? device,
   ]) => showDialog<void>(
     context: context,
     builder: (_) => _DeviceDialog(registry: registry, device: device),
@@ -535,42 +534,53 @@ class DevicesSection extends StatelessWidget {
                       ),
                     if (registry.loadFailed)
                       ListTile(title: Text(l10n.deviceLoadError)),
-                    for (final device in registry.pending)
+                    for (final device in registry.stored)
                       ListTile(
                         key: AppKeys.deviceRow(device.key),
                         title: Text(device.name),
                         subtitle: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            if (device.address.isNotEmpty) Text(device.address),
+                            if (device.id != null && device.name != device.id)
+                              SelectableText(device.id!),
                             Text(
-                              l10n.devicePending,
+                              device.id == null
+                                  ? l10n.devicePending
+                                  : l10n.devicePaired,
                               key: AppKeys.deviceStatus(device.key),
                             ),
-                            Wrap(
-                              children: [
-                                IconButton(
-                                  key: AppKeys.deviceEdit(device.key),
-                                  tooltip: l10n.editDevice,
-                                  icon: const Icon(Icons.edit_outlined),
-                                  onPressed: registry.busy
-                                      ? null
-                                      : () => _edit(context, registry, device),
-                                ),
-                                IconButton(
-                                  key: AppKeys.deviceRemove(device.key),
-                                  tooltip: l10n.removeDevice,
-                                  icon: const Icon(Icons.delete_outline),
-                                  onPressed: registry.busy
-                                      ? null
-                                      : () => _remove(
-                                          context,
-                                          registry,
-                                          device.key,
-                                        ),
-                                ),
-                              ],
-                            ),
+                            for (final seed in device.addresses) ...[
+                              if (seed.name != device.name &&
+                                  seed.name != seed.address)
+                                Text(seed.name),
+                              if (seed.address.isNotEmpty) Text(seed.address),
+                              Wrap(
+                                children: [
+                                  IconButton(
+                                    key: AppKeys.deviceEdit(seed.key),
+                                    tooltip: l10n.editDevice,
+                                    icon: const Icon(Icons.edit_outlined),
+                                    onPressed: registry.busy
+                                        ? null
+                                        : () => _edit(context, registry, seed),
+                                  ),
+                                  IconButton(
+                                    key: AppKeys.deviceRemove(seed.key),
+                                    tooltip: device.id == null
+                                        ? l10n.removeDevice
+                                        : l10n.removeDeviceAddress,
+                                    icon: const Icon(Icons.delete_outline),
+                                    onPressed: registry.busy
+                                        ? null
+                                        : () => _remove(
+                                            context,
+                                            registry,
+                                            seed.key,
+                                          ),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -588,7 +598,7 @@ class DevicesSection extends StatelessWidget {
 class _DeviceDialog extends StatefulWidget {
   const _DeviceDialog({required this.registry, this.device});
   final DeviceRegistry registry;
-  final PendingDevice? device;
+  final DeviceAddress? device;
 
   @override
   State<_DeviceDialog> createState() => _DeviceDialogState();

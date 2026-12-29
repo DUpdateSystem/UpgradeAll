@@ -646,18 +646,47 @@ void main() {
             ],
           },
         ]);
-        expect(registry.pending.first.address, 'pc:7420');
-        expect(registry.pending.last.address, isEmpty);
+        expect(registry.stored.first.addresses.single.address, 'pc:7420');
+        expect(registry.stored.last.addresses.single.address, isEmpty);
         expect(registry.endpoints, [registry.local]);
         expect((await shell.segmentContext).hasRemoteHosts, isFalse);
         expect(await shell.snapshot, same(await rpc.loadSnapshot()));
         await registry.loadPersisted(host);
         expect(host.legacyReads, 1);
         await expectLater(registry.remove('row'), throwsA(storageError));
-        expect(registry.pending.single.key, 'row');
+        expect(registry.stored.single.key, 'row');
         await registry.remove('row');
         expect(host.devices, [legacy]);
         expect(host.secrets, {'remote.device_remote_3.token': 'old'});
+      },
+    );
+
+    test(
+      'reopening a pairing without a dial address creates no endpoint',
+      () async {
+        final rpc = _PeerRpc([
+          {
+            'legacy_imported': true,
+            'peers': [
+              {
+                'key': 'paired-$_backupId',
+                'name': _backupId,
+                'id': _backupId,
+                'permissions': <String>[],
+                'seeds': <String>[],
+                'manual': <Object>[],
+              },
+            ],
+          },
+        ]);
+        final shell = ShellController(rpc);
+        addTearDown(shell.dispose);
+        await shell.devices.loadPersisted(_FakeDataHost());
+        expect(shell.devices.stored.single.id, _backupId);
+        expect(shell.devices.stored.single.addresses, isEmpty);
+        expect(shell.devices.endpoints, [shell.devices.local]);
+        expect((await shell.segmentContext).hasRemoteHosts, isFalse);
+        expect(rpc.calls.single, {'action': 'peer_list'});
       },
     );
 
@@ -677,7 +706,7 @@ void main() {
       await blocked;
       expect(rpc.calls.single, {'action': 'peer_list'});
       expect(host.legacyReads, 0);
-      expect(shell.devices.pending, isEmpty);
+      expect(shell.devices.stored, isEmpty);
     });
 
     testWidgets('a failed device read can retry before an empty import', (
@@ -700,7 +729,7 @@ void main() {
       await shell.devices.loadPersisted(host);
       expect(rpc.calls.single, {'action': 'peer_list'});
       expect(shell.devices.loadFailed, isTrue);
-      expect(shell.devices.pending.single.name, 'pc');
+      expect(shell.devices.stored.single.name, 'pc');
       const valid = '{"id":"remote_1","name":"Desk","endpoint":"bad address"}';
       for (stored in ['broken', '[]junk', '[null]', '[$valid,null]', '[{}]']) {
         await expectLater(host.remoteDevices(), throwsFormatException);
@@ -719,7 +748,7 @@ void main() {
       final shell = ShellController(rpc);
       addTearDown(shell.dispose);
       await shell.devices.loadPersisted(_FakeDataHost(available: false));
-      expect(shell.devices.pending.single.name, 'pc');
+      expect(shell.devices.stored.single.name, 'pc');
       expect(rpc.calls.single, {'action': 'peer_list'});
       await shell.devices.loadPersisted(_FakeDataHost());
       expect(rpc.calls.last, {'action': 'peer_list', 'legacy': []});
@@ -740,6 +769,25 @@ void main() {
             'available': _available,
             'permissions': ['inventory'],
           },
+        };
+        // The device label can be identical to a different address on the device.
+        const desk = (key: 'row', name: 'pc-lan:7420', address: 'pc:7420');
+        const lan = (key: 'lan', name: 'pc-lan:7420', address: 'pc-lan:7420');
+        Map<String, Object> paired({bool alternate = false}) => {
+          'legacy_imported': true,
+          'peers': [
+            {
+              ...peer,
+              'name': desk.name,
+              'id': _backupId,
+              'permissions': <String>[],
+              'seeds': [desk.address, if (alternate) lan.address],
+              'manual': [
+                for (final hint in [desk, if (alternate) lan])
+                  {'key': hint.key, 'name': hint.name, 'address': hint.address},
+              ],
+            },
+          ],
         };
         final rpc = _PeerRpc([
           const GetterRpcException(code: -32602, message: 'invalid'),
@@ -762,7 +810,12 @@ void main() {
           empty,
           offer('third'),
           {'paired': true},
+          paired(),
           {'paired': true},
+          paired(alternate: true),
+          paired(),
+          {'paired': true},
+          storageError,
           saved,
         ]);
         final shell = ShellController(rpc);
@@ -851,7 +904,7 @@ void main() {
           'peer_fingerprint': there,
           'permissions': ['inventory', 'cache'],
         });
-        expect(shell.devices.pending, isEmpty);
+        expect(shell.devices.stored, isEmpty);
         expect(find.byKey(AppKeys.deviceDialogStatus), findsOneWidget);
         await tap(AppKeys.deviceSaveLater);
         expect(rpc.calls.last, {...request, 'force': true});
@@ -859,7 +912,7 @@ void main() {
         await tap(AppKeys.deviceEdit('row'));
         await tester.enterText(find.byKey(AppKeys.deviceNameField), '');
         await tap(AppKeys.deviceDialogSave);
-        expect(shell.devices.pending.single.name, 'pc');
+        expect(shell.devices.stored.single.name, 'pc');
         expect(find.byKey(AppKeys.deviceDialogStatus), findsOneWidget);
         await tester.enterText(find.byKey(AppKeys.deviceNameField), 'laptop');
         await tap(AppKeys.deviceDialogSave);
@@ -874,6 +927,7 @@ void main() {
         expect(rpc.calls.last, {'action': 'peer_remove', 'key': 'row'});
         expect(find.byKey(AppKeys.deviceRow('row')), findsNothing);
         await add();
+        await tester.enterText(find.byKey(AppKeys.deviceNameField), desk.name);
         await tap(AppKeys.deviceDialogSave);
         await tap(AppKeys.pairingPermission('inventory'));
         await tap(AppKeys.pairingVerified);
@@ -883,19 +937,49 @@ void main() {
         confirm();
         confirm();
         await tester.pumpAndSettle();
-        expect(rpc.calls.last, {
+        expect(rpc.calls[rpc.calls.length - 2], {
           'action': 'peer_decide',
           'pairing_id': 'third',
           'peer_fingerprint': there,
           'permissions': <String>[],
         });
+        expect(rpc.calls.last, {'action': 'peer_list'});
         expect(find.byKey(AppKeys.deviceNameField), findsNothing);
-        expect(shell.devices.pending, isEmpty);
+        expect(find.text('Paired · Connection unknown'), findsOneWidget);
+        expect(find.text(_backupId), findsOneWidget);
+        expect(find.text('pc:7420'), findsOneWidget);
+        expect(shell.devices.endpoints, [shell.devices.local]);
         await add();
+        await tester.enterText(find.byKey(AppKeys.deviceNameField), lan.name);
+        await tester.enterText(find.byKey(AppKeys.deviceUrlField), lan.address);
         await tap(AppKeys.deviceDialogSave);
-        expect(rpc.calls.last, request);
+        expect(rpc.calls[rpc.calls.length - 2], {
+          ...request,
+          'name': lan.name,
+          'address': lan.address,
+        });
+        expect(rpc.calls.last, {'action': 'peer_list'});
         expect(find.byKey(AppKeys.pairingVerified), findsNothing);
         expect(find.byKey(AppKeys.deviceNameField), findsNothing);
+        expect(find.text(_backupId), findsOneWidget);
+        expect(
+          find.text(lan.address),
+          findsNWidgets(2),
+          reason:
+              'Show the address by its own controls, not only as the device title',
+        );
+        expect(find.text(desk.address), findsOneWidget);
+        await tap(AppKeys.deviceRemove(lan.key));
+        expect(rpc.calls.last, {'action': 'peer_remove', 'key': lan.key});
+        expect(find.byKey(AppKeys.deviceRemove(lan.key)), findsNothing);
+        expect(find.text(desk.name), findsOneWidget);
+        expect(find.text(desk.address), findsOneWidget);
+        await add();
+        await tap(AppKeys.deviceDialogSave);
+        expect(rpc.calls.last, {'action': 'peer_list'});
+        expect(find.byKey(AppKeys.deviceNameField), findsNothing);
+        expect(find.text('Could not load the device list.'), findsOneWidget);
+        expect(find.text(desk.address), findsOneWidget);
         await add();
         await tap(AppKeys.deviceSaveLater);
         expect(

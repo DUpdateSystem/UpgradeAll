@@ -555,7 +555,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get devicesBody =>
-      'Pairing is not available yet. You can save and edit device addresses without connecting.';
+      'Saving an address does not connect to the device. Removing an address keeps the pairing.';
 
   @override
   String get addDevice => 'Add device';
@@ -622,6 +622,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get devicePending => 'Unavailable · Pairing pending';
+
+  @override
+  String get devicePaired => 'Paired · Connection unknown';
+
+  @override
+  String get removeDeviceAddress => 'Remove address and keep pairing';
 
   @override
   String get devicePairError =>

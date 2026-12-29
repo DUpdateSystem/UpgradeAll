@@ -17,7 +17,13 @@ class DeviceEndpoint {
 }
 
 /// A local editor key is not a remote identity or a connected endpoint.
-typedef PendingDevice = ({String key, String name, String address});
+typedef DeviceAddress = ({String key, String name, String address});
+typedef StoredDevice = ({
+  String key,
+  String name,
+  String? id,
+  List<DeviceAddress> addresses,
+});
 typedef ReviewPairing =
     Future<List<String>?> Function(LocalGetterRpcClient, PairingPrompt);
 
@@ -27,8 +33,8 @@ class DeviceRegistry extends ChangeNotifier {
 
   final DeviceEndpoint local;
   final List<DeviceEndpoint> endpoints;
-  List<PendingDevice> _pending = const [];
-  List<PendingDevice> get pending => _pending;
+  List<StoredDevice> _stored = const [];
+  List<StoredDevice> get stored => _stored;
   bool _busy = false;
   bool get busy => _busy;
   bool _loadFailed = false;
@@ -68,10 +74,10 @@ class DeviceRegistry extends ChangeNotifier {
     }
     _busy = true;
     notifyListeners();
+    var paired = false;
     try {
-      final result = await client.localSettings(action, params);
-      if (review != null) {
-        if (result['paired'] == true) return true;
+      var result = await client.localSettings(action, params);
+      if (review != null && result['paired'] != true) {
         final prompt = PairingPrompt.fromJson(
           result['pairing'] as Map<String, Object?>,
         );
@@ -84,10 +90,15 @@ class DeviceRegistry extends ChangeNotifier {
             'permissions': choices,
           },
         });
-        if (confirm && reply['paired'] != true) {
+        if (!confirm) return false;
+        if (reply['paired'] != true) {
           throw const FormatException('Pairing was not confirmed');
         }
-        return confirm;
+      }
+      if (review != null && !_disposed) {
+        // A failed list refresh must not invite a second confirmation.
+        paired = true;
+        result = await client.localSettings('peer_list', const {});
       }
       if (_disposed) return false;
       _apply(result);
@@ -103,9 +114,9 @@ class DeviceRegistry extends ChangeNotifier {
       if (!_disposed) _apply(imported);
       return !_disposed;
     } catch (_) {
-      if (legacyHost == null) rethrow;
+      if (legacyHost == null && !paired) rethrow;
       _loadFailed = true;
-      return false;
+      return paired;
     } finally {
       _busy = false;
       if (!_disposed) notifyListeners();
@@ -113,12 +124,27 @@ class DeviceRegistry extends ChangeNotifier {
   }
 
   void _apply(Map<String, Object?> result) {
-    _pending = List.unmodifiable([
+    _stored = List.unmodifiable([
       for (final peer in result['peers'] as List)
         (
           key: peer['key'] as String,
           name: peer['name'] as String,
-          address: (peer['seeds'] as List).singleOrNull as String? ?? '',
+          id: peer['id'] as String?,
+          addresses: List<DeviceAddress>.unmodifiable([
+            if (peer['id'] == null)
+              (
+                key: peer['key'] as String,
+                name: peer['name'] as String,
+                address: (peer['seeds'] as List).singleOrNull as String? ?? '',
+              )
+            else
+              for (final seed in peer['manual'] as List)
+                (
+                  key: seed['key'] as String,
+                  name: seed['name'] as String,
+                  address: seed['address'] as String,
+                ),
+          ]),
         ),
     ]);
   }
