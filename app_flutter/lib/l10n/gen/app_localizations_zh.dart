@@ -431,6 +431,59 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsData => '数据与迁移';
 
   @override
+  String get nodeIdTitle => '本机节点 ID';
+
+  @override
+  String get nodeIdEdit => '查看或更改本机 UUID';
+
+  @override
+  String get nodeIdRandom => '随机生成新 ID';
+
+  @override
+  String get nodeIdConfirm => '确认';
+
+  @override
+  String get nodeIdInvalid => '请输入有效的 UUIDv4，或随机生成新 ID。';
+
+  @override
+  String get nodeIdUnavailable => '无法读取当前 ID。确认新 ID 后将替换原 ID。';
+
+  @override
+  String get nodeIdError => '节点 ID 操作失败，请重试。';
+
+  @override
+  String get nodeIdSaved => '已保存节点 ID。';
+
+  @override
+  String get backupNodeIdNote => '备份默认包含本机节点 ID，还原时可选择是否恢复该 ID。';
+
+  @override
+  String get restoreNodeId => '恢复节点 ID？';
+
+  @override
+  String get restoreNodeIdHelp => '何时需要恢复 ID？';
+
+  @override
+  String get restoreNodeIdUse => '仅在置换旧设备或从备份还原原设备时，才需要恢复旧 ID。';
+
+  @override
+  String get nodeIdWarning => '请勿让两台设备使用相同的 ID，否则会导致不可预测的行为。';
+
+  @override
+  String get restoreBackupTitle => '还原备份？';
+
+  @override
+  String get restoreBackupAction => '还原';
+
+  @override
+  String get restoreBackupBody => '将覆盖本机对应的 Getter 配置文件。备份中没有的文件会保留。';
+
+  @override
+  String restoreBackupFiles(int count) {
+    return '$count 个文件';
+  }
+
+  @override
   String get logs => '日志';
 
   @override

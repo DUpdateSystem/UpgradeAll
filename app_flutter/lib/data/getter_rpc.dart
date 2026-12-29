@@ -33,6 +33,16 @@ abstract interface class GetterRpcClient {
   ]);
 }
 
+/// Only in-process adapters can expose this device's settings.
+abstract interface class LocalGetterRpcClient implements GetterRpcClient {}
+
+extension LocalSettingsRpc on LocalGetterRpcClient {
+  Future<Map<String, Object?>> localSettings(
+    String action, [
+    Map<String, Object?> params = const {},
+  ]) => jsonRpcMap('local.settings', {'action': action, ...params});
+}
+
 extension GetterRpcClientX on GetterRpcClient {
   /// Convenience wrapper for RPC methods that return a JSON object.
   Future<Map<String, Object?>> jsonRpcMap(

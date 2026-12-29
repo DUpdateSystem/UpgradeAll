@@ -1225,17 +1225,13 @@ fn json_rpc(data_dir: &str, request: &str) -> String {
     }
     let data_dir_path = Path::new(trimmed);
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let envelope = serde_json::from_str::<Value>(request).unwrap_or_default();
+        let method = envelope["method"].as_str().unwrap_or_default();
+        if method == "local.settings" {
+            return getter::operations::local_settings::handle_json_rpc(data_dir_path, &envelope);
+        }
         ensure_host_secret_store_registered(data_dir_path);
-        let is_provider_setup = serde_json::from_str::<Value>(request)
-            .ok()
-            .and_then(|value| {
-                value
-                    .get("method")
-                    .and_then(Value::as_str)
-                    .map(str::to_owned)
-            })
-            .is_some_and(|method| method.starts_with("provider.setup."));
-        if is_provider_setup {
+        if method.starts_with("provider.setup.") {
             let host = provider_setup_host_for_data_dir(data_dir_path);
             provider_setup_rpc::handle_json_rpc_with_host(&host, request)
         } else {
@@ -2789,6 +2785,18 @@ return package_version {
         )
         .unwrap();
         stream.write_all(body).unwrap();
+    }
+
+    #[test]
+    fn native_settings_use_the_local_getter_identity() {
+        let temp = tempfile::tempdir().unwrap();
+        let path = temp.path().to_str().unwrap();
+        let request =
+            r#"{"jsonrpc":"2.0","id":42,"method":"local.settings","params":{"action":"node_id"}}"#;
+        let reply: Value = serde_json::from_str(&json_rpc(path, request)).unwrap();
+        assert_eq!(reply["id"], 42);
+        let id = getter::operations::local_settings::local_node_id(temp.path()).unwrap();
+        assert_eq!(reply["result"]["node_id"], id.to_string());
     }
 
     #[test]

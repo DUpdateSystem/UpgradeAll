@@ -444,6 +444,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsData => 'Data & migration';
 
   @override
+  String get nodeIdTitle => 'This device’s node ID';
+
+  @override
+  String get nodeIdEdit => 'View or change the UUID for this device';
+
+  @override
+  String get nodeIdRandom => 'Generate random ID';
+
+  @override
+  String get nodeIdConfirm => 'Confirm';
+
+  @override
+  String get nodeIdInvalid => 'Enter a valid UUIDv4 or generate a random ID.';
+
+  @override
+  String get nodeIdUnavailable =>
+      'Could not read the current ID. Confirm a new ID to replace it.';
+
+  @override
+  String get nodeIdError => 'The node ID operation failed. Try again.';
+
+  @override
+  String get nodeIdSaved => 'Node ID saved.';
+
+  @override
+  String get backupNodeIdNote =>
+      'Backups include this device’s node ID. Restoring the ID is optional.';
+
+  @override
+  String get restoreNodeId => 'Restore node ID?';
+
+  @override
+  String get restoreNodeIdHelp => 'When should I restore the ID?';
+
+  @override
+  String get restoreNodeIdUse =>
+      'Restore the ID only if you are replacing the old device or restoring it from a backup.';
+
+  @override
+  String get nodeIdWarning =>
+      'Do not use the same ID on two devices. This can cause unpredictable behavior.';
+
+  @override
+  String get restoreBackupTitle => 'Restore backup?';
+
+  @override
+  String get restoreBackupAction => 'Restore';
+
+  @override
+  String get restoreBackupBody =>
+      'Matching Getter configuration files will be overwritten. Files not in the backup will be kept.';
+
+  @override
+  String restoreBackupFiles(int count) {
+    return '$count files';
+  }
+
+  @override
   String get logs => 'Logs';
 
   @override

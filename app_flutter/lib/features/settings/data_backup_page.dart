@@ -4,6 +4,7 @@ import '../../app/app_keys.dart';
 import '../../data/backup_bundle.dart';
 import '../../data/data_host_client.dart';
 import '../../data/getter_rpc.dart';
+import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets.dart';
 
 /// Settings → Data: local backup & restore and WebDAV backup & restore
@@ -34,7 +35,7 @@ class _DataBackupPageState extends State<DataBackupPage> {
 
   GetterBackupService? get _service {
     final getter = widget.getter;
-    return getter is GetterRpcClient ? GetterBackupService(getter) : null;
+    return getter is LocalGetterRpcClient ? GetterBackupService(getter) : null;
   }
 
   @override
@@ -97,15 +98,7 @@ class _DataBackupPageState extends State<DataBackupPage> {
       return null;
     }
     try {
-      final bundle = await service.exportBundle();
-      if (bundle.files.isEmpty) {
-        _setStatus(
-          'There is no getter configuration to back up yet.',
-          error: true,
-        );
-        return null;
-      }
-      return bundle;
+      return await service.exportBundle();
     } catch (error) {
       _setStatus('Could not read getter configuration: $error', error: true);
       return null;
@@ -116,21 +109,21 @@ class _DataBackupPageState extends State<DataBackupPage> {
     _start();
     final bundle = await _export();
     if (bundle == null) return;
-    final text = bundle.encode();
+    final text = bundle.content;
     final result = await widget.host.exportBackupDocument(
       content: text,
       suggestedName: backupSuggestedName(),
     );
     final status = result['status'];
     if (status == 'success') {
-      _setStatus('Backup saved (${bundle.files.length} files).');
+      _setStatus('Backup saved (${bundle.fileCount} files).');
     } else if (status == 'cancelled') {
       _setStatus('Export cancelled.');
     } else if (status == 'unavailable') {
       if (!mounted) return;
       setState(() => _busy = false);
       await _showTextDialog(
-        'Backup (${bundle.files.length} files)',
+        'Backup (${bundle.fileCount} files)',
         text,
         note:
             'The system file picker is only available on Android. '
@@ -233,42 +226,92 @@ class _DataBackupPageState extends State<DataBackupPage> {
     await _restoreText(text);
   }
 
-  Future<bool> _confirmRestore(BackupBundle bundle, String source) async {
-    final ok = await showDialog<bool>(
+  Future<void> _showIdHelp() {
+    final l10n = AppLocalizations.of(context);
+    return showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        icon: const Icon(Icons.settings_backup_restore),
-        title: const Text('Restore backup?'),
-        content: Text(
-          '$source contains ${bundle.files.length} files'
-          '${bundle.createdAt == null ? '' : ' (created ${bundle.createdAt})'}.\n\n'
-          'Restoring overwrites the matching getter configuration files on '
-          'this device. Files not in the backup are kept.',
-        ),
-        actions: <Widget>[
+        scrollable: true,
+        title: Text(l10n.restoreNodeIdHelp),
+        content: Text('${l10n.restoreNodeIdUse}\n${l10n.nodeIdWarning}'),
+        actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            key: AppKeys.backupRestoreConfirm,
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Restore'),
+            onPressed: () => Navigator.pop(context),
+            child: Text(MaterialLocalizations.of(context).closeButtonLabel),
           ),
         ],
       ),
     );
-    return ok == true;
   }
 
-  Future<void> _restoreText(String text, {String source = 'The backup'}) async {
-    final BackupBundle bundle;
-    try {
-      bundle = parseBackupBundle(text);
-    } on BackupValidationException catch (error) {
-      _setStatus(error.message, error: true);
-      return;
-    }
+  // null cancels the whole restore; false restores configuration only.
+  Future<bool?> _confirmRestore(BackupPreview preview, String? source) {
+    final l10n = AppLocalizations.of(context);
+    var restoreId = false;
+    return showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        icon: const Icon(Icons.settings_backup_restore),
+        title: Text(l10n.restoreBackupTitle),
+        content: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (source != null) Text(source),
+            Text(
+              [
+                l10n.restoreBackupFiles(preview.fileCount),
+                ?preview.createdAt,
+              ].join(' · '),
+            ),
+            const SizedBox(height: 12),
+            Text(l10n.restoreBackupBody),
+            if (preview.nodeId case final id?) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: StatefulBuilder(
+                      builder: (context, setChoice) => CheckboxListTile(
+                        key: AppKeys.restoreNodeId,
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        value: restoreId,
+                        onChanged: (value) =>
+                            setChoice(() => restoreId = value == true),
+                        title: Text(l10n.restoreNodeId),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    key: AppKeys.restoreNodeIdHelp,
+                    tooltip: l10n.restoreNodeIdHelp,
+                    icon: const Icon(Icons.help_outline),
+                    onPressed: _showIdHelp,
+                  ),
+                ],
+              ),
+              Text(id),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            key: AppKeys.backupRestoreConfirm,
+            onPressed: () => Navigator.pop(context, restoreId),
+            child: Text(l10n.restoreBackupAction),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _restoreText(String text, {String? source}) async {
     final service = _service;
     if (service == null) {
       _setStatus(
@@ -277,15 +320,27 @@ class _DataBackupPageState extends State<DataBackupPage> {
       );
       return;
     }
-    if (!mounted) return;
-    setState(() => _busy = false);
-    if (!await _confirmRestore(bundle, source)) {
-      _setStatus('Restore cancelled.');
+    final RestoreReport report;
+    try {
+      final preview = await service.previewBundle(text);
+      if (!mounted) return;
+      setState(() => _busy = false);
+      final restoreId = await _confirmRestore(preview, source);
+      if (!mounted) return;
+      if (restoreId == null) {
+        _setStatus('Restore cancelled.');
+        return;
+      }
+      _start();
+      report = await service.restoreBundle(text, restoreId: restoreId);
+    } catch (error) {
+      _setStatus(
+        error is GetterRpcException ? error.message : '$error',
+        error: true,
+      );
       return;
     }
-    _start();
-    final report = await service.restoreBundle(bundle);
-    if (report.ok) {
+    if (report.failed.isEmpty) {
       _setStatus('Restored ${report.restored.length} files.');
     } else {
       final details = report.failed.entries
@@ -365,10 +420,10 @@ class _DataBackupPageState extends State<DataBackupPage> {
     if (!await _saveWebDav()) return;
     final bundle = await _export();
     if (bundle == null) return;
-    final result = await widget.host.webdavUpload(content: bundle.encode());
+    final result = await widget.host.webdavUpload(content: bundle.content);
     if (result['ok'] == true) {
       _setStatus(
-        _message(result, 'Backup uploaded (${bundle.files.length} files).'),
+        _message(result, 'Backup uploaded (${bundle.fileCount} files).'),
       );
     } else {
       _setStatus(_message(result, 'WebDAV upload failed.'), error: true);
@@ -383,10 +438,10 @@ class _DataBackupPageState extends State<DataBackupPage> {
       _setStatus(_message(result, 'WebDAV download failed.'), error: true);
       return;
     }
-    if (mounted) setState(() => _busy = false);
+    if (!mounted) return;
     await _restoreText(
       result['content'] as String,
-      source: 'The WebDAV backup ${filename ?? _webdav.filename}',
+      source: 'WebDAV · ${filename ?? _webdav.filename}',
     );
   }
 
@@ -455,6 +510,10 @@ class _DataBackupPageState extends State<DataBackupPage> {
                   ),
                 ),
               const SectionHeader('Local backup'),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Text(AppLocalizations.of(context).backupNodeIdNote),
+              ),
               const Padding(
                 padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: Text(

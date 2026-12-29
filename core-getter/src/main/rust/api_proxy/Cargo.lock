@@ -719,6 +719,7 @@ dependencies = [
  "subtle",
  "thiserror 2.0.24",
  "ureq",
+ "uuid",
  "which",
  "x509-cert",
  "zip",
@@ -2065,6 +2066,12 @@ name = "utf8-zero"
 version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b8c0a043c9540bae7c578c88f91dda8bd82e59ae27c21baca69c8b191aaf5a6e"
+
+[[package]]
+name = "uuid"
+version = "1.30.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "22fba122fa19a06b197404c06a270ca3f71336b6be37e3caacbb1f8060bd844b"
 
 [[package]]
 name = "vcpkg"

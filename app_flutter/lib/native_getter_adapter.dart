@@ -16,7 +16,7 @@ int _nextJsonRpcId = 1;
 /// but does not scan PackageManager, resolve repositories, evaluate Lua, or make
 /// autogen/update/runtime decisions.
 class MethodChannelGetterAdapter extends FakeGetterAdapter
-    implements GetterRpcClient, RuntimeOperationInvoker {
+    implements LocalGetterRpcClient, RuntimeOperationInvoker {
   // Keep public parameter names stable for tests and injected bridges.
   const MethodChannelGetterAdapter({
     MethodChannel channel = const MethodChannel(

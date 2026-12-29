@@ -11,4 +11,9 @@
     <exclude domain="database" path="app_metadata_database.db-shm" />
     <exclude domain="database" path="app_metadata_database.db-journal" />
     <exclude domain="file" path="getter-imports/legacy-room" />
+    <exclude domain="file" path="getter/var/lib/getter/peer" />
+    <exclude domain="file" path="getter/cache.db" />
+    <exclude domain="file" path="getter/cache.db-journal" />
+    <exclude domain="file" path="getter/cache.db-wal" />
+    <exclude domain="file" path="getter/cache.db-shm" />
 </full-backup-content>

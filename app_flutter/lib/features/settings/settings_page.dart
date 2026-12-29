@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/app_keys.dart';
 import '../../app/app_settings.dart';
 import '../../app/services.dart';
+import '../../data/data_host_client.dart';
+import '../../data/getter_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
@@ -14,9 +16,9 @@ import '../onboarding/migration_page.dart';
 import '../sources/sources_page.dart';
 import 'background_settings_section.dart';
 import 'data_backup_page.dart';
-import '../../data/data_host_client.dart';
 import 'installation_settings_section.dart';
 import 'logs_page.dart';
+import 'node_id_dialog.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -154,6 +156,24 @@ class SettingsPage extends StatelessWidget {
                 },
               ),
               SectionHeader(l10n.settingsData),
+              if (services.getter case final LocalGetterRpcClient local)
+                ListTile(
+                  key: AppKeys.nodeIdTile,
+                  leading: narrow ? null : const Icon(Icons.fingerprint),
+                  title: Text(l10n.nodeIdTitle),
+                  subtitle: Text(l10n.nodeIdEdit),
+                  onTap: () async {
+                    final saved = await showDialog<bool>(
+                      context: context,
+                      builder: (_) => NodeIdDialog(getter: local),
+                    );
+                    if (saved == true && context.mounted) {
+                      ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(SnackBar(content: Text(l10n.nodeIdSaved)));
+                    }
+                  },
+                ),
               ListTile(
                 key: AppKeys.openBackup,
                 leading: narrow

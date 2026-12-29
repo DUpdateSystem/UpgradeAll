@@ -840,6 +840,108 @@ abstract class AppLocalizations {
   /// **'Data & migration'**
   String get settingsData;
 
+  /// No description provided for @nodeIdTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This device’s node ID'**
+  String get nodeIdTitle;
+
+  /// No description provided for @nodeIdEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'View or change the UUID for this device'**
+  String get nodeIdEdit;
+
+  /// No description provided for @nodeIdRandom.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate random ID'**
+  String get nodeIdRandom;
+
+  /// No description provided for @nodeIdConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get nodeIdConfirm;
+
+  /// No description provided for @nodeIdInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid UUIDv4 or generate a random ID.'**
+  String get nodeIdInvalid;
+
+  /// No description provided for @nodeIdUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the current ID. Confirm a new ID to replace it.'**
+  String get nodeIdUnavailable;
+
+  /// No description provided for @nodeIdError.
+  ///
+  /// In en, this message translates to:
+  /// **'The node ID operation failed. Try again.'**
+  String get nodeIdError;
+
+  /// No description provided for @nodeIdSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Node ID saved.'**
+  String get nodeIdSaved;
+
+  /// No description provided for @backupNodeIdNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups include this device’s node ID. Restoring the ID is optional.'**
+  String get backupNodeIdNote;
+
+  /// No description provided for @restoreNodeId.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore node ID?'**
+  String get restoreNodeId;
+
+  /// No description provided for @restoreNodeIdHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'When should I restore the ID?'**
+  String get restoreNodeIdHelp;
+
+  /// No description provided for @restoreNodeIdUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore the ID only if you are replacing the old device or restoring it from a backup.'**
+  String get restoreNodeIdUse;
+
+  /// No description provided for @nodeIdWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not use the same ID on two devices. This can cause unpredictable behavior.'**
+  String get nodeIdWarning;
+
+  /// No description provided for @restoreBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore backup?'**
+  String get restoreBackupTitle;
+
+  /// No description provided for @restoreBackupAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restoreBackupAction;
+
+  /// No description provided for @restoreBackupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Matching Getter configuration files will be overwritten. Files not in the backup will be kept.'**
+  String get restoreBackupBody;
+
+  /// No description provided for @restoreBackupFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} files'**
+  String restoreBackupFiles(int count);
+
   /// No description provided for @logs.
   ///
   /// In en, this message translates to:
