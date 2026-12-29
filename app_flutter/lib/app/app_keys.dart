@@ -284,6 +284,14 @@ class AppKeys {
   static const authorizeAndUpdate = ValueKey<String>(
     'action.authorize_and_update',
   );
+  static const authorizeAttention = ValueKey<String>(
+    'action.authorize_attention',
+  );
+  static const detailAuthorizePermission = ValueKey<String>(
+    'action.detail_authorize_permission',
+  );
+  static ValueKey<String> authorizePermission(String packageId) =>
+      ValueKey<String>('action.authorize_permission.$packageId');
   static const grantBuiltinSources = ValueKey<String>(
     'action.grant_builtin_sources',
   );

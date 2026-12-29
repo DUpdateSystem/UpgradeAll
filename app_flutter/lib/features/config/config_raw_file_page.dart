@@ -9,6 +9,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets.dart';
 import 'config_code_editor.dart';
 import 'config_widgets.dart';
+import '../../shared/window_size.dart';
 
 /// Builder hook allowing callers or tests to substitute a custom editor body
 /// while keeping loading, `base_hash` conflict handling, and Save orchestration.
@@ -271,117 +272,119 @@ class _ConfigRawFilePageState extends State<ConfigRawFilePage> {
             ),
         ],
       ),
-      body: _loading
-          ? const StateView.loading()
-          : _file == null
-          ? StateView(
-              icon: Icons.error_outline,
-              title: l10n.configLoadFailed(_error ?? ''),
-              action: FilledButton.tonal(
-                onPressed: _load,
-                child: Text(l10n.configReload),
-              ),
-            )
-          : ReadableWidth(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: <Widget>[
-                        ConfigModeBadge(mode: _file!.mode),
-                        if (readonly)
+      body: SafeSystemInsets(
+        child: _loading
+            ? const StateView.loading()
+            : _file == null
+            ? StateView(
+                icon: Icons.error_outline,
+                title: l10n.configLoadFailed(_error ?? ''),
+                action: FilledButton.tonal(
+                  onPressed: _load,
+                  child: Text(l10n.configReload),
+                ),
+              )
+            : ReadableWidth(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: <Widget>[
+                          ConfigModeBadge(mode: _file!.mode),
+                          if (readonly)
+                            StatusBadge(
+                              label: l10n.configReadonly,
+                              tone: StatusTone.neutral,
+                              icon: Icons.lock_outline,
+                            ),
                           StatusBadge(
-                            label: l10n.configReadonly,
+                            label: _file!.kind,
                             tone: StatusTone.neutral,
-                            icon: Icons.lock_outline,
                           ),
+                        ],
+                      ),
+                      if (_hasConflict) ...<Widget>[
+                        const SizedBox(height: 10),
+                        ConfigConflictBanner(onReload: _load),
+                      ],
+                      if (_error != null && _diagnostics.isEmpty) ...<Widget>[
+                        const SizedBox(height: 10),
                         StatusBadge(
-                          label: _file!.kind,
-                          tone: StatusTone.neutral,
+                          label: _error!,
+                          tone: StatusTone.error,
+                          icon: Icons.error_outline,
                         ),
                       ],
-                    ),
-                    if (_hasConflict) ...<Widget>[
                       const SizedBox(height: 10),
-                      ConfigConflictBanner(onReload: _load),
-                    ],
-                    if (_error != null && _diagnostics.isEmpty) ...<Widget>[
-                      const SizedBox(height: 10),
-                      StatusBadge(
-                        label: _error!,
-                        tone: StatusTone.error,
-                        icon: Icons.error_outline,
+                      Expanded(
+                        child: usingCustomBuilder
+                            ? widget.editorBuilder!(
+                                context,
+                                controller: _controller,
+                                readOnly: readonly,
+                                diagnostics: _diagnostics,
+                              )
+                            : ConfigCodeEditor(
+                                controller: _controller,
+                                path: widget.path,
+                                kind: _file!.kind,
+                                readOnly: readonly,
+                                diagnostics: _diagnostics,
+                                onUserEdited: _onUserEdited,
+                                onRequestDiagnostics: _editorRpcSupported
+                                    ? () => unawaited(_runDiagnostics())
+                                    : null,
+                                onRequestComplete: _editorRpcSupported
+                                    ? _requestComplete
+                                    : null,
+                                onRequestHover: _editorRpcSupported
+                                    ? _requestHover
+                                    : null,
+                              ),
                       ),
-                    ],
-                    const SizedBox(height: 10),
-                    Expanded(
-                      child: usingCustomBuilder
-                          ? widget.editorBuilder!(
-                              context,
-                              controller: _controller,
-                              readOnly: readonly,
-                              diagnostics: _diagnostics,
-                            )
-                          : ConfigCodeEditor(
-                              controller: _controller,
-                              path: widget.path,
-                              kind: _file!.kind,
-                              readOnly: readonly,
-                              diagnostics: _diagnostics,
-                              onUserEdited: _onUserEdited,
-                              onRequestDiagnostics: _editorRpcSupported
-                                  ? () => unawaited(_runDiagnostics())
-                                  : null,
-                              onRequestComplete: _editorRpcSupported
-                                  ? _requestComplete
-                                  : null,
-                              onRequestHover: _editorRpcSupported
-                                  ? _requestHover
-                                  : null,
-                            ),
-                    ),
-                    if (usingCustomBuilder &&
-                        _diagnostics.isNotEmpty) ...<Widget>[
-                      const SizedBox(height: 12),
-                      Text(
-                        l10n.configValidationErrors,
-                        style: theme.textTheme.titleSmall,
-                      ),
-                      const SizedBox(height: 4),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxHeight: 120),
-                        child: ListView(
-                          shrinkWrap: true,
-                          children: <Widget>[
-                            for (final d in _diagnostics)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 2,
-                                ),
-                                child: Text(
-                                  'L${d.line}:${d.column} [${d.severity.wire}] ${d.messageI18n}',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    fontFamily: 'monospace',
-                                    color:
-                                        d.severity ==
-                                            ConfigDiagnosticSeverity.error
-                                        ? scheme.error
-                                        : scheme.tertiary,
+                      if (usingCustomBuilder &&
+                          _diagnostics.isNotEmpty) ...<Widget>[
+                        const SizedBox(height: 12),
+                        Text(
+                          l10n.configValidationErrors,
+                          style: theme.textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 4),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxHeight: 120),
+                          child: ListView(
+                            shrinkWrap: true,
+                            children: <Widget>[
+                              for (final d in _diagnostics)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 2,
+                                  ),
+                                  child: Text(
+                                    'L${d.line}:${d.column} [${d.severity.wire}] ${d.messageI18n}',
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      fontFamily: 'monospace',
+                                      color:
+                                          d.severity ==
+                                              ConfigDiagnosticSeverity.error
+                                          ? scheme.error
+                                          : scheme.tertiary,
+                                    ),
                                   ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
-            ),
+      ),
     );
   }
 }

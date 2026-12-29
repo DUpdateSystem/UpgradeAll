@@ -98,111 +98,117 @@ class _AddPackagePageState extends State<AddPackagePage> {
     return Scaffold(
       key: AppKeys.addPackageRoute,
       appBar: AppBar(title: Text(l10n.addPackage)),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
-          child: ListView(
-            padding: EdgeInsets.all(narrow ? 4 : 16),
-            children: <Widget>[
-              TextField(
-                key: AppKeys.addPackageInput,
-                controller: _controller,
-                autofocus: true,
-                keyboardType: TextInputType.url,
-                decoration: InputDecoration(
-                  labelText: l10n.addPackageInputLabel,
-                  hintText: l10n.addPackageInputHint,
-                  prefixIcon: narrow ? null : const Icon(Icons.link),
-                  suffixIcon: _controller.text.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: MaterialLocalizations.of(
-                            context,
-                          ).deleteButtonTooltip,
-                          icon: const Icon(Icons.clear),
-                          onPressed: () => setState(() {
-                            _controller.clear();
-                            _resolution = null;
-                          }),
-                        ),
-                ),
-                onChanged: (value) =>
-                    setState(() => _resolution = guessPackageInput(value)),
-              ),
-              const SizedBox(height: 12),
-              if (_controller.text.trim().isNotEmpty)
-                Card(
-                  key: AppKeys.addPackageDetected,
-                  color: resolution == null
-                      ? scheme.surfaceContainerHighest
-                      : scheme.secondaryContainer,
-                  child: ListTile(
-                    leading: narrow
+      body: SafeSystemInsets(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: ListView(
+              padding: EdgeInsets.all(narrow ? 4 : 16),
+              children: <Widget>[
+                TextField(
+                  key: AppKeys.addPackageInput,
+                  controller: _controller,
+                  autofocus: true,
+                  keyboardType: TextInputType.url,
+                  decoration: InputDecoration(
+                    labelText: l10n.addPackageInputLabel,
+                    hintText: l10n.addPackageInputHint,
+                    prefixIcon: narrow ? null : const Icon(Icons.link),
+                    suffixIcon: _controller.text.isEmpty
                         ? null
-                        : Icon(
-                            resolution == null
-                                ? Icons.help_outline
-                                : Icons.check_circle_outline,
+                        : IconButton(
+                            tooltip: MaterialLocalizations.of(
+                              context,
+                            ).deleteButtonTooltip,
+                            icon: const Icon(Icons.clear),
+                            onPressed: () => setState(() {
+                              _controller.clear();
+                              _resolution = null;
+                            }),
                           ),
-                    title: Text(
-                      resolution == null
-                          ? l10n.addPackageUnknown
-                          : l10n.addPackageDetected(resolution.providerName),
+                  ),
+                  onChanged: (value) =>
+                      setState(() => _resolution = guessPackageInput(value)),
+                ),
+                const SizedBox(height: 12),
+                if (_controller.text.trim().isNotEmpty)
+                  Card(
+                    key: AppKeys.addPackageDetected,
+                    color: resolution == null
+                        ? scheme.surfaceContainerHighest
+                        : scheme.secondaryContainer,
+                    child: ListTile(
+                      leading: narrow
+                          ? null
+                          : Icon(
+                              resolution == null
+                                  ? Icons.help_outline
+                                  : Icons.check_circle_outline,
+                            ),
+                      title: Text(
+                        resolution == null
+                            ? l10n.addPackageUnknown
+                            : l10n.addPackageDetected(resolution.providerName),
+                      ),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            resolution?.packageId ??
+                                l10n.apiMissingBody('package.resolve_input'),
+                          ),
+                          if (narrow) ?next,
+                        ],
+                      ),
+                      trailing: narrow ? null : next,
                     ),
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          resolution?.packageId ??
-                              l10n.apiMissingBody('package.resolve_input'),
-                        ),
-                        if (narrow) ?next,
-                      ],
-                    ),
-                    trailing: narrow ? null : next,
+                  ),
+                SectionHeader(l10n.addPackageOtherWays),
+                Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    children: <Widget>[
+                      ListTile(
+                        key: AppKeys.addPackageDiscover,
+                        leading: narrow
+                            ? null
+                            : const Icon(Icons.travel_explore),
+                        title: Text(l10n.discoverBrowse),
+                        subtitle: Text(l10n.discoverBrowseBody),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => openDiscoverPage(context),
+                      ),
+                      const Divider(height: 1, indent: 56),
+                      ListTile(
+                        leading: narrow
+                            ? null
+                            : const Icon(Icons.phone_android),
+                        title: Text(l10n.addScanInstalled),
+                        subtitle: Text(l10n.addScanInstalledBody),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: _openAutogen,
+                      ),
+                      const Divider(height: 1, indent: 56),
+                      ListTile(
+                        leading: narrow ? null : const Icon(Icons.code),
+                        title: Text(l10n.addFromGithub),
+                        subtitle: Text(l10n.addFromGithubBody),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: _openAutogen,
+                      ),
+                      const Divider(height: 1, indent: 56),
+                      ListTile(
+                        leading: narrow ? null : const Icon(Icons.move_down),
+                        title: Text(l10n.importLegacy),
+                        subtitle: Text(l10n.importLegacyBody),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: _openMigration,
+                      ),
+                    ],
                   ),
                 ),
-              SectionHeader(l10n.addPackageOtherWays),
-              Card(
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  children: <Widget>[
-                    ListTile(
-                      key: AppKeys.addPackageDiscover,
-                      leading: narrow ? null : const Icon(Icons.travel_explore),
-                      title: Text(l10n.discoverBrowse),
-                      subtitle: Text(l10n.discoverBrowseBody),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => openDiscoverPage(context),
-                    ),
-                    const Divider(height: 1, indent: 56),
-                    ListTile(
-                      leading: narrow ? null : const Icon(Icons.phone_android),
-                      title: Text(l10n.addScanInstalled),
-                      subtitle: Text(l10n.addScanInstalledBody),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: _openAutogen,
-                    ),
-                    const Divider(height: 1, indent: 56),
-                    ListTile(
-                      leading: narrow ? null : const Icon(Icons.code),
-                      title: Text(l10n.addFromGithub),
-                      subtitle: Text(l10n.addFromGithubBody),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: _openAutogen,
-                    ),
-                    const Divider(height: 1, indent: 56),
-                    ListTile(
-                      leading: narrow ? null : const Icon(Icons.move_down),
-                      title: Text(l10n.importLegacy),
-                      subtitle: Text(l10n.importLegacyBody),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: _openMigration,
-                    ),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

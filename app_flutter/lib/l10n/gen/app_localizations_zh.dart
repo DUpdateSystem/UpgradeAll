@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1395,4 +1396,63 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get setupReviewPermissions => '查看权限';
+
+  @override
+  String get authorizePermission => '授权';
+
+  @override
+  String get permissionNameNetwork => '网络访问权限';
+
+  @override
+  String permissionNameNetworkHost(String host) {
+    return '访问 $host 的网络权限';
+  }
+
+  @override
+  String permissionNameSource(String source) {
+    return '使用源 $source 的权限';
+  }
+
+  @override
+  String permissionNameBridge(String bridge) {
+    return '使用 $bridge 桥接的权限';
+  }
+
+  @override
+  String permissionNameOther(String id) {
+    return '权限 $id';
+  }
+
+  @override
+  String get permissionRequiredNetwork => '需要授予网络访问权限';
+
+  @override
+  String permissionRequiredNamed(String names) {
+    return '需要授予权限：$names';
+  }
+
+  @override
+  String get permissionRequiredGeneric => '需要授予权限';
+
+  @override
+  String permissionRequiredTapToAuthorize(String summary) {
+    return '$summary，点击“授权”';
+  }
+
+  @override
+  String get permissionRequiredCodeLabel => '等待你的授权';
+
+  @override
+  String get permissionRequiredDetailBody => '授予缺少的权限之前无法检查该软件包。确认之后才会授予。';
+
+  @override
+  String get authorizeAttention => '授权';
+
+  @override
+  String get summaryNeedsIntervention => '需要干预';
+
+  @override
+  String summaryNeedsAttentionBody(int count) {
+    return '$count 个软件包需要处理';
+  }
 }

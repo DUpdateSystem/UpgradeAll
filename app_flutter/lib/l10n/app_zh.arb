@@ -451,5 +451,20 @@
   "setupPermissionsGranted": "权限已授予",
   "setupPermissionsPending": "{count} 项权限待授予",
   "@setupPermissionsPending": {"placeholders": {"count": {"type": "int"}}},
-  "setupReviewPermissions": "查看权限"
+  "setupReviewPermissions": "查看权限",
+  "authorizePermission": "授权",
+  "permissionNameNetwork": "网络访问权限",
+  "permissionNameNetworkHost": "访问 {host} 的网络权限",
+  "permissionNameSource": "使用源 {source} 的权限",
+  "permissionNameBridge": "使用 {bridge} 桥接的权限",
+  "permissionNameOther": "权限 {id}",
+  "permissionRequiredNetwork": "需要授予网络访问权限",
+  "permissionRequiredNamed": "需要授予权限：{names}",
+  "permissionRequiredGeneric": "需要授予权限",
+  "permissionRequiredTapToAuthorize": "{summary}，点击“授权”",
+  "permissionRequiredCodeLabel": "等待你的授权",
+  "permissionRequiredDetailBody": "授予缺少的权限之前无法检查该软件包。确认之后才会授予。",
+  "authorizeAttention": "授权",
+  "summaryNeedsIntervention": "需要干预",
+  "summaryNeedsAttentionBody": "{count} 个软件包需要处理"
 }

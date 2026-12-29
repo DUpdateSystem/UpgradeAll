@@ -10,6 +10,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../shared/download_speed_estimator.dart';
 import '../../shared/expressive_progress.dart';
 import '../../shared/package_display.dart';
+import '../../shared/permission_required.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
 import 'tracking_options.dart';
@@ -31,7 +32,7 @@ class PackageDetailPage extends StatelessWidget {
     return Scaffold(
       key: AppKeys.appDetailRoute,
       appBar: AppBar(title: Text(app.name)),
-      body: PackageDetailView(app: app),
+      body: SafeSystemInsets(child: PackageDetailView(app: app)),
     );
   }
 }
@@ -62,6 +63,10 @@ class _PackageDetailViewState extends State<PackageDetailView> {
   String? _localPin;
   bool _pinOverridden = false;
 
+  /// Snapshot copy reloaded after the user grants a missing permission.
+  AppSummary? _refreshedApp;
+  bool _authorizing = false;
+
   String? get _pin => _pinOverridden ? _localPin : widget.app.pinVersion;
 
   PackageInsightSource? get _insightSource {
@@ -84,7 +89,43 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       _status = null;
       _error = null;
       _pinOverridden = false;
+      _refreshedApp = null;
       _insight = _insightSource?.loadPackageInsight(widget.app.id);
+    }
+  }
+
+  Future<void> _authorizePermissions(AppSummary app, List<String> ids) async {
+    if (_authorizing) return;
+    final getter = AppServices.of(context).getter;
+    final granted = await authorizeMissingPermissions(
+      context,
+      pendingGrantsForPermissionIds(
+        ids,
+        sectionId: app.id,
+        sectionTitle: app.name,
+      ),
+    );
+    if (!granted || !mounted) return;
+    setState(() => _authorizing = true);
+    try {
+      final snapshot = await getter.loadSnapshot();
+      if (!mounted) return;
+      for (final candidate in snapshot.apps) {
+        if (candidate.id == widget.app.id) {
+          setState(() {
+            _refreshedApp = candidate;
+            _error = null;
+          });
+          break;
+        }
+      }
+      if (mounted) {
+        setState(() => _insight = _insightSource?.loadPackageInsight(app.id));
+      }
+    } catch (_) {
+      // The shell snapshot was already reloaded; keep showing the last copy.
+    } finally {
+      if (mounted) setState(() => _authorizing = false);
     }
   }
 
@@ -135,6 +176,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       );
       next = await showDialog<String>(
         context: context,
+        useSafeArea: false,
         builder: (context) => windowDialog(
           context,
           icon: const Icon(Icons.push_pin_outlined),
@@ -176,8 +218,9 @@ class _PackageDetailViewState extends State<PackageDetailView> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final app = widget.app;
+    final app = _refreshedApp ?? widget.app;
     final getter = AppServices.of(context).getter;
+    final missingPermissions = permissionRequiredIdsOfApp(app);
     final pinWriter = getter is TrackedPackagePolicyWriter
         ? getter as TrackedPackagePolicyWriter
         : null;
@@ -330,7 +373,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                 child: Text(
                   key: AppKeys.updateCheckError,
-                  _error!,
+                  humanizePermissionRequiredText(_error!, l10n),
                   style: TextStyle(color: scheme.error),
                 ),
               ),
@@ -364,7 +407,72 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                 ),
               ),
             ),
-            if (app.hasFreeNetworkWarning)
+            if (missingPermissions != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Card(
+                  color: scheme.tertiaryContainer,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            if (!narrow) ...<Widget>[
+                              Icon(
+                                Icons.shield_outlined,
+                                color: scheme.onTertiaryContainer,
+                              ),
+                              const SizedBox(width: 16),
+                            ],
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    permissionRequiredSummary(
+                                      missingPermissions,
+                                      l10n,
+                                    ),
+                                    style: theme.textTheme.titleMedium
+                                        ?.copyWith(
+                                          color: scheme.onTertiaryContainer,
+                                        ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    l10n.permissionRequiredDetailBody,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: scheme.onTertiaryContainer,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: FilledButton.icon(
+                            key: AppKeys.detailAuthorizePermission,
+                            onPressed: _authorizing
+                                ? null
+                                : () => _authorizePermissions(
+                                    app,
+                                    missingPermissions,
+                                  ),
+                            icon: const Icon(Icons.shield_outlined),
+                            label: Text(l10n.authorizePermission),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              )
+            else if (app.hasFreeNetworkWarning)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 child: Card(
@@ -384,8 +492,20 @@ class _PackageDetailViewState extends State<PackageDetailView> {
               for (final diagnostic in app.diagnostics)
                 ListTile(
                   leading: Icon(Icons.warning_amber, color: scheme.error),
-                  title: Text(diagnostic.message),
-                  subtitle: Text(diagnostic.code),
+                  title: Text(diagnosticDisplayMessage(diagnostic, l10n)),
+                  subtitle: Text(diagnosticDisplayCode(diagnostic, l10n)),
+                  trailing:
+                      missingPermissions != null &&
+                          isPermissionRequiredDiagnostic(diagnostic)
+                      ? AuthorizePermissionButton(
+                          onPressed: _authorizing
+                              ? null
+                              : () => _authorizePermissions(
+                                  app,
+                                  missingPermissions,
+                                ),
+                        )
+                      : null,
                 ),
             ],
             TrackingOptionsSection(
