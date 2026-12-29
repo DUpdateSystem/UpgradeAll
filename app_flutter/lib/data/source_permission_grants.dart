@@ -19,6 +19,26 @@ import 'proposed_getter_api.dart';
 /// Script permission id getter validates on package metadata.
 abstract final class SourcePermissionIds {
   static const network = 'allow_free_network';
+  static const requiredPrefix = 'getter.permission_required:';
+}
+
+/// Extracts missing permission ids from a getter `permission_required`
+/// diagnostic or exception string, or returns null when absent.
+List<String>? parsePermissionRequiredIds(String? text) {
+  if (text == null) return null;
+  final start = text.indexOf(SourcePermissionIds.requiredPrefix);
+  if (start < 0) return null;
+  final rest = text.substring(
+    start + SourcePermissionIds.requiredPrefix.length,
+  );
+  final end = rest.indexOf(RegExp(r'''[\s"')]'''));
+  final raw = end < 0 ? rest : rest.substring(0, end);
+  final ids = raw
+      .split(',')
+      .map((id) => id.trim())
+      .where((id) => id.isNotEmpty)
+      .toList(growable: false);
+  return ids;
 }
 
 /// One permission entry returned by getter's `permissions.list` RPC.
@@ -281,6 +301,80 @@ class SourcePermissionGrantStore extends ChangeNotifier {
       }
     }
     return lines;
+  }
+
+  /// Every ungranted permission needed by [packageId], collected into one
+  /// deduplicated list for a single ADR-0015 confirmation sheet.
+  List<PendingGrant> pendingGrantsForPackage({
+    required String packageId,
+    required String packageName,
+    bool hasFreeNetworkWarning = false,
+    Iterable<String> diagnosticMessages = const <String>[],
+    Iterable<String> extraRequiredIds = const <String>[],
+    Iterable<String> sourceIds = const <String>[],
+  }) {
+    final ids = <String>[];
+    void addId(String id) {
+      final trimmed = id.trim();
+      if (trimmed.isEmpty) return;
+      if (isPermissionGranted(trimmed)) return;
+      if (!ids.contains(trimmed)) ids.add(trimmed);
+    }
+
+    for (final message in diagnosticMessages) {
+      final parsed = parsePermissionRequiredIds(message);
+      if (parsed != null) {
+        for (final id in parsed) {
+          addId(id);
+        }
+      }
+    }
+    for (final id in extraRequiredIds) {
+      addId(id);
+    }
+    if (hasFreeNetworkWarning) {
+      addId(SourcePermissionIds.network);
+    }
+
+    // Match permissions attached to this package in permissions.list subjects.
+    final scriptPrefix = 'script:$packageId:';
+    final packageSubject = 'package:$packageId';
+    for (final record in _statuses) {
+      if (record.granted || !record.requested) continue;
+      final matchesSubject = record.subjects.any(
+        (s) => s == packageSubject || s.startsWith(scriptPrefix),
+      );
+      if (matchesSubject) addId(record.id);
+    }
+
+    // Match source profiles referenced explicitly or by package id segments
+    // (e.g. android/github/2dust/v2rayNG/... -> github).
+    final matchedSources = <String>{
+      for (final s in sourceIds) s.toLowerCase(),
+    };
+    for (final segment in packageId.toLowerCase().split('/')) {
+      if (segment.isEmpty) continue;
+      matchedSources.add(segment);
+      if (segment == 'f-droid') matchedSources.add('fdroid');
+      if (segment == 'google-play') matchedSources.add('google_play');
+    }
+    for (final profile in _profiles) {
+      final profileId = profile.id.toLowerCase();
+      if (matchedSources.contains(profileId)) {
+        for (final id in profile.pending(this)) {
+          addId(id);
+        }
+      }
+    }
+
+    return <PendingGrant>[
+      for (final id in ids)
+        PendingGrant(
+          sectionId: packageId,
+          sectionTitle: packageName,
+          permissionId: id,
+        ),
+    ];
   }
 
   /// Grants one permission id (source, script, install or hook).

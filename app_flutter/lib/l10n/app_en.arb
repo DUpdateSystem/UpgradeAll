@@ -615,5 +615,9 @@
   "installerRootName": "Root",
   "permissionBannerTapHint": "Tap to allow",
   "permissionBannerGranted": "Internet access allowed",
-  "permissionBannerManage": "Tap to manage permissions"
+  "permissionBannerManage": "Tap to manage permissions",
+  "permissionsRequiredCount": "{count} permissions required",
+  "@permissionsRequiredCount": {"placeholders": {"count": {"type": "int"}}},
+  "detailPermissionCheckError": "Permissions required before checking: {permissions}. Tap the banner below to allow.",
+  "@detailPermissionCheckError": {"placeholders": {"permissions": {"type": "String"}}}
 }

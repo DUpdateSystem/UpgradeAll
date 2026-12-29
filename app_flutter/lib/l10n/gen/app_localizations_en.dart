@@ -1563,4 +1563,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permissionBannerManage => 'Tap to manage permissions';
+
+  @override
+  String permissionsRequiredCount(int count) {
+    return '$count permissions required';
+  }
+
+  @override
+  String detailPermissionCheckError(String permissions) {
+    return 'Permissions required before checking: $permissions. Tap the banner below to allow.';
+  }
 }

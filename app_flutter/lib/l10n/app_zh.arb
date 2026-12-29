@@ -488,5 +488,9 @@
   "installerRootName": "Root",
   "permissionBannerTapHint": "点按以允许",
   "permissionBannerGranted": "已允许联网",
-  "permissionBannerManage": "点按以管理权限"
+  "permissionBannerManage": "点按以管理权限",
+  "permissionsRequiredCount": "需要授予 {count} 项权限",
+  "@permissionsRequiredCount": {"placeholders": {"count": {"type": "int"}}},
+  "detailPermissionCheckError": "检查更新前需要授予权限：{permissions}。请点按下方横幅允许。",
+  "@detailPermissionCheckError": {"placeholders": {"permissions": {"type": "String"}}}
 }

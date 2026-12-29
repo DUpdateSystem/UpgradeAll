@@ -34,6 +34,7 @@ class _PermissionsManagementPageState extends State<PermissionsManagementPage> {
   Future<void> _run(Future<void> Function() action) async {
     try {
       await action();
+      if (mounted) ShellScope.maybeRead(context)?.reloadSnapshot();
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(
