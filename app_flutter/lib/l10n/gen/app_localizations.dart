@@ -2757,7 +2757,7 @@ abstract class AppLocalizations {
   /// No description provided for @autogenPreviewSummary.
   ///
   /// In en, this message translates to:
-  /// **'{candidates, plural, =1{1 candidate} other{{candidates} candidates}}, {skipped} skipped'**
+  /// **'{candidates, plural, =1{1 candidate} other{{candidates} candidates}}, {skipped, plural, =1{1 skipped} other{{skipped} skipped}}'**
   String autogenPreviewSummary(int candidates, int skipped);
 
   /// No description provided for @autogenApply.
@@ -2825,6 +2825,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not track this app. Try again.'**
   String get autogenTrackFailed;
+
+  /// No description provided for @fdroidRefreshNeedsPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshing the F-Droid catalog needs permission to use F-Droid and connect to f-droid.org.'**
+  String get fdroidRefreshNeedsPermission;
 }
 
 class _AppLocalizationsDelegate

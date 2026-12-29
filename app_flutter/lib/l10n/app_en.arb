@@ -613,7 +613,7 @@
   "autogenPreview": "Preview",
   "autogenBridgeUnavailable": "Getter autogen bridge is not connected",
   "autogenInputIncomplete": "Owner, repository, and Android package are required",
-  "autogenPreviewSummary": "{candidates, plural, =1{1 candidate} other{{candidates} candidates}}, {skipped} skipped",
+  "autogenPreviewSummary": "{candidates, plural, =1{1 candidate} other{{candidates} candidates}}, {skipped, plural, =1{1 skipped} other{{skipped} skipped}}",
   "@autogenPreviewSummary": {"placeholders": {"candidates": {"type": "int"}, "skipped": {"type": "int"}}},
   "autogenApply": "Apply all candidates",
   "autogenApplied": "Applied {count, plural, =1{1 package} other{{count} packages}}",
@@ -628,5 +628,6 @@
   "autogenSkipCoveredUnknown": "Already provided by another repository. You can track that app instead.",
   "autogenSkipOther": "Skipped",
   "autogenOpenExisting": "Open",
-  "autogenTrackFailed": "Could not track this app. Try again."
+  "autogenTrackFailed": "Could not track this app. Try again.",
+  "fdroidRefreshNeedsPermission": "Refreshing the F-Droid catalog needs permission to use F-Droid and connect to f-droid.org."
 }

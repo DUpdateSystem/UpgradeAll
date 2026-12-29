@@ -1568,7 +1568,13 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$candidates candidates',
       one: '1 candidate',
     );
-    return '$_temp0, $skipped skipped';
+    String _temp1 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: '$skipped skipped',
+      one: '1 skipped',
+    );
+    return '$_temp0, $_temp1';
   }
 
   @override
@@ -1616,4 +1622,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autogenTrackFailed => 'Could not track this app. Try again.';
+
+  @override
+  String get fdroidRefreshNeedsPermission =>
+      'Refreshing the F-Droid catalog needs permission to use F-Droid and connect to f-droid.org.';
 }

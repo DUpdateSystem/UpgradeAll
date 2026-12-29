@@ -52,6 +52,27 @@ class _AutogenSkippedTileState extends State<AutogenSkippedTile> {
   bool _busy = false;
   bool _tracked = false;
 
+  @override
+  void initState() {
+    super.initState();
+    _loadTracked();
+  }
+
+  /// Hide the Track action when the covered package is already tracked.
+  Future<void> _loadTracked() async {
+    if (!_covered) return;
+    final getter = widget.getter;
+    if (getter is! GetterRpcClient) return;
+    try {
+      final tracked = (await listTrackedPackageIds(
+        getter as GetterRpcClient,
+      )).contains(widget.skipped.packageId);
+      if (mounted && tracked) setState(() => _tracked = true);
+    } catch (_) {
+      // Keep offering Track; tracking again is harmless.
+    }
+  }
+
   bool get _covered => widget.skipped.reason == kAutogenCoveredReason;
 
   Future<void> _track() async {

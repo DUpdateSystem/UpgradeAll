@@ -470,9 +470,9 @@
   "autogenSearchInstalledApps": "按应用名或包名搜索",
   "autogenIncludeSystemApps": "包含系统应用",
   "autogenNoInstalledApps": "没有可用的已安装应用，可手动输入包名。",
-  "autogenOwnerLabel": "{forge} owner",
+  "autogenOwnerLabel": "{forge} 所有者",
   "@autogenOwnerLabel": {"placeholders": {"forge": {"type": "String"}}},
-  "autogenRepositoryLabel": "{forge} repository",
+  "autogenRepositoryLabel": "{forge} 仓库",
   "@autogenRepositoryLabel": {"placeholders": {"forge": {"type": "String"}}},
   "autogenCheckRepository": "检查",
   "autogenRepoChecking": "正在检查…",
@@ -501,5 +501,6 @@
   "autogenSkipCoveredUnknown": "其他仓库已提供此应用，可以直接追踪它。",
   "autogenSkipOther": "已跳过",
   "autogenOpenExisting": "打开",
-  "autogenTrackFailed": "无法追踪此应用，请重试。"
+  "autogenTrackFailed": "无法追踪此应用，请重试。",
+  "fdroidRefreshNeedsPermission": "刷新 F-Droid 目录需要允许使用 F-Droid 并连接 f-droid.org。"
 }

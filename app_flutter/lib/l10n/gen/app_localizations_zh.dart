@@ -1450,12 +1450,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String autogenOwnerLabel(String forge) {
-    return '$forge owner';
+    return '$forge 所有者';
   }
 
   @override
   String autogenRepositoryLabel(String forge) {
-    return '$forge repository';
+    return '$forge 仓库';
   }
 
   @override
@@ -1537,4 +1537,8 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get autogenTrackFailed => '无法追踪此应用，请重试。';
+
+  @override
+  String get fdroidRefreshNeedsPermission =>
+      '刷新 F-Droid 目录需要允许使用 F-Droid 并连接 f-droid.org。';
 }
