@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:upgradeall/data/host_bridge_client.dart';
 import 'package:upgradeall/data/task_install.dart';
@@ -358,6 +359,125 @@ Future<void> _openTasks(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+class _PermissionHost extends _RecordingHostBridge
+    implements InstallPermissionHost {
+  bool allowed = false;
+  bool canOpenSettings = true;
+
+  @override
+  Future<Map<String, Object?>> installApkSession({
+    required List<String> apkPaths,
+    String? taskId,
+    String? packageName,
+  }) async {
+    calls.add('install.apkSession');
+    if (!allowed) {
+      return <String, Object?>{
+        'status': 'failure',
+        'installer': 'package_installer',
+        'message': 'Allow UpgradeAll to install unknown apps, then retry.',
+        'error_code': 'install_permission_required',
+      };
+    }
+    return _result('package_installer', 'success');
+  }
+
+  @override
+  Future<bool> openInstallPermissionSettings() async {
+    calls.add('install.openPermissionSettings');
+    return canOpenSettings;
+  }
+
+  @override
+  Future<bool> canInstallPackages() async => allowed;
+}
+
+class _VerifyingHost extends _RecordingHostBridge
+    implements ArtifactVerificationHost {
+  String? rejectWith;
+  final List<Map<String, String?>> checks = <Map<String, String?>>[];
+
+  @override
+  Future<Map<String, Object?>> verifyArtifactForExport({
+    required String path,
+    String? sha256,
+    String? packageName,
+  }) async {
+    checks.add(<String, String?>{
+      'path': path,
+      'sha256': sha256,
+      'package_name': packageName,
+    });
+    if (rejectWith != null) {
+      return <String, Object?>{
+        'status': 'failure',
+        'installer': 'export_check',
+        'error_code': rejectWith,
+      };
+    }
+    return <String, Object?>{'status': 'success', 'installer': 'export_check'};
+  }
+}
+
+class _NoPlanGetter extends _InstallGetter {
+  @override
+  Future<Map<String, Object?>> invokeRuntimeOperation(
+    String operation, {
+    Map<String, Object?> payload = const <String, Object?>{},
+  }) async {
+    if (operation == 'task_prepare_install') {
+      throw const GetterBridgeException(
+        GetterError(code: 'installer.task_plan_missing', message: 'no plan'),
+      );
+    }
+    return super.invokeRuntimeOperation(operation, payload: payload);
+  }
+
+  @override
+  Future<List<RuntimeTaskSnapshot>> listRuntimeTasks({
+    bool active = false,
+    String? packageId,
+  }) async => <RuntimeTaskSnapshot>[
+    RuntimeTaskSnapshot.fromJson(_taskJson(fileName: 'notes.tar.gz')),
+  ];
+}
+
+class _RejectingGetter extends _InstallGetter {
+  _RejectingGetter(this.code);
+
+  final String code;
+
+  @override
+  Future<Map<String, Object?>> invokeRuntimeOperation(
+    String operation, {
+    Map<String, Object?> payload = const <String, Object?>{},
+  }) async {
+    if (operation == 'task_prepare_install') {
+      throw GetterBridgeException(
+      GetterError(code: code, message: 'rejected'),
+    );
+    }
+    return super.invokeRuntimeOperation(operation, payload: payload);
+  }
+}
+
+Future<void> _chooseMore(WidgetTester tester, String label) async {
+  await tester.tap(find.byKey(AppKeys.taskAction('task-apk', 'install-more')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(label).last);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _leaveAndReturn(WidgetTester tester) async {
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -549,7 +669,7 @@ void main() {
   });
 
   testWidgets(
-    'Save to… does not require task_prepare_install; Open with another app asks getter first',
+    'Files without an install plan can be saved; opening them elsewhere needs confirmation',
     (tester) async {
       final getter = _InstallGetter();
       final host = _RecordingHostBridge();
@@ -567,7 +687,8 @@ void main() {
       // Getter has no sealed plan, so it cannot vouch for the file: opening it
       // elsewhere needs the user's confirmation first.
       final opened = await coordinator.run(task, InstallAction.openExternal);
-      expect(opened.requiresUnverifiedNonHttpsConfirmation, isTrue);
+      expect(opened.requiresOpenWithoutPlanConfirmation, isTrue);
+      expect(opened.requiresUnverifiedNonHttpsConfirmation, isFalse);
       expect(host.calls, <String>['install.exportSaf']);
 
       final openedConfirmed = await coordinator.run(
@@ -636,7 +757,7 @@ void main() {
       await tester.tap(find.text('Cancel').last);
       await tester.pumpAndSettle();
       expect(host.calls, isEmpty);
-      expect(find.text('Install cancelled.'), findsWidgets);
+      expect(find.text('Opening cancelled.'), findsWidgets);
 
       await openWithAnotherApp();
       expect(find.text('Confirm unverified installation'), findsOneWidget);
@@ -788,5 +909,236 @@ void main() {
       ),
       'Opened with another app.',
     );
+  });
+
+  testWidgets(
+    'missing install permission opens settings and continues on return',
+    (tester) async {
+      final getter = _InstallGetter();
+      final host = _PermissionHost();
+      await tester.pumpWidget(UpgradeAllApp(getter: getter, hostBridge: host));
+      await _openTasks(tester);
+
+      await tester.tap(find.byKey(AppKeys.taskAction('task-apk', 'install')));
+      await tester.pumpAndSettle();
+      expect(find.text('Allow UpgradeAll to install apps'), findsOneWidget);
+      expect(getter.installResults, isEmpty);
+
+      await tester.tap(
+        find.byKey(
+          AppKeys.taskAction('task-apk', 'permission-dialog-settings'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(host.calls, contains('install.openPermissionSettings'));
+
+      // Returning without granting keeps the task ready for another try.
+      await _leaveAndReturn(tester);
+      expect(
+        find.text(
+          'UpgradeAll is still not allowed to install apps. You can open settings again or save the file.',
+        ),
+        findsOneWidget,
+      );
+      expect(getter.installResults, isEmpty);
+
+      await tester.tap(
+        find.byKey(AppKeys.taskAction('task-apk', 'permission-settings')),
+      );
+      await tester.pumpAndSettle();
+      host.allowed = true;
+      await _leaveAndReturn(tester);
+
+      expect(getter.installResults.single['status'], 'succeeded');
+      expect(find.text('Installed successfully.'), findsWidgets);
+    },
+  );
+
+  testWidgets('declining the permission prompt leaves the task installable', (
+    tester,
+  ) async {
+    final getter = _InstallGetter();
+    final host = _PermissionHost();
+    await tester.pumpWidget(UpgradeAllApp(getter: getter, hostBridge: host));
+    await _openTasks(tester);
+    await tester.tap(find.byKey(AppKeys.taskAction('task-apk', 'install')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel').last);
+    await tester.pumpAndSettle();
+
+    expect(host.calls, isNot(contains('install.openPermissionSettings')));
+    expect(getter.installResults, isEmpty);
+    expect(
+      find.byKey(AppKeys.taskAction('task-apk', 'install')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(AppKeys.taskAction('task-apk', 'permission-settings')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('permission continuation keeps the confirmation for that task', (
+    tester,
+  ) async {
+    final getter = _InstallGetter(requireUnverifiedNonHttpsConfirmation: true);
+    final host = _PermissionHost();
+    await tester.pumpWidget(UpgradeAllApp(getter: getter, hostBridge: host));
+    await _openTasks(tester);
+    await tester.tap(find.byKey(AppKeys.taskAction('task-apk', 'install')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Install anyway'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(AppKeys.taskAction('task-apk', 'permission-dialog-settings')),
+    );
+    await tester.pumpAndSettle();
+    host.allowed = true;
+    await _leaveAndReturn(tester);
+    expect(find.text('Confirm unverified installation'), findsNothing);
+    expect(getter.installResults.single['status'], 'succeeded');
+  });
+
+  testWidgets(
+    'a non-APK file without an install plan gets its own confirmation',
+    (tester) async {
+      final getter = _NoPlanGetter();
+      final host = _RecordingHostBridge();
+      await tester.pumpWidget(UpgradeAllApp(getter: getter, hostBridge: host));
+      await _openTasks(tester);
+
+      await _chooseMore(tester, 'Open with another app');
+      expect(find.text('Open with another app?'), findsOneWidget);
+      expect(find.text('Confirm unverified installation'), findsNothing);
+      expect(
+        find.textContaining('was not verified as downloaded over HTTPS'),
+        findsNothing,
+      );
+      await tester.tap(find.text('Cancel').last);
+      await tester.pumpAndSettle();
+      expect(host.calls, isEmpty);
+
+      await _chooseMore(tester, 'Open with another app');
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Open with another app'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(host.calls, <String>['install.openExternal']);
+    },
+  );
+
+  test(
+    'Magisk modules still open and save without another confirmation',
+    () async {
+      final getter = _InstallGetter(kind: 'magisk_module');
+      final host = _VerifyingHost();
+      final coordinator = TaskInstallCoordinator(
+        gateway: AdapterTaskInstallGateway(getter),
+        hostBridge: host,
+      );
+      final task = RuntimeTaskSnapshot.fromJson(
+        _taskJson(taskId: 'task-magisk', fileName: 'sui.zip'),
+      );
+      expect(
+        (await coordinator.run(task, InstallAction.openExternal)).status,
+        'handed_off',
+      );
+      expect(
+        (await coordinator.run(task, InstallAction.exportSaf)).succeeded,
+        isTrue,
+      );
+      expect(host.calls, <String>['install.openExternal', 'install.exportSaf']);
+      // The Magisk module id is never treated as an Android package name.
+      expect(host.checks, isEmpty);
+    },
+  );
+
+  for (final code in <String>[
+    'artifact.sha256_mismatch',
+    'installer.task_artifact_mismatch',
+    'package_name_mismatch',
+  ]) {
+    testWidgets('Save to… does not save a file rejected with $code', (
+      tester,
+    ) async {
+      final getter = _RejectingGetter(code);
+      final host = _RecordingHostBridge();
+      await tester.pumpWidget(UpgradeAllApp(getter: getter, hostBridge: host));
+      await _openTasks(tester);
+      await _chooseMore(tester, 'Save to…');
+      expect(host.calls, isEmpty);
+      expect(getter.installResults, isEmpty);
+      expect(find.text('Saved to the chosen location.'), findsNothing);
+    });
+  }
+
+  test(
+    'Save to… checks the APK package name and still saves unverified downloads',
+    () async {
+      final getter = _InstallGetter(
+        requireUnverifiedNonHttpsConfirmation: true,
+      );
+      final host = _VerifyingHost();
+      final coordinator = TaskInstallCoordinator(
+        gateway: AdapterTaskInstallGateway(getter),
+        hostBridge: host,
+      );
+      final json = _taskJson();
+      (json['downloaded_file']! as Map<String, Object?>)['sha256'] = 'a' * 64;
+      final task = RuntimeTaskSnapshot.fromJson(json);
+
+      host.rejectWith = 'package_name_mismatch';
+      final blocked = await coordinator.run(task, InstallAction.exportSaf);
+      expect(blocked.status, 'failure');
+      expect(blocked.errorCode, 'package_name_mismatch');
+      expect(host.calls, isEmpty);
+      expect(host.checks.single['package_name'], 'org.fdroid.fdroid');
+      expect(host.checks.single['sha256'], 'a' * 64);
+
+      host.rejectWith = 'artifact.sha256_mismatch';
+      final changed = await coordinator.run(task, InstallAction.exportSaf);
+      expect(changed.errorCode, 'artifact.sha256_mismatch');
+      expect(host.calls, isEmpty);
+
+      host.rejectWith = null;
+      final saved = await coordinator.run(task, InstallAction.exportSaf);
+      expect(saved.succeeded, isTrue);
+      expect(host.calls, <String>['install.exportSaf']);
+      expect(getter.installResults, isEmpty);
+
+      final noPlan = TaskInstallCoordinator(
+        gateway: _FailingPrepareGateway(),
+        hostBridge: host,
+      );
+      host.rejectWith = 'artifact.sha256_mismatch';
+      expect(
+        (await noPlan.run(task, InstallAction.exportSaf)).errorCode,
+        'artifact.sha256_mismatch',
+      );
+      expect(host.calls, <String>['install.exportSaf']);
+    },
+  );
+
+  test('Save to… respects a mismatch recorded on the task', () async {
+    final host = _RecordingHostBridge();
+    final coordinator = TaskInstallCoordinator(
+      gateway: _FailingPrepareGateway(),
+      hostBridge: host,
+    );
+    final json = _taskJson(fileName: 'module.zip');
+    json['current_diagnostic'] = <String, Object?>{
+      'code': 'artifact.sha256_mismatch',
+      'message': 'mismatch',
+      'severity': 'error',
+    };
+    final result = await coordinator.run(
+      RuntimeTaskSnapshot.fromJson(json),
+      InstallAction.exportSaf,
+    );
+    expect(result.errorCode, 'artifact.sha256_mismatch');
+    expect(host.calls, isEmpty);
   });
 }

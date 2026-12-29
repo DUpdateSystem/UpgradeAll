@@ -2663,6 +2663,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shizuku is unavailable or not authorized. Open Shizuku or choose another installer in Settings.'**
   String get taskInstallErrorShizukuUnavailable;
+
+  /// No description provided for @taskOpenWithoutPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open with another app?'**
+  String get taskOpenWithoutPlanTitle;
+
+  /// No description provided for @taskOpenWithoutPlanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'UpgradeAll cannot install this file directly. You can try opening it with another app. Only continue if you trust the source.'**
+  String get taskOpenWithoutPlanBody;
+
+  /// No description provided for @taskOpenWithoutPlanConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Open with another app'**
+  String get taskOpenWithoutPlanConfirm;
+
+  /// No description provided for @taskOpenCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening cancelled.'**
+  String get taskOpenCancelled;
+
+  /// No description provided for @taskInstallPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow UpgradeAll to install apps'**
+  String get taskInstallPermissionTitle;
+
+  /// No description provided for @taskInstallPermissionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Android needs your permission before UpgradeAll can install apps. Open settings and turn on \"Allow from this source\". When you come back, the installation will continue.'**
+  String get taskInstallPermissionBody;
+
+  /// No description provided for @taskInstallOpenPermissionSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get taskInstallOpenPermissionSettings;
+
+  /// No description provided for @taskInstallPermissionStillDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'UpgradeAll is still not allowed to install apps. You can open settings again or save the file.'**
+  String get taskInstallPermissionStillDenied;
+
+  /// No description provided for @taskInstallPermissionSettingsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open Android settings. Allow UpgradeAll to install unknown apps in system settings, then try again.'**
+  String get taskInstallPermissionSettingsFailed;
 }
 
 class _AppLocalizationsDelegate

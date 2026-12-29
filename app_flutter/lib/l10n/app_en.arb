@@ -593,5 +593,14 @@
   "taskInstallErrorInvalidArtifact": "The downloaded file is not a valid APK package.",
   "taskInstallErrorNoHandler": "No app on this device can open this file.",
   "taskInstallErrorRootUnavailable": "Root access is unavailable. Choose another installer in Settings.",
-  "taskInstallErrorShizukuUnavailable": "Shizuku is unavailable or not authorized. Open Shizuku or choose another installer in Settings."
+  "taskInstallErrorShizukuUnavailable": "Shizuku is unavailable or not authorized. Open Shizuku or choose another installer in Settings.",
+  "taskOpenWithoutPlanTitle": "Open with another app?",
+  "taskOpenWithoutPlanBody": "UpgradeAll cannot install this file directly. You can try opening it with another app. Only continue if you trust the source.",
+  "taskOpenWithoutPlanConfirm": "Open with another app",
+  "taskOpenCancelled": "Opening cancelled.",
+  "taskInstallPermissionTitle": "Allow UpgradeAll to install apps",
+  "taskInstallPermissionBody": "Android needs your permission before UpgradeAll can install apps. Open settings and turn on \"Allow from this source\". When you come back, the installation will continue.",
+  "taskInstallOpenPermissionSettings": "Open settings",
+  "taskInstallPermissionStillDenied": "UpgradeAll is still not allowed to install apps. You can open settings again or save the file.",
+  "taskInstallPermissionSettingsFailed": "Could not open Android settings. Allow UpgradeAll to install unknown apps in system settings, then try again."
 }

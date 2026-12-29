@@ -1444,4 +1444,35 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get taskInstallErrorShizukuUnavailable =>
       'Shizuku 不可用或未授权，请打开 Shizuku 或在设置中选择其他安装方式。';
+
+  @override
+  String get taskOpenWithoutPlanTitle => '用其他应用打开？';
+
+  @override
+  String get taskOpenWithoutPlanBody =>
+      'UpgradeAll 无法直接安装此文件。你可以尝试用其他应用打开它。仅在信任该来源时继续。';
+
+  @override
+  String get taskOpenWithoutPlanConfirm => '用其他应用打开';
+
+  @override
+  String get taskOpenCancelled => '已取消打开。';
+
+  @override
+  String get taskInstallPermissionTitle => '允许 UpgradeAll 安装应用';
+
+  @override
+  String get taskInstallPermissionBody =>
+      'UpgradeAll 需要获得 Android 的允许才能安装应用。请打开设置并开启“允许来自此来源的应用”。返回后会继续安装。';
+
+  @override
+  String get taskInstallOpenPermissionSettings => '打开设置';
+
+  @override
+  String get taskInstallPermissionStillDenied =>
+      'UpgradeAll 仍未被允许安装应用。你可以再次打开设置，或保存此文件。';
+
+  @override
+  String get taskInstallPermissionSettingsFailed =>
+      '无法打开 Android 设置。请在系统设置中允许 UpgradeAll 安装未知应用，然后重试。';
 }

@@ -40,6 +40,22 @@ class HostPlayWebLoginResult {
   }
 }
 
+/// Optional Android capability for the "Install unknown apps" permission.
+abstract interface class InstallPermissionHost {
+  Future<bool> openInstallPermissionSettings();
+  Future<bool> canInstallPackages();
+}
+
+/// Optional Android capability that checks a downloaded file before it is
+/// saved or opened with another app.
+abstract interface class ArtifactVerificationHost {
+  Future<Map<String, Object?>> verifyArtifactForExport({
+    required String path,
+    String? sha256,
+    String? packageName,
+  });
+}
+
 /// Abstract host bridge contract so widget tests can inject a fake client.
 abstract interface class HostBridgeClient {
   Future<bool> hasSecret(String ref);
@@ -149,7 +165,8 @@ abstract interface class HostBridgeClient {
 
 /// Default [MethodChannel]-backed implementation talking to
 /// `HostBridgeChannelHandler` on Android.
-class MethodChannelHostBridgeClient implements HostBridgeClient {
+class MethodChannelHostBridgeClient
+    implements HostBridgeClient, InstallPermissionHost, ArtifactVerificationHost {
   const MethodChannelHostBridgeClient({
     this._channel = const MethodChannel('net.xzos.upgradeall/host_bridge'),
   });
@@ -258,6 +275,29 @@ class MethodChannelHostBridgeClient implements HostBridgeClient {
   }) => _invokeJson('install.shizukuApk', <String, Object?>{
     'apk_paths': apkPaths,
     'task_id': ?taskId,
+    'package_name': ?packageName,
+  });
+
+  @override
+  Future<bool> openInstallPermissionSettings() async {
+    final result = await _invokeJson('install.openPermissionSettings');
+    return result['ok'] == true;
+  }
+
+  @override
+  Future<bool> canInstallPackages() async {
+    final result = await _invokeJson('install.permissionStatus');
+    return result['authorized'] == true;
+  }
+
+  @override
+  Future<Map<String, Object?>> verifyArtifactForExport({
+    required String path,
+    String? sha256,
+    String? packageName,
+  }) => _invokeJson('install.verifyExport', <String, Object?>{
+    'path': path,
+    'sha256': ?sha256,
     'package_name': ?packageName,
   });
 

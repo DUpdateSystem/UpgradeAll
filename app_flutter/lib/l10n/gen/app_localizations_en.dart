@@ -1514,4 +1514,35 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get taskInstallErrorShizukuUnavailable =>
       'Shizuku is unavailable or not authorized. Open Shizuku or choose another installer in Settings.';
+
+  @override
+  String get taskOpenWithoutPlanTitle => 'Open with another app?';
+
+  @override
+  String get taskOpenWithoutPlanBody =>
+      'UpgradeAll cannot install this file directly. You can try opening it with another app. Only continue if you trust the source.';
+
+  @override
+  String get taskOpenWithoutPlanConfirm => 'Open with another app';
+
+  @override
+  String get taskOpenCancelled => 'Opening cancelled.';
+
+  @override
+  String get taskInstallPermissionTitle => 'Allow UpgradeAll to install apps';
+
+  @override
+  String get taskInstallPermissionBody =>
+      'Android needs your permission before UpgradeAll can install apps. Open settings and turn on \"Allow from this source\". When you come back, the installation will continue.';
+
+  @override
+  String get taskInstallOpenPermissionSettings => 'Open settings';
+
+  @override
+  String get taskInstallPermissionStillDenied =>
+      'UpgradeAll is still not allowed to install apps. You can open settings again or save the file.';
+
+  @override
+  String get taskInstallPermissionSettingsFailed =>
+      'Could not open Android settings. Allow UpgradeAll to install unknown apps in system settings, then try again.';
 }
