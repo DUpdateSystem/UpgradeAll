@@ -33,6 +33,10 @@ import 'update_selection.dart';
 
 part 'update_row.dart';
 
+/// Legacy Room import exists only on the Android app, which has the host bridge.
+bool _legacyImportAvailable(BuildContext context) =>
+    AppServices.of(context).hostBridge != null;
+
 /// Home destination: what needs updating right now, with multi-select and
 /// "Update all".
 class UpdatesPage extends StatefulWidget {
@@ -173,7 +177,9 @@ class _UpdatesPageState extends State<UpdatesPage> {
         _selection.setLocalPhase(
           app.id,
           LocalUpdatePhase.error,
-          error: result.update.status,
+          error: result.diagnostics.isEmpty
+              ? result.update.status
+              : result.diagnostics.first.message,
         );
         return;
       }
@@ -306,6 +312,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
                 (snap.connectionState == ConnectionState.done ||
                     snap.hasData) &&
                 apps.isEmpty &&
+                !(snap.hasError && data == null) &&
                 !(data?.setup.needsPackageSetup ?? false);
             return InitialLoadReporter(
               done:
@@ -433,7 +440,9 @@ class _UpdatesPageState extends State<UpdatesPage> {
                                   Text(
                                     kIsWeb
                                         ? l10n.discoverEmptyBody
-                                        : l10n.importLegacyBody,
+                                        : _legacyImportAvailable(context)
+                                        ? l10n.importLegacyBody
+                                        : l10n.discoverBrowseBody,
                                     textAlign: TextAlign.center,
                                     style: Theme.of(context)
                                         .textTheme
@@ -473,6 +482,17 @@ class _UpdatesPageState extends State<UpdatesPage> {
                                           ),
                                           label: Text(l10n.discoverTitle),
                                         )
+                                      else if (!kIsWeb &&
+                                          !_legacyImportAvailable(context))
+                                        TextButton.icon(
+                                          key: AppKeys.updatesEmptyImport,
+                                          onPressed: () =>
+                                              openDiscoverPage(context),
+                                          icon: const Icon(
+                                            Icons.travel_explore,
+                                          ),
+                                          label: Text(l10n.discoverBrowse),
+                                        )
                                       else if (!kIsWeb)
                                         TextButton.icon(
                                           key: AppKeys.updatesEmptyImport,
@@ -493,6 +513,20 @@ class _UpdatesPageState extends State<UpdatesPage> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: <Widget>[
                               for (final banner in <Widget>[
+                                if (staleError != null && data == null)
+                                  NoticeCard(
+                                    key: const ValueKey<String>(
+                                      'startup-error-banner',
+                                    ),
+                                    icon: Icons.cloud_off_outlined,
+                                    title: l10n.getterUnavailable,
+                                    body: userFacingDetail(
+                                      l10n,
+                                      '$staleError',
+                                    ),
+                                    onTap: shell.reloadSnapshot,
+                                    tone: StatusTone.tertiary,
+                                  ),
                                 if (staleError != null && data != null)
                                   NoticeCard(
                                     key: const ValueKey<String>(
@@ -796,7 +830,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
             selection: _selection,
             task: tasksStore.taskForPackage(app.id),
             speed: tasksStore.speedForPackage(app.id),
-            platformTag: segments.platformOf(app),
+            platforms: segments.platformsOf(app),
             onAuthorize: onAuthorize,
           ),
       ];

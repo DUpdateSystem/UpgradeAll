@@ -49,7 +49,7 @@ class UpgradeAllApp extends StatefulWidget {
   final SourcePermissionGrantStore? grants;
 
   /// Android host bridge used by install actions.
-  final HostBridgeClient hostBridge;
+  final HostBridgeClient? hostBridge;
 
   final ShellDestination initialDestination;
   final GlobalKey<NavigatorState>? navigatorKey;
@@ -101,7 +101,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
 
   /// Restores persisted remote getter endpoints (Android host preferences).
   Future<void> _restoreRemoteDevices() async {
-    if (kIsWeb || widget.devices != null) return;
+    if (kIsWeb || widget.devices != null || widget.hostBridge == null) return;
     final registry = _shell.devices;
     registry.persistence ??= HostDevicePersistence(
       const MethodChannelDataHostClient(),
@@ -123,7 +123,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
     if (kIsWeb) return;
     String? destination;
     try {
-      destination = await widget.hostBridge.consumeLaunchDestination();
+      destination = await widget.hostBridge?.consumeLaunchDestination();
     } catch (_) {
       return;
     }

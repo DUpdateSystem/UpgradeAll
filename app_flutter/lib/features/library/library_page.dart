@@ -60,7 +60,7 @@ class _LibraryPageState extends State<LibraryPage> {
         !app.id.toLowerCase().contains(q)) {
       return false;
     }
-    if (_platform != null && segments.platformOf(app) != _platform) {
+    if (_platform != null && !segments.platformsOf(app).contains(_platform)) {
       return false;
     }
     return switch (_filter) {
@@ -120,7 +120,7 @@ class _LibraryPageState extends State<LibraryPage> {
             (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
           );
         final platforms =
-            <String>{for (final a in apps) segments.platformOf(a)}.toList()
+            <String>{for (final a in apps) ...segments.platformsOf(a)}.toList()
               ..sort((a, b) {
                 final o = platformTagOrder(a).compareTo(platformTagOrder(b));
                 return o != 0 ? o : a.compareTo(b);
@@ -258,7 +258,7 @@ class _LibraryPageState extends State<LibraryPage> {
         children.add(
           _LibraryRow(
             app: app,
-            platformTag: segments.platformOf(app),
+            platforms: segments.platformsOf(app),
             selected: split && app.id == _selectedId,
             onTap: () => setState(() => _selectedId = app.id),
           ),
@@ -405,7 +405,7 @@ class _LibraryPageState extends State<LibraryPage> {
             for (final app in tracked)
               _LibraryRow(
                 app: app,
-                platformTag: segments.platformOf(app),
+                platforms: segments.platformsOf(app),
                 installedModule: app.magiskModuleId == null
                     ? null
                     : installedById[app.magiskModuleId!],
@@ -455,14 +455,14 @@ class _LibraryPageState extends State<LibraryPage> {
 class _LibraryRow extends StatelessWidget {
   const _LibraryRow({
     required this.app,
-    required this.platformTag,
+    required this.platforms,
     required this.selected,
     required this.onTap,
     this.installedModule,
   });
 
   final AppSummary app;
-  final String platformTag;
+  final List<String> platforms;
 
   /// Matching installed Magisk module, when the root inventory reported it.
   final RootModuleInventoryItem? installedModule;
@@ -506,7 +506,7 @@ class _LibraryRow extends StatelessWidget {
             Text(app.name, overflow: TextOverflow.ellipsis),
             PlatformTag(
               key: AppKeys.platformTag(app.id),
-              label: platformTagLabel(platformTag, l10n),
+              label: platformLabels(platforms, l10n),
             ),
           ],
         ),

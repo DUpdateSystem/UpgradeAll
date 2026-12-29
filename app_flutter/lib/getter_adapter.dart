@@ -701,6 +701,7 @@ class AppSummary {
     this.repositoryId,
     this.pinVersion,
     this.diagnostics = const <GetterDiagnostic>[],
+    this.platforms = const [],
     this.installedTargetKind,
     this.installedTargetId,
   });
@@ -743,6 +744,7 @@ class AppSummary {
             ),
           )
           .toList(growable: false),
+      platforms: packagePlatforms(json),
       installedTargetKind: _installedTargetField(
         json['installed_target'],
         'kind',
@@ -763,6 +765,7 @@ class AppSummary {
   final String? pinVersion;
   final bool hasFreeNetworkWarning;
   final List<GetterDiagnostic> diagnostics;
+  final List<String> platforms;
 
   /// `installed_target.kind` from `startup`: `android_package`,
   /// `magisk_module`, or `generic`. Null when getter reported none.
@@ -787,6 +790,13 @@ class AppSummary {
     return null;
   }
 }
+
+List<String> packagePlatforms(Map<String, Object?> json) =>
+    _jsonList(json['platforms'] ?? const [], 'platforms')
+        .map((item) => _jsonString(item, 'platform').trim().toLowerCase())
+        .where((tag) => tag.isNotEmpty)
+        .toSet()
+        .toList(growable: false);
 
 String? _installedTargetField(Object? target, String key) {
   if (target is! Map) return null;
@@ -1007,10 +1017,23 @@ class RuntimeUpdateCheckResult {
     required this.package,
     required this.update,
     required this.action,
+    this.diagnostics = const [],
   });
 
   factory RuntimeUpdateCheckResult.fromJson(Map<String, Object?> json) {
     return RuntimeUpdateCheckResult(
+      // Lua may have recovered from a failed provider call. Keep its final result.
+      diagnostics: [
+        for (final call in _jsonList(
+          json['provider_calls'] ?? const [],
+          'provider_calls',
+        ))
+          for (final item in _jsonList(
+            _jsonMap(call, 'provider call')['diagnostics'] ?? const [],
+            'diagnostics',
+          ))
+            GetterDiagnostic.fromJson(_jsonMap(item, 'diagnostic')),
+      ],
       package: RuntimePackageSummary.fromJson(
         _jsonMap(json['package'], 'runtime.package'),
       ),
@@ -1028,6 +1051,7 @@ class RuntimeUpdateCheckResult {
   final RuntimePackageSummary package;
   final RuntimeUpdateSummary update;
   final RuntimeIssuedAction? action;
+  final List<GetterDiagnostic> diagnostics;
 }
 
 class RuntimePackageSummary {
