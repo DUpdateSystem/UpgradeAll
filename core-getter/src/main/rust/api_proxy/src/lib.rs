@@ -1839,6 +1839,8 @@ mod tests {
                     path: PathBuf::from("/getter/downloads/app.apk"),
                     sha256: "a".repeat(64),
                     status: "downloaded".into(),
+                    integrity_source: None,
+                    transport_security: None,
                 },
             },
         };
