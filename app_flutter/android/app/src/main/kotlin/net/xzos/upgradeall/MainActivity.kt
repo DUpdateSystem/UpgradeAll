@@ -168,6 +168,7 @@ class MainActivity : FlutterActivity() {
 
                 "refreshDefaultFdroidCatalogCache" -> runGetterBridge(result) {
                     nativeLib.refreshDefaultFdroidCatalogCache(
+                        applicationContext,
                         GetterBridgeRequestBuilder.fdroidCatalogRefreshRequest(
                             getterDataDir().absolutePath,
                         ),
