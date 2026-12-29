@@ -80,6 +80,8 @@
   "sectionAttention": "Needs attention",
   "sectionUpToDate": "Up to date",
   "summaryNotInstalled": "{count, plural, =1{1 package not installed} other{{count} packages not installed}}",
+  "summaryUnknown": "{count, plural, =1{1 package with unknown status} other{{count} packages with unknown status}}",
+  "@summaryUnknown": {"placeholders": {"count": {"type": "int"}}},
   "@summaryNotInstalled": {"placeholders": {"count": {"type": "int"}}},
   "showUpToDate": "{count, plural, =1{Show 1 up-to-date package} other{Show {count} up-to-date packages}}",
   "@showUpToDate": {
@@ -141,6 +143,7 @@
   "statusUpToDate": "Up to date",
   "statusNoCandidates": "No candidates",
   "statusNotInstalled": "Not installed",
+  "statusUnknown": "Status unknown",
   "pinnedTo": "Pinned to {version}",
   "@pinnedTo": {
     "placeholders": {

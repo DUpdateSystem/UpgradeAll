@@ -10,6 +10,7 @@ String displayUpdateStatus(String status, AppLocalizations l10n) =>
       'up_to_date' => l10n.statusUpToDate,
       'no_candidates' => l10n.statusNoCandidates,
       'not_installed' => l10n.statusNotInstalled,
+      'unknown' => l10n.statusUnknown,
       _ => throw StateError('Unsupported getter update status: $status'),
     };
 
@@ -26,6 +27,7 @@ String appSummaryLine(AppSummary app, AppLocalizations l10n) =>
         displayVersion(app.installedVersion, l10n),
       ),
       'not_installed' => l10n.notInstalledLine,
+      'unknown' => l10n.statusUnknown,
       _ => throw StateError(
         'Unsupported getter update status: ${app.updateStatus}',
       ),

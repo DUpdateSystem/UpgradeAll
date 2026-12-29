@@ -595,6 +595,7 @@ class GetterSnapshot {
     required this.repositories,
     this.setup = const GetterSetupState(state: 'ready'),
     this.diagnostics = const <GetterDiagnostic>[],
+    this.updateStatusKnown = true,
   });
 
   factory GetterSnapshot.fromStartupJson(Map<String, Object?> json) {
@@ -652,6 +653,12 @@ class GetterSnapshot {
   final List<AppSummary> apps;
   final List<RepositorySummary> repositories;
   final List<GetterDiagnostic> diagnostics;
+
+  /// False when this snapshot lists packages without evaluating whether they
+  /// are installed or up to date (remote getter endpoints: `world.list`
+  /// carries no installation or update state, and an unreachable endpoint
+  /// returns nothing). Such packages use the app-side status `unknown`.
+  final bool updateStatusKnown;
 }
 
 class GetterSetupState {

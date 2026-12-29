@@ -175,7 +175,8 @@ Future<RemoteProbeResult> probeRemoteGetter(GetterRpcClient client) async {
 ///
 /// The snapshot lists the remote `world.list` tracked packages. Update state
 /// is not evaluated remotely (getter exposes no update-check JSON-RPC), so
-/// rows show as up to date. Runtime actions stay on the local device.
+/// rows use the app-side status `unknown` instead of claiming up to date.
+/// Runtime actions stay on the local device.
 class RemoteGetterAdapter extends FakeGetterAdapter implements GetterRpcClient {
   RemoteGetterAdapter(this.client, {required this.displayName});
 
@@ -200,6 +201,7 @@ class RemoteGetterAdapter extends FakeGetterAdapter implements GetterRpcClient {
         updateCount: 0,
         apps: const <AppSummary>[],
         repositories: const <RepositorySummary>[],
+        updateStatusKnown: false,
       );
     }
     final entries = result['entries'];
@@ -222,6 +224,7 @@ class RemoteGetterAdapter extends FakeGetterAdapter implements GetterRpcClient {
             installedVersion: null,
             latestVersion: null,
             hasFreeNetworkWarning: false,
+            updateStatus: 'unknown',
             repositoryId: repo is String ? repo : null,
             pinVersion: pin is String ? pin : null,
           ),
@@ -233,6 +236,7 @@ class RemoteGetterAdapter extends FakeGetterAdapter implements GetterRpcClient {
       updateCount: 0,
       apps: apps,
       repositories: const <RepositorySummary>[],
+      updateStatusKnown: false,
     );
   }
 }
