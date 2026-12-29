@@ -1,21 +1,7 @@
-/// Device/host segmentation of package lists.
-///
-/// Remote device management = a PC's getter exposes its existing JSON-RPC
-/// methods over the network, and the app connects to it as just another getter
-/// endpoint. A device in the UI is `{display name, getter RPC endpoint}`
-/// (local in-process/native, or remote URL). Lists are one list with one
-/// segment per connected getter endpoint; the local device comes first and
-/// each segment starts with a dashed divider whose centered label is the
-/// device name ("┄┄ Pixel 8 ┄┄", "┄┄ xz-desktop ┄┄").
-library;
-
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 
 import '../data/data_host_client.dart';
-import '../data/remote_getter_rpc.dart';
-
+import '../data/getter_rpc.dart';
 import '../data/proposed_getter_api.dart';
 import '../getter_adapter.dart';
 import 'package_platform.dart';
@@ -24,159 +10,99 @@ const String kLocalDeviceId = 'local';
 
 /// One connected getter endpoint and the packages it reports.
 class DeviceEndpoint {
-  DeviceEndpoint({
-    required this.device,
-    required this.getter,
-    this.removable = false,
-  });
+  DeviceEndpoint({required this.device, required this.getter});
 
   final DeviceSummary device;
   final GetterAdapter getter;
-  final bool removable;
 }
 
-/// App-side list of connected getter endpoints (local + remote getter
-/// JSON-RPC endpoints). Remote entries dial their endpoint through
-/// [RemoteGetterAdapter] unless a factory overrides it (tests, demo).
+/// A local editor key is not a remote identity or a connected endpoint.
+typedef PendingDevice = ({String key, String name, String address});
+
 class DeviceRegistry extends ChangeNotifier {
-  DeviceRegistry(
-    DeviceEndpoint local, {
-    List<DeviceEndpoint>? remotes,
-    this.remoteAdapterFactory,
-    this.persistence,
-  }) : _local = local,
-       _remotes = <DeviceEndpoint>[...?remotes];
+  DeviceRegistry(this.local, {List<DeviceEndpoint>? remotes})
+    : endpoints = List.unmodifiable([local, ...?remotes]);
 
-  final DeviceEndpoint _local;
-  final List<DeviceEndpoint> _remotes;
-  int _counter = 0;
+  final DeviceEndpoint local;
+  final List<DeviceEndpoint> endpoints;
+  List<PendingDevice> _pending = const [];
+  List<PendingDevice> get pending => _pending;
+  bool _busy = false;
+  bool get busy => _busy;
+  bool _loadFailed = false;
+  bool get loadFailed => _loadFailed;
+  bool _disposed = false;
 
-  /// Builds the adapter for a remote endpoint.
-  final GetterAdapter Function(String id, String displayName, String endpoint)?
-  remoteAdapterFactory;
-
-  /// Loads/saves the remote list (Android host preferences).
-  DevicePersistence? persistence;
-
-  bool _loaded = false;
-
-  List<DeviceEndpoint> get endpoints => <DeviceEndpoint>[_local, ..._remotes];
-
-  DeviceEndpoint get local => _local;
-
-  static String tokenRefFor(String id) =>
-      'remote.device_${id.replaceAll(RegExp('[^a-z0-9_]'), '_')}.token';
-
-  GetterAdapter _adapterFor(String id, String name, String endpoint) {
-    final factory = remoteAdapterFactory;
-    if (factory != null) return factory(id, name, endpoint);
-    final parsed = parseRemoteEndpoint(endpoint);
-    if (parsed == null) return _local.getter;
-    return RemoteGetterAdapter(
-      RemoteGetterRpcClient(parsed),
-      displayName: name,
-    );
+  Future<void> loadPersisted(DataHostClient host) async {
+    if (local.getter is! LocalGetterRpcClient || _disposed || busy) return;
+    await _request('peer_list', const {}, legacyHost: host);
   }
 
-  DeviceEndpoint addRemote(String displayName, String rpcUrl, {String? id}) {
-    final deviceId = id ?? 'remote_${++_counter}';
-    final endpoint = DeviceEndpoint(
-      device: DeviceSummary(
-        id: deviceId,
-        displayName: displayName,
-        endpoint: rpcUrl,
-        local: false,
-      ),
-      getter:
-          id == null &&
-              remoteAdapterFactory == null &&
-              parseRemoteEndpoint(rpcUrl) == null
-          ? _local.getter
-          : _adapterFor(deviceId, displayName, rpcUrl),
-      removable: true,
-    );
-    _remotes.add(endpoint);
-    notifyListeners();
-    _persist();
-    return endpoint;
-  }
+  Future<void> save(
+    String name,
+    String address, {
+    required bool force,
+    String? key,
+  }) => _request('peer_save', {
+    'name': name,
+    'address': address,
+    'force': force,
+    'key': ?key,
+  });
 
-  /// Renames or re-points a remote endpoint.
-  void updateRemote(String deviceId, String displayName, String rpcUrl) {
-    final index = _remotes.indexWhere(
-      (e) => e.device.id == deviceId && e.removable,
-    );
-    if (index < 0) return;
-    _remotes[index] = DeviceEndpoint(
-      device: DeviceSummary(
-        id: deviceId,
-        displayName: displayName,
-        endpoint: rpcUrl,
-        local: false,
-      ),
-      getter: _adapterFor(deviceId, displayName, rpcUrl),
-      removable: true,
-    );
-    notifyListeners();
-    _persist();
-  }
+  Future<void> remove(String key) => _request('peer_remove', {'key': key});
 
-  void remove(String deviceId) {
-    _remotes.removeWhere((e) => e.device.id == deviceId && e.removable);
-    notifyListeners();
-    _persist();
-  }
-
-  /// Restores persisted remote devices once.
-  Future<void> loadPersisted() async {
-    final store = persistence;
-    if (store == null || _loaded) return;
-    _loaded = true;
-    final records = await store.load();
-    if (records == null) return;
-    for (final r in records) {
-      if (r.id.isEmpty || _remotes.any((e) => e.device.id == r.id)) continue;
-      final n = int.tryParse(r.id.replaceFirst('remote_', ''));
-      if (n != null && n > _counter) _counter = n;
-      _remotes.add(
-        DeviceEndpoint(
-          device: DeviceSummary(
-            id: r.id,
-            displayName: r.name,
-            endpoint: r.endpoint,
-            local: false,
-          ),
-          getter: _adapterFor(r.id, r.name, r.endpoint),
-          removable: true,
-        ),
-      );
+  Future<void> _request(
+    String action,
+    Map<String, Object?> params, {
+    DataHostClient? legacyHost,
+  }) async {
+    if (_disposed || busy) throw StateError('Device registry unavailable');
+    final Object client = local.getter;
+    if (client is! LocalGetterRpcClient) {
+      throw UnsupportedError('Local device settings unavailable');
     }
+    _busy = true;
     notifyListeners();
+    try {
+      final result = await client.localSettings(action, params);
+      if (_disposed) return;
+      _apply(result);
+      _loadFailed = false;
+      if (legacyHost == null || result['legacy_imported'] != false) return;
+      final records = await legacyHost.remoteDevices();
+      if (_disposed || records == null) return;
+      final imported = await client.localSettings('peer_list', {
+        'legacy': [
+          for (final r in records) {'name': r.name, 'endpoint': r.endpoint},
+        ],
+      });
+      if (!_disposed) _apply(imported);
+    } catch (_) {
+      if (legacyHost == null) rethrow;
+      _loadFailed = true;
+    } finally {
+      _busy = false;
+      if (!_disposed) notifyListeners();
+    }
   }
 
-  void _persist() {
-    final store = persistence;
-    if (store == null) return;
-    unawaited(
-      store.save(<RemoteDeviceRecord>[
-        for (final e in _remotes)
-          if (e.removable)
-            RemoteDeviceRecord(
-              id: e.device.id,
-              name: e.device.displayName,
-              endpoint: e.device.endpoint,
-            ),
-      ]),
-    );
+  void _apply(Map<String, Object?> result) {
+    _pending = List.unmodifiable([
+      for (final peer in result['peers'] as List)
+        (
+          key: peer['key'] as String,
+          name: peer['name'] as String,
+          address: (peer['seeds'] as List).singleOrNull as String? ?? '',
+        ),
+    ]);
   }
 
-  void updateLocalGetter(GetterAdapter getter) {}
-}
-
-/// Persistence contract for remote devices.
-abstract interface class DevicePersistence {
-  Future<List<RemoteDeviceRecord>?> load();
-  Future<void> save(List<RemoteDeviceRecord> devices);
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 }
 
 class SegmentContext {

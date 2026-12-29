@@ -10,6 +10,18 @@ internal object LegacyPreferences {
     // The worker can start before the activity. Commit each marker with its own values.
     @Synchronized
     fun migrate(context: Context) {
+        // Android excludes the entire old preferences file because it contains device addresses.
+        val webDav = context.getSharedPreferences(DataBackupHost.PREFS_NAME, Context.MODE_PRIVATE)
+        if (webDav.all.isEmpty()) {
+            val previous = context.getSharedPreferences(DataBackupHost.LEGACY_PREFS_NAME, Context.MODE_PRIVATE).all
+            val settings = webDavSettings(previous)
+            if (settings.isNotEmpty() || previous[MIGRATED] == true) {
+                val edit = webDav.edit()
+                for ((key, value) in settings) edit.putString(key, value)
+                if (previous[MIGRATED] == true) edit.putBoolean(MIGRATED, true)
+                check(edit.commit()) { "Cannot migrate WebDAV settings" }
+            }
+        }
         val old by lazy { context.getSharedPreferences("${context.packageName}_preferences", Context.MODE_PRIVATE).all }
         for (name in listOf(
             BackgroundCheckPreferences.PREFS_NAME,
@@ -30,6 +42,12 @@ internal object LegacyPreferences {
                 }
             }
             check(edit.putBoolean(MIGRATED, true).commit()) { "Cannot save migrated settings" }
+        }
+    }
+
+    fun webDavSettings(previous: Map<String, *>): Map<String, String> = buildMap {
+        for (key in listOf("webdav_url", "webdav_path", "webdav_filename", "webdav_username")) {
+            (previous[key] as? String)?.let { put(key, it) }
         }
     }
 

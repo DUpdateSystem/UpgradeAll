@@ -82,27 +82,15 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _restoreRemoteDevices();
+    if (widget.devices == null) {
+      _shell.devices.loadPersisted(const MethodChannelDataHostClient());
+    }
     _applyLaunchDestination();
   }
 
   Future<void> _finishStartup() async {
     await _settings.restore();
     if (mounted) setState(() => _starting = false);
-  }
-
-  /// Restores persisted remote getter endpoints (Android host preferences).
-  Future<void> _restoreRemoteDevices() async {
-    if (widget.devices != null) return;
-    final registry = _shell.devices;
-    registry.persistence ??= HostDevicePersistence(
-      const MethodChannelDataHostClient(),
-    );
-    try {
-      await registry.loadPersisted();
-    } catch (_) {
-      // Persistence is optional; keep the in-memory list.
-    }
   }
 
   @override
@@ -201,20 +189,5 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
         ),
       ),
     );
-  }
-}
-
-/// Stores remote device records (never tokens) in Android host preferences.
-class HostDevicePersistence implements DevicePersistence {
-  const HostDevicePersistence(this.host);
-
-  final DataHostClient host;
-
-  @override
-  Future<List<RemoteDeviceRecord>?> load() => host.remoteDevices();
-
-  @override
-  Future<void> save(List<RemoteDeviceRecord> devices) async {
-    await host.saveRemoteDevices(devices);
   }
 }

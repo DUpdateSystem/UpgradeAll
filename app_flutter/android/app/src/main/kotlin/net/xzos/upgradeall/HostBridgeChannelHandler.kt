@@ -449,7 +449,7 @@ class HostBridgeChannelHandler(
             }
 
             "devices.remote.list" -> runAsync(result, "devices.list_failed") {
-                dataBackupHost.remoteDevicesJson().toString()
+                dataBackupHost.remoteDevicesJson(migration = args["migration"] == true).toString()
             }
 
             "devices.remote.save" -> runAsync(result, "devices.save_failed") {

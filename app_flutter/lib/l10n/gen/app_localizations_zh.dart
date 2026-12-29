@@ -535,8 +535,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get devices => '设备';
 
   @override
-  String get devicesBody =>
-      '每台设备对应一个 getter 端点：本机，或通过网络暴露 JSON-RPC 的远程 getter（如 PC）。';
+  String get devicesBody => '暂不支持配对。可以先保存和编辑设备地址，不会连接设备。';
 
   @override
   String get addDevice => '添加设备';
@@ -545,7 +544,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deviceName => '设备名称';
 
   @override
-  String get deviceRpcUrl => 'Getter RPC 地址';
+  String get deviceAddress => '地址（主机:端口）';
+
+  @override
+  String get devicePair => '配对';
+
+  @override
+  String get deviceSaveLater => '仅保存地址';
+
+  @override
+  String get editDevice => '编辑设备';
+
+  @override
+  String get devicePending => '不可用 · 等待配对';
+
+  @override
+  String get devicePairError => '配对暂不可用，未保存设备。如需保留地址，请选择「仅保存地址」。';
+
+  @override
+  String get deviceInvalid => '请检查设备名称和地址（主机:端口）。';
+
+  @override
+  String get deviceLoadError => '无法加载设备列表。';
+
+  @override
+  String get deviceSaveError => '无法保存设备更改。';
 
   @override
   String get localEndpoint => '本机（进程内）';

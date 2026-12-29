@@ -555,7 +555,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get devicesBody =>
-      'Each device is a getter endpoint: this device, or a remote getter (e.g. a PC) exposing its JSON-RPC over the network.';
+      'Pairing is not available yet. You can save and edit device addresses without connecting.';
 
   @override
   String get addDevice => 'Add device';
@@ -564,7 +564,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deviceName => 'Device name';
 
   @override
-  String get deviceRpcUrl => 'Getter RPC URL';
+  String get deviceAddress => 'Address (host:port)';
+
+  @override
+  String get devicePair => 'Pair';
+
+  @override
+  String get deviceSaveLater => 'Save for later';
+
+  @override
+  String get editDevice => 'Edit device';
+
+  @override
+  String get devicePending => 'Unavailable · Pairing pending';
+
+  @override
+  String get devicePairError =>
+      'Pairing is unavailable. Nothing was saved. Choose Save for later to keep just the address.';
+
+  @override
+  String get deviceInvalid => 'Check the device name and address (host:port).';
+
+  @override
+  String get deviceLoadError => 'Could not load the device list.';
+
+  @override
+  String get deviceSaveError => 'Could not save device changes.';
 
   @override
   String get localEndpoint => 'Local (in-process)';

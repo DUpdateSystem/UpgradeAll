@@ -534,14 +534,11 @@ class AppKeys {
   static const webdavList = ValueKey<String>('action.webdav_list');
   static const deviceNameField = ValueKey<String>('field.device_name');
   static const deviceUrlField = ValueKey<String>('field.device_url');
-  static const deviceTokenField = ValueKey<String>('field.device_token');
   static const deviceDialogSave = ValueKey<String>('action.device_save');
-  static const deviceDialogTest = ValueKey<String>('action.device_test');
+  static const deviceSaveLater = ValueKey<String>('action.device_save_later');
   static const deviceDialogStatus = ValueKey<String>('state.device_dialog');
   static ValueKey<String> deviceRow(String id) =>
       ValueKey<String>('row.device.$id');
-  static ValueKey<String> deviceTest(String id) =>
-      ValueKey<String>('action.device_test.$id');
   static ValueKey<String> deviceEdit(String id) =>
       ValueKey<String>('action.device_edit.$id');
   static ValueKey<String> deviceRemove(String id) =>

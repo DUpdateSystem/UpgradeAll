@@ -1041,7 +1041,7 @@ abstract class AppLocalizations {
   /// No description provided for @devicesBody.
   ///
   /// In en, this message translates to:
-  /// **'Each device is a getter endpoint: this device, or a remote getter (e.g. a PC) exposing its JSON-RPC over the network.'**
+  /// **'Pairing is not available yet. You can save and edit device addresses without connecting.'**
   String get devicesBody;
 
   /// No description provided for @addDevice.
@@ -1056,11 +1056,59 @@ abstract class AppLocalizations {
   /// **'Device name'**
   String get deviceName;
 
-  /// No description provided for @deviceRpcUrl.
+  /// No description provided for @deviceAddress.
   ///
   /// In en, this message translates to:
-  /// **'Getter RPC URL'**
-  String get deviceRpcUrl;
+  /// **'Address (host:port)'**
+  String get deviceAddress;
+
+  /// No description provided for @devicePair.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair'**
+  String get devicePair;
+
+  /// No description provided for @deviceSaveLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Save for later'**
+  String get deviceSaveLater;
+
+  /// No description provided for @editDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit device'**
+  String get editDevice;
+
+  /// No description provided for @devicePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable · Pairing pending'**
+  String get devicePending;
+
+  /// No description provided for @devicePairError.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing is unavailable. Nothing was saved. Choose Save for later to keep just the address.'**
+  String get devicePairError;
+
+  /// No description provided for @deviceInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the device name and address (host:port).'**
+  String get deviceInvalid;
+
+  /// No description provided for @deviceLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the device list.'**
+  String get deviceLoadError;
+
+  /// No description provided for @deviceSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save device changes.'**
+  String get deviceSaveError;
 
   /// No description provided for @localEndpoint.
   ///

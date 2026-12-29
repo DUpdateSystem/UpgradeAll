@@ -70,6 +70,30 @@ class LegacyPreferencesTest {
     }
 
     @Test
+    fun onlyWebDavSettingsMoveToTheBackupEligibleFile() {
+        val settings = mapOf(
+            "webdav_url" to "https://dav.example.org/",
+            "webdav_username" to "user",
+            "webdav_path" to "backups",
+            "webdav_filename" to "personal.json",
+        )
+        val local = settings + mapOf("remote_devices" to "old devices", "webdav_password" to "old secret")
+        assertEquals(settings, LegacyPreferences.webDavSettings(local))
+        assertEquals("upgradeall_data_backup", DataBackupHost.LEGACY_PREFS_NAME)
+    }
+
+    @Test
+    fun migrationReadPreservesTheOriginalInputWithoutCheckingTokens() {
+        val valid = """{"id":"pc","name":"Desk","endpoint":"bad address"}"""
+        for (raw in listOf("[/* damaged */]", "broken", "[]junk", "[$valid]", "[]")) {
+            val result = legacyDevicesJson(raw, migration = true) { error("unexpected token lookup") }
+            assertEquals(raw, result.getString("devices_json"))
+        }
+        val rollback = legacyDevicesJson("[$valid]", migration = false) { it == "pc" }
+        assertTrue(rollback.getJSONArray("devices").getJSONObject(0).getBoolean("has_token"))
+    }
+
+    @Test
     fun neverMixesWebDavAccountsOrCopiesCredentials() {
         val name = DataBackupHost.PREFS_NAME
         val server = "https://dav.example.org/"

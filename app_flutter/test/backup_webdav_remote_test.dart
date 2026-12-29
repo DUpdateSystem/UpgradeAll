@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,10 +13,8 @@ import 'package:upgradeall/data/remote_getter_rpc.dart';
 import 'package:upgradeall/features/settings/data_backup_page.dart';
 import 'package:upgradeall/features/sources/sources_page.dart';
 import 'package:upgradeall/app/services.dart';
-import 'package:upgradeall/data/proposed_getter_api.dart';
 import 'package:upgradeall/getter_adapter.dart';
 import 'package:upgradeall/l10n/gen/app_localizations.dart';
-import 'package:upgradeall/shared/device_segments.dart';
 
 const _backupId = 'db041104-5c80-450b-bcc9-c76814beae68';
 const _localId = 'b2899534-5483-4aab-990e-e202c09e7d01';
@@ -44,6 +43,8 @@ class _ConfigRpc extends FakeGetterAdapter implements LocalGetterRpcClient {
   ]) async {
     expect(method, 'local.settings');
     switch (params['action']) {
+      case 'peer_list':
+        return {'peers': [], 'legacy_imported': true};
       case 'node_id':
         return {'node_id': nodeId, 'preview': false};
       case 'random_node_id':
@@ -177,8 +178,13 @@ class _FakeDataHost implements DataHostClient {
   @override
   Future<Map<String, Object?>> webdavList() async => testResult;
 
+  int legacyReads = 0;
+
   @override
-  Future<List<RemoteDeviceRecord>?> remoteDevices() async => devices;
+  Future<List<RemoteDeviceRecord>?> remoteDevices() async {
+    legacyReads++;
+    return available ? devices : null;
+  }
 
   @override
   Future<bool> saveRemoteDevices(List<RemoteDeviceRecord> devices) async {
@@ -533,108 +539,243 @@ void main() {
       expect(offlineSnapshot.apps, isEmpty);
       expect(offlineSnapshot.status, contains('unreachable'));
     });
+  });
 
-    test('registry persists, edits and uses remote adapters', () async {
-      final host = _FakeDataHost()
-        ..devices = <RemoteDeviceRecord>[
-          const RemoteDeviceRecord(
-            id: 'remote_3',
-            name: 'pc',
-            endpoint: 'tcp://10.0.0.2:7000',
-          ),
-        ];
-      final registry = DeviceRegistry(
-        DeviceEndpoint(
-          device: const DeviceSummary(
-            id: kLocalDeviceId,
-            displayName: '',
-            endpoint: 'local',
-            local: true,
-          ),
-          getter: const FakeGetterAdapter(),
-        ),
-        persistence: _Persistence(host),
+  group('pending devices', () {
+    const peer = {
+      'key': 'row',
+      'id': null,
+      'name': 'pc',
+      'seeds': ['pc:7420'],
+    };
+    const empty = {'peers': [], 'legacy_imported': true};
+    const saved = {
+      'peers': [peer],
+      'legacy_imported': true,
+    };
+    const storageError = GetterRpcException(code: -32603, message: 'storage');
+
+    test(
+      'imports names and addresses only, never merges or writes legacy data',
+      () async {
+        const legacy = RemoteDeviceRecord(
+          id: 'remote_3',
+          name: 'pc',
+          endpoint: 'tcp://pc:7420',
+          hasToken: true,
+        );
+        final host = _FakeDataHost()
+          ..devices = [legacy]
+          ..secrets['remote.device_remote_3.token'] = 'old';
+        final rpc = _PeerRpc([
+          {...empty, 'legacy_imported': false},
+          {
+            'peers': [
+              peer,
+              {...peer, 'key': 'broken', 'seeds': []},
+            ],
+            'legacy_imported': true,
+          },
+          saved,
+          storageError,
+          empty,
+        ]);
+        final shell = ShellController(rpc);
+        addTearDown(shell.dispose);
+        final registry = shell.devices;
+        await registry.loadPersisted(host);
+        expect(rpc.calls, [
+          {'action': 'peer_list'},
+          {
+            'action': 'peer_list',
+            'legacy': [
+              {'name': 'pc', 'endpoint': 'tcp://pc:7420'},
+            ],
+          },
+        ]);
+        expect(registry.pending.first.address, 'pc:7420');
+        expect(registry.pending.last.address, isEmpty);
+        expect(registry.endpoints, [registry.local]);
+        expect((await shell.segmentContext).hasRemoteHosts, isFalse);
+        expect(await shell.snapshot, same(await rpc.loadSnapshot()));
+        await registry.loadPersisted(host);
+        expect(host.legacyReads, 1);
+        await expectLater(registry.remove('row'), throwsA(storageError));
+        expect(registry.pending.single.key, 'row');
+        await registry.remove('row');
+        expect(host.devices, [legacy]);
+        expect(host.secrets, {'remote.device_remote_3.token': 'old'});
+      },
+    );
+
+    test('in-flight loads block writes and stop at disposal', () async {
+      final rpc = _PeerRpc([
+        {...saved, 'legacy_imported': false},
+      ]);
+      final shell = ShellController(rpc);
+      final host = _FakeDataHost();
+      final load = shell.devices.loadPersisted(host);
+      final blocked = expectLater(
+        shell.devices.remove('row'),
+        throwsStateError,
       );
-      await registry.loadPersisted();
-      expect(registry.endpoints.length, 2);
-      expect(registry.endpoints[1].getter, isA<RemoteGetterAdapter>());
-      final added = registry.addRemote('laptop', 'tcp://10.0.0.3:7000');
-      expect(added.device.id, 'remote_4');
-      registry.updateRemote(added.device.id, 'laptop2', 'tcp://10.0.0.4:7000');
-      await Future<void>.delayed(Duration.zero);
-      expect(host.devices.map((d) => d.name), <String>['pc', 'laptop2']);
-      registry.remove('remote_3');
-      await Future<void>.delayed(Duration.zero);
-      expect(host.devices.single.name, 'laptop2');
-      expect(
-        DeviceRegistry.tokenRefFor('remote_4'),
-        'remote.device_remote_4.token',
-      );
+      shell.dispose();
+      await load;
+      await blocked;
+      expect(rpc.calls.single, {'action': 'peer_list'});
+      expect(host.legacyReads, 0);
+      expect(shell.devices.pending, isEmpty);
     });
 
-    testWidgets('devices section tests an unreachable remote gracefully', (
+    testWidgets('a failed device read can retry before an empty import', (
       tester,
     ) async {
-      final closed = await tester.runAsync(
-        () => ServerSocket.bind(InternetAddress.loopbackIPv4, 0),
-      );
-      final port = closed!.port;
-      await tester.runAsync(closed.close);
-      final registry = DeviceRegistry(
-        DeviceEndpoint(
-          device: const DeviceSummary(
-            id: kLocalDeviceId,
-            displayName: '',
-            endpoint: 'local',
-            local: true,
+      const channel = MethodChannel('net.xzos.upgradeall/host_bridge');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      var stored = '[/* damaged */]';
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        expect(call.method, 'devices.remote.list');
+        expect(call.arguments, {'migration': true});
+        return jsonEncode({'ok': true, 'devices_json': stored});
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      final initial = {...saved, 'legacy_imported': false};
+      final rpc = _PeerRpc([initial, initial, saved]);
+      final shell = ShellController(rpc);
+      addTearDown(shell.dispose);
+      const host = MethodChannelDataHostClient();
+      await shell.devices.loadPersisted(host);
+      expect(rpc.calls.single, {'action': 'peer_list'});
+      expect(shell.devices.loadFailed, isTrue);
+      expect(shell.devices.pending.single.name, 'pc');
+      const valid = '{"id":"remote_1","name":"Desk","endpoint":"bad address"}';
+      for (stored in ['broken', '[]junk', '[null]', '[$valid,null]', '[{}]']) {
+        await expectLater(host.remoteDevices(), throwsFormatException);
+      }
+      stored = '[$valid]';
+      expect((await host.remoteDevices())!.single.endpoint, 'bad address');
+      stored = '[]';
+      await shell.devices.loadPersisted(host);
+      expect(rpc.calls.last, {'action': 'peer_list', 'legacy': []});
+      expect(shell.devices.loadFailed, isFalse);
+    });
+
+    test('unavailable legacy host differs from an empty import', () async {
+      final initial = {...saved, 'legacy_imported': false};
+      final rpc = _PeerRpc([initial, initial, saved]);
+      final shell = ShellController(rpc);
+      addTearDown(shell.dispose);
+      await shell.devices.loadPersisted(_FakeDataHost(available: false));
+      expect(shell.devices.pending.single.name, 'pc');
+      expect(rpc.calls.single, {'action': 'peer_list'});
+      await shell.devices.loadPersisted(_FakeDataHost());
+      expect(rpc.calls.last, {'action': 'peer_list', 'legacy': []});
+    });
+
+    testWidgets(
+      'pairing fails without saving; explicit save, edit and remove use local keys',
+      (tester) async {
+        final rpc = _PeerRpc([
+          const GetterRpcException(
+            code: -32001,
+            message: 'pairing unavailable',
           ),
-          getter: const FakeGetterAdapter(),
-        ),
-      )..addRemote('offline-pc', 'tcp://127.0.0.1:$port');
-      final id = registry.endpoints[1].device.id;
-      tester.view.physicalSize = const Size(500, 2000);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: ShellScope(
-            controller: ShellController(
-              const FakeGetterAdapter(),
-              devices: registry,
-            ),
-            child: Scaffold(
-              body: ListView(
-                children: <Widget>[DevicesSection(dataHost: _FakeDataHost())],
+          saved,
+          const GetterRpcException(code: -32602, message: 'invalid'),
+          {
+            'peers': [
+              {...peer, 'name': 'laptop'},
+            ],
+            'legacy_imported': true,
+          },
+          empty,
+          saved,
+        ]);
+        final shell = ShellController(rpc);
+        addTearDown(shell.dispose);
+        tester.view.physicalSize = const Size(500, 2000);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: ShellScope(
+              controller: shell,
+              child: Scaffold(
+                body: ListView(children: const [DevicesSection()]),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(AppKeys.deviceTest(id)));
-      await tester.pumpAndSettle();
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 300)),
-      );
-      await tester.pumpAndSettle();
-      final status = tester.widget<Text>(find.byKey(AppKeys.deviceStatus(id)));
-      expect(status.data, contains('Unreachable'));
-    });
+        );
+        Future<void> tap(Key key) async {
+          await tester.tap(find.byKey(key));
+          await tester.pumpAndSettle();
+        }
+
+        Future<void> add() async {
+          await tester.tap(find.text('Add device'));
+          await tester.pumpAndSettle();
+          await tester.enterText(find.byKey(AppKeys.deviceNameField), 'pc');
+          await tester.enterText(find.byKey(AppKeys.deviceUrlField), 'pc:7420');
+        }
+
+        await tester.pumpAndSettle();
+        await add();
+        await tap(AppKeys.deviceDialogSave);
+        const request = {
+          'action': 'peer_save',
+          'name': 'pc',
+          'address': 'pc:7420',
+          'force': false,
+        };
+        expect(rpc.calls.single, request);
+        expect(shell.devices.pending, isEmpty);
+        expect(find.byKey(AppKeys.deviceDialogStatus), findsOneWidget);
+        await tap(AppKeys.deviceSaveLater);
+        expect(rpc.calls.last, {...request, 'force': true});
+        expect(find.text('Unavailable · Pairing pending'), findsOneWidget);
+        await tap(AppKeys.deviceEdit('row'));
+        await tester.enterText(find.byKey(AppKeys.deviceNameField), '');
+        await tap(AppKeys.deviceDialogSave);
+        expect(shell.devices.pending.single.name, 'pc');
+        expect(find.byKey(AppKeys.deviceDialogStatus), findsOneWidget);
+        await tester.enterText(find.byKey(AppKeys.deviceNameField), 'laptop');
+        await tap(AppKeys.deviceDialogSave);
+        expect(rpc.calls.last, {
+          ...request,
+          'name': 'laptop',
+          'force': true,
+          'key': 'row',
+        });
+        expect(find.text('laptop'), findsOneWidget);
+        await tap(AppKeys.deviceRemove('row'));
+        expect(rpc.calls.last, {'action': 'peer_remove', 'key': 'row'});
+        expect(find.byKey(AppKeys.deviceRow('row')), findsNothing);
+        await add();
+        await tap(AppKeys.deviceSaveLater);
+        expect(rpc.calls, hasLength(6));
+        expect(rpc.calls.last, {...request, 'force': true});
+        expect(find.byKey(AppKeys.deviceRow('row')), findsOneWidget);
+      },
+    );
   });
 }
 
-class _Persistence implements DevicePersistence {
-  _Persistence(this.host);
-
-  final _FakeDataHost host;
-
-  @override
-  Future<List<RemoteDeviceRecord>?> load() => host.remoteDevices();
+class _PeerRpc extends FakeGetterAdapter implements LocalGetterRpcClient {
+  _PeerRpc(this.results);
+  final List<Object> results;
+  final calls = <Map<String, Object?>>[];
 
   @override
-  Future<void> save(List<RemoteDeviceRecord> devices) async {
-    await host.saveRemoteDevices(devices);
+  Future<Object?> jsonRpc(
+    String method, [
+    Map<String, Object?> params = const {},
+  ]) async {
+    expect(method, 'local.settings');
+    calls.add(params);
+    final result = results.removeAt(0);
+    if (result is Exception) throw result;
+    return result;
   }
 }

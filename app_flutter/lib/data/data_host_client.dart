@@ -221,15 +221,23 @@ class MethodChannelDataHostClient implements DataHostClient {
 
   @override
   Future<List<RemoteDeviceRecord>?> remoteDevices() async {
-    final json = await _invokeJson('devices.remote.list');
-    if (json['available'] == false || json['ok'] == false) return null;
-    final raw = json['devices'];
-    if (raw is! List) return null;
-    return <RemoteDeviceRecord>[
-      for (final item in raw)
-        if (item is Map)
-          RemoteDeviceRecord.fromJson(item.cast<String, Object?>()),
-    ];
+    final json = await _invokeJson('devices.remote.list', {'migration': true});
+    if (json['available'] == false) return null;
+    const invalid = FormatException('Could not read legacy devices');
+    final raw = json['devices_json'];
+    if (json['ok'] != true || raw is! String) throw invalid;
+    final records = jsonDecode(raw);
+    if (records is! List) throw invalid;
+    return records.map((item) {
+      if (item case {
+        'id': final String id,
+        'name': final String name,
+        'endpoint': final String endpoint,
+      } when id.isNotEmpty) {
+        return RemoteDeviceRecord(id: id, name: name, endpoint: endpoint);
+      }
+      throw invalid;
+    }).toList();
   }
 
   @override

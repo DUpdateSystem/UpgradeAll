@@ -2800,6 +2800,32 @@ return package_version {
     }
 
     #[test]
+    fn native_peer_addresses_require_explicit_offline_save() {
+        let temp = tempfile::tempdir().unwrap();
+        let path = temp.path().to_str().unwrap();
+        let call = |params: Value| {
+            let input = serde_json::json!({"jsonrpc":"2.0","id":42,"method":"local.settings","params":params});
+            serde_json::from_str::<Value>(&json_rpc(path, &input.to_string())).unwrap()
+        };
+        let mut params = serde_json::json!({"action":"peer_save", "address":"pc:7420", "name":"PC", "force":false});
+        assert_eq!(call(params.clone())["error"]["code"], -32001);
+        assert_eq!(
+            call(serde_json::json!({"action":"peer_list"}))["result"]["peers"],
+            serde_json::json!([])
+        );
+        params["force"] = Value::Bool(true);
+        let saved = call(params);
+        let entry = &saved["result"]["peers"][0];
+        assert_eq!(entry.get("id"), Some(&Value::Null));
+        assert_eq!(entry["seeds"][0], "pc:7420");
+        let imported = call(
+            serde_json::json!({"action":"peer_list", "legacy":[{"name":"Old", "endpoint":"tcp://old:7000"}]}),
+        );
+        assert_eq!(imported["result"]["peers"][0], *entry);
+        assert_eq!(imported["result"]["peers"][1]["seeds"][0], "old:7000");
+    }
+
+    #[test]
     fn json_rpc_handles_permissions_and_error_envelopes() {
         let temp = tempfile::tempdir().unwrap();
         let data_dir = temp.path().join("data");
