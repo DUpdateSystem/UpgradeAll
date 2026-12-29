@@ -181,6 +181,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
             final pinned = <AppSummary>[];
             final attention = <AppSummary>[];
             final notChecked = <AppSummary>[];
+            final notInstalled = <AppSummary>[];
             final upToDate = <AppSummary>[];
             for (final app in apps) {
               final e = eligibility.of(app);
@@ -196,6 +197,8 @@ class _UpdatesPageState extends State<UpdatesPage> {
                 notChecked.add(app);
               } else if (app.updateStatus == 'no_candidates') {
                 attention.add(app);
+              } else if (app.updateStatus == 'not_installed') {
+                notInstalled.add(app);
               } else {
                 upToDate.add(app);
               }
@@ -302,6 +305,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
                           child: _SummaryCard(
                             updateCount: data?.updateCount ?? 0,
                             attentionCount: attention.length,
+                            notInstalledCount: notInstalled.length,
                             trackedCount: data == null ? null : apps.length,
                             hasUncheckedApps: notChecked.isNotEmpty,
                             status: snap.hasError
@@ -432,6 +436,13 @@ class _UpdatesPageState extends State<UpdatesPage> {
                                 tasksStore,
                               ),
                               ..._section(
+                                l10n.statusNotInstalled,
+                                notInstalled,
+                                segments,
+                                eligibility,
+                                tasksStore,
+                              ),
+                              ..._section(
                                 l10n.sectionPinned,
                                 pinned,
                                 segments,
@@ -535,13 +546,25 @@ class _UpdatesPageState extends State<UpdatesPage> {
                 a.pinVersion == null,
           )
           .length;
+      final missing = apps
+          .where(
+            (a) =>
+                segments.deviceIdOf(a) == device.id &&
+                a.updateStatus == 'not_installed',
+          )
+          .length;
       final name = device.displayName.isEmpty
           ? l10n.localDevice
           : device.displayName;
       lines.add(
         _DeviceLine(
           local: device.local,
-          text: <String>[name, l10n.updatesAvailable(count)].join(' · '),
+          text: <String>[
+            name,
+            count == 0 && missing > 0
+                ? l10n.summaryNotInstalled(missing)
+                : l10n.updatesAvailable(count),
+          ].join(' · '),
         ),
       );
     }
@@ -640,6 +663,7 @@ class _SummaryCard extends StatelessWidget {
     this.hasUncheckedApps = false,
     required this.status,
     required this.loading,
+    this.notInstalledCount = 0,
     required this.showUpdateAll,
     required this.onUpdateAll,
     this.deviceLines = const <_DeviceLine>[],
@@ -658,6 +682,7 @@ class _SummaryCard extends StatelessWidget {
   final bool hasUncheckedApps;
   final String status;
   final bool loading;
+  final int notInstalledCount;
   final bool showUpdateAll;
   final VoidCallback onUpdateAll;
   final List<_DeviceLine> deviceLines;
@@ -676,6 +701,8 @@ class _SummaryCard extends StatelessWidget {
         ? l10n.summaryNoTrackedApps
         : unchecked
         ? l10n.diagNotCheckedYet
+        : updateCount == 0 && notInstalledCount > 0
+        ? l10n.summaryNotInstalled(notInstalledCount)
         : l10n.updatesAvailable(updateCount);
     // No updates, but some packages could not be checked or need a grant:
     // never claim everything is up to date.

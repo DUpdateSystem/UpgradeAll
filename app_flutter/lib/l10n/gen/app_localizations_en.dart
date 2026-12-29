@@ -139,12 +139,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sectionUpToDate => 'Up to date';
 
   @override
+  String summaryNotInstalled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count packages not installed',
+      one: '1 package not installed',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String showUpToDate(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Show $count up-to-date apps',
-      one: 'Show 1 up-to-date app',
+      other: 'Show $count up-to-date packages',
+      one: 'Show 1 up-to-date package',
     );
     return '$_temp0';
   }

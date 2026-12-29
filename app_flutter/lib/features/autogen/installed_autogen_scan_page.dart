@@ -414,7 +414,6 @@ class _InstalledAutogenScanPageState extends State<InstalledAutogenScanPage> {
   }
 }
 
-
 class _InstalledAutogenApplyDialog extends StatelessWidget {
   const _InstalledAutogenApplyDialog({required this.preview});
 

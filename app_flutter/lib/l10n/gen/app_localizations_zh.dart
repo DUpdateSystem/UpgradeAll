@@ -137,20 +137,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sectionUpToDate => '已是最新';
 
   @override
+  String summaryNotInstalled(int count) {
+    return '$count 个软件包未安装';
+  }
+
+  @override
   String showUpToDate(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '显示 $count 个已是最新的应用',
+      other: '显示 $count 个已是最新的软件包',
     );
     return '$_temp0';
   }
 
   @override
-  String get getterUnavailable => '无法读取应用列表';
+  String get getterUnavailable => '无法读取 getter 快照';
 
   @override
-  String get startupDiagnostics => '启动时发现的问题';
+  String get startupDiagnostics => '启动诊断';
 
   @override
   String get setUpInstalledApps => '设置已安装的应用';

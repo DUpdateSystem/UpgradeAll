@@ -306,3 +306,20 @@ String formatGetterError(GetterError error) {
   }
   return '${error.code}: ${error.message}\n$detail';
 }
+
+/// Diagnostics worth showing for [app].
+///
+/// Older getter builds report `startup.installed_inventory_missing` ("No
+/// matching installed inventory item was supplied") when a tracked app has an
+/// installed target but is absent from the scanned inventory. That only means
+/// the app is not installed yet, which is a normal installable state, so it is
+/// not treated as a problem.
+List<GetterDiagnostic> visibleAppDiagnostics(AppSummary app) {
+  if (app.updateStatus != 'not_installed') return app.diagnostics;
+  return app.diagnostics
+      .where(
+        (diagnostic) =>
+            diagnostic.code != 'startup.installed_inventory_missing',
+      )
+      .toList(growable: false);
+}
