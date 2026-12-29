@@ -455,6 +455,25 @@ class _TaskCard extends StatelessWidget {
   final void Function(InstallAction action)? onInstall;
   final VoidCallback? onOpenPermissionSettings;
 
+  /// While this page is installing the downloaded file, getter still reports
+  /// the task as waiting for install confirmation.
+  bool get _installInProgress =>
+      installBusy &&
+      resolveTaskVisualPhase(task) == TaskVisualPhase.waitingUser;
+
+  List<String> _stateLabels(AppLocalizations l10n, RuntimeTaskSnapshot task) =>
+      _installInProgress
+      ? <String>[l10n.taskInstalling]
+      : taskStateLabels(l10n, task);
+
+  String _subtitle(RuntimeTaskSnapshot task, AppLocalizations l10n) {
+    final subtitle = runtimeTaskSubtitle(task, l10n);
+    if (!_installInProgress) return subtitle;
+    final labels = taskStateLabels(l10n, task).join(' • ');
+    if (labels.isEmpty) return subtitle;
+    return subtitle.replaceFirst(labels, l10n.taskInstalling);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -523,8 +542,8 @@ class _TaskCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           metricsLine != null
-                              ? taskStateLabels(l10n, task).join(' • ')
-                              : runtimeTaskSubtitle(task, l10n),
+                              ? _stateLabels(l10n, task).join(' • ')
+                              : _subtitle(task, l10n),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: failed
                                 ? scheme.error
@@ -540,6 +559,7 @@ class _TaskCard extends StatelessWidget {
                     const SizedBox(width: 8),
                     _TaskStatusReadout(
                       visualPhase: visualPhase,
+                      installBusy: installBusy,
                       percent: percent,
                       bytesPerSecond: bps,
                       isStalled: speed?.isStalled ?? false,
@@ -793,6 +813,7 @@ String describeInstallResult(
 class _TaskStatusReadout extends StatelessWidget {
   const _TaskStatusReadout({
     required this.visualPhase,
+    this.installBusy = false,
     required this.percent,
     required this.bytesPerSecond,
     required this.isStalled,
@@ -802,6 +823,7 @@ class _TaskStatusReadout extends StatelessWidget {
   final int? percent;
   final double? bytesPerSecond;
   final bool isStalled;
+  final bool installBusy;
 
   @override
   Widget build(BuildContext context) {
@@ -852,7 +874,9 @@ class _TaskStatusReadout extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
-        taskVisualPhaseLabel(visualPhase, l10n),
+        installBusy && visualPhase == TaskVisualPhase.waitingUser
+            ? l10n.taskInstalling
+            : taskVisualPhaseLabel(visualPhase, l10n),
         style: theme.textTheme.labelSmall?.copyWith(
           color: scheme.onSecondaryContainer,
           fontWeight: FontWeight.w600,

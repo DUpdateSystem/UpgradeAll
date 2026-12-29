@@ -1511,5 +1511,7 @@
     }
   },
   "backupPreferencesRestored": "应用偏好设置已恢复。",
-  "webdavDesktopPasswordNote": "桌面端 WebDAV 密码仅在本次运行期间保存在内存中，绝不会写入备份文件。"
+  "webdavDesktopPasswordNote": "桌面端 WebDAV 密码仅在本次运行期间保存在内存中，绝不会写入备份文件。",
+  "backupConfirmOtherPermission": "其他权限",
+  "readyToInstall": "待安装"
 }

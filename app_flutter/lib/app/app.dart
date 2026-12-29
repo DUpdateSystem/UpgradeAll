@@ -182,7 +182,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
                     builder: (context, child) =>
                         AnnotatedRegion<SystemUiOverlayStyle>(
                           value: systemOverlayStyleFor(
-                            Theme.of(context).brightness,
+                            _effectiveBrightness(context),
                           ),
                           child: WindowChromeSync(
                             child: AdaptiveWindow(
@@ -231,6 +231,19 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
       ),
     );
   }
+}
+
+/// Brightness of the theme [MaterialApp] actually shows for [context].
+///
+/// Resolved from the theme mode and the platform brightness instead of
+/// `Theme.of`, so the system bar icons always match the visible theme.
+Brightness _effectiveBrightness(BuildContext context) {
+  final mode = AppSettingsScope.of(context).themeMode;
+  return switch (mode) {
+    ThemeMode.dark => Brightness.dark,
+    ThemeMode.light => Brightness.light,
+    ThemeMode.system => MediaQuery.platformBrightnessOf(context),
+  };
 }
 
 /// Stores remote device records (never tokens) in Android host preferences.

@@ -709,8 +709,14 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Restore backup?'), findsOneWidget);
-        expect(find.textContaining('source:github'), findsOneWidget);
-        expect(find.textContaining('allow_free_network'), findsOneWidget);
+        // Permission IDs are shown as localized labels, never raw IDs.
+        expect(find.textContaining('source:github'), findsNothing);
+        expect(find.textContaining('allow_free_network'), findsNothing);
+        expect(find.textContaining('Use the GitHub source'), findsOneWidget);
+        expect(
+          find.textContaining('Internet access for app scripts'),
+          findsOneWidget,
+        );
         expect(
           find.textContaining('etc/portage/hooks/pre.lua'),
           findsOneWidget,
@@ -723,6 +729,43 @@ void main() {
         expect(rpc.files.containsKey('etc/permissions'), isFalse);
       },
     );
+  });
+
+  group('restore confirm permission labels', () {
+    for (final language in <String>['en', 'zh']) {
+      testWidgets('lists localized permission labels, not raw IDs ($language)', (
+        tester,
+      ) async {
+        final l10n = lookupAppLocalizations(Locale(language));
+        final rpc = _ConfigRpc(<String, String>{});
+        final host = _FakeDataHost()
+          ..importContent = _bundle(<String, String>{
+            'var/lib/portage/world': 'android/org.example.app\n',
+            'etc/permissions':
+                'allow_free_network\nnetwork:host:api.github.com\nsource:github\n',
+          });
+        await _pumpPage(tester, rpc, host, locale: Locale(language));
+        await tester.tap(find.byKey(AppKeys.backupImport));
+        await tester.pumpAndSettle();
+
+        for (final raw in <String>[
+          'allow_free_network',
+          'network:host:api.github.com',
+          'source:github',
+        ]) {
+          expect(find.textContaining(raw), findsNothing, reason: raw);
+        }
+        expect(find.textContaining(l10n.freeNetworkPermission), findsOneWidget);
+        expect(
+          find.textContaining(l10n.permissionConnectHost('api.github.com')),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining(l10n.permissionUseSource('GitHub')),
+          findsOneWidget,
+        );
+      });
+    }
   });
 
   group('readable backup display', () {

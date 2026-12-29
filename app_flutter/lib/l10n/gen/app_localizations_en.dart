@@ -3807,4 +3807,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get webdavDesktopPasswordNote =>
       'On desktop, the WebDAV password is kept in memory for this session and is never included in backups.';
+
+  @override
+  String get backupConfirmOtherPermission => 'Other permission';
+
+  @override
+  String get readyToInstall => 'Ready to install';
 }

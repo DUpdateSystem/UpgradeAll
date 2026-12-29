@@ -6269,6 +6269,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On desktop, the WebDAV password is kept in memory for this session and is never included in backups.'**
   String get webdavDesktopPasswordNote;
+
+  /// No description provided for @backupConfirmOtherPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Other permission'**
+  String get backupConfirmOtherPermission;
+
+  /// No description provided for @readyToInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to install'**
+  String get readyToInstall;
 }
 
 class _AppLocalizationsDelegate

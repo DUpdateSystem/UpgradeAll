@@ -3432,4 +3432,10 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get webdavDesktopPasswordNote =>
       '桌面端 WebDAV 密码仅在本次运行期间保存在内存中，绝不会写入备份文件。';
+
+  @override
+  String get backupConfirmOtherPermission => '其他权限';
+
+  @override
+  String get readyToInstall => '待安装';
 }

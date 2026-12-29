@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Matches the light Flutter surface (ColorScheme.surface). -->
+    <color name="launch_background">#FFF9F9FF</color>
+</resources>

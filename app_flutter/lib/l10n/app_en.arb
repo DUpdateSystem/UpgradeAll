@@ -2093,5 +2093,7 @@
     }
   },
   "backupPreferencesRestored": "App preferences restored.",
-  "webdavDesktopPasswordNote": "On desktop, the WebDAV password is kept in memory for this session and is never included in backups."
+  "webdavDesktopPasswordNote": "On desktop, the WebDAV password is kept in memory for this session and is never included in backups.",
+  "backupConfirmOtherPermission": "Other permission",
+  "readyToInstall": "Ready to install"
 }
