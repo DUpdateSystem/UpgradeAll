@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/app_keys.dart';
 import '../../data/getter_config_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/package_display.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 
 /// Runs `repo.sync` and displays per-repository results including partial
@@ -145,18 +147,28 @@ class _RepoSyncSheetState extends State<_RepoSyncSheet> {
                           ),
                         };
                         final subtitle = switch (entry.status) {
-                          RepoSyncStatus.synced =>
-                            entry.postRev != null ? entry.postRev! : '',
-                          RepoSyncStatus.skipped => entry.reason ?? '',
-                          RepoSyncStatus.failed => [
-                            if (entry.errorCode != null) entry.errorCode!,
-                            if (entry.error != null) entry.error!,
-                          ].join(': '),
+                          RepoSyncStatus.synced => '',
+                          RepoSyncStatus.skipped =>
+                            entry.reason == null
+                                ? ''
+                                : userFacingDetail(l10n, entry.reason!),
+                          RepoSyncStatus.failed =>
+                            entry.error == null
+                                ? ''
+                                : userFacingDetail(l10n, entry.error!),
                         };
                         return ListTile(
                           key: AppKeys.repoSyncRow(entry.repo),
                           contentPadding: EdgeInsets.zero,
-                          title: Text(entry.repo),
+                          title: Text(
+                            const <String>{
+                                  'local',
+                                  'official',
+                                  'autogen',
+                                }.contains(entry.repo)
+                                ? repositoryDisplayName(entry.repo, l10n)
+                                : entry.repo,
+                          ),
                           subtitle: subtitle.isEmpty ? null : Text(subtitle),
                           trailing: StatusBadge(label: label, tone: tone),
                         );

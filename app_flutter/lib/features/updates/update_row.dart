@@ -40,8 +40,23 @@ class UpdateRow extends StatelessWidget {
     String subtitle;
     if (pin != null) {
       subtitle = '${appSummaryLine(app, l10n)} • ${l10n.pinnedTo(pin)}';
-    } else if (app.diagnostics.isNotEmpty) {
-      subtitle = diagnosticDisplayMessage(app.diagnostics.first, l10n);
+    } else if (appProblemDiagnostics(app).isNotEmpty) {
+      final diagnostic = appProblemDiagnostics(app).first;
+      final permissionText = diagnosticDisplayMessage(diagnostic, l10n);
+      subtitle = permissionText != diagnostic.message
+          ? permissionText
+          : appDiagnosticText(
+              l10n,
+              code: diagnostic.code,
+              message: diagnostic.message,
+            );
+    } else if (isAppNotCheckedYet(app)) {
+      subtitle = app.updateStatus == 'not_installed'
+          ? <String>[
+              appSummaryLine(app, l10n),
+              l10n.diagNotCheckedYet,
+            ].join(' • ')
+          : l10n.diagNotCheckedYet;
     } else {
       subtitle = appSummaryLine(app, l10n);
     }

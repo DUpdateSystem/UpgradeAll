@@ -513,9 +513,7 @@ RepositoryCatalogSource? repositoryCatalogSourceFor(Object getter) {
       getter,
       nestedPackagesFallback: getter is MethodChannelGetterAdapter
           ? () async => parseRepositoryCatalog(
-              await getter.invokeReadOperation(
-                'repository_package_list',
-              ),
+              await getter.invokeReadOperation('repository_package_list'),
             )
           : null,
     );

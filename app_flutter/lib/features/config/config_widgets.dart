@@ -5,6 +5,7 @@ import '../../data/getter_config_rpc.dart';
 import '../../data/getter_rpc.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 
 /// Resolves a [GetterConfigRpcClient] when [getter] implements [GetterRpcClient].
@@ -139,7 +140,7 @@ class ConfigAdvancedModeCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 for (final r in reasons.take(3))
                   Text(
-                    '• L${r.line}:${r.column} ${r.messageI18n}',
+                    '• ${l10n.diagPosition(r.line, r.column)} · ${configMessageLabel(l10n, r.messageI18n)}',
                     style: theme.textTheme.bodySmall?.copyWith(
                       fontFamily: 'monospace',
                       color: scheme.onSurfaceVariant,

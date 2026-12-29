@@ -5,6 +5,7 @@ import '../../app/app_keys.dart';
 import '../../data/host_bridge_client.dart';
 import '../../data/provider_setup_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 
 /// Shared helper to map [SetupPrivacyLevel] to its localized label & tone.
@@ -728,9 +729,8 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
           key: AppKeys.providerSetupSubmit,
           onPressed: _isBusy
               ? null
-              : () => widget.onSubmit(<String, Object?>{
-                  'action': step.actionId,
-                }),
+              : () =>
+                    widget.onSubmit(<String, Object?>{'action': step.actionId}),
           icon: const Icon(Icons.play_arrow),
           label: Text(step.primaryAction?.label ?? l10n.setupStepRun),
         ),
@@ -873,9 +873,13 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
                 hintText: field.placeholder,
                 border: const OutlineInputBorder(),
                 suffixIcon: IconButton(
-                  tooltip: isObscured ? 'Show' : 'Hide',
+                  tooltip: isObscured
+                      ? AppLocalizations.of(context).show
+                      : AppLocalizations.of(context).hide,
                   icon: Icon(
-                    isObscured ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                    isObscured
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
                   ),
                   onPressed: () =>
                       setState(() => _obscured[field.id] = !isObscured),
@@ -1073,7 +1077,9 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
             spacing: 8,
             children: <Widget>[
               if (step.expiresInSecs != null)
-                StatusBadge(label: l10n.setupDeviceExpiresIn(step.expiresInSecs!)),
+                StatusBadge(
+                  label: l10n.setupDeviceExpiresIn(step.expiresInSecs!),
+                ),
               if (step.pollIntervalSecs != null)
                 StatusBadge(
                   label: l10n.setupDevicePollInterval(step.pollIntervalSecs!),
@@ -1273,7 +1279,8 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
                         children: <Widget>[
                           if (step.activeMode != null)
                             StatusBadge(
-                              label: '${l10n.setupActiveMode}: ${step.activeMode!}',
+                              label:
+                                  '${l10n.setupActiveMode}: ${setupModeLabel(l10n, step.activeMode!)}',
                               tone: StatusTone.primary,
                             ),
                           if (step.identityLabel != null)
@@ -1294,7 +1301,7 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
                     children: <Widget>[
                       for (final cap in step.capabilities)
                         Chip(
-                          label: Text(cap),
+                          label: Text(setupCapabilityLabel(l10n, cap)),
                           visualDensity: VisualDensity.compact,
                         ),
                     ],
@@ -1310,7 +1317,7 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
                   ),
                   for (final entry in step.preferences.entries)
                     Text(
-                      '${entry.key}: ${entry.value}',
+                      '${setupPreferenceLabel(l10n, entry.key)}: ${entry.value}',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onPrimaryContainer,
                       ),
@@ -1465,10 +1472,7 @@ class _ChoiceCard extends StatelessWidget {
                       runSpacing: 4,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: <Widget>[
-                        Text(
-                          choice.label,
-                          style: theme.textTheme.titleSmall,
-                        ),
+                        Text(choice.label, style: theme.textTheme.titleSmall),
                         if (privacy != null)
                           StatusBadge(label: privacy.$1, tone: privacy.$2),
                         if (choice.recommended)

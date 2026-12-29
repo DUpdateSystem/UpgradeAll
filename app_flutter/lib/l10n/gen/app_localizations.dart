@@ -135,13 +135,13 @@ abstract class AppLocalizations {
   /// No description provided for @addPackage.
   ///
   /// In en, this message translates to:
-  /// **'Add package'**
+  /// **'Add app'**
   String get addPackage;
 
   /// No description provided for @updatesAvailable.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{All packages are up to date} =1{1 update available} other{{count} updates available}}'**
+  /// **'{count, plural, =0{All apps are up to date} =1{1 update available} other{{count} updates available}}'**
   String updatesAvailable(int count);
 
   /// No description provided for @updateAll.
@@ -159,7 +159,7 @@ abstract class AppLocalizations {
   /// No description provided for @selectPackages.
   ///
   /// In en, this message translates to:
-  /// **'Select packages'**
+  /// **'Select apps'**
   String get selectPackages;
 
   /// No description provided for @selectAll.
@@ -177,7 +177,7 @@ abstract class AppLocalizations {
   /// No description provided for @selectedCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{Select packages} =1{1 selected} other{{count} selected}}'**
+  /// **'{count, plural, =0{Select apps} other{{count} selected}}'**
   String selectedCount(int count);
 
   /// No description provided for @needsPermissions.
@@ -201,7 +201,7 @@ abstract class AppLocalizations {
   /// No description provided for @freeNetworkPermission.
   ///
   /// In en, this message translates to:
-  /// **'Network access (allow_free_network)'**
+  /// **'Internet access'**
   String get freeNetworkPermission;
 
   /// No description provided for @autoSelected.
@@ -303,19 +303,19 @@ abstract class AppLocalizations {
   /// No description provided for @showUpToDate.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Show 1 up-to-date package} other{Show {count} up-to-date packages}}'**
+  /// **'{count, plural, =1{Show 1 up-to-date app} other{Show {count} up-to-date apps}}'**
   String showUpToDate(int count);
 
   /// No description provided for @getterUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Getter snapshot unavailable'**
+  /// **'Could not load your app list'**
   String get getterUnavailable;
 
   /// No description provided for @startupDiagnostics.
   ///
   /// In en, this message translates to:
-  /// **'Startup diagnostics'**
+  /// **'Startup problems'**
   String get startupDiagnostics;
 
   /// No description provided for @setUpInstalledApps.
@@ -351,7 +351,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchPackages.
   ///
   /// In en, this message translates to:
-  /// **'Search packages'**
+  /// **'Search apps'**
   String get searchPackages;
 
   /// No description provided for @filterAll.
@@ -411,13 +411,13 @@ abstract class AppLocalizations {
   /// No description provided for @libraryEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No packages match'**
+  /// **'No apps match'**
   String get libraryEmpty;
 
   /// No description provided for @libraryEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Try another filter, or add a package.'**
+  /// **'Try another filter, or add an app.'**
   String get libraryEmptyBody;
 
   /// No description provided for @installedVersionLine.
@@ -435,7 +435,7 @@ abstract class AppLocalizations {
   /// No description provided for @noCandidatesLine.
   ///
   /// In en, this message translates to:
-  /// **'{installed} installed • no update candidates'**
+  /// **'{installed} installed • no newer version found'**
   String noCandidatesLine(String installed);
 
   /// No description provided for @notInstalledLine.
@@ -465,7 +465,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusNoCandidates.
   ///
   /// In en, this message translates to:
-  /// **'No candidates'**
+  /// **'No newer version found'**
   String get statusNoCandidates;
 
   /// No description provided for @statusNotInstalled.
@@ -495,13 +495,13 @@ abstract class AppLocalizations {
   /// No description provided for @repositoryLabel.
   ///
   /// In en, this message translates to:
-  /// **'Repository'**
+  /// **'Source'**
   String get repositoryLabel;
 
   /// No description provided for @packageIdLabel.
   ///
   /// In en, this message translates to:
-  /// **'Package ID'**
+  /// **'App package name'**
   String get packageIdLabel;
 
   /// No description provided for @detailChangelog.
@@ -525,7 +525,7 @@ abstract class AppLocalizations {
   /// No description provided for @detailDiagnostics.
   ///
   /// In en, this message translates to:
-  /// **'Diagnostics'**
+  /// **'Things to check'**
   String get detailDiagnostics;
 
   /// No description provided for @detailSecurity.
@@ -549,7 +549,7 @@ abstract class AppLocalizations {
   /// No description provided for @networkAccessRequiredBody.
   ///
   /// In en, this message translates to:
-  /// **'This package\'s provider requests unrestricted network access (free_network).'**
+  /// **'This app\'s update source needs internet access. Allow it so UpgradeAll can check for updates.'**
   String get networkAccessRequiredBody;
 
   /// No description provided for @update.
@@ -585,37 +585,37 @@ abstract class AppLocalizations {
   /// No description provided for @pinDialogBody.
   ///
   /// In en, this message translates to:
-  /// **'Getter will not offer updates beyond the pinned version.'**
+  /// **'UpgradeAll will not suggest versions newer than the one you pin.'**
   String get pinDialogBody;
 
   /// No description provided for @noUpdateTask.
   ///
   /// In en, this message translates to:
-  /// **'No update task available: {status}'**
+  /// **'No update is needed right now.'**
   String noUpdateTask(String status);
 
   /// No description provided for @submittedTask.
   ///
   /// In en, this message translates to:
-  /// **'Queued task {taskId}'**
+  /// **'Added to your tasks.'**
   String submittedTask(String taskId);
 
   /// No description provided for @apiMissing.
   ///
   /// In en, this message translates to:
-  /// **'Not provided by getter yet'**
+  /// **'Not available yet'**
   String get apiMissing;
 
   /// No description provided for @apiMissingBody.
   ///
   /// In en, this message translates to:
-  /// **'Needs getter API: {api}'**
+  /// **'This information is not available yet.'**
   String apiMissingBody(String api);
 
   /// No description provided for @selectPackage.
   ///
   /// In en, this message translates to:
-  /// **'Select a package to see details'**
+  /// **'Select an app to see details'**
   String get selectPackage;
 
   /// No description provided for @tasksEmpty.
@@ -633,7 +633,7 @@ abstract class AppLocalizations {
   /// No description provided for @tasksUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Runtime tasks unavailable'**
+  /// **'Tasks are not available right now'**
   String get tasksUnavailable;
 
   /// No description provided for @tasksActive.
@@ -681,13 +681,13 @@ abstract class AppLocalizations {
   /// No description provided for @sourcesRepositories.
   ///
   /// In en, this message translates to:
-  /// **'Repositories & overlays'**
+  /// **'App sources'**
   String get sourcesRepositories;
 
   /// No description provided for @sourcesRepositoriesBody.
   ///
   /// In en, this message translates to:
-  /// **'When packages share an ID, the higher-priority repository wins.'**
+  /// **'When the same app comes from several sources, the source listed higher wins.'**
   String get sourcesRepositoriesBody;
 
   /// No description provided for @priority.
@@ -699,37 +699,37 @@ abstract class AppLocalizations {
   /// No description provided for @sourcesProviders.
   ///
   /// In en, this message translates to:
-  /// **'Providers'**
+  /// **'Source types'**
   String get sourcesProviders;
 
   /// No description provided for @sourcesProvidersBody.
   ///
   /// In en, this message translates to:
-  /// **'Lua providers that know how to check a source.'**
+  /// **'The kinds of websites and services UpgradeAll can check for updates.'**
   String get sourcesProvidersBody;
 
   /// No description provided for @sourcesGenerate.
   ///
   /// In en, this message translates to:
-  /// **'Generate packages'**
+  /// **'Add apps automatically'**
   String get sourcesGenerate;
 
   /// No description provided for @sourcesGenerateBody.
   ///
   /// In en, this message translates to:
-  /// **'Scan installed apps, F-Droid or GitHub and create package entries'**
+  /// **'Scan installed apps, F-Droid or GitHub and add them'**
   String get sourcesGenerateBody;
 
   /// No description provided for @repositoryLocal.
   ///
   /// In en, this message translates to:
-  /// **'Your local overrides'**
+  /// **'Added on this device'**
   String get repositoryLocal;
 
   /// No description provided for @repositoryOfficial.
   ///
   /// In en, this message translates to:
-  /// **'Official package catalog'**
+  /// **'Official app catalog'**
   String get repositoryOfficial;
 
   /// No description provided for @repositoryAutogen.
@@ -741,7 +741,7 @@ abstract class AppLocalizations {
   /// No description provided for @repositoryOther.
   ///
   /// In en, this message translates to:
-  /// **'Repository'**
+  /// **'Other source'**
   String get repositoryOther;
 
   /// No description provided for @loading.
@@ -825,7 +825,7 @@ abstract class AppLocalizations {
   /// No description provided for @backgroundChecksBody.
   ///
   /// In en, this message translates to:
-  /// **'Every 6 hours, on unmetered networks'**
+  /// **'Periodically check tracked apps for updates.'**
   String get backgroundChecksBody;
 
   /// No description provided for @notifyUpdates.
@@ -861,7 +861,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutBody.
   ///
   /// In en, this message translates to:
-  /// **'Package-manager style updater powered by getter'**
+  /// **'Keeps your apps up to date, like an app store does.'**
   String get aboutBody;
 
   /// No description provided for @previewBadge.
@@ -873,7 +873,7 @@ abstract class AppLocalizations {
   /// No description provided for @addPackageInputLabel.
   ///
   /// In en, this message translates to:
-  /// **'URL or package ID'**
+  /// **'Link or app package name'**
   String get addPackageInputLabel;
 
   /// No description provided for @addPackageInputHint.
@@ -885,13 +885,13 @@ abstract class AppLocalizations {
   /// No description provided for @addPackageDetected.
   ///
   /// In en, this message translates to:
-  /// **'Detected provider: {provider}'**
+  /// **'Recognized source: {provider}'**
   String addPackageDetected(String provider);
 
   /// No description provided for @addPackageUnknown.
   ///
   /// In en, this message translates to:
-  /// **'No provider recognises this yet'**
+  /// **'No source can recognize this yet'**
   String get addPackageUnknown;
 
   /// No description provided for @addPackageContinue.
@@ -939,7 +939,7 @@ abstract class AppLocalizations {
   /// No description provided for @devicesBody.
   ///
   /// In en, this message translates to:
-  /// **'Each device is a getter endpoint: this device, or a remote getter (e.g. a PC) exposing its JSON-RPC over the network.'**
+  /// **'Each device runs its own copy of UpgradeAll: this phone, or another device such as a computer or spare phone that you connect to over the network.'**
   String get devicesBody;
 
   /// No description provided for @addDevice.
@@ -957,13 +957,13 @@ abstract class AppLocalizations {
   /// No description provided for @deviceRpcUrl.
   ///
   /// In en, this message translates to:
-  /// **'Getter RPC URL'**
+  /// **'Device address'**
   String get deviceRpcUrl;
 
   /// No description provided for @localEndpoint.
   ///
   /// In en, this message translates to:
-  /// **'Local (in-process)'**
+  /// **'On this device'**
   String get localEndpoint;
 
   /// No description provided for @removeDevice.
@@ -1065,31 +1065,31 @@ abstract class AppLocalizations {
   /// No description provided for @settingsConfiguration.
   ///
   /// In en, this message translates to:
-  /// **'Configuration & hooks'**
+  /// **'Advanced settings & scripts'**
   String get settingsConfiguration;
 
   /// No description provided for @configurationTitle.
   ///
   /// In en, this message translates to:
-  /// **'Configuration'**
+  /// **'Advanced settings'**
   String get configurationTitle;
 
   /// No description provided for @configurationBody.
   ///
   /// In en, this message translates to:
-  /// **'Schema-driven settings for make.conf, text-state lists, and hooks.'**
+  /// **'Update channels, download settings, app lists and custom scripts.'**
   String get configurationBody;
 
   /// No description provided for @configRpcUnavailableTitle.
   ///
   /// In en, this message translates to:
-  /// **'Getter RPC unavailable'**
+  /// **'Settings are unavailable'**
   String get configRpcUnavailableTitle;
 
   /// No description provided for @configRpcUnavailableBody.
   ///
   /// In en, this message translates to:
-  /// **'Connect to a live getter backend to edit configuration, hooks, or sync repositories.'**
+  /// **'Connect to a running UpgradeAll service to change settings, manage scripts or sync sources.'**
   String get configRpcUnavailableBody;
 
   /// No description provided for @configModeSimple.
@@ -1113,13 +1113,13 @@ abstract class AppLocalizations {
   /// No description provided for @configAdvancedCardTitle.
   ///
   /// In en, this message translates to:
-  /// **'Advanced mode'**
+  /// **'Advanced editing'**
   String get configAdvancedCardTitle;
 
   /// No description provided for @configAdvancedCardBody.
   ///
   /// In en, this message translates to:
-  /// **'{path} does not match the simple template. Simple controls are hidden to keep your Lua intact.'**
+  /// **'{path} has been customized by hand, so the simple controls are hidden to keep your changes intact.'**
   String configAdvancedCardBody(String path);
 
   /// No description provided for @configOpenRawFile.
@@ -1137,7 +1137,7 @@ abstract class AppLocalizations {
   /// No description provided for @configConflictBanner.
   ///
   /// In en, this message translates to:
-  /// **'This file changed on disk (base_hash mismatch). Reload before saving.'**
+  /// **'This file was changed somewhere else. Reload it before saving.'**
   String get configConflictBanner;
 
   /// No description provided for @configReload.
@@ -1161,49 +1161,49 @@ abstract class AppLocalizations {
   /// No description provided for @configRawEditorSlice2bNote.
   ///
   /// In en, this message translates to:
-  /// **'Plain-text editor with base_hash conflict checking. Syntax highlighting & diagnostics arrive in the next editor upgrade.'**
+  /// **'Plain-text editor that warns you if the file changed elsewhere.'**
   String get configRawEditorSlice2bNote;
 
   /// No description provided for @configValidationErrors.
   ///
   /// In en, this message translates to:
-  /// **'Validation diagnostics'**
+  /// **'Problems found'**
   String get configValidationErrors;
 
   /// No description provided for @configMakeConfSection.
   ///
   /// In en, this message translates to:
-  /// **'make.conf.lua'**
+  /// **'General update settings'**
   String get configMakeConfSection;
 
   /// No description provided for @configFilesSection.
   ///
   /// In en, this message translates to:
-  /// **'Files & text state'**
+  /// **'Settings files'**
   String get configFilesSection;
 
   /// No description provided for @configAcceptKeywords.
   ///
   /// In en, this message translates to:
-  /// **'Channels (ACCEPT_KEYWORDS)'**
+  /// **'Update channels'**
   String get configAcceptKeywords;
 
   /// No description provided for @configFeatures.
   ///
   /// In en, this message translates to:
-  /// **'Features (FEATURES)'**
+  /// **'Extra options'**
   String get configFeatures;
 
   /// No description provided for @configFeatureLocked.
   ///
   /// In en, this message translates to:
-  /// **'Locked on by getter'**
+  /// **'Always on'**
   String get configFeatureLocked;
 
   /// No description provided for @configMakeOpts.
   ///
   /// In en, this message translates to:
-  /// **'Concurrency (MAKEOPTS)'**
+  /// **'Parallel downloads and builds'**
   String get configMakeOpts;
 
   /// No description provided for @configMakeOptsOutOfRange.
@@ -1221,7 +1221,7 @@ abstract class AppLocalizations {
   /// No description provided for @configMirrors.
   ///
   /// In en, this message translates to:
-  /// **'Mirrors (GENTOO_MIRRORS)'**
+  /// **'Download mirrors'**
   String get configMirrors;
 
   /// No description provided for @configAddMirror.
@@ -1239,13 +1239,13 @@ abstract class AppLocalizations {
   /// No description provided for @configHttpProxy.
   ///
   /// In en, this message translates to:
-  /// **'http_proxy'**
+  /// **'HTTP proxy'**
   String get configHttpProxy;
 
   /// No description provided for @configHttpsProxy.
   ///
   /// In en, this message translates to:
-  /// **'https_proxy'**
+  /// **'HTTPS proxy'**
   String get configHttpsProxy;
 
   /// No description provided for @configSaveProxy.
@@ -1257,25 +1257,25 @@ abstract class AppLocalizations {
   /// No description provided for @configHooksTitle.
   ///
   /// In en, this message translates to:
-  /// **'Hooks'**
+  /// **'Custom scripts'**
   String get configHooksTitle;
 
   /// No description provided for @configHooksBody.
   ///
   /// In en, this message translates to:
-  /// **'Hook files always open in the editor. Toggle whole files or individual functions.'**
+  /// **'Scripts that run automatically at certain moments, such as after syncing sources or installing an app. You can turn whole files or single steps on and off.'**
   String get configHooksBody;
 
   /// No description provided for @configHooksExposedPhases.
   ///
   /// In en, this message translates to:
-  /// **'Exposed phases'**
+  /// **'Moments when scripts can run'**
   String get configHooksExposedPhases;
 
   /// No description provided for @configHooksEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No hook files found.'**
+  /// **'No custom scripts yet.'**
   String get configHooksEmpty;
 
   /// No description provided for @configHooksFileEnabled.
@@ -1287,25 +1287,25 @@ abstract class AppLocalizations {
   /// No description provided for @configHooksFileHidden.
   ///
   /// In en, this message translates to:
-  /// **'Disabled (dot-prefix)'**
+  /// **'Turned off'**
   String get configHooksFileHidden;
 
   /// No description provided for @configHooksMayAbort.
   ///
   /// In en, this message translates to:
-  /// **'May abort'**
+  /// **'Can stop the operation'**
   String get configHooksMayAbort;
 
   /// No description provided for @configEntriesEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No entries yet.'**
+  /// **'Nothing here yet.'**
   String get configEntriesEmpty;
 
   /// No description provided for @configAddAtom.
   ///
   /// In en, this message translates to:
-  /// **'Add atom'**
+  /// **'Add app'**
   String get configAddAtom;
 
   /// No description provided for @configAddSet.
@@ -1323,7 +1323,7 @@ abstract class AppLocalizations {
   /// No description provided for @configAtomLabel.
   ///
   /// In en, this message translates to:
-  /// **'Atom (e.g. app/example)'**
+  /// **'App package name (e.g. android/app/org.example)'**
   String get configAtomLabel;
 
   /// No description provided for @configTags.
@@ -1359,7 +1359,7 @@ abstract class AppLocalizations {
   /// No description provided for @configNoteHint.
   ///
   /// In en, this message translates to:
-  /// **'Leave empty to clear note lines'**
+  /// **'Leave empty to remove the note'**
   String get configNoteHint;
 
   /// No description provided for @configEntryVersion.
@@ -1377,37 +1377,37 @@ abstract class AppLocalizations {
   /// No description provided for @configMaskNotice.
   ///
   /// In en, this message translates to:
-  /// **'Mask rules block package versions and are separate from version pins.'**
+  /// **'Ignored apps are skipped when checking for updates. This is separate from pinning a version.'**
   String get configMaskNotice;
 
   /// No description provided for @configWorld.
   ///
   /// In en, this message translates to:
-  /// **'World'**
+  /// **'Tracked apps'**
   String get configWorld;
 
   /// No description provided for @configWorldSets.
   ///
   /// In en, this message translates to:
-  /// **'World sets'**
+  /// **'App groups'**
   String get configWorldSets;
 
   /// No description provided for @configWorldSetsHint.
   ///
   /// In en, this message translates to:
-  /// **'Groups tracked as @set entries in world_sets.'**
+  /// **'Named groups of tracked apps.'**
   String get configWorldSetsHint;
 
   /// No description provided for @configRepoSync.
   ///
   /// In en, this message translates to:
-  /// **'Sync repositories'**
+  /// **'Sync sources'**
   String get configRepoSync;
 
   /// No description provided for @configRepoSyncRunning.
   ///
   /// In en, this message translates to:
-  /// **'Syncing repositories…'**
+  /// **'Syncing sources…'**
   String get configRepoSyncRunning;
 
   /// No description provided for @configRepoSyncDone.
@@ -1419,7 +1419,7 @@ abstract class AppLocalizations {
   /// No description provided for @configRepoSyncPartialFailure.
   ///
   /// In en, this message translates to:
-  /// **'Some repositories failed to sync'**
+  /// **'Some sources failed to sync'**
   String get configRepoSyncPartialFailure;
 
   /// No description provided for @configRepoSyncSynced.
@@ -1449,7 +1449,7 @@ abstract class AppLocalizations {
   /// No description provided for @configRepoSyncEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No repositories processed.'**
+  /// **'No sources were synced.'**
   String get configRepoSyncEmpty;
 
   /// No description provided for @configLoadFailed.
@@ -1533,7 +1533,7 @@ abstract class AppLocalizations {
   /// No description provided for @configEditorFormatOnSaveNote.
   ///
   /// In en, this message translates to:
-  /// **'Canonical U8 Lua formatting (2-space indent, 100 columns, double quotes, call parens, LF) is applied by getter on Save.'**
+  /// **'When you save, the file is tidied automatically (consistent indentation, quotes and line endings).'**
   String get configEditorFormatOnSaveNote;
 
   /// No description provided for @configEditorNoDiagnostics.
@@ -1569,7 +1569,7 @@ abstract class AppLocalizations {
   /// No description provided for @configEditorNoHover.
   ///
   /// In en, this message translates to:
-  /// **'No docs for token at cursor.'**
+  /// **'No description for this spot.'**
   String get configEditorNoHover;
 
   /// No description provided for @configEditorHoverType.
@@ -1593,25 +1593,25 @@ abstract class AppLocalizations {
   /// No description provided for @configEditorSyntaxLua.
   ///
   /// In en, this message translates to:
-  /// **'Lua'**
+  /// **'Script'**
   String get configEditorSyntaxLua;
 
   /// No description provided for @configEditorSyntaxIni.
   ///
   /// In en, this message translates to:
-  /// **'INI'**
+  /// **'Settings file'**
   String get configEditorSyntaxIni;
 
   /// No description provided for @configEditorSyntaxDiff.
   ///
   /// In en, this message translates to:
-  /// **'Diff'**
+  /// **'Changes'**
   String get configEditorSyntaxDiff;
 
   /// No description provided for @configEditorSyntaxPortage.
   ///
   /// In en, this message translates to:
-  /// **'Portage'**
+  /// **'App list'**
   String get configEditorSyntaxPortage;
 
   /// No description provided for @configEditorSyntaxPlain.
@@ -1659,13 +1659,13 @@ abstract class AppLocalizations {
   /// No description provided for @setupSectionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Provider setup'**
+  /// **'Source setup'**
   String get setupSectionTitle;
 
   /// No description provided for @setupSectionBody.
   ///
   /// In en, this message translates to:
-  /// **'All built-in and third-party Lua sources share the same privacy-first setup flow. Secrets stay in host secure storage.'**
+  /// **'Set up built-in and third-party sources. Signing in is optional, and saved passwords stay in secure storage on this device.'**
   String get setupSectionBody;
 
   /// No description provided for @setupPrivacyNone.
@@ -1749,13 +1749,13 @@ abstract class AppLocalizations {
   /// No description provided for @setupConfigure.
   ///
   /// In en, this message translates to:
-  /// **'Configure'**
+  /// **'Set up'**
   String get setupConfigure;
 
   /// No description provided for @setupSwitchMode.
   ///
   /// In en, this message translates to:
-  /// **'Switch mode'**
+  /// **'Change sign-in method'**
   String get setupSwitchMode;
 
   /// No description provided for @setupReset.
@@ -1773,7 +1773,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupResetConfirmBody.
   ///
   /// In en, this message translates to:
-  /// **'Clears stored credentials and resets the provider setup state.'**
+  /// **'Clears saved sign-in details and resets this source.'**
   String get setupResetConfirmBody;
 
   /// No description provided for @setupResetDone.
@@ -1791,19 +1791,19 @@ abstract class AppLocalizations {
   /// No description provided for @setupThirdPartyBadge.
   ///
   /// In en, this message translates to:
-  /// **'Lua module'**
+  /// **'Third-party'**
   String get setupThirdPartyBadge;
 
   /// No description provided for @setupEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No setup providers reported by getter.'**
+  /// **'No sources can be set up right now.'**
   String get setupEmpty;
 
   /// No description provided for @setupLoadFailed.
   ///
   /// In en, this message translates to:
-  /// **'Failed to load setup providers: {error}'**
+  /// **'Could not load source setup: {error}'**
   String setupLoadFailed(String error);
 
   /// No description provided for @setupStepRunning.
@@ -1959,7 +1959,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupActiveMode.
   ///
   /// In en, this message translates to:
-  /// **'Active mode'**
+  /// **'Current sign-in method'**
   String get setupActiveMode;
 
   /// No description provided for @setupErrorCode.
@@ -1971,7 +1971,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupStoredSecretsNotice.
   ///
   /// In en, this message translates to:
-  /// **'Credentials are sent straight to secure host storage and never exposed to Lua.'**
+  /// **'Passwords and sign-in keys go straight into secure storage on this device and are never written to plain settings files.'**
   String get setupStoredSecretsNotice;
 
   /// No description provided for @setupRefresh.
@@ -1983,13 +1983,13 @@ abstract class AppLocalizations {
   /// No description provided for @logsEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Runtime logs from getter appear here after checks, downloads and syncs.'**
+  /// **'Activity from update checks, downloads and syncs appears here.'**
   String get logsEmptyBody;
 
   /// No description provided for @logsUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Runtime logs need a getter connection that supports runtime.logs.'**
+  /// **'Activity logs are not available on this connection.'**
   String get logsUnavailable;
 
   /// No description provided for @logsRefresh.
@@ -2019,13 +2019,13 @@ abstract class AppLocalizations {
   /// No description provided for @logsClearConfirmTitle.
   ///
   /// In en, this message translates to:
-  /// **'Clear runtime logs?'**
+  /// **'Clear logs?'**
   String get logsClearConfirmTitle;
 
   /// No description provided for @logsClearConfirmBody.
   ///
   /// In en, this message translates to:
-  /// **'This removes every entry from getter\'s in-memory log buffer.'**
+  /// **'This removes every log message stored in memory.'**
   String get logsClearConfirmBody;
 
   /// No description provided for @logsCancel.
@@ -2037,13 +2037,13 @@ abstract class AppLocalizations {
   /// No description provided for @logsCleared.
   ///
   /// In en, this message translates to:
-  /// **'Cleared {count} log entries'**
+  /// **'Cleared {count, plural, =1{1 log message} other{{count} log messages}}'**
   String logsCleared(int count);
 
   /// No description provided for @logsCopied.
   ///
   /// In en, this message translates to:
-  /// **'Copied {count} log entries'**
+  /// **'Copied {count, plural, =1{1 log message} other{{count} log messages}}'**
   String logsCopied(int count);
 
   /// No description provided for @logsLevelAll.
@@ -2055,19 +2055,19 @@ abstract class AppLocalizations {
   /// No description provided for @logsLevelInfo.
   ///
   /// In en, this message translates to:
-  /// **'Info+'**
+  /// **'Info & above'**
   String get logsLevelInfo;
 
   /// No description provided for @logsLevelWarn.
   ///
   /// In en, this message translates to:
-  /// **'Warn+'**
+  /// **'Warnings & errors'**
   String get logsLevelWarn;
 
   /// No description provided for @logsLevelError.
   ///
   /// In en, this message translates to:
-  /// **'Error'**
+  /// **'Errors only'**
   String get logsLevelError;
 
   /// No description provided for @logsSearchHint.
@@ -2145,7 +2145,7 @@ abstract class AppLocalizations {
   /// No description provided for @magiskUnavailableBody.
   ///
   /// In en, this message translates to:
-  /// **'Installed Magisk/KernelSU/APatch modules can only be listed on a rooted Android device with a module manager. Tracked Magisk packages are still shown above.'**
+  /// **'Installed Magisk/KernelSU/APatch modules can only be listed on a rooted Android device with a module manager. Tracked Magisk modules are still shown above.'**
   String get magiskUnavailableBody;
 
   /// No description provided for @magiskInstalledEmpty.
@@ -2193,31 +2193,31 @@ abstract class AppLocalizations {
   /// No description provided for @magiskNotTracked.
   ///
   /// In en, this message translates to:
-  /// **'Not tracked by getter'**
+  /// **'Not tracked'**
   String get magiskNotTracked;
 
   /// No description provided for @trackingOptionsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Tracking options'**
+  /// **'Update preferences'**
   String get trackingOptionsTitle;
 
   /// No description provided for @trackingUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Tracking options need getter\'s configuration RPC, which this getter connection does not provide.'**
+  /// **'Update preferences are not available on this connection.'**
   String get trackingUnavailable;
 
   /// No description provided for @trackingLoadFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not load tracking options'**
+  /// **'Could not load update preferences'**
   String get trackingLoadFailed;
 
   /// No description provided for @trackingNotTracked.
   ///
   /// In en, this message translates to:
-  /// **'This package is not in world or a selected set, so it has no tracking options.'**
+  /// **'This app is not being tracked, so it has no update preferences.'**
   String get trackingNotTracked;
 
   /// No description provided for @trackingSaveFailed.
@@ -2229,31 +2229,31 @@ abstract class AppLocalizations {
   /// No description provided for @trackingPinTitle.
   ///
   /// In en, this message translates to:
-  /// **'Pin local baseline version'**
+  /// **'Set the current version manually'**
   String get trackingPinTitle;
 
   /// No description provided for @trackingPinBody.
   ///
   /// In en, this message translates to:
-  /// **'Writes # pin-version on the tracked entry. It overrides the local version used as the comparison baseline; it does not lock updates to that version.'**
+  /// **'If UpgradeAll cannot read this app\'s installed version correctly, enter the version you have now. UpgradeAll will compare against it when looking for updates. This does not stop updates.'**
   String get trackingPinBody;
 
   /// No description provided for @trackingPinLabel.
   ///
   /// In en, this message translates to:
-  /// **'Baseline version'**
+  /// **'Current version'**
   String get trackingPinLabel;
 
   /// No description provided for @trackingPinSet.
   ///
   /// In en, this message translates to:
-  /// **'Set baseline'**
+  /// **'Save version'**
   String get trackingPinSet;
 
   /// No description provided for @trackingPinClear.
   ///
   /// In en, this message translates to:
-  /// **'Clear baseline'**
+  /// **'Use detected version'**
   String get trackingPinClear;
 
   /// No description provided for @trackingPinInvalid.
@@ -2265,49 +2265,49 @@ abstract class AppLocalizations {
   /// No description provided for @trackingEntryMissing.
   ///
   /// In en, this message translates to:
-  /// **'The tracked entry could not be located in world or sets.'**
+  /// **'Could not find where this app is tracked.'**
   String get trackingEntryMissing;
 
   /// No description provided for @trackingBetaTitle.
   ///
   /// In en, this message translates to:
-  /// **'Accept beta versions (~beta)'**
+  /// **'Include beta versions'**
   String get trackingBetaTitle;
 
   /// No description provided for @trackingBetaBody.
   ///
   /// In en, this message translates to:
-  /// **'Adds ~beta to package.accept_keywords for this package.'**
+  /// **'Also offer beta versions of this app as updates.'**
   String get trackingBetaBody;
 
   /// No description provided for @trackingPrereleaseTitle.
   ///
   /// In en, this message translates to:
-  /// **'Accept prereleases (~prerelease)'**
+  /// **'Include preview versions'**
   String get trackingPrereleaseTitle;
 
   /// No description provided for @trackingPrereleaseBody.
   ///
   /// In en, this message translates to:
-  /// **'Adds ~prerelease to package.accept_keywords for this package. Beta and prerelease are separate keywords.'**
+  /// **'Also offer preview (pre-release) versions of this app. Beta and preview versions are chosen separately.'**
   String get trackingPrereleaseBody;
 
   /// No description provided for @trackingMaskTitle.
   ///
   /// In en, this message translates to:
-  /// **'Ignore updates (package.mask)'**
+  /// **'Ignore updates for this app'**
   String get trackingMaskTitle;
 
   /// No description provided for @trackingMaskBody.
   ///
   /// In en, this message translates to:
-  /// **'Masks this package in package.mask so its versions are ignored. This is different from pinning a baseline.'**
+  /// **'Stop offering updates for this app. You can turn this off again at any time.'**
   String get trackingMaskBody;
 
   /// No description provided for @trackingMaskInherited.
   ///
   /// In en, this message translates to:
-  /// **'This package is masked by a rule that is not a package.mask entry for it; edit package.mask in the editor.'**
+  /// **'Updates for this app are ignored because of a general rule. Change it in the text editor.'**
   String get trackingMaskInherited;
 
   /// No description provided for @trackingTagsLabel.
@@ -2319,7 +2319,7 @@ abstract class AppLocalizations {
   /// No description provided for @trackingTagsHelp.
   ///
   /// In en, this message translates to:
-  /// **'Comma-separated tags on the world entry (# tags:).'**
+  /// **'Separate tags with commas.'**
   String get trackingTagsHelp;
 
   /// No description provided for @trackingNoteLabel.
@@ -2337,25 +2337,25 @@ abstract class AppLocalizations {
   /// No description provided for @trackingOpenInEditor.
   ///
   /// In en, this message translates to:
-  /// **'Open in Lua editor'**
+  /// **'Open in text editor'**
   String get trackingOpenInEditor;
 
   /// No description provided for @trackingAdvancedFile.
   ///
   /// In en, this message translates to:
-  /// **'{path} is an advanced file'**
+  /// **'The settings for {path} were customized by hand'**
   String trackingAdvancedFile(String path);
 
   /// No description provided for @trackingAdvancedBody.
   ///
   /// In en, this message translates to:
-  /// **'Simple controls are hidden for advanced files. Edit it in the Lua editor.'**
+  /// **'Simple controls are hidden for hand-edited settings. Change them in the text editor.'**
   String get trackingAdvancedBody;
 
   /// No description provided for @discoverTitle.
   ///
   /// In en, this message translates to:
-  /// **'Discover packages'**
+  /// **'Discover apps'**
   String get discoverTitle;
 
   /// No description provided for @discoverReload.
@@ -2367,7 +2367,7 @@ abstract class AppLocalizations {
   /// No description provided for @discoverSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search repository packages'**
+  /// **'Search apps from your sources'**
   String get discoverSearchHint;
 
   /// No description provided for @discoverCategoryCoolapk.
@@ -2409,73 +2409,73 @@ abstract class AppLocalizations {
   /// No description provided for @discoverResultCount.
   ///
   /// In en, this message translates to:
-  /// **'{visible} of {total} packages'**
+  /// **'{visible} of {total} apps'**
   String discoverResultCount(int visible, int total);
 
   /// No description provided for @discoverNoMatches.
   ///
   /// In en, this message translates to:
-  /// **'No packages match'**
+  /// **'No apps match'**
   String get discoverNoMatches;
 
   /// No description provided for @discoverEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'No repository packages yet'**
+  /// **'No apps from your sources yet'**
   String get discoverEmptyTitle;
 
   /// No description provided for @discoverEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Add and sync the official Lua package repository to browse its packages.'**
+  /// **'Add and sync the official app source to browse its apps.'**
   String get discoverEmptyBody;
 
   /// No description provided for @discoverEmptyConfiguredBody.
   ///
   /// In en, this message translates to:
-  /// **'The official repository is configured, but no packages were found. Sync it, then reload.'**
+  /// **'The official source is set up, but no apps were found. Sync it, then reload.'**
   String get discoverEmptyConfiguredBody;
 
   /// No description provided for @discoverUnavailableTitle.
   ///
   /// In en, this message translates to:
-  /// **'Repository browsing unavailable'**
+  /// **'Cannot browse sources'**
   String get discoverUnavailableTitle;
 
   /// No description provided for @discoverUnavailableBody.
   ///
   /// In en, this message translates to:
-  /// **'This getter connection cannot list repository packages.'**
+  /// **'This connection cannot list apps from your sources.'**
   String get discoverUnavailableBody;
 
   /// No description provided for @discoverLoadFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not load repository packages'**
+  /// **'Could not load apps from your sources'**
   String get discoverLoadFailed;
 
   /// No description provided for @discoverOfficialTitle.
   ///
   /// In en, this message translates to:
-  /// **'Official Lua package repository'**
+  /// **'Official app source'**
   String get discoverOfficialTitle;
 
   /// No description provided for @discoverOfficialBody.
   ///
   /// In en, this message translates to:
-  /// **'Add DUpdateSystem/UpgradeAll-rules to etc/portage/repos.conf and sync it.'**
+  /// **'Add the official UpgradeAll app source (DUpdateSystem/UpgradeAll-rules) and sync it.'**
   String get discoverOfficialBody;
 
   /// No description provided for @discoverOfficialConfigured.
   ///
   /// In en, this message translates to:
-  /// **'Configured'**
+  /// **'Added'**
   String get discoverOfficialConfigured;
 
   /// No description provided for @discoverOfficialConfiguredBody.
   ///
   /// In en, this message translates to:
-  /// **'Configured as repository {alias}.'**
+  /// **'Added as source {alias}.'**
   String discoverOfficialConfiguredBody(String alias);
 
   /// No description provided for @discoverOfficialAdd.
@@ -2529,31 +2529,31 @@ abstract class AppLocalizations {
   /// No description provided for @discoverRepoBranchMismatch.
   ///
   /// In en, this message translates to:
-  /// **'Checked out {actual}, but sync-git-branch is {expected}. Sync to switch.'**
+  /// **'This source is on {actual}, but it is set to follow {expected}. Sync to switch.'**
   String discoverRepoBranchMismatch(String actual, String expected);
 
   /// No description provided for @discoverRepoPackageCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} packages'**
+  /// **'{count, plural, =1{1 app} other{{count} apps}}'**
   String discoverRepoPackageCount(int count);
 
   /// No description provided for @discoverInvalidPackages.
   ///
   /// In en, this message translates to:
-  /// **'{count} invalid packages'**
+  /// **'{count, plural, =1{1 app could not be read} other{{count} apps could not be read}}'**
   String discoverInvalidPackages(int count);
 
   /// No description provided for @discoverBrowse.
   ///
   /// In en, this message translates to:
-  /// **'Browse repository packages'**
+  /// **'Browse apps from sources'**
   String get discoverBrowse;
 
   /// No description provided for @discoverBrowseBody.
   ///
   /// In en, this message translates to:
-  /// **'Discover packages from configured Lua repositories and track them.'**
+  /// **'Find apps in the sources you have added and track them.'**
   String get discoverBrowseBody;
 
   /// No description provided for @setupPermissionsGranted.
@@ -2567,12 +2567,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} permissions pending'**
   String setupPermissionsPending(int count);
-
-  /// No description provided for @setupReviewPermissions.
-  ///
-  /// In en, this message translates to:
-  /// **'Review permissions'**
-  String get setupReviewPermissions;
 
   /// No description provided for @authorizePermission.
   ///
@@ -2664,12 +2658,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 package needs attention} other{{count} packages need attention}}'**
   String summaryNeedsAttentionBody(int count);
 
-  /// No description provided for @autogenTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Autogen'**
-  String get autogenTitle;
-
   /// No description provided for @autogenPasteUrlQuickFill.
   ///
   /// In en, this message translates to:
@@ -2729,12 +2717,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fill in the Android package and the {forge} project to generate a package'**
   String autogenForgeFormDescription(String forge);
-
-  /// No description provided for @autogenAndroidPackage.
-  ///
-  /// In en, this message translates to:
-  /// **'Android package'**
-  String get autogenAndroidPackage;
 
   /// No description provided for @autogenPickInstalledApp.
   ///
@@ -2820,23 +2802,11 @@ abstract class AppLocalizations {
   /// **'Display name (optional)'**
   String get autogenDisplayNameOptional;
 
-  /// No description provided for @autogenWorking.
-  ///
-  /// In en, this message translates to:
-  /// **'Working…'**
-  String get autogenWorking;
-
   /// No description provided for @autogenPreview.
   ///
   /// In en, this message translates to:
   /// **'Preview'**
   String get autogenPreview;
-
-  /// No description provided for @autogenBridgeUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Getter autogen bridge is not connected'**
-  String get autogenBridgeUnavailable;
 
   /// No description provided for @autogenInputIncomplete.
   ///
@@ -2856,12 +2826,6 @@ abstract class AppLocalizations {
   /// **'Apply all candidates'**
   String get autogenApply;
 
-  /// No description provided for @autogenApplied.
-  ///
-  /// In en, this message translates to:
-  /// **'Applied {count} packages'**
-  String autogenApplied(int count);
-
   /// No description provided for @autogenApplyConfirmTitle.
   ///
   /// In en, this message translates to:
@@ -2874,17 +2838,2405 @@ abstract class AppLocalizations {
   /// **'Target repository: {repo}'**
   String autogenTargetRepository(String repo);
 
-  /// No description provided for @autogenPackagesToWrite.
-  ///
-  /// In en, this message translates to:
-  /// **'Packages to write:'**
-  String get autogenPackagesToWrite;
-
   /// No description provided for @autogenApplyAction.
   ///
   /// In en, this message translates to:
   /// **'Apply'**
   String get autogenApplyAction;
+
+  /// No description provided for @setupReviewPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Review permissions'**
+  String get setupReviewPermissions;
+
+  /// No description provided for @backupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup & restore'**
+  String get backupTitle;
+
+  /// No description provided for @backupEntryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your settings and tracked apps to a file or a WebDAV server, or restore them'**
+  String get backupEntryBody;
+
+  /// No description provided for @backgroundSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Background & notifications'**
+  String get backgroundSection;
+
+  /// No description provided for @backgroundLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading background check settings…'**
+  String get backgroundLoading;
+
+  /// No description provided for @backgroundAndroidOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Periodic background checks and notifications are available on Android.'**
+  String get backgroundAndroidOnly;
+
+  /// No description provided for @backgroundInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Check interval'**
+  String get backgroundInterval;
+
+  /// No description provided for @backgroundEveryHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, =1{Every hour} other{Every {hours} hours}}'**
+  String backgroundEveryHours(int hours);
+
+  /// No description provided for @backgroundWifiOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi only'**
+  String get backgroundWifiOnly;
+
+  /// No description provided for @backgroundWifiOnlyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only run background checks on unmetered networks.'**
+  String get backgroundWifiOnlyBody;
+
+  /// No description provided for @backgroundChargingOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only while charging'**
+  String get backgroundChargingOnly;
+
+  /// No description provided for @backgroundNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify about updates'**
+  String get backgroundNotify;
+
+  /// No description provided for @backgroundNotifyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a notification when a background check finds updates.'**
+  String get backgroundNotifyBody;
+
+  /// No description provided for @backgroundNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get backgroundNotifications;
+
+  /// No description provided for @backgroundNotificationsAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get backgroundNotificationsAllowed;
+
+  /// No description provided for @backgroundNotificationsBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get backgroundNotificationsBlocked;
+
+  /// No description provided for @backgroundNotificationsAllowedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'UpgradeAll can show update and download notifications.'**
+  String get backgroundNotificationsAllowedBody;
+
+  /// No description provided for @backgroundNotificationsBlockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are blocked. Background checks still run, but no notification is shown.'**
+  String get backgroundNotificationsBlockedBody;
+
+  /// No description provided for @backgroundAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get backgroundAllow;
+
+  /// No description provided for @backgroundWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting…'**
+  String get backgroundWaiting;
+
+  /// No description provided for @backgroundRunNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Check now'**
+  String get backgroundRunNow;
+
+  /// No description provided for @backgroundRunNowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Run a single update check in the background.'**
+  String get backgroundRunNowBody;
+
+  /// No description provided for @backgroundRunScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Background check scheduled. Results appear as a notification.'**
+  String get backgroundRunScheduled;
+
+  /// No description provided for @backgroundRunUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Background checks are not available on this platform.'**
+  String get backgroundRunUnavailable;
+
+  /// No description provided for @backgroundLastCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'{updates, plural, =0{Last check: no updates} =1{Last check: 1 update} other{Last check: {updates} updates}} in {checked, plural, =1{1 app} other{{checked} apps}}'**
+  String backgroundLastCheck(int updates, int checked);
+
+  /// No description provided for @backgroundLastCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last check failed: {error}'**
+  String backgroundLastCheckFailed(String error);
+
+  /// No description provided for @installSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Installation'**
+  String get installSection;
+
+  /// No description provided for @installMethodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How to install apps'**
+  String get installMethodTitle;
+
+  /// No description provided for @installMethodSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System installer'**
+  String get installMethodSystem;
+
+  /// No description provided for @installMethodShizuku.
+  ///
+  /// In en, this message translates to:
+  /// **'Shizuku'**
+  String get installMethodShizuku;
+
+  /// No description provided for @installMethodRoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Root'**
+  String get installMethodRoot;
+
+  /// No description provided for @installMethodSystemBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Android asks you to confirm each install.'**
+  String get installMethodSystemBody;
+
+  /// No description provided for @installMethodShizukuBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Installs without tapping confirm, using the Shizuku app. No root needed.'**
+  String get installMethodShizukuBody;
+
+  /// No description provided for @installMethodRootBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Installs silently using root access.'**
+  String get installMethodRootBody;
+
+  /// No description provided for @installShizukuNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Shizuku is selected, but it is not ready yet.'**
+  String get installShizukuNotReady;
+
+  /// No description provided for @installShizukuNotReadyDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Shizuku is selected, but it is not ready yet: {detail}'**
+  String installShizukuNotReadyDetail(String detail);
+
+  /// No description provided for @installRootNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Root is selected, but root access is not available. Installs will fail until root access is granted.'**
+  String get installRootNotReady;
+
+  /// No description provided for @installShizukuTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shizuku'**
+  String get installShizukuTitle;
+
+  /// No description provided for @installRootTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Root access'**
+  String get installRootTitle;
+
+  /// No description provided for @installShizukuUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Shizuku status is not available on this platform.'**
+  String get installShizukuUnavailable;
+
+  /// No description provided for @installGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant'**
+  String get installGrant;
+
+  /// No description provided for @statusReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get statusReady;
+
+  /// No description provided for @statusPermissionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission needed'**
+  String get statusPermissionRequired;
+
+  /// No description provided for @statusPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission denied'**
+  String get statusPermissionDenied;
+
+  /// No description provided for @statusNotRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Not running'**
+  String get statusNotRunning;
+
+  /// No description provided for @statusAvailableLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get statusAvailableLabel;
+
+  /// No description provided for @statusUnavailableLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get statusUnavailableLabel;
+
+  /// No description provided for @statusUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get statusUnknown;
+
+  /// No description provided for @shizukuReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Shizuku is ready.'**
+  String get shizukuReady;
+
+  /// No description provided for @shizukuReadyRoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Shizuku is ready (running with root).'**
+  String get shizukuReadyRoot;
+
+  /// No description provided for @shizukuPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Shizuku permission was denied. Allow UpgradeAll in the Shizuku app.'**
+  String get shizukuPermissionDenied;
+
+  /// No description provided for @shizukuPermissionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Shizuku is running. Grant UpgradeAll permission to install with Shizuku.'**
+  String get shizukuPermissionRequired;
+
+  /// No description provided for @shizukuNotRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Shizuku is installed but not running. Start Shizuku and try again.'**
+  String get shizukuNotRunning;
+
+  /// No description provided for @shizukuNotInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Shizuku is not installed.'**
+  String get shizukuNotInstalled;
+
+  /// No description provided for @installAutoDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete downloaded file after install'**
+  String get installAutoDelete;
+
+  /// No description provided for @installAutoDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only downloaded install files saved by UpgradeAll in its own download cache are removed, and only after a successful install.'**
+  String get installAutoDeleteBody;
+
+  /// No description provided for @deviceEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit device'**
+  String get deviceEdit;
+
+  /// No description provided for @deviceEditAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get deviceEditAction;
+
+  /// No description provided for @deviceViewPackages.
+  ///
+  /// In en, this message translates to:
+  /// **'View apps'**
+  String get deviceViewPackages;
+
+  /// No description provided for @deviceAddressHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter host:port, tcp://host:port or http(s)://host:port'**
+  String get deviceAddressHelp;
+
+  /// No description provided for @deviceTokenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Access password (optional)'**
+  String get deviceTokenLabel;
+
+  /// No description provided for @deviceTokenHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only needed if the other device requires a password. Stored securely on this device.'**
+  String get deviceTokenHelp;
+
+  /// No description provided for @deviceTestConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Test connection'**
+  String get deviceTestConnection;
+
+  /// No description provided for @deviceInvalidAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid device address, for example tcp://192.168.1.20:7420.'**
+  String get deviceInvalidAddress;
+
+  /// No description provided for @deviceNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a device name.'**
+  String get deviceNameRequired;
+
+  /// No description provided for @deviceConnectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected: {count, plural, =0{no tracked apps} =1{1 tracked app} other{{count} tracked apps}}.'**
+  String deviceConnectedCount(int count);
+
+  /// No description provided for @deviceConnectedCountShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected · {count, plural, =0{no tracked apps} =1{1 tracked app} other{{count} tracked apps}}'**
+  String deviceConnectedCountShort(int count);
+
+  /// No description provided for @deviceUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect: {reason}'**
+  String deviceUnreachable(String reason);
+
+  /// No description provided for @deviceUnreachableShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect · {reason}'**
+  String deviceUnreachableShort(String reason);
+
+  /// No description provided for @deviceUnknownError.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown error'**
+  String get deviceUnknownError;
+
+  /// No description provided for @deviceInvalidEndpointStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid device address.'**
+  String get deviceInvalidEndpointStatus;
+
+  /// No description provided for @deviceNotTested.
+  ///
+  /// In en, this message translates to:
+  /// **'Not tested yet.'**
+  String get deviceNotTested;
+
+  /// No description provided for @deviceNoPackages.
+  ///
+  /// In en, this message translates to:
+  /// **'No tracked apps on this device.'**
+  String get deviceNoPackages;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @backupLocalSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup to a file'**
+  String get backupLocalSection;
+
+  /// No description provided for @backupLocalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves your settings, sources, custom scripts and tracked apps. Passwords, sign-in keys and other secrets are kept in secure storage on this device and are left out of backups for your safety.'**
+  String get backupLocalBody;
+
+  /// No description provided for @backupExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export backup'**
+  String get backupExport;
+
+  /// No description provided for @backupRestoreFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from file'**
+  String get backupRestoreFile;
+
+  /// No description provided for @backupNeedsService.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup is not available because the UpgradeAll service is not connected.'**
+  String get backupNeedsService;
+
+  /// No description provided for @restoreNeedsService.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore is not available because the UpgradeAll service is not connected.'**
+  String get restoreNeedsService;
+
+  /// No description provided for @backupNothingToSave.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to back up yet.'**
+  String get backupNothingToSave;
+
+  /// No description provided for @backupReadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read your settings: {error}'**
+  String backupReadFailed(String error);
+
+  /// No description provided for @backupSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved ({count, plural, =1{1 file} other{{count} files}}).'**
+  String backupSaved(int count);
+
+  /// No description provided for @backupExportCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Export cancelled.'**
+  String get backupExportCancelled;
+
+  /// No description provided for @backupExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed.'**
+  String get backupExportFailed;
+
+  /// No description provided for @backupTextTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup ({count, plural, =1{1 file} other{{count} files}})'**
+  String backupTextTitle(int count);
+
+  /// No description provided for @backupTextNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Choosing a file is only available on Android. Copy this backup text and save it somewhere safe.'**
+  String get backupTextNote;
+
+  /// No description provided for @backupPasteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste backup'**
+  String get backupPasteTitle;
+
+  /// No description provided for @backupPasteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the contents of an UpgradeAll backup file'**
+  String get backupPasteHint;
+
+  /// No description provided for @continueAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueAction;
+
+  /// No description provided for @restoreCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore cancelled.'**
+  String get restoreCancelled;
+
+  /// No description provided for @restoreOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the backup file.'**
+  String get restoreOpenFailed;
+
+  /// No description provided for @restoreConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore backup?'**
+  String get restoreConfirmTitle;
+
+  /// No description provided for @restoreConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{source} contains {count, plural, =1{1 file} other{{count} files}}{created}.\n\nRestoring replaces the matching settings on this device. Settings that are not in the backup are kept.'**
+  String restoreConfirmBody(String source, int count, String created);
+
+  /// No description provided for @restoreCreatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **' (created {date})'**
+  String restoreCreatedAt(String date);
+
+  /// No description provided for @restoreAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restoreAction;
+
+  /// No description provided for @restoreSourceFile.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup'**
+  String get restoreSourceFile;
+
+  /// No description provided for @restoreSourceWebdav.
+  ///
+  /// In en, this message translates to:
+  /// **'The WebDAV backup {name}'**
+  String restoreSourceWebdav(String name);
+
+  /// No description provided for @restoreDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored {count, plural, =1{1 file} other{{count} files}}.'**
+  String restoreDone(int count);
+
+  /// No description provided for @restorePartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored {restored, plural, =1{1 file} other{{restored} files}}, {failed, plural, =1{1 failed} other{{failed} failed}}: {details}'**
+  String restorePartial(int restored, int failed, String details);
+
+  /// No description provided for @backupInvalidEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is empty.'**
+  String get backupInvalidEmpty;
+
+  /// No description provided for @backupInvalidTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup file is too large.'**
+  String get backupInvalidTooLarge;
+
+  /// No description provided for @backupInvalidJson.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a valid UpgradeAll backup (the file is damaged or not a backup).'**
+  String get backupInvalidJson;
+
+  /// No description provided for @backupInvalidFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a valid UpgradeAll backup.'**
+  String get backupInvalidFormat;
+
+  /// No description provided for @backupInvalidNotBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not an UpgradeAll backup.'**
+  String get backupInvalidNotBackup;
+
+  /// No description provided for @backupInvalidVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup was made by a newer version of UpgradeAll (version {version}). Update UpgradeAll and try again.'**
+  String backupInvalidVersion(String version);
+
+  /// No description provided for @backupInvalidNoFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup has no file list.'**
+  String get backupInvalidNoFiles;
+
+  /// No description provided for @backupInvalidBadEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup contains damaged content.'**
+  String get backupInvalidBadEntry;
+
+  /// No description provided for @backupInvalidEntryFields.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup contains a part without a path or content.'**
+  String get backupInvalidEntryFields;
+
+  /// No description provided for @backupInvalidPath.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup contains a file that does not belong to UpgradeAll settings: {path}'**
+  String backupInvalidPath(String path);
+
+  /// No description provided for @backupInvalidDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup lists {path} twice.'**
+  String backupInvalidDuplicate(String path);
+
+  /// No description provided for @backupInvalidEmptyFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup contains no files.'**
+  String get backupInvalidEmptyFiles;
+
+  /// No description provided for @webdavSection.
+  ///
+  /// In en, this message translates to:
+  /// **'WebDAV (online storage)'**
+  String get webdavSection;
+
+  /// No description provided for @webdavUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'WebDAV backup is only available in the Android app.'**
+  String get webdavUnavailable;
+
+  /// No description provided for @webdavUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Server address'**
+  String get webdavUrl;
+
+  /// No description provided for @webdavPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder on the server (optional)'**
+  String get webdavPath;
+
+  /// No description provided for @webdavFilename.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup file name'**
+  String get webdavFilename;
+
+  /// No description provided for @webdavUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Username (optional)'**
+  String get webdavUsername;
+
+  /// No description provided for @webdavPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password (optional)'**
+  String get webdavPassword;
+
+  /// No description provided for @webdavPasswordStored.
+  ///
+  /// In en, this message translates to:
+  /// **'A password is saved securely on this device. Leave empty to keep it.'**
+  String get webdavPasswordStored;
+
+  /// No description provided for @webdavPasswordNotStored.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved securely on this device.'**
+  String get webdavPasswordNotStored;
+
+  /// No description provided for @webdavRemovePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove saved password'**
+  String get webdavRemovePassword;
+
+  /// No description provided for @webdavUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up to WebDAV'**
+  String get webdavUpload;
+
+  /// No description provided for @webdavRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from WebDAV'**
+  String get webdavRestore;
+
+  /// No description provided for @webdavList.
+  ///
+  /// In en, this message translates to:
+  /// **'Show backups'**
+  String get webdavList;
+
+  /// No description provided for @webdavSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'WebDAV settings saved.'**
+  String get webdavSaved;
+
+  /// No description provided for @webdavPasswordRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved WebDAV password removed.'**
+  String get webdavPasswordRemoved;
+
+  /// No description provided for @webdavConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to the WebDAV server.'**
+  String get webdavConnected;
+
+  /// No description provided for @webdavConnectFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect to the WebDAV server.'**
+  String get webdavConnectFailed;
+
+  /// No description provided for @webdavUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup uploaded ({count, plural, =1{1 file} other{{count} files}}).'**
+  String webdavUploaded(int count);
+
+  /// No description provided for @webdavUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'WebDAV upload failed.'**
+  String get webdavUploadFailed;
+
+  /// No description provided for @webdavDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not download the backup from WebDAV.'**
+  String get webdavDownloadFailed;
+
+  /// No description provided for @webdavListFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not list WebDAV backups.'**
+  String get webdavListFailed;
+
+  /// No description provided for @webdavNoBackups.
+  ///
+  /// In en, this message translates to:
+  /// **'No backups found in the WebDAV folder.'**
+  String get webdavNoBackups;
+
+  /// No description provided for @webdavFoundBackups.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 backup found. Tap it to restore it.} other{{count} backups found. Tap one to restore it.}}'**
+  String webdavFoundBackups(int count);
+
+  /// No description provided for @configFileMakeConf.
+  ///
+  /// In en, this message translates to:
+  /// **'General update settings'**
+  String get configFileMakeConf;
+
+  /// No description provided for @configFileMakeConfBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Update channels, extra options, mirrors and proxies'**
+  String get configFileMakeConfBody;
+
+  /// No description provided for @configFileMakeGlobals.
+  ///
+  /// In en, this message translates to:
+  /// **'Default settings'**
+  String get configFileMakeGlobals;
+
+  /// No description provided for @configFileMakeGlobalsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in defaults used when you have not changed a setting'**
+  String get configFileMakeGlobalsBody;
+
+  /// No description provided for @configFileMakeDefaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Default settings'**
+  String get configFileMakeDefaults;
+
+  /// No description provided for @configFileMakeDefaultsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Defaults supplied by the selected default settings'**
+  String get configFileMakeDefaultsBody;
+
+  /// No description provided for @configFileEnv.
+  ///
+  /// In en, this message translates to:
+  /// **'Environment settings'**
+  String get configFileEnv;
+
+  /// No description provided for @configFileEnvBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra settings passed to downloads and scripts'**
+  String get configFileEnvBody;
+
+  /// No description provided for @configFileBashrc.
+  ///
+  /// In en, this message translates to:
+  /// **'Install scripts'**
+  String get configFileBashrc;
+
+  /// No description provided for @configFileBashrcBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Scripts that run while an app is being prepared or installed'**
+  String get configFileBashrcBody;
+
+  /// No description provided for @configFileEnvHook.
+  ///
+  /// In en, this message translates to:
+  /// **'Per-app environment scripts'**
+  String get configFileEnvHook;
+
+  /// No description provided for @configFileEnvHookBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Scripts that change settings for specific apps'**
+  String get configFileEnvHookBody;
+
+  /// No description provided for @configFilePostsync.
+  ///
+  /// In en, this message translates to:
+  /// **'After-sync scripts'**
+  String get configFilePostsync;
+
+  /// No description provided for @configFilePostsyncBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Scripts that run after sources are synced'**
+  String get configFilePostsyncBody;
+
+  /// No description provided for @configFileRepoPostsync.
+  ///
+  /// In en, this message translates to:
+  /// **'Source-specific after-sync scripts'**
+  String get configFileRepoPostsync;
+
+  /// No description provided for @configFileRepoPostsyncBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Scripts that a source runs after it is synced'**
+  String get configFileRepoPostsyncBody;
+
+  /// No description provided for @configFilePatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Patches'**
+  String get configFilePatch;
+
+  /// No description provided for @configFilePatchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom changes applied to apps before installing'**
+  String get configFilePatchBody;
+
+  /// No description provided for @configFilePackageMask.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignored apps'**
+  String get configFilePackageMask;
+
+  /// No description provided for @configFilePackageMaskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps and versions that are skipped when checking for updates'**
+  String get configFilePackageMaskBody;
+
+  /// No description provided for @configFilePackageUnmask.
+  ///
+  /// In en, this message translates to:
+  /// **'No-longer-ignored apps'**
+  String get configFilePackageUnmask;
+
+  /// No description provided for @configFilePackageUnmaskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps that should get updates again even if a general rule ignores them'**
+  String get configFilePackageUnmaskBody;
+
+  /// No description provided for @configFileAcceptKeywords.
+  ///
+  /// In en, this message translates to:
+  /// **'Per-app update channels'**
+  String get configFileAcceptKeywords;
+
+  /// No description provided for @configFileAcceptKeywordsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Which release channels each app accepts, such as beta versions'**
+  String get configFileAcceptKeywordsBody;
+
+  /// No description provided for @configFilePackageUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Per-app options'**
+  String get configFilePackageUse;
+
+  /// No description provided for @configFilePackageUseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Options that apply to specific apps only'**
+  String get configFilePackageUseBody;
+
+  /// No description provided for @configFilePackageEnv.
+  ///
+  /// In en, this message translates to:
+  /// **'Per-app settings'**
+  String get configFilePackageEnv;
+
+  /// No description provided for @configFilePackageEnvBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings files used for specific apps only'**
+  String get configFilePackageEnvBody;
+
+  /// No description provided for @configFilePackageLicense.
+  ///
+  /// In en, this message translates to:
+  /// **'Per-app licenses'**
+  String get configFilePackageLicense;
+
+  /// No description provided for @configFilePackageLicenseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Which licenses are accepted for specific apps'**
+  String get configFilePackageLicenseBody;
+
+  /// No description provided for @configFileMirrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Download mirrors'**
+  String get configFileMirrors;
+
+  /// No description provided for @configFileMirrorsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Alternative download servers'**
+  String get configFileMirrorsBody;
+
+  /// No description provided for @configFileWorldBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The apps UpgradeAll keeps up to date'**
+  String get configFileWorldBody;
+
+  /// No description provided for @configFileWorldSetsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups of tracked apps'**
+  String get configFileWorldSetsBody;
+
+  /// No description provided for @configFileSet.
+  ///
+  /// In en, this message translates to:
+  /// **'App group: {name}'**
+  String configFileSet(String name);
+
+  /// No description provided for @configFileSetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps in this group'**
+  String get configFileSetBody;
+
+  /// No description provided for @configFileReposConf.
+  ///
+  /// In en, this message translates to:
+  /// **'App sources'**
+  String get configFileReposConf;
+
+  /// No description provided for @configFileReposConfBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Where app lists are downloaded from'**
+  String get configFileReposConfBody;
+
+  /// No description provided for @configFilePermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Source permissions'**
+  String get configFilePermissions;
+
+  /// No description provided for @configFilePermissionsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Which permissions you have allowed for sources and scripts'**
+  String get configFilePermissionsBody;
+
+  /// No description provided for @configFileOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other settings file'**
+  String get configFileOther;
+
+  /// No description provided for @configKeywordStable.
+  ///
+  /// In en, this message translates to:
+  /// **'Stable releases'**
+  String get configKeywordStable;
+
+  /// No description provided for @configKeywordBeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Beta releases'**
+  String get configKeywordBeta;
+
+  /// No description provided for @configKeywordPrerelease.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview releases'**
+  String get configKeywordPrerelease;
+
+  /// No description provided for @configKeywordAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All channels'**
+  String get configKeywordAll;
+
+  /// No description provided for @configFeatureUserpriv.
+  ///
+  /// In en, this message translates to:
+  /// **'Run builds with limited permissions'**
+  String get configFeatureUserpriv;
+
+  /// No description provided for @configFeatureTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Run app tests when building'**
+  String get configFeatureTest;
+
+  /// No description provided for @configFeatureUnknownWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'Warn about unknown options'**
+  String get configFeatureUnknownWarn;
+
+  /// No description provided for @hookPhasePkgPretend.
+  ///
+  /// In en, this message translates to:
+  /// **'Before checking an install'**
+  String get hookPhasePkgPretend;
+
+  /// No description provided for @hookPhasePkgSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Before preparing an install'**
+  String get hookPhasePkgSetup;
+
+  /// No description provided for @hookPhasePkgNofetch.
+  ///
+  /// In en, this message translates to:
+  /// **'When a download is missing'**
+  String get hookPhasePkgNofetch;
+
+  /// No description provided for @hookPhaseSrcUnpack.
+  ///
+  /// In en, this message translates to:
+  /// **'While unpacking'**
+  String get hookPhaseSrcUnpack;
+
+  /// No description provided for @hookPhaseSrcPrepare.
+  ///
+  /// In en, this message translates to:
+  /// **'While preparing files'**
+  String get hookPhaseSrcPrepare;
+
+  /// No description provided for @hookPhaseSrcInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'While installing files'**
+  String get hookPhaseSrcInstall;
+
+  /// No description provided for @hookPhasePkgPreinst.
+  ///
+  /// In en, this message translates to:
+  /// **'Just before installing'**
+  String get hookPhasePkgPreinst;
+
+  /// No description provided for @hookPhasePkgPostinst.
+  ///
+  /// In en, this message translates to:
+  /// **'Just after installing'**
+  String get hookPhasePkgPostinst;
+
+  /// No description provided for @hookPhasePostsync.
+  ///
+  /// In en, this message translates to:
+  /// **'After syncing sources'**
+  String get hookPhasePostsync;
+
+  /// No description provided for @hookPhaseRepoPostsync.
+  ///
+  /// In en, this message translates to:
+  /// **'After syncing a source'**
+  String get hookPhaseRepoPostsync;
+
+  /// No description provided for @hookErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 error} other{{count} errors}}'**
+  String hookErrors(int count);
+
+  /// No description provided for @diagSeverityError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get diagSeverityError;
+
+  /// No description provided for @diagSeverityWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning'**
+  String get diagSeverityWarning;
+
+  /// No description provided for @diagSeverityInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get diagSeverityInfo;
+
+  /// No description provided for @diagPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {line}, column {column}'**
+  String diagPosition(int line, int column);
+
+  /// No description provided for @configMessageUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'UpgradeAll reported a problem with this file.'**
+  String get configMessageUnknown;
+
+  /// No description provided for @cfgMsgConfigAcceptKeywordsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Which release channels to accept, such as stable, beta or preview versions.'**
+  String get cfgMsgConfigAcceptKeywordsDescription;
+
+  /// No description provided for @cfgMsgConfigAcceptLicenseDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Which licenses are accepted.'**
+  String get cfgMsgConfigAcceptLicenseDescription;
+
+  /// No description provided for @cfgMsgConfigDistdirDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder where downloaded files are stored.'**
+  String get cfgMsgConfigDistdirDescription;
+
+  /// No description provided for @cfgMsgConfigEmergeDefaultOptsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Default options used when installing.'**
+  String get cfgMsgConfigEmergeDefaultOptsDescription;
+
+  /// No description provided for @cfgMsgConfigFeaturesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra options that change how installs and builds run.'**
+  String get cfgMsgConfigFeaturesDescription;
+
+  /// No description provided for @cfgMsgConfigFeaturesTestDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Run the app tests while building.'**
+  String get cfgMsgConfigFeaturesTestDescription;
+
+  /// No description provided for @cfgMsgConfigFeaturesUnknownFeaturesWarnDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Warn when an option is not recognized.'**
+  String get cfgMsgConfigFeaturesUnknownFeaturesWarnDescription;
+
+  /// No description provided for @cfgMsgConfigFeaturesUserprivDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Run builds with limited permissions for safety.'**
+  String get cfgMsgConfigFeaturesUserprivDescription;
+
+  /// No description provided for @cfgMsgConfigGentooMirrorsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Alternative servers used for downloads.'**
+  String get cfgMsgConfigGentooMirrorsDescription;
+
+  /// No description provided for @cfgMsgConfigMakeoptsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'How many jobs can run at the same time.'**
+  String get cfgMsgConfigMakeoptsDescription;
+
+  /// No description provided for @cfgMsgConfigNotesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A personal note attached to a tracked app.'**
+  String get cfgMsgConfigNotesDescription;
+
+  /// No description provided for @cfgMsgConfigPortageLogdirDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder where build logs are stored.'**
+  String get cfgMsgConfigPortageLogdirDescription;
+
+  /// No description provided for @cfgMsgConfigPortageTmpdirDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder used for temporary files while building.'**
+  String get cfgMsgConfigPortageTmpdirDescription;
+
+  /// No description provided for @cfgMsgConfigReposConfPriorityDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'When sources overlap, the one with the higher priority wins.'**
+  String get cfgMsgConfigReposConfPriorityDescription;
+
+  /// No description provided for @cfgMsgConfigReposConfSyncHooksOnlyOnChangeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Run after-sync scripts only when the source actually changed.'**
+  String get cfgMsgConfigReposConfSyncHooksOnlyOnChangeDescription;
+
+  /// No description provided for @cfgMsgConfigTagsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Labels you attach to tracked apps.'**
+  String get cfgMsgConfigTagsDescription;
+
+  /// No description provided for @cfgMsgConfigUseDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional features to turn on or off.'**
+  String get cfgMsgConfigUseDescription;
+
+  /// No description provided for @cfgMsgConfigUseOrderDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The order in which feature settings are applied.'**
+  String get cfgMsgConfigUseOrderDescription;
+
+  /// No description provided for @cfgMsgHookApiEapplyUserDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies your patches to an app.'**
+  String get cfgMsgHookApiEapplyUserDescription;
+
+  /// No description provided for @cfgMsgHookApiGetterBuiltinDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in helper functions for scripts.'**
+  String get cfgMsgHookApiGetterBuiltinDescription;
+
+  /// No description provided for @cfgMsgHookCtxAbortDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops the current operation.'**
+  String get cfgMsgHookCtxAbortDescription;
+
+  /// No description provided for @cfgMsgHookCtxHostHttpGetDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads content from a web address.'**
+  String get cfgMsgHookCtxHostHttpGetDescription;
+
+  /// No description provided for @cfgMsgHookCtxLogDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Writes a message to the activity log.'**
+  String get cfgMsgHookCtxLogDescription;
+
+  /// No description provided for @cfgMsgHookCtxWorkDirDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder the script is working in.'**
+  String get cfgMsgHookCtxWorkDirDescription;
+
+  /// No description provided for @cfgMsgHookDisabledMarkerDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks a script step as turned off.'**
+  String get cfgMsgHookDisabledMarkerDescription;
+
+  /// No description provided for @cfgMsgWorldPinVersionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A version you entered manually to compare updates against.'**
+  String get cfgMsgWorldPinVersionDescription;
+
+  /// No description provided for @cfgMsgConfigDownloadAutoRetryMaxAttemptsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'How many times a failed download is retried.'**
+  String get cfgMsgConfigDownloadAutoRetryMaxAttemptsDescription;
+
+  /// No description provided for @cfgMsgConfigDownloadResumeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue interrupted downloads instead of starting over.'**
+  String get cfgMsgConfigDownloadResumeDescription;
+
+  /// No description provided for @cfgMsgConfigDownloadRetryBackoffMsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'How long to wait before retrying a failed download.'**
+  String get cfgMsgConfigDownloadRetryBackoffMsDescription;
+
+  /// No description provided for @cfgMsgConfigFetchcommandDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom command used to download files.'**
+  String get cfgMsgConfigFetchcommandDescription;
+
+  /// No description provided for @cfgMsgConfigResumecommandDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom command used to continue interrupted downloads.'**
+  String get cfgMsgConfigResumecommandDescription;
+
+  /// No description provided for @cfgMsgConfigHttpProxyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy server used for HTTP downloads.'**
+  String get cfgMsgConfigHttpProxyDescription;
+
+  /// No description provided for @cfgMsgConfigHttpsProxyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy server used for HTTPS downloads.'**
+  String get cfgMsgConfigHttpsProxyDescription;
+
+  /// No description provided for @cfgMsgConfigMirrorsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Alternative download servers.'**
+  String get cfgMsgConfigMirrorsDescription;
+
+  /// No description provided for @cfgMsgConfigPackageAcceptKeywordsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Release channels accepted for specific apps.'**
+  String get cfgMsgConfigPackageAcceptKeywordsDescription;
+
+  /// No description provided for @cfgMsgConfigPackageEnvDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings used for specific apps.'**
+  String get cfgMsgConfigPackageEnvDescription;
+
+  /// No description provided for @cfgMsgConfigPackageLicenseDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Licenses accepted for specific apps.'**
+  String get cfgMsgConfigPackageLicenseDescription;
+
+  /// No description provided for @cfgMsgConfigPackageMaskDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps and versions that are ignored when checking for updates.'**
+  String get cfgMsgConfigPackageMaskDescription;
+
+  /// No description provided for @cfgMsgConfigPackageUnmaskDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps that receive updates again.'**
+  String get cfgMsgConfigPackageUnmaskDescription;
+
+  /// No description provided for @cfgMsgConfigPackageUseDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Options for specific apps.'**
+  String get cfgMsgConfigPackageUseDescription;
+
+  /// No description provided for @cfgMsgConfigPermissionsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions allowed for sources and scripts.'**
+  String get cfgMsgConfigPermissionsDescription;
+
+  /// No description provided for @cfgMsgConfigReposConfDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The app sources UpgradeAll downloads from.'**
+  String get cfgMsgConfigReposConfDescription;
+
+  /// No description provided for @cfgMsgConfigReposConfAdvancedAttributesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This source uses extra settings that can only be edited as text.'**
+  String get cfgMsgConfigReposConfAdvancedAttributesNote;
+
+  /// No description provided for @cfgMsgConfigReposConfBooleanDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A yes/no setting.'**
+  String get cfgMsgConfigReposConfBooleanDescription;
+
+  /// No description provided for @cfgMsgConfigSetsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Named groups of tracked apps.'**
+  String get cfgMsgConfigSetsDescription;
+
+  /// No description provided for @cfgMsgConfigWorldDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The apps UpgradeAll keeps up to date.'**
+  String get cfgMsgConfigWorldDescription;
+
+  /// No description provided for @cfgMsgConfigWorldSetsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups of tracked apps.'**
+  String get cfgMsgConfigWorldSetsDescription;
+
+  /// No description provided for @cfgMsgConfigAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'This file was customized by hand.'**
+  String get cfgMsgConfigAdvanced;
+
+  /// No description provided for @cfgMsgConfigAdvancedMember.
+  ///
+  /// In en, this message translates to:
+  /// **'A file in this folder was customized by hand.'**
+  String get cfgMsgConfigAdvancedMember;
+
+  /// No description provided for @cfgMsgConfigAlwaysAdvancedHook.
+  ///
+  /// In en, this message translates to:
+  /// **'Scripts are always edited as text.'**
+  String get cfgMsgConfigAlwaysAdvancedHook;
+
+  /// No description provided for @cfgMsgConfigAlwaysAdvancedPatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Patches are always edited as text.'**
+  String get cfgMsgConfigAlwaysAdvancedPatch;
+
+  /// No description provided for @cfgMsgConfigConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This file was changed somewhere else. Reload it before saving.'**
+  String get cfgMsgConfigConflict;
+
+  /// No description provided for @cfgMsgConfigFeatureUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'This option is not recognized.'**
+  String get cfgMsgConfigFeatureUnknown;
+
+  /// No description provided for @cfgMsgConfigFeatureUserprivForced.
+  ///
+  /// In en, this message translates to:
+  /// **'Running builds with limited permissions is always on.'**
+  String get cfgMsgConfigFeatureUserprivForced;
+
+  /// No description provided for @cfgMsgConfigFeaturesUserprivLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Running builds with limited permissions is always on.'**
+  String get cfgMsgConfigFeaturesUserprivLocked;
+
+  /// No description provided for @cfgMsgConfigFormatVerificationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be tidied safely, so it was not changed.'**
+  String get cfgMsgConfigFormatVerificationFailed;
+
+  /// No description provided for @cfgMsgConfigInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This setting is not valid.'**
+  String get cfgMsgConfigInvalid;
+
+  /// No description provided for @cfgMsgConfigInvalidMakeopts.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number of parallel jobs, such as 4.'**
+  String get cfgMsgConfigInvalidMakeopts;
+
+  /// No description provided for @cfgMsgConfigInvalidParams.
+  ///
+  /// In en, this message translates to:
+  /// **'The request was not valid.'**
+  String get cfgMsgConfigInvalidParams;
+
+  /// No description provided for @cfgMsgConfigInvalidPath.
+  ///
+  /// In en, this message translates to:
+  /// **'This file location is not valid.'**
+  String get cfgMsgConfigInvalidPath;
+
+  /// No description provided for @cfgMsgConfigInvalidValueType.
+  ///
+  /// In en, this message translates to:
+  /// **'This value has the wrong type.'**
+  String get cfgMsgConfigInvalidValueType;
+
+  /// No description provided for @cfgMsgConfigIoError.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be read or written.'**
+  String get cfgMsgConfigIoError;
+
+  /// No description provided for @cfgMsgConfigLuaDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Script settings are turned off.'**
+  String get cfgMsgConfigLuaDisabled;
+
+  /// No description provided for @cfgMsgConfigMakeoptsNoTruncate.
+  ///
+  /// In en, this message translates to:
+  /// **'A value above the slider maximum is kept as it is.'**
+  String get cfgMsgConfigMakeoptsNoTruncate;
+
+  /// No description provided for @cfgMsgConfigMissingPackageEnv.
+  ///
+  /// In en, this message translates to:
+  /// **'A settings file used by an app is missing.'**
+  String get cfgMsgConfigMissingPackageEnv;
+
+  /// No description provided for @cfgMsgConfigPackageEnvUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'A settings file used by an app could not be read.'**
+  String get cfgMsgConfigPackageEnvUnreadable;
+
+  /// No description provided for @cfgMsgConfigParseError.
+  ///
+  /// In en, this message translates to:
+  /// **'The file contains text that could not be understood.'**
+  String get cfgMsgConfigParseError;
+
+  /// No description provided for @cfgMsgConfigReadonlyFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This file cannot be changed.'**
+  String get cfgMsgConfigReadonlyFile;
+
+  /// No description provided for @cfgMsgConfigReadonlyVariable.
+  ///
+  /// In en, this message translates to:
+  /// **'This setting cannot be changed.'**
+  String get cfgMsgConfigReadonlyVariable;
+
+  /// No description provided for @cfgMsgConfigSymlinkRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Links to other files are not allowed here.'**
+  String get cfgMsgConfigSymlinkRejected;
+
+  /// No description provided for @cfgMsgConfigSyntaxError.
+  ///
+  /// In en, this message translates to:
+  /// **'There is a writing mistake in this file.'**
+  String get cfgMsgConfigSyntaxError;
+
+  /// No description provided for @cfgMsgConfigTextStateInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This list contains something that could not be read.'**
+  String get cfgMsgConfigTextStateInvalid;
+
+  /// No description provided for @cfgMsgConfigUnexpectedAssignment.
+  ///
+  /// In en, this message translates to:
+  /// **'There is an unexpected setting here.'**
+  String get cfgMsgConfigUnexpectedAssignment;
+
+  /// No description provided for @cfgMsgConfigUnexpectedExpression.
+  ///
+  /// In en, this message translates to:
+  /// **'There is unexpected content here.'**
+  String get cfgMsgConfigUnexpectedExpression;
+
+  /// No description provided for @cfgMsgConfigUnexpectedFileKind.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not the expected type.'**
+  String get cfgMsgConfigUnexpectedFileKind;
+
+  /// No description provided for @cfgMsgConfigUnexpectedSemicolon.
+  ///
+  /// In en, this message translates to:
+  /// **'There is an unexpected semicolon here.'**
+  String get cfgMsgConfigUnexpectedSemicolon;
+
+  /// No description provided for @cfgMsgConfigUnexpectedStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'There is an unexpected instruction here.'**
+  String get cfgMsgConfigUnexpectedStatement;
+
+  /// No description provided for @cfgMsgConfigUnexpectedTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'This item points to something unexpected.'**
+  String get cfgMsgConfigUnexpectedTarget;
+
+  /// No description provided for @cfgMsgConfigUnknownReposConfAttribute.
+  ///
+  /// In en, this message translates to:
+  /// **'This source setting is not recognized.'**
+  String get cfgMsgConfigUnknownReposConfAttribute;
+
+  /// No description provided for @cfgMsgConfigUnknownVariable.
+  ///
+  /// In en, this message translates to:
+  /// **'This setting is not recognized.'**
+  String get cfgMsgConfigUnknownVariable;
+
+  /// No description provided for @cfgMsgConfigUnsupportedPath.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not supported.'**
+  String get cfgMsgConfigUnsupportedPath;
+
+  /// No description provided for @diagPermissionNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'This app needs internet access to check for updates. Allow network access for its source.'**
+  String get diagPermissionNetwork;
+
+  /// No description provided for @diagPermissionGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'This app needs a permission that has not been granted yet.'**
+  String get diagPermissionGeneric;
+
+  /// No description provided for @diagSourceNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'The update source could not find this app.'**
+  String get diagSourceNotFound;
+
+  /// No description provided for @diagSourceHttpError.
+  ///
+  /// In en, this message translates to:
+  /// **'The update source could not be reached or returned an error.'**
+  String get diagSourceHttpError;
+
+  /// No description provided for @diagGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'UpgradeAll noticed a problem while checking this app.'**
+  String get diagGeneric;
+
+  /// No description provided for @channelStable.
+  ///
+  /// In en, this message translates to:
+  /// **'Stable'**
+  String get channelStable;
+
+  /// No description provided for @channelBeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Beta'**
+  String get channelBeta;
+
+  /// No description provided for @channelPrerelease.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get channelPrerelease;
+
+  /// No description provided for @severityCritical.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical'**
+  String get severityCritical;
+
+  /// No description provided for @severityHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get severityHigh;
+
+  /// No description provided for @severityMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get severityMedium;
+
+  /// No description provided for @severityLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get severityLow;
+
+  /// No description provided for @logLevelTrace.
+  ///
+  /// In en, this message translates to:
+  /// **'TRACE'**
+  String get logLevelTrace;
+
+  /// No description provided for @logLevelDebug.
+  ///
+  /// In en, this message translates to:
+  /// **'DEBUG'**
+  String get logLevelDebug;
+
+  /// No description provided for @logLevelInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'INFO'**
+  String get logLevelInfo;
+
+  /// No description provided for @logLevelWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'WARN'**
+  String get logLevelWarn;
+
+  /// No description provided for @logLevelError.
+  ///
+  /// In en, this message translates to:
+  /// **'ERROR'**
+  String get logLevelError;
+
+  /// No description provided for @autogenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add apps automatically'**
+  String get autogenTitle;
+
+  /// No description provided for @autogenPreviewInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview apps found on this device'**
+  String get autogenPreviewInstalled;
+
+  /// No description provided for @autogenRefreshFdroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh F-Droid catalog'**
+  String get autogenRefreshFdroid;
+
+  /// No description provided for @autogenPreviewFdroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Match installed apps with F-Droid'**
+  String get autogenPreviewFdroid;
+
+  /// No description provided for @autogenBridgeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding apps automatically is not available on this connection.'**
+  String get autogenBridgeUnavailable;
+
+  /// No description provided for @autogenReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to look for apps that can be tracked.'**
+  String get autogenReady;
+
+  /// No description provided for @autogenWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Working…'**
+  String get autogenWorking;
+
+  /// No description provided for @autogenFdroidStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'F-Droid app list ({source}): {apps} apps, {releases} versions'**
+  String autogenFdroidStatus(String source, int apps, int releases);
+
+  /// No description provided for @autogenCacheKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved catalog: {key}'**
+  String autogenCacheKey(String key);
+
+  /// No description provided for @autogenSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{candidates} can be added, {skipped} skipped'**
+  String autogenSummary(int candidates, int skipped);
+
+  /// No description provided for @autogenScanStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {seen} apps, kept {returned}, skipped {system} system apps and UpgradeAll itself ({self})'**
+  String autogenScanStats(int seen, int returned, int system, int self);
+
+  /// No description provided for @autogenCandidates.
+  ///
+  /// In en, this message translates to:
+  /// **'Can be added'**
+  String get autogenCandidates;
+
+  /// No description provided for @autogenSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get autogenSkipped;
+
+  /// No description provided for @autogenDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Problems'**
+  String get autogenDiagnostics;
+
+  /// No description provided for @autogenApplyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Add all'**
+  String get autogenApplyAll;
+
+  /// No description provided for @autogenApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {count} apps'**
+  String autogenApplied(int count);
+
+  /// No description provided for @autogenGithubSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate from a GitHub repository'**
+  String get autogenGithubSection;
+
+  /// No description provided for @autogenGithubOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub owner'**
+  String get autogenGithubOwner;
+
+  /// No description provided for @autogenGithubRepo.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub repository'**
+  String get autogenGithubRepo;
+
+  /// No description provided for @autogenAndroidPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'Android package name'**
+  String get autogenAndroidPackage;
+
+  /// No description provided for @autogenDisplayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name (optional)'**
+  String get autogenDisplayName;
+
+  /// No description provided for @autogenPreviewGithub.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview GitHub app'**
+  String get autogenPreviewGithub;
+
+  /// No description provided for @autogenGithubIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the owner, repository and Android package name.'**
+  String get autogenGithubIncomplete;
+
+  /// No description provided for @autogenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add apps.'**
+  String get autogenFailed;
+
+  /// No description provided for @autogenConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add generated apps?'**
+  String get autogenConfirmTitle;
+
+  /// No description provided for @autogenTargetRepo.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to: {repo}'**
+  String autogenTargetRepo(String repo);
+
+  /// No description provided for @autogenPackagesToWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps to add:'**
+  String get autogenPackagesToWrite;
+
+  /// No description provided for @apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get apply;
+
+  /// No description provided for @setupInstalledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up installed apps'**
+  String get setupInstalledTitle;
+
+  /// No description provided for @setupPreviewUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the list of installed apps: {error}'**
+  String setupPreviewUnavailable(String error);
+
+  /// No description provided for @setupApplyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your selection: {error}'**
+  String setupApplyFailed(String error);
+
+  /// No description provided for @setupInstalledFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed on this device'**
+  String get setupInstalledFallback;
+
+  /// No description provided for @setupTrackSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Track selected apps'**
+  String get setupTrackSelected;
+
+  /// No description provided for @setupApplying.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get setupApplying;
+
+  /// No description provided for @migrationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from old version'**
+  String get migrationTitle;
+
+  /// No description provided for @migrationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from the old version failed'**
+  String get migrationFailed;
+
+  /// No description provided for @migrationPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the old app database'**
+  String get migrationPreparing;
+
+  /// No description provided for @migrationNoDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'No old version data found'**
+  String get migrationNoDatabase;
+
+  /// No description provided for @migrationAlreadyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'The old version was already imported'**
+  String get migrationAlreadyDone;
+
+  /// No description provided for @migrationImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Legacy migration imported {count} records'**
+  String migrationImported(int count);
+
+  /// No description provided for @migrationTrackedAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tracked apps after import'**
+  String migrationTrackedAfter(int count);
+
+  /// No description provided for @migrationMissingDefinition.
+  ///
+  /// In en, this message translates to:
+  /// **'No app information found for {id}'**
+  String migrationMissingDefinition(String id);
+
+  /// No description provided for @migrationStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start import'**
+  String get migrationStart;
+
+  /// No description provided for @migrationRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing…'**
+  String get migrationRunning;
+
+  /// No description provided for @migrationBridgeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing from the old version is not available on this connection.'**
+  String get migrationBridgeUnavailable;
+
+  /// No description provided for @migrationReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to show import results'**
+  String get migrationReady;
+
+  /// No description provided for @migrationReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Import results'**
+  String get migrationReports;
+
+  /// No description provided for @migrationReportImported.
+  ///
+  /// In en, this message translates to:
+  /// **'{message} • imported {count}'**
+  String migrationReportImported(String message, int count);
+
+  /// No description provided for @migrationWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Note: {message}'**
+  String migrationWarning(String message);
+
+  /// No description provided for @taskInstallAndroidOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing is only available in the Android app.'**
+  String get taskInstallAndroidOnly;
+
+  /// No description provided for @taskInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing…'**
+  String get taskInstalling;
+
+  /// No description provided for @taskChooseSaveLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where to save…'**
+  String get taskChooseSaveLocation;
+
+  /// No description provided for @taskOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening…'**
+  String get taskOpening;
+
+  /// No description provided for @taskMoreInstallOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More install options'**
+  String get taskMoreInstallOptions;
+
+  /// No description provided for @taskSaveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to…'**
+  String get taskSaveTo;
+
+  /// No description provided for @taskOpenWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Open with another app'**
+  String get taskOpenWith;
+
+  /// No description provided for @taskWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Working…'**
+  String get taskWorking;
+
+  /// No description provided for @taskInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get taskInstall;
+
+  /// No description provided for @taskSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to the chosen location.'**
+  String get taskSaved;
+
+  /// No description provided for @taskModuleInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Module installed. Restart your device to activate it.'**
+  String get taskModuleInstalled;
+
+  /// No description provided for @taskInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed successfully.'**
+  String get taskInstalled;
+
+  /// No description provided for @taskOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened with another app.'**
+  String get taskOpened;
+
+  /// No description provided for @taskSaveCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Save cancelled.'**
+  String get taskSaveCancelled;
+
+  /// No description provided for @taskInstallCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Install cancelled.'**
+  String get taskInstallCancelled;
+
+  /// No description provided for @taskSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Save failed'**
+  String get taskSaveFailed;
+
+  /// No description provided for @taskOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Open failed'**
+  String get taskOpenFailed;
+
+  /// No description provided for @taskInstallFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Install failed'**
+  String get taskInstallFailed;
+
+  /// No description provided for @taskFailureDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{prefix}: {detail}'**
+  String taskFailureDetail(String prefix, String detail);
+
+  /// No description provided for @show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get show;
+
+  /// No description provided for @hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get hide;
+
+  /// No description provided for @errorDetailHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Please try again.'**
+  String get errorDetailHidden;
+
+  /// No description provided for @autogenSkipDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This app was listed more than once.'**
+  String get autogenSkipDuplicate;
+
+  /// No description provided for @autogenSkipCovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Already available from {source}.'**
+  String autogenSkipCovered(String source);
+
+  /// No description provided for @autogenSkipCoveredUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Already available from another source.'**
+  String get autogenSkipCoveredUnknown;
+
+  /// No description provided for @autogenSkipOther.
+  ///
+  /// In en, this message translates to:
+  /// **'This app was skipped.'**
+  String get autogenSkipOther;
+
+  /// No description provided for @discoverInvalidReason.
+  ///
+  /// In en, this message translates to:
+  /// **'This app\'s information could not be read.'**
+  String get discoverInvalidReason;
+
+  /// No description provided for @setupCapCheckUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get setupCapCheckUpdates;
+
+  /// No description provided for @setupCapDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get setupCapDownload;
+
+  /// No description provided for @setupCapDownloadFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Download free apps'**
+  String get setupCapDownloadFree;
+
+  /// No description provided for @setupCapDownloadPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Download paid apps'**
+  String get setupCapDownloadPaid;
+
+  /// No description provided for @setupCapVersionHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'See past versions'**
+  String get setupCapVersionHistory;
+
+  /// No description provided for @setupCapHigherRateLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer request limits'**
+  String get setupCapHigherRateLimit;
+
+  /// No description provided for @setupCapPrivateProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Access private projects'**
+  String get setupCapPrivateProjects;
+
+  /// No description provided for @setupCapInstalledVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the installed version'**
+  String get setupCapInstalledVersion;
+
+  /// No description provided for @setupCapInstallModule.
+  ///
+  /// In en, this message translates to:
+  /// **'Install modules'**
+  String get setupCapInstallModule;
+
+  /// No description provided for @setupModeAnonymous.
+  ///
+  /// In en, this message translates to:
+  /// **'Without signing in'**
+  String get setupModeAnonymous;
+
+  /// No description provided for @setupModeAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in with an account'**
+  String get setupModeAccount;
+
+  /// No description provided for @setupModeToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Access key'**
+  String get setupModeToken;
+
+  /// No description provided for @setupModeCookie.
+  ///
+  /// In en, this message translates to:
+  /// **'Browser sign-in'**
+  String get setupModeCookie;
+
+  /// No description provided for @setupModeWebLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Web sign-in'**
+  String get setupModeWebLogin;
+
+  /// No description provided for @setupModeDispenser.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared sign-in service'**
+  String get setupModeDispenser;
+
+  /// No description provided for @setupModeRoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses root access'**
+  String get setupModeRoot;
+
+  /// No description provided for @setupModeFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup sign-in'**
+  String get setupModeFallback;
+
+  /// No description provided for @setupPrefDispenserUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared sign-in service address'**
+  String get setupPrefDispenserUrl;
+
+  /// No description provided for @autogenSourceCache.
+  ///
+  /// In en, this message translates to:
+  /// **'saved copy'**
+  String get autogenSourceCache;
+
+  /// No description provided for @autogenSourceRefreshed.
+  ///
+  /// In en, this message translates to:
+  /// **'just updated'**
+  String get autogenSourceRefreshed;
+
+  /// No description provided for @autogenSourceStale.
+  ///
+  /// In en, this message translates to:
+  /// **'older saved copy'**
+  String get autogenSourceStale;
+
+  /// No description provided for @diagNotCheckedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked yet'**
+  String get diagNotCheckedYet;
+
+  /// No description provided for @summaryNoTrackedApps.
+  ///
+  /// In en, this message translates to:
+  /// **'No apps tracked yet'**
+  String get summaryNoTrackedApps;
+
+  /// No description provided for @diagnosticDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get diagnosticDetails;
+
+  /// No description provided for @diagnosticCopyDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy details'**
+  String get diagnosticCopyDetails;
 }
 
 class _AppLocalizationsDelegate

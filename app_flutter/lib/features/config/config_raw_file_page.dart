@@ -6,6 +6,7 @@ import '../../app/app_keys.dart';
 import '../../data/getter_config_rpc.dart';
 import '../../data/getter_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import 'config_code_editor.dart';
 import 'config_widgets.dart';
@@ -247,7 +248,10 @@ class _ConfigRawFilePageState extends State<ConfigRawFilePage> {
     return Scaffold(
       key: AppKeys.configRawFileRoute,
       appBar: AppBar(
-        title: Text(widget.path, overflow: TextOverflow.ellipsis),
+        title: Text(
+          configFileTitle(l10n, path: widget.path, kind: _file?.kind ?? ''),
+          overflow: TextOverflow.ellipsis,
+        ),
         actions: <Widget>[
           IconButton(
             tooltip: l10n.configReload,
@@ -278,7 +282,9 @@ class _ConfigRawFilePageState extends State<ConfigRawFilePage> {
             : _file == null
             ? StateView(
                 icon: Icons.error_outline,
-                title: l10n.configLoadFailed(_error ?? ''),
+                title: l10n.configLoadFailed(
+                  userFacingDetail(l10n, _error ?? ''),
+                ),
                 action: FilledButton.tonal(
                   onPressed: _load,
                   child: Text(l10n.configReload),
@@ -301,10 +307,16 @@ class _ConfigRawFilePageState extends State<ConfigRawFilePage> {
                               tone: StatusTone.neutral,
                               icon: Icons.lock_outline,
                             ),
-                          StatusBadge(
-                            label: _file!.kind,
-                            tone: StatusTone.neutral,
-                          ),
+                          if (configFileDescription(
+                                l10n,
+                                path: widget.path,
+                                kind: _file!.kind,
+                              )
+                              case final description?)
+                            StatusBadge(
+                              label: description,
+                              tone: StatusTone.neutral,
+                            ),
                         ],
                       ),
                       if (_hasConflict) ...<Widget>[
@@ -365,7 +377,7 @@ class _ConfigRawFilePageState extends State<ConfigRawFilePage> {
                                     vertical: 2,
                                   ),
                                   child: Text(
-                                    'L${d.line}:${d.column} [${d.severity.wire}] ${d.messageI18n}',
+                                    '${l10n.diagPosition(d.line, d.column)} · ${diagnosticSeverityLabel(l10n, d.severity.wire)}: ${configMessageLabel(l10n, d.messageI18n)}',
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       fontFamily: 'monospace',
                                       color:

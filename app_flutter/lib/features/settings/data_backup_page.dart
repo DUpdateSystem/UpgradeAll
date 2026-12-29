@@ -4,6 +4,8 @@ import '../../app/app_keys.dart';
 import '../../data/backup_bundle.dart';
 import '../../data/data_host_client.dart';
 import '../../data/getter_rpc.dart';
+import '../../l10n/gen/app_localizations.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
 
@@ -83,32 +85,34 @@ class _DataBackupPageState extends State<DataBackupPage> {
     });
   }
 
+  AppLocalizations get _l10n => AppLocalizations.of(context);
+
+  /// Host messages are English, so they are only shown in the English UI;
+  /// other languages get the localized [fallback].
   String _message(Map<String, Object?> json, String fallback) {
     final m = json['message'];
-    return m is String && m.isNotEmpty ? m : fallback;
+    final english = Localizations.localeOf(context).languageCode == 'en';
+    return english && m is String && m.isNotEmpty ? m : fallback;
   }
 
   Future<BackupBundle?> _export() async {
     final service = _service;
     if (service == null) {
-      _setStatus(
-        'Backup needs the getter JSON-RPC bridge, which is not available here.',
-        error: true,
-      );
+      _setStatus(_l10n.backupNeedsService, error: true);
       return null;
     }
     try {
       final bundle = await service.exportBundle();
       if (bundle.files.isEmpty) {
-        _setStatus(
-          'There is no getter configuration to back up yet.',
-          error: true,
-        );
+        _setStatus(_l10n.backupNothingToSave, error: true);
         return null;
       }
       return bundle;
     } catch (error) {
-      _setStatus('Could not read getter configuration: $error', error: true);
+      _setStatus(
+        _l10n.backupReadFailed(userFacingDetail(_l10n, '$error')),
+        error: true,
+      );
       return null;
     }
   }
@@ -124,21 +128,19 @@ class _DataBackupPageState extends State<DataBackupPage> {
     );
     final status = result['status'];
     if (status == 'success') {
-      _setStatus('Backup saved (${bundle.files.length} files).');
+      _setStatus(_l10n.backupSaved(bundle.files.length));
     } else if (status == 'cancelled') {
-      _setStatus('Export cancelled.');
+      _setStatus(_l10n.backupExportCancelled);
     } else if (status == 'unavailable') {
       if (!mounted) return;
       setState(() => _busy = false);
       await _showTextDialog(
-        'Backup (${bundle.files.length} files)',
+        _l10n.backupTextTitle(bundle.files.length),
         text,
-        note:
-            'The system file picker is only available on Android. '
-            'Copy this backup text and save it somewhere safe.',
+        note: _l10n.backupTextNote,
       );
     } else {
-      _setStatus(_message(result, 'Export failed.'), error: true);
+      _setStatus(_message(result, _l10n.backupExportFailed), error: true);
     }
   }
 
@@ -166,7 +168,7 @@ class _DataBackupPageState extends State<DataBackupPage> {
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
+            child: Text(AppLocalizations.of(context).close),
           ),
         ],
       ),
@@ -178,15 +180,15 @@ class _DataBackupPageState extends State<DataBackupPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Paste backup'),
+        title: Text(AppLocalizations.of(context).backupPasteTitle),
         content: SizedBox(
           width: 480,
           child: TextField(
             key: AppKeys.backupPasteField,
             controller: controller,
             maxLines: 12,
-            decoration: const InputDecoration(
-              hintText: 'Paste the contents of an UpgradeAll backup file',
+            decoration: InputDecoration(
+              hintText: AppLocalizations.of(context).backupPasteHint,
               border: OutlineInputBorder(),
             ),
           ),
@@ -194,12 +196,12 @@ class _DataBackupPageState extends State<DataBackupPage> {
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           FilledButton(
             key: AppKeys.backupPasteConfirm,
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Continue'),
+            child: Text(AppLocalizations.of(context).continueAction),
           ),
         ],
       ),
@@ -216,7 +218,7 @@ class _DataBackupPageState extends State<DataBackupPage> {
     if (status == 'success' && result['content'] is String) {
       text = result['content'] as String;
     } else if (status == 'cancelled') {
-      _setStatus('Restore cancelled.');
+      _setStatus(_l10n.restoreCancelled);
       return;
     } else if (status == 'unavailable') {
       if (!mounted) return;
@@ -225,10 +227,7 @@ class _DataBackupPageState extends State<DataBackupPage> {
       if (text == null) return;
       _start();
     } else {
-      _setStatus(
-        _message(result, 'Could not open the backup file.'),
-        error: true,
-      );
+      _setStatus(_message(result, _l10n.restoreOpenFailed), error: true);
       return;
     }
     await _restoreText(text);
@@ -239,22 +238,27 @@ class _DataBackupPageState extends State<DataBackupPage> {
       context: context,
       builder: (context) => AlertDialog(
         icon: const Icon(Icons.settings_backup_restore),
-        title: const Text('Restore backup?'),
+        title: Text(AppLocalizations.of(context).restoreConfirmTitle),
         content: Text(
-          '$source contains ${bundle.files.length} files'
-          '${bundle.createdAt == null ? '' : ' (created ${bundle.createdAt})'}.\n\n'
-          'Restoring overwrites the matching getter configuration files on '
-          'this device. Files not in the backup are kept.',
+          AppLocalizations.of(context).restoreConfirmBody(
+            source,
+            bundle.files.length,
+            bundle.createdAt == null
+                ? ''
+                : AppLocalizations.of(
+                    context,
+                  ).restoreCreatedAt(bundle.createdAt!),
+          ),
         ),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           FilledButton(
             key: AppKeys.backupRestoreConfirm,
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Restore'),
+            child: Text(AppLocalizations.of(context).restoreAction),
           ),
         ],
       ),
@@ -262,39 +266,39 @@ class _DataBackupPageState extends State<DataBackupPage> {
     return ok == true;
   }
 
-  Future<void> _restoreText(String text, {String source = 'The backup'}) async {
+  Future<void> _restoreText(String text, {String? source}) async {
     final BackupBundle bundle;
     try {
       bundle = parseBackupBundle(text);
     } on BackupValidationException catch (error) {
-      _setStatus(error.message, error: true);
+      _setStatus(backupValidationText(_l10n, error), error: true);
       return;
     }
     final service = _service;
     if (service == null) {
-      _setStatus(
-        'Restore needs the getter JSON-RPC bridge, which is not available here.',
-        error: true,
-      );
+      _setStatus(_l10n.restoreNeedsService, error: true);
       return;
     }
     if (!mounted) return;
     setState(() => _busy = false);
-    if (!await _confirmRestore(bundle, source)) {
-      _setStatus('Restore cancelled.');
+    if (!await _confirmRestore(bundle, source ?? _l10n.restoreSourceFile)) {
+      _setStatus(_l10n.restoreCancelled);
       return;
     }
     _start();
     final report = await service.restoreBundle(bundle);
     if (report.ok) {
-      _setStatus('Restored ${report.restored.length} files.');
+      _setStatus(_l10n.restoreDone(report.restored.length));
     } else {
       final details = report.failed.entries
           .map((e) => '${e.key}: ${e.value}')
           .join('; ');
       _setStatus(
-        'Restored ${report.restored.length} files, '
-        '${report.failed.length} failed — $details',
+        _l10n.restorePartial(
+          report.restored.length,
+          report.failed.length,
+          details,
+        ),
         error: true,
       );
     }
@@ -315,7 +319,7 @@ class _DataBackupPageState extends State<DataBackupPage> {
     if (!mounted) return false;
     setState(() => _webdav = saved);
     if (!saved.available) {
-      _setStatus('WebDAV needs the Android host bridge.', error: true);
+      _setStatus(_l10n.webdavUnavailable, error: true);
       return false;
     }
     return true;
@@ -323,7 +327,7 @@ class _DataBackupPageState extends State<DataBackupPage> {
 
   Future<void> _saveWebDavPressed() async {
     _start();
-    if (await _saveWebDav()) _setStatus('WebDAV settings saved.');
+    if (await _saveWebDav()) _setStatus(_l10n.webdavSaved);
   }
 
   Future<void> _clearWebDavPassword() async {
@@ -337,7 +341,7 @@ class _DataBackupPageState extends State<DataBackupPage> {
     );
     if (!mounted) return;
     setState(() => _webdav = saved);
-    _setStatus('WebDAV password removed.');
+    _setStatus(_l10n.webdavPasswordRemoved);
   }
 
   Future<void> _testWebDav() async {
@@ -355,9 +359,9 @@ class _DataBackupPageState extends State<DataBackupPage> {
           ];
         });
       }
-      _setStatus(_message(result, 'Connected to the WebDAV server.'));
+      _setStatus(_message(result, _l10n.webdavConnected));
     } else {
-      _setStatus(_message(result, 'WebDAV connection failed.'), error: true);
+      _setStatus(_message(result, _l10n.webdavConnectFailed), error: true);
     }
   }
 
@@ -368,11 +372,9 @@ class _DataBackupPageState extends State<DataBackupPage> {
     if (bundle == null) return;
     final result = await widget.host.webdavUpload(content: bundle.encode());
     if (result['ok'] == true) {
-      _setStatus(
-        _message(result, 'Backup uploaded (${bundle.files.length} files).'),
-      );
+      _setStatus(_message(result, _l10n.webdavUploaded(bundle.files.length)));
     } else {
-      _setStatus(_message(result, 'WebDAV upload failed.'), error: true);
+      _setStatus(_message(result, _l10n.webdavUploadFailed), error: true);
     }
   }
 
@@ -381,13 +383,13 @@ class _DataBackupPageState extends State<DataBackupPage> {
     if (!await _saveWebDav()) return;
     final result = await widget.host.webdavDownload(filename: filename);
     if (result['ok'] != true || result['content'] is! String) {
-      _setStatus(_message(result, 'WebDAV download failed.'), error: true);
+      _setStatus(_message(result, _l10n.webdavDownloadFailed), error: true);
       return;
     }
     if (mounted) setState(() => _busy = false);
     await _restoreText(
       result['content'] as String,
-      source: 'The WebDAV backup ${filename ?? _webdav.filename}',
+      source: _l10n.restoreSourceWebdav(filename ?? _webdav.filename),
     );
   }
 
@@ -396,10 +398,7 @@ class _DataBackupPageState extends State<DataBackupPage> {
     if (!await _saveWebDav()) return;
     final result = await widget.host.webdavList();
     if (result['ok'] != true) {
-      _setStatus(
-        _message(result, 'Could not list WebDAV backups.'),
-        error: true,
-      );
+      _setStatus(_message(result, _l10n.webdavListFailed), error: true);
       return;
     }
     final files = result['files'];
@@ -414,8 +413,8 @@ class _DataBackupPageState extends State<DataBackupPage> {
     }
     _setStatus(
       _remoteFiles.isEmpty
-          ? 'No backups found in the WebDAV folder.'
-          : '${_remoteFiles.length} backups found. Tap one to restore it.',
+          ? _l10n.webdavNoBackups
+          : _l10n.webdavFoundBackups(_remoteFiles.length),
     );
   }
 
@@ -425,7 +424,7 @@ class _DataBackupPageState extends State<DataBackupPage> {
     final status = _status;
     return Scaffold(
       key: AppKeys.dataBackupRoute,
-      appBar: AppBar(title: const Text('Backup & restore')),
+      appBar: AppBar(title: Text(_l10n.backupTitle)),
       body: SafeSystemInsets(
         child: Center(
           child: ConstrainedBox(
@@ -456,16 +455,10 @@ class _DataBackupPageState extends State<DataBackupPage> {
                       ),
                     ),
                   ),
-                const SectionHeader('Local backup'),
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: Text(
-                    'Backs up getter configuration and tracked packages: files '
-                    'under etc/portage (including repositories and user hooks), '
-                    'world and world_sets. Credentials and secrets (tokens, '
-                    'passwords, cookies) are stored in the Android Keystore and '
-                    'are excluded from backups for security.',
-                  ),
+                SectionHeader(_l10n.backupLocalSection),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: Text(_l10n.backupLocalBody),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -477,22 +470,22 @@ class _DataBackupPageState extends State<DataBackupPage> {
                         key: AppKeys.backupExport,
                         onPressed: _busy ? null : _exportLocal,
                         icon: const Icon(Icons.upload_file_outlined),
-                        label: const Text('Export backup'),
+                        label: Text(_l10n.backupExport),
                       ),
                       OutlinedButton.icon(
                         key: AppKeys.backupImport,
                         onPressed: _busy ? null : _importLocal,
                         icon: const Icon(Icons.settings_backup_restore),
-                        label: const Text('Restore from file'),
+                        label: Text(_l10n.backupRestoreFile),
                       ),
                     ],
                   ),
                 ),
-                const SectionHeader('WebDAV'),
+                SectionHeader(_l10n.webdavSection),
                 if (_loaded && !_webdav.available)
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
-                    child: Text('WebDAV backup needs the Android host bridge.'),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Text(_l10n.webdavUnavailable),
                   ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -502,31 +495,31 @@ class _DataBackupPageState extends State<DataBackupPage> {
                         key: AppKeys.webdavUrl,
                         controller: _url,
                         keyboardType: TextInputType.url,
-                        decoration: const InputDecoration(
-                          labelText: 'Server URL',
+                        decoration: InputDecoration(
+                          labelText: _l10n.webdavUrl,
                           hintText: 'https://dav.example.com/remote.php/dav',
                         ),
                       ),
                       TextField(
                         key: AppKeys.webdavPath,
                         controller: _path,
-                        decoration: const InputDecoration(
-                          labelText: 'Remote folder (optional)',
+                        decoration: InputDecoration(
+                          labelText: _l10n.webdavPath,
                           hintText: 'UpgradeAll',
                         ),
                       ),
                       TextField(
                         key: AppKeys.webdavFilename,
                         controller: _filename,
-                        decoration: const InputDecoration(
-                          labelText: 'Backup filename',
+                        decoration: InputDecoration(
+                          labelText: _l10n.webdavFilename,
                         ),
                       ),
                       TextField(
                         key: AppKeys.webdavUsername,
                         controller: _username,
-                        decoration: const InputDecoration(
-                          labelText: 'Username (optional)',
+                        decoration: InputDecoration(
+                          labelText: _l10n.webdavUsername,
                         ),
                       ),
                       TextField(
@@ -534,11 +527,10 @@ class _DataBackupPageState extends State<DataBackupPage> {
                         controller: _password,
                         obscureText: true,
                         decoration: InputDecoration(
-                          labelText: 'Password (optional)',
+                          labelText: _l10n.webdavPassword,
                           helperText: _webdav.hasPassword
-                              ? 'A password is stored in the Android Keystore. '
-                                    'Leave empty to keep it.'
-                              : 'Stored encrypted in the Android Keystore.',
+                              ? _l10n.webdavPasswordStored
+                              : _l10n.webdavPasswordNotStored,
                         ),
                       ),
                       if (_webdav.hasPassword)
@@ -546,7 +538,7 @@ class _DataBackupPageState extends State<DataBackupPage> {
                           alignment: AlignmentDirectional.centerStart,
                           child: TextButton(
                             onPressed: _busy ? null : _clearWebDavPassword,
-                            child: const Text('Remove stored password'),
+                            child: Text(_l10n.webdavRemovePassword),
                           ),
                         ),
                       const SizedBox(height: 12),
@@ -557,31 +549,31 @@ class _DataBackupPageState extends State<DataBackupPage> {
                           OutlinedButton(
                             key: AppKeys.webdavSave,
                             onPressed: _busy ? null : _saveWebDavPressed,
-                            child: const Text('Save'),
+                            child: Text(_l10n.save),
                           ),
                           OutlinedButton.icon(
                             key: AppKeys.webdavTest,
                             onPressed: _busy ? null : _testWebDav,
                             icon: const Icon(Icons.wifi_tethering),
-                            label: const Text('Test connection'),
+                            label: Text(_l10n.deviceTestConnection),
                           ),
                           FilledButton.icon(
                             key: AppKeys.webdavUpload,
                             onPressed: _busy ? null : _uploadWebDav,
                             icon: const Icon(Icons.cloud_upload_outlined),
-                            label: const Text('Back up to WebDAV'),
+                            label: Text(_l10n.webdavUpload),
                           ),
                           OutlinedButton.icon(
                             key: AppKeys.webdavRestore,
                             onPressed: _busy ? null : () => _downloadWebDav(),
                             icon: const Icon(Icons.cloud_download_outlined),
-                            label: const Text('Restore from WebDAV'),
+                            label: Text(_l10n.webdavRestore),
                           ),
                           TextButton.icon(
                             key: AppKeys.webdavList,
                             onPressed: _busy ? null : _listWebDav,
                             icon: const Icon(Icons.list),
-                            label: const Text('List backups'),
+                            label: Text(_l10n.webdavList),
                           ),
                         ],
                       ),

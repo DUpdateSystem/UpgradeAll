@@ -17,6 +17,7 @@ import '../../shared/launch_logo.dart';
 import '../../shared/package_display.dart';
 import '../../shared/package_platform.dart';
 import '../../shared/permission_required.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/update_eligibility.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
@@ -84,9 +85,13 @@ class _UpdatesPageState extends State<UpdatesPage> {
       await grants.apply(lines);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('$error')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            userFacingDetail(AppLocalizations.of(context), '$error'),
+          ),
+        ),
+      );
       return;
     }
     if (!mounted) return;
@@ -175,6 +180,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
             final permissionGroup = <AppSummary>[];
             final pinned = <AppSummary>[];
             final attention = <AppSummary>[];
+            final notChecked = <AppSummary>[];
             final upToDate = <AppSummary>[];
             for (final app in apps) {
               final e = eligibility.of(app);
@@ -184,8 +190,11 @@ class _UpdatesPageState extends State<UpdatesPage> {
                 permissionGroup.add(app);
               } else if (e.updatable) {
                 available.add(app);
-              } else if (app.updateStatus == 'no_candidates' ||
-                  app.diagnostics.isNotEmpty) {
+              } else if (appProblemDiagnostics(app).isNotEmpty) {
+                attention.add(app);
+              } else if (isAppNotCheckedYet(app)) {
+                notChecked.add(app);
+              } else if (app.updateStatus == 'no_candidates') {
                 attention.add(app);
               } else {
                 upToDate.add(app);
@@ -287,6 +296,8 @@ class _UpdatesPageState extends State<UpdatesPage> {
                           child: _SummaryCard(
                             updateCount: data?.updateCount ?? 0,
                             attentionCount: attention.length,
+                            trackedCount: data == null ? null : apps.length,
+                            hasUncheckedApps: notChecked.isNotEmpty,
                             status: snap.hasError
                                 ? l10n.getterUnavailable
                                 : data?.status ?? l10n.loading,
@@ -309,14 +320,17 @@ class _UpdatesPageState extends State<UpdatesPage> {
                           ),
                         ),
                       ),
-                      if (data != null && data.diagnostics.isNotEmpty)
+                      if (data != null &&
+                          startupProblemDiagnostics(
+                            data.diagnostics,
+                          ).isNotEmpty)
                         SliverToBoxAdapter(
                           child: ReadableWidth(
                             child: _BannerCard(
                               icon: Icons.info_outline,
                               title: l10n.startupDiagnostics,
-                              body: data.diagnostics
-                                  .map((d) => d.message)
+                              body: startupProblemDiagnostics(data.diagnostics)
+                                  .map((d) => startupDiagnosticText(l10n, d))
                                   .join('\n'),
                             ),
                           ),
@@ -388,6 +402,13 @@ class _UpdatesPageState extends State<UpdatesPage> {
                                 tasksStore,
                                 trailing: _attentionAuthorizeAction(attention),
                                 onAuthorize: _authorizeMissing,
+                              ),
+                              ..._section(
+                                l10n.diagNotCheckedYet,
+                                notChecked,
+                                segments,
+                                eligibility,
+                                tasksStore,
                               ),
                               ..._section(
                                 l10n.sectionPinned,
@@ -562,6 +583,8 @@ class _SummaryCard extends StatelessWidget {
   const _SummaryCard({
     required this.updateCount,
     this.attentionCount = 0,
+    this.trackedCount,
+    this.hasUncheckedApps = false,
     required this.status,
     required this.loading,
     required this.showUpdateAll,
@@ -576,6 +599,10 @@ class _SummaryCard extends StatelessWidget {
 
   /// Packages listed under "Needs attention".
   final int attentionCount;
+
+  /// Number of tracked apps, or null while the snapshot is loading.
+  final int? trackedCount;
+  final bool hasUncheckedApps;
   final String status;
   final bool loading;
   final bool showUpdateAll;
@@ -589,6 +616,14 @@ class _SummaryCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final narrow = narrowWindow(context);
     final hasUpdates = updateCount > 0;
+    // With nothing tracked there is nothing that could be up to date.
+    final nothingTracked = trackedCount == 0 && !loading;
+    final unchecked = !nothingTracked && updateCount == 0 && hasUncheckedApps;
+    final summaryTitle = nothingTracked
+        ? l10n.summaryNoTrackedApps
+        : unchecked
+        ? l10n.diagNotCheckedYet
+        : l10n.updatesAvailable(updateCount);
     // No updates, but some packages could not be checked or need a grant:
     // never claim everything is up to date.
     final needsIntervention = !hasUpdates && !loading && attentionCount > 0;
@@ -621,6 +656,8 @@ class _SummaryCard extends StatelessWidget {
                           ? Icons.system_update
                           : needsIntervention
                           ? Icons.report_problem_outlined
+                          : nothingTracked || unchecked
+                          ? Icons.info_outline
                           : Icons.verified_outlined,
                       size: 32,
                       color: onContainer,
@@ -632,8 +669,8 @@ class _SummaryCard extends StatelessWidget {
                       needsIntervention
                           ? l10n.summaryNeedsIntervention
                           : deviceLines.isEmpty
-                          ? l10n.updatesAvailable(updateCount)
-                          : '${l10n.updatesAvailable(updateCount)} · '
+                          ? summaryTitle
+                          : '$summaryTitle · '
                                 '${l10n.deviceCount(deviceLines.length)}',
                       style: theme.textTheme.titleLarge?.copyWith(
                         color: hasUpdates ? scheme.onPrimaryContainer : null,
@@ -664,7 +701,7 @@ class _SummaryCard extends StatelessWidget {
                           )
                         : deviceLines.isEmpty
                         ? Text(
-                            status,
+                            getterLifecycleStatusText(l10n, status),
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: onContainer,
                             ),

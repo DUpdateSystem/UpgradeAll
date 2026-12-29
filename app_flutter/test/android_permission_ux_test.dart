@@ -152,7 +152,7 @@ void main() {
       await tester.tap(authorize);
       await tester.pumpAndSettle();
       expect(find.byKey(AppKeys.grantConfirmSheet), findsOneWidget);
-      expect(find.text('联网权限（allow_free_network）'), findsOneWidget);
+      expect(find.text('联网权限'), findsOneWidget);
 
       // Declining grants nothing.
       await tester.tap(find.byKey(AppKeys.cancelGrant));
@@ -311,7 +311,7 @@ void main() {
         find.descendant(of: card, matching: find.text('2 个软件包需要处理')),
         findsOneWidget,
       );
-      expect(find.text('所有软件包均已是最新'), findsNothing);
+      expect(find.text('所有应用均已是最新'), findsNothing);
       expect(
         find.descendant(
           of: card,
@@ -349,7 +349,7 @@ void main() {
       await tester.pumpAndSettle();
       final card = find.byKey(AppKeys.updateSummary);
       expect(
-        find.descendant(of: card, matching: find.text('所有软件包均已是最新')),
+        find.descendant(of: card, matching: find.text('所有应用均已是最新')),
         findsOneWidget,
       );
       expect(find.text('需要干预'), findsNothing);
@@ -427,7 +427,7 @@ void main() {
     expect(section, findsWidgets);
     final sectionSize = fontSizeOf(section);
 
-    final item = find.text('official');
+    final item = find.text(zh.repositoryOfficial);
     expect(item, findsWidgets);
     final itemSize = fontSizeOf(item);
 

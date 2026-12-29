@@ -29,7 +29,9 @@ class MigrationPage extends StatefulWidget {
 class _MigrationPageState extends State<MigrationPage> {
   List<MigrationReportSummary> _reports = const <MigrationReportSummary>[];
   LegacyMigrationImportResult? _importResult;
-  String? _status;
+  _MigrationStatus? _status;
+  String? _statusDetail;
+  LegacyMigrationImportResult? _statusResult;
   GetterError? _error;
   bool _running = false;
 
@@ -70,7 +72,7 @@ class _MigrationPageState extends State<MigrationPage> {
     final shell = context.getElementForInheritedWidgetOfExactType<ShellScope>();
     setState(() {
       _running = true;
-      _status = 'Preparing legacy Room database';
+      _status = _MigrationStatus.preparing;
       _importResult = null;
       _error = null;
     });
@@ -95,9 +97,11 @@ class _MigrationPageState extends State<MigrationPage> {
       }
       setState(() {
         _importResult = result;
+        _statusResult = result;
+        _statusDetail = candidate.message;
         _status = result == null
-            ? candidate.message ?? 'No legacy Room database found'
-            : _importStatus(result);
+            ? _MigrationStatus.noDatabase
+            : _MigrationStatus.imported;
         _running = false;
       });
       if (result != null) await _loadMigrationReports();
@@ -112,28 +116,49 @@ class _MigrationPageState extends State<MigrationPage> {
     }
   }
 
-  String _importStatus(LegacyMigrationImportResult result) =>
-      result.alreadyImported
-      ? 'Legacy migration was already completed'
-      : 'Legacy migration imported ${result.importedRecords} records';
+  String _statusText(AppLocalizations l10n) {
+    switch (_status!) {
+      case _MigrationStatus.preparing:
+        return l10n.migrationPreparing;
+      case _MigrationStatus.noDatabase:
+        final detail = _statusDetail;
+        if (detail != null &&
+            Localizations.localeOf(context).languageCode == 'en') {
+          return detail;
+        }
+        return l10n.migrationNoDatabase;
+      case _MigrationStatus.imported:
+        final result = _statusResult!;
+        return result.alreadyImported
+            ? l10n.migrationAlreadyDone
+            : l10n.migrationImported(result.importedRecords);
+    }
+  }
 
   Widget _recoveryNote(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 12),
     child: Text(AppLocalizations.of(context).legacyRecoveryNote),
   );
 
-  Widget _warning(MigrationWarningSummary warning) =>
-      Text('${warning.code}: ${warning.message}');
+  Widget _warning(BuildContext context, MigrationWarningSummary warning) =>
+      Text(AppLocalizations.of(context).migrationWarning(warning.message));
 
-  List<Widget> _importDetails(LegacyMigrationImportResult result) => [
+  List<Widget> _importDetails(
+    BuildContext context,
+    LegacyMigrationImportResult result,
+  ) => [
     Text(
       key: AppKeys.migrationImported,
-      '${result.trackedPackages.length} tracked packages after import',
+      AppLocalizations.of(
+        context,
+      ).migrationTrackedAfter(result.trackedPackages.length),
     ),
-    ...result.warnings.map(_warning),
+    ...result.warnings.map((w) => _warning(context, w)),
     for (final package in result.trackedPackages)
       if (package.packageResolution == 'missing_package_definition')
-        Text('Missing package definition: ${package.id}'),
+        Text(
+          AppLocalizations.of(context).migrationMissingDefinition(package.id),
+        ),
   ];
 
   void _showImportSummary(LegacyMigrationImportResult result) {
@@ -147,11 +172,15 @@ class _MigrationPageState extends State<MigrationPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                _importStatus(result),
+                result.alreadyImported
+                    ? AppLocalizations.of(context).migrationAlreadyDone
+                    : AppLocalizations.of(
+                        context,
+                      ).migrationImported(result.importedRecords),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               _recoveryNote(context),
-              ..._importDetails(result),
+              ..._importDetails(context, result),
               TextButton(
                 onPressed: () => Navigator.pop(context),
                 child: Text(MaterialLocalizations.of(context).closeButtonLabel),
@@ -178,7 +207,7 @@ class _MigrationPageState extends State<MigrationPage> {
     final canImportLegacyRoom = widget.getter.supportsLegacyRoomImport;
     return Scaffold(
       key: AppKeys.migrationRoute,
-      appBar: AppBar(title: const Text('Legacy migration')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context).migrationTitle)),
       body: SafeSystemInsets(
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -191,41 +220,51 @@ class _MigrationPageState extends State<MigrationPage> {
               icon: const Icon(Icons.move_down),
               label: Text(
                 _running
-                    ? 'Migrating…'
+                    ? AppLocalizations.of(context).migrationRunning
                     : _error != null
                     ? AppLocalizations.of(context).retry
-                    : 'Start legacy migration',
+                    : AppLocalizations.of(context).migrationStart,
               ),
             ),
             if (!canImportLegacyRoom)
-              const Padding(
-                padding: EdgeInsets.only(top: 12),
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
                 child: Text(
                   key: AppKeys.migrationBridgeUnavailable,
-                  'Getter migration bridge is not connected',
+                  AppLocalizations.of(context).migrationBridgeUnavailable,
                 ),
               ),
             const SizedBox(height: 16),
             if (_status == null && _error == null && _reports.isEmpty)
-              const Text(
+              Text(
                 key: AppKeys.migrationReady,
-                'Ready to show migration reports',
+                AppLocalizations.of(context).migrationReady,
               ),
-            if (_status != null) Text(key: AppKeys.migrationStatus, _status!),
+            if (_status != null)
+              Text(
+                key: AppKeys.migrationStatus,
+                _statusText(AppLocalizations.of(context)),
+              ),
             if (_importResult != null || _reports.isNotEmpty)
               _recoveryNote(context),
-            if (_importResult != null) ..._importDetails(_importResult!),
+            if (_importResult != null)
+              ..._importDetails(context, _importResult!),
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.only(top: 12),
                 child: Text(
                   key: AppKeys.migrationError,
-                  '${_error!.code}: ${_error!.message}',
+                  Localizations.localeOf(context).languageCode == 'en'
+                      ? _error!.message
+                      : AppLocalizations.of(context).migrationFailed,
                 ),
               ),
             if (_reports.isNotEmpty) ...<Widget>[
               const SizedBox(height: 16),
-              Text('Reports', style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                AppLocalizations.of(context).migrationReports,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
               const SizedBox(height: 8),
               ListView.builder(
                 key: AppKeys.migrationReportsList,
@@ -235,14 +274,17 @@ class _MigrationPageState extends State<MigrationPage> {
                 itemBuilder: (context, index) {
                   final report = _reports[index];
                   return ListTile(
-                    title: Text(report.code),
+                    title: Text(report.message),
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${report.message} • imported ${report.importedRecords}',
+                          AppLocalizations.of(context).migrationReportImported(
+                            report.message,
+                            report.importedRecords,
+                          ),
                         ),
-                        ...report.warnings.map(_warning),
+                        ...report.warnings.map((w) => _warning(context, w)),
                       ],
                     ),
                     trailing: report.ok
@@ -258,3 +300,5 @@ class _MigrationPageState extends State<MigrationPage> {
     );
   }
 }
+
+enum _MigrationStatus { preparing, noDatabase, imported }

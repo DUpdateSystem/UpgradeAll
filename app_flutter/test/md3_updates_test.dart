@@ -116,7 +116,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(AppKeys.selectionBar), findsOneWidget);
-    expect(find.text('Select packages'), findsOneWidget);
+    expect(find.text('Select apps'), findsOneWidget);
     expect(checkboxOf(tester, fdroid).value, isFalse);
     final updateButton = tester.widget<FloatingActionButton>(
       find.byKey(AppKeys.updateSelected),

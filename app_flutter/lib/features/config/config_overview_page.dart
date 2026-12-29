@@ -5,6 +5,7 @@ import '../../app/services.dart';
 import '../../data/getter_config_rpc.dart';
 import '../../data/getter_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import 'config_entries_page.dart';
 import 'config_raw_file_page.dart';
@@ -274,7 +275,9 @@ class _ConfigOverviewPageState extends State<ConfigOverviewPage> {
             : _schema == null || _effective == null
             ? StateView(
                 icon: Icons.error_outline,
-                title: l10n.configLoadFailed(_error ?? ''),
+                title: l10n.configLoadFailed(
+                  userFacingDetail(l10n, _error ?? ''),
+                ),
                 action: FilledButton.tonal(
                   onPressed: _load,
                   child: Text(l10n.configReload),
@@ -323,7 +326,7 @@ class _ConfigOverviewPageState extends State<ConfigOverviewPage> {
                     ListTile(
                       leading: const Icon(Icons.public_outlined),
                       title: Text(l10n.configWorld),
-                      subtitle: const Text('var/lib/portage/world'),
+                      subtitle: Text(l10n.configFileWorldBody),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () =>
                           _openEntries('world', title: l10n.configWorld),
@@ -331,7 +334,7 @@ class _ConfigOverviewPageState extends State<ConfigOverviewPage> {
                     ListTile(
                       leading: const Icon(Icons.workspaces_outlined),
                       title: Text(l10n.configWorldSets),
-                      subtitle: const Text('var/lib/portage/world_sets'),
+                      subtitle: Text(l10n.configFileWorldSetsBody),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => _openEntries(
                         'world_sets',
@@ -353,20 +356,37 @@ class _ConfigOverviewPageState extends State<ConfigOverviewPage> {
                                 : Icons.code_outlined,
                           ),
                           title: Text(
-                            file.path,
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(fontFamily: 'monospace'),
+                            configFileTitle(
+                              l10n,
+                              path: file.path,
+                              kind: file.kind,
+                            ),
                           ),
-                          subtitle: Wrap(
-                            spacing: 6,
-                            runSpacing: 4,
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
-                              ConfigModeBadge(mode: file.mode),
-                              if (file.readonly)
-                                StatusBadge(
-                                  label: l10n.configReadonly,
-                                  tone: StatusTone.neutral,
+                              if (configFileDescription(
+                                    l10n,
+                                    path: file.path,
+                                    kind: file.kind,
+                                  )
+                                  case final description?)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: Text(description),
                                 ),
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 4,
+                                children: <Widget>[
+                                  ConfigModeBadge(mode: file.mode),
+                                  if (file.readonly)
+                                    StatusBadge(
+                                      label: l10n.configReadonly,
+                                      tone: StatusTone.neutral,
+                                    ),
+                                ],
+                              ),
                             ],
                           ),
                           trailing: const Icon(Icons.chevron_right),
@@ -433,10 +453,8 @@ class _ConfigOverviewPageState extends State<ConfigOverviewPage> {
               children: <Widget>[
                 Expanded(
                   child: Text(
-                    _makeConfPath,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontFamily: 'monospace',
-                    ),
+                    l10n.configFileMakeConfBody,
+                    style: theme.textTheme.bodyMedium,
                   ),
                 ),
                 ConfigModeBadge(mode: ConfigMode.simple),
@@ -451,7 +469,7 @@ class _ConfigOverviewPageState extends State<ConfigOverviewPage> {
               children: <Widget>[
                 for (final kw in keywordChoices)
                   FilterChip(
-                    label: Text(kw),
+                    label: Text(configKeywordLabel(l10n, kw)),
                     selected: values.acceptKeywords.tokens.contains(kw),
                     onSelected: _saving
                         ? null
@@ -475,7 +493,7 @@ class _ConfigOverviewPageState extends State<ConfigOverviewPage> {
               children: <Widget>[
                 for (final feat in featureChoices)
                   FilterChip(
-                    label: Text(feat),
+                    label: Text(configFeatureLabel(l10n, feat)),
                     selected:
                         lockedFeatures.contains(feat) ||
                         values.features.tokens.contains(feat),

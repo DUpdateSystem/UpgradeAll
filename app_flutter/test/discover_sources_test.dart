@@ -838,9 +838,9 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(AppKeys.discoverRepoStatusRow('upgradeall-official')),
-        matching: find.textContaining('packages-subdir packages'),
+        matching: find.textContaining('packages-subdir'),
       ),
-      findsOneWidget,
+      findsNothing,
     );
     expect(
       find.descendant(
@@ -854,7 +854,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(AppKeys.discoverInvalidPackages), findsOneWidget);
-    expect(find.text('1 invalid packages'), findsOneWidget);
+    expect(find.text('1 app could not be read'), findsOneWidget);
     await tester.tap(find.byKey(AppKeys.discoverInvalidPackages));
     await tester.pumpAndSettle();
     expect(find.textContaining('android/app/broken'), findsOneWidget);
