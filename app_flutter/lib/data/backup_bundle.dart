@@ -139,7 +139,10 @@ BackupBundle parseBackupBundle(String text) {
     );
   }
   final version = decoded['version'];
-  if (version is! num || version.toInt() > kBackupVersion) {
+  if (version is! num ||
+      version != version.toInt() ||
+      version.toInt() < 1 ||
+      version.toInt() > kBackupVersion) {
     throw BackupValidationException(
       'Unsupported backup version: $version. Update UpgradeAll and try again.',
       code: BackupValidationCode.unsupportedVersion,
@@ -237,10 +240,28 @@ class GetterBackupService {
 
   /// Writes every file in [bundle] with getter's optimistic `base_hash`.
   /// Files are independent: one rejected file does not stop the others.
+  /// Orders files so referenced definitions (such as `package.env` and
+  /// `sets/*`) are written before files that depend on them (`env/*.lua` and
+  /// `world_sets`).
+  static int _restoreOrderRank(String path) {
+    if (path == 'etc/portage/package.env') return 0;
+    if (path.startsWith('etc/portage/sets/')) return 1;
+    if (path.startsWith('etc/portage/env/')) return 3;
+    if (path == 'var/lib/portage/world_sets') return 4;
+    return 2;
+  }
+
   Future<RestoreReport> restoreBundle(BackupBundle bundle) async {
     final restored = <String>[];
     final failed = <String, String>{};
-    for (final file in bundle.files) {
+    final ordered = List<BackupFile>.of(bundle.files)
+      ..sort((a, b) {
+        final rankDiff = _restoreOrderRank(
+          a.path,
+        ).compareTo(_restoreOrderRank(b.path));
+        return rankDiff != 0 ? rankDiff : a.path.compareTo(b.path);
+      });
+    for (final file in ordered) {
       try {
         final current = await _config.fileRead(file.path);
         if (current.readonly) {

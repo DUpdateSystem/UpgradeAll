@@ -250,14 +250,16 @@ object WebDavLogic {
                 noBody -> ByteArray(0)
                 headers["transfer-encoding"]?.lowercase()?.contains("chunked") == true -> readChunked(input)
                 headers["content-length"] != null -> {
-                    val length = headers["content-length"]!!.toLong()
+                    val length = headers["content-length"]!!.trim().toLongOrNull()
+                        ?: throw java.io.IOException("Invalid Content-Length header")
+                    if (length < 0) throw java.io.IOException("Invalid Content-Length header")
                     if (length > MAX_DOWNLOAD_BYTES) throw IllegalStateException("The WebDAV response is too large.")
                     val out = ByteArrayOutputStream()
                     val buffer = ByteArray(16 * 1024)
                     var remaining = length
                     while (remaining > 0) {
                         val n = input.read(buffer, 0, minOf(buffer.size.toLong(), remaining).toInt())
-                        if (n < 0) break
+                        if (n < 0) throw java.io.EOFException("Unexpected end of WebDAV response body")
                         out.write(buffer, 0, n)
                         remaining -= n
                     }
@@ -268,8 +270,12 @@ object WebDavLogic {
             if (status in listOf(301, 302, 307, 308) && redirectsLeft > 0) {
                 val location = headers["location"]
                 if (location != null) {
-                    val next = uri.resolve(location).toString()
-                    return request(next, method, auth, body, extraHeaders, redirectsLeft - 1)
+                    val nextUri = uri.resolve(location)
+                    val nextScheme = nextUri.scheme?.lowercase()
+                    if ((nextScheme == "http" || nextScheme == "https") && !nextUri.host.isNullOrEmpty()) {
+                        val nextAuth = if (sameOrigin(uri, nextUri)) auth else null
+                        return request(nextUri.toString(), method, nextAuth, body, extraHeaders, redirectsLeft - 1)
+                    }
                 }
             }
             return HttpResponse(status, headers, responseBody)
@@ -280,6 +286,14 @@ object WebDavLogic {
             }
         }
     }
+
+    private fun effectivePort(uri: URI): Int =
+        if (uri.port > 0) uri.port else if (uri.scheme.equals("https", ignoreCase = true)) 443 else 80
+
+    private fun sameOrigin(a: URI, b: URI): Boolean =
+        a.scheme.equals(b.scheme, ignoreCase = true) &&
+            a.host.equals(b.host, ignoreCase = true) &&
+            effectivePort(a) == effectivePort(b)
 
     private fun readLimited(input: InputStream?): ByteArray {
         if (input == null) return ByteArray(0)

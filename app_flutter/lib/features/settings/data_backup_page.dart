@@ -316,13 +316,21 @@ class _DataBackupPageState extends State<DataBackupPage> {
       username: _username.text.trim(),
       password: password.isEmpty ? null : password,
     );
-    _password.clear();
     if (!mounted) return false;
-    setState(() => _webdav = saved);
     if (!saved.available) {
+      setState(() => _webdav = saved);
       _setStatus(_l10n.webdavUnavailable, error: true);
       return false;
     }
+    if (!saved.ok) {
+      _setStatus(
+        saved.errorMessage ?? 'Could not save WebDAV settings.',
+        error: true,
+      );
+      return false;
+    }
+    _password.clear();
+    setState(() => _webdav = saved);
     return true;
   }
 
