@@ -75,12 +75,40 @@ class BackupWarning {
   }
 }
 
+/// Whitelists ONLY non-secret app UI preferences for backup/restore.
+///
+/// Secrets, passwords, and auth tokens are never permitted here.
+Map<String, Object?> sanitizeBackupAppPreferences(Object? raw) {
+  if (raw is! Map) return const <String, Object?>{};
+  final out = <String, Object?>{};
+  final themeMode = raw['theme_mode'];
+  if (themeMode is String &&
+      (themeMode == 'system' || themeMode == 'light' || themeMode == 'dark')) {
+    out['theme_mode'] = themeMode;
+  }
+  final dynamicColor = raw['use_dynamic_color'];
+  if (dynamicColor is bool) {
+    out['use_dynamic_color'] = dynamicColor;
+  }
+  final locale = raw['locale'];
+  if (locale is String &&
+      (locale == 'system' || locale == 'en' || locale == 'zh')) {
+    out['locale'] = locale;
+  }
+  final timeout = raw['http_timeout_seconds'];
+  if (timeout is num && timeout == timeout.toInt() && timeout.toInt() >= 1) {
+    out['http_timeout_seconds'] = timeout.toInt();
+  }
+  return Map<String, Object?>.unmodifiable(out);
+}
+
 class BackupBundle {
   const BackupBundle({
     required this.files,
     this.createdAt,
     this.version = kBackupVersion,
     this.warnings = const <BackupWarning>[],
+    this.appPreferences = const <String, Object?>{},
   });
 
   final List<BackupFile> files;
@@ -88,13 +116,29 @@ class BackupBundle {
   final int version;
   final List<BackupWarning> warnings;
 
-  Map<String, Object?> toJson() => <String, Object?>{
-    'format': kBackupFormat,
-    'version': version,
-    'created_at': createdAt ?? DateTime.now().toUtc().toIso8601String(),
-    'secrets_excluded': true,
-    'files': <Object?>[for (final f in files) f.toJson()],
-  };
+  /// Optional non-secret app UI preferences (theme, dynamic color, language,
+  /// HTTP timeout). Never contains secrets, passwords, or auth tokens.
+  final Map<String, Object?> appPreferences;
+
+  BackupBundle withAppPreferences(Map<String, Object?> prefs) => BackupBundle(
+    files: files,
+    createdAt: createdAt,
+    version: version,
+    warnings: warnings,
+    appPreferences: sanitizeBackupAppPreferences(prefs),
+  );
+
+  Map<String, Object?> toJson() {
+    final safePrefs = sanitizeBackupAppPreferences(appPreferences);
+    return <String, Object?>{
+      'format': kBackupFormat,
+      'version': version,
+      'created_at': createdAt ?? DateTime.now().toUtc().toIso8601String(),
+      'secrets_excluded': true,
+      if (safePrefs.isNotEmpty) 'app_preferences': safePrefs,
+      'files': <Object?>[for (final f in files) f.toJson()],
+    };
+  }
 
   String encode() => const JsonEncoder.withIndent('  ').convert(toJson());
 }
@@ -340,10 +384,12 @@ BackupBundle parseBackupBundle(String text) {
     );
   }
   final created = decoded['created_at'];
+  final prefs = sanitizeBackupAppPreferences(decoded['app_preferences']);
   return BackupBundle(
     files: files,
     createdAt: created is String ? created : null,
     version: version.toInt(),
+    appPreferences: prefs,
   );
 }
 
@@ -352,6 +398,7 @@ class RestoreReport {
     required this.restored,
     required this.failed,
     this.skipped = const <String>[],
+    this.removed = const <String>[],
     this.warnings = const <BackupWarning>[],
     this.permissionsRestored = false,
   });
@@ -363,6 +410,9 @@ class RestoreReport {
 
   /// Paths intentionally skipped (e.g. `etc/permissions` when not confirmed).
   final List<String> skipped;
+
+  /// Extra config paths removed when explicit Replace mode was enabled.
+  final List<String> removed;
 
   final List<BackupWarning> warnings;
 
@@ -463,11 +513,13 @@ class GetterBackupService {
   Future<RestoreReport> restoreBundle(
     BackupBundle bundle, {
     bool restorePermissions = false,
+    bool replace = false,
   }) async {
     try {
       final result = await rpc.jsonRpcMap('backup.restore', <String, Object?>{
         'bundle': bundle.toJson(),
         'restore_permissions': restorePermissions,
+        if (replace) 'replace': true,
       });
       final restored = <String>[
         if (result['restored'] is List)
@@ -479,6 +531,11 @@ class GetterBackupService {
           for (final item in result['skipped'] as List)
             if (item is String) item,
       ];
+      final removed = <String>[
+        if (result['removed'] is List)
+          for (final item in result['removed'] as List)
+            if (item is String) item,
+      ];
       final warnings = <BackupWarning>[
         if (result['warnings'] is List)
           for (final item in result['warnings'] as List)
@@ -488,6 +545,7 @@ class GetterBackupService {
         restored: restored,
         failed: const <String, String>{},
         skipped: skipped,
+        removed: removed,
         warnings: warnings,
         permissionsRestored: result['permissions_restored'] == true,
       );

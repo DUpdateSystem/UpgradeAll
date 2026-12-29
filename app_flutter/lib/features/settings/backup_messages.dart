@@ -95,6 +95,7 @@ String backupRestoreStatus(AppLocalizations l10n, RestoreReport report) {
             report.restored.length,
             otherSkipped.join(l10n.backupListSeparator),
           ),
+    if (report.removed.isNotEmpty) l10n.backupRemovedCount(report.removed.length),
     if (skippedPermissions) l10n.backupPermissionsNotRestored,
   ];
   return appendBackupWarnings(

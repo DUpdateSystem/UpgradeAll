@@ -199,12 +199,79 @@ Future<RemoteProbeResult> probeRemoteGetter(GetterRpcClient client) async {
   }
 }
 
+/// Result of querying `device.installed` on a remote getter instance.
+class RemoteInstalledInventory {
+  const RemoteInstalledInventory({
+    required this.available,
+    this.versions = const <String, String>{},
+  });
+
+  static const RemoteInstalledInventory unavailable = RemoteInstalledInventory(
+    available: false,
+  );
+
+  final bool available;
+  final Map<String, String> versions;
+
+  /// Looks up the real installed version for [packageId], or `null` when
+  /// unavailable or not installed. Never fabricates an installed version.
+  String? versionFor(String packageId) {
+    if (!available) return null;
+    final direct = versions[packageId];
+    if (direct != null && direct.isNotEmpty) return direct;
+    final slash = packageId.indexOf('/');
+    if (slash >= 0 && slash + 1 < packageId.length) {
+      final tail = versions[packageId.substring(slash + 1)];
+      if (tail != null && tail.isNotEmpty) return tail;
+    }
+    return null;
+  }
+}
+
+/// Queries `device.installed` on [client]. Returns [RemoteInstalledInventory.unavailable]
+/// if the server has no local device inventory, is an older getter (`-32601`),
+/// or fails transiently. Re-throws `-32001` (unauthorized) when [rethrowUnauthorized] is true.
+Future<RemoteInstalledInventory> fetchRemoteInstalledInventory(
+  GetterRpcClient client, {
+  bool rethrowUnauthorized = false,
+}) async {
+  try {
+    final result = await client.jsonRpcMap('device.installed');
+    if (result['available'] != true) {
+      return RemoteInstalledInventory.unavailable;
+    }
+    final rawVersions = result['installed_versions'];
+    final versions = <String, String>{};
+    if (rawVersions is Map) {
+      for (final entry in rawVersions.entries) {
+        final key = entry.key;
+        final value = entry.value;
+        if (key is String &&
+            key.isNotEmpty &&
+            value is String &&
+            value.trim().isNotEmpty) {
+          versions[key] = value.trim();
+        }
+      }
+    }
+    return RemoteInstalledInventory(
+      available: true,
+      versions: Map<String, String>.unmodifiable(versions),
+    );
+  } on GetterRpcException catch (error) {
+    if (rethrowUnauthorized && error.code == -32001) rethrow;
+    return RemoteInstalledInventory.unavailable;
+  } catch (_) {
+    return RemoteInstalledInventory.unavailable;
+  }
+}
+
 /// Read-only [GetterAdapter] backed by a remote getter endpoint.
 ///
-/// The snapshot lists the remote `world.list` tracked packages. Update state
-/// is not evaluated remotely (getter exposes no update-check JSON-RPC), so
-/// rows use the app-side status `unknown` instead of claiming up to date.
-/// Runtime actions stay on the local device.
+/// The snapshot lists the remote `world.list` tracked packages and queries
+/// `device.installed` to surface real installed versions whenever the remote
+/// getter has local device inventory. Headless or older servers honestly
+/// report `installedVersion: null` and `updateStatus: 'unknown'`.
 class RemoteGetterAdapter extends FakeGetterAdapter implements GetterRpcClient {
   RemoteGetterAdapter(this.client, {required this.displayName});
 
@@ -232,6 +299,7 @@ class RemoteGetterAdapter extends FakeGetterAdapter implements GetterRpcClient {
         updateStatusKnown: false,
       );
     }
+    final inventory = await fetchRemoteInstalledInventory(client);
     final entries = result['entries'];
     final apps = <AppSummary>[];
     final seen = <String>{};
@@ -243,13 +311,14 @@ class RemoteGetterAdapter extends FakeGetterAdapter implements GetterRpcClient {
         if (!seen.add(packageId)) continue;
         final repo = entry['resolved_repository'] ?? entry['repository'];
         final pin = entry['pin_version'];
+        final installedVersion = inventory.versionFor(packageId);
         apps.add(
           AppSummary(
             id: packageId,
             name: packageId.contains('/')
                 ? packageId.substring(packageId.indexOf('/') + 1)
                 : packageId,
-            installedVersion: null,
+            installedVersion: installedVersion,
             latestVersion: null,
             hasFreeNetworkWarning: false,
             updateStatus: 'unknown',

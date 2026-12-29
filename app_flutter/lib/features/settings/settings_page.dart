@@ -20,7 +20,9 @@ import '../onboarding/migration_page.dart';
 import '../sources/sources_page.dart';
 import 'background_settings_section.dart';
 import 'data_backup_page.dart';
-import '../../data/data_host_client.dart';
+import '../../data/desktop_data_host_client.dart';
+import '../../data/getter_rpc.dart';
+import 'network_tls_settings_page.dart';
 import 'installation_settings_section.dart';
 import 'logs_page.dart';
 
@@ -329,6 +331,23 @@ class _SettingsPageState extends State<SettingsPage> {
                 SectionHeader(l10n.settingsConfiguration),
                 GroupedCard(
                   children: <Widget>[
+                    if (services.getter is GetterRpcClient)
+                      ListTile(
+                        key: AppKeys.settingsNetworkTlsRow,
+                        leading: narrow
+                            ? null
+                            : const Icon(Icons.security_outlined),
+                        title: Text(l10n.settingsNetworkTls),
+                        subtitle: Text(l10n.settingsNetworkTlsBody),
+                        trailing: narrow
+                            ? null
+                            : const Icon(Icons.chevron_right),
+                        onTap: () => push(
+                          NetworkTlsSettingsPage(
+                            rpc: services.getter as GetterRpcClient,
+                          ),
+                        ),
+                      ),
                     ListTile(
                       key: AppKeys.openConfiguration,
                       leading: narrow ? null : const Icon(Icons.tune_outlined),
@@ -372,7 +391,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         onTap: () => push(
                           DataBackupPage(
                             getter: services.getter,
-                            host: const MethodChannelDataHostClient(),
+                            host: createPlatformDataHostClient(),
                           ),
                         ),
                       ),

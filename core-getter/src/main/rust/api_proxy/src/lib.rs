@@ -1304,6 +1304,10 @@ fn json_rpc_at(data_dir_path: &Path, request: &str) -> String {
         if is_provider_setup {
             let host = provider_setup_host_for_data_dir(data_dir_path);
             provider_setup_rpc::handle_json_rpc_with_host(&host, request)
+        } else if let Some(response) =
+            getter::rpc::permissions::handle_server_control_json_rpc(data_dir_path, request)
+        {
+            response
         } else {
             getter::operations::handle_json_rpc_at(data_dir_path, request)
         }
