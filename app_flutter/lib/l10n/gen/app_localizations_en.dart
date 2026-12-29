@@ -150,6 +150,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get updateStatusUnknown => 'Status unknown';
+
+  @override
+  String summaryUnknown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count packages with unknown status',
+      one: '1 package with unknown status',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String showUpToDate(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

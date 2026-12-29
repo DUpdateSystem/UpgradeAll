@@ -184,6 +184,7 @@ class SegmentContext {
     this.devices = const <DeviceSummary>[],
     this.facts = const <String, PackageFacts>{},
     this.packageDevice = const <String, String>{},
+    this.unknownStatusDevices = const <String>{},
   });
 
   final List<DeviceSummary> devices;
@@ -191,6 +192,10 @@ class SegmentContext {
 
   /// package id → device id (which endpoint reported the package).
   final Map<String, String> packageDevice;
+
+  /// Devices whose snapshot did not evaluate installation or update state,
+  /// or that could not be reached. Their packages are shown as unknown.
+  final Set<String> unknownStatusDevices;
 
   /// True when there is at least one remote endpoint.
   bool get hasRemoteHosts => devices.any((d) => !d.local);

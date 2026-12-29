@@ -142,6 +142,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get updateStatusUnknown => '状态未知';
+
+  @override
+  String summaryUnknown(int count) {
+    return '$count 个软件包状态未知';
+  }
+
+  @override
   String showUpToDate(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
