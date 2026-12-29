@@ -333,6 +333,14 @@ UPA 用模拟本机桥验证两条成功路径。收到 `paired:true` 后仅刷�
 
 [回环测试](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/saved.rs)从配对成功时的 CLI 提示流还原像素，用独立解码器核对载荷与本机临时公钥的指纹。CLI 使用关闭默认功能的 `qrcode`，仅非 Android 宿主实验依赖解码器 `quircs`。这不代表手机相机实测、UPA 扫码接入或发行版已启用配对。
 
+### 4.19 逐设备本机授权（Getter CLI 与本机操作）
+
+在授权端运行 [`peer permissions <uuid>`](../../core-getter/src/main/rust/getter/docs/adr/0006-package-centric-cli-command-contract.md#permissions-for-a-paired-device)，核对已绑定的公钥指纹和当前选择。带上刚读到的 `--base-hash <hash> --permission none` 可撤销全部权限，或用逗号分隔的列表替换。无须联机或保留手动地址。Getter 与[本机桥](../architecture/adr/0007-flutter-getter-bridge-contract.md#pending-device-addresses)共用操作，不修改配对预选，不创建绑定。
+
+[授权回归](../../core-getter/src/main/rust/getter/crates/getter-operations/tests/peer_grants.rs)验证空权限、并发写入和旧编辑失效。权限改回原值时，修订仍不同。改号再改回后即使双方 ID、密钥、权限和修订都相同，授权簿代次也已经改变。两种情况均拒绝旧编辑。通用 RPC 不能读取或修改这些授权。
+
+[双端宿主测试](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/grants.rs)在另一 CLI 进程撤权。原 TLS 流继续心跳，下一次清单读取被拒。重连后仍拒绝。通过本机 `set_peer_permissions` 恢复读取权限后，同流读取成功。未同步对端授权副本，未接通产品传输。
+
 ## 5. 实施顺序、验收与回退
 
 当前 [Getter TCP 入口][getter-rpc] 处理一行后关闭；[Dart 行客户端][dart] 读首个回复后销毁连接。[Android 旧 JNI 入口][jni] 只在回环地址启动占位监听。现有 [操作分派][ops] 还含配置、文件与权限管理，不能整体开放给节点。原[设备 UI 约定 §5–6][ui]的直接端点模式改为 §4.1 的未配对火种迁移。保留旧 RPC 的本机兼容性，不允许未配对条目继续调用旧远端。
