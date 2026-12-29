@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
+
 import 'getter_rpc.dart';
 
 /// Parsed remote getter endpoint.
@@ -45,13 +47,51 @@ Future<Object?> sendRemoteJsonRpc(
 
 class _NotHttp implements Exception {}
 
+/// Dart does not read Android's user CA store by itself. Build a fresh context
+/// for each request so that removing a user CA takes effect immediately.
+SecurityContext securityContextWithUserCertificates(
+  List<List<int>> certificates,
+) {
+  final context = SecurityContext(withTrustedRoots: true);
+  for (final certificate in certificates) {
+    final encoded = base64.encode(certificate);
+    final lines = <String>[
+      for (var i = 0; i < encoded.length; i += 64)
+        encoded.substring(i, i + 64 < encoded.length ? i + 64 : encoded.length),
+    ];
+    final pem =
+        '-----BEGIN CERTIFICATE-----\n${lines.join('\n')}\n-----END CERTIFICATE-----\n';
+    try {
+      context.setTrustedCertificatesBytes(utf8.encode(pem));
+    } on TlsException {
+      // An unsupported or already trusted certificate does not need to be
+      // added. Normal certificate and hostname verification still apply.
+    }
+  }
+  return context;
+}
+
 Future<Object?> _sendHttp(
   Uri uri,
   String request,
   String? bearerToken,
   Duration timeout,
 ) async {
-  final client = HttpClient()..connectionTimeout = timeout;
+  SecurityContext? context;
+  if (Platform.isAndroid && uri.scheme == 'https') {
+    try {
+      const channel = MethodChannel('net.xzos.upgradeall/user_certificates');
+      final certificates = await channel
+          .invokeListMethod<Uint8List>('getUserCertificates')
+          .timeout(timeout);
+      if (certificates != null && certificates.isNotEmpty) {
+        context = securityContextWithUserCertificates(certificates);
+      }
+    } on MissingPluginException {
+      // Keep the default trusted roots when there is no Android host.
+    }
+  }
+  final client = HttpClient(context: context)..connectionTimeout = timeout;
   try {
     final req = await client.postUrl(uri).timeout(timeout);
     req.headers.contentType = ContentType.json;
