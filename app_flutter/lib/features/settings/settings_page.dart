@@ -203,21 +203,21 @@ class _SettingsPageState extends State<SettingsPage> {
                             segments: <ButtonSegment<ThemeMode>>[
                               ButtonSegment<ThemeMode>(
                                 value: ThemeMode.system,
-                                label: Text(l10n.themeSystem),
+                                label: _themeSegmentLabel(l10n.themeSystem),
                                 icon: narrow
                                     ? null
                                     : const Icon(Icons.brightness_auto),
                               ),
                               ButtonSegment<ThemeMode>(
                                 value: ThemeMode.light,
-                                label: Text(l10n.themeLight),
+                                label: _themeSegmentLabel(l10n.themeLight),
                                 icon: narrow
                                     ? null
                                     : const Icon(Icons.light_mode_outlined),
                               ),
                               ButtonSegment<ThemeMode>(
                                 value: ThemeMode.dark,
-                                label: Text(l10n.themeDark),
+                                label: _themeSegmentLabel(l10n.themeDark),
                                 icon: narrow
                                     ? null
                                     : const Icon(Icons.dark_mode_outlined),
@@ -453,3 +453,13 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 }
+
+/// Theme segment label that stays on one line.
+///
+/// On phones the three segments share a narrow row, and "Follow system"
+/// used to wrap mid-word ("Follo / w / syste / m"). Scale the label down
+/// instead of breaking it.
+Widget _themeSegmentLabel(String text) => FittedBox(
+  fit: BoxFit.scaleDown,
+  child: Text(text, maxLines: 1, softWrap: false),
+);
