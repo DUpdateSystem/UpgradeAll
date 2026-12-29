@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
 import '../../getter_adapter.dart';
+import '../../shared/window_size.dart';
 
 class InstalledAutogenPage extends StatefulWidget {
   const InstalledAutogenPage({super.key, required this.getter});
@@ -211,233 +212,240 @@ class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
     return Scaffold(
       key: AppKeys.installedAutogenRoute,
       appBar: AppBar(title: const Text('Installed autogen')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: <Widget>[
-          ElevatedButton.icon(
-            key: AppKeys.previewInstalledAutogen,
-            onPressed: _running || !canUseBridge
-                ? null
-                : _previewInstalledAutogen,
-            icon: const Icon(Icons.manage_search),
-            label: Text(_running ? 'Working…' : 'Preview installed autogen'),
-          ),
-          const SizedBox(height: 8),
-          ElevatedButton.icon(
-            key: AppKeys.refreshDefaultFdroidCatalogCache,
-            onPressed: _running || !canUseBridge
-                ? null
-                : _refreshDefaultFdroidCatalogCache,
-            icon: const Icon(Icons.sync),
-            label: Text(
-              _running ? 'Working…' : 'Refresh F-Droid catalog cache',
+      body: SafeSystemInsets(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: <Widget>[
+            ElevatedButton.icon(
+              key: AppKeys.previewInstalledAutogen,
+              onPressed: _running || !canUseBridge
+                  ? null
+                  : _previewInstalledAutogen,
+              icon: const Icon(Icons.manage_search),
+              label: Text(_running ? 'Working…' : 'Preview installed autogen'),
             ),
-          ),
-          const SizedBox(height: 8),
-          ElevatedButton.icon(
-            key: AppKeys.previewInstalledFdroidAutogen,
-            onPressed: _running || !canUseBridge
-                ? null
-                : _previewInstalledFdroidAutogen,
-            icon: const Icon(Icons.apps_outage),
-            label: Text(
-              _running ? 'Working…' : 'Preview installed F-Droid autogen',
-            ),
-          ),
-          if (!canUseBridge)
-            const Padding(
-              padding: EdgeInsets.only(top: 12),
-              child: Text(
-                key: AppKeys.installedAutogenBridgeUnavailable,
-                'Getter installed-autogen bridge is not connected',
+            const SizedBox(height: 8),
+            ElevatedButton.icon(
+              key: AppKeys.refreshDefaultFdroidCatalogCache,
+              onPressed: _running || !canUseBridge
+                  ? null
+                  : _refreshDefaultFdroidCatalogCache,
+              icon: const Icon(Icons.sync),
+              label: Text(
+                _running ? 'Working…' : 'Refresh F-Droid catalog cache',
               ),
             ),
-          if (preview == null && _error == null)
-            const Padding(
-              padding: EdgeInsets.only(top: 16),
-              child: Text(
-                key: AppKeys.installedAutogenReady,
-                'Ready to preview installed app fallback packages',
+            const SizedBox(height: 8),
+            ElevatedButton.icon(
+              key: AppKeys.previewInstalledFdroidAutogen,
+              onPressed: _running || !canUseBridge
+                  ? null
+                  : _previewInstalledFdroidAutogen,
+              icon: const Icon(Icons.apps_outage),
+              label: Text(
+                _running ? 'Working…' : 'Preview installed F-Droid autogen',
               ),
             ),
-          if (_error != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 16),
-              child: Text(
-                key: AppKeys.installedAutogenError,
-                _formatGetterError(_error!),
-              ),
-            ),
-          if (_fdroidRefresh != null) ...<Widget>[
-            const SizedBox(height: 16),
-            Text(
-              key: AppKeys.fdroidCatalogRefreshStatus,
-              'F-Droid catalog ${_fdroidRefresh!.source}: ${_fdroidRefresh!.appCount} apps, ${_fdroidRefresh!.releaseCount} releases',
-            ),
-            Text('Cache key: ${_fdroidRefresh!.cacheKey}'),
-            if (_fdroidRefresh!.diagnostics.isNotEmpty) ...<Widget>[
-              const SizedBox(height: 8),
-              ListView.builder(
-                key: AppKeys.fdroidCatalogRefreshDiagnosticsList,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: _fdroidRefresh!.diagnostics.length,
-                itemBuilder: (context, index) {
-                  final diagnostic = _fdroidRefresh!.diagnostics[index];
-                  return ListTile(
-                    key: AppKeys.fdroidCatalogRefreshDiagnosticRow(index),
-                    title: Text(diagnostic.code),
-                    subtitle: Text(diagnostic.message),
-                  );
-                },
-              ),
-            ],
-          ],
-          if (preview != null) ...<Widget>[
-            const SizedBox(height: 16),
-            Text(
-              key: AppKeys.installedAutogenPreview,
-              '${preview.summary.candidateCount} candidates, ${preview.summary.skippedCount} skipped',
-            ),
-            if (preview.scanStats != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
+            if (!canUseBridge)
+              const Padding(
+                padding: EdgeInsets.only(top: 12),
                 child: Text(
-                  key: AppKeys.installedAutogenScanStats,
-                  'Seen ${preview.scanStats!.totalSeen}, returned ${preview.scanStats!.returned}, filtered system ${preview.scanStats!.filteredSystem}, filtered self ${preview.scanStats!.filteredSelf}',
+                  key: AppKeys.installedAutogenBridgeUnavailable,
+                  'Getter installed-autogen bridge is not connected',
                 ),
               ),
-            const SizedBox(height: 16),
-            Text('Candidates', style: Theme.of(context).textTheme.titleMedium),
-            ListView.builder(
-              key: AppKeys.installedAutogenCandidatesList,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: preview.candidates.length,
-              itemBuilder: (context, index) {
-                final candidate = preview.candidates[index];
-                return ListTile(
-                  key: AppKeys.autogenCandidateRow(candidate.packageId),
-                  title: Text(candidate.displayName),
-                  subtitle: Text(
-                    '${candidate.packageId} • ${candidate.outputRelativePath}',
-                  ),
-                );
-              },
-            ),
-            if (preview.skipped.isNotEmpty) ...<Widget>[
+            if (preview == null && _error == null)
+              const Padding(
+                padding: EdgeInsets.only(top: 16),
+                child: Text(
+                  key: AppKeys.installedAutogenReady,
+                  'Ready to preview installed app fallback packages',
+                ),
+              ),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: Text(
+                  key: AppKeys.installedAutogenError,
+                  _formatGetterError(_error!),
+                ),
+              ),
+            if (_fdroidRefresh != null) ...<Widget>[
               const SizedBox(height: 16),
-              Text('Skipped', style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                key: AppKeys.fdroidCatalogRefreshStatus,
+                'F-Droid catalog ${_fdroidRefresh!.source}: ${_fdroidRefresh!.appCount} apps, ${_fdroidRefresh!.releaseCount} releases',
+              ),
+              Text('Cache key: ${_fdroidRefresh!.cacheKey}'),
+              if (_fdroidRefresh!.diagnostics.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 8),
+                ListView.builder(
+                  key: AppKeys.fdroidCatalogRefreshDiagnosticsList,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: _fdroidRefresh!.diagnostics.length,
+                  itemBuilder: (context, index) {
+                    final diagnostic = _fdroidRefresh!.diagnostics[index];
+                    return ListTile(
+                      key: AppKeys.fdroidCatalogRefreshDiagnosticRow(index),
+                      title: Text(diagnostic.code),
+                      subtitle: Text(diagnostic.message),
+                    );
+                  },
+                ),
+              ],
+            ],
+            if (preview != null) ...<Widget>[
+              const SizedBox(height: 16),
+              Text(
+                key: AppKeys.installedAutogenPreview,
+                '${preview.summary.candidateCount} candidates, ${preview.summary.skippedCount} skipped',
+              ),
+              if (preview.scanStats != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    key: AppKeys.installedAutogenScanStats,
+                    'Seen ${preview.scanStats!.totalSeen}, returned ${preview.scanStats!.returned}, filtered system ${preview.scanStats!.filteredSystem}, filtered self ${preview.scanStats!.filteredSelf}',
+                  ),
+                ),
+              const SizedBox(height: 16),
+              Text(
+                'Candidates',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
               ListView.builder(
-                key: AppKeys.installedAutogenSkipsList,
+                key: AppKeys.installedAutogenCandidatesList,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                itemCount: preview.skipped.length,
+                itemCount: preview.candidates.length,
                 itemBuilder: (context, index) {
-                  final skipped = preview.skipped[index];
+                  final candidate = preview.candidates[index];
                   return ListTile(
-                    key: AppKeys.autogenSkipRow(skipped.packageId),
-                    title: Text(skipped.packageId),
+                    key: AppKeys.autogenCandidateRow(candidate.packageId),
+                    title: Text(candidate.displayName),
                     subtitle: Text(
-                      '${skipped.reason}${skipped.coveringRepoId == null ? '' : ' • ${skipped.coveringRepoId}'}',
+                      '${candidate.packageId} • ${candidate.outputRelativePath}',
                     ),
                   );
                 },
               ),
+              if (preview.skipped.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 16),
+                Text('Skipped', style: Theme.of(context).textTheme.titleMedium),
+                ListView.builder(
+                  key: AppKeys.installedAutogenSkipsList,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: preview.skipped.length,
+                  itemBuilder: (context, index) {
+                    final skipped = preview.skipped[index];
+                    return ListTile(
+                      key: AppKeys.autogenSkipRow(skipped.packageId),
+                      title: Text(skipped.packageId),
+                      subtitle: Text(
+                        '${skipped.reason}${skipped.coveringRepoId == null ? '' : ' • ${skipped.coveringRepoId}'}',
+                      ),
+                    );
+                  },
+                ),
+              ],
+              if (preview.diagnostics.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 16),
+                Text(
+                  'Diagnostics',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                ListView.builder(
+                  key: AppKeys.installedAutogenDiagnosticsList,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: preview.diagnostics.length,
+                  itemBuilder: (context, index) {
+                    final diagnostic = preview.diagnostics[index];
+                    return ListTile(
+                      key: AppKeys.autogenDiagnosticRow(index),
+                      title: Text(diagnostic.code),
+                      subtitle: Text(diagnostic.message),
+                    );
+                  },
+                ),
+              ],
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                key: AppKeys.applyInstalledAutogen,
+                onPressed: _running || preview.candidates.isEmpty
+                    ? null
+                    : _confirmAndApplyInstalledAutogen,
+                icon: const Icon(Icons.check),
+                label: const Text('Apply all candidates'),
+              ),
             ],
-            if (preview.diagnostics.isNotEmpty) ...<Widget>[
+            if (applyResult != null) ...<Widget>[
               const SizedBox(height: 16),
               Text(
-                'Diagnostics',
-                style: Theme.of(context).textTheme.titleMedium,
+                key: AppKeys.installedAutogenApplied,
+                'Applied ${applyResult.appliedCount} packages',
               ),
               ListView.builder(
-                key: AppKeys.installedAutogenDiagnosticsList,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                itemCount: preview.diagnostics.length,
+                itemCount: applyResult.applied.length,
                 itemBuilder: (context, index) {
-                  final diagnostic = preview.diagnostics[index];
+                  final applied = applyResult.applied[index];
                   return ListTile(
-                    key: AppKeys.autogenDiagnosticRow(index),
-                    title: Text(diagnostic.code),
-                    subtitle: Text(diagnostic.message),
+                    key: AppKeys.autogenAppliedRow(applied.packageId),
+                    title: Text(applied.packageId),
+                    subtitle: Text(applied.outputRelativePath),
                   );
                 },
               ),
             ],
-            const SizedBox(height: 16),
-            ElevatedButton.icon(
-              key: AppKeys.applyInstalledAutogen,
-              onPressed: _running || preview.candidates.isEmpty
-                  ? null
-                  : _confirmAndApplyInstalledAutogen,
-              icon: const Icon(Icons.check),
-              label: const Text('Apply all candidates'),
-            ),
-          ],
-          if (applyResult != null) ...<Widget>[
-            const SizedBox(height: 16),
+            const SizedBox(height: 24),
             Text(
-              key: AppKeys.installedAutogenApplied,
-              'Applied ${applyResult.appliedCount} packages',
+              'GitHub Android APK autogen',
+              style: Theme.of(context).textTheme.titleMedium,
             ),
-            ListView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: applyResult.applied.length,
-              itemBuilder: (context, index) {
-                final applied = applyResult.applied[index];
-                return ListTile(
-                  key: AppKeys.autogenAppliedRow(applied.packageId),
-                  title: Text(applied.packageId),
-                  subtitle: Text(applied.outputRelativePath),
-                );
-              },
+            const SizedBox(height: 8),
+            TextField(
+              key: AppKeys.githubAutogenOwnerField,
+              decoration: const InputDecoration(labelText: 'GitHub owner'),
+              textInputAction: TextInputAction.next,
+              onChanged: (value) => _githubOwner = value,
+            ),
+            TextField(
+              key: AppKeys.githubAutogenRepoField,
+              decoration: const InputDecoration(labelText: 'GitHub repository'),
+              textInputAction: TextInputAction.next,
+              onChanged: (value) => _githubRepo = value,
+            ),
+            TextField(
+              key: AppKeys.githubAutogenAndroidPackageField,
+              decoration: const InputDecoration(labelText: 'Android package'),
+              textInputAction: TextInputAction.next,
+              onChanged: (value) => _githubAndroidPackage = value,
+            ),
+            TextField(
+              key: AppKeys.githubAutogenDisplayNameField,
+              decoration: const InputDecoration(
+                labelText: 'Display name (optional)',
+              ),
+              textInputAction: TextInputAction.done,
+              onChanged: (value) => _githubDisplayName = value,
+            ),
+            const SizedBox(height: 8),
+            ElevatedButton.icon(
+              key: AppKeys.previewGithubAutogen,
+              onPressed: _running || !canUseBridge
+                  ? null
+                  : _previewGithubAutogen,
+              icon: const Icon(Icons.code),
+              label: Text(
+                _running ? 'Working…' : 'Preview GitHub Android APK autogen',
+              ),
             ),
           ],
-          const SizedBox(height: 24),
-          Text(
-            'GitHub Android APK autogen',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            key: AppKeys.githubAutogenOwnerField,
-            decoration: const InputDecoration(labelText: 'GitHub owner'),
-            textInputAction: TextInputAction.next,
-            onChanged: (value) => _githubOwner = value,
-          ),
-          TextField(
-            key: AppKeys.githubAutogenRepoField,
-            decoration: const InputDecoration(labelText: 'GitHub repository'),
-            textInputAction: TextInputAction.next,
-            onChanged: (value) => _githubRepo = value,
-          ),
-          TextField(
-            key: AppKeys.githubAutogenAndroidPackageField,
-            decoration: const InputDecoration(labelText: 'Android package'),
-            textInputAction: TextInputAction.next,
-            onChanged: (value) => _githubAndroidPackage = value,
-          ),
-          TextField(
-            key: AppKeys.githubAutogenDisplayNameField,
-            decoration: const InputDecoration(
-              labelText: 'Display name (optional)',
-            ),
-            textInputAction: TextInputAction.done,
-            onChanged: (value) => _githubDisplayName = value,
-          ),
-          const SizedBox(height: 8),
-          ElevatedButton.icon(
-            key: AppKeys.previewGithubAutogen,
-            onPressed: _running || !canUseBridge ? null : _previewGithubAutogen,
-            icon: const Icon(Icons.code),
-            label: Text(
-              _running ? 'Working…' : 'Preview GitHub Android APK autogen',
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

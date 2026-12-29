@@ -121,53 +121,57 @@ class _TasksPageState extends State<TasksPage> {
               titleTextStyle: topLevelTitleTextStyle(context),
               actions: shellAppBarActions(context, leading: [clean]),
             ),
-      body: ListenableBuilder(
-        listenable: store,
-        builder: (context, _) {
-          if (!store.loaded) return const StateView.loading();
-          if (store.error != null) {
-            return StateView(
-              icon: Icons.cloud_off,
-              textKey: AppKeys.downloadsEmpty,
-              title: l10n.tasksUnavailable,
-              body: '${store.error}',
-            );
-          }
-          final tasks = store.tasks;
-          if (tasks.isEmpty) {
-            return StateView(
-              icon: Icons.download_done_outlined,
-              textKey: AppKeys.downloadsEmpty,
-              title: l10n.tasksEmpty,
-              body: l10n.tasksEmptyBody,
-            );
-          }
-          final active = tasks.where((t) => !isTaskFinished(t.status)).toList();
-          final finished = tasks
-              .where((t) => isTaskFinished(t.status))
-              .toList();
-          return ReadableWidth(
-            child: ListView(
-              key: AppKeys.downloadsList,
-              padding: const EdgeInsets.only(bottom: 32),
-              children: <Widget>[
-                if (menu)
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: clean,
-                  ),
-                if (active.isNotEmpty) ...<Widget>[
-                  SectionHeader(l10n.tasksActive),
-                  for (final task in active) _taskCard(task, getter, store),
+      body: SafeSystemInsets(
+        child: ListenableBuilder(
+          listenable: store,
+          builder: (context, _) {
+            if (!store.loaded) return const StateView.loading();
+            if (store.error != null) {
+              return StateView(
+                icon: Icons.cloud_off,
+                textKey: AppKeys.downloadsEmpty,
+                title: l10n.tasksUnavailable,
+                body: '${store.error}',
+              );
+            }
+            final tasks = store.tasks;
+            if (tasks.isEmpty) {
+              return StateView(
+                icon: Icons.download_done_outlined,
+                textKey: AppKeys.downloadsEmpty,
+                title: l10n.tasksEmpty,
+                body: l10n.tasksEmptyBody,
+              );
+            }
+            final active = tasks
+                .where((t) => !isTaskFinished(t.status))
+                .toList();
+            final finished = tasks
+                .where((t) => isTaskFinished(t.status))
+                .toList();
+            return ReadableWidth(
+              child: ListView(
+                key: AppKeys.downloadsList,
+                padding: const EdgeInsets.only(bottom: 32),
+                children: <Widget>[
+                  if (menu)
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: clean,
+                    ),
+                  if (active.isNotEmpty) ...<Widget>[
+                    SectionHeader(l10n.tasksActive),
+                    for (final task in active) _taskCard(task, getter, store),
+                  ],
+                  if (finished.isNotEmpty) ...<Widget>[
+                    SectionHeader(l10n.tasksFinished),
+                    for (final task in finished) _taskCard(task, getter, store),
+                  ],
                 ],
-                if (finished.isNotEmpty) ...<Widget>[
-                  SectionHeader(l10n.tasksFinished),
-                  for (final task in finished) _taskCard(task, getter, store),
-                ],
-              ],
-            ),
-          );
-        },
+              ),
+            );
+          },
+        ),
       ),
     );
   }

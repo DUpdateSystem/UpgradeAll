@@ -5,6 +5,7 @@ import '../../app/services.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../legacy_migration_platform.dart';
+import '../../shared/window_size.dart';
 
 class MigrationPage extends StatefulWidget {
   const MigrationPage({
@@ -164,85 +165,92 @@ class _MigrationPageState extends State<MigrationPage> {
   @override
   Widget build(BuildContext context) {
     if (_running && widget.onStartupComplete != null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(
+        body: SafeSystemInsets(
+          top: true,
+          child: Center(child: CircularProgressIndicator()),
+        ),
+      );
     }
     final canImportLegacyRoom = widget.getter.supportsLegacyRoomImport;
     return Scaffold(
       key: AppKeys.migrationRoute,
       appBar: AppBar(title: const Text('Legacy migration')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: <Widget>[
-          ElevatedButton.icon(
-            key: AppKeys.startLegacyMigration,
-            onPressed: _running || !canImportLegacyRoom
-                ? null
-                : _startMigration,
-            icon: const Icon(Icons.move_down),
-            label: Text(
-              _running
-                  ? 'Migrating…'
-                  : _error != null
-                  ? AppLocalizations.of(context).retry
-                  : 'Start legacy migration',
-            ),
-          ),
-          if (!canImportLegacyRoom)
-            const Padding(
-              padding: EdgeInsets.only(top: 12),
-              child: Text(
-                key: AppKeys.migrationBridgeUnavailable,
-                'Getter migration bridge is not connected',
+      body: SafeSystemInsets(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: <Widget>[
+            ElevatedButton.icon(
+              key: AppKeys.startLegacyMigration,
+              onPressed: _running || !canImportLegacyRoom
+                  ? null
+                  : _startMigration,
+              icon: const Icon(Icons.move_down),
+              label: Text(
+                _running
+                    ? 'Migrating…'
+                    : _error != null
+                    ? AppLocalizations.of(context).retry
+                    : 'Start legacy migration',
               ),
             ),
-          const SizedBox(height: 16),
-          if (_status == null && _error == null && _reports.isEmpty)
-            const Text(
-              key: AppKeys.migrationReady,
-              'Ready to show migration reports',
-            ),
-          if (_status != null) Text(key: AppKeys.migrationStatus, _status!),
-          if (_importResult != null || _reports.isNotEmpty)
-            _recoveryNote(context),
-          if (_importResult != null) ..._importDetails(_importResult!),
-          if (_error != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Text(
-                key: AppKeys.migrationError,
-                '${_error!.code}: ${_error!.message}',
+            if (!canImportLegacyRoom)
+              const Padding(
+                padding: EdgeInsets.only(top: 12),
+                child: Text(
+                  key: AppKeys.migrationBridgeUnavailable,
+                  'Getter migration bridge is not connected',
+                ),
               ),
-            ),
-          if (_reports.isNotEmpty) ...<Widget>[
             const SizedBox(height: 16),
-            Text('Reports', style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
-            ListView.builder(
-              key: AppKeys.migrationReportsList,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: _reports.length,
-              itemBuilder: (context, index) {
-                final report = _reports[index];
-                return ListTile(
-                  title: Text(report.code),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${report.message} • imported ${report.importedRecords}',
-                      ),
-                      ...report.warnings.map(_warning),
-                    ],
-                  ),
-                  trailing: report.ok
-                      ? const Icon(Icons.check_circle, color: Colors.green)
-                      : const Icon(Icons.error, color: Colors.red),
-                );
-              },
-            ),
+            if (_status == null && _error == null && _reports.isEmpty)
+              const Text(
+                key: AppKeys.migrationReady,
+                'Ready to show migration reports',
+              ),
+            if (_status != null) Text(key: AppKeys.migrationStatus, _status!),
+            if (_importResult != null || _reports.isNotEmpty)
+              _recoveryNote(context),
+            if (_importResult != null) ..._importDetails(_importResult!),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(
+                  key: AppKeys.migrationError,
+                  '${_error!.code}: ${_error!.message}',
+                ),
+              ),
+            if (_reports.isNotEmpty) ...<Widget>[
+              const SizedBox(height: 16),
+              Text('Reports', style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 8),
+              ListView.builder(
+                key: AppKeys.migrationReportsList,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: _reports.length,
+                itemBuilder: (context, index) {
+                  final report = _reports[index];
+                  return ListTile(
+                    title: Text(report.code),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${report.message} • imported ${report.importedRecords}',
+                        ),
+                        ...report.warnings.map(_warning),
+                      ],
+                    ),
+                    trailing: report.ok
+                        ? const Icon(Icons.check_circle, color: Colors.green)
+                        : const Icon(Icons.error, color: Colors.red),
+                  );
+                },
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

@@ -95,7 +95,7 @@ void main() {
         type: DisplayFeatureType.hinge,
         state: DisplayFeatureState.unknown,
       ),
-      const Rect.fromLTRB(520, 0, 1092, 736),
+      const Rect.fromLTRB(520, 0, 1100, 760),
     );
     await fold(
       const DisplayFeature(
@@ -103,9 +103,9 @@ void main() {
         type: DisplayFeatureType.fold,
         state: DisplayFeatureState.postureHalfOpened,
       ),
-      const Rect.fromLTRB(12, 0, 1092, 420),
+      const Rect.fromLTRB(0, 0, 1100, 420),
     );
-    await fold(null, const Rect.fromLTRB(12, 0, 1092, 736));
+    await fold(null, const Rect.fromLTRB(0, 0, 1100, 760));
     await _tap(tester, AppKeys.cancelSelection);
   });
 

@@ -6,6 +6,7 @@ import '../../data/source_permission_grants.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../sources/permission_grant_sheet.dart';
+import '../../shared/window_size.dart';
 
 class FreshInstallSetupPage extends StatefulWidget {
   const FreshInstallSetupPage({super.key, required this.getter});
@@ -56,63 +57,67 @@ class _FreshInstallSetupPageState extends State<FreshInstallSetupPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Set up installed apps')),
-      body: FutureBuilder<FreshInstallSetupPreview>(
-        future: _preview,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return Center(
-              child: Text('Setup preview unavailable: ${snapshot.error}'),
+      body: SafeSystemInsets(
+        child: FutureBuilder<FreshInstallSetupPreview>(
+          future: _preview,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return Center(
+                child: Text('Setup preview unavailable: ${snapshot.error}'),
+              );
+            }
+            final preview = snapshot.data;
+            if (preview == null) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final fdroid = preview.candidates
+                .where((candidate) => candidate.category == 'fdroid')
+                .toList(growable: false);
+            final fallback = preview.candidates
+                .where(
+                  (candidate) => candidate.category == 'installed_fallback',
+                )
+                .toList(growable: false);
+            return ListView(
+              padding: const EdgeInsets.all(16),
+              children: <Widget>[
+                _BuiltinSetupGrant(catalog: _catalog),
+                if (_applyError != null)
+                  ListTile(
+                    leading: const Icon(Icons.error_outline),
+                    title: Text(_applyError!),
+                  ),
+                for (final diagnostic in preview.diagnostics)
+                  ListTile(
+                    leading: const Icon(Icons.info_outline),
+                    title: Text(diagnostic.message),
+                  ),
+                if (fdroid.isNotEmpty) ...<Widget>[
+                  const Text(
+                    'F-Droid',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  ...fdroid.map(_candidateTile),
+                ],
+                if (fallback.isNotEmpty) ...<Widget>[
+                  const Text(
+                    'Installed fallback',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  ...fallback.map(_candidateTile),
+                ],
+                const SizedBox(height: 16),
+                FilledButton(
+                  key: AppKeys.applyFreshInstallSetup,
+                  onPressed: _applying || _selected.isEmpty
+                      ? null
+                      : () => _apply(preview),
+                  child: Text(_applying ? 'Applying…' : 'Track selected apps'),
+                ),
+              ],
             );
-          }
-          final preview = snapshot.data;
-          if (preview == null) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final fdroid = preview.candidates
-              .where((candidate) => candidate.category == 'fdroid')
-              .toList(growable: false);
-          final fallback = preview.candidates
-              .where((candidate) => candidate.category == 'installed_fallback')
-              .toList(growable: false);
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: <Widget>[
-              _BuiltinSetupGrant(catalog: _catalog),
-              if (_applyError != null)
-                ListTile(
-                  leading: const Icon(Icons.error_outline),
-                  title: Text(_applyError!),
-                ),
-              for (final diagnostic in preview.diagnostics)
-                ListTile(
-                  leading: const Icon(Icons.info_outline),
-                  title: Text(diagnostic.message),
-                ),
-              if (fdroid.isNotEmpty) ...<Widget>[
-                const Text(
-                  'F-Droid',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-                ...fdroid.map(_candidateTile),
-              ],
-              if (fallback.isNotEmpty) ...<Widget>[
-                const Text(
-                  'Installed fallback',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-                ...fallback.map(_candidateTile),
-              ],
-              const SizedBox(height: 16),
-              FilledButton(
-                key: AppKeys.applyFreshInstallSetup,
-                onPressed: _applying || _selected.isEmpty
-                    ? null
-                    : () => _apply(preview),
-                child: Text(_applying ? 'Applying…' : 'Track selected apps'),
-              ),
-            ],
-          );
-        },
+          },
+        ),
       ),
     );
   }

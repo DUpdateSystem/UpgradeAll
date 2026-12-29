@@ -11,6 +11,7 @@ import 'config_raw_file_page.dart';
 import 'config_widgets.dart';
 import 'hooks_page.dart';
 import 'repo_sync_sheet.dart';
+import '../../shared/window_size.dart';
 
 const String _makeConfPath = 'etc/portage/make.conf.lua';
 
@@ -265,120 +266,125 @@ class _ConfigOverviewPageState extends State<ConfigOverviewPage> {
           ],
         ],
       ),
-      body: client == null
-          ? const ConfigRpcUnavailableView()
-          : _loading
-          ? const StateView.loading()
-          : _schema == null || _effective == null
-          ? StateView(
-              icon: Icons.error_outline,
-              title: l10n.configLoadFailed(_error ?? ''),
-              action: FilledButton.tonal(
-                onPressed: _load,
-                child: Text(l10n.configReload),
-              ),
-            )
-          : ReadableWidth(
-              child: ListView(
-                padding: const EdgeInsets.only(bottom: 32),
-                children: <Widget>[
-                  if (_hasConflict)
+      body: SafeSystemInsets(
+        child: client == null
+            ? const ConfigRpcUnavailableView()
+            : _loading
+            ? const StateView.loading()
+            : _schema == null || _effective == null
+            ? StateView(
+                icon: Icons.error_outline,
+                title: l10n.configLoadFailed(_error ?? ''),
+                action: FilledButton.tonal(
+                  onPressed: _load,
+                  child: Text(l10n.configReload),
+                ),
+              )
+            : ReadableWidth(
+                child: ListView(
+                  padding: const EdgeInsets.only(bottom: 32),
+                  children: <Widget>[
+                    if (_hasConflict)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                        child: ConfigConflictBanner(onReload: _load),
+                      ),
+                    if (_error != null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                        child: StatusBadge(
+                          label: _error!,
+                          tone: StatusTone.error,
+                        ),
+                      ),
+                    SectionHeader(l10n.configMakeConfSection),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                      child: ConfigConflictBanner(onReload: _load),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: (_makeConfClass?.isSimple ?? false)
+                          ? _buildSimpleMakeConf(context)
+                          : ConfigAdvancedModeCard(
+                              path: _makeConfPath,
+                              reasons:
+                                  _makeConfClass?.reasons ??
+                                  _makeConfFile?.reasons ??
+                                  const <ClassificationReason>[],
+                              onOpenEditor: () => _openRawFile(_makeConfPath),
+                            ),
                     ),
-                  if (_error != null)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                      child: StatusBadge(
-                        label: _error!,
-                        tone: StatusTone.error,
+                    SectionHeader(l10n.configFilesSection),
+                    ListTile(
+                      key: AppKeys.openHooks,
+                      leading: const Icon(Icons.webhook_outlined),
+                      title: Text(l10n.configHooksTitle),
+                      subtitle: Text(l10n.configHooksBody),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: _openHooks,
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.public_outlined),
+                      title: Text(l10n.configWorld),
+                      subtitle: const Text('var/lib/portage/world'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () =>
+                          _openEntries('world', title: l10n.configWorld),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.workspaces_outlined),
+                      title: Text(l10n.configWorldSets),
+                      subtitle: const Text('var/lib/portage/world_sets'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => _openEntries(
+                        'world_sets',
+                        title: l10n.configWorldSets,
                       ),
                     ),
-                  SectionHeader(l10n.configMakeConfSection),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: (_makeConfClass?.isSimple ?? false)
-                        ? _buildSimpleMakeConf(context)
-                        : ConfigAdvancedModeCard(
-                            path: _makeConfPath,
-                            reasons:
-                                _makeConfClass?.reasons ??
-                                _makeConfFile?.reasons ??
-                                const <ClassificationReason>[],
-                            onOpenEditor: () => _openRawFile(_makeConfPath),
+                    for (final file
+                        in _classified?.files ?? const <ClassifiedFileEntry>[])
+                      if (file.path != _makeConfPath &&
+                          file.path != 'var/lib/portage/world' &&
+                          file.path != 'var/lib/portage/world_sets')
+                        ListTile(
+                          key: AppKeys.configFileTile(file.path),
+                          leading: Icon(
+                            file.readonly
+                                ? Icons.lock_outline
+                                : file.isSimple
+                                ? Icons.tune_outlined
+                                : Icons.code_outlined,
                           ),
-                  ),
-                  SectionHeader(l10n.configFilesSection),
-                  ListTile(
-                    key: AppKeys.openHooks,
-                    leading: const Icon(Icons.webhook_outlined),
-                    title: Text(l10n.configHooksTitle),
-                    subtitle: Text(l10n.configHooksBody),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: _openHooks,
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.public_outlined),
-                    title: Text(l10n.configWorld),
-                    subtitle: const Text('var/lib/portage/world'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => _openEntries('world', title: l10n.configWorld),
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.workspaces_outlined),
-                    title: Text(l10n.configWorldSets),
-                    subtitle: const Text('var/lib/portage/world_sets'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () =>
-                        _openEntries('world_sets', title: l10n.configWorldSets),
-                  ),
-                  for (final file
-                      in _classified?.files ?? const <ClassifiedFileEntry>[])
-                    if (file.path != _makeConfPath &&
-                        file.path != 'var/lib/portage/world' &&
-                        file.path != 'var/lib/portage/world_sets')
-                      ListTile(
-                        key: AppKeys.configFileTile(file.path),
-                        leading: Icon(
-                          file.readonly
-                              ? Icons.lock_outline
-                              : file.isSimple
-                              ? Icons.tune_outlined
-                              : Icons.code_outlined,
+                          title: Text(
+                            file.path,
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(fontFamily: 'monospace'),
+                          ),
+                          subtitle: Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            children: <Widget>[
+                              ConfigModeBadge(mode: file.mode),
+                              if (file.readonly)
+                                StatusBadge(
+                                  label: l10n.configReadonly,
+                                  tone: StatusTone.neutral,
+                                ),
+                            ],
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () {
+                            if (_isHookKind(file.kind)) {
+                              _openHooks();
+                            } else if (file.isSimple &&
+                                _entryKinds.contains(file.kind)) {
+                              _openEntries(_logicalFileName(file));
+                            } else {
+                              _openRawFile(file.path);
+                            }
+                          },
                         ),
-                        title: Text(
-                          file.path,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(fontFamily: 'monospace'),
-                        ),
-                        subtitle: Wrap(
-                          spacing: 6,
-                          runSpacing: 4,
-                          children: <Widget>[
-                            ConfigModeBadge(mode: file.mode),
-                            if (file.readonly)
-                              StatusBadge(
-                                label: l10n.configReadonly,
-                                tone: StatusTone.neutral,
-                              ),
-                          ],
-                        ),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () {
-                          if (_isHookKind(file.kind)) {
-                            _openHooks();
-                          } else if (file.isSimple &&
-                              _entryKinds.contains(file.kind)) {
-                            _openEntries(_logicalFileName(file));
-                          } else {
-                            _openRawFile(file.path);
-                          }
-                        },
-                      ),
-                ],
+                  ],
+                ),
               ),
-            ),
+      ),
     );
   }
 

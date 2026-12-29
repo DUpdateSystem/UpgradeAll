@@ -146,38 +146,40 @@ class _LibraryPageState extends State<LibraryPage> {
                     actions: shellAppBarActions(context),
                   ),
             floatingActionButton: detailOnly ? null : shellFab(context),
-            body: Row(
-              children: <Widget>[
-                if (!detailOnly)
-                  Expanded(
-                    child: _buildList(
-                      context,
-                      visible,
-                      segments,
-                      platforms,
-                      split,
-                      apps,
+            body: SafeSystemInsets(
+              child: Row(
+                children: <Widget>[
+                  if (!detailOnly)
+                    Expanded(
+                      child: _buildList(
+                        context,
+                        visible,
+                        segments,
+                        platforms,
+                        split,
+                        apps,
+                      ),
                     ),
-                  ),
-                if (split) const VerticalDivider(width: 1),
-                if (split || detailOnly)
-                  Expanded(
-                    key: AppKeys.detailPane,
-                    child: selected == null
-                        ? StateView(
-                            key: AppKeys.detailPlaceholder,
-                            icon: Icons.touch_app_outlined,
-                            title: l10n.selectPackage,
-                          )
-                        : PackageDetailView(
-                            key: ValueKey<String>(selected.id),
-                            onBack: detailOnly && usesNavigationMenu(context)
-                                ? back
-                                : null,
-                            app: selected,
-                          ),
-                  ),
-              ],
+                  if (split) const VerticalDivider(width: 1),
+                  if (split || detailOnly)
+                    Expanded(
+                      key: AppKeys.detailPane,
+                      child: selected == null
+                          ? StateView(
+                              key: AppKeys.detailPlaceholder,
+                              icon: Icons.touch_app_outlined,
+                              title: l10n.selectPackage,
+                            )
+                          : PackageDetailView(
+                              key: ValueKey<String>(selected.id),
+                              onBack: detailOnly && usesNavigationMenu(context)
+                                  ? back
+                                  : null,
+                              app: selected,
+                            ),
+                    ),
+                ],
+              ),
             ),
           ),
         );

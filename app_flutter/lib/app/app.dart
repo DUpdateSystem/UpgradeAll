@@ -10,6 +10,7 @@ import '../getter_adapter.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../legacy_migration_platform.dart';
 import '../shared/device_segments.dart';
+import '../shared/window_chrome.dart';
 import '../shared/window_size.dart';
 import 'app_settings.dart';
 import 'app_shell.dart';
@@ -172,7 +173,9 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
                           value: systemOverlayStyleFor(
                             Theme.of(context).brightness,
                           ),
-                          child: AdaptiveWindow(child: child!),
+                          child: WindowChromeSync(
+                            child: AdaptiveWindow(child: child!),
+                          ),
                         ),
                     onGenerateTitle: (context) =>
                         AppLocalizations.of(context).appTitle,

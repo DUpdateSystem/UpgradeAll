@@ -32,7 +32,7 @@ class PackageDetailPage extends StatelessWidget {
     return Scaffold(
       key: AppKeys.appDetailRoute,
       appBar: AppBar(title: Text(app.name)),
-      body: PackageDetailView(app: app),
+      body: SafeSystemInsets(child: PackageDetailView(app: app)),
     );
   }
 }
@@ -176,6 +176,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       );
       next = await showDialog<String>(
         context: context,
+        useSafeArea: false,
         builder: (context) => windowDialog(
           context,
           icon: const Icon(Icons.push_pin_outlined),

@@ -5,6 +5,7 @@ import '../../data/backup_bundle.dart';
 import '../../data/data_host_client.dart';
 import '../../data/getter_rpc.dart';
 import '../../shared/widgets.dart';
+import '../../shared/window_size.dart';
 
 /// Settings → Data: local backup & restore and WebDAV backup & restore
 /// (replaces the legacy `RestoreActivity`).
@@ -425,186 +426,190 @@ class _DataBackupPageState extends State<DataBackupPage> {
     return Scaffold(
       key: AppKeys.dataBackupRoute,
       appBar: AppBar(title: const Text('Backup & restore')),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 840),
-          child: ListView(
-            padding: const EdgeInsets.only(bottom: 32),
-            children: <Widget>[
-              if (_busy)
-                const LinearProgressIndicator(key: AppKeys.backupProgress),
-              if (status != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  child: Card(
-                    key: AppKeys.backupStatus,
-                    color: _statusError
-                        ? theme.colorScheme.errorContainer
-                        : theme.colorScheme.secondaryContainer,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Text(
-                        status,
-                        style: TextStyle(
-                          color: _statusError
-                              ? theme.colorScheme.onErrorContainer
-                              : theme.colorScheme.onSecondaryContainer,
+      body: SafeSystemInsets(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 840),
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: 32),
+              children: <Widget>[
+                if (_busy)
+                  const LinearProgressIndicator(key: AppKeys.backupProgress),
+                if (status != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                    child: Card(
+                      key: AppKeys.backupStatus,
+                      color: _statusError
+                          ? theme.colorScheme.errorContainer
+                          : theme.colorScheme.secondaryContainer,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Text(
+                          status,
+                          style: TextStyle(
+                            color: _statusError
+                                ? theme.colorScheme.onErrorContainer
+                                : theme.colorScheme.onSecondaryContainer,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              const SectionHeader('Local backup'),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Text(
-                  'Backs up getter configuration and tracked packages: files '
-                  'under etc/portage (including repositories and user hooks), '
-                  'world and world_sets. Credentials and secrets (tokens, '
-                  'passwords, cookies) are stored in the Android Keystore and '
-                  'are excluded from backups for security.',
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: <Widget>[
-                    FilledButton.icon(
-                      key: AppKeys.backupExport,
-                      onPressed: _busy ? null : _exportLocal,
-                      icon: const Icon(Icons.upload_file_outlined),
-                      label: const Text('Export backup'),
-                    ),
-                    OutlinedButton.icon(
-                      key: AppKeys.backupImport,
-                      onPressed: _busy ? null : _importLocal,
-                      icon: const Icon(Icons.settings_backup_restore),
-                      label: const Text('Restore from file'),
-                    ),
-                  ],
-                ),
-              ),
-              const SectionHeader('WebDAV'),
-              if (_loaded && !_webdav.available)
+                const SectionHeader('Local backup'),
                 const Padding(
                   padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: Text('WebDAV backup needs the Android host bridge.'),
-                ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Column(
-                  children: <Widget>[
-                    TextField(
-                      key: AppKeys.webdavUrl,
-                      controller: _url,
-                      keyboardType: TextInputType.url,
-                      decoration: const InputDecoration(
-                        labelText: 'Server URL',
-                        hintText: 'https://dav.example.com/remote.php/dav',
-                      ),
-                    ),
-                    TextField(
-                      key: AppKeys.webdavPath,
-                      controller: _path,
-                      decoration: const InputDecoration(
-                        labelText: 'Remote folder (optional)',
-                        hintText: 'UpgradeAll',
-                      ),
-                    ),
-                    TextField(
-                      key: AppKeys.webdavFilename,
-                      controller: _filename,
-                      decoration: const InputDecoration(
-                        labelText: 'Backup filename',
-                      ),
-                    ),
-                    TextField(
-                      key: AppKeys.webdavUsername,
-                      controller: _username,
-                      decoration: const InputDecoration(
-                        labelText: 'Username (optional)',
-                      ),
-                    ),
-                    TextField(
-                      key: AppKeys.webdavPassword,
-                      controller: _password,
-                      obscureText: true,
-                      decoration: InputDecoration(
-                        labelText: 'Password (optional)',
-                        helperText: _webdav.hasPassword
-                            ? 'A password is stored in the Android Keystore. '
-                                  'Leave empty to keep it.'
-                            : 'Stored encrypted in the Android Keystore.',
-                      ),
-                    ),
-                    if (_webdav.hasPassword)
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: TextButton(
-                          onPressed: _busy ? null : _clearWebDavPassword,
-                          child: const Text('Remove stored password'),
-                        ),
-                      ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: <Widget>[
-                        OutlinedButton(
-                          key: AppKeys.webdavSave,
-                          onPressed: _busy ? null : _saveWebDavPressed,
-                          child: const Text('Save'),
-                        ),
-                        OutlinedButton.icon(
-                          key: AppKeys.webdavTest,
-                          onPressed: _busy ? null : _testWebDav,
-                          icon: const Icon(Icons.wifi_tethering),
-                          label: const Text('Test connection'),
-                        ),
-                        FilledButton.icon(
-                          key: AppKeys.webdavUpload,
-                          onPressed: _busy ? null : _uploadWebDav,
-                          icon: const Icon(Icons.cloud_upload_outlined),
-                          label: const Text('Back up to WebDAV'),
-                        ),
-                        OutlinedButton.icon(
-                          key: AppKeys.webdavRestore,
-                          onPressed: _busy ? null : () => _downloadWebDav(),
-                          icon: const Icon(Icons.cloud_download_outlined),
-                          label: const Text('Restore from WebDAV'),
-                        ),
-                        TextButton.icon(
-                          key: AppKeys.webdavList,
-                          onPressed: _busy ? null : _listWebDav,
-                          icon: const Icon(Icons.list),
-                          label: const Text('List backups'),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              if (_remoteFiles.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  child: Card(
-                    clipBehavior: Clip.antiAlias,
-                    child: Column(
-                      children: <Widget>[
-                        for (final file in _remoteFiles)
-                          ListTile(
-                            leading: const Icon(Icons.description_outlined),
-                            title: Text(file),
-                            trailing: const Icon(Icons.settings_backup_restore),
-                            onTap: _busy ? null : () => _downloadWebDav(file),
-                          ),
-                      ],
-                    ),
+                  child: Text(
+                    'Backs up getter configuration and tracked packages: files '
+                    'under etc/portage (including repositories and user hooks), '
+                    'world and world_sets. Credentials and secrets (tokens, '
+                    'passwords, cookies) are stored in the Android Keystore and '
+                    'are excluded from backups for security.',
                   ),
                 ),
-            ],
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: <Widget>[
+                      FilledButton.icon(
+                        key: AppKeys.backupExport,
+                        onPressed: _busy ? null : _exportLocal,
+                        icon: const Icon(Icons.upload_file_outlined),
+                        label: const Text('Export backup'),
+                      ),
+                      OutlinedButton.icon(
+                        key: AppKeys.backupImport,
+                        onPressed: _busy ? null : _importLocal,
+                        icon: const Icon(Icons.settings_backup_restore),
+                        label: const Text('Restore from file'),
+                      ),
+                    ],
+                  ),
+                ),
+                const SectionHeader('WebDAV'),
+                if (_loaded && !_webdav.available)
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Text('WebDAV backup needs the Android host bridge.'),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    children: <Widget>[
+                      TextField(
+                        key: AppKeys.webdavUrl,
+                        controller: _url,
+                        keyboardType: TextInputType.url,
+                        decoration: const InputDecoration(
+                          labelText: 'Server URL',
+                          hintText: 'https://dav.example.com/remote.php/dav',
+                        ),
+                      ),
+                      TextField(
+                        key: AppKeys.webdavPath,
+                        controller: _path,
+                        decoration: const InputDecoration(
+                          labelText: 'Remote folder (optional)',
+                          hintText: 'UpgradeAll',
+                        ),
+                      ),
+                      TextField(
+                        key: AppKeys.webdavFilename,
+                        controller: _filename,
+                        decoration: const InputDecoration(
+                          labelText: 'Backup filename',
+                        ),
+                      ),
+                      TextField(
+                        key: AppKeys.webdavUsername,
+                        controller: _username,
+                        decoration: const InputDecoration(
+                          labelText: 'Username (optional)',
+                        ),
+                      ),
+                      TextField(
+                        key: AppKeys.webdavPassword,
+                        controller: _password,
+                        obscureText: true,
+                        decoration: InputDecoration(
+                          labelText: 'Password (optional)',
+                          helperText: _webdav.hasPassword
+                              ? 'A password is stored in the Android Keystore. '
+                                    'Leave empty to keep it.'
+                              : 'Stored encrypted in the Android Keystore.',
+                        ),
+                      ),
+                      if (_webdav.hasPassword)
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: TextButton(
+                            onPressed: _busy ? null : _clearWebDavPassword,
+                            child: const Text('Remove stored password'),
+                          ),
+                        ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: <Widget>[
+                          OutlinedButton(
+                            key: AppKeys.webdavSave,
+                            onPressed: _busy ? null : _saveWebDavPressed,
+                            child: const Text('Save'),
+                          ),
+                          OutlinedButton.icon(
+                            key: AppKeys.webdavTest,
+                            onPressed: _busy ? null : _testWebDav,
+                            icon: const Icon(Icons.wifi_tethering),
+                            label: const Text('Test connection'),
+                          ),
+                          FilledButton.icon(
+                            key: AppKeys.webdavUpload,
+                            onPressed: _busy ? null : _uploadWebDav,
+                            icon: const Icon(Icons.cloud_upload_outlined),
+                            label: const Text('Back up to WebDAV'),
+                          ),
+                          OutlinedButton.icon(
+                            key: AppKeys.webdavRestore,
+                            onPressed: _busy ? null : () => _downloadWebDav(),
+                            icon: const Icon(Icons.cloud_download_outlined),
+                            label: const Text('Restore from WebDAV'),
+                          ),
+                          TextButton.icon(
+                            key: AppKeys.webdavList,
+                            onPressed: _busy ? null : _listWebDav,
+                            icon: const Icon(Icons.list),
+                            label: const Text('List backups'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                if (_remoteFiles.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                    child: Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(
+                        children: <Widget>[
+                          for (final file in _remoteFiles)
+                            ListTile(
+                              leading: const Icon(Icons.description_outlined),
+                              title: Text(file),
+                              trailing: const Icon(
+                                Icons.settings_backup_restore,
+                              ),
+                              onTap: _busy ? null : () => _downloadWebDav(file),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
