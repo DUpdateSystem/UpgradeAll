@@ -34,6 +34,7 @@
 - [x] Print a scannable local SPKI fingerprint on the CLI review stream. Preserve both text fingerprints, JSON stdout and the independent confirmation on each device.
 - [x] Read and replace one paired device's local permissions from Getter CLI and the embedded bridge, even offline without a manual address. Reject stale edits. Check the next read on an active stream.
 - [x] Edit that grant from the shared UPA device list without changing pairing defaults or inferring connectivity.
+- [x] Exchange the caller's grant on authenticated host streams. Keep the last known selection on timeout. Verify that a later reconnect carries the revocation and an older revision cannot undo it. Never authorize from the copy.
 - [ ] Default add starts real pairing. On failure to reach the peer, report the error and offer `--force` without saving. Retry known offline peers every 30 seconds while active. Use heartbeats on existing sessions, separate from reconciliation.
 - [ ] On a later peer connection, start pairing automatically and prompt for confirmation. Connect UPA scanning and the CLI review to the product transport. Do not trust an address or UUID.
 - [ ] Measure UI latency, traffic, recovery and stale data under real packet loss, separately and combined with delay and throttling.
