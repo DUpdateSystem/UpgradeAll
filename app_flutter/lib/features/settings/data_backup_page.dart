@@ -1,10 +1,14 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
 import '../../data/backup_bundle.dart';
+import '../../l10n/gen/app_localizations.dart';
 import '../../data/data_host_client.dart';
 import '../../data/getter_rpc.dart';
 import '../../shared/widgets.dart';
+import 'backup_messages.dart';
 
 /// Settings → Data: local backup & restore and WebDAV backup & restore
 /// (replaces the legacy `RestoreActivity`).
@@ -105,6 +109,18 @@ class _DataBackupPageState extends State<DataBackupPage> {
         );
         return null;
       }
+      // Import, the Android file picker and WebDAV all cap a backup at
+      // kMaxBackupBytes, so refuse to produce one that cannot be restored.
+      if (utf8.encode(bundle.encode()).length > kMaxBackupBytes) {
+        if (!mounted) return null;
+        _setStatus(
+          AppLocalizations.of(
+            context,
+          ).backupTooLarge(kMaxBackupBytes ~/ (1024 * 1024)),
+          error: true,
+        );
+        return null;
+      }
       return bundle;
     } catch (error) {
       _setStatus('Could not read getter configuration: $error', error: true);
@@ -123,7 +139,13 @@ class _DataBackupPageState extends State<DataBackupPage> {
     );
     final status = result['status'];
     if (status == 'success') {
-      _setStatus('Backup saved (${bundle.files.length} files).');
+      if (!mounted) return;
+      _setStatus(
+        _withWarnings(
+          AppLocalizations.of(context).backupSaved(bundle.files.length),
+          bundle.warnings,
+        ),
+      );
     } else if (status == 'cancelled') {
       _setStatus('Export cancelled.');
     } else if (status == 'unavailable') {
@@ -139,6 +161,11 @@ class _DataBackupPageState extends State<DataBackupPage> {
     } else {
       _setStatus(_message(result, 'Export failed.'), error: true);
     }
+  }
+
+  String _withWarnings(String status, List<BackupWarning> warnings) {
+    if (warnings.isEmpty) return status;
+    return appendBackupWarnings(AppLocalizations.of(context), status, warnings);
   }
 
   Future<void> _showTextDialog(String title, String text, {String? note}) {
@@ -193,7 +220,7 @@ class _DataBackupPageState extends State<DataBackupPage> {
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).backupCancel),
           ),
           FilledButton(
             key: AppKeys.backupPasteConfirm,
@@ -233,35 +260,101 @@ class _DataBackupPageState extends State<DataBackupPage> {
     await _restoreText(text);
   }
 
-  Future<bool> _confirmRestore(BackupBundle bundle, String source) async {
+  Future<({bool confirmed, bool restorePermissions})> _confirmRestore(
+    BackupBundle bundle,
+    String source,
+  ) async {
+    final inspection = inspectBackupBundle(bundle);
+    var restorePermissions = false;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        icon: const Icon(Icons.settings_backup_restore),
-        title: const Text('Restore backup?'),
-        content: Text(
-          '$source contains ${bundle.files.length} files'
-          '${bundle.createdAt == null ? '' : ' (created ${bundle.createdAt})'}.\n\n'
-          'Restoring overwrites the matching getter configuration files on '
-          'this device. Files not in the backup are kept.',
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          icon: const Icon(Icons.settings_backup_restore),
+          title: Text(AppLocalizations.of(context).backupConfirmTitle),
+          content: SizedBox(
+            width: 480,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    AppLocalizations.of(context).backupConfirmBody(
+                      source,
+                      bundle.files.length,
+                      bundle.createdAt == null
+                          ? ''
+                          : AppLocalizations.of(context).backupConfirmCreated(
+                              formatBackupCreatedAt(context, bundle.createdAt!),
+                            ),
+                    ),
+                  ),
+                  if (inspection.hasLocalRepoFiles) ...<Widget>[
+                    const SizedBox(height: 12),
+                    Text(
+                      AppLocalizations.of(context).backupConfirmLocalRecipes(
+                        inspection.localRepoFiles.length,
+                      ),
+                    ),
+                  ],
+                  if (inspection.hasHooksOrScripts) ...<Widget>[
+                    const SizedBox(height: 12),
+                    Text(
+                      AppLocalizations.of(context).backupConfirmScriptsWarning,
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      inspection.hooksAndScripts.map((p) => '• $p').join('\n'),
+                    ),
+                  ],
+                  if (inspection.hasPermissions) ...<Widget>[
+                    const SizedBox(height: 12),
+                    Text(
+                      AppLocalizations.of(
+                        context,
+                      ).backupConfirmPermissions(inspection.permissions.length),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(inspection.permissions.map((p) => '• $p').join('\n')),
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      value: restorePermissions,
+                      onChanged: (value) => setDialogState(
+                        () => restorePermissions = value ?? false,
+                      ),
+                      title: Text(
+                        AppLocalizations.of(
+                          context,
+                        ).backupConfirmRestorePermissions,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(AppLocalizations.of(context).backupCancel),
+            ),
+            FilledButton(
+              key: AppKeys.backupRestoreConfirm,
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(AppLocalizations.of(context).backupRestoreAction),
+            ),
+          ],
         ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            key: AppKeys.backupRestoreConfirm,
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Restore'),
-          ),
-        ],
       ),
     );
-    return ok == true;
+    return (confirmed: ok == true, restorePermissions: restorePermissions);
   }
 
-  Future<void> _restoreText(String text, {String source = 'The backup'}) async {
+  Future<void> _restoreText(String text, {String? source}) async {
     final BackupBundle bundle;
     try {
       bundle = parseBackupBundle(text);
@@ -279,21 +372,40 @@ class _DataBackupPageState extends State<DataBackupPage> {
     }
     if (!mounted) return;
     setState(() => _busy = false);
-    if (!await _confirmRestore(bundle, source)) {
+    final decision = await _confirmRestore(
+      bundle,
+      source ?? AppLocalizations.of(context).backupSourceDefault,
+    );
+    if (!decision.confirmed) {
       _setStatus('Restore cancelled.');
       return;
     }
     _start();
-    final report = await service.restoreBundle(bundle);
+    final report = await service.restoreBundle(
+      bundle,
+      restorePermissions: decision.restorePermissions,
+    );
+    if (!mounted) return;
     if (report.ok) {
-      _setStatus('Restored ${report.restored.length} files.');
+      _setStatus(backupRestoreStatus(AppLocalizations.of(context), report));
     } else {
       final details = report.failed.entries
           .map((e) => '${e.key}: ${e.value}')
           .join('; ');
-      _setStatus(
+      final l10n = AppLocalizations.of(context);
+      final skippedPermissions = report.skipped.contains(kPermissionsPath);
+      final status = <String>[
         'Restored ${report.restored.length} files, '
-        '${report.failed.length} failed — $details',
+            '${report.failed.length} failed — $details',
+        if (skippedPermissions) l10n.backupPermissionsNotRestored,
+      ].join('\n');
+      _setStatus(
+        appendBackupWarnings(
+          l10n,
+          status,
+          report.warnings,
+          permissionsAlreadyShown: skippedPermissions,
+        ),
         error: true,
       );
     }
