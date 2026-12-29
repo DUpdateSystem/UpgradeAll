@@ -1,0 +1,63 @@
+# UpgradeAll Web UI
+
+The UpgradeAll Web UI compiles the same `app_flutter` codebase for the web and talks to a live `getter` instance over same-origin HTTP JSON-RPC (`POST /rpc`).
+
+## Build & Package
+
+Use the `just` target (or run `tools/package_web_ui.mjs` directly):
+
+```bash
+just package-flutter-web
+# or:
+node tools/package_web_ui.mjs
+```
+
+This runs:
+
+```bash
+flutter build web --release --wasm --optimization-level 4 --no-web-resources-cdn --web-content-hash
+```
+
+and precompresses static assets into `.br` (Brotli quality 11) and `.gz` (Gzip level 9) sidecar files in `app_flutter/build/web`:
+
+- **Wasm + JS fallback**: compiles to WebAssembly with automatic JS fallback and `-O4` optimization.
+- **No external CDNs**: `--no-web-resources-cdn` bundles CanvasKit/Skwasm locally so self-hosted and China LAN deployments work without Google CDN access.
+- **Content-hashed caching**: `--web-content-hash` hashes `main.dart.<hash>.wasm/js/mjs` and `assets/*` and emits `precache_manifest.json`.
+
+## Deploying
+
+### Option 1: Recommended — Caddy (automatic HTTPS) or Nginx + `getter serve`
+
+1. Copy `app_flutter/build/web/` to `/srv/upgradeall-webui`.
+2. Start `getter` bound to loopback with a strong token (and optional IP allowlist + `--trusted-proxy 127.0.0.1`):
+
+   ```bash
+   GETTER_RPC_TOKEN="$(openssl rand -hex 32)" \
+     getter --data-dir /var/lib/getter serve \
+     --bind 127.0.0.1:7420 \
+     --trusted-proxy 127.0.0.1 \
+     --allowlist --allow-ip 192.168.1.0/24
+   ```
+
+3. Serve `/srv/upgradeall-webui` and reverse-proxy `/rpc` to `127.0.0.1:7420` using `deploy/webui/Caddyfile` or `deploy/webui/nginx.conf`.
+
+### Option 2: Quick LAN / Local Server (`getter serve --web-dir`)
+
+For quick local or LAN use without a separate web server, `getter serve` includes a minimal static file server (ETag/304, precompressed `.br`/`.gz`, MIME types, SPA fallback):
+
+```bash
+GETTER_RPC_TOKEN="$(openssl rand -hex 32)" \
+  getter --data-dir /var/lib/getter serve \
+  --expose --bind 0.0.0.0:7420 \
+  --allowlist --allow-ip 192.168.1.0/24 \
+  --web-dir /srv/upgradeall-webui
+```
+
+`getter` refuses to start with `--web-dir` unless a non-empty auth token is configured.
+
+## Security & Caching Notes
+
+- **Authentication**: `POST /rpc` always requires `Authorization: Bearer <token>`. Invalid or oversized tokens are rejected in constant time before parsing the body. No CORS headers are emitted.
+- **Plain HTTP on LAN**: Core functionality works over plain HTTP at a LAN IP (no secure-context-only APIs). Note that plain HTTP sends the bearer token unencrypted on the wire — use HTTPS (e.g. via Caddy) whenever exposing UpgradeAll outside a trusted LAN.
+- **PWA & Service Worker**: `manifest.json` and `sw.js` are progressive enhancements. Service workers and PWA installation require HTTPS (except on `localhost`); on plain HTTP LAN, the browser relies on standard HTTP caching (`Cache-Control` + ETag).
+- **Never cached**: `/rpc` responses return `Cache-Control: no-store` and are never stored in the service worker cache. The access token stays in `sessionStorage` only (per-tab) and is cleared on sign-out along with the non-secret cached package list.

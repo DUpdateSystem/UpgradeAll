@@ -1395,4 +1395,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get setupReviewPermissions => '查看权限';
+
+  @override
+  String get webSignInTitle => '登录 UpgradeAll';
+
+  @override
+  String get webSignInBody => '请输入当前 getter 服务器配置的访问令牌。';
+
+  @override
+  String get webSignInTokenLabel => '访问令牌';
+
+  @override
+  String get webSignInTokenHint => '粘贴服务器令牌';
+
+  @override
+  String get webSignInTokenRequired => '请输入服务器访问令牌。';
+
+  @override
+  String get webSignInAction => '登录';
+
+  @override
+  String get webSignOutAction => '退出登录';
 }

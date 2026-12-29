@@ -2573,6 +2573,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Review permissions'**
   String get setupReviewPermissions;
+
+  /// No description provided for @webSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to UpgradeAll'**
+  String get webSignInTitle;
+
+  /// No description provided for @webSignInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the access token configured on this getter server.'**
+  String get webSignInBody;
+
+  /// No description provided for @webSignInTokenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Access token'**
+  String get webSignInTokenLabel;
+
+  /// No description provided for @webSignInTokenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste your server token'**
+  String get webSignInTokenHint;
+
+  /// No description provided for @webSignInTokenRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the server access token.'**
+  String get webSignInTokenRequired;
+
+  /// No description provided for @webSignInAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get webSignInAction;
+
+  /// No description provided for @webSignOutAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get webSignOutAction;
 }
 
 class _AppLocalizationsDelegate

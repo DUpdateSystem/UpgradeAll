@@ -9,10 +9,12 @@ import 'dart:convert';
 import '../getter_adapter.dart';
 import 'getter_rpc.dart';
 import 'remote_getter_rpc_stub.dart'
-    if (dart.library.io) 'remote_getter_rpc_io.dart';
+    if (dart.library.io) 'remote_getter_rpc_io.dart'
+    if (dart.library.js_interop) 'remote_getter_rpc_web.dart';
 
 export 'remote_getter_rpc_stub.dart'
     if (dart.library.io) 'remote_getter_rpc_io.dart'
+    if (dart.library.js_interop) 'remote_getter_rpc_web.dart'
     show RemoteEndpoint;
 
 /// Parses `host:port`, `tcp://host:port`, `http(s)://host[:port][/path]`,

@@ -20,7 +20,9 @@ import 'services.dart';
 /// * expanded (840–1199dp): collapsed rail; list–detail panes inside pages.
 /// * large/extra-large (≥1200dp): expanded NavigationRail.
 class AppShell extends StatelessWidget {
-  const AppShell({super.key});
+  const AppShell({super.key, this.onSignOut});
+
+  final VoidCallback? onSignOut;
 
   static void openSettings(BuildContext context) {
     Navigator.of(
@@ -127,11 +129,23 @@ class AppShell extends StatelessWidget {
                     trailingAtBottom: !short,
                     trailing: Padding(
                       padding: const EdgeInsets.only(bottom: 16),
-                      child: IconButton(
-                        key: AppKeys.openSettings,
-                        tooltip: l10n.settings,
-                        icon: const Icon(Icons.settings_outlined),
-                        onPressed: () => openSettings(context),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          IconButton(
+                            key: AppKeys.openSettings,
+                            tooltip: l10n.settings,
+                            icon: const Icon(Icons.settings_outlined),
+                            onPressed: () => openSettings(context),
+                          ),
+                          if (onSignOut != null)
+                            IconButton(
+                              key: const ValueKey<String>('web-signout-button'),
+                              tooltip: l10n.webSignOutAction,
+                              icon: const Icon(Icons.logout_outlined),
+                              onPressed: onSignOut,
+                            ),
+                        ],
                       ),
                     ),
                     destinations: <NavigationRailDestination>[

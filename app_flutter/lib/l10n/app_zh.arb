@@ -452,4 +452,12 @@
   "setupPermissionsPending": "{count} 项权限待授予",
   "@setupPermissionsPending": {"placeholders": {"count": {"type": "int"}}},
   "setupReviewPermissions": "查看权限"
+,
+  "webSignInTitle": "登录 UpgradeAll",
+  "webSignInBody": "请输入当前 getter 服务器配置的访问令牌。",
+  "webSignInTokenLabel": "访问令牌",
+  "webSignInTokenHint": "粘贴服务器令牌",
+  "webSignInTokenRequired": "请输入服务器访问令牌。",
+  "webSignInAction": "登录",
+  "webSignOutAction": "退出登录"
 }

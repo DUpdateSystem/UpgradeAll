@@ -59,3 +59,9 @@ verify-workspace-skeleton:
     cargo check --manifest-path {{ PLATFORM_ADAPTER_MANIFEST }} --target aarch64-linux-android
     cd app_flutter && flutter analyze
     ./gradlew --no-daemon projects
+
+build-flutter-web:
+    cd app_flutter && flutter build web --release --wasm --optimization-level 4 --no-web-resources-cdn --web-content-hash
+
+package-flutter-web:
+    node tools/package_web_ui.mjs

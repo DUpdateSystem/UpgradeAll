@@ -579,4 +579,12 @@
   "setupPermissionsPending": "{count} permissions pending",
   "@setupPermissionsPending": {"placeholders": {"count": {"type": "int"}}},
   "setupReviewPermissions": "Review permissions"
+,
+  "webSignInTitle": "Sign in to UpgradeAll",
+  "webSignInBody": "Enter the access token configured on this getter server.",
+  "webSignInTokenLabel": "Access token",
+  "webSignInTokenHint": "Paste your server token",
+  "webSignInTokenRequired": "Please enter the server access token.",
+  "webSignInAction": "Sign in",
+  "webSignOutAction": "Sign out"
 }

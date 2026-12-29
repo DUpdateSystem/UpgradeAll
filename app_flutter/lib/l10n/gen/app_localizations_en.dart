@@ -1456,4 +1456,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupReviewPermissions => 'Review permissions';
+
+  @override
+  String get webSignInTitle => 'Sign in to UpgradeAll';
+
+  @override
+  String get webSignInBody =>
+      'Enter the access token configured on this getter server.';
+
+  @override
+  String get webSignInTokenLabel => 'Access token';
+
+  @override
+  String get webSignInTokenHint => 'Paste your server token';
+
+  @override
+  String get webSignInTokenRequired => 'Please enter the server access token.';
+
+  @override
+  String get webSignInAction => 'Sign in';
+
+  @override
+  String get webSignOutAction => 'Sign out';
 }

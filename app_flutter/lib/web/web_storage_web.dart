@@ -1,0 +1,75 @@
+import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
+
+import 'web_storage.dart';
+
+@JS('window')
+external JSObject get _window;
+
+String _storagePrefix() {
+  final origin = Uri.base.origin;
+  return 'upgradeall.webui.$origin';
+}
+
+class _BrowserWebSessionStorage implements WebSessionStorage {
+  String get _tokenKey => '${_storagePrefix()}.token';
+  String get _snapshotKey => '${_storagePrefix()}.snapshot';
+
+  JSObject? _storage(String name) {
+    try {
+      final obj = _window.getProperty(name.toJS);
+      if (obj.isA<JSObject>()) return obj as JSObject;
+    } catch (_) {}
+    return null;
+  }
+
+  String? _get(String storageName, String key) {
+    try {
+      final s = _storage(storageName);
+      if (s == null) return null;
+      final value = s.callMethod<JSAny?>('getItem'.toJS, key.toJS);
+      if (value != null && value.isA<JSString>()) {
+        return (value as JSString).toDart;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  void _set(String storageName, String key, String value) {
+    try {
+      _storage(storageName)?.callMethod<JSAny?>(
+        'setItem'.toJS,
+        key.toJS,
+        value.toJS,
+      );
+    } catch (_) {}
+  }
+
+  void _remove(String storageName, String key) {
+    try {
+      _storage(storageName)?.callMethod<JSAny?>('removeItem'.toJS, key.toJS);
+    } catch (_) {}
+  }
+
+  @override
+  String? readToken() => _get('sessionStorage', _tokenKey);
+
+  @override
+  void writeToken(String token) => _set('sessionStorage', _tokenKey, token);
+
+  @override
+  void clearToken() => _remove('sessionStorage', _tokenKey);
+
+  @override
+  String? readCachedSnapshotJson() => _get('localStorage', _snapshotKey);
+
+  @override
+  void writeCachedSnapshotJson(String json) =>
+      _set('localStorage', _snapshotKey, json);
+
+  @override
+  void clearCachedSnapshot() => _remove('localStorage', _snapshotKey);
+}
+
+WebSessionStorage createPlatformWebSessionStorage() =>
+    _BrowserWebSessionStorage();
