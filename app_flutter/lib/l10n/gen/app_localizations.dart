@@ -1050,6 +1050,24 @@ abstract class AppLocalizations {
   /// **'Add device'**
   String get addDevice;
 
+  /// No description provided for @devicePermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Device permissions'**
+  String get devicePermissions;
+
+  /// No description provided for @devicePermissionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what the paired device can do here. Clear all permissions to keep it paired without access.'**
+  String get devicePermissionsHint;
+
+  /// No description provided for @devicePermissionsSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm the change. Reopen device permissions to check the current settings.'**
+  String get devicePermissionsSaveError;
+
   /// No description provided for @pairingDefaults.
   ///
   /// In en, this message translates to:

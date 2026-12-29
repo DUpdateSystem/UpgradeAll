@@ -544,6 +544,8 @@ class AppKeys {
   static const deviceDialogStatus = ValueKey<String>('state.device_dialog');
   static ValueKey<String> deviceRow(String id) =>
       ValueKey<String>('row.device.$id');
+  static ValueKey<String> devicePermissions(String id) =>
+      ValueKey<String>('action.device_permissions.$id');
   static ValueKey<String> deviceEdit(String id) =>
       ValueKey<String>('action.device_edit.$id');
   static ValueKey<String> deviceRemove(String id) =>

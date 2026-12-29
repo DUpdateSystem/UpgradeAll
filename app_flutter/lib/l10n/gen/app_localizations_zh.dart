@@ -541,6 +541,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get addDevice => '添加设备';
 
   @override
+  String get devicePermissions => '设备权限';
+
+  @override
+  String get devicePermissionsHint => '选择允许对方在本机执行的操作。取消全部勾选可撤销所有权限，仍保留配对。';
+
+  @override
+  String get devicePermissionsSaveError => '无法确认更改是否生效。请重新打开设备权限，核对当前设置。';
+
+  @override
   String get pairingDefaults => '默认配对权限';
 
   @override

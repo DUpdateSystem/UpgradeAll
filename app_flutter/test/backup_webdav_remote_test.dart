@@ -601,6 +601,14 @@ void main() {
       'name': 'pc',
       'seeds': ['pc:7420'],
     };
+    const withoutAddress = {
+      'key': 'paired-$_backupId',
+      'name': _backupId,
+      'id': _backupId,
+      'permissions': <String>[],
+      'seeds': <String>[],
+      'manual': <Object>[],
+    };
     const empty = {'peers': [], 'legacy_imported': true};
     const saved = {
       'peers': [peer],
@@ -667,16 +675,7 @@ void main() {
         final rpc = _PeerRpc([
           {
             'legacy_imported': true,
-            'peers': [
-              {
-                'key': 'paired-$_backupId',
-                'name': _backupId,
-                'id': _backupId,
-                'permissions': <String>[],
-                'seeds': <String>[],
-                'manual': <Object>[],
-              },
-            ],
+            'peers': [withoutAddress],
           },
         ]);
         final shell = ShellController(rpc);
@@ -752,6 +751,169 @@ void main() {
       expect(rpc.calls.single, {'action': 'peer_list'});
       await shell.devices.loadPersisted(_FakeDataHost());
       expect(rpc.calls.last, {'action': 'peer_list', 'legacy': []});
+    });
+
+    final fingerprint = 'cd' * 32;
+    final current = {
+      'peer_id': _backupId,
+      'peer_fingerprint': fingerprint,
+      'revision': 1,
+      'base_hash': 'first',
+      'available': _available,
+      'permissions': ['inventory'],
+    };
+    final revoked = {
+      ...current,
+      'revision': 2,
+      'base_hash': 'second',
+      'permissions': <String>[],
+    };
+    const readGrant = {'action': 'peer_permissions', 'peer_id': _backupId};
+    final edit = find.byKey(AppKeys.devicePermissions(_backupId));
+    final inventory = find.byKey(AppKeys.pairingPermission('inventory'));
+    final submit = find.byKey(AppKeys.pairingContinue);
+    Future<void> tapAndSettle(WidgetTester tester, Finder target) async {
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    void expectSelection(WidgetTester tester, Set<String> selected) {
+      for (final id in _available) {
+        final box = find.byKey(AppKeys.pairingPermission(id));
+        expect(
+          tester.widget<CheckboxListTile>(box).value,
+          selected.contains(id),
+        );
+      }
+    }
+
+    Future<_PeerRpc> settings(WidgetTester tester, List<Object> replies) async {
+      final rpc = _PeerRpc([
+        {
+          'legacy_imported': true,
+          'peers': [peer, withoutAddress],
+        },
+        ...replies,
+      ]);
+      tester.view.physicalSize = const Size(480, 2800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(UpgradeAllApp(getter: rpc));
+      await tester.pumpAndSettle();
+      await tapAndSettle(tester, find.byKey(AppKeys.openSettings).first);
+      expect(find.text('Paired · Connection unknown'), findsOneWidget);
+      expect(find.text('Unavailable · Pairing pending'), findsOneWidget);
+      expect(find.text('Device permissions'), findsOneWidget);
+      return rpc;
+    }
+
+    testWidgets('revoke all access without an address or a change to presets', (
+      tester,
+    ) async {
+      final rpc = await settings(tester, [
+        current,
+        revoked,
+        revoked,
+        {'available': _available, 'permissions': _available},
+      ]);
+      await tapAndSettle(tester, edit);
+      expect(rpc.calls.last, readGrant);
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text(_backupId),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(fingerprint), findsOneWidget);
+      expect(find.byKey(AppKeys.pairingVerified), findsNothing);
+      expectSelection(tester, {'inventory'});
+      await tapAndSettle(tester, inventory);
+      final save = tester.widget<FilledButton>(submit).onPressed!;
+      save();
+      save();
+      await tester.pumpAndSettle();
+      expect(rpc.calls.last, {
+        'action': 'set_peer_permissions',
+        'peer_id': _backupId,
+        'base_hash': 'first',
+        'permissions': <String>[],
+      });
+      expect(find.text('Paired · Connection unknown'), findsOneWidget);
+      await tapAndSettle(tester, edit);
+      expect(rpc.calls.last, readGrant);
+      expectSelection(tester, {});
+      await tester.tap(inventory);
+      await tapAndSettle(tester, find.text('Cancel'));
+      await tapAndSettle(tester, find.byKey(AppKeys.pairingDefaults));
+      expectSelection(tester, _available.toSet());
+      expect(rpc.calls.map((call) => call['action']), [
+        'peer_list',
+        'peer_permissions',
+        'set_peer_permissions',
+        'peer_permissions',
+        'pairing_permissions',
+      ]);
+    });
+
+    testWidgets(
+      'a stale permission edit needs a new review, never an automatic retry',
+      (tester) async {
+        final rpc = await settings(tester, [
+          current,
+          const GetterRpcException(code: -32602, message: 'stale'),
+          revoked,
+          {...current, 'peer_id': _localId},
+        ]);
+        await tapAndSettle(tester, edit);
+        await tapAndSettle(
+          tester,
+          find.byKey(AppKeys.pairingPermission('cache')),
+        );
+        await tapAndSettle(tester, submit);
+        expect(rpc.calls.last, {
+          'action': 'set_peer_permissions',
+          'peer_id': _backupId,
+          'base_hash': 'first',
+          'permissions': ['inventory', 'cache'],
+        });
+        expect(find.textContaining('Reopen'), findsOneWidget);
+        expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+        await tapAndSettle(tester, find.text('Cancel'));
+        await tapAndSettle(tester, edit);
+        expect(rpc.calls.last, readGrant);
+        expectSelection(tester, {});
+        await tapAndSettle(tester, find.text('Cancel'));
+        await tapAndSettle(tester, edit);
+        expect(
+          find.text('Could not load pairing permissions.'),
+          findsOneWidget,
+        );
+        expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+        expect(
+          rpc.calls.where((c) => c['action'] == 'set_peer_permissions'),
+          hasLength(1),
+        );
+      },
+    );
+
+    testWidgets('a save reply for a different key cannot confirm revocation', (
+      tester,
+    ) async {
+      final rpc = await settings(tester, [
+        current,
+        {...revoked, 'peer_fingerprint': 'ab' * 32},
+      ]);
+      await tapAndSettle(tester, edit);
+      await tapAndSettle(tester, inventory);
+      tester.view.physicalSize = const Size(480, 480);
+      await tester.pumpAndSettle();
+      expect(submit.hitTestable(), findsOneWidget);
+      await tapAndSettle(tester, submit);
+      expect(find.textContaining('Reopen').hitTestable(), findsOneWidget);
+      expect(find.text(fingerprint), findsOneWidget);
+      expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+      expect(rpc.calls.last['action'], 'set_peer_permissions');
     });
 
     testWidgets(

@@ -549,6 +549,24 @@ class DevicesSection extends StatelessWidget {
                                   : l10n.devicePaired,
                               key: AppKeys.deviceStatus(device.key),
                             ),
+                            if ((device.id, registry.local.getter) case (
+                              final String id,
+                              final LocalGetterRpcClient getter,
+                            ))
+                              TextButton(
+                                key: AppKeys.devicePermissions(id),
+                                onPressed: registry.busy
+                                    ? null
+                                    : () => showDialog<List<String>>(
+                                        context: context,
+                                        builder: (_) =>
+                                            PairingPermissionsDialog.forPeer(
+                                              getter: getter,
+                                              peerId: id,
+                                            ),
+                                      ),
+                                child: Text(l10n.devicePermissions),
+                              ),
                             for (final seed in device.addresses) ...[
                               if (seed.name != device.name &&
                                   seed.name != seed.address)

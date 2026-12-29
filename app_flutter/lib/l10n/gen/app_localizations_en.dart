@@ -561,6 +561,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addDevice => 'Add device';
 
   @override
+  String get devicePermissions => 'Device permissions';
+
+  @override
+  String get devicePermissionsHint =>
+      'Choose what the paired device can do here. Clear all permissions to keep it paired without access.';
+
+  @override
+  String get devicePermissionsSaveError =>
+      'Could not confirm the change. Reopen device permissions to check the current settings.';
+
+  @override
   String get pairingDefaults => 'Default pairing permissions';
 
   @override
