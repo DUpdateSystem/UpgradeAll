@@ -99,11 +99,12 @@ On Android the widget requests `isScreenRound` from `net.xzos.upgradeall/window`
 
 Widths are in logical pixels after insets:
 
-- Below 600: bottom navigation. Below 320 wide or 360 high in this range, a scrollable menu includes the four destinations, Add package and Settings.
-- From 600: a scrollable navigation rail hosts Add package and Settings. At 1200 and 1600 the large and extra-large classes use extended rails.
+- Below 600: bottom navigation. Below 320 wide or 360 high in this range, a scrollable menu includes the four destinations, Add app and Settings.
+- From 600: a scrollable navigation rail hosts Add app and Settings. From 1200 a labelled sidebar replaces the rail, with Add app, the destinations, Settings and Sign out (web) as aligned rows.
+- Page content sits in a centered column with a maximum width, and the page title starts on the same edge as that column.
 - From 840: Library shows the list and selected detail together. Folding or rotating to a narrower viewport keeps the detail open. Back returns to the filtered list. Resizing also preserves manual update selection.
 
-`app_flutter/test/adaptive_window_test.dart` exercises live resize, hinge and inset changes, Android shape responses, and scrolling and tapping with Chinese labels. It uses simulated window metrics and host responses, not a physical watch or foldable. Run `flutter test --no-pub -j 2 test/adaptive_window_test.dart` from `app_flutter`.
+`app_flutter/test/adaptive_window_test.dart` exercises live resize, hinge and inset changes, Android shape responses, and scrolling and tapping with Chinese labels. It uses simulated window metrics and host responses, not a physical watch or foldable. Run `flutter test --no-pub -j 2 test/adaptive_window_test.dart` from `app_flutter`. `test/ui_layout_test.dart` covers sidebar alignment, the single app name and single permission prompt on package detail, and the request timeout control.
 
 ## Test pyramid
 
