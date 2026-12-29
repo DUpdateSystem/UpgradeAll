@@ -39,7 +39,7 @@ String appSummaryLine(AppSummary app, AppLocalizations l10n) =>
 
 String repositoryDisplayName(String id, AppLocalizations l10n) => switch (id) {
   'local' => l10n.repositoryLocal,
-  'official' => l10n.repositoryOfficial,
+  'upgradeall-official' || 'official' => l10n.repositoryOfficial,
   'autogen' => l10n.repositoryAutogen,
   _ => l10n.repositoryOther,
 };
