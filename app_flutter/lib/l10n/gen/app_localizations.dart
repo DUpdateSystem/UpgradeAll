@@ -2574,6 +2574,18 @@ abstract class AppLocalizations {
   /// **'Review permissions'**
   String get setupReviewPermissions;
 
+  /// No description provided for @backupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup & restore'**
+  String get backupTitle;
+
+  /// No description provided for @backupEntryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your settings and tracked apps to a file or a WebDAV server, or restore them'**
+  String get backupEntryBody;
+
   /// No description provided for @permissionsTitle.
   ///
   /// In en, this message translates to:
@@ -2747,12 +2759,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap to manage permissions'**
   String get permissionBannerManage;
-
-  /// No description provided for @backupTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Backup & restore'**
-  String get backupTitle;
 }
 
 class _AppLocalizationsDelegate

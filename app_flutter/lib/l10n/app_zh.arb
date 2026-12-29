@@ -452,6 +452,8 @@
   "setupPermissionsPending": "{count} 项权限待授予",
   "@setupPermissionsPending": {"placeholders": {"count": {"type": "int"}}},
   "setupReviewPermissions": "查看权限",
+  "backupTitle": "备份与恢复",
+  "backupEntryBody": "把设置和已追踪的应用保存到文件或 WebDAV 服务器，或从备份中恢复",
   "permissionsTitle": "权限管理",
   "permissionsSummaryPending": "{count} 项待授权",
   "@permissionsSummaryPending": {"placeholders": {"count": {"type": "int"}}},
@@ -488,6 +490,5 @@
   "installerRootName": "Root 权限安装",
   "permissionBannerTapHint": "点按以允许",
   "permissionBannerGranted": "已允许联网",
-  "permissionBannerManage": "点按以管理权限",
-  "backupTitle": "备份与恢复"
+  "permissionBannerManage": "点按以管理权限"
 }

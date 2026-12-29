@@ -579,6 +579,8 @@
   "setupPermissionsPending": "{count} permissions pending",
   "@setupPermissionsPending": {"placeholders": {"count": {"type": "int"}}},
   "setupReviewPermissions": "Review permissions",
+  "backupTitle": "Backup & restore",
+  "backupEntryBody": "Save your settings and tracked apps to a file or a WebDAV server, or restore them",
   "permissionsTitle": "Permissions",
   "permissionsSummaryPending": "{count} waiting for your approval",
   "@permissionsSummaryPending": {"placeholders": {"count": {"type": "int"}}},
@@ -615,6 +617,5 @@
   "installerRootName": "Root",
   "permissionBannerTapHint": "Tap to allow",
   "permissionBannerGranted": "Internet access allowed",
-  "permissionBannerManage": "Tap to manage permissions",
-  "backupTitle": "Backup & restore"
+  "permissionBannerManage": "Tap to manage permissions"
 }

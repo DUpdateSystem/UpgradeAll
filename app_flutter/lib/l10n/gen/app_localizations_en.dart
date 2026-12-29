@@ -1458,6 +1458,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setupReviewPermissions => 'Review permissions';
 
   @override
+  String get backupTitle => 'Backup & restore';
+
+  @override
+  String get backupEntryBody =>
+      'Save your settings and tracked apps to a file or a WebDAV server, or restore them';
+
+  @override
   String get permissionsTitle => 'Permissions';
 
   @override
@@ -1563,7 +1570,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permissionBannerManage => 'Tap to manage permissions';
-
-  @override
-  String get backupTitle => 'Backup & restore';
 }

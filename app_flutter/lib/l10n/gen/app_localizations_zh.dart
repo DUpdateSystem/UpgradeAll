@@ -1397,6 +1397,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setupReviewPermissions => '查看权限';
 
   @override
+  String get backupTitle => '备份与恢复';
+
+  @override
+  String get backupEntryBody => '把设置和已追踪的应用保存到文件或 WebDAV 服务器，或从备份中恢复';
+
+  @override
   String get permissionsTitle => '权限管理';
 
   @override
@@ -1498,7 +1504,4 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get permissionBannerManage => '点按以管理权限';
-
-  @override
-  String get backupTitle => '备份与恢复';
 }
