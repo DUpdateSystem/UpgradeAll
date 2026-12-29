@@ -531,6 +531,12 @@ class AppKeys {
   static const discoverOfficialAdd = ValueKey<String>(
     'action.discover_official_add',
   );
+  static const discoverSyncError = ValueKey<String>(
+    'state.discover_sync_error',
+  );
+  static const updatesEmptyImport = ValueKey<String>(
+    'action.updates_empty_import',
+  );
   static const discoverOfficialConfigured = ValueKey<String>(
     'state.discover_official_configured',
   );

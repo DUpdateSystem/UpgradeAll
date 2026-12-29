@@ -45,6 +45,28 @@ PackageInputResolution? guessPackageInput(String raw) {
   return null;
 }
 
+/// GitHub owner/repo detected from the Add package input, if any.
+(String, String)? githubOwnerRepoFromResolution(
+  PackageInputResolution? resolution,
+) {
+  if (resolution == null || resolution.providerId != 'github') return null;
+  final input = resolution.githubInput;
+  if (input != null &&
+      input.owner.trim().isNotEmpty &&
+      input.repo.trim().isNotEmpty) {
+    return (input.owner.trim(), input.repo.trim());
+  }
+  final parts = (resolution.packageId ?? '').split('/');
+  if (parts.length < 3 || parts.first != 'github') return null;
+  final owner = parts[1].trim();
+  var repo = parts[2].trim();
+  if (repo.endsWith('.git')) {
+    repo = repo.substring(0, repo.length - 4);
+  }
+  if (owner.isEmpty || repo.isEmpty) return null;
+  return (owner, repo);
+}
+
 class AddPackagePage extends StatefulWidget {
   const AddPackagePage({super.key});
 
@@ -62,13 +84,22 @@ class _AddPackagePageState extends State<AddPackagePage> {
     super.dispose();
   }
 
-  void _openAutogen() {
+  void _openAutogen({String? githubOwner, String? githubRepo}) {
     final getter = AppServices.of(context).getter;
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => InstalledAutogenPage(getter: getter),
+        builder: (_) => InstalledAutogenPage(
+          getter: getter,
+          initialGithubOwner: githubOwner,
+          initialGithubRepo: githubRepo,
+        ),
       ),
     );
+  }
+
+  void _continueDetected() {
+    final detected = githubOwnerRepoFromResolution(_resolution);
+    _openAutogen(githubOwner: detected?.$1, githubRepo: detected?.$2);
   }
 
   void _openMigration() {
@@ -92,7 +123,7 @@ class _AddPackagePageState extends State<AddPackagePage> {
     final next = resolution == null
         ? null
         : FilledButton(
-            onPressed: _openAutogen,
+            onPressed: _continueDetected,
             child: Text(l10n.addPackageContinue),
           );
     return Scaffold(

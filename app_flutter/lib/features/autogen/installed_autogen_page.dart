@@ -20,13 +20,15 @@ Future<String?> _defaultClipboardReader() async {
 
 /// Page 1 of Autogen: a hub listing the supported autogen sources plus the
 /// "Paste URL to quick-fill" shortcut. Each source opens its own sub-page.
-class InstalledAutogenPage extends StatelessWidget {
+class InstalledAutogenPage extends StatefulWidget {
   const InstalledAutogenPage({
     super.key,
     required this.getter,
     this.platform = const MethodChannelAutogenPlatform(),
     this.clipboardReader,
     this.checker,
+    this.initialGithubOwner,
+    this.initialGithubRepo,
   });
 
   final GetterAdapter getter;
@@ -34,21 +36,52 @@ class InstalledAutogenPage extends StatelessWidget {
   final ClipboardTextReader? clipboardReader;
   final RepositoryExistenceChecker? checker;
 
+  /// Prefills the GitHub owner field, for example after Add package detects a URL.
+  final String? initialGithubOwner;
+
+  /// Prefills the GitHub repository field.
+  final String? initialGithubRepo;
+
+  @override
+  State<InstalledAutogenPage> createState() => _InstalledAutogenPageState();
+}
+
+class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
+  @override
+  void initState() {
+    super.initState();
+    final owner = widget.initialGithubOwner?.trim() ?? '';
+    final repo = widget.initialGithubRepo?.trim() ?? '';
+    if (owner.isNotEmpty || repo.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _openForge(
+          context,
+          AutogenForge.github,
+          initialOwner: owner,
+          initialRepository: repo,
+        );
+      });
+    }
+  }
+
   void _openForge(
     BuildContext context,
     AutogenForge forge, {
     AutogenUrlParseResult? prefill,
+    String? initialOwner,
+    String? initialRepository,
   }) {
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => ForgeAutogenPage(
-          getter: getter,
+          getter: widget.getter,
           forge: forge,
-          initialOwner: prefill?.owner ?? '',
-          initialRepository: prefill?.repository ?? '',
+          initialOwner: initialOwner ?? prefill?.owner ?? '',
+          initialRepository: initialRepository ?? prefill?.repository ?? '',
           initialHost: prefill?.host,
-          platform: platform,
-          checker: checker,
+          platform: widget.platform,
+          checker: widget.checker,
         ),
       ),
     );
@@ -58,7 +91,7 @@ class InstalledAutogenPage extends StatelessWidget {
     final parsed = await showDialog<AutogenUrlParseResult>(
       context: context,
       builder: (context) => PasteUrlDialog(
-        clipboardReader: clipboardReader ?? _defaultClipboardReader,
+        clipboardReader: widget.clipboardReader ?? _defaultClipboardReader,
       ),
     );
     if (parsed == null || !context.mounted) return;
@@ -122,7 +155,8 @@ class InstalledAutogenPage extends StatelessWidget {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push<void>(
                     MaterialPageRoute<void>(
-                      builder: (_) => InstalledAutogenScanPage(getter: getter),
+                      builder: (_) =>
+                          InstalledAutogenScanPage(getter: widget.getter),
                     ),
                   ),
                 ),

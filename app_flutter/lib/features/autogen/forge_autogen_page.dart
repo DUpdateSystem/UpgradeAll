@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/app_keys.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/user_facing_error.dart';
 import 'autogen_platform.dart';
 import 'autogen_url_parser.dart';
 import 'installed_app_picker_dialog.dart';
@@ -416,9 +417,10 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
                     padding: const EdgeInsets.only(top: 16),
                     child: Text(
                       key: AppKeys.installedAutogenError,
-                      _error!.detail == null || _error!.detail!.trim().isEmpty
-                          ? '${_error!.code}: ${_error!.message}'
-                          : '${_error!.code}: ${_error!.message}\n${_error!.detail}',
+                      describeGetterError(
+                        _error!,
+                        AppLocalizations.of(context),
+                      ),
                     ),
                   ),
                 if (preview != null) ...<Widget>[

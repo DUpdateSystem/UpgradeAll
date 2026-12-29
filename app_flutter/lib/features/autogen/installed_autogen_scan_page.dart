@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/app_keys.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/user_facing_error.dart';
 import '../../shared/ui_labels.dart';
 import '../../shared/window_size.dart';
 
@@ -237,10 +238,7 @@ class _InstalledAutogenScanPageState extends State<InstalledAutogenScanPage> {
                 padding: const EdgeInsets.only(top: 16),
                 child: Text(
                   key: AppKeys.installedAutogenError,
-                  _error!.message.isNotEmpty &&
-                          Localizations.localeOf(context).languageCode == 'en'
-                      ? _formatGetterError(_error!)
-                      : l10n.autogenFailed,
+                  describeGetterError(_error!, l10n),
                 ),
               ),
             if (_fdroidRefresh != null) ...<Widget>[
@@ -416,13 +414,6 @@ class _InstalledAutogenScanPageState extends State<InstalledAutogenScanPage> {
   }
 }
 
-String _formatGetterError(GetterError error) {
-  final detail = error.detail;
-  if (detail == null || detail.trim().isEmpty) {
-    return '${error.code}: ${error.message}';
-  }
-  return '${error.code}: ${error.message}\n$detail';
-}
 
 class _InstalledAutogenApplyDialog extends StatelessWidget {
   const _InstalledAutogenApplyDialog({required this.preview});

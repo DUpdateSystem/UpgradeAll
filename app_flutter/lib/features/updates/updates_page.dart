@@ -238,6 +238,12 @@ class _UpdatesPageState extends State<UpdatesPage> {
                 ),
               ],
             );
+            // Keep the empty state while a rebuild refreshes existing data.
+            final showEmpty =
+                (snap.connectionState == ConnectionState.done ||
+                    snap.hasData) &&
+                apps.isEmpty &&
+                !(data?.setup.needsPackageSetup ?? false);
             return InitialLoadReporter(
               done:
                   snap.connectionState == ConnectionState.done || snap.hasError,
@@ -320,48 +326,63 @@ class _UpdatesPageState extends State<UpdatesPage> {
                           ),
                         ),
                       ),
-                      if (data != null &&
-                          startupProblemDiagnostics(
-                            data.diagnostics,
-                          ).isNotEmpty)
+                      if (showEmpty)
                         SliverToBoxAdapter(
                           child: ReadableWidth(
-                            child: _BannerCard(
-                              icon: Icons.info_outline,
-                              title: l10n.startupDiagnostics,
-                              body: startupProblemDiagnostics(data.diagnostics)
-                                  .map((d) => startupDiagnosticText(l10n, d))
-                                  .join('\n'),
-                            ),
-                          ),
-                        ),
-                      if (data?.setup.needsPackageSetup ?? false)
-                        SliverToBoxAdapter(
-                          child: ReadableWidth(
-                            child: _BannerCard(
-                              key: AppKeys.openFreshInstallSetup,
-                              icon: Icons.auto_awesome,
-                              title: l10n.setUpInstalledApps,
-                              body: l10n.setUpInstalledAppsBody,
-                              onTap: _openFreshInstallSetup,
-                              emphasized: true,
-                            ),
-                          ),
-                        ),
-                      if (snap.connectionState == ConnectionState.done &&
-                          apps.isEmpty &&
-                          !(data?.setup.needsPackageSetup ?? false))
-                        SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: StateView(
-                            key: AppKeys.updatesEmpty,
-                            icon: Icons.inventory_2_outlined,
-                            title: l10n.libraryEmpty,
-                            body: l10n.importLegacyBody,
-                            action: FilledButton.tonalIcon(
-                              onPressed: _openMigration,
-                              icon: const Icon(Icons.move_down),
-                              label: Text(l10n.importLegacy),
+                            child: Padding(
+                              key: AppKeys.updatesEmpty,
+                              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                              child: Column(
+                                children: <Widget>[
+                                  Text(
+                                    l10n.libraryEmpty,
+                                    textAlign: TextAlign.center,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.titleMedium,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    l10n.importLegacyBody,
+                                    textAlign: TextAlign.center,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.copyWith(
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.onSurfaceVariant,
+                                        ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Wrap(
+                                    alignment: WrapAlignment.center,
+                                    spacing: 8,
+                                    runSpacing: 4,
+                                    children: <Widget>[
+                                      FilledButton.icon(
+                                        // Wide layouts keep the keyed action in the rail.
+                                        key:
+                                            windowSizeClassOf(
+                                              context,
+                                            ).usesNavigationBar
+                                            ? AppKeys.openAddPackage
+                                            : null,
+                                        onPressed: () =>
+                                            AppShell.openAddPackage(context),
+                                        icon: const Icon(Icons.add),
+                                        label: Text(l10n.addPackage),
+                                      ),
+                                      TextButton.icon(
+                                        key: AppKeys.updatesEmptyImport,
+                                        onPressed: _openMigration,
+                                        icon: const Icon(Icons.move_down),
+                                        label: Text(l10n.importLegacy),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -441,6 +462,34 @@ class _UpdatesPageState extends State<UpdatesPage> {
                           ),
                         ),
                       ),
+                      if (data != null &&
+                          startupProblemDiagnostics(
+                            data.diagnostics,
+                          ).isNotEmpty)
+                        SliverToBoxAdapter(
+                          child: ReadableWidth(
+                            child: _BannerCard(
+                              icon: Icons.info_outline,
+                              title: l10n.startupDiagnostics,
+                              body: startupProblemDiagnostics(data.diagnostics)
+                                  .map((d) => startupDiagnosticText(l10n, d))
+                                  .join('\n'),
+                            ),
+                          ),
+                        ),
+                      if (data?.setup.needsPackageSetup ?? false)
+                        SliverToBoxAdapter(
+                          child: ReadableWidth(
+                            child: _BannerCard(
+                              key: AppKeys.openFreshInstallSetup,
+                              icon: Icons.auto_awesome,
+                              title: l10n.setUpInstalledApps,
+                              body: l10n.setUpInstalledAppsBody,
+                              onTap: _openFreshInstallSetup,
+                              emphasized: true,
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -451,6 +500,10 @@ class _UpdatesPageState extends State<UpdatesPage> {
                         icon: const Icon(Icons.download),
                         label: Text(l10n.updateSelected(manualCount)),
                       )
+                    : showEmpty ||
+                          (snap.connectionState != ConnectionState.done &&
+                              !snap.hasData)
+                    ? null
                     : shellFab(context),
               ),
             );

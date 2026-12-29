@@ -3242,4 +3242,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permissionBannerManage => 'Tap to manage permissions';
+
+  @override
+  String get errorGeneric => 'Something went wrong. Please try again.';
+
+  @override
+  String errorRepositoryNotSynced(String repo) {
+    return 'The repository $repo has not been synced yet. Sync it from Discover packages, then try again.';
+  }
+
+  @override
+  String get errorRepositoryNotSyncedUnknown =>
+      'A repository has not been synced yet. Sync it from Discover packages, then try again.';
+
+  @override
+  String get errorRepoSyncGitUnavailable =>
+      'The repository could not be downloaded because Git is not available on this device.';
+
+  @override
+  String get errorNetworkFailed =>
+      'Could not reach the network. Check the connection and try again.';
+
+  @override
+  String discoverSyncFailedBanner(String alias, String error) {
+    return 'Could not sync $alias. $error';
+  }
+
+  @override
+  String get discoverSyncFailedUnknown =>
+      'The repository sync did not finish, so no packages were downloaded. Try syncing again.';
 }

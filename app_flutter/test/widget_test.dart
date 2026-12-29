@@ -807,10 +807,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(AppKeys.installedAutogenError), findsOneWidget);
-    expect(
-      find.textContaining('provider.fdroid_catalog.error'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('provider.fdroid_catalog.error'), findsNothing);
     expect(
       find.textContaining('bootstrap source parse failed'),
       findsOneWidget,
@@ -856,7 +853,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(AppKeys.installedAutogenError), findsOneWidget);
-    expect(find.textContaining('autogen.error'), findsOneWidget);
+    expect(find.textContaining('autogen.error'), findsNothing);
+    expect(
+      find.textContaining('Getter autogen operation failed'),
+      findsNothing,
+    );
     expect(find.textContaining('refresh provider cache'), findsOneWidget);
   });
 
