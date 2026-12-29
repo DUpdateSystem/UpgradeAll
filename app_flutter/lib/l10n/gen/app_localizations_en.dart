@@ -1563,4 +1563,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permissionBannerManage => 'Tap to manage permissions';
+
+  @override
+  String get backupTitle => 'Backup & restore';
 }

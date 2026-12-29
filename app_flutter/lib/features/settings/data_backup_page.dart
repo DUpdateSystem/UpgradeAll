@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/gen/app_localizations.dart';
+
 import '../../app/app_keys.dart';
 import '../../data/backup_bundle.dart';
 import '../../data/data_host_client.dart';
@@ -424,7 +426,7 @@ class _DataBackupPageState extends State<DataBackupPage> {
     final status = _status;
     return Scaffold(
       key: AppKeys.dataBackupRoute,
-      appBar: AppBar(title: const Text('Backup & restore')),
+      appBar: AppBar(title: Text(Localizations.of<AppLocalizations>(context, AppLocalizations)?.backupTitle ?? 'Backup & restore')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 840),

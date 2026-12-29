@@ -176,7 +176,7 @@ class _SourcesPageState extends State<SourcesPage> {
                               : const Icon(Icons.devices_outlined),
                           title: Text(l10n.devices),
                           subtitle: Text(
-                            l10n.devicesCount(shell.devices.endpoints.length),
+                            l10n.deviceCount(shell.devices.endpoints.length),
                           ),
                           trailing: narrow ? null : const Icon(Icons.chevron_right),
                           onTap: () => pushSourcesPage(

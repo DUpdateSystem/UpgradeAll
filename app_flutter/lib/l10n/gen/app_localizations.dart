@@ -2747,6 +2747,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap to manage permissions'**
   String get permissionBannerManage;
+
+  /// No description provided for @backupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup & restore'**
+  String get backupTitle;
 }
 
 class _AppLocalizationsDelegate

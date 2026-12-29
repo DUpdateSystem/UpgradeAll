@@ -615,5 +615,6 @@
   "installerRootName": "Root",
   "permissionBannerTapHint": "Tap to allow",
   "permissionBannerGranted": "Internet access allowed",
-  "permissionBannerManage": "Tap to manage permissions"
+  "permissionBannerManage": "Tap to manage permissions",
+  "backupTitle": "Backup & restore"
 }

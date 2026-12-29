@@ -1485,10 +1485,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get installerSystemName => '系统安装器';
 
   @override
-  String get installerShizukuName => 'Shizuku';
+  String get installerShizukuName => 'Shizuku 安装器';
 
   @override
-  String get installerRootName => 'Root';
+  String get installerRootName => 'Root 权限安装';
 
   @override
   String get permissionBannerTapHint => '点按以允许';
@@ -1498,4 +1498,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get permissionBannerManage => '点按以管理权限';
+
+  @override
+  String get backupTitle => '备份与恢复';
 }

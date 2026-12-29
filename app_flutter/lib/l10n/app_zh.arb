@@ -484,9 +484,10 @@
   "backgroundSummaryOff": "已关闭",
   "backgroundSummaryAndroidOnly": "仅 Android 可用",
   "installerSystemName": "系统安装器",
-  "installerShizukuName": "Shizuku",
-  "installerRootName": "Root",
+  "installerShizukuName": "Shizuku 安装器",
+  "installerRootName": "Root 权限安装",
   "permissionBannerTapHint": "点按以允许",
   "permissionBannerGranted": "已允许联网",
-  "permissionBannerManage": "点按以管理权限"
+  "permissionBannerManage": "点按以管理权限",
+  "backupTitle": "备份与恢复"
 }

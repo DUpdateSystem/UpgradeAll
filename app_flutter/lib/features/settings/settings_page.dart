@@ -315,7 +315,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         leading: narrow ? null : const Icon(Icons.devices_outlined),
                         title: Text(l10n.devices),
                         subtitle: Text(
-                          l10n.devicesCount(shell.devices.endpoints.length),
+                          l10n.deviceCount(shell.devices.endpoints.length),
                         ),
                         trailing: narrow ? null : const Icon(Icons.chevron_right),
                         onTap: () => push(const DevicesManagementPage()),
@@ -360,7 +360,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       leading: narrow
                           ? null
                           : const Icon(Icons.settings_backup_restore),
-                      title: const Text('Backup & restore'),
+                      title: Text(Localizations.of<AppLocalizations>(context, AppLocalizations)?.backupTitle ?? 'Backup & restore'),
                       subtitle: const Text(
                         'Export or restore getter configuration locally or via WebDAV',
                       ),
