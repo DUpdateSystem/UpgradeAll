@@ -7,10 +7,8 @@ import '../../data/remote_getter_rpc.dart';
 import '../../app/app_shell.dart';
 import '../../app/services.dart';
 import '../../data/provider_setup_rpc.dart';
-import '../../data/source_permission_grants.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
-import '../../shared/ui_labels.dart';
 import '../../shared/device_segments.dart';
 import '../../shared/package_display.dart';
 import '../../shared/widgets.dart';
@@ -19,11 +17,22 @@ import '../autogen/installed_autogen_page.dart';
 import '../config/config_widgets.dart';
 import '../config/repo_sync_sheet.dart';
 import '../discover/discover_page.dart';
-import 'permission_grant_sheet.dart';
+import 'permissions_management_page.dart';
+import 'provider_detail_page.dart';
 import 'provider_setup_section.dart';
+
+/// Pushes [page] and returns when it is popped.
+Future<void> pushSourcesPage(BuildContext context, Widget page) {
+  return Navigator.of(
+    context,
+  ).push<void>(MaterialPageRoute<void>(builder: (_) => page));
+}
 
 /// Devices (getter endpoints), repositories / overlays (priority-ordered)
 /// and providers.
+///
+/// Progressive disclosure: the overview is a compact grouped list. Provider
+/// setup, permissions and devices each open their own secondary page.
 class SourcesPage extends StatefulWidget {
   const SourcesPage({super.key});
 
@@ -33,6 +42,8 @@ class SourcesPage extends StatefulWidget {
 
 class _SourcesPageState extends State<SourcesPage> {
   Future<void>? _catalog;
+  final GlobalKey<ProviderSetupSectionState> _providersKey =
+      GlobalKey<ProviderSetupSectionState>();
 
   @override
   void didChangeDependencies() {
@@ -41,37 +52,34 @@ class _SourcesPageState extends State<SourcesPage> {
     _catalog ??= services.grants.ensureCatalog(services.getter);
   }
 
-  Future<void> _grant(
-    SourcePermissionGrantStore grants,
-    List<SourcePermissionProfile> profiles,
+  Future<void> _openProvider(
+    ProviderSetupRpcClient client,
+    SetupDescriptor descriptor,
   ) async {
-    final lines = grants.pendingForProfiles(profiles);
-    if (lines.isEmpty) return;
-    final ok = await confirmPermissionGrants(context, lines);
-    if (!ok || !mounted) return;
-    try {
-      await grants.apply(lines);
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            userFacingDetail(AppLocalizations.of(context), '$error'),
-          ),
-        ),
-      );
+    await pushSourcesPage(
+      context,
+      ProviderDetailPage(client: client, descriptor: descriptor),
+    );
+    if (!mounted) return;
+    await _providersKey.currentState?.reload();
+    if (!mounted) return;
+    final services = AppServices.of(context);
+    if (services.grants.hasRpc) {
+      try {
+        await services.grants.refresh();
+      } catch (_) {}
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final scheme = Theme.of(context).colorScheme;
     final shell = ShellScope.of(context);
     final getter = AppServices.of(context).getter;
     final grants = AppServices.of(context).grants;
     final narrow = narrowWindow(context);
+    final setupClient = providerSetupRpcClientFor(getter);
     return Scaffold(
       key: AppKeys.repositoriesRoute,
       appBar: usesNavigationMenu(context)
@@ -103,43 +111,112 @@ class _SourcesPageState extends State<SourcesPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    const DevicesSection(),
-                    _BuiltinGrantCard(catalog: _catalog, onGrant: _grant),
-                    if (providerSetupRpcClientFor(getter) != null)
+                    if (setupClient != null)
                       ListenableBuilder(
                         listenable: grants,
                         builder: (context, _) => ProviderSetupSection(
-                          client: providerSetupRpcClientFor(getter)!,
+                          key: _providersKey,
+                          client: setupClient,
+                          compact: true,
+                          onOpenProvider: (descriptor) =>
+                              _openProvider(setupClient, descriptor),
                         ),
                       ),
-                    SectionHeader(l10n.sourcesRepositories),
-                    if (configRpcClientFor(getter) != null)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: FilledButton.tonalIcon(
-                            key: AppKeys.repoSyncButton,
-                            onPressed: () => showRepoSyncSheet(
-                              context,
-                              client: configRpcClientFor(getter)!,
-                            ),
-                            icon: const Icon(Icons.sync),
-                            label: Text(l10n.configRepoSync),
+                    SectionHeader(l10n.permissionsTitle),
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: narrow ? 4 : 16,
+                      ),
+                      child: Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: FutureBuilder<void>(
+                          future: _catalog,
+                          builder: (context, _) => ListenableBuilder(
+                            listenable: grants,
+                            builder: (context, _) {
+                              final pending =
+                                  grants.allPendingPermissionIds.length;
+                              final granted =
+                                  grants.allGrantedPermissionIds.length;
+                              final summary = pending > 0
+                                  ? l10n.permissionsSummaryPending(pending)
+                                  : granted > 0
+                                  ? l10n.permissionsSummaryAllGranted(granted)
+                                  : l10n.permissionsSummaryNone;
+                              return ListTile(
+                                key: AppKeys.sourcesPermissionsRow,
+                                leading: narrow
+                                    ? null
+                                    : Icon(
+                                        pending > 0
+                                            ? Icons.gpp_maybe_outlined
+                                            : Icons.verified_user_outlined,
+                                        color: pending > 0
+                                            ? scheme.tertiary
+                                            : null,
+                                      ),
+                                title: Text(l10n.permissionsTitle),
+                                subtitle: Text(summary),
+                                trailing: narrow
+                                    ? null
+                                    : const Icon(Icons.chevron_right),
+                                onTap: () => pushSourcesPage(
+                                  context,
+                                  const PermissionsManagementPage(),
+                                ),
+                              );
+                            },
                           ),
                         ),
                       ),
+                    ),
+                    SectionHeader(l10n.devices),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                      child: Text(
-                        l10n.sourcesRepositoriesBody,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: scheme.onSurfaceVariant,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: narrow ? 4 : 16,
+                      ),
+                      child: Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: ListenableBuilder(
+                          listenable: shell.devices,
+                          builder: (context, _) => ListTile(
+                            key: AppKeys.sourcesDevicesRow,
+                            leading: narrow
+                                ? null
+                                : const Icon(Icons.devices_outlined),
+                            title: Text(l10n.devices),
+                            subtitle: Text(
+                              l10n.deviceCount(shell.devices.endpoints.length),
+                            ),
+                            trailing: narrow
+                                ? null
+                                : const Icon(Icons.chevron_right),
+                            onTap: () => pushSourcesPage(
+                              context,
+                              const DevicesManagementPage(),
+                            ),
+                          ),
                         ),
                       ),
                     ),
+                    SectionHeader(
+                      l10n.sourcesRepositories,
+                      trailing: configRpcClientFor(getter) == null
+                          ? null
+                          : TextButton.icon(
+                              key: AppKeys.repoSyncButton,
+                              onPressed: () => showRepoSyncSheet(
+                                context,
+                                client: configRpcClientFor(getter)!,
+                              ),
+                              icon: const Icon(Icons.sync),
+                              label: Text(l10n.configRepoSync),
+                            ),
+                    ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: narrow ? 4 : 16,
+                      ),
                       child: Card(
                         clipBehavior: Clip.antiAlias,
                         child: Column(
@@ -163,39 +240,24 @@ class _SourcesPageState extends State<SourcesPage> {
                                         child: Text('${i + 1}'),
                                       ),
                                 title: Text(
-                                  const <String>{
-                                        'local',
-                                        'official',
-                                        'autogen',
-                                      }.contains(repositories[i].id)
-                                      ? repositoryDisplayName(
-                                          repositories[i].id,
-                                          l10n,
-                                        )
-                                      : repositories[i].id,
-                                ),
-                                subtitle: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    if (!const <String>{
-                                      'local',
-                                      'official',
-                                      'autogen',
-                                    }.contains(repositories[i].id))
-                                      Text(
-                                        repositoryDisplayName(
+                                  repositoryDisplayName(
+                                            repositories[i].id,
+                                            l10n,
+                                          ) ==
+                                          l10n.repositoryOther
+                                      ? repositories[i].id
+                                      : repositoryDisplayName(
                                           repositories[i].id,
                                           l10n,
                                         ),
-                                      ),
-                                    if (narrow)
-                                      StatusBadge(
+                                ),
+                                subtitle: narrow
+                                    ? StatusBadge(
                                         label: l10n.priority(
                                           repositories[i].priority,
                                         ),
-                                      ),
-                                  ],
-                                ),
+                                      )
+                                    : null,
                                 trailing: narrow
                                     ? null
                                     : StatusBadge(
@@ -209,109 +271,43 @@ class _SourcesPageState extends State<SourcesPage> {
                         ),
                       ),
                     ),
-                    SectionHeader(l10n.discoverTitle),
+                    const SizedBox(height: 8),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Card(
-                        color: scheme.secondaryContainer,
-                        clipBehavior: Clip.antiAlias,
-                        child: ListTile(
-                          key: AppKeys.sourcesOpenDiscover,
-                          leading: narrow
-                              ? null
-                              : const Icon(Icons.travel_explore),
-                          title: Text(l10n.discoverBrowse),
-                          subtitle: Text(l10n.discoverBrowseBody),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => openDiscoverPage(context),
-                        ),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: narrow ? 4 : 16,
                       ),
-                    ),
-                    ListenableBuilder(
-                      listenable: grants,
-                      builder: (context, _) {
-                        final pending = grants.profiles
-                            .where(
-                              (profile) => profile.pending(grants).isNotEmpty,
-                            )
-                            .toList(growable: false);
-                        return SectionHeader(
-                          l10n.sourcesProviders,
-                          trailing: pending.isEmpty
-                              ? null
-                              : TextButton(
-                                  key: AppKeys.grantAllPending,
-                                  onPressed: () => _grant(grants, pending),
-                                  child: Text(l10n.grantAllPending),
-                                ),
-                        );
-                      },
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                      child: Text(
-                        l10n.sourcesProvidersBody,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                    FutureBuilder<void>(
-                      future: _catalog,
-                      builder: (context, catalog) {
-                        if (catalog.connectionState != ConnectionState.done) {
-                          return const Padding(
-                            padding: EdgeInsets.all(24),
-                            child: Center(child: CircularProgressIndicator()),
-                          );
-                        }
-                        return ListenableBuilder(
-                          listenable: grants,
-                          builder: (context, _) {
-                            final items = grants.profiles;
-                            if (items.isEmpty) {
-                              return const ApiMissingTile(
-                                api: 'providers.list',
-                              );
-                            }
-                            return Column(
-                              key: AppKeys.providersList,
-                              children: <Widget>[
-                                for (final profile in items)
-                                  _SourcePermissionCard(
-                                    profile: profile,
-                                    grants: grants,
-                                    onGrantAll: () => _grant(
-                                      grants,
-                                      <SourcePermissionProfile>[profile],
-                                    ),
-                                  ),
-                              ],
-                            );
-                          },
-                        );
-                      },
-                    ),
-                    SectionHeader(l10n.sourcesGenerate),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Card(
-                        color: scheme.secondaryContainer,
                         clipBehavior: Clip.antiAlias,
-                        child: ListTile(
-                          key: AppKeys.openInstalledAutogen,
-                          leading: narrow
-                              ? null
-                              : const Icon(Icons.auto_fix_high),
-                          title: Text(l10n.sourcesGenerate),
-                          subtitle: Text(l10n.sourcesGenerateBody),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => Navigator.of(context).push<void>(
-                            MaterialPageRoute<void>(
-                              builder: (_) =>
-                                  InstalledAutogenPage(getter: getter),
+                        child: Column(
+                          children: <Widget>[
+                            ListTile(
+                              key: AppKeys.sourcesOpenDiscover,
+                              leading: narrow
+                                  ? null
+                                  : const Icon(Icons.travel_explore),
+                              title: Text(l10n.discoverBrowse),
+                              trailing: narrow
+                                  ? null
+                                  : const Icon(Icons.chevron_right),
+                              onTap: () => openDiscoverPage(context),
                             ),
-                          ),
+                            const Divider(height: 1, indent: 56),
+                            ListTile(
+                              key: AppKeys.openInstalledAutogen,
+                              leading: narrow
+                                  ? null
+                                  : const Icon(Icons.auto_fix_high),
+                              title: Text(l10n.sourcesGenerate),
+                              subtitle: Text(l10n.sourcesGenerateBody),
+                              trailing: narrow
+                                  ? null
+                                  : const Icon(Icons.chevron_right),
+                              onTap: () => pushSourcesPage(
+                                context,
+                                InstalledAutogenPage(getter: getter),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -326,165 +322,21 @@ class _SourcesPageState extends State<SourcesPage> {
   }
 }
 
-class _BuiltinGrantCard extends StatelessWidget {
-  const _BuiltinGrantCard({required this.catalog, required this.onGrant});
-
-  final Future<void>? catalog;
-  final Future<void> Function(
-    SourcePermissionGrantStore grants,
-    List<SourcePermissionProfile> profiles,
-  )
-  onGrant;
+/// Devices management secondary page (Sources and Settings).
+class DevicesManagementPage extends StatelessWidget {
+  const DevicesManagementPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final grants = AppServices.of(context).grants;
-    return FutureBuilder<void>(
-      future: catalog,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const SizedBox.shrink();
-        }
-        return ListenableBuilder(
-          listenable: grants,
-          builder: (context, _) {
-            final builtin = grants.builtinProfiles
-                .where((profile) => profile.pending(grants).isNotEmpty)
-                .toList(growable: false);
-            if (builtin.isEmpty) return const SizedBox.shrink();
-            return Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: Card(
-                color: Theme.of(context).colorScheme.tertiaryContainer,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        l10n.grantBuiltinSources,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(l10n.builtinSourcesBody),
-                      const SizedBox(height: 12),
-                      Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: FilledButton.tonalIcon(
-                          key: AppKeys.grantBuiltinSources,
-                          onPressed: () => onGrant(grants, builtin),
-                          icon: narrowWindow(context)
-                              ? null
-                              : const Icon(Icons.verified_user_outlined),
-                          label: Text(l10n.grantAll),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-}
-
-class _SourcePermissionCard extends StatelessWidget {
-  const _SourcePermissionCard({
-    required this.profile,
-    required this.grants,
-    required this.onGrantAll,
-  });
-
-  final SourcePermissionProfile profile;
-  final SourcePermissionGrantStore grants;
-  final VoidCallback onGrantAll;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final pending = profile.pending(grants);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: Card(
-        key: AppKeys.providerRow(profile.id),
-        clipBehavior: Clip.antiAlias,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(profile.name, style: theme.textTheme.titleMedium),
-              Text(
-                profile.builtin ? l10n.sourceKindBuiltin : l10n.sourceKindExtra,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.sourceRequestedPermissions,
-                style: theme.textTheme.labelLarge,
-              ),
-              for (final id in profile.requested)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(permissionDisplayName(id, l10n)),
-                    grants.isSourceGranted(sourceId: profile.id, id: id)
-                        ? Wrap(
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: <Widget>[
-                              StatusBadge(label: l10n.permissionGranted),
-                              IconButton(
-                                key: AppKeys.revokeSourcePermission(
-                                  profile.id,
-                                  id,
-                                ),
-                                tooltip: l10n.revokePermission(
-                                  permissionDisplayName(id, l10n),
-                                ),
-                                icon: const Icon(Icons.close),
-                                onPressed: () async {
-                                  try {
-                                    await grants.revokeSource(
-                                      sourceId: profile.id,
-                                      permissionId: id,
-                                    );
-                                  } catch (error) {
-                                    if (!context.mounted) return;
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          userFacingDetail(
-                                            AppLocalizations.of(context),
-                                            '$error',
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                  }
-                                },
-                              ),
-                            ],
-                          )
-                        : StatusBadge(label: l10n.permissionPending),
-                  ],
-                ),
-              if (pending.isNotEmpty)
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: TextButton(
-                    key: AppKeys.sourceGrantAll(profile.id),
-                    onPressed: onGrantAll,
-                    child: Text(l10n.grantAll),
-                  ),
-                ),
-            ],
+    return Scaffold(
+      key: AppKeys.devicesRoute,
+      appBar: AppBar(title: Text(l10n.devices)),
+      body: SafeSystemInsets(
+        child: ReadableWidth(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: 32),
+            child: const DevicesSection(),
           ),
         ),
       ),
@@ -505,39 +357,12 @@ class DevicesSection extends StatefulWidget {
   State<DevicesSection> createState() => _DevicesSectionState();
 }
 
-enum _DeviceStatusKind { connected, unreachable, invalidEndpoint }
-
-/// Connection result kept as data so it is rendered in the current language.
 class _DeviceStatus {
-  const _DeviceStatus(
-    this.kind, {
-    this.count = 0,
-    this.reason,
-    this.short = false,
-    this.packages,
-  });
+  const _DeviceStatus(this.text, {this.error = false, this.packages});
 
-  final _DeviceStatusKind kind;
-  final int count;
-  final String? reason;
-
-  /// Whether this status came from the row's test button (short form).
-  final bool short;
+  final String text;
+  final bool error;
   final List<String>? packages;
-
-  bool get error => kind != _DeviceStatusKind.connected;
-
-  String text(AppLocalizations l10n) => switch (kind) {
-    _DeviceStatusKind.connected =>
-      short
-          ? l10n.deviceConnectedCountShort(count)
-          : l10n.deviceConnectedCount(count),
-    _DeviceStatusKind.unreachable =>
-      short
-          ? l10n.deviceUnreachableShort(reason ?? l10n.deviceUnknownError)
-          : l10n.deviceUnreachable(reason ?? l10n.deviceUnknownError),
-    _DeviceStatusKind.invalidEndpoint => l10n.deviceInvalidEndpointStatus,
-  };
 }
 
 class _DevicesSectionState extends State<DevicesSection> {
@@ -577,7 +402,7 @@ class _DevicesSectionState extends State<DevicesSection> {
         builder: (context, setDialogState) => windowDialog(
           context,
           icon: const Icon(Icons.devices_outlined),
-          title: Text(existing == null ? l10n.addDevice : l10n.deviceEdit),
+          title: Text(existing == null ? l10n.addDevice : 'Edit device'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
@@ -595,7 +420,8 @@ class _DevicesSectionState extends State<DevicesSection> {
                 decoration: InputDecoration(
                   labelText: l10n.deviceRpcUrl,
                   hintText: 'tcp://192.168.1.20:7420',
-                  helperText: l10n.deviceAddressHelp,
+                  helperText:
+                      'host:port, tcp://host:port or http(s)://host:port',
                 ),
               ),
               const SizedBox(height: 12),
@@ -603,9 +429,11 @@ class _DevicesSectionState extends State<DevicesSection> {
                 key: AppKeys.deviceTokenField,
                 controller: token,
                 obscureText: true,
-                decoration: InputDecoration(
-                  labelText: l10n.deviceTokenLabel,
-                  helperText: l10n.deviceTokenHelp,
+                decoration: const InputDecoration(
+                  labelText: 'Access token (optional)',
+                  helperText:
+                      'Sent as a bearer token to http(s) endpoints; '
+                      'stored in the Android Keystore.',
                 ),
               ),
               if (dialogStatus != null)
@@ -632,7 +460,9 @@ class _DevicesSectionState extends State<DevicesSection> {
                       final parsed = parseRemoteEndpoint(url.text);
                       if (parsed == null) {
                         setDialogState(() {
-                          dialogStatus = l10n.deviceInvalidAddress;
+                          dialogStatus =
+                              'Enter a valid getter endpoint, '
+                              'for example tcp://192.168.1.20:7420.';
                           dialogError = true;
                         });
                         return;
@@ -650,6 +480,7 @@ class _DevicesSectionState extends State<DevicesSection> {
                       setDialogState(() {
                         testing = false;
                         dialogError = !probe.reachable;
+                        final l10n = AppLocalizations.of(context);
                         dialogStatus = probe.reachable
                             ? l10n.deviceConnectedCount(probe.trackedCount ?? 0)
                             : l10n.deviceUnreachable(
@@ -657,7 +488,7 @@ class _DevicesSectionState extends State<DevicesSection> {
                               );
                       });
                     },
-              child: Text(l10n.deviceTestConnection),
+              child: Text(AppLocalizations.of(context).deviceTestConnection),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context),
@@ -670,8 +501,8 @@ class _DevicesSectionState extends State<DevicesSection> {
                     parseRemoteEndpoint(url.text) == null) {
                   setDialogState(() {
                     dialogStatus = name.text.trim().isEmpty
-                        ? l10n.deviceNameRequired
-                        : l10n.deviceInvalidAddress;
+                        ? AppLocalizations.of(context).deviceNameRequired
+                        : AppLocalizations.of(context).deviceInvalidAddress;
                     dialogError = true;
                   });
                   return;
@@ -685,7 +516,7 @@ class _DevicesSectionState extends State<DevicesSection> {
                   ),
                 );
               },
-              child: Text(existing == null ? l10n.add : l10n.save),
+              child: Text(existing == null ? l10n.add : 'Save'),
             ),
           ],
         ),
@@ -717,9 +548,9 @@ class _DevicesSectionState extends State<DevicesSection> {
     if (client == null) {
       setState(() {
         _testing.remove(id);
-        _status[id] = const _DeviceStatus(
-          _DeviceStatusKind.invalidEndpoint,
-          short: true,
+        _status[id] = _DeviceStatus(
+          AppLocalizations.of(context).deviceInvalidEndpointStatus,
+          error: true,
         );
       });
       return;
@@ -743,15 +574,17 @@ class _DevicesSectionState extends State<DevicesSection> {
       _testing.remove(id);
       _status[id] = probe.reachable
           ? _DeviceStatus(
-              _DeviceStatusKind.connected,
-              count: probe.trackedCount ?? 0,
-              short: true,
+              AppLocalizations.of(
+                context,
+              ).deviceConnectedCountShort(probe.trackedCount ?? 0),
               packages: packages,
             )
           : _DeviceStatus(
-              _DeviceStatusKind.unreachable,
-              reason: probe.message,
-              short: true,
+              AppLocalizations.of(context).deviceUnreachableShort(
+                probe.message ??
+                    AppLocalizations.of(context).deviceUnknownError,
+              ),
+              error: true,
             );
     });
   }
@@ -775,8 +608,7 @@ class _DevicesSectionState extends State<DevicesSection> {
           width: 420,
           child: packages == null
               ? Text(
-                  status?.text(AppLocalizations.of(context)) ??
-                      AppLocalizations.of(context).deviceNotTested,
+                  status?.text ?? AppLocalizations.of(context).deviceNotTested,
                 )
               : packages.isEmpty
               ? Text(AppLocalizations.of(context).deviceNoPackages)
@@ -791,7 +623,7 @@ class _DevicesSectionState extends State<DevicesSection> {
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context).close),
+            child: const Text('Close'),
           ),
         ],
       ),
@@ -833,7 +665,7 @@ class _DevicesSectionState extends State<DevicesSection> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(horizontal: 16),
               child: Card(
                 clipBehavior: Clip.antiAlias,
                 child: Column(
@@ -868,7 +700,7 @@ class _DevicesSectionState extends State<DevicesSection> {
                               )
                             else if (_status[e.device.id] != null)
                               Text(
-                                _status[e.device.id]!.text(l10n),
+                                _status[e.device.id]!.text,
                                 key: AppKeys.deviceStatus(e.device.id),
                                 style: TextStyle(
                                   color: _status[e.device.id]!.error
@@ -881,7 +713,7 @@ class _DevicesSectionState extends State<DevicesSection> {
                                 children: <Widget>[
                                   IconButton(
                                     key: AppKeys.deviceTest(e.device.id),
-                                    tooltip: l10n.deviceTestConnection,
+                                    tooltip: 'Test connection',
                                     icon: const Icon(Icons.wifi_tethering),
                                     onPressed: _testing.contains(e.device.id)
                                         ? null
@@ -904,13 +736,11 @@ class _DevicesSectionState extends State<DevicesSection> {
                                               e.device.id,
                                             ),
                                             value: 'edit',
-                                            child: Text(l10n.deviceEditAction),
+                                            child: const Text('Edit'),
                                           ),
-                                          PopupMenuItem<String>(
+                                          const PopupMenuItem<String>(
                                             value: 'view',
-                                            child: Text(
-                                              l10n.deviceViewPackages,
-                                            ),
+                                            child: Text('View packages'),
                                           ),
                                           PopupMenuItem<String>(
                                             key: AppKeys.deviceRemove(

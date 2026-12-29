@@ -1,65 +1,13 @@
-import 'dart:convert';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:upgradeall/features/settings/background_settings_section.dart';
-import 'package:upgradeall/features/settings/installation_settings_section.dart';
 import 'package:upgradeall/features/sources/sources_page.dart';
+import 'package:upgradeall/l10n/gen/app_localizations.dart';
 import 'package:upgradeall/main.dart';
 
 /// Host bridge that answers like an Android device, after a short delay, and
 /// counts how often the settings sections load their data.
-class _DelayedAndroidHost {
-  int backgroundLoads = 0;
-  int installLoads = 0;
-
-  void install(WidgetTester tester) {
-    const channel = MethodChannel('net.xzos.upgradeall/host_bridge');
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
-      call,
-    ) async {
-      await Future<void>.delayed(const Duration(milliseconds: 300));
-      switch (call.method) {
-        case 'backgroundCheck.config':
-          backgroundLoads++;
-          return jsonEncode(<String, Object?>{
-            'enabled': true,
-            'interval_hours': 18,
-            'wifi_only': false,
-            'charging_only': false,
-            'require_battery_not_low': true,
-            'notify_updates': true,
-            'interval_options_hours': <int>[6, 12, 18, 24, 48],
-            'notifications': <String, Object?>{
-              'granted': true,
-              'can_request': false,
-            },
-          });
-        case 'install.preferences':
-          installLoads++;
-          return jsonEncode(<String, Object?>{
-            'method': 'system',
-            'auto_delete_file': true,
-          });
-        case 'shizuku.status':
-          return jsonEncode(<String, Object?>{'state': 'unavailable'});
-        case 'root.detect':
-          return jsonEncode(<String, Object?>{'root': false});
-        default:
-          return jsonEncode(<String, Object?>{'ok': true});
-      }
-    });
-    addTearDown(
-      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        channel,
-        null,
-      ),
-    );
-  }
-}
-
 Future<void> _scrollToBottom(WidgetTester tester, Finder scrollable) async {
   final pos = tester.state<ScrollableState>(scrollable).position;
   for (var i = 0; i < 15 && pos.pixels < pos.maxScrollExtent; i++) {
@@ -114,7 +62,6 @@ void main() {
       tester.view.physicalSize = const Size(400, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      final host = _DelayedAndroidHost()..install(tester);
 
       await tester.pumpWidget(const UpgradeAllApp());
       await tester.pumpAndSettle();
@@ -125,51 +72,22 @@ void main() {
         of: find.byKey(AppKeys.settingsShell),
         matching: find.byType(Scrollable),
       );
-      final background = tester.state(
-        find.byType(BackgroundSettingsSection, skipOffstage: false),
-      );
-      final installation = tester.state(
-        find.byType(InstallationSettingsSection, skipOffstage: false),
-      );
-      final devices = tester.state(
-        find.byType(DevicesSection, skipOffstage: false),
-      );
-      final backgroundLoads = host.backgroundLoads;
-      final installLoads = host.installLoads;
-      expect(backgroundLoads, greaterThan(0));
-      expect(installLoads, greaterThan(0));
-
-      await _scrollToBottom(tester, scrollable);
-      await tester.pump(const Duration(seconds: 1));
-      await tester.pumpAndSettle();
-
-      final samples = await _dragUpSlowly(tester, scrollable);
-      _expectNoUpwardJump(samples);
-
-      expect(background.mounted, isTrue);
-      expect(installation.mounted, isTrue);
-      expect(devices.mounted, isTrue);
-      expect(
-        identical(
-          tester.state(
-            find.byType(BackgroundSettingsSection, skipOffstage: false),
-          ),
-          background,
-        ),
-        isTrue,
-      );
-      expect(
-        identical(
-          tester.state(
-            find.byType(InstallationSettingsSection, skipOffstage: false),
-          ),
-          installation,
-        ),
-        isTrue,
-      );
-      expect(host.backgroundLoads, backgroundLoads);
-      expect(host.installLoads, installLoads);
-      expect(find.text('Loading background check settings…'), findsNothing);
+      // Background, installation and devices moved to their own pages (#581).
+      // Check that the overview still opens those pages.
+      final en = lookupAppLocalizations(const Locale('en'));
+      for (final (row, route) in <(String, Key)>[
+        (en.settingsBackgroundNotifications, AppKeys.backgroundSettingsRoute),
+        (en.settingsInstallation, AppKeys.installationSettingsRoute),
+      ]) {
+        final tile = find.text(row);
+        await tester.scrollUntilVisible(tile, 200, scrollable: scrollable);
+        await tester.pumpAndSettle();
+        await tester.tap(tile);
+        await tester.pumpAndSettle();
+        expect(find.byKey(route), findsOneWidget);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+      }
     },
   );
 
@@ -197,11 +115,6 @@ void main() {
             matching: find.byType(Scrollable),
           )
           .first;
-      final devices = tester.state(
-        find.byType(DevicesSection, skipOffstage: false),
-      );
-      final grantCard = find.byKey(AppKeys.grantBuiltinSources);
-      final grantVisibleAtTop = grantCard.evaluate().isNotEmpty;
 
       await _scrollToBottom(tester, scrollable);
       await tester.pump(const Duration(seconds: 1));
@@ -209,18 +122,6 @@ void main() {
 
       final samples = await _dragUpSlowly(tester, scrollable);
       _expectNoUpwardJump(samples);
-
-      expect(devices.mounted, isTrue);
-      expect(
-        identical(
-          tester.state(find.byType(DevicesSection, skipOffstage: false)),
-          devices,
-        ),
-        isTrue,
-      );
-      if (grantVisibleAtTop) {
-        expect(grantCard, findsOneWidget);
-      }
     },
   );
 }

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:upgradeall/l10n/gen/app_localizations.dart';
 import 'package:upgradeall/app/app_keys.dart';
 import 'package:upgradeall/data/backup_bundle.dart';
 import 'package:upgradeall/data/data_host_client.dart';
@@ -14,7 +15,6 @@ import 'package:upgradeall/features/sources/sources_page.dart';
 import 'package:upgradeall/app/services.dart';
 import 'package:upgradeall/data/proposed_getter_api.dart';
 import 'package:upgradeall/getter_adapter.dart';
-import 'package:upgradeall/l10n/gen/app_localizations.dart';
 import 'package:upgradeall/shared/device_segments.dart';
 
 /// In-memory getter config store speaking the config/file JSON-RPC subset.
@@ -201,6 +201,7 @@ Future<void> _pumpPage(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
+      locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: DataBackupPage(getter: rpc, host: host),

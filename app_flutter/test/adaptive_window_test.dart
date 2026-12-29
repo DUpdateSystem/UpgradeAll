@@ -32,11 +32,10 @@ Future<void> _tap(WidgetTester tester, Key key) =>
 Future<void> _tapFinder(WidgetTester tester, Finder target) async {
   if (target.evaluate().isEmpty) {
     final list = find.byWidgetPredicate(
-      (widget) => widget is ListView && widget.scrollDirection == Axis.vertical,
+      (widget) =>
+          widget is Scrollable && widget.axisDirection == AxisDirection.down,
     );
-    final scrollable = find
-        .descendant(of: list, matching: find.byType(Scrollable))
-        .first;
+    final scrollable = list.first;
     await tester.scrollUntilVisible(target, 64, scrollable: scrollable);
   }
   await Scrollable.ensureVisible(tester.element(target), alignment: 0.5);
@@ -197,6 +196,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await _tap(tester, AppKeys.sourcesPermissionsRow);
     await _tap(tester, AppKeys.grantBuiltinSources);
     await _tap(tester, AppKeys.cancelGrant);
     expect(find.byKey(AppKeys.grantConfirmSheet), findsNothing);
@@ -279,11 +279,16 @@ void main() {
         expect(find.byKey(AppKeys.downloadsRoute), findsOneWidget);
         await _tap(tester, AppKeys.taskAction('task-1', 'cancel'));
         await menu(AppKeys.openRepositories);
+        await _tap(tester, AppKeys.sourcesDevicesRow);
         await _tapFinder(tester, find.widgetWithText(TextButton, '添加设备'));
         expect(find.byKey(AppKeys.deviceNameField), findsOneWidget);
         await _tap(tester, AppKeys.deviceDialogSave);
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
+        if (find.byKey(AppKeys.devicesRoute).evaluate().isNotEmpty) {
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+        }
         await menu(AppKeys.openSettings);
         await _tap(tester, AppKeys.dynamicColorSwitch);
         expect(settings.useDynamicColor, isFalse);
@@ -292,7 +297,10 @@ void main() {
           tester,
           find.widgetWithText(SimpleDialogOption, '简体中文'),
         );
+        await _tap(tester, AppKeys.settingsInstallationRow);
         await _tap(tester, AppKeys.autoDeleteStagedSwitch);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
         await menu(AppKeys.openAddPackage);

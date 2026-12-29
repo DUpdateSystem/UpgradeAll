@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/gen/app_localizations.dart';
+
 import '../../app/app_keys.dart';
 import '../../data/backup_bundle.dart';
 import '../../data/data_host_client.dart';
 import '../../data/getter_rpc.dart';
-import '../../l10n/gen/app_localizations.dart';
 import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';

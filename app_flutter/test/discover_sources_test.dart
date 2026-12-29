@@ -496,23 +496,34 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    // Compact overview: one row per provider.
+    final izzyRow = find.byKey(AppKeys.providerSetupRow('izzyondroid'));
+    final lspRow = find.byKey(AppKeys.providerSetupRow('lsposed'));
+    expect(izzyRow, findsOneWidget);
+    expect(lspRow, findsOneWidget);
+    expect(
+      find.descendant(of: izzyRow, matching: find.text('IzzyOnDroid')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: lspRow, matching: find.text('LSPosed')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: izzyRow,
+        matching: find.text('2 permissions pending'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(AppKeys.providerSetupCard('izzyondroid')), findsNothing);
+
+    // Drill down into the IzzyOnDroid detail page.
+    await tester.tap(izzyRow);
+    await tester.pumpAndSettle();
     final izzy = find.byKey(AppKeys.providerSetupCard('izzyondroid'));
-    final lsp = find.byKey(AppKeys.providerSetupCard('lsposed'));
-    await tester.scrollUntilVisible(
-      izzy,
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    expect(find.byKey(AppKeys.providerDetailRoute), findsOneWidget);
     expect(izzy, findsOneWidget);
-    expect(lsp, findsOneWidget);
-    expect(
-      find.descendant(of: izzy, matching: find.text('IzzyOnDroid')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: lsp, matching: find.text('LSPosed')),
-      findsOneWidget,
-    );
     expect(
       find.descendant(of: izzy, matching: find.text('check_updates')),
       findsOneWidget,
@@ -521,10 +532,13 @@ void main() {
       find.byKey(AppKeys.providerSetupPermissions('izzyondroid')),
       findsOneWidget,
     );
-    expect(
-      find.descendant(of: izzy, matching: find.text('2 permissions pending')),
-      findsOneWidget,
-    );
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(lspRow);
+    await tester.pumpAndSettle();
+    final lsp = find.byKey(AppKeys.providerSetupCard('lsposed'));
+    expect(lsp, findsOneWidget);
     expect(
       find.descendant(of: lsp, matching: find.text('Permissions granted')),
       findsOneWidget,

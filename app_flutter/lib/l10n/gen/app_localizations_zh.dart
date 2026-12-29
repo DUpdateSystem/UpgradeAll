@@ -82,7 +82,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get freeNetworkPermission => '联网权限';
+  String get freeNetworkPermission => '允许应用脚本联网';
 
   @override
   String get autoSelected => '由“全部更新”自动勾选';
@@ -1498,12 +1498,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String autogenOwnerLabel(String forge) {
-    return '$forge owner';
+    return '$forge 所有者';
   }
 
   @override
   String autogenRepositoryLabel(String forge) {
-    return '$forge repository';
+    return '$forge 仓库';
   }
 
   @override
@@ -1554,15 +1554,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get autogenApplyAction => '应用';
-
-  @override
-  String get setupReviewPermissions => '查看权限';
-
-  @override
-  String get backupTitle => '备份与恢复';
-
-  @override
-  String get backupEntryBody => '把设置和已追踪的应用保存到文件或 WebDAV 服务器，或从备份中恢复';
 
   @override
   String get backgroundSection => '后台检查与通知';
@@ -2839,4 +2830,116 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diagnosticCopyDetails => '复制详细信息';
+
+  @override
+  String get setupReviewPermissions => '查看权限';
+
+  @override
+  String get backupTitle => '备份与恢复';
+
+  @override
+  String get backupEntryBody => '把设置和已追踪的应用保存到文件或 WebDAV 服务器，或从备份中恢复';
+
+  @override
+  String get permissionsTitle => '权限管理';
+
+  @override
+  String permissionsSummaryPending(int count) {
+    return '$count 项待授权';
+  }
+
+  @override
+  String permissionsSummaryAllGranted(int count) {
+    return '已授权 $count 项';
+  }
+
+  @override
+  String get permissionsSummaryNone => '没有需要授权的项目';
+
+  @override
+  String get permissionsIntro => '来源和应用脚本在联网或运行前会先征求你的同意，只允许你信任的项目。';
+
+  @override
+  String get permissionsScriptsSection => '应用脚本';
+
+  @override
+  String get permissionsSourcesSection => '来源';
+
+  @override
+  String get permissionAllowNetworkBody => '允许应用内的更新脚本访问互联网。未允许时，这些应用无法检查新版本。';
+
+  @override
+  String permissionConnectHost(String host) {
+    return '连接 $host';
+  }
+
+  @override
+  String permissionUseSource(String name) {
+    return '使用 $name 来源';
+  }
+
+  @override
+  String permissionInstallPackage(String package) {
+    return '安装 $package';
+  }
+
+  @override
+  String get permissionHookPostsync => '同步后运行脚本';
+
+  @override
+  String get permissionHookRepoPostsync => '同步后运行仓库脚本';
+
+  @override
+  String permissionBridge(String name) {
+    return '使用 $name 连接';
+  }
+
+  @override
+  String get permissionGrantAction => '允许';
+
+  @override
+  String get permissionsEmpty => '目前没有请求任何权限。';
+
+  @override
+  String devicesCount(int count) {
+    return '$count 台设备';
+  }
+
+  @override
+  String get settingsBackgroundNotifications => '后台检查与通知';
+
+  @override
+  String get settingsInstallation => '安装方式';
+
+  @override
+  String backgroundSummaryEvery(String state, int hours) {
+    return '$state · 每 $hours 小时';
+  }
+
+  @override
+  String get backgroundSummaryOn => '已开启';
+
+  @override
+  String get backgroundSummaryOff => '已关闭';
+
+  @override
+  String get backgroundSummaryAndroidOnly => '仅 Android 可用';
+
+  @override
+  String get installerSystemName => '系统安装器';
+
+  @override
+  String get installerShizukuName => 'Shizuku 安装器';
+
+  @override
+  String get installerRootName => 'Root 权限安装';
+
+  @override
+  String get permissionBannerTapHint => '点按以允许';
+
+  @override
+  String get permissionBannerGranted => '已允许联网';
+
+  @override
+  String get permissionBannerManage => '点按以管理权限';
 }

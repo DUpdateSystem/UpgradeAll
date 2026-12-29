@@ -152,7 +152,7 @@ void main() {
       await tester.tap(authorize);
       await tester.pumpAndSettle();
       expect(find.byKey(AppKeys.grantConfirmSheet), findsOneWidget);
-      expect(find.text('联网权限'), findsOneWidget);
+      expect(find.text('允许应用脚本联网'), findsOneWidget);
 
       // Declining grants nothing.
       await tester.tap(find.byKey(AppKeys.cancelGrant));

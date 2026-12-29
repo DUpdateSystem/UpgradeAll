@@ -45,7 +45,7 @@
       }
     }
   },
-  "freeNetworkPermission": "Internet access",
+  "freeNetworkPermission": "Internet access for app scripts",
   "autoSelected": "Auto-selected by Update all",
   "checking": "Checking…",
   "queued": "Queued",
@@ -914,16 +914,6 @@
   "autogenTargetRepository": "Target repository: {repo}",
   "@autogenTargetRepository": {"placeholders": {"repo": {"type": "String"}}},
   "autogenApplyAction": "Apply",
-  "@setupPermissionsPending": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "setupReviewPermissions": "Review permissions",
-  "backupTitle": "Backup & restore",
-  "backupEntryBody": "Save your settings and tracked apps to a file or a WebDAV server, or restore them",
   "backgroundSection": "Background & notifications",
   "backgroundLoading": "Loading background check settings…",
   "backgroundAndroidOnly": "Periodic background checks and notifications are available on Android.",
@@ -1634,5 +1624,46 @@
   "diagNotCheckedYet": "Not checked yet",
   "summaryNoTrackedApps": "No apps tracked yet",
   "diagnosticDetails": "Details",
-  "diagnosticCopyDetails": "Copy details"
+  "diagnosticCopyDetails": "Copy details",
+  "@setupPermissionsPending": {"placeholders": {"count": {"type": "int"}}},
+  "setupReviewPermissions": "Review permissions",
+  "backupTitle": "Backup & restore",
+  "backupEntryBody": "Save your settings and tracked apps to a file or a WebDAV server, or restore them",
+  "permissionsTitle": "Permissions",
+  "permissionsSummaryPending": "{count} waiting for your approval",
+  "@permissionsSummaryPending": {"placeholders": {"count": {"type": "int"}}},
+  "permissionsSummaryAllGranted": "All {count} allowed",
+  "@permissionsSummaryAllGranted": {"placeholders": {"count": {"type": "int"}}},
+  "permissionsSummaryNone": "Nothing needs approval",
+  "permissionsIntro": "Sources and app scripts ask before they use the network or run. Allow only what you trust.",
+  "permissionsScriptsSection": "App scripts",
+  "permissionsSourcesSection": "Sources",
+  "permissionAllowNetworkBody": "Lets the update scripts inside apps reach the internet. Without it, those apps cannot check for new versions.",
+  "permissionConnectHost": "Connect to {host}",
+  "@permissionConnectHost": {"placeholders": {"host": {"type": "String"}}},
+  "permissionUseSource": "Use the {name} source",
+  "@permissionUseSource": {"placeholders": {"name": {"type": "String"}}},
+  "permissionInstallPackage": "Install {package}",
+  "@permissionInstallPackage": {"placeholders": {"package": {"type": "String"}}},
+  "permissionHookPostsync": "Run scripts after syncing",
+  "permissionHookRepoPostsync": "Run repository scripts after syncing",
+  "permissionBridge": "Use the {name} connection",
+  "@permissionBridge": {"placeholders": {"name": {"type": "String"}}},
+  "permissionGrantAction": "Allow",
+  "permissionsEmpty": "No permissions have been requested.",
+  "devicesCount": "{count} devices",
+  "@devicesCount": {"placeholders": {"count": {"type": "int"}}},
+  "settingsBackgroundNotifications": "Background checks & notifications",
+  "settingsInstallation": "Installation",
+  "backgroundSummaryEvery": "{state} · every {hours} h",
+  "@backgroundSummaryEvery": {"placeholders": {"state": {"type": "String"}, "hours": {"type": "int"}}},
+  "backgroundSummaryOn": "On",
+  "backgroundSummaryOff": "Off",
+  "backgroundSummaryAndroidOnly": "Available on Android",
+  "installerSystemName": "System installer",
+  "installerShizukuName": "Shizuku",
+  "installerRootName": "Root",
+  "permissionBannerTapHint": "Tap to allow",
+  "permissionBannerGranted": "Internet access allowed",
+  "permissionBannerManage": "Tap to manage permissions"
 }
