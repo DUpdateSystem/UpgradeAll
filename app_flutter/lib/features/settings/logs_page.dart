@@ -10,6 +10,7 @@ import '../../data/getter_rpc.dart';
 import '../../data/runtime_logs_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets.dart';
+import '../../shared/window_size.dart';
 
 /// Maximum entries kept on screen; older ones are dropped from the view only.
 const int _maxVisibleEntries = 2000;
@@ -292,14 +293,16 @@ class _LogsPageState extends State<LogsPage> {
               ]
             : null,
       ),
-      body: !available
-          ? StateView(
-              icon: Icons.receipt_long_outlined,
-              textKey: AppKeys.logsEmpty,
-              title: l10n.logsEmpty,
-              body: l10n.logsUnavailable,
-            )
-          : _buildBody(context, l10n),
+      body: SafeSystemInsets(
+        child: !available
+            ? StateView(
+                icon: Icons.receipt_long_outlined,
+                textKey: AppKeys.logsEmpty,
+                title: l10n.logsEmpty,
+                body: l10n.logsUnavailable,
+              )
+            : _buildBody(context, l10n),
+      ),
     );
   }
 

@@ -7,6 +7,36 @@
 
 #include "flutter/generated_plugin_registrant.h"
 
+// Lets Dart match the GTK header bar / window decorations to the in-app
+// theme, including when it differs from the desktop theme. The decorations
+// stay the platform's own (GTK header bar or the window manager title bar).
+static void window_chrome_method_call_cb(FlMethodChannel* channel,
+                                         FlMethodCall* method_call,
+                                         gpointer user_data) {
+  const gchar* method = fl_method_call_get_name(method_call);
+  if (g_strcmp0(method, "setDark") == 0) {
+    FlMethodResponse* response = nullptr;
+    GtkSettings* settings = gtk_settings_get_default();
+    FlValue* args = fl_method_call_get_args(method_call);
+    if (settings != nullptr && args != nullptr &&
+        fl_value_get_type(args) == FL_VALUE_TYPE_BOOL) {
+      g_object_set(settings, "gtk-application-prefer-dark-theme",
+                   fl_value_get_bool(args) ? TRUE : FALSE, nullptr);
+      response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+    } else {
+      response = FL_METHOD_RESPONSE(fl_method_error_response_new(
+          "bad_args", "Expected a bool", nullptr));
+    }
+    fl_method_call_respond(method_call, response, nullptr);
+    g_object_unref(response);
+    (void)channel;
+    return;
+  }
+  g_autoptr(FlMethodResponse) response =
+      FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
+  fl_method_call_respond(method_call, response, nullptr);
+}
+
 struct _MyApplication {
   GtkApplication parent_instance;
   char** dart_entrypoint_arguments;
@@ -58,6 +88,13 @@ static void my_application_activate(GApplication* application) {
   gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
+
+  g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
+  FlMethodChannel* chrome_channel = fl_method_channel_new(
+      fl_engine_get_binary_messenger(fl_view_get_engine(view)),
+      "net.xzos.upgradeall/window_chrome", FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(
+      chrome_channel, window_chrome_method_call_cb, nullptr, nullptr);
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }

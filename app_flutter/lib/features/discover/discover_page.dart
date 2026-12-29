@@ -10,6 +10,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets.dart';
 import '../config/config_widgets.dart';
 import '../package_detail/package_detail_page.dart';
+import '../../shared/window_size.dart';
 
 /// Fixed chip order; chips for other categories found in repositories follow.
 const List<String> kDiscoverCategoryOrder = <String>[
@@ -261,7 +262,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
           ),
         ],
       ),
-      body: _buildBody(context),
+      body: SafeSystemInsets(child: _buildBody(context)),
     );
   }
 

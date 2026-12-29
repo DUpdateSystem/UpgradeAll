@@ -398,3 +398,19 @@ class ReadableWidth extends StatelessWidget {
     );
   }
 }
+
+/// Title style for top-level destinations (Updates / Library / Tasks /
+/// Sources).
+///
+/// Material Design 3 gives a medium top app bar a headlineMedium (28sp)
+/// title, which is what the Updates page uses through SliverAppBar.medium.
+/// The other top-level pages use a standard AppBar whose default titleLarge
+/// (22sp) looked smaller than the Updates title, so they share this style to
+/// keep one clear hierarchy: page title (28sp) > card / list item titles
+/// (titleMedium, 16sp) > section headers (titleSmall, 14sp).
+TextStyle? topLevelTitleTextStyle(BuildContext context) {
+  final theme = Theme.of(context);
+  return theme.textTheme.headlineMedium?.copyWith(
+    color: theme.colorScheme.onSurface,
+  );
+}

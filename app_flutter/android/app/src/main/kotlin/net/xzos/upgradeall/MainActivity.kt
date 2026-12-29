@@ -1,9 +1,13 @@
 package net.xzos.upgradeall
 
 import android.app.Activity
+import android.os.Build
+import android.os.Bundle
+import android.view.WindowManager
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
+import androidx.core.view.WindowCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -34,6 +38,24 @@ class MainActivity : FlutterActivity() {
     private var pendingPlayWebLoginResult: MethodChannel.Result? = null
     @Volatile
     private var bridgeInitialized = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // Draw edge to edge behind transparent system bars on every supported
+        // Android version (API 35+ enforces this anyway). Without it the
+        // status bar / camera cutout area can stay an opaque black strip.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode =
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                    } else {
+                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                    }
+            }
+        }
+        super.onCreate(savedInstanceState)
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)

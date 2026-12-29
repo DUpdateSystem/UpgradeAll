@@ -1,4 +1,23 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// Transparent, edge-to-edge system bars whose icons contrast with [brightness].
+SystemUiOverlayStyle systemOverlayStyleFor(Brightness brightness) {
+  final dark = brightness == Brightness.dark;
+  return SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+    // iOS: brightness of the background behind the status bar.
+    statusBarBrightness: brightness,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarDividerColor: Colors.transparent,
+    systemNavigationBarIconBrightness: dark
+        ? Brightness.light
+        : Brightness.dark,
+    systemNavigationBarContrastEnforced: false,
+    systemStatusBarContrastEnforced: false,
+  );
+}
 
 /// Fallback seed when Material You / wallpaper colors are unavailable.
 /// Matches the historical UpgradeAll primary (#007EE9).
@@ -18,6 +37,7 @@ ThemeData buildUpgradeAllTheme({
     visualDensity: VisualDensity.standard,
     appBarTheme: AppBarTheme(
       centerTitle: false,
+      systemOverlayStyle: systemOverlayStyleFor(brightness),
       backgroundColor: scheme.surface,
       foregroundColor: scheme.onSurface,
       elevation: 0,

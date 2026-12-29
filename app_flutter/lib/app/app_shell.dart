@@ -62,13 +62,18 @@ class AppShell extends StatelessWidget {
           bottomNavigationBar: !size.usesNavigationBar
               ? null
               : menu
-              ? TextButton.icon(
-                  key: AppKeys.shellNavigation,
-                  onPressed: () => _openMenu(context, destinations, shell),
-                  icon: const Icon(Icons.menu),
-                  label: Text(
-                    destinations[selected].label,
-                    overflow: TextOverflow.ellipsis,
+              ? SafeArea(
+                  // The menu button is not a NavigationBar, so it does not
+                  // inset itself; keep it above the system navigation bar.
+                  top: false,
+                  child: TextButton.icon(
+                    key: AppKeys.shellNavigation,
+                    onPressed: () => _openMenu(context, destinations, shell),
+                    icon: const Icon(Icons.menu),
+                    label: Text(
+                      destinations[selected].label,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 )
               : NavigationBar(
@@ -87,7 +92,16 @@ class AppShell extends StatelessWidget {
                       ),
                   ],
                 ),
+          // The top inset is left to the pages so their app bars paint behind
+          // the status bar. In menu mode Library, Tasks and Sources have no
+          // app bar, so the shell keeps their content below the status bar.
+          // Side and bottom insets are left to the rail and the pages, so
+          // their surfaces paint behind side navigation bars and cutouts.
           body: SafeArea(
+            top: menu && shell.current != ShellDestination.updates,
+            left: false,
+            right: false,
+            bottom: false,
             child: Row(
               children: <Widget>[
                 if (!size.usesNavigationBar)
@@ -163,40 +177,45 @@ class AppShell extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     showDialog<void>(
       context: context,
+      // Let the dialog surface reach behind the transparent system bars;
+      // its content is inset instead.
+      useSafeArea: false,
       builder: (dialog) => Dialog.fullscreen(
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (i, d) in destinations.indexed)
+        child: SafeArea(
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, d) in destinations.indexed)
+                  TextButton.icon(
+                    key: d.key,
+                    icon: i == shell.current.index ? d.selectedIcon : d.icon,
+                    label: Text(d.label),
+                    onPressed: () {
+                      Navigator.pop(dialog);
+                      shell.select(ShellDestination.values[i]);
+                    },
+                  ),
                 TextButton.icon(
-                  key: d.key,
-                  icon: i == shell.current.index ? d.selectedIcon : d.icon,
-                  label: Text(d.label),
+                  key: AppKeys.openAddPackage,
+                  icon: const Icon(Icons.add),
+                  label: Text(l10n.addPackage),
                   onPressed: () {
                     Navigator.pop(dialog);
-                    shell.select(ShellDestination.values[i]);
+                    openAddPackage(context);
                   },
                 ),
-              TextButton.icon(
-                key: AppKeys.openAddPackage,
-                icon: const Icon(Icons.add),
-                label: Text(l10n.addPackage),
-                onPressed: () {
-                  Navigator.pop(dialog);
-                  openAddPackage(context);
-                },
-              ),
-              TextButton.icon(
-                key: AppKeys.openSettings,
-                icon: const Icon(Icons.settings_outlined),
-                label: Text(l10n.settings),
-                onPressed: () {
-                  Navigator.pop(dialog);
-                  openSettings(context);
-                },
-              ),
-            ],
+                TextButton.icon(
+                  key: AppKeys.openSettings,
+                  icon: const Icon(Icons.settings_outlined),
+                  label: Text(l10n.settings),
+                  onPressed: () {
+                    Navigator.pop(dialog);
+                    openSettings(context);
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),

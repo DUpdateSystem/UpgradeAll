@@ -15,6 +15,7 @@ import '../../shared/download_speed_estimator.dart';
 import '../../shared/expressive_progress.dart';
 import '../../shared/package_display.dart';
 import '../../shared/package_platform.dart';
+import '../../shared/permission_required.dart';
 import '../../shared/update_eligibility.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
@@ -90,6 +91,14 @@ class _UpdatesPageState extends State<UpdatesPage> {
     if (!mounted) return;
     _selection.beginManualUpdate(<String>[for (final app in apps) app.id]);
     await _startUpdates(apps);
+  }
+
+  /// Explicitly authorize the permissions that block attention packages.
+  ///
+  /// Shows the same ADR-0015 confirmation sheet as Sources; nothing is
+  /// granted unless the user confirms. Updates refresh after granting.
+  Future<void> _authorizeMissing(List<PendingGrant> lines) async {
+    await authorizeMissingPermissions(context, lines);
   }
 
   Future<void> _startUpdates(List<AppSummary> apps) async {
@@ -219,182 +228,187 @@ class _UpdatesPageState extends State<UpdatesPage> {
             );
             return Scaffold(
               key: AppKeys.homeRoute,
-              body: CustomScrollView(
-                slivers: <Widget>[
-                  if (selecting)
-                    SliverAppBar(
-                      key: AppKeys.selectionBar,
-                      leading: IconButton(
-                        key: AppKeys.cancelSelection,
-                        tooltip: l10n.cancelSelection,
-                        icon: const Icon(Icons.close),
-                        onPressed: _selection.exit,
-                      ),
-                      title: menu
-                          ? null
-                          : Text(
-                              _selection.mode == SelectionMode.updateAll
-                                  ? l10n.updateAll
-                                  : l10n.selectedCount(manualCount),
-                            ),
-                      actions: <Widget>[
-                        if (manual && !menu)
-                          TextButton(
-                            onPressed: selectAll,
-                            child: Text(l10n.selectAll),
-                          ),
-                        if (manual && menu)
-                          IconButton(
-                            tooltip: l10n.selectAll,
-                            onPressed: selectAll,
-                            icon: const Icon(Icons.select_all),
-                          ),
-                      ],
-                    )
-                  else if (menu)
-                    SliverAppBar(actions: actions)
-                  else
-                    SliverAppBar.medium(
-                      title: Text(l10n.navUpdates),
-                      actions: actions,
-                    ),
-                  if (menu && manual)
-                    SliverToBoxAdapter(
-                      child: FilledButton(
-                        key: AppKeys.updateSelected,
-                        onPressed: manualCount == 0 ? null : updateSelected,
-                        child: Text(l10n.updateSelected(manualCount)),
-                      ),
-                    ),
-                  SliverToBoxAdapter(
-                    child: ReadableWidth(
-                      child: _SummaryCard(
-                        updateCount: data?.updateCount ?? 0,
-                        status: snap.hasError
-                            ? l10n.getterUnavailable
-                            : data?.status ?? l10n.loading,
-                        deviceLines: _deviceStatusLines(l10n, apps, segments),
-                        loading: snap.connectionState != ConnectionState.done,
-                        showUpdateAll:
-                            _selection.mode != SelectionMode.updateAll &&
-                            updateAllCount > 0,
-                        onUpdateAll: () {
-                          _selection.beginUpdateAll(<String>[
-                            for (final a in available) a.id,
-                          ]);
-                          _startUpdates(available);
-                        },
-                      ),
-                    ),
-                  ),
-                  if (data != null && data.diagnostics.isNotEmpty)
-                    SliverToBoxAdapter(
-                      child: ReadableWidth(
-                        child: _BannerCard(
-                          icon: Icons.info_outline,
-                          title: l10n.startupDiagnostics,
-                          body: data.diagnostics
-                              .map((d) => d.message)
-                              .join('\n'),
+              body: SafeSystemInsets(
+                child: CustomScrollView(
+                  slivers: <Widget>[
+                    if (selecting)
+                      SliverAppBar(
+                        key: AppKeys.selectionBar,
+                        leading: IconButton(
+                          key: AppKeys.cancelSelection,
+                          tooltip: l10n.cancelSelection,
+                          icon: const Icon(Icons.close),
+                          onPressed: _selection.exit,
                         ),
-                      ),
-                    ),
-                  if (data?.setup.needsPackageSetup ?? false)
-                    SliverToBoxAdapter(
-                      child: ReadableWidth(
-                        child: _BannerCard(
-                          key: AppKeys.openFreshInstallSetup,
-                          icon: Icons.auto_awesome,
-                          title: l10n.setUpInstalledApps,
-                          body: l10n.setUpInstalledAppsBody,
-                          onTap: _openFreshInstallSetup,
-                          emphasized: true,
-                        ),
-                      ),
-                    ),
-                  if (snap.connectionState == ConnectionState.done &&
-                      apps.isEmpty &&
-                      !(data?.setup.needsPackageSetup ?? false))
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: StateView(
-                        key: AppKeys.updatesEmpty,
-                        icon: Icons.inventory_2_outlined,
-                        title: l10n.libraryEmpty,
-                        body: l10n.importLegacyBody,
-                        action: FilledButton.tonalIcon(
-                          onPressed: _openMigration,
-                          icon: const Icon(Icons.move_down),
-                          label: Text(l10n.importLegacy),
-                        ),
-                      ),
-                    ),
-                  SliverToBoxAdapter(
-                    child: ReadableWidth(
-                      child: Column(
-                        key: AppKeys.updatesList,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          ..._section(
-                            l10n.sectionAvailable,
-                            available,
-                            segments,
-                            eligibility,
-                            tasksStore,
-                          ),
-                          ..._section(
-                            l10n.needsPermissions,
-                            permissionGroup,
-                            segments,
-                            eligibility,
-                            tasksStore,
-                            subtitle: l10n.needsPermissionsBody,
-                            trailing: TextButton(
-                              key: AppKeys.authorizeAndUpdate,
-                              onPressed: () => _authorizeAndUpdate(
-                                permissionGroup,
-                                eligibility,
+                        title: menu
+                            ? null
+                            : Text(
+                                _selection.mode == SelectionMode.updateAll
+                                    ? l10n.updateAll
+                                    : l10n.selectedCount(manualCount),
                               ),
-                              child: Text(l10n.authorizeAndUpdate),
+                        actions: <Widget>[
+                          if (manual && !menu)
+                            TextButton(
+                              onPressed: selectAll,
+                              child: Text(l10n.selectAll),
                             ),
-                          ),
-                          ..._section(
-                            l10n.sectionAttention,
-                            attention,
-                            segments,
-                            eligibility,
-                            tasksStore,
-                          ),
-                          ..._section(
-                            l10n.sectionPinned,
-                            pinned,
-                            segments,
-                            eligibility,
-                            tasksStore,
-                          ),
-                          if (upToDate.isNotEmpty)
-                            ExpansionTile(
-                              shape: const Border(),
-                              collapsedShape: const Border(),
-                              title: Text(l10n.showUpToDate(upToDate.length)),
-                              children: _rows(
-                                upToDate,
-                                segments,
-                                eligibility,
-                                tasksStore,
-                              ),
+                          if (manual && menu)
+                            IconButton(
+                              tooltip: l10n.selectAll,
+                              onPressed: selectAll,
+                              icon: const Icon(Icons.select_all),
                             ),
-                          SizedBox(
-                            key: AppKeys.listBottomSpacer,
-                            height: manual && !menu
-                                ? 88
-                                : listBottomPaddingForFab(context),
-                          ),
                         ],
+                      )
+                    else if (menu)
+                      SliverAppBar(actions: actions)
+                    else
+                      SliverAppBar.medium(
+                        title: Text(l10n.navUpdates),
+                        actions: actions,
+                      ),
+                    if (menu && manual)
+                      SliverToBoxAdapter(
+                        child: FilledButton(
+                          key: AppKeys.updateSelected,
+                          onPressed: manualCount == 0 ? null : updateSelected,
+                          child: Text(l10n.updateSelected(manualCount)),
+                        ),
+                      ),
+                    SliverToBoxAdapter(
+                      child: ReadableWidth(
+                        child: _SummaryCard(
+                          updateCount: data?.updateCount ?? 0,
+                          attentionCount: attention.length,
+                          status: snap.hasError
+                              ? l10n.getterUnavailable
+                              : data?.status ?? l10n.loading,
+                          deviceLines: _deviceStatusLines(l10n, apps, segments),
+                          loading: snap.connectionState != ConnectionState.done,
+                          showUpdateAll:
+                              _selection.mode != SelectionMode.updateAll &&
+                              updateAllCount > 0,
+                          onUpdateAll: () {
+                            _selection.beginUpdateAll(<String>[
+                              for (final a in available) a.id,
+                            ]);
+                            _startUpdates(available);
+                          },
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                    if (data != null && data.diagnostics.isNotEmpty)
+                      SliverToBoxAdapter(
+                        child: ReadableWidth(
+                          child: _BannerCard(
+                            icon: Icons.info_outline,
+                            title: l10n.startupDiagnostics,
+                            body: data.diagnostics
+                                .map((d) => d.message)
+                                .join('\n'),
+                          ),
+                        ),
+                      ),
+                    if (data?.setup.needsPackageSetup ?? false)
+                      SliverToBoxAdapter(
+                        child: ReadableWidth(
+                          child: _BannerCard(
+                            key: AppKeys.openFreshInstallSetup,
+                            icon: Icons.auto_awesome,
+                            title: l10n.setUpInstalledApps,
+                            body: l10n.setUpInstalledAppsBody,
+                            onTap: _openFreshInstallSetup,
+                            emphasized: true,
+                          ),
+                        ),
+                      ),
+                    if (snap.connectionState == ConnectionState.done &&
+                        apps.isEmpty &&
+                        !(data?.setup.needsPackageSetup ?? false))
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: StateView(
+                          key: AppKeys.updatesEmpty,
+                          icon: Icons.inventory_2_outlined,
+                          title: l10n.libraryEmpty,
+                          body: l10n.importLegacyBody,
+                          action: FilledButton.tonalIcon(
+                            onPressed: _openMigration,
+                            icon: const Icon(Icons.move_down),
+                            label: Text(l10n.importLegacy),
+                          ),
+                        ),
+                      ),
+                    SliverToBoxAdapter(
+                      child: ReadableWidth(
+                        child: Column(
+                          key: AppKeys.updatesList,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            ..._section(
+                              l10n.sectionAvailable,
+                              available,
+                              segments,
+                              eligibility,
+                              tasksStore,
+                            ),
+                            ..._section(
+                              l10n.needsPermissions,
+                              permissionGroup,
+                              segments,
+                              eligibility,
+                              tasksStore,
+                              subtitle: l10n.needsPermissionsBody,
+                              trailing: TextButton(
+                                key: AppKeys.authorizeAndUpdate,
+                                onPressed: () => _authorizeAndUpdate(
+                                  permissionGroup,
+                                  eligibility,
+                                ),
+                                child: Text(l10n.authorizeAndUpdate),
+                              ),
+                            ),
+                            ..._section(
+                              l10n.sectionAttention,
+                              attention,
+                              segments,
+                              eligibility,
+                              tasksStore,
+                              trailing: _attentionAuthorizeAction(attention),
+                              onAuthorize: _authorizeMissing,
+                            ),
+                            ..._section(
+                              l10n.sectionPinned,
+                              pinned,
+                              segments,
+                              eligibility,
+                              tasksStore,
+                            ),
+                            if (upToDate.isNotEmpty)
+                              ExpansionTile(
+                                shape: const Border(),
+                                collapsedShape: const Border(),
+                                title: Text(l10n.showUpToDate(upToDate.length)),
+                                children: _rows(
+                                  upToDate,
+                                  segments,
+                                  eligibility,
+                                  tasksStore,
+                                ),
+                              ),
+                            SizedBox(
+                              key: AppKeys.listBottomSpacer,
+                              height: manual && !menu
+                                  ? 88
+                                  : listBottomPaddingForFab(context),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               floatingActionButton: manual && !menu
                   ? FloatingActionButton.extended(
@@ -446,6 +460,34 @@ class _UpdatesPageState extends State<UpdatesPage> {
     return lines;
   }
 
+  /// Union of missing permissions across attention packages, as grant lines.
+  static List<PendingGrant> attentionGrants(List<AppSummary> attention) {
+    final lines = <PendingGrant>[];
+    final seen = <String>{};
+    for (final app in attention) {
+      final ids = permissionRequiredIdsOfApp(app);
+      if (ids == null) continue;
+      for (final line in pendingGrantsForPermissionIds(
+        ids,
+        sectionId: app.id,
+        sectionTitle: app.name,
+      )) {
+        if (seen.add(line.permissionId)) lines.add(line);
+      }
+    }
+    return lines;
+  }
+
+  Widget? _attentionAuthorizeAction(List<AppSummary> attention) {
+    final lines = attentionGrants(attention);
+    if (lines.isEmpty) return null;
+    return TextButton(
+      key: AppKeys.authorizeAttention,
+      onPressed: () => _authorizeMissing(lines),
+      child: Text(AppLocalizations.of(context).authorizeAttention),
+    );
+  }
+
   List<Widget> _section(
     String title,
     List<AppSummary> apps,
@@ -454,11 +496,18 @@ class _UpdatesPageState extends State<UpdatesPage> {
     RuntimeTasksStore tasksStore, {
     String? subtitle,
     Widget? trailing,
+    Future<void> Function(List<PendingGrant> lines)? onAuthorize,
   }) {
     if (apps.isEmpty) return const <Widget>[];
     return <Widget>[
       SectionHeader(title, subtitle: subtitle, trailing: trailing),
-      ..._rows(apps, segments, eligibility, tasksStore),
+      ..._rows(
+        apps,
+        segments,
+        eligibility,
+        tasksStore,
+        onAuthorize: onAuthorize,
+      ),
     ];
   }
 
@@ -468,8 +517,9 @@ class _UpdatesPageState extends State<UpdatesPage> {
     List<AppSummary> apps,
     SegmentContext segments,
     UpdateEligibilityIndex eligibility,
-    RuntimeTasksStore tasksStore,
-  ) {
+    RuntimeTasksStore tasksStore, {
+    Future<void> Function(List<PendingGrant> lines)? onAuthorize,
+  }) {
     final deviceSegments = groupByDevice(apps, segments);
     final widgets = <Widget>[];
     for (final segment in deviceSegments) {
@@ -485,6 +535,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
             task: tasksStore.taskForPackage(app.id),
             speed: tasksStore.speedForPackage(app.id),
             platformTag: segments.platformOf(app),
+            onAuthorize: onAuthorize,
           ),
         );
       }
@@ -496,6 +547,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
 class _SummaryCard extends StatelessWidget {
   const _SummaryCard({
     required this.updateCount,
+    this.attentionCount = 0,
     required this.status,
     required this.loading,
     required this.showUpdateAll,
@@ -507,6 +559,9 @@ class _SummaryCard extends StatelessWidget {
   /// title gets a "· N devices" suffix.
 
   final int updateCount;
+
+  /// Packages listed under "Needs attention".
+  final int attentionCount;
   final String status;
   final bool loading;
   final bool showUpdateAll;
@@ -520,8 +575,13 @@ class _SummaryCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final narrow = narrowWindow(context);
     final hasUpdates = updateCount > 0;
+    // No updates, but some packages could not be checked or need a grant:
+    // never claim everything is up to date.
+    final needsIntervention = !hasUpdates && !loading && attentionCount > 0;
     final onContainer = hasUpdates
         ? scheme.onPrimaryContainer
+        : needsIntervention
+        ? scheme.onTertiaryContainer
         : scheme.onSurfaceVariant;
     return Padding(
       padding: narrow
@@ -529,7 +589,11 @@ class _SummaryCard extends StatelessWidget {
           : const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Card(
         key: AppKeys.updateSummary,
-        color: hasUpdates ? scheme.primaryContainer : scheme.surfaceContainer,
+        color: hasUpdates
+            ? scheme.primaryContainer
+            : needsIntervention
+            ? scheme.tertiaryContainer
+            : scheme.surfaceContainer,
         child: Padding(
           padding: EdgeInsets.all(narrow ? 8 : 20),
           child: Column(
@@ -541,6 +605,8 @@ class _SummaryCard extends StatelessWidget {
                     Icon(
                       hasUpdates
                           ? Icons.system_update
+                          : needsIntervention
+                          ? Icons.report_problem_outlined
                           : Icons.verified_outlined,
                       size: 32,
                       color: onContainer,
@@ -549,7 +615,9 @@ class _SummaryCard extends StatelessWidget {
                   ],
                   Expanded(
                     child: Text(
-                      deviceLines.isEmpty
+                      needsIntervention
+                          ? l10n.summaryNeedsIntervention
+                          : deviceLines.isEmpty
                           ? l10n.updatesAvailable(updateCount)
                           : '${l10n.updatesAvailable(updateCount)} · '
                                 '${l10n.deviceCount(deviceLines.length)}',
@@ -573,7 +641,14 @@ class _SummaryCard extends StatelessWidget {
                       ),
                     ),
                   Flexible(
-                    child: deviceLines.isEmpty
+                    child: needsIntervention && deviceLines.isEmpty
+                        ? Text(
+                            l10n.summaryNeedsAttentionBody(attentionCount),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: onContainer,
+                            ),
+                          )
+                        : deviceLines.isEmpty
                         ? Text(
                             status,
                             style: theme.textTheme.bodyMedium?.copyWith(

@@ -50,8 +50,19 @@ class _AdaptiveWindowState extends State<AdaptiveWindow> {
     final media = MediaQuery.of(context);
     final size = media.size;
     final bounds = Offset.zero & size;
-    var safe = media.padding.deflateRect(bounds);
+    // Edge to edge on every side: the navigator fills the window, so each
+    // page's own background, app bar and navigation bar paint behind the
+    // transparent system bars. System-bar and cutout insets stay in
+    // MediaQuery; pages keep their interactive content inside them with
+    // AppBar / NavigationBar / SafeArea (see [SafeSystemInsets]). Reserving
+    // those insets here used to leave strips around the app that showed the
+    // black window background, or a flat fill that would seam against a
+    // future custom background.
+    // Only physical obstructions (round watch faces, hinges, folds) carve
+    // out the window.
+    var safe = bounds;
     if (_round) {
+      safe = media.padding.deflateRect(bounds);
       // The corners of this square lie on the physical circle.
       final side = size.shortestSide / math.sqrt2;
       safe = safe.intersect(
@@ -65,7 +76,7 @@ class _AdaptiveWindowState extends State<AdaptiveWindow> {
     final pane = panes.reduce(
       (a, b) => a.width * a.height >= b.width * b.height ? a : b,
     );
-    return Padding(
+    final content = Padding(
       padding: EdgeInsets.fromLTRB(
         pane.left,
         pane.top,
@@ -77,7 +88,28 @@ class _AdaptiveWindowState extends State<AdaptiveWindow> {
         child: widget.child,
       ),
     );
+    // Nothing is painted behind the reserved obstruction area: a fill there
+    // would be a fixed color, and the area is outside the visible circle or
+    // covered by the hinge.
+    return content;
   }
+}
+
+/// Keeps [child] (interactive page content) clear of the system bars, display
+/// cutouts and side navigation bars, while the page's own background keeps
+/// painting edge to edge behind the transparent bars.
+///
+/// The top inset is left alone by default because an [AppBar] already insets
+/// its content and extends its own surface behind the status bar. Pass
+/// [top] for pages without an app bar.
+class SafeSystemInsets extends StatelessWidget {
+  const SafeSystemInsets({super.key, required this.child, this.top = false});
+
+  final Widget child;
+  final bool top;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(top: top, child: child);
 }
 
 bool narrowWindow(BuildContext context) =>
@@ -105,28 +137,34 @@ Widget windowDialog(
       MediaQuery.sizeOf(context).height -
       MediaQuery.viewInsetsOf(context).bottom;
   if (!narrowWindow(context) && height >= 400) {
-    return AlertDialog(
-      icon: icon,
-      title: title,
-      content: content,
-      scrollable: true,
-      actions: actions,
+    // Callers pass useSafeArea: false so the fullscreen variant can paint
+    // behind the system bars; keep the floating dialog inside them here.
+    return SafeArea(
+      child: AlertDialog(
+        icon: icon,
+        title: title,
+        content: content,
+        scrollable: true,
+        actions: actions,
+      ),
     );
   }
   return Dialog.fullscreen(
-    child: SingleChildScrollView(
-      padding: const EdgeInsets.all(8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          DefaultTextStyle(
-            style: Theme.of(context).textTheme.titleMedium!,
-            child: title,
-          ),
-          const SizedBox(height: 12),
-          content,
-          Wrap(alignment: WrapAlignment.end, children: actions),
-        ],
+    child: SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            DefaultTextStyle(
+              style: Theme.of(context).textTheme.titleMedium!,
+              child: title,
+            ),
+            const SizedBox(height: 12),
+            content,
+            Wrap(alignment: WrapAlignment.end, children: actions),
+          ],
+        ),
       ),
     ),
   );
