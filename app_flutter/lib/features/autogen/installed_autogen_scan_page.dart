@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
+import '../../app/services.dart';
+import '../../data/source_permission_grants.dart';
+import '../sources/permission_grant_sheet.dart';
+import 'autogen_skipped_tile.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/user_facing_error.dart';
@@ -27,6 +31,10 @@ class _InstalledAutogenScanPageState extends State<InstalledAutogenScanPage> {
   bool _running = false;
   _AutogenApplyTarget _applyTarget = _AutogenApplyTarget.installed;
 
+  /// Permission ids missing for the last F-Droid catalog refresh, if it
+  /// failed with `getter.permission_required`.
+  List<String> _fdroidMissingPermissions = const <String>[];
+
   Future<void> _refreshDefaultFdroidCatalogCache() async {
     setState(() {
       _running = true;
@@ -34,6 +42,7 @@ class _InstalledAutogenScanPageState extends State<InstalledAutogenScanPage> {
       _fdroidRefresh = null;
       _applyResult = null;
       _error = null;
+      _fdroidMissingPermissions = const <String>[];
     });
     try {
       final refresh = await widget.getter.refreshDefaultFdroidCatalogCache();
@@ -46,6 +55,9 @@ class _InstalledAutogenScanPageState extends State<InstalledAutogenScanPage> {
       if (!mounted) return;
       setState(() {
         _error = error.error;
+        _fdroidMissingPermissions = fdroidRefreshMissingPermissions(
+          error.error,
+        );
         _running = false;
       });
     } catch (error) {
@@ -59,6 +71,32 @@ class _InstalledAutogenScanPageState extends State<InstalledAutogenScanPage> {
         _running = false;
       });
     }
+  }
+
+  Future<void> _grantFdroidRefreshPermissions() async {
+    final ids = _fdroidMissingPermissions;
+    if (ids.isEmpty) return;
+    final lines = <PendingGrant>[
+      for (final id in ids)
+        PendingGrant(
+          sectionId: 'fdroid',
+          sectionTitle: 'F-Droid',
+          permissionId: id,
+        ),
+    ];
+    final ok = await confirmPermissionGrants(context, lines);
+    if (!ok || !mounted) return;
+    try {
+      await AppServices.of(context).grants.apply(lines);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('$error')));
+      return;
+    }
+    if (!mounted) return;
+    await _refreshDefaultFdroidCatalogCache();
   }
 
   Future<void> _previewInstalledAutogen() {
@@ -233,7 +271,29 @@ class _InstalledAutogenScanPageState extends State<InstalledAutogenScanPage> {
                   l10n.autogenReady,
                 ),
               ),
-            if (_error != null)
+            if (_error != null && _fdroidMissingPermissions.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      key: AppKeys.installedAutogenError,
+                      l10n.fdroidRefreshNeedsPermission,
+                    ),
+                    const SizedBox(height: 8),
+                    FilledButton.tonalIcon(
+                      key: fdroidRefreshGrantKey,
+                      onPressed: _running
+                          ? null
+                          : _grantFdroidRefreshPermissions,
+                      icon: const Icon(Icons.shield_outlined),
+                      label: Text(l10n.grantAll),
+                    ),
+                  ],
+                ),
+              )
+            else if (_error != null)
               Padding(
                 padding: const EdgeInsets.only(top: 16),
                 child: Text(
@@ -335,16 +395,9 @@ class _InstalledAutogenScanPageState extends State<InstalledAutogenScanPage> {
                   itemCount: preview.skipped.length,
                   itemBuilder: (context, index) {
                     final skipped = preview.skipped[index];
-                    return ListTile(
-                      key: AppKeys.autogenSkipRow(skipped.packageId),
-                      title: Text(skipped.packageId),
-                      subtitle: Text(
-                        autogenSkipReason(
-                          l10n,
-                          skipped.reason,
-                          skipped.coveringRepoId,
-                        ),
-                      ),
+                    return AutogenSkippedTile(
+                      skipped: skipped,
+                      getter: widget.getter,
                     );
                   },
                 ),
@@ -434,7 +487,6 @@ class _InstalledAutogenApplyDialog extends StatelessWidget {
                 context,
               ).autogenTargetRepo(preview.targetRepoId),
             ),
-            if (preview.targetRepoPath != null) Text(preview.targetRepoPath!),
             const SizedBox(height: 12),
             Text(AppLocalizations.of(context).autogenPackagesToWrite),
             const SizedBox(height: 8),
@@ -462,4 +514,30 @@ class _InstalledAutogenApplyDialog extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Key of the grant action shown when the F-Droid catalog refresh needs
+/// permissions.
+const Key fdroidRefreshGrantKey = ValueKey<String>(
+  'action.fdroid_refresh_grant_permissions',
+);
+
+/// Permission ids from a `getter.permission_required` refresh error.
+///
+/// The bridge reports code `getter.permission_required` and detail
+/// `getter.permission_required:<id>,<id>`. Returns an empty list for any
+/// other error.
+List<String> fdroidRefreshMissingPermissions(GetterError error) {
+  const prefix = 'getter.permission_required';
+  if (error.code != prefix) return const <String>[];
+  final text = '${error.detail ?? ''} ${error.message}';
+  final start = text.indexOf('$prefix:');
+  if (start < 0) return const <String>[];
+  var rest = text.substring(start + prefix.length + 1).trim();
+  final end = rest.indexOf(RegExp(r'''[\s"']'''));
+  if (end >= 0) rest = rest.substring(0, end);
+  return <String>[
+    for (final id in rest.split(','))
+      if (id.trim().isNotEmpty) id.trim(),
+  ];
 }

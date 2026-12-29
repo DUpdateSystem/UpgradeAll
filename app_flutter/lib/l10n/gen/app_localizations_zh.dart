@@ -1543,22 +1543,20 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String autogenPreviewSummary(int candidates, int skipped) {
-    return '$candidates 个候选，$skipped 个跳过';
+    String _temp0 = intl.Intl.pluralLogic(
+      candidates,
+      locale: localeName,
+      other: '可添加 $candidates 个应用',
+      zero: '没有可添加的新应用',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: ' · $skipped 个未添加',
+      zero: '',
+    );
+    return '$_temp0$_temp1';
   }
-
-  @override
-  String get autogenApply => '应用全部候选';
-
-  @override
-  String get autogenApplyConfirmTitle => '应用生成的软件包？';
-
-  @override
-  String autogenTargetRepository(String repo) {
-    return '目标仓库：$repo';
-  }
-
-  @override
-  String get autogenApplyAction => '应用';
 
   @override
   String get backgroundSection => '后台检查与通知';
@@ -2557,11 +2555,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autogenApplyAll => '全部添加';
 
   @override
-  String autogenApplied(int count) {
-    return '已添加 $count 个应用';
-  }
-
-  @override
   String get autogenGithubSection => '从 GitHub 仓库添加';
 
   @override
@@ -2592,9 +2585,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String autogenTargetRepo(String repo) {
     return '保存到：$repo';
   }
-
-  @override
-  String get autogenPackagesToWrite => '将添加的应用：';
 
   @override
   String get apply => '添加';
@@ -2746,17 +2736,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get autogenSkipDuplicate => '这个应用在列表中重复出现了。';
-
-  @override
-  String autogenSkipCovered(String source) {
-    return '已由$source提供。';
-  }
-
-  @override
-  String get autogenSkipCoveredUnknown => '已由其他来源提供。';
-
-  @override
-  String get autogenSkipOther => '已跳过这个应用。';
 
   @override
   String get discoverInvalidReason => '无法读取这个应用的信息。';
@@ -2972,4 +2951,50 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get discoverSyncFailedUnknown => '仓库同步没有完成，因此没有下载到软件包。请重新同步。';
+
+  @override
+  String get autogenApply => '添加列出的全部应用';
+
+  @override
+  String autogenApplied(int count) {
+    return '已添加 $count 个应用';
+  }
+
+  @override
+  String get autogenApplyConfirmTitle => '应用生成的软件包？';
+
+  @override
+  String autogenTargetRepository(String repo) {
+    return '目标仓库：$repo';
+  }
+
+  @override
+  String get autogenPackagesToWrite => '将写入的软件包：';
+
+  @override
+  String get autogenApplyAction => '应用';
+
+  @override
+  String autogenSkipCovered(String repo) {
+    return '$repo 已提供此应用，可以直接追踪它。';
+  }
+
+  @override
+  String get autogenSkipCoveredUnknown => '其他仓库已提供此应用，可以直接追踪它。';
+
+  @override
+  String get autogenSkipOther => '已跳过';
+
+  @override
+  String get autogenOpenExisting => '打开';
+
+  @override
+  String get autogenTrackFailed => '无法追踪此应用，请重试。';
+
+  @override
+  String get fdroidRefreshNeedsPermission =>
+      '刷新 F-Droid 目录需要允许使用 F-Droid 并连接 f-droid.org。';
+
+  @override
+  String get autogenCandidatesTitle => '可添加的应用';
 }

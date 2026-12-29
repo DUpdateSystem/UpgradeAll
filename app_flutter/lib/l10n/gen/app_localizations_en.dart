@@ -1646,22 +1646,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String autogenPreviewSummary(int candidates, int skipped) {
-    return '$candidates candidates, $skipped skipped';
+    String _temp0 = intl.Intl.pluralLogic(
+      candidates,
+      locale: localeName,
+      other: '$candidates apps to add',
+      one: '1 app to add',
+      zero: 'No new apps to add',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: ' · $skipped not added',
+      zero: '',
+    );
+    return '$_temp0$_temp1';
   }
-
-  @override
-  String get autogenApply => 'Apply all candidates';
-
-  @override
-  String get autogenApplyConfirmTitle => 'Apply generated packages?';
-
-  @override
-  String autogenTargetRepository(String repo) {
-    return 'Target repository: $repo';
-  }
-
-  @override
-  String get autogenApplyAction => 'Apply';
 
   @override
   String get backgroundSection => 'Background & notifications';
@@ -2852,11 +2851,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autogenApplyAll => 'Add all';
 
   @override
-  String autogenApplied(int count) {
-    return 'Added $count apps';
-  }
-
-  @override
   String get autogenGithubSection => 'Generate from a GitHub repository';
 
   @override
@@ -2888,9 +2882,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String autogenTargetRepo(String repo) {
     return 'Saved to: $repo';
   }
-
-  @override
-  String get autogenPackagesToWrite => 'Apps to add:';
 
   @override
   String get apply => 'Add';
@@ -3045,18 +3036,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autogenSkipDuplicate => 'This app was listed more than once.';
-
-  @override
-  String autogenSkipCovered(String source) {
-    return 'Already available from $source.';
-  }
-
-  @override
-  String get autogenSkipCoveredUnknown =>
-      'Already available from another source.';
-
-  @override
-  String get autogenSkipOther => 'This app was skipped.';
 
   @override
   String get discoverInvalidReason =>
@@ -3282,4 +3261,57 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get discoverSyncFailedUnknown =>
       'The repository sync did not finish, so no packages were downloaded. Try syncing again.';
+
+  @override
+  String get autogenApply => 'Add all listed apps';
+
+  @override
+  String autogenApplied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count packages',
+      one: '1 package',
+    );
+    return 'Applied $_temp0';
+  }
+
+  @override
+  String get autogenApplyConfirmTitle => 'Apply generated packages?';
+
+  @override
+  String autogenTargetRepository(String repo) {
+    return 'Target repository: $repo';
+  }
+
+  @override
+  String get autogenPackagesToWrite => 'Packages to write:';
+
+  @override
+  String get autogenApplyAction => 'Apply';
+
+  @override
+  String autogenSkipCovered(String repo) {
+    return 'Already provided by $repo. You can track that app instead.';
+  }
+
+  @override
+  String get autogenSkipCoveredUnknown =>
+      'Already provided by another repository. You can track that app instead.';
+
+  @override
+  String get autogenSkipOther => 'Skipped';
+
+  @override
+  String get autogenOpenExisting => 'Open';
+
+  @override
+  String get autogenTrackFailed => 'Could not track this app. Try again.';
+
+  @override
+  String get fdroidRefreshNeedsPermission =>
+      'Refreshing the F-Droid catalog needs permission to use F-Droid and connect to f-droid.org.';
+
+  @override
+  String get autogenCandidatesTitle => 'Apps you can add';
 }

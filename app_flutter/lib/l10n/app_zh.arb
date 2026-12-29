@@ -745,14 +745,13 @@
   "autogenDisplayNameOptional": "显示名称（可选）",
   "autogenPreview": "预览",
   "autogenInputIncomplete": "owner、repository 和 Android 包名均为必填",
-  "autogenPreviewSummary": "{candidates} 个候选，{skipped} 个跳过",
+  "autogenPreviewSummary": "{candidates, plural, =0{没有可添加的新应用} other{可添加 {candidates} 个应用}}{skipped, plural, =0{} other{ · {skipped} 个未添加}}",
   "@autogenPreviewSummary": {"placeholders": {"candidates": {"type": "int"}, "skipped": {"type": "int"}}},
-  "autogenApply": "应用全部候选",
+  "autogenApply": "添加列出的全部应用",
   "@autogenApplied": {"placeholders": {"count": {"type": "int"}}},
   "autogenApplyConfirmTitle": "应用生成的软件包？",
   "autogenTargetRepository": "目标仓库：{repo}",
   "@autogenTargetRepository": {"placeholders": {"repo": {"type": "String"}}},
-  "autogenApplyAction": "应用",
   "backgroundSection": "后台检查与通知",
   "backgroundLoading": "正在加载后台检查设置…",
   "backgroundAndroidOnly": "定期后台检查和通知仅在 Android 上可用。",
@@ -1074,7 +1073,6 @@
   "autogenFailed": "无法生成应用。",
   "autogenConfirmTitle": "添加生成的应用？",
   "autogenTargetRepo": "保存到：{repo}",
-  "autogenPackagesToWrite": "将添加的应用：",
   "apply": "添加",
   "setupInstalledTitle": "设置已安装的应用",
   "setupPreviewUnavailable": "无法加载已安装应用列表：{error}",
@@ -1120,9 +1118,6 @@
   "hide": "隐藏",
   "errorDetailHidden": "请稍后重试。",
   "autogenSkipDuplicate": "这个应用在列表中重复出现了。",
-  "autogenSkipCovered": "已由{source}提供。",
-  "autogenSkipCoveredUnknown": "已由其他来源提供。",
-  "autogenSkipOther": "已跳过这个应用。",
   "discoverInvalidReason": "无法读取这个应用的信息。",
   "setupCapCheckUpdates": "检查更新",
   "setupCapDownload": "下载",
@@ -1142,13 +1137,6 @@
   "setupModeRoot": "使用 root 权限",
   "setupModeFallback": "备用登录方式",
   "setupPrefDispenserUrl": "共享登录服务地址",
-  "@autogenSkipCovered": {
-    "placeholders": {
-      "source": {
-        "type": "String"
-      }
-    }
-  },
   "autogenSourceCache": "已保存的副本",
   "autogenSourceRefreshed": "刚刚更新",
   "autogenSourceStale": "较早保存的副本",
@@ -1205,5 +1193,15 @@
   "errorNetworkFailed": "无法连接网络。请检查网络后重试。",
   "discoverSyncFailedBanner": "同步 {alias} 失败。{error}",
   "@discoverSyncFailedBanner": {"placeholders": {"alias": {"type": "String"}, "error": {"type": "String"}}},
-  "discoverSyncFailedUnknown": "仓库同步没有完成，因此没有下载到软件包。请重新同步。"
+  "discoverSyncFailedUnknown": "仓库同步没有完成，因此没有下载到软件包。请重新同步。",
+  "autogenPackagesToWrite": "将写入的软件包：",
+  "autogenApplyAction": "应用",
+  "autogenSkipCovered": "{repo} 已提供此应用，可以直接追踪它。",
+  "@autogenSkipCovered": {"placeholders": {"repo": {"type": "String"}}},
+  "autogenSkipCoveredUnknown": "其他仓库已提供此应用，可以直接追踪它。",
+  "autogenSkipOther": "已跳过",
+  "autogenOpenExisting": "打开",
+  "autogenTrackFailed": "无法追踪此应用，请重试。",
+  "fdroidRefreshNeedsPermission": "刷新 F-Droid 目录需要允许使用 F-Droid 并连接 f-droid.org。",
+  "autogenCandidatesTitle": "可添加的应用"
 }

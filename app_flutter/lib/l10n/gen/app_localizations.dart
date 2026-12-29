@@ -2823,32 +2823,8 @@ abstract class AppLocalizations {
   /// No description provided for @autogenPreviewSummary.
   ///
   /// In en, this message translates to:
-  /// **'{candidates} candidates, {skipped} skipped'**
+  /// **'{candidates, plural, =0{No new apps to add} =1{1 app to add} other{{candidates} apps to add}}{skipped, plural, =0{} other{ · {skipped} not added}}'**
   String autogenPreviewSummary(int candidates, int skipped);
-
-  /// No description provided for @autogenApply.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply all candidates'**
-  String get autogenApply;
-
-  /// No description provided for @autogenApplyConfirmTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply generated packages?'**
-  String get autogenApplyConfirmTitle;
-
-  /// No description provided for @autogenTargetRepository.
-  ///
-  /// In en, this message translates to:
-  /// **'Target repository: {repo}'**
-  String autogenTargetRepository(String repo);
-
-  /// No description provided for @autogenApplyAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply'**
-  String get autogenApplyAction;
 
   /// No description provided for @backgroundSection.
   ///
@@ -4710,12 +4686,6 @@ abstract class AppLocalizations {
   /// **'Add all'**
   String get autogenApplyAll;
 
-  /// No description provided for @autogenApplied.
-  ///
-  /// In en, this message translates to:
-  /// **'Added {count} apps'**
-  String autogenApplied(int count);
-
   /// No description provided for @autogenGithubSection.
   ///
   /// In en, this message translates to:
@@ -4775,12 +4745,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved to: {repo}'**
   String autogenTargetRepo(String repo);
-
-  /// No description provided for @autogenPackagesToWrite.
-  ///
-  /// In en, this message translates to:
-  /// **'Apps to add:'**
-  String get autogenPackagesToWrite;
 
   /// No description provided for @apply.
   ///
@@ -5051,24 +5015,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This app was listed more than once.'**
   String get autogenSkipDuplicate;
-
-  /// No description provided for @autogenSkipCovered.
-  ///
-  /// In en, this message translates to:
-  /// **'Already available from {source}.'**
-  String autogenSkipCovered(String source);
-
-  /// No description provided for @autogenSkipCoveredUnknown.
-  ///
-  /// In en, this message translates to:
-  /// **'Already available from another source.'**
-  String get autogenSkipCoveredUnknown;
-
-  /// No description provided for @autogenSkipOther.
-  ///
-  /// In en, this message translates to:
-  /// **'This app was skipped.'**
-  String get autogenSkipOther;
 
   /// No description provided for @discoverInvalidReason.
   ///
@@ -5459,6 +5405,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The repository sync did not finish, so no packages were downloaded. Try syncing again.'**
   String get discoverSyncFailedUnknown;
+
+  /// No description provided for @autogenApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Add all listed apps'**
+  String get autogenApply;
+
+  /// No description provided for @autogenApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied {count, plural, =1{1 package} other{{count} packages}}'**
+  String autogenApplied(int count);
+
+  /// No description provided for @autogenApplyConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply generated packages?'**
+  String get autogenApplyConfirmTitle;
+
+  /// No description provided for @autogenTargetRepository.
+  ///
+  /// In en, this message translates to:
+  /// **'Target repository: {repo}'**
+  String autogenTargetRepository(String repo);
+
+  /// No description provided for @autogenPackagesToWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Packages to write:'**
+  String get autogenPackagesToWrite;
+
+  /// No description provided for @autogenApplyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get autogenApplyAction;
+
+  /// No description provided for @autogenSkipCovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Already provided by {repo}. You can track that app instead.'**
+  String autogenSkipCovered(String repo);
+
+  /// No description provided for @autogenSkipCoveredUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Already provided by another repository. You can track that app instead.'**
+  String get autogenSkipCoveredUnknown;
+
+  /// No description provided for @autogenSkipOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get autogenSkipOther;
+
+  /// No description provided for @autogenOpenExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get autogenOpenExisting;
+
+  /// No description provided for @autogenTrackFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not track this app. Try again.'**
+  String get autogenTrackFailed;
+
+  /// No description provided for @fdroidRefreshNeedsPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshing the F-Droid catalog needs permission to use F-Droid and connect to f-droid.org.'**
+  String get fdroidRefreshNeedsPermission;
+
+  /// No description provided for @autogenCandidatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps you can add'**
+  String get autogenCandidatesTitle;
 }
 
 class _AppLocalizationsDelegate

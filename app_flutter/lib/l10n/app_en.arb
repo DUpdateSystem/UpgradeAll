@@ -909,13 +909,8 @@
   "autogenDisplayNameOptional": "Display name (optional)",
   "autogenPreview": "Preview",
   "autogenInputIncomplete": "Owner, repository, and Android package are required",
-  "autogenPreviewSummary": "{candidates} candidates, {skipped} skipped",
+  "autogenPreviewSummary": "{candidates, plural, =0{No new apps to add} =1{1 app to add} other{{candidates} apps to add}}{skipped, plural, =0{} other{ · {skipped} not added}}",
   "@autogenPreviewSummary": {"placeholders": {"candidates": {"type": "int"}, "skipped": {"type": "int"}}},
-  "autogenApply": "Apply all candidates",
-  "autogenApplyConfirmTitle": "Apply generated packages?",
-  "autogenTargetRepository": "Target repository: {repo}",
-  "@autogenTargetRepository": {"placeholders": {"repo": {"type": "String"}}},
-  "autogenApplyAction": "Apply",
   "backgroundSection": "Background & notifications",
   "backgroundLoading": "Loading background check settings…",
   "backgroundAndroidOnly": "Periodic background checks and notifications are available on Android.",
@@ -1458,14 +1453,6 @@
   "autogenSkipped": "Skipped",
   "autogenDiagnostics": "Problems",
   "autogenApplyAll": "Add all",
-  "autogenApplied": "Added {count} apps",
-  "@autogenApplied": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "autogenGithubSection": "Generate from a GitHub repository",
   "autogenGithubOwner": "GitHub owner",
   "autogenGithubRepo": "GitHub repository",
@@ -1483,7 +1470,6 @@
       }
     }
   },
-  "autogenPackagesToWrite": "Apps to add:",
   "apply": "Add",
   "setupInstalledTitle": "Set up installed apps",
   "setupPreviewUnavailable": "Could not load the list of installed apps: {error}",
@@ -1591,9 +1577,6 @@
   "hide": "Hide",
   "errorDetailHidden": "Please try again.",
   "autogenSkipDuplicate": "This app was listed more than once.",
-  "autogenSkipCovered": "Already available from {source}.",
-  "autogenSkipCoveredUnknown": "Already available from another source.",
-  "autogenSkipOther": "This app was skipped.",
   "discoverInvalidReason": "This app's information could not be read.",
   "setupCapCheckUpdates": "Check for updates",
   "setupCapDownload": "Download",
@@ -1613,13 +1596,6 @@
   "setupModeRoot": "Uses root access",
   "setupModeFallback": "Backup sign-in",
   "setupPrefDispenserUrl": "Shared sign-in service address",
-  "@autogenSkipCovered": {
-    "placeholders": {
-      "source": {
-        "type": "String"
-      }
-    }
-  },
   "autogenSourceCache": "saved copy",
   "autogenSourceRefreshed": "just updated",
   "autogenSourceStale": "older saved copy",
@@ -1676,5 +1652,21 @@
   "errorNetworkFailed": "Could not reach the network. Check the connection and try again.",
   "discoverSyncFailedBanner": "Could not sync {alias}. {error}",
   "@discoverSyncFailedBanner": {"placeholders": {"alias": {"type": "String"}, "error": {"type": "String"}}},
-  "discoverSyncFailedUnknown": "The repository sync did not finish, so no packages were downloaded. Try syncing again."
+  "discoverSyncFailedUnknown": "The repository sync did not finish, so no packages were downloaded. Try syncing again.",
+  "autogenApply": "Add all listed apps",
+  "autogenApplied": "Applied {count, plural, =1{1 package} other{{count} packages}}",
+  "@autogenApplied": {"placeholders": {"count": {"type": "int"}}},
+  "autogenApplyConfirmTitle": "Apply generated packages?",
+  "autogenTargetRepository": "Target repository: {repo}",
+  "@autogenTargetRepository": {"placeholders": {"repo": {"type": "String"}}},
+  "autogenPackagesToWrite": "Packages to write:",
+  "autogenApplyAction": "Apply",
+  "autogenSkipCovered": "Already provided by {repo}. You can track that app instead.",
+  "@autogenSkipCovered": {"placeholders": {"repo": {"type": "String"}}},
+  "autogenSkipCoveredUnknown": "Already provided by another repository. You can track that app instead.",
+  "autogenSkipOther": "Skipped",
+  "autogenOpenExisting": "Open",
+  "autogenTrackFailed": "Could not track this app. Try again.",
+  "fdroidRefreshNeedsPermission": "Refreshing the F-Droid catalog needs permission to use F-Droid and connect to f-droid.org.",
+  "autogenCandidatesTitle": "Apps you can add"
 }
