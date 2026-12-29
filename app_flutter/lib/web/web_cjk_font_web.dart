@@ -30,7 +30,9 @@ String _resolveCjkFontRelPath() {
         final content = (meta as JSObject).getProperty('content'.toJS);
         if (content != null && content.isA<JSString>()) {
           final val = (content as JSString).toDart.trim();
-          if (val.isNotEmpty) return val;
+          // Un-packaged builds (plain `flutter build web`) keep the literal
+          // placeholder; the SPA fallback would answer it with index.html.
+          if (val.isNotEmpty && !val.startsWith('__')) return val;
         }
       }
     }

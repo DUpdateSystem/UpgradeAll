@@ -92,6 +92,78 @@ async function putInActiveCache(req, resp) {
   await cache.put(req, resp);
 }
 
+// CanvasKit fallback font slices (/fonts/noto*/vNN/*.woff2). Slices listed in
+// fonts/fallback-slices.json are self-hosted. Others are fetched on demand from
+// https://fonts.gstatic.cn/s/<slice> and cached, so our own server never gets a
+// request for a missing slice. Mirrors the window.fetch layer in index.html.
+const FALLBACK_FONT_CACHE = 'upgradeall-fallback-fonts-v1';
+const FALLBACK_SLICE_RE = /\/fonts\/((?:noto|roboto)[^/]*\/v\d+\/[^/]+\.(?:woff2?|ttf|otf))$/i;
+const REMOTE_FONT_BASE = 'https://fonts.gstatic.cn/s/';
+let deployedSlicesPromise = null;
+let remoteFontsUnavailable = false;
+
+function fallbackSliceKey(pathname) {
+  const m = pathname.match(FALLBACK_SLICE_RE);
+  return m ? m[1] : null;
+}
+
+function loadDeployedSlices() {
+  if (!deployedSlicesPromise) {
+    deployedSlicesPromise = fetch(new URL('fonts/fallback-slices.json', self.registration.scope).toString(), { cache: 'no-cache' })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((list) => new Set(Array.isArray(list) ? list : []))
+      .catch(() => {
+        deployedSlicesPromise = null;
+        return new Set();
+      });
+  }
+  return deployedSlicesPromise;
+}
+
+async function respondWithFallbackSlice(req, key) {
+  const deployed = await loadDeployedSlices();
+  if (deployed.has(key)) {
+    const cached = await caches.match(req);
+    if (cached) return cached;
+    try {
+      const resp = await fetch(req);
+      if (resp.ok && resp.status === 200) {
+        const copy = resp.clone();
+        await putInActiveCache(req, copy).catch(() => {});
+      }
+      return resp;
+    } catch (_) {
+      return new Response(null, { status: 204 });
+    }
+  }
+  const fontCache = await caches.open(FALLBACK_FONT_CACHE).catch(() => null);
+  if (fontCache) {
+    const hit = await fontCache.match(req.url).catch(() => null);
+    if (hit) return hit;
+  }
+  if (remoteFontsUnavailable || (self.navigator && self.navigator.onLine === false)) {
+    return new Response(null, { status: 204 });
+  }
+  try {
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 8000) : null;
+    const remote = await fetch(REMOTE_FONT_BASE + key, {
+      mode: 'cors',
+      credentials: 'omit',
+      signal: controller ? controller.signal : undefined,
+    });
+    if (timer) clearTimeout(timer);
+    if (!remote.ok) return new Response(null, { status: 204 });
+    if (fontCache) await fontCache.put(req.url, remote.clone()).catch(() => {});
+    return remote;
+  } catch (_) {
+    // Remote font host unreachable: answer locally from now on so offline
+    // reloads never wait on it.
+    remoteFontsUnavailable = true;
+    return new Response(null, { status: 204 });
+  }
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     precacheFromManifest()
@@ -145,6 +217,12 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname === '/rpc' || url.pathname.endsWith('/rpc')) return;
   // Never cache raw compressed sidecar URLs in CacheStorage (IndexedDB manages them).
   if (url.pathname.includes('/_v/')) return;
+
+  const sliceKey = fallbackSliceKey(url.pathname);
+  if (sliceKey !== null) {
+    event.respondWith(respondWithFallbackSlice(req, sliceKey));
+    return;
+  }
 
   const isEntrypoint =
     req.mode === 'navigate' ||
