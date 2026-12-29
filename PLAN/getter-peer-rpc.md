@@ -19,6 +19,7 @@
 - [x] Exercise separate origin, relay and target databases. Check local subscriptions, grant revisions, relay clearing, expiry and explicit resend with lost or delayed target receipts. Use synthetic inputs only.
 - [x] Import old RPC addresses once as unavailable `id: null` seed records. Support local `peer add <host:port> --force` and UPA save, edit and remove without dialing.
 - [x] In virtual time, drive immediate and deferred contact, 30-second offline retries and bounded same-stream heartbeat. Drop overdue attempts and ignore late replies.
+- [x] Share local pairing permission presets between Getter CLI and UPA. Start with inventory, cache, forwarding and control selected. Keep an explicit empty set. Allow a per-attempt `--permission` list or editable checkboxes. Neither a preset nor an address grants access.
 - [ ] Default add starts real pairing. On failure to reach the peer, report the error and offer `--force` without saving. Retry known offline peers every 30 seconds while active. Use heartbeats on existing sessions, separate from reconciliation.
 - [ ] On a later peer connection, start pairing automatically and prompt for confirmation. Support QR or fingerprint checks in UPA, and QR display or text checks in Getter CLI. Do not trust an address or UUID.
 - [ ] Measure UI latency, traffic, recovery and stale data under real packet loss, separately and combined with delay and throttling.

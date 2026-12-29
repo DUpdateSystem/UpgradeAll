@@ -120,6 +120,11 @@ An ordinary add reports that limitation without saving or inferring that the dev
 The pending device stays visible for editing or removal. It does not supply packages or accept actions.
 Import existing RPC entries automatically as pending seeds, without importing tokens or trust.
 
+**Settings → Devices → Default pairing permissions** sets the initial choices for future pairings.
+All four start checked. Saving no selections must keep them all unchecked. Ordinary add displays
+the selection again for this attempt only. Cancel returns to the address form. **Save for later**
+skips the permission dialog. No choice grants access or changes an existing pairing.
+
 **Planned, after secure sessions are enabled:** Add starts pairing. If the device is offline,
 show an error and offer **Save for later** without saving automatically.
 While Getter runs, it retries known offline nodes every 30 seconds. When a pending node becomes
