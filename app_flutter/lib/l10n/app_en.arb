@@ -1743,5 +1743,7 @@
   "webdavSaveFailed": "Could not save the WebDAV settings.",
   "webSignInUnreachable": "Could not reach the server. Check that it is running and try again.",
   "autogenPasteUrlBody": "Fill in the form from a GitHub or GitLab link",
-  "addPackageUnknownBody": "Check the link, or add the app another way below."
+  "addPackageUnknownBody": "Check the link, or add the app another way below.",
+  "backupConfirmOtherPermission": "Other permission",
+  "readyToInstall": "Ready to install"
 }

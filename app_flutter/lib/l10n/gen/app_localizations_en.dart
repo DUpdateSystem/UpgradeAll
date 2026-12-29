@@ -3622,4 +3622,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get addPackageUnknownBody =>
       'Check the link, or add the app another way below.';
+
+  @override
+  String get backupConfirmOtherPermission => 'Other permission';
+
+  @override
+  String get readyToInstall => 'Ready to install';
 }

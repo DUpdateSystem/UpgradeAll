@@ -150,13 +150,16 @@ class _LibraryPageState extends State<LibraryPage> {
                           // the detail pane.
                           child: Scaffold(
                             appBar: _listAppBar(context),
-                            body: _buildList(
+                            body: _pullToRefresh(
                               context,
-                              visible,
-                              segments,
-                              platforms,
-                              split,
-                              apps,
+                              _buildList(
+                                context,
+                                visible,
+                                segments,
+                                platforms,
+                                split,
+                                apps,
+                              ),
                             ),
                           ),
                         ),
@@ -208,13 +211,16 @@ class _LibraryPageState extends State<LibraryPage> {
                               app: selected,
                             ),
                           )
-                        : _buildList(
+                        : _pullToRefresh(
                             context,
-                            visible,
-                            segments,
-                            platforms,
-                            split,
-                            apps,
+                            _buildList(
+                              context,
+                              visible,
+                              segments,
+                              platforms,
+                              split,
+                              apps,
+                            ),
                           ),
                   ),
                 ),
@@ -233,6 +239,23 @@ class _LibraryPageState extends State<LibraryPage> {
   );
 
   /// Loading and error states keep the page title and its actions.
+  /// Pull down to reload the tracked apps from getter (for example after a
+  /// backup restore), instead of only re-showing the in-memory snapshot.
+  Widget _pullToRefresh(BuildContext context, Widget child) {
+    final shell = ShellScope.read(context);
+    return RefreshIndicator(
+      onRefresh: () async {
+        shell.reloadSnapshot();
+        try {
+          await shell.snapshot;
+        } catch (_) {
+          // The page shows the load error itself.
+        }
+      },
+      child: child,
+    );
+  }
+
   Widget _stateScaffold(BuildContext context, Widget body) => Scaffold(
     key: AppKeys.appsRoute,
     appBar: usesNavigationMenu(context) ? null : _listAppBar(context),
@@ -325,6 +348,7 @@ class _LibraryPageState extends State<LibraryPage> {
         ? _buildMagiskList(context, visible, segments, allApps, split, prefix)
         : ListView(
             key: AppKeys.appsList,
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.only(bottom: listBottomPaddingForFab(context)),
             children: [
               ...prefix,
@@ -444,6 +468,7 @@ class _LibraryPageState extends State<LibraryPage> {
         ];
         return ListView(
           key: AppKeys.appsList,
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.only(bottom: listBottomPaddingForFab(context)),
           children: children,
         );

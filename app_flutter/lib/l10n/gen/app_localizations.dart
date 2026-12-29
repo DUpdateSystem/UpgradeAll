@@ -5945,6 +5945,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check the link, or add the app another way below.'**
   String get addPackageUnknownBody;
+
+  /// No description provided for @backupConfirmOtherPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Other permission'**
+  String get backupConfirmOtherPermission;
+
+  /// No description provided for @readyToInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to install'**
+  String get readyToInstall;
 }
 
 class _AppLocalizationsDelegate

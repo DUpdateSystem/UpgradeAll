@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/gen/app_localizations.dart';
 
 import '../../app/app_keys.dart';
+import '../../app/services.dart';
+import '../../data/source_permission_grants.dart';
 import '../../data/backup_bundle.dart';
 import '../../data/data_host_client.dart';
 import '../../data/getter_rpc.dart';
@@ -313,7 +315,14 @@ class _DataBackupPageState extends State<DataBackupPage> {
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 4),
-                    Text(inspection.permissions.map((p) => '• $p').join('\n')),
+                    Text(
+                      inspection.permissions
+                          .map(
+                            (p) =>
+                                '• ${backupPermissionLabel(p, AppLocalizations.of(context))}',
+                          )
+                          .join('\n'),
+                    ),
                     CheckboxListTile(
                       contentPadding: EdgeInsets.zero,
                       controlAffinity: ListTileControlAffinity.leading,
@@ -378,6 +387,21 @@ class _DataBackupPageState extends State<DataBackupPage> {
       restorePermissions: decision.restorePermissions,
     );
     if (!mounted) return;
+    if (report.restored.isNotEmpty) {
+      // The tracked apps, repositories and permission grants on disk changed:
+      // reload them from getter so Updates, Library and Sources show the
+      // restored data right away instead of the stale in-memory snapshot.
+      ShellScope.maybeRead(context)?.reloadSnapshot();
+      final grants = AppServices.maybeOf(context)?.grants;
+      if (grants != null && grants.hasRpc) {
+        try {
+          await grants.refresh();
+        } catch (_) {
+          // Best effort; the snapshot reload above already ran.
+        }
+        if (!mounted) return;
+      }
+    }
     if (report.ok) {
       _setStatus(backupRestoreStatus(AppLocalizations.of(context), report));
     } else {
@@ -743,4 +767,18 @@ class _FieldPair extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Localized, human-readable label for a permission ID listed in a backup's
+/// restore confirmation. Never shows the raw identifier.
+String backupPermissionLabel(String permissionId, AppLocalizations l10n) {
+  final label = permissionDisplayName(permissionId, l10n);
+  if (label != permissionId) return label;
+  if (permissionId.startsWith('script:')) {
+    final parts = permissionId.split(':');
+    if (parts.length >= 2 && parts[1].isNotEmpty) {
+      return l10n.permissionUseSource(parts[1].split('/').last);
+    }
+  }
+  return l10n.backupConfirmOtherPermission;
 }

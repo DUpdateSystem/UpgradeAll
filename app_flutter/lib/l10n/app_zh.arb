@@ -1284,5 +1284,7 @@
   "webSignInUnreachable": "无法连接服务器，请确认它正在运行后重试。",
   "autogenPasteUrlBody": "用 GitHub 或 GitLab 链接自动填写表单",
   "addPackageUnknownBody": "请检查链接，或用下面的其他方式添加。",
-  "@backupConfirmBody": {"placeholders": {"source": {"type": "String"}, "count": {"type": "int"}, "created": {"type": "String"}}}
+  "@backupConfirmBody": {"placeholders": {"source": {"type": "String"}, "count": {"type": "int"}, "created": {"type": "String"}}},
+  "backupConfirmOtherPermission": "其他权限",
+  "readyToInstall": "待安装"
 }

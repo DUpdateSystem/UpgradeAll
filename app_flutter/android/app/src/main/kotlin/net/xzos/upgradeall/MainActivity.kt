@@ -55,6 +55,44 @@ class MainActivity : FlutterActivity() {
             }
         }
         super.onCreate(savedInstanceState)
+        applySystemBarAppearance()
+    }
+
+    /**
+     * Whether the Flutter UI is currently dark. Null until Dart reports it;
+     * before that the system (launch theme) night mode decides.
+     */
+    private var systemBarsDark: Boolean? = null
+
+    /**
+     * Status / navigation bar icons must contrast with the app surface:
+     * light icons on the dark theme, dark icons on the light theme. The
+     * launch theme sets this for the system night mode, and Dart reports the
+     * effective in-app theme (which the user can override) once it runs.
+     */
+    private fun applySystemBarAppearance() {
+        val dark = systemBarsDark
+            ?: ((resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES)
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        controller.isAppearanceLightStatusBars = !dark
+        controller.isAppearanceLightNavigationBars = !dark
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        // Returning from another activity (file picker, installer, settings)
+        // can restore the theme defaults; re-apply the app's appearance.
+        if (hasFocus) applySystemBarAppearance()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        applySystemBarAppearance()
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -73,6 +111,16 @@ class MainActivity : FlutterActivity() {
         MethodChannel(messenger, "net.xzos.upgradeall/window").setMethodCallHandler { call, result ->
             when (call.method) {
                 "isScreenRound" -> result.success(resources.configuration.isScreenRound)
+                "setSystemBarsDark" -> {
+                    val dark = call.arguments as? Boolean
+                    if (dark == null) {
+                        result.error("window.invalid_argument", "setSystemBarsDark expects a bool", null)
+                    } else {
+                        systemBarsDark = dark
+                        applySystemBarAppearance()
+                        result.success(null)
+                    }
+                }
                 else -> result.notImplemented()
             }
         }

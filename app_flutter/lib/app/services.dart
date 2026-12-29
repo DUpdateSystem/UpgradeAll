@@ -39,6 +39,11 @@ class AppServices extends InheritedWidget {
     return services!;
   }
 
+  /// Like [of], or null when there is no [AppServices] above [context]
+  /// (for example a page pumped on its own in a test).
+  static AppServices? maybeOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<AppServices>();
+
   @override
   bool updateShouldNotify(AppServices oldWidget) =>
       getter != oldWidget.getter ||

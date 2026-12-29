@@ -449,8 +449,13 @@ class _PackageDetailViewState extends State<PackageDetailView> {
         final speed = activeTask != null
             ? tasksStore.speedForTask(activeTask.taskId)
             : null;
+        // Keep the end of the page scrollable above the system navigation
+        // bar even if an ancestor consumed the MediaQuery bottom padding.
+        final bottomInset =
+            View.of(context).viewPadding.bottom /
+            View.of(context).devicePixelRatio;
         return ListView(
-          padding: const EdgeInsets.fromLTRB(0, 8, 0, 32),
+          padding: EdgeInsets.fromLTRB(0, 8, 0, 32 + bottomInset),
           children: <Widget>[
             if (widget.onBack != null)
               Align(
@@ -615,7 +620,11 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                     children: <Widget>[
                       _VersionCell(
                         label: l10n.installedLabel,
-                        value: displayVersion(app.installedVersion, l10n),
+                        value:
+                            app.updateStatus == 'not_installed' &&
+                                app.installedVersion == null
+                            ? l10n.statusNotInstalled
+                            : displayVersion(app.installedVersion, l10n),
                       ),
                       Icon(Icons.arrow_forward, color: scheme.outline),
                       _VersionCell(
@@ -720,7 +729,11 @@ class _ActiveTaskCard extends StatelessWidget {
                 children: <Widget>[
                   Expanded(
                     child: Text(
-                      taskVisualPhaseLabel(visualPhase, l10n),
+                      // This card has no install action, so do not ask the
+                      // user to "Confirm install" here.
+                      visualPhase == TaskVisualPhase.waitingUser
+                          ? l10n.readyToInstall
+                          : taskVisualPhaseLabel(visualPhase, l10n),
                       style: theme.textTheme.titleSmall?.copyWith(
                         color: scheme.onSurface,
                       ),

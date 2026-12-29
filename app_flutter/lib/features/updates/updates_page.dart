@@ -46,6 +46,15 @@ class _UpdatesPageState extends State<UpdatesPage> {
   final UpdateSelectionController _selection = UpdateSelectionController();
   bool _webChecking = false;
 
+  Future<void> _pullToRefresh(ShellController shell) async {
+    shell.reloadSnapshot();
+    try {
+      await shell.snapshot;
+    } catch (_) {
+      // The page shows the load error itself.
+    }
+  }
+
   Future<void> _checkAllOnWeb(List<AppSummary> apps) async {
     if (_webChecking) return;
     if (apps.isEmpty) {
@@ -313,326 +322,342 @@ class _UpdatesPageState extends State<UpdatesPage> {
               child: Scaffold(
                 key: AppKeys.homeRoute,
                 body: SafeSystemInsets(
-                  child: CustomScrollView(
-                    slivers: <Widget>[
-                      if (menu)
-                        SliverAppBar(
-                          key: selecting ? AppKeys.selectionBar : null,
-                          leading: selecting
-                              ? IconButton(
-                                  key: AppKeys.cancelSelection,
-                                  tooltip: l10n.cancelSelection,
-                                  icon: const Icon(Icons.close),
-                                  onPressed: _selection.exit,
-                                )
-                              : null,
-                          actions: selecting
-                              ? <Widget>[
-                                  if (manual)
-                                    IconButton(
-                                      tooltip: l10n.selectAll,
-                                      onPressed: selectAll,
-                                      icon: const Icon(Icons.select_all),
-                                    ),
-                                ]
-                              : actions,
-                        )
-                      else if (selecting)
-                        SliverPageAppBar(
-                          key: AppKeys.selectionBar,
-                          leading: IconButton(
-                            key: AppKeys.cancelSelection,
-                            tooltip: l10n.cancelSelection,
-                            icon: const Icon(Icons.close),
-                            onPressed: _selection.exit,
-                          ),
-                          title: _selection.mode == SelectionMode.updateAll
-                              ? l10n.updateAll
-                              : l10n.selectedCount(manualCount),
-                          actions: <Widget>[
-                            if (manual)
-                              TextButton(
-                                onPressed: selectAll,
-                                child: Text(l10n.selectAll),
-                              ),
-                            const SizedBox(width: 4),
-                          ],
-                        )
-                      else
-                        SliverPageAppBar(
-                          title: l10n.navUpdates,
-                          actions: actions,
-                        ),
-                      if (menu && manual)
-                        SliverToBoxAdapter(
-                          child: FilledButton(
-                            key: AppKeys.updateSelected,
-                            onPressed: manualCount == 0 ? null : updateSelected,
-                            child: Text(l10n.updateSelected(manualCount)),
-                          ),
-                        ),
-                      SliverToBoxAdapter(
-                        child: ReadableWidth(
-                          child: _SummaryCard(
-                            updateCount: data?.updateCount ?? 0,
-                            attentionCount: attention.length,
-                            notInstalledCount: notInstalled.length,
-                            unknownCount: unknown.length,
-                            unknownDevicesWithoutApps: segments.devices
-                                .where(
-                                  (d) =>
-                                      segments.unknownStatusDevices.contains(
-                                        d.id,
-                                      ) &&
-                                      !apps.any(
-                                        (a) => segments.deviceIdOf(a) == d.id,
+                  // Pull down to reload the tracked apps from getter (for
+                  // example after a backup restore).
+                  child: RefreshIndicator(
+                    onRefresh: () => _pullToRefresh(shell),
+                    child: CustomScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      slivers: <Widget>[
+                        if (menu)
+                          SliverAppBar(
+                            key: selecting ? AppKeys.selectionBar : null,
+                            leading: selecting
+                                ? IconButton(
+                                    key: AppKeys.cancelSelection,
+                                    tooltip: l10n.cancelSelection,
+                                    icon: const Icon(Icons.close),
+                                    onPressed: _selection.exit,
+                                  )
+                                : null,
+                            actions: selecting
+                                ? <Widget>[
+                                    if (manual)
+                                      IconButton(
+                                        tooltip: l10n.selectAll,
+                                        onPressed: selectAll,
+                                        icon: const Icon(Icons.select_all),
                                       ),
-                                )
-                                .length,
-                            trackedCount: data == null ? null : apps.length,
-                            hasUncheckedApps: notChecked.isNotEmpty,
-                            status: snap.hasError
-                                ? l10n.getterUnavailable
-                                : data?.status ?? l10n.loading,
-                            deviceLines: _deviceStatusLines(
-                              l10n,
-                              apps,
-                              segments,
+                                  ]
+                                : actions,
+                          )
+                        else if (selecting)
+                          SliverPageAppBar(
+                            key: AppKeys.selectionBar,
+                            leading: IconButton(
+                              key: AppKeys.cancelSelection,
+                              tooltip: l10n.cancelSelection,
+                              icon: const Icon(Icons.close),
+                              onPressed: _selection.exit,
                             ),
-                            loading:
-                                snap.connectionState != ConnectionState.done,
-                            showUpdateAll:
-                                !kIsWeb &&
-                                _selection.mode != SelectionMode.updateAll &&
-                                updateAllCount > 0,
-                            onUpdateAll: () {
-                              _selection.beginUpdateAll(<String>[
-                                for (final a in available) a.id,
-                              ]);
-                              _startUpdates(available);
-                            },
+                            title: _selection.mode == SelectionMode.updateAll
+                                ? l10n.updateAll
+                                : l10n.selectedCount(manualCount),
+                            actions: <Widget>[
+                              if (manual)
+                                TextButton(
+                                  onPressed: selectAll,
+                                  child: Text(l10n.selectAll),
+                                ),
+                              const SizedBox(width: 4),
+                            ],
+                          )
+                        else
+                          SliverPageAppBar(
+                            title: l10n.navUpdates,
+                            actions: actions,
                           ),
-                        ),
-                      ),
-                      if (showEmpty)
+                        if (menu && manual)
+                          SliverToBoxAdapter(
+                            child: FilledButton(
+                              key: AppKeys.updateSelected,
+                              onPressed: manualCount == 0
+                                  ? null
+                                  : updateSelected,
+                              child: Text(l10n.updateSelected(manualCount)),
+                            ),
+                          ),
                         SliverToBoxAdapter(
                           child: ReadableWidth(
-                            child: Padding(
-                              key: AppKeys.updatesEmpty,
-                              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                              child: Column(
-                                children: <Widget>[
-                                  Text(
-                                    l10n.libraryEmpty,
-                                    textAlign: TextAlign.center,
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.titleMedium,
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    kIsWeb
-                                        ? l10n.discoverEmptyBody
-                                        : l10n.importLegacyBody,
-                                    textAlign: TextAlign.center,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyMedium
-                                        ?.copyWith(
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.onSurfaceVariant,
+                            child: _SummaryCard(
+                              updateCount: data?.updateCount ?? 0,
+                              attentionCount: attention.length,
+                              notInstalledCount: notInstalled.length,
+                              unknownCount: unknown.length,
+                              unknownDevicesWithoutApps: segments.devices
+                                  .where(
+                                    (d) =>
+                                        segments.unknownStatusDevices.contains(
+                                          d.id,
+                                        ) &&
+                                        !apps.any(
+                                          (a) => segments.deviceIdOf(a) == d.id,
                                         ),
-                                  ),
-                                  const SizedBox(height: 12),
-                                  Wrap(
-                                    alignment: WrapAlignment.center,
-                                    spacing: 8,
-                                    runSpacing: 4,
-                                    children: <Widget>[
-                                      FilledButton.icon(
-                                        // Wide layouts keep the keyed action in the rail.
-                                        key:
-                                            windowSizeClassOf(
-                                              context,
-                                            ).usesNavigationBar
-                                            ? AppKeys.openAddPackage
-                                            : null,
-                                        onPressed: () =>
-                                            AppShell.openAddPackage(context),
-                                        icon: const Icon(Icons.add),
-                                        label: Text(l10n.addPackage),
-                                      ),
-                                      if (kIsWeb)
-                                        TextButton.icon(
-                                          key: AppKeys.updatesEmptyImport,
-                                          onPressed: () =>
-                                              openDiscoverPage(context),
-                                          icon: const Icon(
-                                            Icons.explore_outlined,
-                                          ),
-                                          label: Text(l10n.discoverTitle),
-                                        )
-                                      else if (!kIsWeb)
-                                        TextButton.icon(
-                                          key: AppKeys.updatesEmptyImport,
-                                          onPressed: _openMigration,
-                                          icon: const Icon(Icons.move_down),
-                                          label: Text(l10n.importLegacy),
-                                        ),
-                                    ],
-                                  ),
-                                ],
+                                  )
+                                  .length,
+                              trackedCount: data == null ? null : apps.length,
+                              hasUncheckedApps: notChecked.isNotEmpty,
+                              status: snap.hasError
+                                  ? l10n.getterUnavailable
+                                  : data?.status ?? l10n.loading,
+                              deviceLines: _deviceStatusLines(
+                                l10n,
+                                apps,
+                                segments,
                               ),
+                              loading:
+                                  snap.connectionState != ConnectionState.done,
+                              showUpdateAll:
+                                  !kIsWeb &&
+                                  _selection.mode != SelectionMode.updateAll &&
+                                  updateAllCount > 0,
+                              onUpdateAll: () {
+                                _selection.beginUpdateAll(<String>[
+                                  for (final a in available) a.id,
+                                ]);
+                                _startUpdates(available);
+                              },
                             ),
                           ),
                         ),
-                      SliverToBoxAdapter(
-                        child: ReadableWidth(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: <Widget>[
-                              for (final banner in <Widget>[
-                                if (staleError != null && data != null)
-                                  NoticeCard(
-                                    key: const ValueKey<String>(
-                                      'web-stale-banner',
-                                    ),
-                                    icon: Icons.cloud_off_outlined,
-                                    title: l10n.webStaleDataTitle,
-                                    body: l10n.webStaleDataBody(
-                                      userFacingDetail(l10n, '$staleError'),
-                                    ),
-                                    onTap: shell.reloadSnapshot,
-                                    tone: StatusTone.tertiary,
-                                  ),
-                                if (data?.setup.needsPackageSetup ?? false)
-                                  NoticeCard(
-                                    key: AppKeys.openFreshInstallSetup,
-                                    icon: Icons.auto_awesome,
-                                    title: l10n.setUpInstalledApps,
-                                    body: l10n.setUpInstalledAppsBody,
-                                    onTap: _openFreshInstallSetup,
-                                    tone: StatusTone.tertiary,
-                                  ),
-                                if (startupProblems.isNotEmpty)
-                                  NoticeCard(
-                                    icon: Icons.info_outline,
-                                    title: l10n.startupDiagnostics,
-                                    body: startupProblems
-                                        .map(
-                                          (d) => startupDiagnosticText(l10n, d),
-                                        )
-                                        .join('\n'),
-                                  ),
-                              ])
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 8),
-                                  child: banner,
+                        if (showEmpty)
+                          SliverToBoxAdapter(
+                            child: ReadableWidth(
+                              child: Padding(
+                                key: AppKeys.updatesEmpty,
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  8,
+                                  16,
+                                  8,
                                 ),
-                            ],
+                                child: Column(
+                                  children: <Widget>[
+                                    Text(
+                                      l10n.libraryEmpty,
+                                      textAlign: TextAlign.center,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.titleMedium,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      kIsWeb
+                                          ? l10n.discoverEmptyBody
+                                          : l10n.importLegacyBody,
+                                      textAlign: TextAlign.center,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(
+                                            color: Theme.of(
+                                              context,
+                                            ).colorScheme.onSurfaceVariant,
+                                          ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Wrap(
+                                      alignment: WrapAlignment.center,
+                                      spacing: 8,
+                                      runSpacing: 4,
+                                      children: <Widget>[
+                                        FilledButton.icon(
+                                          // Wide layouts keep the keyed action in the rail.
+                                          key:
+                                              windowSizeClassOf(
+                                                context,
+                                              ).usesNavigationBar
+                                              ? AppKeys.openAddPackage
+                                              : null,
+                                          onPressed: () =>
+                                              AppShell.openAddPackage(context),
+                                          icon: const Icon(Icons.add),
+                                          label: Text(l10n.addPackage),
+                                        ),
+                                        if (kIsWeb)
+                                          TextButton.icon(
+                                            key: AppKeys.updatesEmptyImport,
+                                            onPressed: () =>
+                                                openDiscoverPage(context),
+                                            icon: const Icon(
+                                              Icons.explore_outlined,
+                                            ),
+                                            label: Text(l10n.discoverTitle),
+                                          )
+                                        else if (!kIsWeb)
+                                          TextButton.icon(
+                                            key: AppKeys.updatesEmptyImport,
+                                            onPressed: _openMigration,
+                                            icon: const Icon(Icons.move_down),
+                                            label: Text(l10n.importLegacy),
+                                          ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                      SliverToBoxAdapter(
-                        child: ReadableWidth(
-                          child: Column(
-                            key: AppKeys.updatesList,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: <Widget>[
-                              ..._section(
-                                l10n.sectionAvailable,
-                                available,
-                                segments,
-                                eligibility,
-                                tasksStore,
-                              ),
-                              ..._section(
-                                l10n.needsPermissions,
-                                permissionGroup,
-                                segments,
-                                eligibility,
-                                tasksStore,
-                                subtitle: l10n.needsPermissionsBody,
-                                trailing: TextButton(
-                                  key: AppKeys.authorizeAndUpdate,
-                                  onPressed: () => _authorizeAndUpdate(
-                                    permissionGroup,
-                                    eligibility,
-                                  ),
-                                  child: Text(l10n.authorizeAndUpdate),
-                                ),
-                              ),
-                              ..._section(
-                                l10n.sectionAttention,
-                                attention,
-                                segments,
-                                eligibility,
-                                tasksStore,
-                                trailing: _attentionAuthorizeAction(attention),
-                                onAuthorize: _authorizeMissing,
-                              ),
-                              ..._section(
-                                l10n.diagNotCheckedYet,
-                                notChecked,
-                                segments,
-                                eligibility,
-                                tasksStore,
-                              ),
-                              ..._section(
-                                l10n.statusNotInstalled,
-                                notInstalled,
-                                segments,
-                                eligibility,
-                                tasksStore,
-                              ),
-                              ..._section(
-                                l10n.updateStatusUnknown,
-                                unknown,
-                                segments,
-                                eligibility,
-                                tasksStore,
-                              ),
-                              ..._section(
-                                l10n.sectionPinned,
-                                pinned,
-                                segments,
-                                eligibility,
-                                tasksStore,
-                              ),
-                              if (upToDate.isNotEmpty)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 20),
-                                  child: GroupedCard(
-                                    children: <Widget>[
-                                      ExpansionTile(
-                                        shape: const Border(),
-                                        collapsedShape: const Border(),
-                                        title: Text(
-                                          l10n.showUpToDate(upToDate.length),
-                                        ),
-                                        children: _rows(
-                                          upToDate,
-                                          segments,
-                                          eligibility,
-                                          tasksStore,
-                                          grouped: false,
-                                        ),
+                        SliverToBoxAdapter(
+                          child: ReadableWidth(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[
+                                for (final banner in <Widget>[
+                                  if (staleError != null && data != null)
+                                    NoticeCard(
+                                      key: const ValueKey<String>(
+                                        'web-stale-banner',
                                       ),
-                                    ],
+                                      icon: Icons.cloud_off_outlined,
+                                      title: l10n.webStaleDataTitle,
+                                      body: l10n.webStaleDataBody(
+                                        userFacingDetail(l10n, '$staleError'),
+                                      ),
+                                      onTap: shell.reloadSnapshot,
+                                      tone: StatusTone.tertiary,
+                                    ),
+                                  if (data?.setup.needsPackageSetup ?? false)
+                                    NoticeCard(
+                                      key: AppKeys.openFreshInstallSetup,
+                                      icon: Icons.auto_awesome,
+                                      title: l10n.setUpInstalledApps,
+                                      body: l10n.setUpInstalledAppsBody,
+                                      onTap: _openFreshInstallSetup,
+                                      tone: StatusTone.tertiary,
+                                    ),
+                                  if (startupProblems.isNotEmpty)
+                                    NoticeCard(
+                                      icon: Icons.info_outline,
+                                      title: l10n.startupDiagnostics,
+                                      body: startupProblems
+                                          .map(
+                                            (d) =>
+                                                startupDiagnosticText(l10n, d),
+                                          )
+                                          .join('\n'),
+                                    ),
+                                ])
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 8),
+                                    child: banner,
                                   ),
-                                ),
-                              SizedBox(
-                                key: AppKeys.listBottomSpacer,
-                                height: manual && !menu
-                                    ? 88
-                                    : listBottomPaddingForFab(context),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                        SliverToBoxAdapter(
+                          child: ReadableWidth(
+                            child: Column(
+                              key: AppKeys.updatesList,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[
+                                ..._section(
+                                  l10n.sectionAvailable,
+                                  available,
+                                  segments,
+                                  eligibility,
+                                  tasksStore,
+                                ),
+                                ..._section(
+                                  l10n.needsPermissions,
+                                  permissionGroup,
+                                  segments,
+                                  eligibility,
+                                  tasksStore,
+                                  subtitle: l10n.needsPermissionsBody,
+                                  trailing: TextButton(
+                                    key: AppKeys.authorizeAndUpdate,
+                                    onPressed: () => _authorizeAndUpdate(
+                                      permissionGroup,
+                                      eligibility,
+                                    ),
+                                    child: Text(l10n.authorizeAndUpdate),
+                                  ),
+                                ),
+                                ..._section(
+                                  l10n.sectionAttention,
+                                  attention,
+                                  segments,
+                                  eligibility,
+                                  tasksStore,
+                                  trailing: _attentionAuthorizeAction(
+                                    attention,
+                                  ),
+                                  onAuthorize: _authorizeMissing,
+                                ),
+                                ..._section(
+                                  l10n.diagNotCheckedYet,
+                                  notChecked,
+                                  segments,
+                                  eligibility,
+                                  tasksStore,
+                                ),
+                                ..._section(
+                                  l10n.statusNotInstalled,
+                                  notInstalled,
+                                  segments,
+                                  eligibility,
+                                  tasksStore,
+                                ),
+                                ..._section(
+                                  l10n.updateStatusUnknown,
+                                  unknown,
+                                  segments,
+                                  eligibility,
+                                  tasksStore,
+                                ),
+                                ..._section(
+                                  l10n.sectionPinned,
+                                  pinned,
+                                  segments,
+                                  eligibility,
+                                  tasksStore,
+                                ),
+                                if (upToDate.isNotEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 20),
+                                    child: GroupedCard(
+                                      children: <Widget>[
+                                        ExpansionTile(
+                                          shape: const Border(),
+                                          collapsedShape: const Border(),
+                                          title: Text(
+                                            l10n.showUpToDate(upToDate.length),
+                                          ),
+                                          children: _rows(
+                                            upToDate,
+                                            segments,
+                                            eligibility,
+                                            tasksStore,
+                                            grouped: false,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                SizedBox(
+                                  key: AppKeys.listBottomSpacer,
+                                  height: manual && !menu
+                                      ? 88
+                                      : listBottomPaddingForFab(context),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 floatingActionButton: manual && !menu

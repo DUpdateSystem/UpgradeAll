@@ -3263,4 +3263,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get addPackageUnknownBody => '请检查链接，或用下面的其他方式添加。';
+
+  @override
+  String get backupConfirmOtherPermission => '其他权限';
+
+  @override
+  String get readyToInstall => '待安装';
 }
