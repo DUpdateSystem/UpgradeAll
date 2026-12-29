@@ -23,6 +23,7 @@ class _ConfigRpc extends FakeGetterAdapter implements GetterRpcClient {
 
   final Map<String, String> files;
   final Set<String> rejectWrites = <String>{};
+  final List<String> writtenOrder = <String>[];
 
   @override
   Future<Object?> jsonRpc(
@@ -62,6 +63,7 @@ class _ConfigRpc extends FakeGetterAdapter implements GetterRpcClient {
         if (rejectWrites.contains(path)) {
           throw GetterRpcException(code: -32000, message: 'invalid config');
         }
+        writtenOrder.add(path);
         files[path] = params['bytes'] as String;
         return <String, Object?>{'path': path};
     }
@@ -79,6 +81,7 @@ class _FakeDataHost implements DataHostClient {
   String? storedPassword;
   String? uploaded;
   String? downloadContent;
+  String? setConfigError;
   Map<String, Object?> testResult = <String, Object?>{
     'ok': true,
     'message': 'Connected. 1 file(s) in the remote folder.',
@@ -125,6 +128,13 @@ class _FakeDataHost implements DataHostClient {
     String? password,
   }) async {
     if (!available) return const WebDavSettings(available: false);
+    if (setConfigError != null) {
+      return WebDavSettings.fromJson(<String, Object?>{
+        'ok': false,
+        'status': 'failure',
+        'message': setConfigError,
+      });
+    }
     if (password != null) {
       storedPassword = password.isEmpty ? null : password;
     }
@@ -282,6 +292,45 @@ void main() {
       expect(isBackupPathAllowed('etc\\portage\\x'), isFalse);
     });
 
+    test('rejects zero, negative, and non-integer backup versions', () {
+      for (final v in <Object?>[0, -1, 1.5, 2, '1']) {
+        final raw = jsonEncode(<String, Object?>{
+          'format': kBackupFormat,
+          'version': v,
+          'files': <Object?>[
+            <String, Object?>{'path': 'var/lib/portage/world', 'content': 'a\n'},
+          ],
+        });
+        expect(
+          () => parseBackupBundle(raw),
+          throwsA(isA<BackupValidationException>()),
+          reason: 'version $v should be rejected',
+        );
+      }
+    });
+
+    test('restore writes package.env before env/*.lua and sets/* before world_sets', () async {
+      final rpc = _ConfigRpc(<String, String>{});
+      final bundle = parseBackupBundle(
+        _bundle(<String, String>{
+          'etc/portage/env/fast.lua': 'ALLOW_FREE_NETWORK = false\n',
+          'etc/portage/package.env': 'android/org.example.app fast\n',
+          'var/lib/portage/world_sets': '@daily\n',
+          'etc/portage/sets/daily': 'android/org.example.app\n',
+        }),
+      );
+      final report = await GetterBackupService(rpc).restoreBundle(bundle);
+      expect(report.ok, isTrue);
+      expect(
+        rpc.writtenOrder.indexOf('etc/portage/package.env'),
+        lessThan(rpc.writtenOrder.indexOf('etc/portage/env/fast.lua')),
+      );
+      expect(
+        rpc.writtenOrder.indexOf('etc/portage/sets/daily'),
+        lessThan(rpc.writtenOrder.indexOf('var/lib/portage/world_sets')),
+      );
+    });
+
     test('restore writes files and reports per-file failures', () async {
       final rpc = _ConfigRpc(<String, String>{
         'etc/portage/make.conf.lua': 'old',
@@ -414,6 +463,23 @@ void main() {
       await tester.tap(find.byKey(AppKeys.backupRestoreConfirm));
       await tester.pumpAndSettle();
       expect(rpc.files['var/lib/portage/world'], 'remote');
+    });
+
+    testWidgets('WebDAV save error is surfaced instead of claiming saved', (
+      tester,
+    ) async {
+      final rpc = _ConfigRpc(<String, String>{});
+      final host = _FakeDataHost()
+        ..setConfigError = 'Backup filename must not contain path separators';
+      await _pumpPage(tester, rpc, host);
+
+      await tester.enterText(find.byKey(AppKeys.webdavUrl), 'https://dav.example.com');
+      await tester.enterText(find.byKey(AppKeys.webdavFilename), '../evil.json');
+      await tester.tap(find.byKey(AppKeys.webdavSave));
+      await tester.pumpAndSettle();
+
+      expect(_status(tester), contains('path separators'));
+      expect(_status(tester), isNot(contains('saved')));
     });
 
     testWidgets('WebDAV errors are shown', (tester) async {

@@ -20,6 +20,8 @@ class WebDavSettings {
     this.username = '',
     this.hasPassword = false,
     this.available = true,
+    this.ok = true,
+    this.errorMessage,
   });
 
   static const String defaultFilename = 'upgradeall-backup.json';
@@ -33,11 +35,18 @@ class WebDavSettings {
   /// False when the host bridge is not available (non-Android).
   final bool available;
 
+  /// False when the host rejected or failed to save/load WebDAV settings.
+  final bool ok;
+
+  final String? errorMessage;
+
   bool get configured => url.trim().isNotEmpty;
 
   factory WebDavSettings.fromJson(Map<String, Object?> json) {
     String str(Object? v, [String fallback = '']) => v is String ? v : fallback;
     final filename = str(json['filename'], defaultFilename);
+    final ok = json['ok'] != false;
+    final msg = json['message'];
     return WebDavSettings(
       url: str(json['url']),
       path: str(json['path']),
@@ -45,6 +54,8 @@ class WebDavSettings {
       username: str(json['username']),
       hasPassword: json['has_password'] == true,
       available: json['available'] != false,
+      ok: ok,
+      errorMessage: !ok && msg is String && msg.isNotEmpty ? msg : null,
     );
   }
 }
