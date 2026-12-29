@@ -642,4 +642,21 @@ class AppKeys {
   static const detailPermissionBanner = ValueKey<String>(
     'banner.detail_permission',
   );
+
+  static const settingsNetworkTlsRow = ValueKey<String>(
+    'settings.network_tls_row',
+  );
+  static const networkTlsRoute = ValueKey<String>('route.network_tls');
+  static const tlsPrioritySegment = ValueKey<String>('network.tls_priority');
+  static const tlsAddCaButton = ValueKey<String>('network.tls_add_ca');
+  static const serverExposeSwitch = ValueKey<String>('network.server_expose');
+  static const serverAllowlistSwitch = ValueKey<String>(
+    'network.server_allowlist',
+  );
+  static const serverAddIpButton = ValueKey<String>('network.server_add_ip');
+  static const serverSaveButton = ValueKey<String>('network.server_save');
+  static const backupReplaceSwitch = ValueKey<String>('backup.replace_mode');
+  static const backupReplaceConfirm = ValueKey<String>(
+    'backup.replace_confirm',
+  );
 }

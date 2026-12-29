@@ -914,7 +914,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setupRecommended => '推荐';
 
   @override
-  String get setupQuickStart => '一键启用';
+  String get setupQuickStart => '免登录直接启用';
 
   @override
   String get setupConfigure => '设置';
@@ -3263,4 +3263,173 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get addPackageUnknownBody => '请检查链接，或用下面的其他方式添加。';
+
+  @override
+  String get settingsNetworkTls => '服务、网络与 TLS';
+
+  @override
+  String get settingsNetworkTlsBody => '证书信任顺序、自定义 CA 证书与本地 RPC 服务';
+
+  @override
+  String get networkTlsTitle => '服务、网络与 TLS';
+
+  @override
+  String get tlsSectionTitle => 'TLS 与证书';
+
+  @override
+  String get tlsPriorityTitle => '证书信任顺序';
+
+  @override
+  String get tlsPriorityBody => '选择优先信任系统证书库（含用户/企业自签 CA），还是优先信任内置根证书。';
+
+  @override
+  String get tlsPrioritySystem => '系统证书优先';
+
+  @override
+  String get tlsPriorityBuiltin => '内置根证书优先';
+
+  @override
+  String get tlsExtraCaTitle => '自定义 CA 证书';
+
+  @override
+  String get tlsExtraCaBody => '添加用于 HTTPS 验证的 PEM 或 DER 证书文件路径。';
+
+  @override
+  String get tlsExtraCaEmpty => '尚未配置自定义 CA 证书。';
+
+  @override
+  String get tlsExtraCaAdd => '添加证书路径';
+
+  @override
+  String get tlsExtraCaAddTitle => '添加自定义 CA 证书';
+
+  @override
+  String get tlsExtraCaPathLabel => '证书文件路径';
+
+  @override
+  String get tlsExtraCaPathHint => '例如 /etc/ssl/certs/my-ca.pem';
+
+  @override
+  String get tlsExtraCaPathInvalid => '请输入有效的证书文件路径。';
+
+  @override
+  String get tlsSaveAction => '保存 TLS 设置';
+
+  @override
+  String get tlsSaved => 'TLS 设置已保存。';
+
+  @override
+  String get serverSectionTitle => '本地 RPC 服务';
+
+  @override
+  String get serverUnavailableNote => '仅在连接本地 getter 实例时可配置本地 RPC 服务。';
+
+  @override
+  String serverStatusRunning(String address) {
+    return '正在运行：$address';
+  }
+
+  @override
+  String get serverStatusStopped => '未运行';
+
+  @override
+  String get serverStartAction => '启动';
+
+  @override
+  String get serverStopAction => '停止';
+
+  @override
+  String get serverExposeTitle => '向局域网暴露服务';
+
+  @override
+  String get serverExposeBody => '监听所有网络接口（0.0.0.0），而不仅限于本机访问。';
+
+  @override
+  String get serverAdvancedToggle => '高级地址与访问令牌';
+
+  @override
+  String get serverBindLabel => '监听地址（可选）';
+
+  @override
+  String get serverBindHint => '127.0.0.1:7420 或 0.0.0.0:7420';
+
+  @override
+  String get serverBindInvalid =>
+      '请输入有效的 host:port 地址（例如 127.0.0.1:7420 或 [::1]:7420）。';
+
+  @override
+  String get serverTokenLabel => '共享访问令牌（可选）';
+
+  @override
+  String get serverTokenHint => '留空以保留当前令牌';
+
+  @override
+  String get serverTokenConfigured => '已配置共享访问令牌。';
+
+  @override
+  String get serverTokenClear => '清除令牌';
+
+  @override
+  String get serverAllowlistTitle => '启用 IP 白名单';
+
+  @override
+  String get serverAllowlistBody => '仅允许列表中的 IP 地址或 CIDR 网段连接 RPC 服务。';
+
+  @override
+  String get serverAllowlistEmpty => '尚未添加允许的 IP。';
+
+  @override
+  String get serverAllowlistAdd => '添加 IP 或网段';
+
+  @override
+  String get serverAllowlistAddTitle => '添加允许的 IP 或 CIDR';
+
+  @override
+  String get serverAllowlistInputLabel => 'IP 地址或 CIDR 网段';
+
+  @override
+  String get serverAllowlistInputHint => '192.168.1.0/24 或 10.0.0.5';
+
+  @override
+  String get serverAllowlistInvalid => '请输入有效的 IPv4/IPv6 地址或 CIDR 网段。';
+
+  @override
+  String get serverSaveAction => '保存服务设置';
+
+  @override
+  String get serverSaved => '服务设置已保存。';
+
+  @override
+  String get serverSavedRestartNote => '服务设置已保存，重启服务后生效。';
+
+  @override
+  String get backupConfirmPreferences => '包含应用偏好设置（主题、语言、请求超时），不包含任何密码或令牌。';
+
+  @override
+  String get backupReplaceModeTitle => '覆盖现有配置';
+
+  @override
+  String get backupReplaceModeBody => '会删除本地多余且不在备份中的配置文件。默认关闭以安全合并。';
+
+  @override
+  String get backupReplaceConfirmTitle => '确认覆盖现有配置？';
+
+  @override
+  String get backupReplaceConfirmBody =>
+      '开启覆盖模式将删除备份中不存在的本地配置文件，密码和令牌不受影响。确定继续吗？';
+
+  @override
+  String get backupReplaceConfirmAction => '覆盖并恢复';
+
+  @override
+  String backupRemovedCount(int count) {
+    return '已移除 $count 个多余配置文件。';
+  }
+
+  @override
+  String get backupPreferencesRestored => '应用偏好设置已恢复。';
+
+  @override
+  String get webdavDesktopPasswordNote =>
+      '桌面端 WebDAV 密码仅在本次运行期间保存在内存中，绝不会写入备份文件。';
 }
