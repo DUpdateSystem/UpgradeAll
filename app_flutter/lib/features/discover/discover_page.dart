@@ -202,6 +202,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(syncError)));
+        ShellScope.maybeRead(context)?.reloadSnapshot();
       } else if (reportedSynced) {
         ScaffoldMessenger.of(
           context,
@@ -217,7 +218,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
       if (mounted) setState(() => _addingOfficial = false);
     }
     if (mounted) {
-      ShellScope.read(context).reloadSnapshot();
+      ShellScope.maybeRead(context)?.reloadSnapshot();
       await _load();
     }
     if (!mounted) return;
@@ -271,7 +272,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
           _tracked.add(id);
         }
       });
-      ShellScope.read(context).reloadSnapshot();
+      ShellScope.maybeRead(context)?.reloadSnapshot();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(

@@ -3515,9 +3515,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupSentenceSeparator => ' ';
 
   @override
-  String get setupReviewPermissions => 'Review permissions';
-
-  @override
   String get taskInstallUnverifiedTitle => 'Confirm unverified installation';
 
   @override
@@ -3605,4 +3602,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get taskInstallPermissionSettingsFailed =>
       'Could not open Android settings. Allow UpgradeAll to install unknown apps in system settings, then try again.';
+
+  @override
+  String get setupReviewPermissions => 'Review permissions';
+
+  @override
+  String get downloadAction => 'Download';
+
+  @override
+  String updateCheckReadyToDownload(String version) {
+    return 'Latest version $version is ready to download';
+  }
+
+  @override
+  String get updateCheckDownloadReady => 'An update is ready to download';
+
+  @override
+  String get updateCheckUpToDate => 'Already up to date';
+
+  @override
+  String get updateCheckNoCandidates => 'No downloadable version found';
 }

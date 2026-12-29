@@ -1275,5 +1275,17 @@
   "taskInstallPermissionBody": "UpgradeAll 需要获得 Android 的允许才能安装应用。请打开设置并开启“允许来自此来源的应用”。返回后会继续安装。",
   "taskInstallOpenPermissionSettings": "打开设置",
   "taskInstallPermissionStillDenied": "UpgradeAll 仍未被允许安装应用。你可以再次打开设置，或保存此文件。",
-  "taskInstallPermissionSettingsFailed": "无法打开 Android 设置。请在系统设置中允许 UpgradeAll 安装未知应用，然后重试。"
+  "taskInstallPermissionSettingsFailed": "无法打开 Android 设置。请在系统设置中允许 UpgradeAll 安装未知应用，然后重试。",
+  "downloadAction": "下载",
+  "updateCheckReadyToDownload": "已检测到最新版本 {version}，可点击下载",
+  "@updateCheckReadyToDownload": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckDownloadReady": "已准备好下载更新",
+  "updateCheckUpToDate": "已是最新版本",
+  "updateCheckNoCandidates": "暂未找到可下载的版本"
 }

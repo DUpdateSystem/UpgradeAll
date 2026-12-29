@@ -64,18 +64,23 @@ class PackageDetailView extends StatefulWidget {
 
 class _PackageDetailViewState extends State<PackageDetailView> {
   bool _checkingUpdate = false;
+  bool _submittingDownload = false;
   String? _status;
   String? _error;
   String? _webLatestVersion;
   Future<PackageInsight>? _insight;
   String? _localPin;
   bool _pinOverridden = false;
+  AppSummary? _refreshedApp;
+  RuntimeUpdateSummary? _checkedUpdate;
+  RuntimeIssuedAction? _pendingAction;
 
   /// Snapshot copy reloaded after the user grants a missing permission.
-  AppSummary? _refreshedApp;
   bool _authorizing = false;
 
-  String? get _pin => _pinOverridden ? _localPin : widget.app.pinVersion;
+  AppSummary get _currentApp => _refreshedApp ?? widget.app;
+
+  String? get _pin => _pinOverridden ? _localPin : _currentApp.pinVersion;
 
   PackageInsightSource? get _insightSource {
     final getter = AppServices.of(context).getter;
@@ -99,6 +104,8 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       _webLatestVersion = null;
       _pinOverridden = false;
       _refreshedApp = null;
+      _checkedUpdate = null;
+      _pendingAction = null;
       _insight = _insightSource?.loadPackageInsight(widget.app.id);
     }
   }
@@ -138,11 +145,49 @@ class _PackageDetailViewState extends State<PackageDetailView> {
     }
   }
 
+  Future<void> _reloadSnapshotAndApp() async {
+    final shell = ShellScope.maybeRead(context);
+    shell?.reloadSnapshot();
+    try {
+      final snapshot = shell != null
+          ? await shell.snapshot
+          : await AppServices.of(context).getter.loadSnapshot();
+      if (!mounted) return;
+      for (final candidate in snapshot.apps) {
+        if (candidate.id == widget.app.id) {
+          setState(() => _refreshedApp = candidate);
+          break;
+        }
+      }
+    } catch (_) {
+      // Keep displaying the last known package summary if snapshot reload fails.
+    }
+  }
+
+  String _checkResultStatus(
+    AppLocalizations l10n,
+    RuntimeUpdateCheckResult result,
+  ) {
+    final version = result.update.selectedVersion;
+    if (result.action != null) {
+      if (version != null && version.isNotEmpty) {
+        return l10n.updateCheckReadyToDownload(version);
+      }
+      return l10n.updateCheckDownloadReady;
+    }
+    return switch (result.update.status) {
+      'up_to_date' => l10n.updateCheckUpToDate,
+      'no_candidates' => l10n.updateCheckNoCandidates,
+      _ => l10n.noUpdateTask(result.update.status),
+    };
+  }
+
   Future<void> _checkForUpdate() async {
-    if (_checkingUpdate) return;
+    if (_checkingUpdate || _submittingDownload) return;
     final l10n = AppLocalizations.of(context);
     final services = AppServices.of(context);
     final getter = services.getter;
+    final current = _currentApp;
     setState(() {
       _checkingUpdate = true;
       _status = l10n.checking;
@@ -183,21 +228,18 @@ class _PackageDetailViewState extends State<PackageDetailView> {
     }
     try {
       final result = await getter.checkPackageForUpdate(
-        widget.app.id,
-        installedVersion: widget.app.installedVersion,
+        current.id,
+        installedVersion: current.installedVersion,
         pinVersion: _pin,
       );
-      final action = result.action;
-      if (action == null) {
-        if (!mounted) return;
-        setState(() => _status = l10n.noUpdateTask(result.update.status));
-        return;
-      }
-      final task = await getter.submitRuntimeAction(action.actionId);
-      await services.tasks.refresh();
       if (!mounted) return;
-      setState(() => _status = l10n.submittedTask(task.taskId));
-      ShellScope.goTo(context, ShellDestination.tasks);
+      setState(() {
+        _checkedUpdate = result.update;
+        _pendingAction = result.action;
+        _status = _checkResultStatus(l10n, result);
+        _error = null;
+      });
+      await _reloadSnapshotAndApp();
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -206,6 +248,35 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       });
     } finally {
       if (mounted) setState(() => _checkingUpdate = false);
+    }
+  }
+
+  Future<void> _downloadPendingAction() async {
+    final action = _pendingAction;
+    if (action == null || _submittingDownload || _checkingUpdate) return;
+    final l10n = AppLocalizations.of(context);
+    final services = AppServices.of(context);
+    final getter = services.getter;
+    setState(() {
+      _submittingDownload = true;
+      _error = null;
+    });
+    try {
+      final task = await getter.submitRuntimeAction(action.actionId);
+      await services.tasks.refresh();
+      if (!mounted) return;
+      setState(() {
+        _pendingAction = null;
+        _status = l10n.submittedTask(task.taskId);
+      });
+      ShellScope.goTo(context, ShellDestination.tasks);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = error.toString();
+      });
+    } finally {
+      if (mounted) setState(() => _submittingDownload = false);
     }
   }
 
@@ -304,13 +375,17 @@ class _PackageDetailViewState extends State<PackageDetailView> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final app = _refreshedApp ?? widget.app;
+    final app = _currentApp;
     final getter = AppServices.of(context).getter;
     final missingPermissions = permissionRequiredIdsOfApp(app);
     final pinWriter = getter is TrackedPackagePolicyWriter
         ? getter as TrackedPackagePolicyWriter
         : null;
-    final available = app.updateStatus == 'available' && _pin == null;
+    final latestVersion = _checkedUpdate?.selectedVersion ?? app.latestVersion;
+    final available =
+        (_checkedUpdate?.status == 'update_available' ||
+            app.updateStatus == 'available') &&
+        _pin == null;
 
     final narrow = narrowWindow(context);
     final tasksStore = AppServices.of(context).tasks;
@@ -415,20 +490,35 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                 spacing: 8,
                 runSpacing: 8,
                 children: <Widget>[
-                  FilledButton.icon(
-                    key: AppKeys.checkPackageUpdate(app.id),
-                    onPressed: _checkingUpdate ? null : _checkForUpdate,
-                    icon: narrow
-                        ? null
-                        : Icon(available ? Icons.download : Icons.refresh),
-                    label: Text(
-                      _checkingUpdate
-                          ? l10n.checking
-                          : available
-                          ? l10n.update
-                          : l10n.checkUpdate,
+                  if (_pendingAction != null)
+                    FilledButton.icon(
+                      key: AppKeys.downloadPackageUpdate(app.id),
+                      onPressed: _submittingDownload || _checkingUpdate
+                          ? null
+                          : _downloadPendingAction,
+                      icon: narrow ? null : const Icon(Icons.download),
+                      label: Text(l10n.downloadAction),
                     ),
-                  ),
+                  if (_pendingAction != null)
+                    OutlinedButton.icon(
+                      key: AppKeys.checkPackageUpdate(app.id),
+                      onPressed: _checkingUpdate || _submittingDownload
+                          ? null
+                          : _checkForUpdate,
+                      icon: narrow ? null : const Icon(Icons.refresh),
+                      label: Text(
+                        _checkingUpdate ? l10n.checking : l10n.checkUpdate,
+                      ),
+                    )
+                  else
+                    FilledButton.icon(
+                      key: AppKeys.checkPackageUpdate(app.id),
+                      onPressed: _checkingUpdate ? null : _checkForUpdate,
+                      icon: narrow ? null : const Icon(Icons.refresh),
+                      label: Text(
+                        _checkingUpdate ? l10n.checking : l10n.checkUpdate,
+                      ),
+                    ),
                   Tooltip(
                     message: pinWriter == null
                         ? l10n.apiMissingBody('tracked.set_policy')
@@ -490,11 +580,11 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                         label: l10n.latestLabel,
                         value: displayVersion(
                           kIsWeb
-                              ? (_webLatestVersion ?? app.latestVersion)
-                              : app.latestVersion,
+                              ? (_webLatestVersion ?? latestVersion)
+                              : latestVersion,
                           l10n,
                         ),
-                        highlight: available,
+                        highlight: available || _pendingAction != null,
                       ),
                     ],
                   ),
@@ -596,7 +686,9 @@ class _PackageDetailViewState extends State<PackageDetailView> {
               packageId: app.id,
               client: configRpcClientFor(getter),
               installedVersion: app.installedVersion,
-              onChanged: () => ShellScope.read(context).reloadSnapshot(),
+              onChanged: () {
+                _reloadSnapshotAndApp();
+              },
             ),
             _InsightSections(insight: _insight, app: app),
             SectionHeader(l10n.packageIdLabel),

@@ -184,6 +184,7 @@ class _InstalledAutogenScanPageState extends State<InstalledAutogenScanPage> {
           ),
       };
       if (!mounted) return;
+      ShellScope.maybeRead(context)?.reloadSnapshot();
       setState(() {
         _preview = null;
         _applyResult = result;

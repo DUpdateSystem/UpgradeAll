@@ -3168,9 +3168,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupSentenceSeparator => '';
 
   @override
-  String get setupReviewPermissions => '查看权限';
-
-  @override
   String get taskInstallUnverifiedTitle => '确认安装未校验的 APK';
 
   @override
@@ -3249,4 +3246,24 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get taskInstallPermissionSettingsFailed =>
       '无法打开 Android 设置。请在系统设置中允许 UpgradeAll 安装未知应用，然后重试。';
+
+  @override
+  String get setupReviewPermissions => '查看权限';
+
+  @override
+  String get downloadAction => '下载';
+
+  @override
+  String updateCheckReadyToDownload(String version) {
+    return '已检测到最新版本 $version，可点击下载';
+  }
+
+  @override
+  String get updateCheckDownloadReady => '已准备好下载更新';
+
+  @override
+  String get updateCheckUpToDate => '已是最新版本';
+
+  @override
+  String get updateCheckNoCandidates => '暂未找到可下载的版本';
 }

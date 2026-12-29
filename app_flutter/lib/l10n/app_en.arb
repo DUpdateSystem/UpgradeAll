@@ -1742,7 +1742,6 @@
   "@backupDateTime": {"placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}},
   "backupListSeparator": ", ",
   "backupSentenceSeparator": " ",
-  "setupReviewPermissions": "Review permissions",
   "taskInstallUnverifiedTitle": "Confirm unverified installation",
   "taskInstallUnverifiedBody": "This APK has no published checksum and was not verified as downloaded over HTTPS. Only continue if you trust the source.",
   "taskInstallUnverifiedConfirm": "Install anyway",
@@ -1766,5 +1765,18 @@
   "taskInstallPermissionBody": "Android needs your permission before UpgradeAll can install apps. Open settings and turn on \"Allow from this source\". When you come back, the installation will continue.",
   "taskInstallOpenPermissionSettings": "Open settings",
   "taskInstallPermissionStillDenied": "UpgradeAll is still not allowed to install apps. You can open settings again or save the file.",
-  "taskInstallPermissionSettingsFailed": "Could not open Android settings. Allow UpgradeAll to install unknown apps in system settings, then try again."
+  "taskInstallPermissionSettingsFailed": "Could not open Android settings. Allow UpgradeAll to install unknown apps in system settings, then try again.",
+  "setupReviewPermissions": "Review permissions",
+  "downloadAction": "Download",
+  "updateCheckReadyToDownload": "Latest version {version} is ready to download",
+  "@updateCheckReadyToDownload": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckDownloadReady": "An update is ready to download",
+  "updateCheckUpToDate": "Already up to date",
+  "updateCheckNoCandidates": "No downloadable version found"
 }

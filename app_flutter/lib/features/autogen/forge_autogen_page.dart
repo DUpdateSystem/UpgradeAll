@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
+import '../../app/services.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/user_facing_error.dart';
@@ -228,6 +229,7 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
         );
       }
       if (!mounted) return;
+      ShellScope.maybeRead(context)?.reloadSnapshot();
       FocusManager.instance.primaryFocus?.unfocus();
       setState(() {
         _previewResult = null;

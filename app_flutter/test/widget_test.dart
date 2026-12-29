@@ -183,6 +183,18 @@ void main() {
 
     expect(getter.checkedPackageId, 'android/org.fdroid.fdroid');
     expect(getter.checkedInstalledVersion, '1.20.0');
+    expect(getter.submittedActionId, isNull);
+    expect(find.byKey(AppKeys.downloadsRoute), findsNothing);
+    expect(
+      find.byKey(AppKeys.downloadPackageUpdate('android/org.fdroid.fdroid')),
+      findsOneWidget,
+    );
+
+    await tester.tap(
+      find.byKey(AppKeys.downloadPackageUpdate('android/org.fdroid.fdroid')),
+    );
+    await tester.pumpAndSettle();
+
     expect(getter.submittedActionId, 'action-from-getter');
     expect(find.byKey(AppKeys.downloadsRoute), findsOneWidget);
     expect(
@@ -209,7 +221,7 @@ void main() {
 
     expect(find.byKey(AppKeys.appDetailRoute), findsOneWidget);
     expect(find.byKey(AppKeys.updateCheckStatus), findsOneWidget);
-    expect(find.text('No update is needed right now.'), findsOneWidget);
+    expect(find.text('Already up to date'), findsOneWidget);
     expect(find.byKey(AppKeys.downloadsRoute), findsNothing);
   });
 
