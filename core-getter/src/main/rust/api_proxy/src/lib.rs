@@ -441,10 +441,15 @@ pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_refreshDefaultFdroid
 >(
     mut env: JNIEnv<'local>,
     _: JObject<'local>,
+    context: JObject<'local>,
     request_json: JString<'local>,
 ) -> JString<'local> {
     let command = "fdroid catalog refresh";
-    let response = match jstring_to_string(&mut env, &request_json)
+    // The live catalog fetch verifies TLS with the Android platform verifier,
+    // which must be initialized with a Context before the first HTTPS request.
+    let response = match init_android_integrations(&mut env, &context)
+        .map_err(BridgeOperationError::Initialize)
+        .and_then(|()| jstring_to_string(&mut env, &request_json))
         .and_then(|raw| refresh_default_fdroid_catalog_cache(&raw))
     {
         Ok(data) => success_envelope(command, data),
@@ -801,14 +806,66 @@ fn apply_github_autogen(request_json: &str) -> Result<Value, BridgeOperationErro
 fn refresh_default_fdroid_catalog_cache(request_json: &str) -> Result<Value, BridgeOperationError> {
     let request: RefreshDefaultFdroidCatalogCacheRequest = serde_json::from_str(request_json)
         .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
-    let cache_db = open_cache_db(&request.data_dir)?;
+    refresh_default_fdroid_catalog_cache_with_transport(
+        &request.data_dir,
+        &onboarding::UreqFdroidCatalogTransport,
+    )
+}
+
+/// Refreshes the default official F-Droid catalog cache from the live,
+/// signature-verified index of the built-in endpoint, using getter's shared
+/// catalog transport (getter TLS policy, environment proxy) after checking the
+/// usual F-Droid source/network permission grants.
+///
+/// Unlike getter's provider cache fallback, a failed refresh is reported as an
+/// error instead of a successful `stale` result; the previously cached catalog
+/// is left untouched either way.
+fn refresh_default_fdroid_catalog_cache_with_transport(
+    data_dir: &Path,
+    transport: &dyn onboarding::FdroidCatalogTransport,
+) -> Result<Value, BridgeOperationError> {
+    let endpoint = FdroidEndpointConfig::default();
+    let known = fdroid_catalog::known_fdroid_endpoint_for_config(&endpoint).ok_or_else(|| {
+        BridgeOperationError::ProviderCatalog(
+            "default F-Droid endpoint is not a built-in signed endpoint".to_owned(),
+        )
+    })?;
+    let permission_ids = getter::operations::permissions::fdroid_permission_ids(
+        known.endpoint_id,
+        known.endpoint_url,
+    );
+    getter::operations::permissions::require_ids(data_dir, &permission_ids)?;
+
+    let cache_db = open_cache_db(data_dir)?;
+    let had_cached_catalog = cache_db
+        .provider_response(&endpoint.cache_key())
+        .map_err(|source| BridgeOperationError::ProviderCatalog(source.to_string()))?
+        .is_some();
     let catalog = fdroid_catalog::read_or_refresh_fdroid_catalog(
         &cache_db,
-        FdroidEndpointConfig::default(),
+        endpoint,
         ProviderCacheMode::ForceRefresh,
-        || Ok(default_fdroid_catalog_xml().to_owned()),
+        || transport.fetch_known_endpoint_index_xml(known),
     )
     .map_err(|source| BridgeOperationError::ProviderCatalog(source.to_string()))?;
+    if catalog.source == ProviderCacheSource::Stale {
+        let reason = catalog
+            .diagnostics
+            .iter()
+            .find(|diagnostic| {
+                diagnostic.code != getter::operations::provider_cache::USED_STALE_CACHE
+            })
+            .map(|diagnostic| diagnostic.message.clone())
+            .unwrap_or_else(|| "live F-Droid catalog refresh failed".to_owned());
+        let kept = if had_cached_catalog {
+            "; the previously cached F-Droid catalog was kept"
+        } else {
+            ""
+        };
+        return Err(BridgeOperationError::ProviderCatalog(format!(
+            "{reason}{kept}"
+        )));
+    }
     let release_count: usize = catalog
         .catalog
         .apps
@@ -845,10 +902,6 @@ fn provider_cache_source_json(source: ProviderCacheSource) -> &'static str {
         ProviderCacheSource::Refreshed => "refreshed",
         ProviderCacheSource::Stale => "stale",
     }
-}
-
-fn default_fdroid_catalog_xml() -> &'static str {
-    include_str!("../../getter/tests/files/web/f-droid.xml")
 }
 
 fn import_legacy_room_database(request_json: &str) -> Result<Value, BridgeOperationError> {
@@ -2124,13 +2177,10 @@ mod tests {
     fn default_fdroid_catalog_refresh_populates_installed_preview_cache() {
         let temp = tempfile::tempdir().unwrap();
         let data_dir = temp.path().join("data");
-        let refresh = refresh_default_fdroid_catalog_cache(
-            &json!({
-                "data_dir": data_dir,
-            })
-            .to_string(),
-        )
-        .expect("refresh default catalog");
+        grant_official_fdroid_permissions(&data_dir);
+        let transport = StubFdroidTransport::new(Ok(fdroid_fixture().to_owned()));
+        let refresh = refresh_default_fdroid_catalog_cache_with_transport(&data_dir, &transport)
+            .expect("refresh default catalog");
 
         assert_eq!(refresh["operation"], "fdroid.catalog.refresh");
         assert_eq!(refresh["provider"], "fdroid");
@@ -2308,6 +2358,139 @@ mod tests {
                 forbidden.0,
             );
         }
+    }
+
+    struct StubFdroidTransport {
+        response: Result<String, String>,
+        calls: std::cell::Cell<usize>,
+    }
+
+    impl StubFdroidTransport {
+        fn new(response: Result<String, String>) -> Self {
+            Self {
+                response,
+                calls: std::cell::Cell::new(0),
+            }
+        }
+    }
+
+    impl getter::operations::onboarding::FdroidCatalogTransport for StubFdroidTransport {
+        fn fetch_official_index_xml(&self) -> Result<String, String> {
+            self.calls.set(self.calls.get() + 1);
+            self.response.clone()
+        }
+    }
+
+    fn grant_official_fdroid_permissions(data_dir: &std::path::Path) {
+        for id in ["source:fdroid", "network:host:f-droid.org"] {
+            getter::operations::permissions::grant(data_dir, id).unwrap();
+        }
+    }
+
+    fn cached_official_fdroid_catalog(
+        data_dir: &std::path::Path,
+    ) -> Option<getter::storage::StoredProviderResponse> {
+        let cache_db = open_cache_db(data_dir).unwrap();
+        cache_db
+            .provider_response(&FdroidEndpointConfig::default().cache_key())
+            .unwrap()
+    }
+
+    #[test]
+    fn default_fdroid_catalog_refresh_requires_fdroid_permissions_without_fetching() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("data");
+        let transport = StubFdroidTransport::new(Ok(fdroid_fixture().to_owned()));
+
+        let error =
+            refresh_default_fdroid_catalog_cache_with_transport(&data_dir, &transport).unwrap_err();
+
+        let (code, _, detail) = error.parts();
+        assert_eq!(code, "getter.permission_required");
+        let detail = detail.unwrap();
+        assert!(
+            detail.starts_with("getter.permission_required:"),
+            "{detail}"
+        );
+        assert!(detail.contains("source:fdroid"), "{detail}");
+        assert!(detail.contains("network:host:f-droid.org"), "{detail}");
+        assert_eq!(transport.calls.get(), 0);
+        assert!(cached_official_fdroid_catalog(&data_dir).is_none());
+    }
+
+    #[test]
+    fn default_fdroid_catalog_refresh_failure_keeps_existing_cache_and_reports_error() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("data");
+        grant_official_fdroid_permissions(&data_dir);
+        let ok = StubFdroidTransport::new(Ok(fdroid_fixture().to_owned()));
+        refresh_default_fdroid_catalog_cache_with_transport(&data_dir, &ok)
+            .expect("initial live refresh");
+        let before = cached_official_fdroid_catalog(&data_dir).expect("cached catalog");
+
+        let failing =
+            StubFdroidTransport::new(Err("F-Droid index.jar request failed: offline".to_owned()));
+        let error =
+            refresh_default_fdroid_catalog_cache_with_transport(&data_dir, &failing).unwrap_err();
+
+        let (code, message, detail) = error.parts();
+        assert_eq!(code, "provider.fdroid_catalog.error");
+        assert_eq!(message, "F-Droid catalog cache refresh failed");
+        let detail = detail.unwrap();
+        assert!(detail.contains("offline"), "{detail}");
+        assert!(
+            detail.contains("previously cached F-Droid catalog was kept"),
+            "{detail}"
+        );
+        assert_eq!(failing.calls.get(), 1);
+        let after = cached_official_fdroid_catalog(&data_dir).expect("cached catalog kept");
+        assert_eq!(before.response_json, after.response_json);
+        assert_eq!(before.source_response_sha512, after.source_response_sha512);
+
+        // Revoking the grant after a successful refresh must not fall back to stale success.
+        getter::operations::permissions::revoke(&data_dir, "source:fdroid").unwrap();
+        let unused = StubFdroidTransport::new(Ok(fdroid_fixture().to_owned()));
+        let error =
+            refresh_default_fdroid_catalog_cache_with_transport(&data_dir, &unused).unwrap_err();
+        assert_eq!(error.parts().0, "getter.permission_required");
+        assert_eq!(unused.calls.get(), 0);
+    }
+
+    #[test]
+    fn default_fdroid_catalog_refresh_failure_without_cache_reports_error() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("data");
+        grant_official_fdroid_permissions(&data_dir);
+        let failing =
+            StubFdroidTransport::new(Err("F-Droid index.jar verification failed".to_owned()));
+
+        let error =
+            refresh_default_fdroid_catalog_cache_with_transport(&data_dir, &failing).unwrap_err();
+
+        let (code, _, detail) = error.parts();
+        assert_eq!(code, "provider.fdroid_catalog.error");
+        assert!(detail.unwrap().contains("verification failed"));
+        assert!(cached_official_fdroid_catalog(&data_dir).is_none());
+    }
+
+    #[test]
+    fn default_fdroid_catalog_refresh_replaces_cache_with_live_catalog() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("data");
+        grant_official_fdroid_permissions(&data_dir);
+        let first = StubFdroidTransport::new(Ok(fdroid_fixture().to_owned()));
+        refresh_default_fdroid_catalog_cache_with_transport(&data_dir, &first).unwrap();
+        let updated =
+            fdroid_fixture().replace("<version>1.20.0</version>", "<version>1.21.0</version>");
+        let second = StubFdroidTransport::new(Ok(updated));
+
+        let refresh =
+            refresh_default_fdroid_catalog_cache_with_transport(&data_dir, &second).unwrap();
+
+        assert_eq!(refresh["source"], "refreshed");
+        assert_eq!(second.calls.get(), 1);
+        let cached = cached_official_fdroid_catalog(&data_dir).unwrap();
+        assert!(cached.response_json.to_string().contains("1.21.0"));
     }
 
     #[test]

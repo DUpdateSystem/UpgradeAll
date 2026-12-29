@@ -21,7 +21,7 @@ class NativeLib {
     external fun applyGithubAutogen(requestJson: String): String
     external fun previewFdroidAutogen(requestJson: String): String
     external fun applyFdroidAutogen(requestJson: String): String
-    external fun refreshDefaultFdroidCatalogCache(requestJson: String): String
+    external fun refreshDefaultFdroidCatalogCache(context: Context, requestJson: String): String
     external fun importLegacyRoomDatabase(requestJson: String): String
     external fun legacyReportList(requestJson: String): String
     external fun startup(context: Context, requestJson: String): String
