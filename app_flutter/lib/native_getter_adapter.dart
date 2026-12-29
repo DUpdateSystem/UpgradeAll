@@ -15,8 +15,7 @@ int _nextJsonRpcId = 1;
 /// The bridge returns getter-owned JSON envelopes; Dart parses and renders them
 /// but does not scan PackageManager, resolve repositories, evaluate Lua, or make
 /// autogen/update/runtime decisions.
-class MethodChannelGetterAdapter extends FakeGetterAdapter
-    implements GetterRpcClient, RuntimeOperationInvoker {
+class MethodChannelGetterAdapter extends NativeGetterAdapter {
   // Keep public parameter names stable for tests and injected bridges.
   const MethodChannelGetterAdapter({
     MethodChannel channel = const MethodChannel(
@@ -35,6 +34,46 @@ class MethodChannelGetterAdapter extends FakeGetterAdapter
   bool get supportsLegacyRoomImport => true;
 
   @override
+  bool get supportsInstalledAutogen => true;
+
+  @override
+  bool get supportsPlatformInstallPreparation => true;
+
+  @override
+  Future<String?> invokeNative(String method, Map<String, Object?> arguments) =>
+      _channel.invokeMethod<String>(method, arguments);
+
+  @override
+  Stream<Map<String, Object?>> runtimeNotifications() {
+    return _runtimeNotificationChannel.receiveBroadcastStream().map((event) {
+      return _asMap(
+        event is String ? jsonDecode(event) : event,
+        'runtime notification',
+      );
+    });
+  }
+}
+
+/// Shared getter wire contract. Each host supplies a transport, not package policy.
+abstract class NativeGetterAdapter
+    implements GetterAdapter, GetterRpcClient, RuntimeOperationInvoker {
+  const NativeGetterAdapter();
+
+  Future<String?> invokeNative(String method, Map<String, Object?> arguments);
+  Stream<Map<String, Object?>> runtimeNotifications();
+
+  // The synchronous CLI inspection methods have no native equivalent.
+  @override
+  List<RepositorySummary> listRepositories() =>
+      throw UnsupportedError('Use loadSnapshot');
+  @override
+  List<TrackedPackageSummary> listTrackedPackages() =>
+      throw UnsupportedError('Use loadSnapshot');
+  @override
+  PackageEvaluation evaluatePackage(String packageId, {String? repositoryId}) =>
+      throw UnsupportedError('Use invokeReadOperation');
+
+  @override
   Future<Object?> jsonRpc(
     String method, [
     Map<String, Object?> params = const <String, Object?>{},
@@ -48,10 +87,9 @@ class MethodChannelGetterAdapter extends FakeGetterAdapter
     });
     final String? response;
     try {
-      response = await _channel.invokeMethod<String>(
-        'jsonRpc',
-        <String, Object?>{'request': request},
-      );
+      response = await invokeNative('jsonRpc', <String, Object?>{
+        'request': request,
+      });
     } on PlatformException catch (error) {
       throw GetterRpcException(
         code: -32603,
@@ -95,12 +133,6 @@ class MethodChannelGetterAdapter extends FakeGetterAdapter
     }
     return envelope['result'];
   }
-
-  @override
-  bool get supportsInstalledAutogen => true;
-
-  @override
-  bool get supportsPlatformInstallPreparation => true;
 
   @override
   Future<PlatformInstallHandoff> prepareInstall(String packageId) async {
@@ -280,20 +312,6 @@ class MethodChannelGetterAdapter extends FakeGetterAdapter
     });
   }
 
-  /// Invoke a getter runtime operation through the native bridge.
-  ///
-  /// This is an internal/debug bridge primitive for ADR-0011 wiring. Product UI
-  /// should use typed getter operations and getter-issued `action_id`s rather
-  /// than assembling runtime action plans in Dart.
-  Stream<Map<String, Object?>> runtimeNotifications() {
-    return _runtimeNotificationChannel.receiveBroadcastStream().map((event) {
-      if (event is String) {
-        return _asMap(jsonDecode(event), 'runtime notification');
-      }
-      return _asMap(event, 'runtime notification');
-    });
-  }
-
   @override
   Stream<RuntimeNotificationEnvelope> runtimeNotificationEnvelopes() {
     return runtimeNotifications().map(RuntimeNotificationEnvelope.fromJson);
@@ -457,7 +475,7 @@ class MethodChannelGetterAdapter extends FakeGetterAdapter
     Map<String, Object?> arguments,
   ) async {
     try {
-      final response = await _channel.invokeMethod<String>(method, arguments);
+      final response = await invokeNative(method, arguments);
       if (response == null || response.isEmpty) {
         throw const GetterBridgeException(
           GetterError(

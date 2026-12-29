@@ -436,13 +436,15 @@ class WebGetterAdapter
         final name = item['name'];
         if (id is! String || name is! String) continue;
         final latest = item['latestVersion'] as String?;
+        final installed = item['installedVersion'] as String?;
+        final cachedStatus = item['updateStatus'] as String? ?? 'unknown';
         apps.add(
           AppSummary(
             id: id,
             name: name,
-            installedVersion: null,
+            installedVersion: installed,
             latestVersion: latest,
-            updateStatus: 'unknown',
+            updateStatus: cachedStatus,
             hasFreeNetworkWarning: false,
             repositoryId: item['repositoryId'] as String?,
             pinVersion: item['pinVersion'] as String?,
@@ -483,7 +485,10 @@ class WebGetterAdapter
           <String, Object?>{
             'id': app.id,
             'name': app.name,
+            if (app.installedVersion != null)
+              'installedVersion': app.installedVersion,
             if (app.latestVersion != null) 'latestVersion': app.latestVersion,
+            if (app.updateStatus != 'unknown') 'updateStatus': app.updateStatus,
             if (app.repositoryId != null) 'repositoryId': app.repositoryId,
             if (app.pinVersion != null) 'pinVersion': app.pinVersion,
           },
@@ -539,6 +544,10 @@ class WebGetterAdapter
 
     final worldResult = results[0];
     final repoResult = results[1];
+    final inventory = await fetchRemoteInstalledInventory(
+      this,
+      rethrowUnauthorized: true,
+    );
 
     final repositories = repoListFailedTransiently
         ? (_lastRepositories.isNotEmpty
@@ -583,6 +592,12 @@ class WebGetterAdapter
             ? entry['pin_version'] as String
             : null;
         final latest = _checkedLatestVersions[packageId];
+        final installed = inventory.versionFor(packageId);
+        final effectiveInstalled = pin ?? installed;
+        final updateStatus =
+            (effectiveInstalled != null && latest != null)
+                ? (effectiveInstalled == latest ? 'up_to_date' : 'available')
+                : 'unknown';
         apps.add(
           AppSummary(
             id: packageId,
@@ -592,9 +607,9 @@ class WebGetterAdapter
                 (packageId.contains('/')
                     ? packageId.substring(packageId.indexOf('/') + 1)
                     : packageId),
-            installedVersion: null,
+            installedVersion: installed,
             latestVersion: latest,
-            updateStatus: 'unknown',
+            updateStatus: updateStatus,
             hasFreeNetworkWarning: false,
             repositoryId: repoId,
             pinVersion: pin,
@@ -620,11 +635,15 @@ class WebGetterAdapter
       ensureWebCjkFontLoaded();
     }
     _writeCachedSnapshot(apps, repositories);
+    final updateCount = apps
+        .where((a) => a.updateStatus == 'available')
+        .length;
     return GetterSnapshot(
       status: displayName,
-      updateCount: 0,
+      updateCount: updateCount,
       apps: apps,
       repositories: repositories,
+      updateStatusKnown: inventory.available,
     );
   }
 

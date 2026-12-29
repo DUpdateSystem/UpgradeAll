@@ -1731,7 +1731,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupQuickStart.
   ///
   /// In en, this message translates to:
-  /// **'Quick enable'**
+  /// **'Enable without sign-in'**
   String get setupQuickStart;
 
   /// No description provided for @setupConfigure.
@@ -5945,6 +5945,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check the link, or add the app another way below.'**
   String get addPackageUnknownBody;
+
+  /// No description provided for @settingsNetworkTls.
+  ///
+  /// In en, this message translates to:
+  /// **'Server, network & TLS'**
+  String get settingsNetworkTls;
+
+  /// No description provided for @settingsNetworkTlsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate trust order, custom CA certificates, and local RPC server'**
+  String get settingsNetworkTlsBody;
+
+  /// No description provided for @networkTlsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Server, network & TLS'**
+  String get networkTlsTitle;
+
+  /// No description provided for @tlsSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'TLS & certificates'**
+  String get tlsSectionTitle;
+
+  /// No description provided for @tlsPriorityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate trust order'**
+  String get tlsPriorityTitle;
+
+  /// No description provided for @tlsPriorityBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose whether to trust operating system certificates (including private CAs) or built-in root certificates first.'**
+  String get tlsPriorityBody;
+
+  /// No description provided for @tlsPrioritySystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System first'**
+  String get tlsPrioritySystem;
+
+  /// No description provided for @tlsPriorityBuiltin.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in first'**
+  String get tlsPriorityBuiltin;
+
+  /// No description provided for @tlsExtraCaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom CA certificates'**
+  String get tlsExtraCaTitle;
+
+  /// No description provided for @tlsExtraCaBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add PEM or DER certificate file paths trusted for HTTPS requests.'**
+  String get tlsExtraCaBody;
+
+  /// No description provided for @tlsExtraCaEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No custom CA certificates configured.'**
+  String get tlsExtraCaEmpty;
+
+  /// No description provided for @tlsExtraCaAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add certificate path'**
+  String get tlsExtraCaAdd;
+
+  /// No description provided for @tlsExtraCaAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add custom CA certificate'**
+  String get tlsExtraCaAddTitle;
+
+  /// No description provided for @tlsExtraCaPathLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate file path'**
+  String get tlsExtraCaPathLabel;
+
+  /// No description provided for @tlsExtraCaPathHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. /etc/ssl/certs/my-ca.pem'**
+  String get tlsExtraCaPathHint;
+
+  /// No description provided for @tlsExtraCaPathInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid certificate file path.'**
+  String get tlsExtraCaPathInvalid;
+
+  /// No description provided for @tlsSaveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save TLS settings'**
+  String get tlsSaveAction;
+
+  /// No description provided for @tlsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'TLS settings saved.'**
+  String get tlsSaved;
+
+  /// No description provided for @serverSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local RPC server'**
+  String get serverSectionTitle;
+
+  /// No description provided for @serverUnavailableNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Local RPC server controls are only available when running against a local getter instance.'**
+  String get serverUnavailableNote;
+
+  /// No description provided for @serverStatusRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running on {address}'**
+  String serverStatusRunning(String address);
+
+  /// No description provided for @serverStatusStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get serverStatusStopped;
+
+  /// No description provided for @serverStartAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get serverStartAction;
+
+  /// No description provided for @serverStopAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get serverStopAction;
+
+  /// No description provided for @serverExposeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Expose on local network'**
+  String get serverExposeTitle;
+
+  /// No description provided for @serverExposeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen on all network interfaces (0.0.0.0) instead of localhost only.'**
+  String get serverExposeBody;
+
+  /// No description provided for @serverAdvancedToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced address & token'**
+  String get serverAdvancedToggle;
+
+  /// No description provided for @serverBindLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bind address (optional)'**
+  String get serverBindLabel;
+
+  /// No description provided for @serverBindHint.
+  ///
+  /// In en, this message translates to:
+  /// **'127.0.0.1:7420 or 0.0.0.0:7420'**
+  String get serverBindHint;
+
+  /// No description provided for @serverBindInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid host:port address (for example 127.0.0.1:7420 or [::1]:7420).'**
+  String get serverBindInvalid;
+
+  /// No description provided for @serverTokenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared auth token (optional)'**
+  String get serverTokenLabel;
+
+  /// No description provided for @serverTokenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to keep current token'**
+  String get serverTokenHint;
+
+  /// No description provided for @serverTokenConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'A shared auth token is configured.'**
+  String get serverTokenConfigured;
+
+  /// No description provided for @serverTokenClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear token'**
+  String get serverTokenClear;
+
+  /// No description provided for @serverAllowlistTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restrict by IP allowlist'**
+  String get serverAllowlistTitle;
+
+  /// No description provided for @serverAllowlistBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only accept RPC connections from listed IP addresses or CIDR ranges.'**
+  String get serverAllowlistBody;
+
+  /// No description provided for @serverAllowlistEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No allowed IPs added yet.'**
+  String get serverAllowlistEmpty;
+
+  /// No description provided for @serverAllowlistAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add IP or subnet'**
+  String get serverAllowlistAdd;
+
+  /// No description provided for @serverAllowlistAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add allowed IP or CIDR'**
+  String get serverAllowlistAddTitle;
+
+  /// No description provided for @serverAllowlistInputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'IP address or CIDR'**
+  String get serverAllowlistInputLabel;
+
+  /// No description provided for @serverAllowlistInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'192.168.1.0/24 or 10.0.0.5'**
+  String get serverAllowlistInputHint;
+
+  /// No description provided for @serverAllowlistInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid IPv4/IPv6 address or CIDR range.'**
+  String get serverAllowlistInvalid;
+
+  /// No description provided for @serverSaveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save server settings'**
+  String get serverSaveAction;
+
+  /// No description provided for @serverSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Server settings saved.'**
+  String get serverSaved;
+
+  /// No description provided for @serverSavedRestartNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Server settings saved. Restart the server to apply changes.'**
+  String get serverSavedRestartNote;
+
+  /// No description provided for @backupConfirmPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes app preferences (theme, language, timeout). Passwords and tokens are never included.'**
+  String get backupConfirmPreferences;
+
+  /// No description provided for @backupReplaceModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace existing configuration'**
+  String get backupReplaceModeTitle;
+
+  /// No description provided for @backupReplaceModeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes local configuration files that are not in this backup. Leave off to merge safely.'**
+  String get backupReplaceModeBody;
+
+  /// No description provided for @backupReplaceConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace existing configuration?'**
+  String get backupReplaceConfirmTitle;
+
+  /// No description provided for @backupReplaceConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This will delete local configuration files that are not present in the backup. Passwords and tokens are not affected. Continue?'**
+  String get backupReplaceConfirmBody;
+
+  /// No description provided for @backupReplaceConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace and restore'**
+  String get backupReplaceConfirmAction;
+
+  /// No description provided for @backupRemovedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Removed 1 extra file.} other{Removed {count} extra files.}}'**
+  String backupRemovedCount(int count);
+
+  /// No description provided for @backupPreferencesRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'App preferences restored.'**
+  String get backupPreferencesRestored;
+
+  /// No description provided for @webdavDesktopPasswordNote.
+  ///
+  /// In en, this message translates to:
+  /// **'On desktop, the WebDAV password is kept in memory for this session and is never included in backups.'**
+  String get webdavDesktopPasswordNote;
 
   /// No description provided for @backupConfirmOtherPermission.
   ///

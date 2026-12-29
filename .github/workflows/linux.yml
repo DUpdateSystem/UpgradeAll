@@ -1,0 +1,76 @@
+name: Linux AppImage
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  appimage:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - name: Install Linux build and smoke test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libstdc++-12-dev libssl-dev desktop-file-utils xvfb xauth file libcurl4 libgles2 libgl1-mesa-dri
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.4
+          channel: stable
+          cache: true
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build Linux release bundle
+        working-directory: app_flutter
+        run: flutter build linux --release
+      - name: Package AppImage
+        run: |
+          desktop-file-validate tools/net.xzos.upgradeall.desktop
+          tools/package-appimage.sh
+      - name: Smoke test packaged application without FUSE
+        working-directory: dist
+        run: |
+          sha256sum -c UpgradeAll-x86_64.AppImage.sha256
+          ./UpgradeAll-x86_64.AppImage --appimage-extract
+          test -s squashfs-root/lib/libapi_proxy.so
+          git init --bare "$RUNNER_TEMP/origin.git"
+          PATH="$PWD/squashfs-root/git" GIT_EXEC_PATH="$PWD/squashfs-root/git" \
+            git clone "file://$RUNNER_TEMP/origin.git" "$RUNNER_TEMP/checkout"
+          ldd -r squashfs-root/git/git-remote-https > "$RUNNER_TEMP/git-libs"
+          if grep -E 'not found|undefined symbol' "$RUNNER_TEMP/git-libs"; then exit 1; fi
+          export XDG_DATA_HOME="$RUNNER_TEMP/upa-data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/upa-config"
+          smoke() {
+            status=0
+            xvfb-run -a timeout 15s ./squashfs-root/AppRun || status=$?
+            test "$status" -eq 124
+          }
+          smoke
+          data="$XDG_DATA_HOME/net.xzos.upgradeall/getter"
+          test -s "$data/main.db"
+          test -f "$data/var/lib/portage/world"
+          # A Dart-only FFI test cannot detect unwinder conflicts with the GTK engine.
+          mkdir -p "$data/repo/local/generic/probe"
+          printf '[local]\npriority = 100\n' >> "$data/etc/portage/repos.conf"
+          echo 'generic/probe::local' >> "$data/var/lib/portage/world"
+          echo '{"type":"generic","generic":{"id":"probe"}}' > "$data/repo/local/generic/probe/metadata.jsonc"
+          printf '%s\n' '#!/bin/upa-lua v1' 'error("recoverable package error")' > "$data/repo/local/generic/probe/9999.lua"
+          smoke
+      - name: Check tracking, Lua and download through the packaged bridge
+        working-directory: app_flutter
+        run: |
+          UPA_BRIDGE="$GITHUB_WORKSPACE/dist/squashfs-root/lib/libapi_proxy.so" \
+            flutter test --no-pub dev_test/linux_getter_adapter_test.dart
+      - uses: actions/upload-artifact@v6
+        with:
+          name: UpgradeAll-x86_64
+          path: |
+            dist/UpgradeAll-x86_64.AppImage
+            dist/UpgradeAll-x86_64.AppImage.sha256
+          if-no-files-found: error

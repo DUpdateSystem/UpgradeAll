@@ -396,7 +396,7 @@
     }
   },
   "setupRecommended": "推荐",
-  "setupQuickStart": "一键启用",
+  "setupQuickStart": "免登录直接启用",
   "setupConfigure": "设置",
   "setupSwitchMode": "更换登录方式",
   "setupReset": "重置",
@@ -708,21 +708,45 @@
   "autogenGithubSource": "GitHub 项目",
   "autogenGitlabSource": "GitLab 项目",
   "autogenForgeSourceBody": "追踪在 {forge} 发布的 Android 应用",
-  "@autogenForgeSourceBody": {"placeholders": {"forge": {"type": "String"}}},
+  "@autogenForgeSourceBody": {
+    "placeholders": {
+      "forge": {
+        "type": "String"
+      }
+    }
+  },
   "autogenInstalledSourceTitle": "本机已安装的应用",
   "autogenInstalledSourceBody": "查找 UpgradeAll 可以持续更新的已安装应用，包括来自 F-Droid 的应用",
   "autogenUrlLabel": "项目 URL",
   "autogenUrlNotMatched": "该 URL 无法匹配 GitHub 或 GitLab 项目",
   "autogenForgeFormDescription": "填写 {forge} 项目及其应用的 Android 包名。",
-  "@autogenForgeFormDescription": {"placeholders": {"forge": {"type": "String"}}},
+  "@autogenForgeFormDescription": {
+    "placeholders": {
+      "forge": {
+        "type": "String"
+      }
+    }
+  },
   "autogenPickInstalledApp": "选择已安装的应用",
   "autogenSearchInstalledApps": "按应用名或包名搜索",
   "autogenIncludeSystemApps": "包含系统应用",
   "autogenNoInstalledApps": "没有可用的已安装应用，可手动输入包名。",
   "autogenOwnerLabel": "{forge} 所有者",
-  "@autogenOwnerLabel": {"placeholders": {"forge": {"type": "String"}}},
+  "@autogenOwnerLabel": {
+    "placeholders": {
+      "forge": {
+        "type": "String"
+      }
+    }
+  },
   "autogenRepositoryLabel": "{forge} 仓库",
-  "@autogenRepositoryLabel": {"placeholders": {"forge": {"type": "String"}}},
+  "@autogenRepositoryLabel": {
+    "placeholders": {
+      "forge": {
+        "type": "String"
+      }
+    }
+  },
   "autogenCheckRepository": "检查",
   "autogenRepoChecking": "正在检查…",
   "autogenRepoExists": "仓库存在",
@@ -734,9 +758,24 @@
   "autogenPreview": "预览",
   "autogenInputIncomplete": "请填写所有者、仓库和 Android 包名。",
   "autogenPreviewSummary": "{candidates, plural, =0{没有可添加的新应用} other{可添加 {candidates} 个应用}}{skipped, plural, =0{} other{ · {skipped} 个未添加}}",
-  "@autogenPreviewSummary": {"placeholders": {"candidates": {"type": "int"}, "skipped": {"type": "int"}}},
+  "@autogenPreviewSummary": {
+    "placeholders": {
+      "candidates": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "autogenApply": "添加列出的全部应用",
-  "@autogenApplied": {"placeholders": {"count": {"type": "int"}}},
+  "@autogenApplied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "backgroundLoading": "正在加载后台检查设置…",
   "backgroundAndroidOnly": "定期后台检查和通知仅在 Android 上可用。",
   "backgroundInterval": "检查频率",
@@ -1126,32 +1165,83 @@
   "backupEntryBody": "把设置和已追踪的应用保存到文件或 WebDAV 服务器，或从备份中恢复",
   "permissionsTitle": "权限管理",
   "permissionsSummaryPending": "{count} 项待授权",
-  "@permissionsSummaryPending": {"placeholders": {"count": {"type": "int"}}},
+  "@permissionsSummaryPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "permissionsSummaryAllGranted": "已授权 {count} 项",
-  "@permissionsSummaryAllGranted": {"placeholders": {"count": {"type": "int"}}},
+  "@permissionsSummaryAllGranted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "permissionsSummaryNone": "没有需要授权的项目",
   "permissionsIntro": "来源和应用脚本在联网或运行前会先征求你的同意，只允许你信任的项目。",
   "permissionsScriptsSection": "应用脚本",
   "permissionsSourcesSection": "来源",
   "permissionAllowNetworkBody": "允许应用内的更新脚本访问互联网。未允许时，这些应用无法检查新版本。",
   "permissionConnectHost": "连接 {host}",
-  "@permissionConnectHost": {"placeholders": {"host": {"type": "String"}}},
+  "@permissionConnectHost": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "permissionUseSource": "使用 {name} 来源",
-  "@permissionUseSource": {"placeholders": {"name": {"type": "String"}}},
+  "@permissionUseSource": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "permissionInstallPackage": "安装 {package}",
-  "@permissionInstallPackage": {"placeholders": {"package": {"type": "String"}}},
+  "@permissionInstallPackage": {
+    "placeholders": {
+      "package": {
+        "type": "String"
+      }
+    }
+  },
   "permissionHookPostsync": "同步后运行脚本",
   "permissionHookRepoPostsync": "同步后运行仓库脚本",
   "permissionBridge": "使用 {name} 连接",
-  "@permissionBridge": {"placeholders": {"name": {"type": "String"}}},
+  "@permissionBridge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "permissionGrantAction": "允许",
   "permissionsEmpty": "目前没有请求任何权限。",
   "devicesCount": "{count} 台设备",
-  "@devicesCount": {"placeholders": {"count": {"type": "int"}}},
+  "@devicesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "settingsBackgroundNotifications": "后台检查与通知",
   "settingsInstallation": "安装方式",
   "backgroundSummaryEvery": "{state} · 每 {hours} 小时",
-  "@backgroundSummaryEvery": {"placeholders": {"state": {"type": "String"}, "hours": {"type": "int"}}},
+  "@backgroundSummaryEvery": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "backgroundSummaryOn": "已开启",
   "backgroundSummaryOff": "已关闭",
   "backgroundSummaryAndroidOnly": "仅 Android 可用",
@@ -1162,17 +1252,38 @@
   "permissionBannerManage": "点按以管理权限",
   "errorGeneric": "出了点问题，请重试。",
   "errorRepositoryNotSynced": "仓库 {repo} 还没有同步。请先在“发现软件包”中同步，然后再试。",
-  "@errorRepositoryNotSynced": {"placeholders": {"repo": {"type": "String"}}},
+  "@errorRepositoryNotSynced": {
+    "placeholders": {
+      "repo": {
+        "type": "String"
+      }
+    }
+  },
   "errorRepositoryNotSyncedUnknown": "有仓库还没有同步。请先在“发现软件包”中同步，然后再试。",
   "errorRepoSyncGitUnavailable": "无法下载仓库，因为此设备上没有可用的 Git。",
   "errorNetworkFailed": "无法连接网络。请检查网络后重试。",
   "discoverSyncFailedBanner": "同步 {alias} 失败。{error}",
-  "@discoverSyncFailedBanner": {"placeholders": {"alias": {"type": "String"}, "error": {"type": "String"}}},
+  "@discoverSyncFailedBanner": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "discoverSyncFailedUnknown": "同步没有完成，因此没有下载到应用。请重试。",
   "autogenPackagesToWrite": "将添加的应用：",
   "autogenApplyAction": "添加",
   "autogenSkipCovered": "{repo} 已提供此应用，可以直接追踪它。",
-  "@autogenSkipCovered": {"placeholders": {"repo": {"type": "String"}}},
+  "@autogenSkipCovered": {
+    "placeholders": {
+      "repo": {
+        "type": "String"
+      }
+    }
+  },
   "autogenSkipCoveredUnknown": "其他来源已提供此应用，可以直接追踪它。",
   "autogenSkipOther": "已跳过",
   "autogenOpenExisting": "打开",
@@ -1196,7 +1307,13 @@
   "webRetryAction": "重试",
   "webSignInUnauthorized": "令牌不正确，请核对服务器上设置的访问令牌。",
   "webSignInForbidden": "服务器不允许从当前网络地址访问。",
-  "@setupPermissionsPending": {"placeholders": {"count": {"type": "int"}}},
+  "@setupPermissionsPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "setupReviewPermissions": "查看权限",
   "backupConfirmTitle": "恢复备份？",
   "backupConfirmBody": "{source}包含 {count} 个文件{created}。\n\n恢复会覆盖此设备上对应的设置文件。备份中没有的文件会保留。",
@@ -1266,25 +1383,135 @@
   "updateCheckUpToDate": "已是最新版本",
   "updateCheckNoCandidates": "暂未找到可下载的版本",
   "permissionsRequiredCount": "需要授予 {count} 项权限",
-  "@permissionsRequiredCount": {"placeholders": {"count": {"type": "int"}}},
+  "@permissionsRequiredCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "submittedTask": "已加入任务列表。",
   "permissionsGranted": "权限已允许",
   "updateChecksFailed": "有 {failed}/{total} 个应用检查失败。{detail}",
-  "@updateChecksFailed": {"placeholders": {"failed": {"type": "int"}, "total": {"type": "int"}, "detail": {"type": "String"}}},
+  "@updateChecksFailed": {
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
   "installAvailability": "其他安装方式",
   "httpTimeoutTitle": "请求超时",
   "httpTimeoutBody": "等待来源响应的最长时间。网络较慢时可以调到 60 秒。",
   "httpTimeoutUnit": "秒",
   "httpTimeoutInvalid": "至少为 1",
   "httpTimeoutSeconds": "{seconds} 秒",
-  "@httpTimeoutSeconds": {"placeholders": {"seconds": {"type": "int"}}},
+  "@httpTimeoutSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "sourcesAccess": "权限与设备",
-  "@webStaleDataBody": {"placeholders": {"error": {"type": "String"}}},
+  "@webStaleDataBody": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "webdavSaveFailed": "无法保存 WebDAV 设置。",
   "webSignInUnreachable": "无法连接服务器，请确认它正在运行后重试。",
   "autogenPasteUrlBody": "用 GitHub 或 GitLab 链接自动填写表单",
   "addPackageUnknownBody": "请检查链接，或用下面的其他方式添加。",
-  "@backupConfirmBody": {"placeholders": {"source": {"type": "String"}, "count": {"type": "int"}, "created": {"type": "String"}}},
+  "@backupConfirmBody": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "created": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsNetworkTls": "服务、网络与 TLS",
+  "settingsNetworkTlsBody": "证书信任顺序、自定义 CA 证书与本地 RPC 服务",
+  "networkTlsTitle": "服务、网络与 TLS",
+  "tlsSectionTitle": "TLS 与证书",
+  "tlsPriorityTitle": "证书信任顺序",
+  "tlsPriorityBody": "选择优先信任系统证书库（含用户/企业自签 CA），还是优先信任内置根证书。",
+  "tlsPrioritySystem": "系统证书优先",
+  "tlsPriorityBuiltin": "内置根证书优先",
+  "tlsExtraCaTitle": "自定义 CA 证书",
+  "tlsExtraCaBody": "添加用于 HTTPS 验证的 PEM 或 DER 证书文件路径。",
+  "tlsExtraCaEmpty": "尚未配置自定义 CA 证书。",
+  "tlsExtraCaAdd": "添加证书路径",
+  "tlsExtraCaAddTitle": "添加自定义 CA 证书",
+  "tlsExtraCaPathLabel": "证书文件路径",
+  "tlsExtraCaPathHint": "例如 /etc/ssl/certs/my-ca.pem",
+  "tlsExtraCaPathInvalid": "请输入有效的证书文件路径。",
+  "tlsSaveAction": "保存 TLS 设置",
+  "tlsSaved": "TLS 设置已保存。",
+  "serverSectionTitle": "本地 RPC 服务",
+  "serverUnavailableNote": "仅在连接本地 getter 实例时可配置本地 RPC 服务。",
+  "serverStatusRunning": "正在运行：{address}",
+  "@serverStatusRunning": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "serverStatusStopped": "未运行",
+  "serverStartAction": "启动",
+  "serverStopAction": "停止",
+  "serverExposeTitle": "向局域网暴露服务",
+  "serverExposeBody": "监听所有网络接口（0.0.0.0），而不仅限于本机访问。",
+  "serverAdvancedToggle": "高级地址与访问令牌",
+  "serverBindLabel": "监听地址（可选）",
+  "serverBindHint": "127.0.0.1:7420 或 0.0.0.0:7420",
+  "serverBindInvalid": "请输入有效的 host:port 地址（例如 127.0.0.1:7420 或 [::1]:7420）。",
+  "serverTokenLabel": "共享访问令牌（可选）",
+  "serverTokenHint": "留空以保留当前令牌",
+  "serverTokenConfigured": "已配置共享访问令牌。",
+  "serverTokenClear": "清除令牌",
+  "serverAllowlistTitle": "启用 IP 白名单",
+  "serverAllowlistBody": "仅允许列表中的 IP 地址或 CIDR 网段连接 RPC 服务。",
+  "serverAllowlistEmpty": "尚未添加允许的 IP。",
+  "serverAllowlistAdd": "添加 IP 或网段",
+  "serverAllowlistAddTitle": "添加允许的 IP 或 CIDR",
+  "serverAllowlistInputLabel": "IP 地址或 CIDR 网段",
+  "serverAllowlistInputHint": "192.168.1.0/24 或 10.0.0.5",
+  "serverAllowlistInvalid": "请输入有效的 IPv4/IPv6 地址或 CIDR 网段。",
+  "serverSaveAction": "保存服务设置",
+  "serverSaved": "服务设置已保存。",
+  "serverSavedRestartNote": "服务设置已保存，重启服务后生效。",
+  "backupConfirmPreferences": "包含应用偏好设置（主题、语言、请求超时），不包含任何密码或令牌。",
+  "backupReplaceModeTitle": "覆盖现有配置",
+  "backupReplaceModeBody": "会删除本地多余且不在备份中的配置文件。默认关闭以安全合并。",
+  "backupReplaceConfirmTitle": "确认覆盖现有配置？",
+  "backupReplaceConfirmBody": "开启覆盖模式将删除备份中不存在的本地配置文件，密码和令牌不受影响。确定继续吗？",
+  "backupReplaceConfirmAction": "覆盖并恢复",
+  "backupRemovedCount": "已移除 {count} 个多余配置文件。",
+  "@backupRemovedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupPreferencesRestored": "应用偏好设置已恢复。",
+  "webdavDesktopPasswordNote": "桌面端 WebDAV 密码仅在本次运行期间保存在内存中，绝不会写入备份文件。",
   "backupConfirmOtherPermission": "其他权限",
   "readyToInstall": "待安装"
 }

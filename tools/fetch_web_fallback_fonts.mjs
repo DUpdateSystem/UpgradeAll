@@ -62,6 +62,29 @@ async function worker() {
   }
 }
 await Promise.all(Array.from({ length: 6 }, worker));
+// Keep fonts/fallback-slices.json in sync so the web UI requests these slices.
+const deployedSlices = [];
+function collectSlices(dir) {
+  if (!fs.existsSync(dir)) return;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) collectSlices(full);
+    else if (entry.isFile()) {
+      const rel = path.relative(output, full).split(path.sep).join('/');
+      if (/^(?:noto|roboto)[^/]*\/v\d+\/[^/]+\.(?:woff2?|ttf|otf)$/i.test(rel)) {
+        deployedSlices.push(rel);
+      }
+    }
+  }
+}
+collectSlices(output);
+deployedSlices.sort();
+fs.writeFileSync(
+  path.join(output, 'fallback-slices.json'),
+  JSON.stringify(deployedSlices) + '\n',
+  'utf8'
+);
+
 const license = path.join(repo, 'app_flutter/web/fonts/OFL.txt');
 fs.mkdirSync(output, { recursive: true });
 fs.copyFileSync(license, path.join(output, 'OFL.txt'));

@@ -967,7 +967,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setupRecommended => 'Recommended';
 
   @override
-  String get setupQuickStart => 'Quick enable';
+  String get setupQuickStart => 'Enable without sign-in';
 
   @override
   String get setupConfigure => 'Set up';
@@ -3622,6 +3622,191 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get addPackageUnknownBody =>
       'Check the link, or add the app another way below.';
+
+  @override
+  String get settingsNetworkTls => 'Server, network & TLS';
+
+  @override
+  String get settingsNetworkTlsBody =>
+      'Certificate trust order, custom CA certificates, and local RPC server';
+
+  @override
+  String get networkTlsTitle => 'Server, network & TLS';
+
+  @override
+  String get tlsSectionTitle => 'TLS & certificates';
+
+  @override
+  String get tlsPriorityTitle => 'Certificate trust order';
+
+  @override
+  String get tlsPriorityBody =>
+      'Choose whether to trust operating system certificates (including private CAs) or built-in root certificates first.';
+
+  @override
+  String get tlsPrioritySystem => 'System first';
+
+  @override
+  String get tlsPriorityBuiltin => 'Built-in first';
+
+  @override
+  String get tlsExtraCaTitle => 'Custom CA certificates';
+
+  @override
+  String get tlsExtraCaBody =>
+      'Add PEM or DER certificate file paths trusted for HTTPS requests.';
+
+  @override
+  String get tlsExtraCaEmpty => 'No custom CA certificates configured.';
+
+  @override
+  String get tlsExtraCaAdd => 'Add certificate path';
+
+  @override
+  String get tlsExtraCaAddTitle => 'Add custom CA certificate';
+
+  @override
+  String get tlsExtraCaPathLabel => 'Certificate file path';
+
+  @override
+  String get tlsExtraCaPathHint => 'e.g. /etc/ssl/certs/my-ca.pem';
+
+  @override
+  String get tlsExtraCaPathInvalid => 'Enter a valid certificate file path.';
+
+  @override
+  String get tlsSaveAction => 'Save TLS settings';
+
+  @override
+  String get tlsSaved => 'TLS settings saved.';
+
+  @override
+  String get serverSectionTitle => 'Local RPC server';
+
+  @override
+  String get serverUnavailableNote =>
+      'Local RPC server controls are only available when running against a local getter instance.';
+
+  @override
+  String serverStatusRunning(String address) {
+    return 'Running on $address';
+  }
+
+  @override
+  String get serverStatusStopped => 'Stopped';
+
+  @override
+  String get serverStartAction => 'Start';
+
+  @override
+  String get serverStopAction => 'Stop';
+
+  @override
+  String get serverExposeTitle => 'Expose on local network';
+
+  @override
+  String get serverExposeBody =>
+      'Listen on all network interfaces (0.0.0.0) instead of localhost only.';
+
+  @override
+  String get serverAdvancedToggle => 'Advanced address & token';
+
+  @override
+  String get serverBindLabel => 'Bind address (optional)';
+
+  @override
+  String get serverBindHint => '127.0.0.1:7420 or 0.0.0.0:7420';
+
+  @override
+  String get serverBindInvalid =>
+      'Enter a valid host:port address (for example 127.0.0.1:7420 or [::1]:7420).';
+
+  @override
+  String get serverTokenLabel => 'Shared auth token (optional)';
+
+  @override
+  String get serverTokenHint => 'Leave empty to keep current token';
+
+  @override
+  String get serverTokenConfigured => 'A shared auth token is configured.';
+
+  @override
+  String get serverTokenClear => 'Clear token';
+
+  @override
+  String get serverAllowlistTitle => 'Restrict by IP allowlist';
+
+  @override
+  String get serverAllowlistBody =>
+      'Only accept RPC connections from listed IP addresses or CIDR ranges.';
+
+  @override
+  String get serverAllowlistEmpty => 'No allowed IPs added yet.';
+
+  @override
+  String get serverAllowlistAdd => 'Add IP or subnet';
+
+  @override
+  String get serverAllowlistAddTitle => 'Add allowed IP or CIDR';
+
+  @override
+  String get serverAllowlistInputLabel => 'IP address or CIDR';
+
+  @override
+  String get serverAllowlistInputHint => '192.168.1.0/24 or 10.0.0.5';
+
+  @override
+  String get serverAllowlistInvalid =>
+      'Enter a valid IPv4/IPv6 address or CIDR range.';
+
+  @override
+  String get serverSaveAction => 'Save server settings';
+
+  @override
+  String get serverSaved => 'Server settings saved.';
+
+  @override
+  String get serverSavedRestartNote =>
+      'Server settings saved. Restart the server to apply changes.';
+
+  @override
+  String get backupConfirmPreferences =>
+      'Includes app preferences (theme, language, timeout). Passwords and tokens are never included.';
+
+  @override
+  String get backupReplaceModeTitle => 'Replace existing configuration';
+
+  @override
+  String get backupReplaceModeBody =>
+      'Removes local configuration files that are not in this backup. Leave off to merge safely.';
+
+  @override
+  String get backupReplaceConfirmTitle => 'Replace existing configuration?';
+
+  @override
+  String get backupReplaceConfirmBody =>
+      'This will delete local configuration files that are not present in the backup. Passwords and tokens are not affected. Continue?';
+
+  @override
+  String get backupReplaceConfirmAction => 'Replace and restore';
+
+  @override
+  String backupRemovedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Removed $count extra files.',
+      one: 'Removed 1 extra file.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupPreferencesRestored => 'App preferences restored.';
+
+  @override
+  String get webdavDesktopPasswordNote =>
+      'On desktop, the WebDAV password is kept in memory for this session and is never included in backups.';
 
   @override
   String get backupConfirmOtherPermission => 'Other permission';

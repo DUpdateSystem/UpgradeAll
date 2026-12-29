@@ -5,8 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/gen/app_localizations.dart';
 
 import '../../app/app_keys.dart';
+import '../../app/app_settings.dart';
 import '../../app/services.dart';
 import '../../data/source_permission_grants.dart';
+import '../../getter_adapter.dart';
 import '../../data/backup_bundle.dart';
 import '../../data/data_host_client.dart';
 import '../../data/getter_rpc.dart';
@@ -109,7 +111,11 @@ class _DataBackupPageState extends State<DataBackupPage> {
       return null;
     }
     try {
-      final bundle = await service.exportBundle();
+      var bundle = await service.exportBundle();
+      final prefs = _collectAppPreferences();
+      if (prefs.isNotEmpty) {
+        bundle = bundle.withAppPreferences(prefs);
+      }
       if (bundle.files.isEmpty) {
         _setStatus(_l10n.backupNothingToSave, error: true);
         return null;
@@ -257,12 +263,69 @@ class _DataBackupPageState extends State<DataBackupPage> {
     await _restoreText(text);
   }
 
-  Future<({bool confirmed, bool restorePermissions})> _confirmRestore(
+  Map<String, Object?> _collectAppPreferences() {
+    final prefs = <String, Object?>{};
+    final scope = context.getInheritedWidgetOfExactType<AppSettingsScope>();
+    final settings = scope?.notifier;
+    if (settings != null) {
+      prefs['theme_mode'] = settings.themeMode.name;
+      prefs['use_dynamic_color'] = settings.useDynamicColor;
+      prefs['locale'] = settings.localeOverride?.languageCode ?? 'system';
+    }
+    final getter = widget.getter;
+    if (getter is HttpTimeoutConfigurable) {
+      prefs['http_timeout_seconds'] = getter.httpTimeoutSeconds;
+    }
+    return sanitizeBackupAppPreferences(prefs);
+  }
+
+  bool _applyAppPreferences(Map<String, Object?> prefs) {
+    final safe = sanitizeBackupAppPreferences(prefs);
+    if (safe.isEmpty) return false;
+    var applied = false;
+    final scope = context.getInheritedWidgetOfExactType<AppSettingsScope>();
+    final settings = scope?.notifier;
+    if (settings != null) {
+      final mode = safe['theme_mode'];
+      if (mode is String) {
+        settings.setThemeMode(switch (mode) {
+          'dark' => ThemeMode.dark,
+          'light' => ThemeMode.light,
+          _ => ThemeMode.system,
+        });
+        applied = true;
+      }
+      final dynamicColor = safe['use_dynamic_color'];
+      if (dynamicColor is bool) {
+        settings.setUseDynamicColor(dynamicColor);
+        applied = true;
+      }
+      final locale = safe['locale'];
+      if (locale is String) {
+        settings.setLocaleOverride(switch (locale) {
+          'en' => const Locale('en'),
+          'zh' => const Locale('zh'),
+          _ => null,
+        });
+        applied = true;
+      }
+    }
+    final getter = widget.getter;
+    final timeout = safe['http_timeout_seconds'];
+    if (getter is HttpTimeoutConfigurable && timeout is int && timeout >= 1) {
+      getter.setHttpTimeoutSeconds(timeout);
+      applied = true;
+    }
+    return applied;
+  }
+
+  Future<({bool confirmed, bool restorePermissions, bool replace})> _confirmRestore(
     BackupBundle bundle,
     String source,
   ) async {
     final inspection = inspectBackupBundle(bundle);
     var restorePermissions = false;
+    var replaceMode = false;
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => StatefulBuilder(
@@ -287,6 +350,12 @@ class _DataBackupPageState extends State<DataBackupPage> {
                             ),
                     ),
                   ),
+                  if (bundle.appPreferences.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: 12),
+                    Text(
+                      AppLocalizations.of(context).backupConfirmPreferences,
+                    ),
+                  ],
                   if (inspection.hasLocalRepoFiles) ...<Widget>[
                     const SizedBox(height: 12),
                     Text(
@@ -337,6 +406,20 @@ class _DataBackupPageState extends State<DataBackupPage> {
                       ),
                     ),
                   ],
+                  const SizedBox(height: 12),
+                  SwitchListTile(
+                    key: AppKeys.backupReplaceSwitch,
+                    contentPadding: EdgeInsets.zero,
+                    value: replaceMode,
+                    onChanged: (value) =>
+                        setDialogState(() => replaceMode = value),
+                    title: Text(
+                      AppLocalizations.of(context).backupReplaceModeTitle,
+                    ),
+                    subtitle: Text(
+                      AppLocalizations.of(context).backupReplaceModeBody,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -355,7 +438,46 @@ class _DataBackupPageState extends State<DataBackupPage> {
         ),
       ),
     );
-    return (confirmed: ok == true, restorePermissions: restorePermissions);
+    if (ok != true) {
+      return (confirmed: false, restorePermissions: false, replace: false);
+    }
+    if (replaceMode && mounted) {
+      final confirmReplace = await showDialog<bool>(
+        context: context,
+        builder: (context) {
+          final l10n = AppLocalizations.of(context);
+          final scheme = Theme.of(context).colorScheme;
+          return AlertDialog(
+            icon: Icon(Icons.warning_amber_rounded, color: scheme.error),
+            title: Text(l10n.backupReplaceConfirmTitle),
+            content: Text(l10n.backupReplaceConfirmBody),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(l10n.backupCancel),
+              ),
+              FilledButton(
+                key: AppKeys.backupReplaceConfirm,
+                style: FilledButton.styleFrom(
+                  backgroundColor: scheme.error,
+                  foregroundColor: scheme.onError,
+                ),
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(l10n.backupReplaceConfirmAction),
+              ),
+            ],
+          );
+        },
+      );
+      if (confirmReplace != true) {
+        return (confirmed: false, restorePermissions: false, replace: false);
+      }
+    }
+    return (
+      confirmed: true,
+      restorePermissions: restorePermissions,
+      replace: replaceMode,
+    );
   }
 
   Future<void> _restoreText(String text, {String? source}) async {
@@ -385,6 +507,7 @@ class _DataBackupPageState extends State<DataBackupPage> {
     final report = await service.restoreBundle(
       bundle,
       restorePermissions: decision.restorePermissions,
+      replace: decision.replace,
     );
     if (!mounted) return;
     if (report.restored.isNotEmpty) {
@@ -403,7 +526,14 @@ class _DataBackupPageState extends State<DataBackupPage> {
       }
     }
     if (report.ok) {
-      _setStatus(backupRestoreStatus(AppLocalizations.of(context), report));
+      final prefsRestored = _applyAppPreferences(bundle.appPreferences);
+      final l10n = AppLocalizations.of(context);
+      final base = backupRestoreStatus(l10n, report);
+      _setStatus(
+        prefsRestored
+            ? '$base${l10n.backupSentenceSeparator}${l10n.backupPreferencesRestored}'
+            : base,
+      );
     } else {
       final details = report.failed.entries
           .map((e) => '${e.key}: ${e.value}')

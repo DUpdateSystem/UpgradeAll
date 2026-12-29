@@ -20,7 +20,9 @@ import '../onboarding/migration_page.dart';
 import '../sources/sources_page.dart';
 import 'background_settings_section.dart';
 import 'data_backup_page.dart';
-import '../../data/data_host_client.dart';
+import '../../data/desktop_data_host_client.dart';
+import '../../data/getter_rpc.dart';
+import 'network_tls_settings_page.dart';
 import 'installation_settings_section.dart';
 import 'logs_page.dart';
 
@@ -102,12 +104,12 @@ class _SettingsPageState extends State<SettingsPage> {
     InstallPreferences? installation;
     try {
       background = BackgroundCheckSettings.fromJson(
-        await host.backgroundCheckConfig(),
+        await host?.backgroundCheckConfig() ?? const <String, Object?>{},
       );
     } catch (_) {}
     try {
       installation = InstallPreferences.fromJson(
-        await host.installPreferences(),
+        await host?.installPreferences() ?? const <String, Object?>{},
       );
     } catch (_) {}
     if (!mounted) return;
@@ -258,7 +260,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 SectionHeader(l10n.settingsUpdates),
                 GroupedCard(
                   children: <Widget>[
-                    if (!kIsWeb) ...<Widget>[
+                    if (!kIsWeb && services.hostBridge != null) ...<Widget>[
                       ListTile(
                         key: AppKeys.settingsBackgroundRow,
                         leading: narrow ? null : const Icon(Icons.schedule),
@@ -271,12 +273,12 @@ class _SettingsPageState extends State<SettingsPage> {
                             : const Icon(Icons.chevron_right),
                         onTap: () => push(
                           BackgroundSettingsPage(
-                            hostBridge: services.hostBridge,
+                            hostBridge: services.hostBridge!,
                           ),
                         ),
                       ),
                     ],
-                    if (!kIsWeb) ...<Widget>[
+                    if (!kIsWeb && services.hostBridge != null) ...<Widget>[
                       ListTile(
                         key: AppKeys.settingsInstallationRow,
                         leading: narrow
@@ -296,28 +298,29 @@ class _SettingsPageState extends State<SettingsPage> {
                             : const Icon(Icons.chevron_right),
                         onTap: () => push(
                           InstallationSettingsPage(
-                            hostBridge: services.hostBridge,
+                            hostBridge: services.hostBridge!,
                           ),
                         ),
                       ),
                     ],
-                    ListenableBuilder(
-                      listenable: shell.devices,
-                      builder: (context, _) => ListTile(
-                        key: AppKeys.settingsDevicesRow,
-                        leading: narrow
-                            ? null
-                            : const Icon(Icons.devices_outlined),
-                        title: Text(l10n.devices),
-                        subtitle: Text(
-                          l10n.deviceCount(shell.devices.endpoints.length),
+                    if (services.hostBridge != null)
+                      ListenableBuilder(
+                        listenable: shell.devices,
+                        builder: (context, _) => ListTile(
+                          key: AppKeys.settingsDevicesRow,
+                          leading: narrow
+                              ? null
+                              : const Icon(Icons.devices_outlined),
+                          title: Text(l10n.devices),
+                          subtitle: Text(
+                            l10n.deviceCount(shell.devices.endpoints.length),
+                          ),
+                          trailing: narrow
+                              ? null
+                              : const Icon(Icons.chevron_right),
+                          onTap: () => push(const DevicesManagementPage()),
                         ),
-                        trailing: narrow
-                            ? null
-                            : const Icon(Icons.chevron_right),
-                        onTap: () => push(const DevicesManagementPage()),
                       ),
-                    ),
                     if (services.getter is HttpTimeoutConfigurable)
                       _HttpTimeoutSettingTile(
                         configurable:
@@ -328,6 +331,23 @@ class _SettingsPageState extends State<SettingsPage> {
                 SectionHeader(l10n.settingsConfiguration),
                 GroupedCard(
                   children: <Widget>[
+                    if (services.getter is GetterRpcClient)
+                      ListTile(
+                        key: AppKeys.settingsNetworkTlsRow,
+                        leading: narrow
+                            ? null
+                            : const Icon(Icons.security_outlined),
+                        title: Text(l10n.settingsNetworkTls),
+                        subtitle: Text(l10n.settingsNetworkTlsBody),
+                        trailing: narrow
+                            ? null
+                            : const Icon(Icons.chevron_right),
+                        onTap: () => push(
+                          NetworkTlsSettingsPage(
+                            rpc: services.getter as GetterRpcClient,
+                          ),
+                        ),
+                      ),
                     ListTile(
                       key: AppKeys.openConfiguration,
                       leading: narrow ? null : const Icon(Icons.tune_outlined),
@@ -357,7 +377,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 SectionHeader(l10n.settingsData),
                 GroupedCard(
                   children: <Widget>[
-                    if (!kIsWeb) ...<Widget>[
+                    if (!kIsWeb && services.hostBridge != null) ...<Widget>[
                       ListTile(
                         key: AppKeys.openBackup,
                         leading: narrow
@@ -371,12 +391,12 @@ class _SettingsPageState extends State<SettingsPage> {
                         onTap: () => push(
                           DataBackupPage(
                             getter: services.getter,
-                            host: const MethodChannelDataHostClient(),
+                            host: createPlatformDataHostClient(),
                           ),
                         ),
                       ),
                     ],
-                    if (!kIsWeb ||
+                    if ((!kIsWeb && services.hostBridge != null) ||
                         services.getter.supportsLegacyRoomImport) ...<Widget>[
                       ListTile(
                         key: AppKeys.openMigration,
@@ -395,7 +415,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       ),
                     ],
-                    if (!kIsWeb ||
+                    if ((!kIsWeb && services.hostBridge != null) ||
                         services.getter.supportsInstalledAutogen) ...<Widget>[
                       ListTile(
                         leading: narrow

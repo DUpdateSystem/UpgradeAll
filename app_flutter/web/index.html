@@ -70,6 +70,102 @@
       });
     }
   </script>
+  <script>
+    // CanvasKit/skwasm download Noto fallback slices from fontFallbackBaseUrl
+    // ('fonts/'), so every slice request is same-origin and passes through
+    // this window.fetch layer (and sw.js).
+    //   1. Slices listed in fonts/fallback-slices.json are self-hosted and are
+    //      served from this origin as before.
+    //   2. Other slices are fetched on demand from Google Fonts' China domain
+    //      https://fonts.gstatic.cn/s/<slice> (CORS: *) and cached in Cache
+    //      Storage, so repeat visits and offline reloads need no network.
+    //   3. If that remote fetch fails (offline, air-gapped LAN, timeout) the
+    //      request is answered locally with an empty 204: our own server never
+    //      sees a request for a missing slice (no 404s) and text falls back to
+    //      the bundled CJK font / default font.
+    (function () {
+      var slicePattern = /\/fonts\/(?:noto|roboto)[^/]*\/v\d+\/[^/]+\.(?:woff2?|ttf|otf)$/i;
+      var REMOTE_BASE = 'https://fonts.gstatic.cn/s/';
+      var REMOTE_TIMEOUT_MS = 8000;
+      var FONT_CACHE = 'upgradeall-fallback-fonts-v1';
+      var deployed = null;
+      var manifestPromise = null;
+      var remoteUnavailable = false;
+      var originalFetch = window.fetch.bind(window);
+
+      function manifestUrl() {
+        var base = document.querySelector('base');
+        var href = base && base.href ? base.href : document.baseURI;
+        return new URL('fonts/fallback-slices.json', href).toString();
+      }
+      function loadManifest() {
+        if (!manifestPromise) {
+          manifestPromise = originalFetch(manifestUrl(), { cache: 'no-cache' })
+            .then(function (r) { return r.ok ? r.json() : []; })
+            .then(function (list) { deployed = new Set(Array.isArray(list) ? list : []); })
+            .catch(function () { deployed = new Set(); });
+        }
+        return manifestPromise;
+      }
+      function sliceKey(url) {
+        try {
+          var u = new URL(url, document.baseURI);
+          if (u.origin !== location.origin) return null;
+          var m = u.pathname.match(/\/fonts\/((?:noto|roboto)[^/]*\/v\d+\/[^/]+\.(?:woff2?|ttf|otf))$/i);
+          return m ? m[1] : null;
+        } catch (_) {
+          return null;
+        }
+      }
+      function silentFallback() {
+        return new Response(null, { status: 204, statusText: 'Fallback font unavailable' });
+      }
+      function openFontCache() {
+        if (typeof caches === 'undefined') return Promise.resolve(null);
+        return caches.open(FONT_CACHE).catch(function () { return null; });
+      }
+      function remoteSlice(key, localUrl) {
+        return openFontCache().then(function (cache) {
+          var cached = cache ? cache.match(localUrl).catch(function () { return null; }) : Promise.resolve(null);
+          return cached.then(function (hit) {
+            if (hit) return hit;
+            if (remoteUnavailable || (navigator && navigator.onLine === false)) return silentFallback();
+            var controller = typeof AbortController === 'function' ? new AbortController() : null;
+            var timer = controller ? setTimeout(function () { controller.abort(); }, REMOTE_TIMEOUT_MS) : null;
+            return originalFetch(REMOTE_BASE + key, {
+              mode: 'cors',
+              credentials: 'omit',
+              signal: controller ? controller.signal : undefined,
+            }).then(function (resp) {
+              if (timer) clearTimeout(timer);
+              if (!resp.ok) return silentFallback();
+              if (cache) {
+                try { cache.put(localUrl, resp.clone()).catch(function () {}); } catch (_) {}
+              }
+              return resp;
+            }).catch(function () {
+              if (timer) clearTimeout(timer);
+              // Network failure: stop trying remote slices for this page load so
+              // offline reloads never wait on unreachable font servers.
+              remoteUnavailable = true;
+              return silentFallback();
+            });
+          });
+        });
+      }
+      window.fetch = function (input, init) {
+        var url = typeof input === 'string' ? input : (input && input.url) || '';
+        var key = slicePattern.test(url) ? sliceKey(url) : null;
+        if (key === null) return originalFetch(input, init);
+        var self = this;
+        var localUrl = new URL(url, document.baseURI).toString();
+        return loadManifest().then(function () {
+          if (deployed.has(key)) return originalFetch.call(self, input, init);
+          return remoteSlice(key, localUrl);
+        });
+      };
+    })();
+  </script>
   <script src="resume_loader.js" data-bootstrap="flutter_bootstrap.js" defer></script>
 </body>
 </html>

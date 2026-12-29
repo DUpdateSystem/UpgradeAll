@@ -107,7 +107,15 @@ Open the UI at `/upgradeall/` through the reverse proxy. Getter's built-in `--we
 
 ## Optional Fallback Fonts
 
-The default package includes a self-hosted Simplified Chinese fallback font. Chinese UI locales load it before startup; other locales load it in the background. Additional font slices cover the remaining characters in the current official repository's package names and are downloaded only when those characters appear. For rare characters and additional scripts, mirror selected Flutter fallback slices after packaging:
+The default package includes a self-hosted Simplified Chinese fallback font. Chinese UI locales load it before startup; other locales load it in the background. The packager subsets this font to the UI strings plus the display names of the official repository catalog (`tools/web_cjk_catalog_chars.txt`), so catalog names render from that one small font.
+
+CanvasKit still asks for Noto fallback slices under `fonts/` for glyphs that no loaded font covers (rare characters, Japanese, Korean, emoji). `fontFallbackBaseUrl` stays `fonts/`, so those requests are same-origin and pass through the `window.fetch` layer in `index.html` and through `sw.js`:
+
+1. Slices listed in `fonts/fallback-slices.json` (self-hosted slices, written by the packager and by `tools/fetch_web_fallback_fonts.mjs`) are served from the same origin.
+2. Any other slice is fetched on demand from `https://fonts.gstatic.cn/s/<slice>` and cached in Cache Storage (`upgradeall-fallback-fonts-v1`), so later visits and offline reloads do not use the network for it.
+3. If the remote fetch fails (offline, air-gapped LAN, timeout), the request gets an empty `204` locally. The getter server never receives a request for a missing slice, so there are no `/fonts/...` 404s, and the text falls back to the bundled font.
+
+For air-gapped deployments, or to avoid contacting Google Fonts at all, mirror selected Flutter fallback slices after packaging: For rare characters and additional scripts, mirror selected Flutter fallback slices after packaging:
 
 ```bash
 node tools/fetch_web_fallback_fonts.mjs

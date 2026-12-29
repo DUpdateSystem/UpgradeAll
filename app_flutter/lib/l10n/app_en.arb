@@ -82,8 +82,20 @@
   "summaryNotInstalled": "{count, plural, =1{1 package not installed} other{{count} packages not installed}}",
   "updateStatusUnknown": "Status unknown",
   "summaryUnknown": "{count, plural, =1{1 package with unknown status} other{{count} packages with unknown status}}",
-  "@summaryUnknown": {"placeholders": {"count": {"type": "int"}}},
-  "@summaryNotInstalled": {"placeholders": {"count": {"type": "int"}}},
+  "@summaryUnknown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@summaryNotInstalled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "showUpToDate": "{count, plural, =1{Show 1 up-to-date package} other{Show {count} up-to-date packages}}",
   "@showUpToDate": {
     "placeholders": {
@@ -509,7 +521,7 @@
     }
   },
   "setupRecommended": "Recommended",
-  "setupQuickStart": "Quick enable",
+  "setupQuickStart": "Enable without sign-in",
   "setupConfigure": "Set up",
   "setupSwitchMode": "Change sign-in method",
   "setupReset": "Reset",
@@ -832,44 +844,110 @@
   "authorizePermission": "Authorize",
   "permissionNameNetwork": "Network access",
   "permissionNameNetworkHost": "Network access to {host}",
-  "@permissionNameNetworkHost": {"placeholders": {"host": {"type": "String"}}},
+  "@permissionNameNetworkHost": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "permissionNameSource": "Use of the {source} source",
-  "@permissionNameSource": {"placeholders": {"source": {"type": "String"}}},
+  "@permissionNameSource": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
   "permissionNameBridge": "Use of the {bridge} bridge",
-  "@permissionNameBridge": {"placeholders": {"bridge": {"type": "String"}}},
+  "@permissionNameBridge": {
+    "placeholders": {
+      "bridge": {
+        "type": "String"
+      }
+    }
+  },
   "permissionNameOther": "Permission {id}",
-  "@permissionNameOther": {"placeholders": {"id": {"type": "String"}}},
+  "@permissionNameOther": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "permissionRequiredNetwork": "Network access permission required",
   "permissionRequiredNamed": "Permission required: {names}",
-  "@permissionRequiredNamed": {"placeholders": {"names": {"type": "String"}}},
+  "@permissionRequiredNamed": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "permissionRequiredGeneric": "Permission required",
   "permissionRequiredTapToAuthorize": "{summary}. Tap Authorize to review and grant it.",
-  "@permissionRequiredTapToAuthorize": {"placeholders": {"summary": {"type": "String"}}},
+  "@permissionRequiredTapToAuthorize": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
   "permissionRequiredDetailBody": "This package cannot be checked until you grant the missing permission. Nothing is granted until you confirm.",
   "authorizeAttention": "Authorize",
   "summaryNeedsIntervention": "Action required",
   "summaryNeedsAttentionBody": "{count, plural, =1{1 package needs attention} other{{count} packages need attention}}",
-  "@summaryNeedsAttentionBody": {"placeholders": {"count": {"type": "int"}}},
+  "@summaryNeedsAttentionBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "autogenPasteUrlQuickFill": "Paste URL to quick-fill",
   "autogenSupportedSources": "Add from",
   "autogenGithubSource": "GitHub project",
   "autogenGitlabSource": "GitLab project",
   "autogenForgeSourceBody": "Track an Android app published in {forge} releases",
-  "@autogenForgeSourceBody": {"placeholders": {"forge": {"type": "String"}}},
+  "@autogenForgeSourceBody": {
+    "placeholders": {
+      "forge": {
+        "type": "String"
+      }
+    }
+  },
   "autogenInstalledSourceTitle": "Apps on this device",
   "autogenInstalledSourceBody": "Find installed apps that UpgradeAll can keep up to date, including apps from F-Droid",
   "autogenUrlLabel": "Project URL",
   "autogenUrlNotMatched": "This URL does not match a GitHub or GitLab project",
   "autogenForgeFormDescription": "Enter the {forge} project and the Android package name of its app.",
-  "@autogenForgeFormDescription": {"placeholders": {"forge": {"type": "String"}}},
+  "@autogenForgeFormDescription": {
+    "placeholders": {
+      "forge": {
+        "type": "String"
+      }
+    }
+  },
   "autogenPickInstalledApp": "Choose an installed app",
   "autogenSearchInstalledApps": "Search by app name or package",
   "autogenIncludeSystemApps": "Include system apps",
   "autogenNoInstalledApps": "No installed apps available. You can type the package name manually.",
   "autogenOwnerLabel": "{forge} owner",
-  "@autogenOwnerLabel": {"placeholders": {"forge": {"type": "String"}}},
+  "@autogenOwnerLabel": {
+    "placeholders": {
+      "forge": {
+        "type": "String"
+      }
+    }
+  },
   "autogenRepositoryLabel": "{forge} repository",
-  "@autogenRepositoryLabel": {"placeholders": {"forge": {"type": "String"}}},
+  "@autogenRepositoryLabel": {
+    "placeholders": {
+      "forge": {
+        "type": "String"
+      }
+    }
+  },
   "autogenCheckRepository": "Check",
   "autogenRepoChecking": "Checking…",
   "autogenRepoExists": "Repository exists",
@@ -881,7 +959,16 @@
   "autogenPreview": "Preview",
   "autogenInputIncomplete": "Enter the owner, repository and Android package name.",
   "autogenPreviewSummary": "{candidates, plural, =0{No new apps to add} =1{1 app to add} other{{candidates} apps to add}}{skipped, plural, =0{} other{ · {skipped} not added}}",
-  "@autogenPreviewSummary": {"placeholders": {"candidates": {"type": "int"}, "skipped": {"type": "int"}}},
+  "@autogenPreviewSummary": {
+    "placeholders": {
+      "candidates": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "backgroundLoading": "Loading background check settings…",
   "backgroundAndroidOnly": "Periodic background checks and notifications are available on Android.",
   "backgroundInterval": "Check interval",
@@ -1554,37 +1641,94 @@
   "summaryNoTrackedApps": "No apps tracked yet",
   "diagnosticDetails": "Details",
   "diagnosticCopyDetails": "Copy details",
-  "@setupPermissionsPending": {"placeholders": {"count": {"type": "int"}}},
+  "@setupPermissionsPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "backupTitle": "Backup & restore",
   "backupEntryBody": "Save your settings and tracked apps to a file or a WebDAV server, or restore them",
   "permissionsTitle": "Permissions",
   "permissionsSummaryPending": "{count} waiting for your approval",
-  "@permissionsSummaryPending": {"placeholders": {"count": {"type": "int"}}},
+  "@permissionsSummaryPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "permissionsSummaryAllGranted": "All {count} allowed",
-  "@permissionsSummaryAllGranted": {"placeholders": {"count": {"type": "int"}}},
+  "@permissionsSummaryAllGranted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "permissionsSummaryNone": "Nothing needs approval",
   "permissionsIntro": "Sources and app scripts ask before they use the network or run. Allow only what you trust.",
   "permissionsScriptsSection": "App scripts",
   "permissionsSourcesSection": "Sources",
   "permissionAllowNetworkBody": "Lets the update scripts inside apps reach the internet. Without it, those apps cannot check for new versions.",
   "permissionConnectHost": "Connect to {host}",
-  "@permissionConnectHost": {"placeholders": {"host": {"type": "String"}}},
+  "@permissionConnectHost": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "permissionUseSource": "Use the {name} source",
-  "@permissionUseSource": {"placeholders": {"name": {"type": "String"}}},
+  "@permissionUseSource": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "permissionInstallPackage": "Install {package}",
-  "@permissionInstallPackage": {"placeholders": {"package": {"type": "String"}}},
+  "@permissionInstallPackage": {
+    "placeholders": {
+      "package": {
+        "type": "String"
+      }
+    }
+  },
   "permissionHookPostsync": "Run scripts after syncing",
   "permissionHookRepoPostsync": "Run repository scripts after syncing",
   "permissionBridge": "Use the {name} connection",
-  "@permissionBridge": {"placeholders": {"name": {"type": "String"}}},
+  "@permissionBridge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "permissionGrantAction": "Allow",
   "permissionsEmpty": "No permissions have been requested.",
   "devicesCount": "{count} devices",
-  "@devicesCount": {"placeholders": {"count": {"type": "int"}}},
+  "@devicesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "settingsBackgroundNotifications": "Background & notifications",
   "settingsInstallation": "Installation",
   "backgroundSummaryEvery": "{state} · every {hours} h",
-  "@backgroundSummaryEvery": {"placeholders": {"state": {"type": "String"}, "hours": {"type": "int"}}},
+  "@backgroundSummaryEvery": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "backgroundSummaryOn": "On",
   "backgroundSummaryOff": "Off",
   "backgroundSummaryAndroidOnly": "Available on Android",
@@ -1595,20 +1739,47 @@
   "permissionBannerManage": "Tap to manage permissions",
   "errorGeneric": "Something went wrong. Please try again.",
   "errorRepositoryNotSynced": "The repository {repo} has not been synced yet. Sync it from Discover packages, then try again.",
-  "@errorRepositoryNotSynced": {"placeholders": {"repo": {"type": "String"}}},
+  "@errorRepositoryNotSynced": {
+    "placeholders": {
+      "repo": {
+        "type": "String"
+      }
+    }
+  },
   "errorRepositoryNotSyncedUnknown": "A repository has not been synced yet. Sync it from Discover packages, then try again.",
   "errorRepoSyncGitUnavailable": "The repository could not be downloaded because Git is not available on this device.",
   "errorNetworkFailed": "Could not reach the network. Check the connection and try again.",
   "discoverSyncFailedBanner": "Could not sync {alias}. {error}",
-  "@discoverSyncFailedBanner": {"placeholders": {"alias": {"type": "String"}, "error": {"type": "String"}}},
+  "@discoverSyncFailedBanner": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "discoverSyncFailedUnknown": "The sync did not finish, so no apps were downloaded. Try again.",
   "autogenApply": "Add all listed apps",
   "autogenApplied": "{count, plural, =1{1 app added} other{{count} apps added}}",
-  "@autogenApplied": {"placeholders": {"count": {"type": "int"}}},
+  "@autogenApplied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "autogenPackagesToWrite": "Apps to add:",
   "autogenApplyAction": "Add",
   "autogenSkipCovered": "Already provided by {repo}. You can track that app instead.",
-  "@autogenSkipCovered": {"placeholders": {"repo": {"type": "String"}}},
+  "@autogenSkipCovered": {
+    "placeholders": {
+      "repo": {
+        "type": "String"
+      }
+    }
+  },
   "autogenSkipCoveredUnknown": "Already provided by another source. You can track that app instead.",
   "autogenSkipOther": "Skipped",
   "autogenOpenExisting": "Open",
@@ -1643,40 +1814,118 @@
   },
   "webStaleDataTitle": "Showing saved data",
   "webStaleDataBody": "Could not refresh from the server. Tap to try again. {error}",
-  "@webStaleDataBody": {"placeholders": {"error": {"type": "String"}}},
+  "@webStaleDataBody": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "webRetryAction": "Retry",
   "webSignInUnauthorized": "That token was not accepted. Check the access token set on the server.",
   "webSignInForbidden": "This server does not allow connections from your network address.",
   "backupConfirmTitle": "Restore backup?",
   "backupConfirmBody": "{source} contains {count} files{created}.\n\nRestoring overwrites the matching settings files on this device. Files not in the backup are kept.",
-  "@backupConfirmBody": {"placeholders": {"source": {"type": "String"}, "count": {"type": "int"}, "created": {"type": "String"}}},
+  "@backupConfirmBody": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "created": {
+        "type": "String"
+      }
+    }
+  },
   "backupConfirmCreated": " (created {date})",
-  "@backupConfirmCreated": {"placeholders": {"date": {"type": "String"}}},
+  "@backupConfirmCreated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "backupConfirmLocalRecipes": "Local or generated package files: {count}",
-  "@backupConfirmLocalRecipes": {"placeholders": {"count": {"type": "int"}}},
+  "@backupConfirmLocalRecipes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "backupConfirmScriptsWarning": "Warning: this backup includes scripts that can run inside UpgradeAll:",
   "backupConfirmPermissions": "Permission grants in this backup ({count}):",
-  "@backupConfirmPermissions": {"placeholders": {"count": {"type": "int"}}},
+  "@backupConfirmPermissions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "backupConfirmRestorePermissions": "Also restore these permission grants",
   "backupCancel": "Cancel",
   "backupRestoreAction": "Restore",
   "backupSourceDefault": "The backup",
   "backupWarningsTitle": "Notes ({count}):",
-  "@backupWarningsTitle": {"placeholders": {"count": {"type": "int"}}},
+  "@backupWarningsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "backupRestored": "Restored {count, plural, =1{1 file} other{{count} files}}.",
-  "@backupRestored": {"placeholders": {"count": {"type": "int"}}},
+  "@backupRestored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "backupRestoredSkipped": "Restored {count} files. Skipped: {skipped}.",
-  "@backupRestoredSkipped": {"placeholders": {"count": {"type": "int"}, "skipped": {"type": "String"}}},
+  "@backupRestoredSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "String"
+      }
+    }
+  },
   "backupSaved": "Backup saved ({count, plural, =1{1 file} other{{count} files}}).",
-  "@backupSaved": {"placeholders": {"count": {"type": "int"}}},
+  "@backupSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "backupTooLarge": "The backup is too large to save or restore (limit {limit} MB).",
-  "@backupTooLarge": {"placeholders": {"limit": {"type": "int"}}},
+  "@backupTooLarge": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
   "backupPermissionsNotRestored": "Permission grants weren't restored. Your current permissions on this device were kept.",
   "backupFilePermissions": "Permission grants",
   "backupFileSources": "App source settings",
   "backupFileTrackedApps": "Tracked apps",
   "backupWarningItem": "{file}: {message}",
-  "@backupWarningItem": {"placeholders": {"file": {"type": "String"}, "message": {"type": "String"}}},
+  "@backupWarningItem": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
   "backupKeptCredentials": "Kept the sign-in credentials already saved on this device.",
   "backupRemovedCredentials": "Removed sign-in credentials because backups do not include secrets. You may need to enter them again after restoring.",
   "backupPossibleSecret": "This file may contain a secret access token. Keep the backup private and move the token to secure storage.",
@@ -1686,7 +1935,16 @@
   "backupWarningUnknown": "There was a problem with part of this backup. Check your backup and restored settings.",
   "backupUnknownDate": "unknown date",
   "backupDateTime": "{date}, {time}",
-  "@backupDateTime": {"placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}},
+  "@backupDateTime": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "backupListSeparator": ", ",
   "backupSentenceSeparator": " ",
   "taskInstallUnverifiedTitle": "Confirm unverified installation",
@@ -1727,23 +1985,115 @@
   "updateCheckUpToDate": "Already up to date",
   "updateCheckNoCandidates": "No downloadable version found",
   "permissionsRequiredCount": "{count} permissions required",
-  "@permissionsRequiredCount": {"placeholders": {"count": {"type": "int"}}},
+  "@permissionsRequiredCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "submittedTask": "Added to your tasks.",
   "permissionsGranted": "Permissions allowed",
   "updateChecksFailed": "Could not check {failed} of {total} apps. {detail}",
-  "@updateChecksFailed": {"placeholders": {"failed": {"type": "int"}, "total": {"type": "int"}, "detail": {"type": "String"}}},
+  "@updateChecksFailed": {
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
   "installAvailability": "Other ways to install",
   "httpTimeoutTitle": "Request timeout",
   "httpTimeoutBody": "How long to wait for a source to answer. Try 60 seconds on a slow connection.",
   "httpTimeoutUnit": "s",
   "httpTimeoutInvalid": "At least 1",
   "httpTimeoutSeconds": "{seconds} s",
-  "@httpTimeoutSeconds": {"placeholders": {"seconds": {"type": "int"}}},
+  "@httpTimeoutSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "sourcesAccess": "Permissions & devices",
   "webdavSaveFailed": "Could not save the WebDAV settings.",
   "webSignInUnreachable": "Could not reach the server. Check that it is running and try again.",
   "autogenPasteUrlBody": "Fill in the form from a GitHub or GitLab link",
   "addPackageUnknownBody": "Check the link, or add the app another way below.",
+  "settingsNetworkTls": "Server, network & TLS",
+  "settingsNetworkTlsBody": "Certificate trust order, custom CA certificates, and local RPC server",
+  "networkTlsTitle": "Server, network & TLS",
+  "tlsSectionTitle": "TLS & certificates",
+  "tlsPriorityTitle": "Certificate trust order",
+  "tlsPriorityBody": "Choose whether to trust operating system certificates (including private CAs) or built-in root certificates first.",
+  "tlsPrioritySystem": "System first",
+  "tlsPriorityBuiltin": "Built-in first",
+  "tlsExtraCaTitle": "Custom CA certificates",
+  "tlsExtraCaBody": "Add PEM or DER certificate file paths trusted for HTTPS requests.",
+  "tlsExtraCaEmpty": "No custom CA certificates configured.",
+  "tlsExtraCaAdd": "Add certificate path",
+  "tlsExtraCaAddTitle": "Add custom CA certificate",
+  "tlsExtraCaPathLabel": "Certificate file path",
+  "tlsExtraCaPathHint": "e.g. /etc/ssl/certs/my-ca.pem",
+  "tlsExtraCaPathInvalid": "Enter a valid certificate file path.",
+  "tlsSaveAction": "Save TLS settings",
+  "tlsSaved": "TLS settings saved.",
+  "serverSectionTitle": "Local RPC server",
+  "serverUnavailableNote": "Local RPC server controls are only available when running against a local getter instance.",
+  "serverStatusRunning": "Running on {address}",
+  "@serverStatusRunning": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "serverStatusStopped": "Stopped",
+  "serverStartAction": "Start",
+  "serverStopAction": "Stop",
+  "serverExposeTitle": "Expose on local network",
+  "serverExposeBody": "Listen on all network interfaces (0.0.0.0) instead of localhost only.",
+  "serverAdvancedToggle": "Advanced address & token",
+  "serverBindLabel": "Bind address (optional)",
+  "serverBindHint": "127.0.0.1:7420 or 0.0.0.0:7420",
+  "serverBindInvalid": "Enter a valid host:port address (for example 127.0.0.1:7420 or [::1]:7420).",
+  "serverTokenLabel": "Shared auth token (optional)",
+  "serverTokenHint": "Leave empty to keep current token",
+  "serverTokenConfigured": "A shared auth token is configured.",
+  "serverTokenClear": "Clear token",
+  "serverAllowlistTitle": "Restrict by IP allowlist",
+  "serverAllowlistBody": "Only accept RPC connections from listed IP addresses or CIDR ranges.",
+  "serverAllowlistEmpty": "No allowed IPs added yet.",
+  "serverAllowlistAdd": "Add IP or subnet",
+  "serverAllowlistAddTitle": "Add allowed IP or CIDR",
+  "serverAllowlistInputLabel": "IP address or CIDR",
+  "serverAllowlistInputHint": "192.168.1.0/24 or 10.0.0.5",
+  "serverAllowlistInvalid": "Enter a valid IPv4/IPv6 address or CIDR range.",
+  "serverSaveAction": "Save server settings",
+  "serverSaved": "Server settings saved.",
+  "serverSavedRestartNote": "Server settings saved. Restart the server to apply changes.",
+  "backupConfirmPreferences": "Includes app preferences (theme, language, timeout). Passwords and tokens are never included.",
+  "backupReplaceModeTitle": "Replace existing configuration",
+  "backupReplaceModeBody": "Removes local configuration files that are not in this backup. Leave off to merge safely.",
+  "backupReplaceConfirmTitle": "Replace existing configuration?",
+  "backupReplaceConfirmBody": "This will delete local configuration files that are not present in the backup. Passwords and tokens are not affected. Continue?",
+  "backupReplaceConfirmAction": "Replace and restore",
+  "backupRemovedCount": "{count, plural, =1{Removed 1 extra file.} other{Removed {count} extra files.}}",
+  "@backupRemovedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupPreferencesRestored": "App preferences restored.",
+  "webdavDesktopPasswordNote": "On desktop, the WebDAV password is kept in memory for this session and is never included in backups.",
   "backupConfirmOtherPermission": "Other permission",
   "readyToInstall": "Ready to install"
 }

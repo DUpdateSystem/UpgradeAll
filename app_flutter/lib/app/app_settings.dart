@@ -12,11 +12,17 @@ class AppSettings extends ChangeNotifier {
   bool useDynamicColor = true;
   Locale? localeOverride;
 
+  Future<Map<String, Object?>?> readAppearance() =>
+      _channel.invokeMapMethod<String, Object?>('read');
+
+  Future<void> saveAppearance(String key, Object value) =>
+      _channel.invokeMethod<void>('save', {key: value});
+
   Future<void> restore() async {
     if (_restored) return;
     final Map<String, Object?>? values;
     try {
-      values = await _channel.invokeMapMethod<String, Object?>('read');
+      values = await readAppearance();
     } on MissingPluginException {
       return;
     } on PlatformException {
@@ -41,7 +47,7 @@ class AppSettings extends ChangeNotifier {
   Future<void> _save(String key, Object value) async {
     if (!_restored) return;
     try {
-      await _channel.invokeMethod<void>('save', {key: value});
+      await saveAppearance(key, value);
     } on MissingPluginException {
       return;
     } on PlatformException {

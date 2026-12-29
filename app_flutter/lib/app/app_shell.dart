@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/add_package/add_package_page.dart';
+import '../features/discover/discover_page.dart';
 import '../features/library/library_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/sources/sources_page.dart';
@@ -38,6 +39,10 @@ class AppShell extends StatelessWidget {
   }
 
   static void openAddPackage(BuildContext context) {
+    if (!AppServices.of(context).getter.supportsInstalledAutogen) {
+      openDiscoverPage(context);
+      return;
+    }
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(builder: (_) => const AddPackagePage()),
     );

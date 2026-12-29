@@ -15,6 +15,7 @@ The rewrite should be validated on current stable toolchains, not old local SDKs
 - `app_flutter` Android: Gradle `9.5.1`, Android Gradle Plugin `9.3.3`, AGP built-in Kotlin (`android.builtInKotlin=true`). `getter_bridge` does not apply the Kotlin Gradle plugin.
 - The legacy root Gradle catalog (still used by `:core-getter`) follows `master`: AGP `9.2.1`, Kotlin `2.4.21`.
 - Android product APK `minSdkVersion` follows the active stable Flutter SDK's `flutter.minSdkVersion`.
+- Linux x86_64 desktop AppImage (`.github/workflows/linux.yml`, `tools/package-appimage.sh`): built on Debian 12 (Bookworm, glibc 2.36 / GLib 2.74) with `libgcc_s.so.1` linked first in `app_flutter/linux/CMakeLists.txt` to prevent GTK + LuaJIT exception-unwinding crashes. Runtime data lives under `$XDG_DATA_HOME/net.xzos.upgradeall/getter` and appearance preferences under `$XDG_CONFIG_HOME/net.xzos.upgradeall/appearance.json`.
 
 Start here:
 

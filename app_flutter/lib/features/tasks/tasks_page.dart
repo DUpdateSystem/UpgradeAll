@@ -43,7 +43,8 @@ class _TasksPageState extends State<TasksPage> {
     final getter = AppServices.of(context).getter;
     final store = AppServices.of(context).tasks;
     final gateway = taskInstallGatewayFor(getter);
-    if (gateway == null) {
+    final host = AppServices.of(context).hostBridge;
+    if (gateway == null || host == null) {
       setState(() {
         _installStatus[task.taskId] = AppLocalizations.of(
           context,
@@ -63,7 +64,7 @@ class _TasksPageState extends State<TasksPage> {
     });
     final coordinator = TaskInstallCoordinator(
       gateway: gateway,
-      hostBridge: AppServices.of(context).hostBridge,
+      hostBridge: host,
     );
     PlatformInstallResult result;
     var confirmedForThisAttempt =
@@ -106,7 +107,6 @@ class _TasksPageState extends State<TasksPage> {
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
     var summary = describeInstallResult(result, action, l10n: l10n);
-    final HostBridgeClient host = AppServices.of(context).hostBridge;
     final needsPermission =
         action == InstallAction.install &&
         result.errorCode == 'install_permission_required';
@@ -171,7 +171,7 @@ class _TasksPageState extends State<TasksPage> {
   }
 
   Future<void> _openPermissionSettings(RuntimeTaskSnapshot task) async {
-    final HostBridgeClient host = AppServices.of(context).hostBridge;
+    final HostBridgeClient? host = AppServices.of(context).hostBridge;
     if (host is! InstallPermissionHost) return;
     _awaitingPermissionSettings = task;
     var opened = false;
@@ -195,7 +195,7 @@ class _TasksPageState extends State<TasksPage> {
   }
 
   Future<void> _resumeAfterPermissionSettings(RuntimeTaskSnapshot task) async {
-    final HostBridgeClient host = AppServices.of(context).hostBridge;
+    final HostBridgeClient? host = AppServices.of(context).hostBridge;
     if (host is! InstallPermissionHost) return;
     var allowed = false;
     try {
@@ -419,7 +419,9 @@ class _TasksPageState extends State<TasksPage> {
               AppServices.of(context).hostBridge is InstallPermissionHost
           ? () => _openPermissionSettings(task)
           : null,
-      onInstall: isTaskWaitingForInstall(task)
+      onInstall:
+          AppServices.of(context).hostBridge != null &&
+              isTaskWaitingForInstall(task)
           ? (action) => _install(task, action)
           : null,
     );
@@ -623,6 +625,11 @@ class _TaskCard extends StatelessWidget {
                   ),
                 ),
               ],
+              if (task.downloadedFile case final file?)
+                SelectableText(
+                  file.localPath,
+                  style: theme.textTheme.bodySmall,
+                ),
               if (onInstall != null)
                 Align(
                   alignment: Alignment.centerRight,

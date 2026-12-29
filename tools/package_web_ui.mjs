@@ -97,6 +97,15 @@ function buildCjkUiSubset() {
   for (const extra of '，。、：；！？（）【】《》“”‘’·—…￥%°±×÷✓✔✕×→←↑↓') {
     chars.add(extra);
   }
+  // Display names of the official repository catalog, so CJK/Japanese/Korean
+  // app names render from this one small self-hosted font instead of
+  // CanvasKit's per-slice Noto fallback downloads.
+  const catalogChars = path.join(repoRoot, 'tools', 'web_cjk_catalog_chars.txt');
+  if (fs.existsSync(catalogChars)) {
+    for (const ch of fs.readFileSync(catalogChars, 'utf8')) {
+      if (ch !== '\\n' && ch !== '\\r') chars.add(ch);
+    }
+  }
   const l10nDir = path.join(flutterDir, 'lib', 'l10n');
   if (fs.existsSync(l10nDir)) {
     for (const f of fs.readdirSync(l10nDir)) {
@@ -226,6 +235,30 @@ if (fs.existsSync(indexFile)) {
   );
   fs.writeFileSync(indexFile, index, 'utf8');
 }
+
+// Record which CanvasKit fallback slices are actually deployed so index.html
+// only requests those and never produces /fonts/noto* 404s.
+function writeFallbackSliceManifest() {
+  const fontsDir = path.join(webBuildDir, 'fonts');
+  const slices = [];
+  if (fs.existsSync(fontsDir)) {
+    for (const file of walk(fontsDir)) {
+      const rel = path.relative(fontsDir, file).split(path.sep).join('/');
+      if (/^(?:noto|roboto)[^/]*\/v\d+\/[^/]+\.(?:woff2?|ttf|otf)$/i.test(rel)) {
+        slices.push(rel);
+      }
+    }
+  }
+  slices.sort();
+  fs.mkdirSync(fontsDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(fontsDir, 'fallback-slices.json'),
+    JSON.stringify(slices) + '\n',
+    'utf8'
+  );
+  console.log('Deployed CanvasKit fallback slices: ' + slices.length);
+}
+writeFallbackSliceManifest();
 
 // Compute deterministic build version from precache_manifest.json + CJK font path.
 const manifestFile = path.join(webBuildDir, 'precache_manifest.json');
