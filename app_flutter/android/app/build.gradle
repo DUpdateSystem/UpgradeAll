@@ -87,6 +87,23 @@ flutter {
     source '../..'
 }
 
+// Restore the legacy APK file names (see app/build.gradle before the Flutter rewrite):
+// UpgradeAll_<versionName>.apk for release and UpgradeAll_<versionName>-debug.apk for debug.
+// AGP writes these names into outputs/apk/<variant>/; Flutter's CopyFlutterApksTask still
+// copies them to outputs/flutter-apk/app-<mode>.apk for the flutter CLI.
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.outputs.forEach { output ->
+            def appVersion = output.versionName.get()
+            if (variant.buildType == 'release') {
+                output.outputFileName.set("UpgradeAll_${appVersion}.apk")
+            } else if (variant.buildType == 'debug') {
+                output.outputFileName.set("UpgradeAll_${appVersion}-debug.apk")
+            }
+        }
+    }
+}
+
 dependencies {
     implementation project(':getter_bridge')
     implementation "androidx.core:core:1.16.0"
