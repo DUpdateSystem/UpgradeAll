@@ -3053,9 +3053,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get webSignInForbidden => '服务器 IP 白名单拒绝了当前访问。';
 
   @override
-  String get setupReviewPermissions => '查看权限';
-
-  @override
   String get backupConfirmTitle => '恢复备份？';
 
   @override
@@ -3169,4 +3166,87 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupSentenceSeparator => '';
+
+  @override
+  String get setupReviewPermissions => '查看权限';
+
+  @override
+  String get taskInstallUnverifiedTitle => '确认安装未校验的 APK';
+
+  @override
+  String get taskInstallUnverifiedBody =>
+      '此 APK 没有可供验证的校验值，且未能确认通过 HTTPS 下载。仅在信任该来源时继续安装。';
+
+  @override
+  String get taskInstallUnverifiedConfirm => '仍要安装';
+
+  @override
+  String get taskInstallErrorUnverifiedConfirmationRequired =>
+      '此 APK 没有校验值且未确认通过 HTTPS 下载，需要你确认后才能安装。';
+
+  @override
+  String get taskInstallErrorPlanMissing => '此下载无法直接安装，请使用“用其他应用打开”或“保存到…”。';
+
+  @override
+  String get taskInstallErrorSha256Mismatch => '已下载文件校验失败，请重新下载。';
+
+  @override
+  String get taskInstallErrorArtifactMissing => '已下载的文件已不存在，请重新下载。';
+
+  @override
+  String get taskInstallErrorArtifactChanged => '文件在下载后发生了变化，请重新下载。';
+
+  @override
+  String get taskInstallErrorTaskNotReady => '此下载已不再等待安装。';
+
+  @override
+  String get taskInstallErrorPermissionRequired =>
+      '请在系统设置中允许 UpgradeAll 安装未知应用，然后重试。';
+
+  @override
+  String get taskInstallErrorPackageMismatch => '此 APK 的包名与追踪的应用不匹配，已阻止安装。';
+
+  @override
+  String get taskInstallErrorInvalidArtifact => '已下载的文件不是有效的 APK 安装包。';
+
+  @override
+  String get taskInstallErrorNoHandler => '设备上没有可以打开此文件的应用。';
+
+  @override
+  String get taskInstallErrorRootUnavailable => '无法获取 Root 权限，请在设置中选择其他安装方式。';
+
+  @override
+  String get taskInstallErrorShizukuUnavailable =>
+      'Shizuku 不可用或未授权，请打开 Shizuku 或在设置中选择其他安装方式。';
+
+  @override
+  String get taskOpenWithoutPlanTitle => '用其他应用打开？';
+
+  @override
+  String get taskOpenWithoutPlanBody =>
+      'UpgradeAll 无法直接安装此文件。你可以尝试用其他应用打开它。仅在信任该来源时继续。';
+
+  @override
+  String get taskOpenWithoutPlanConfirm => '用其他应用打开';
+
+  @override
+  String get taskOpenCancelled => '已取消打开。';
+
+  @override
+  String get taskInstallPermissionTitle => '允许 UpgradeAll 安装应用';
+
+  @override
+  String get taskInstallPermissionBody =>
+      'UpgradeAll 需要获得 Android 的允许才能安装应用。请打开设置并开启“允许来自此来源的应用”。返回后会继续安装。';
+
+  @override
+  String get taskInstallOpenPermissionSettings => '打开设置';
+
+  @override
+  String get taskInstallPermissionStillDenied =>
+      'UpgradeAll 仍未被允许安装应用。你可以再次打开设置，或保存此文件。';
+
+  @override
+  String get taskInstallPermissionSettingsFailed =>
+      '无法打开 Android 设置。请在系统设置中允许 UpgradeAll 安装未知应用，然后重试。';
 }

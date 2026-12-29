@@ -5580,12 +5580,6 @@ abstract class AppLocalizations {
   /// **'Access denied by the server IP allowlist.'**
   String get webSignInForbidden;
 
-  /// No description provided for @setupReviewPermissions.
-  ///
-  /// In en, this message translates to:
-  /// **'Review permissions'**
-  String get setupReviewPermissions;
-
   /// No description provided for @backupConfirmTitle.
   ///
   /// In en, this message translates to:
@@ -5771,6 +5765,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **' '**
   String get backupSentenceSeparator;
+
+  /// No description provided for @setupReviewPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Review permissions'**
+  String get setupReviewPermissions;
+
+  /// No description provided for @taskInstallUnverifiedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm unverified installation'**
+  String get taskInstallUnverifiedTitle;
+
+  /// No description provided for @taskInstallUnverifiedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This APK has no published checksum and was not verified as downloaded over HTTPS. Only continue if you trust the source.'**
+  String get taskInstallUnverifiedBody;
+
+  /// No description provided for @taskInstallUnverifiedConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Install anyway'**
+  String get taskInstallUnverifiedConfirm;
+
+  /// No description provided for @taskInstallErrorUnverifiedConfirmationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmation is required because this APK has no checksum and was not verified over HTTPS.'**
+  String get taskInstallErrorUnverifiedConfirmationRequired;
+
+  /// No description provided for @taskInstallErrorPlanMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This download cannot be installed directly. Use “Open with another app” or “Save to…”.'**
+  String get taskInstallErrorPlanMissing;
+
+  /// No description provided for @taskInstallErrorSha256Mismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file failed verification. Please download it again.'**
+  String get taskInstallErrorSha256Mismatch;
+
+  /// No description provided for @taskInstallErrorArtifactMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file is no longer available. Please download it again.'**
+  String get taskInstallErrorArtifactMissing;
+
+  /// No description provided for @taskInstallErrorArtifactChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file changed after download. Please download it again.'**
+  String get taskInstallErrorArtifactChanged;
+
+  /// No description provided for @taskInstallErrorTaskNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'This download is no longer waiting for installation.'**
+  String get taskInstallErrorTaskNotReady;
+
+  /// No description provided for @taskInstallErrorPermissionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow UpgradeAll to install unknown apps in system settings, then try again.'**
+  String get taskInstallErrorPermissionRequired;
+
+  /// No description provided for @taskInstallErrorPackageMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'This APK does not match the tracked app’s package name and was blocked.'**
+  String get taskInstallErrorPackageMismatch;
+
+  /// No description provided for @taskInstallErrorInvalidArtifact.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file is not a valid APK package.'**
+  String get taskInstallErrorInvalidArtifact;
+
+  /// No description provided for @taskInstallErrorNoHandler.
+  ///
+  /// In en, this message translates to:
+  /// **'No app on this device can open this file.'**
+  String get taskInstallErrorNoHandler;
+
+  /// No description provided for @taskInstallErrorRootUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Root access is unavailable. Choose another installer in Settings.'**
+  String get taskInstallErrorRootUnavailable;
+
+  /// No description provided for @taskInstallErrorShizukuUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Shizuku is unavailable or not authorized. Open Shizuku or choose another installer in Settings.'**
+  String get taskInstallErrorShizukuUnavailable;
+
+  /// No description provided for @taskOpenWithoutPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open with another app?'**
+  String get taskOpenWithoutPlanTitle;
+
+  /// No description provided for @taskOpenWithoutPlanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'UpgradeAll cannot install this file directly. You can try opening it with another app. Only continue if you trust the source.'**
+  String get taskOpenWithoutPlanBody;
+
+  /// No description provided for @taskOpenWithoutPlanConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Open with another app'**
+  String get taskOpenWithoutPlanConfirm;
+
+  /// No description provided for @taskOpenCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening cancelled.'**
+  String get taskOpenCancelled;
+
+  /// No description provided for @taskInstallPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow UpgradeAll to install apps'**
+  String get taskInstallPermissionTitle;
+
+  /// No description provided for @taskInstallPermissionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Android needs your permission before UpgradeAll can install apps. Open settings and turn on \"Allow from this source\". When you come back, the installation will continue.'**
+  String get taskInstallPermissionBody;
+
+  /// No description provided for @taskInstallOpenPermissionSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get taskInstallOpenPermissionSettings;
+
+  /// No description provided for @taskInstallPermissionStillDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'UpgradeAll is still not allowed to install apps. You can open settings again or save the file.'**
+  String get taskInstallPermissionStillDenied;
+
+  /// No description provided for @taskInstallPermissionSettingsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open Android settings. Allow UpgradeAll to install unknown apps in system settings, then try again.'**
+  String get taskInstallPermissionSettingsFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -216,6 +216,13 @@ class ShellScope extends InheritedNotifier<ShellController> {
     return scope!.notifier!;
   }
 
+  /// Read without subscribing, or null when there is no shell above [context]
+  /// (for example a page pumped on its own in a test).
+  static ShellController? maybeRead(BuildContext context) {
+    final scope = context.getInheritedWidgetOfExactType<ShellScope>();
+    return scope?.notifier;
+  }
+
   /// Leave pushed pages and switch the shell to [destination].
   static void goTo(BuildContext context, ShellDestination destination) {
     Navigator.of(context).popUntil((route) => route.isFirst);

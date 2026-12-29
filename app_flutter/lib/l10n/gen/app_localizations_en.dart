@@ -3378,9 +3378,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get webSignInForbidden => 'Access denied by the server IP allowlist.';
 
   @override
-  String get setupReviewPermissions => 'Review permissions';
-
-  @override
   String get backupConfirmTitle => 'Restore backup?';
 
   @override
@@ -3516,4 +3513,96 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupSentenceSeparator => ' ';
+
+  @override
+  String get setupReviewPermissions => 'Review permissions';
+
+  @override
+  String get taskInstallUnverifiedTitle => 'Confirm unverified installation';
+
+  @override
+  String get taskInstallUnverifiedBody =>
+      'This APK has no published checksum and was not verified as downloaded over HTTPS. Only continue if you trust the source.';
+
+  @override
+  String get taskInstallUnverifiedConfirm => 'Install anyway';
+
+  @override
+  String get taskInstallErrorUnverifiedConfirmationRequired =>
+      'Confirmation is required because this APK has no checksum and was not verified over HTTPS.';
+
+  @override
+  String get taskInstallErrorPlanMissing =>
+      'This download cannot be installed directly. Use “Open with another app” or “Save to…”.';
+
+  @override
+  String get taskInstallErrorSha256Mismatch =>
+      'The downloaded file failed verification. Please download it again.';
+
+  @override
+  String get taskInstallErrorArtifactMissing =>
+      'The downloaded file is no longer available. Please download it again.';
+
+  @override
+  String get taskInstallErrorArtifactChanged =>
+      'The downloaded file changed after download. Please download it again.';
+
+  @override
+  String get taskInstallErrorTaskNotReady =>
+      'This download is no longer waiting for installation.';
+
+  @override
+  String get taskInstallErrorPermissionRequired =>
+      'Allow UpgradeAll to install unknown apps in system settings, then try again.';
+
+  @override
+  String get taskInstallErrorPackageMismatch =>
+      'This APK does not match the tracked app’s package name and was blocked.';
+
+  @override
+  String get taskInstallErrorInvalidArtifact =>
+      'The downloaded file is not a valid APK package.';
+
+  @override
+  String get taskInstallErrorNoHandler =>
+      'No app on this device can open this file.';
+
+  @override
+  String get taskInstallErrorRootUnavailable =>
+      'Root access is unavailable. Choose another installer in Settings.';
+
+  @override
+  String get taskInstallErrorShizukuUnavailable =>
+      'Shizuku is unavailable or not authorized. Open Shizuku or choose another installer in Settings.';
+
+  @override
+  String get taskOpenWithoutPlanTitle => 'Open with another app?';
+
+  @override
+  String get taskOpenWithoutPlanBody =>
+      'UpgradeAll cannot install this file directly. You can try opening it with another app. Only continue if you trust the source.';
+
+  @override
+  String get taskOpenWithoutPlanConfirm => 'Open with another app';
+
+  @override
+  String get taskOpenCancelled => 'Opening cancelled.';
+
+  @override
+  String get taskInstallPermissionTitle => 'Allow UpgradeAll to install apps';
+
+  @override
+  String get taskInstallPermissionBody =>
+      'Android needs your permission before UpgradeAll can install apps. Open settings and turn on \"Allow from this source\". When you come back, the installation will continue.';
+
+  @override
+  String get taskInstallOpenPermissionSettings => 'Open settings';
+
+  @override
+  String get taskInstallPermissionStillDenied =>
+      'UpgradeAll is still not allowed to install apps. You can open settings again or save the file.';
+
+  @override
+  String get taskInstallPermissionSettingsFailed =>
+      'Could not open Android settings. Allow UpgradeAll to install unknown apps in system settings, then try again.';
 }

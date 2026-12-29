@@ -89,6 +89,27 @@ object InstallLogic {
         byteArrayOf(0x50, 0x4B, 0x07, 0x08),
     )
 
+    /**
+     * Verifies that [actualPackageName] parsed from the APK matches
+     * [expectedPackageName] from the getter-sealed install plan.
+     * Returns null when valid, or a human-readable error message on mismatch.
+     */
+    fun verifyExpectedPackageName(
+        expectedPackageName: String?,
+        actualPackageName: String?,
+    ): String? {
+        val expected = expectedPackageName?.trim().orEmpty()
+        if (expected.isEmpty()) return null
+        val actual = actualPackageName?.trim().orEmpty()
+        if (actual.isEmpty()) {
+            return "Could not read package name from APK."
+        }
+        if (actual != expected) {
+            return "APK package name ($actual) does not match expected package ($expected)."
+        }
+        return null
+    }
+
     fun hasZipMagic(file: File): Boolean {
         val header = ByteArray(4)
         val read = try {

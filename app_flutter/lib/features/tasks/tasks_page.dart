@@ -4,6 +4,7 @@ import '../../app/app_keys.dart';
 import '../../app/app_shell.dart';
 import '../../app/runtime_tasks_store.dart';
 import '../../app/services.dart';
+import '../../data/host_bridge_client.dart';
 import '../../data/task_install.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -27,7 +28,17 @@ class _TasksPageState extends State<TasksPage> {
   final Map<String, String> _installStatus = <String, String>{};
   final Set<String> _installing = <String>{};
 
-  Future<void> _install(RuntimeTaskSnapshot task, InstallAction action) async {
+  /// Tasks whose install is waiting for the user to allow installing apps.
+  final Map<String, bool> _permissionNeeded = <String, bool>{};
+
+  /// The task to continue when the user returns from Android settings.
+  RuntimeTaskSnapshot? _awaitingPermissionSettings;
+
+  Future<void> _install(
+    RuntimeTaskSnapshot task,
+    InstallAction action, {
+    bool continueAfterPermission = false,
+  }) async {
     final getter = AppServices.of(context).getter;
     final store = AppServices.of(context).tasks;
     final gateway = taskInstallGatewayFor(getter);
@@ -54,8 +65,36 @@ class _TasksPageState extends State<TasksPage> {
       hostBridge: AppServices.of(context).hostBridge,
     );
     PlatformInstallResult result;
+    var confirmedForThisAttempt =
+        continueAfterPermission && (_permissionNeeded[task.taskId] ?? false);
     try {
-      result = await coordinator.run(task, action);
+      result = await coordinator.run(
+        task,
+        action,
+        confirmUnverifiedNonHttps: confirmedForThisAttempt,
+      );
+      final withoutPlan = result.requiresOpenWithoutPlanConfirmation;
+      if ((result.requiresUnverifiedNonHttpsConfirmation || withoutPlan) &&
+          mounted) {
+        final confirmed = await _confirmUnverifiedNonHttpsInstall(
+          context,
+          withoutPlan: withoutPlan,
+        );
+        if (!mounted) return;
+        if (!confirmed) {
+          result = const PlatformInstallResult(
+            status: 'cancelled',
+            installer: 'getter',
+          );
+        } else {
+          confirmedForThisAttempt = true;
+          result = await coordinator.run(
+            task,
+            action,
+            confirmUnverifiedNonHttps: true,
+          );
+        }
+      }
     } catch (error) {
       result = PlatformInstallResult(
         status: 'failure',
@@ -64,26 +103,188 @@ class _TasksPageState extends State<TasksPage> {
       );
     }
     if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    var summary = describeInstallResult(result, action, l10n: l10n);
+    final HostBridgeClient host = AppServices.of(context).hostBridge;
+    final needsPermission =
+        action == InstallAction.install &&
+        result.errorCode == 'install_permission_required';
+    if (action == InstallAction.install) {
+      if (needsPermission) {
+        _permissionNeeded[task.taskId] = confirmedForThisAttempt;
+      } else {
+        _permissionNeeded.remove(task.taskId);
+      }
+    }
     setState(() {
       _installing.remove(task.taskId);
-      _installStatus[task.taskId] = describeInstallResult(
-        result,
-        action,
-        l10n: AppLocalizations.of(context),
-      );
+      _installStatus[task.taskId] = summary;
     });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          describeInstallResult(
-            result,
-            action,
-            l10n: AppLocalizations.of(context),
+    if (needsPermission && host is InstallPermissionHost) {
+      if (continueAfterPermission) {
+        summary = l10n.taskInstallPermissionStillDenied;
+        setState(() => _installStatus[task.taskId] = summary);
+      } else {
+        final open = await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: Text(l10n.taskInstallPermissionTitle),
+            content: Text(l10n.taskInstallPermissionBody),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text(l10n.cancel),
+              ),
+              FilledButton(
+                key: AppKeys.taskAction(
+                  task.taskId,
+                  'permission-dialog-settings',
+                ),
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: Text(l10n.taskInstallOpenPermissionSettings),
+              ),
+            ],
           ),
+        );
+        if (!mounted) return;
+        if (open == true) {
+          await _openPermissionSettings(task);
+          if (!mounted) return;
+        }
+      }
+      await store.refresh();
+      return;
+    }
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(summary)));
+    await store.refresh();
+    if (result.status == 'success' && action == InstallAction.install) {
+      // The installed version changed; reload Updates, Library and detail.
+      _reloadInstalledState();
+    } else if (result.status == 'handed_off') {
+      // Another app (often the system installer) now has the file. Refresh
+      // the installed state when the user comes back to UpgradeAll.
+      _refreshInstalledStateOnResume = true;
+    }
+  }
+
+  Future<void> _openPermissionSettings(RuntimeTaskSnapshot task) async {
+    final HostBridgeClient host = AppServices.of(context).hostBridge;
+    if (host is! InstallPermissionHost) return;
+    _awaitingPermissionSettings = task;
+    var opened = false;
+    try {
+      opened = await (host as InstallPermissionHost)
+          .openInstallPermissionSettings();
+    } catch (_) {
+      opened = false;
+    }
+    if (!mounted) return;
+    if (!opened) {
+      _awaitingPermissionSettings = null;
+      final message = AppLocalizations.of(
+        context,
+      ).taskInstallPermissionSettingsFailed;
+      setState(() => _installStatus[task.taskId] = message);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  Future<void> _resumeAfterPermissionSettings(RuntimeTaskSnapshot task) async {
+    final HostBridgeClient host = AppServices.of(context).hostBridge;
+    if (host is! InstallPermissionHost) return;
+    var allowed = false;
+    try {
+      allowed = await (host as InstallPermissionHost).canInstallPackages();
+    } catch (_) {
+      allowed = false;
+    }
+    if (!mounted) return;
+    if (allowed) {
+      await _install(
+        task,
+        InstallAction.install,
+        continueAfterPermission: true,
+      );
+    } else {
+      setState(() {
+        _installStatus[task.taskId] = AppLocalizations.of(
+          context,
+        ).taskInstallPermissionStillDenied;
+      });
+    }
+  }
+
+  bool _refreshInstalledStateOnResume = false;
+  late final AppLifecycleListener _lifecycleListener;
+
+  void _reloadInstalledState() {
+    if (!mounted) return;
+    ShellScope.maybeRead(context)?.reloadSnapshot();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycleListener = AppLifecycleListener(
+      onResume: () {
+        final pending = _awaitingPermissionSettings;
+        if (pending != null) {
+          _awaitingPermissionSettings = null;
+          _resumeAfterPermissionSettings(pending);
+        }
+        if (!_refreshInstalledStateOnResume) return;
+        _refreshInstalledStateOnResume = false;
+        _reloadInstalledState();
+        AppServices.of(context).tasks.refresh();
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycleListener.dispose();
+    super.dispose();
+  }
+
+  Future<bool> _confirmUnverifiedNonHttpsInstall(
+    BuildContext context, {
+    bool withoutPlan = false,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          withoutPlan
+              ? l10n.taskOpenWithoutPlanTitle
+              : l10n.taskInstallUnverifiedTitle,
         ),
+        content: Text(
+          withoutPlan
+              ? l10n.taskOpenWithoutPlanBody
+              : l10n.taskInstallUnverifiedBody,
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(
+              withoutPlan
+                  ? l10n.taskOpenWithoutPlanConfirm
+                  : l10n.taskInstallUnverifiedConfirm,
+            ),
+          ),
+        ],
       ),
     );
-    await store.refresh();
+    return confirmed == true;
   }
 
   @override
@@ -211,6 +412,12 @@ class _TasksPageState extends State<TasksPage> {
       onRetry: () => _run(() => getter.retryRuntimeTask(task.taskId)),
       installStatus: _installStatus[task.taskId],
       installBusy: _installing.contains(task.taskId),
+      onOpenPermissionSettings:
+          isTaskWaitingForInstall(task) &&
+              _permissionNeeded.containsKey(task.taskId) &&
+              AppServices.of(context).hostBridge is InstallPermissionHost
+          ? () => _openPermissionSettings(task)
+          : null,
       onInstall: isTaskWaitingForInstall(task)
           ? (action) => _install(task, action)
           : null,
@@ -230,6 +437,7 @@ class _TaskCard extends StatelessWidget {
     this.installStatus,
     this.installBusy = false,
     this.onInstall,
+    this.onOpenPermissionSettings,
   });
 
   final RuntimeTaskSnapshot task;
@@ -242,6 +450,7 @@ class _TaskCard extends StatelessWidget {
   final String? installStatus;
   final bool installBusy;
   final void Function(InstallAction action)? onInstall;
+  final VoidCallback? onOpenPermissionSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -417,6 +626,17 @@ class _TaskCard extends StatelessWidget {
                               ),
                             ],
                       ),
+                      if (onOpenPermissionSettings != null)
+                        TextButton(
+                          key: AppKeys.taskAction(
+                            task.taskId,
+                            'permission-settings',
+                          ),
+                          onPressed: installBusy
+                              ? null
+                              : onOpenPermissionSettings,
+                          child: Text(l10n.taskInstallOpenPermissionSettings),
+                        ),
                       FilledButton.tonal(
                         key: AppKeys.taskAction(task.taskId, 'install'),
                         onPressed: installBusy
@@ -470,13 +690,55 @@ class _TaskCard extends StatelessWidget {
   }
 }
 
+/// Maps known getter and Android installer error codes to plain localized text.
+String? describeInstallErrorCode(String? errorCode, {AppLocalizations? l10n}) {
+  return switch (errorCode) {
+    'installer.unverified_non_https_confirmation_required' =>
+      l10n?.taskInstallErrorUnverifiedConfirmationRequired ??
+          'Confirmation is required because this APK has no checksum and was not verified over HTTPS.',
+    'installer.task_plan_missing' =>
+      l10n?.taskInstallErrorPlanMissing ??
+          'This download cannot be installed directly. Use “Open with another app” or “Save to…”.',
+    'artifact.sha256_mismatch' =>
+      l10n?.taskInstallErrorSha256Mismatch ??
+          'The downloaded file failed verification. Please download it again.',
+    'installer.task_artifact_missing' || 'artifact_missing' =>
+      l10n?.taskInstallErrorArtifactMissing ??
+          'The downloaded file is no longer available. Please download it again.',
+    'installer.task_artifact_mismatch' =>
+      l10n?.taskInstallErrorArtifactChanged ??
+          'The downloaded file changed after download. Please download it again.',
+    'runtime.task_not_waiting_for_user' =>
+      l10n?.taskInstallErrorTaskNotReady ??
+          'This download is no longer waiting for installation.',
+    'install_permission_required' =>
+      l10n?.taskInstallErrorPermissionRequired ??
+          'Allow UpgradeAll to install unknown apps in system settings, then try again.',
+    'package_name_mismatch' =>
+      l10n?.taskInstallErrorPackageMismatch ??
+          'This APK does not match the tracked app’s package name and was blocked.',
+    'invalid_artifact' =>
+      l10n?.taskInstallErrorInvalidArtifact ??
+          'The downloaded file is not a valid APK package.',
+    'no_handler' =>
+      l10n?.taskInstallErrorNoHandler ??
+          'No app on this device can open this file.',
+    'root_unavailable' =>
+      l10n?.taskInstallErrorRootUnavailable ??
+          'Root access is unavailable. Choose another installer in Settings.',
+    'shizuku_unavailable' || 'shizuku_permission_required' =>
+      l10n?.taskInstallErrorShizukuUnavailable ??
+          'Shizuku is unavailable or not authorized. Open Shizuku or choose another installer in Settings.',
+    _ => null,
+  };
+}
+
 /// Human-readable status line for a platform install result.
 String describeInstallResult(
   PlatformInstallResult result,
   InstallAction action, {
   AppLocalizations? l10n,
 }) {
-  final detail = result.message;
   switch (result.status) {
     case 'success':
       if (action == InstallAction.exportSaf) {
@@ -492,16 +754,28 @@ String describeInstallResult(
     case 'aborted':
     case 'cancelled':
     case 'canceled':
+      if (action == InstallAction.openExternal && l10n != null) {
+        return l10n.taskOpenCancelled;
+      }
       return action == InstallAction.exportSaf
           ? l10n?.taskSaveCancelled ?? 'Save cancelled.'
           : l10n?.taskInstallCancelled ?? 'Install cancelled.';
     default:
+      final mapped = describeInstallErrorCode(result.errorCode, l10n: l10n);
+      if (mapped != null) {
+        return mapped;
+      }
       final prefix = action == InstallAction.exportSaf
           ? l10n?.taskSaveFailed ?? 'Save failed'
           : action == InstallAction.openExternal
           ? l10n?.taskOpenFailed ?? 'Open failed'
           : l10n?.taskInstallFailed ?? 'Install failed';
-      if (detail == null) return '$prefix.';
+      final detail = result.message?.trim();
+      if (detail == null ||
+          detail.isEmpty ||
+          detail.startsWith('GetterBridgeException')) {
+        return '$prefix.';
+      }
       return l10n == null
           ? '$prefix: $detail'
           : l10n.taskFailureDetail(prefix, detail);

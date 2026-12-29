@@ -23,6 +23,68 @@ object ArtifactExport {
         return file
     }
 
+    /**
+     * Checks a downloaded file before saving it or opening it with another app.
+     * Only definite mismatches block: the file no longer has the recorded
+     * SHA-256, or the APK belongs to a different package. Missing files and
+     * other problems are left to the existing save/open handling.
+     */
+    fun verifyForExport(
+        context: Context,
+        sourcePath: String,
+        expectedSha256: String?,
+        expectedPackageName: String?,
+    ): JSONObject {
+        val source = File(sourcePath.trim())
+        val ok = InstallLogic.installResultJson(installer = "export_check", status = "success")
+        if (sourcePath.isBlank() || !source.isFile) return ok
+        val expectedHash = expectedSha256?.trim()?.lowercase().orEmpty()
+        if (expectedHash.length == 64) {
+            val digest = java.security.MessageDigest.getInstance("SHA-256")
+            source.inputStream().use { input ->
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read < 0) break
+                    digest.update(buffer, 0, read)
+                }
+            }
+            val actual = digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
+            if (actual != expectedHash) {
+                return InstallLogic.installResultJson(
+                    installer = "export_check",
+                    status = "failure",
+                    message = "The downloaded file failed verification.",
+                    errorCode = "artifact.sha256_mismatch",
+                )
+            }
+        }
+        val expectedPackage = expectedPackageName?.trim().orEmpty()
+        if (expectedPackage.isNotEmpty()) {
+            val extractDir = File(context.cacheDir, "export-check/" + java.util.UUID.randomUUID())
+            try {
+                val input = InstallLogic.resolveApkInputs(listOf(source.path), extractDir)
+                val failure = verifyApkPackageName(
+                    context = context,
+                    files = input.files,
+                    expectedPackageName = expectedPackage,
+                    installer = "export_check",
+                    taskId = null,
+                )
+                if (failure != null && failure.optString("error_code") == "package_name_mismatch") {
+                    return failure
+                }
+            } catch (_: IllegalArgumentException) {
+                // Not a readable APK; keep the existing save/open behavior.
+            } catch (_: java.io.IOException) {
+                // Keep the existing save/open behavior.
+            } finally {
+                extractDir.deleteRecursively()
+            }
+        }
+        return ok
+    }
+
     fun createDocumentIntent(sourcePath: String, suggestedName: String?, mimeType: String?): Intent {
         val file = validateSource(sourcePath)
         val mime = mimeType?.takeIf { it.isNotBlank() } ?: InstallLogic.mimeTypeFor(file.name)
