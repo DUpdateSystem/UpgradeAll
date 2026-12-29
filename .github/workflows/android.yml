@@ -137,8 +137,9 @@ jobs:
       - name: Locate Flutter APK artifacts
         shell: bash
         run: |
-          DEBUG_APK="app_flutter/build/app/outputs/flutter-apk/app-debug.apk"
-          RELEASE_APK="app_flutter/build/app/outputs/flutter-apk/app-release.apk"
+          # AGP output names restored to the legacy UpgradeAll_<version>[-debug].apk scheme.
+          DEBUG_APK="app_flutter/build/app/outputs/apk/debug/UpgradeAll_${UPGRADEALL_BUILD_NAME}-debug.apk"
+          RELEASE_APK="app_flutter/build/app/outputs/apk/release/UpgradeAll_${UPGRADEALL_BUILD_NAME}.apk"
           test -f "$DEBUG_APK"
           test -f "$RELEASE_APK"
           echo "DEBUG_APK=$DEBUG_APK" >> "$GITHUB_ENV"
