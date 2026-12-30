@@ -5,6 +5,7 @@ import '../../app/services.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../legacy_migration_platform.dart';
+import '../../shared/abi_mismatch.dart';
 import '../../shared/page_layout.dart';
 import '../../shared/upgradeall_logo.dart';
 import '../../shared/widgets.dart';
@@ -236,9 +237,10 @@ class _MigrationPageState extends State<MigrationPage> {
                         if (_error != null)
                           Text(
                             key: AppKeys.migrationError,
-                            l10n.localeName.startsWith('en')
-                                ? _error!.message
-                                : l10n.migrationFailed,
+                            abiMismatchOf(_error)?.localizedMessage(l10n) ??
+                                (l10n.localeName.startsWith('en')
+                                    ? _error!.message
+                                    : l10n.migrationFailed),
                             style: TextStyle(color: scheme.error),
                           ),
                         if (_importResult != null || _reports.isNotEmpty)
