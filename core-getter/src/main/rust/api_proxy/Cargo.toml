@@ -30,3 +30,8 @@ strip = true
 opt-level = 3
 lto = true
 codegen-units = 1
+
+# Debug builds keep full debug symbols for native debugging.
+[profile.dev]
+debug = true
+strip = "none"

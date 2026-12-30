@@ -135,13 +135,23 @@ jobs:
         id: locate-apks
         shell: bash
         run: |
-          # AGP output names restored to the legacy UpgradeAll_<version>[-debug].apk scheme.
-          DEBUG_APK="app_flutter/build/app/outputs/apk/debug/UpgradeAll_${UPGRADEALL_BUILD_NAME}-debug.apk"
-          RELEASE_APK="app_flutter/build/app/outputs/apk/release/UpgradeAll_${UPGRADEALL_BUILD_NAME}.apk"
-          test -f "$DEBUG_APK"
-          test -f "$RELEASE_APK"
+          # Release builds emit per-ABI APKs plus a standalone universal APK;
+          # debug stays a single fat APK.
+          APK_DIR="app_flutter/build/app/outputs/apk"
+          DEBUG_APK="$APK_DIR/debug/UpgradeAll_${UPGRADEALL_BUILD_NAME}-debug.apk"
+          RELEASE_APK="$APK_DIR/release/UpgradeAll_${UPGRADEALL_BUILD_NAME}-universal.apk"
+          RELEASE_APK_ARM64="$APK_DIR/release/UpgradeAll_${UPGRADEALL_BUILD_NAME}-arm64-v8a.apk"
+          RELEASE_APK_ARMV7="$APK_DIR/release/UpgradeAll_${UPGRADEALL_BUILD_NAME}-armeabi-v7a.apk"
+          RELEASE_APK_X86_64="$APK_DIR/release/UpgradeAll_${UPGRADEALL_BUILD_NAME}-x86_64.apk"
+          ls -l "$APK_DIR/release" "$APK_DIR/debug"
+          for apk in "$DEBUG_APK" "$RELEASE_APK" "$RELEASE_APK_ARM64" "$RELEASE_APK_ARMV7" "$RELEASE_APK_X86_64"; do
+            test -f "$apk"
+          done
           echo "DEBUG_APK=$DEBUG_APK" >> "$GITHUB_ENV"
           echo "RELEASE_APK=$RELEASE_APK" >> "$GITHUB_ENV"
+          echo "RELEASE_APK_ARM64=$RELEASE_APK_ARM64" >> "$GITHUB_ENV"
+          echo "RELEASE_APK_ARMV7=$RELEASE_APK_ARMV7" >> "$GITHUB_ENV"
+          echo "RELEASE_APK_X86_64=$RELEASE_APK_X86_64" >> "$GITHUB_ENV"
           echo "release-apk=$(basename "$RELEASE_APK")" >> "$GITHUB_OUTPUT"
           echo "debug-apk=$(basename "$DEBUG_APK")" >> "$GITHUB_OUTPUT"
 
@@ -159,6 +169,37 @@ jobs:
           grep -F "package: name='net.xzos.upgradeall'" /tmp/upgradeall-release-badging.txt
           grep -F "versionCode='$UPGRADEALL_BUILD_NUMBER'" /tmp/upgradeall-release-badging.txt
           grep -F "versionName='$UPGRADEALL_BUILD_NAME'" /tmp/upgradeall-release-badging.txt
+          # Each split release APK must carry only its own ABI (universal carries all three),
+          # keep the same versionCode, and store native libraries compressed.
+          check_release_apk() {
+            local apk="$1"; shift
+            local badging="/tmp/upgradeall-$(basename "$apk")-badging.txt"
+            aapt dump badging "$apk" | tee "$badging"
+            grep -F "package: name='net.xzos.upgradeall'" "$badging"
+            grep -F "versionCode='$UPGRADEALL_BUILD_NUMBER'" "$badging"
+            grep -F "versionName='$UPGRADEALL_BUILD_NAME'" "$badging"
+            local expected_abis="$*"
+            local actual_abis
+            actual_abis=$(unzip -Z1 "$apk" 'lib/*' | cut -d/ -f2 | sort -u | tr '\n' ' ' | sed 's/ $//')
+            if [[ "$actual_abis" != "$expected_abis" ]]; then
+              echo "::error::$apk contains ABIs '$actual_abis', expected '$expected_abis'"
+              exit 1
+            fi
+            if unzip -v "$apk" 'lib/*.so' | awk '$2 == "Stored" { found = 1 } END { exit !found }'; then
+              echo "::error::$apk stores native libraries uncompressed"
+              exit 1
+            fi
+            ls -l "$apk"
+            unzip -v "$apk" 'lib/*.so'
+          }
+          check_release_apk "$RELEASE_APK" arm64-v8a armeabi-v7a x86_64
+          check_release_apk "$RELEASE_APK_ARM64" arm64-v8a
+          check_release_apk "$RELEASE_APK_ARMV7" armeabi-v7a
+          check_release_apk "$RELEASE_APK_X86_64" x86_64
+          python3 tools/verify_apk_native_packaging.py "$DEBUG_APK" "$RELEASE_APK" "$RELEASE_APK_ARM64" "$RELEASE_APK_ARMV7" "$RELEASE_APK_X86_64"
+          for apk in "$RELEASE_APK" "$RELEASE_APK_ARM64" "$RELEASE_APK_ARMV7" "$RELEASE_APK_X86_64"; do
+            apksigner verify --print-certs "$apk" | sed "s|^|$(basename "$apk"): |"
+          done
           apksigner verify --print-certs "$RELEASE_APK" | tee /tmp/upgradeall-release-certs.txt
           if [[ "${{ github.event_name }}" != "pull_request" ]] && grep -q "CN=Android Debug" /tmp/upgradeall-release-certs.txt; then
             echo "::error::Flutter release APK is debug-signed; CI release signing did not take effect"
@@ -182,11 +223,14 @@ jobs:
           name: build_flutter_debug_${{ env.VERSION }}
           if-no-files-found: error
 
-      - name: Upload Flutter release apk
+      - name: Upload Flutter release apks
         uses: actions/upload-artifact@v7
-        if: ${{ github.event_name != 'pull_request' }}
         with:
-          path: ${{ env.RELEASE_APK }}
+          path: |
+            ${{ env.RELEASE_APK }}
+            ${{ env.RELEASE_APK_ARM64 }}
+            ${{ env.RELEASE_APK_ARMV7 }}
+            ${{ env.RELEASE_APK_X86_64 }}
           name: build_flutter_release_${{ env.VERSION }}
           if-no-files-found: error
 
@@ -329,7 +373,13 @@ jobs:
           set -euo pipefail
           : "$RELEASE_APK" "$DEBUG_APK"
           cd dist
+          RELEASE_PREFIX="${RELEASE_APK%-universal.apk}"
+          # 4 release APKs + debug APK + 2 AppImages + 2 checksums = 9 files,
+          # within Telegram's 10-item media group limit.
           files=(
+            "$RELEASE_PREFIX-arm64-v8a.apk"
+            "$RELEASE_PREFIX-armeabi-v7a.apk"
+            "$RELEASE_PREFIX-x86_64.apk"
             "$RELEASE_APK"
             "$DEBUG_APK"
             UpgradeAll-x86_64.AppImage
@@ -366,7 +416,7 @@ jobs:
             printf '%s%s%s\n' '```' "$COMMIT_MESSAGE" '```'
             printf 'by %s%s%s\n' '`' "$AUTHOR_NAME" '`'
             printf 'See commit detail [Here](%s)\n' "$COMMIT_URL"
-            printf 'Flutter snapshot APKs (release and debug) and Linux AppImages (x86_64 and aarch64) are attached\n'
+            printf 'Flutter snapshot APKs (release arm64-v8a, armeabi-v7a, x86_64 and universal, plus debug) and Linux AppImages (x86_64 and aarch64) are attached\n'
             echo 'TELEGRAM_MESSAGE_EOF'
           } >> "$GITHUB_ENV"
       - name: Send commit to Telegram

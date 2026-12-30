@@ -3454,4 +3454,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get readyToInstall => '待安装';
+
+  @override
+  String get abiMismatchTitle => '安装包架构不匹配';
+
+  @override
+  String abiMismatchAndroid(String abi, String abis) {
+    return '当前安装的 UpgradeAll 不包含适用于此设备架构的 getter 库。设备架构：$abi（支持的架构：$abis）。请下载适用于 $abi 的 UpgradeAll APK，或下载 universal 通用包。';
+  }
+
+  @override
+  String abiMismatchLinux(String arch) {
+    return '当前安装的 UpgradeAll 与此设备的架构不一致，getter 无法启动。设备架构：$arch。请下载 UpgradeAll-$arch.AppImage。';
+  }
 }

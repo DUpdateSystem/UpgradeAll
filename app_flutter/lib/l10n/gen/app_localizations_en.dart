@@ -3833,4 +3833,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readyToInstall => 'Ready to install';
+
+  @override
+  String get abiMismatchTitle => 'Wrong package architecture';
+
+  @override
+  String abiMismatchAndroid(String abi, String abis) {
+    return 'This UpgradeAll package does not contain the getter library for this device\'s architecture. Device architecture: $abi (supported: $abis). Download the UpgradeAll APK for $abi, or the universal APK.';
+  }
+
+  @override
+  String abiMismatchLinux(String arch) {
+    return 'This UpgradeAll package does not match this device\'s architecture, so getter cannot start. Device architecture: $arch. Download the UpgradeAll-$arch.AppImage.';
+  }
 }

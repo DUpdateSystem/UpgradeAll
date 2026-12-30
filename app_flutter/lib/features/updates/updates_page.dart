@@ -20,6 +20,7 @@ import '../../shared/package_display.dart';
 import '../../shared/package_platform.dart';
 import '../../shared/page_layout.dart';
 import '../../shared/permission_required.dart';
+import '../../shared/abi_mismatch.dart';
 import '../../shared/ui_labels.dart';
 import '../../shared/update_eligibility.dart';
 import '../../shared/widgets.dart';
@@ -544,12 +545,17 @@ class _UpdatesPageState extends State<UpdatesPage> {
                                       key: const ValueKey<String>(
                                         'startup-error-banner',
                                       ),
-                                      icon: Icons.cloud_off_outlined,
-                                      title: l10n.getterUnavailable,
-                                      body: userFacingDetail(
-                                        l10n,
-                                        '$staleError',
-                                      ),
+                                      icon: abiMismatchOf(staleError) == null
+                                          ? Icons.cloud_off_outlined
+                                          : Icons.memory_outlined,
+                                      title: abiMismatchOf(staleError) == null
+                                          ? l10n.getterUnavailable
+                                          : l10n.abiMismatchTitle,
+                                      body:
+                                          abiMismatchOf(
+                                            staleError,
+                                          )?.localizedMessage(l10n) ??
+                                          userFacingDetail(l10n, '$staleError'),
                                       onTap: shell.reloadSnapshot,
                                       tone: StatusTone.tertiary,
                                     ),

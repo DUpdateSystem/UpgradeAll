@@ -2100,5 +2100,25 @@
   "backupPreferencesRestored": "App preferences restored.",
   "webdavDesktopPasswordNote": "On desktop, the WebDAV password is kept in memory for this session and is never included in backups.",
   "backupConfirmOtherPermission": "Other permission",
-  "readyToInstall": "Ready to install"
+  "readyToInstall": "Ready to install",
+  "abiMismatchTitle": "Wrong package architecture",
+  "abiMismatchAndroid": "This UpgradeAll package does not contain the getter library for this device's architecture. Device architecture: {abi} (supported: {abis}). Download the UpgradeAll APK for {abi}, or the universal APK.",
+  "abiMismatchLinux": "This UpgradeAll package does not match this device's architecture, so getter cannot start. Device architecture: {arch}. Download the UpgradeAll-{arch}.AppImage.",
+  "@abiMismatchAndroid": {
+    "placeholders": {
+      "abi": {
+        "type": "String"
+      },
+      "abis": {
+        "type": "String"
+      }
+    }
+  },
+  "@abiMismatchLinux": {
+    "placeholders": {
+      "arch": {
+        "type": "String"
+      }
+    }
+  }
 }

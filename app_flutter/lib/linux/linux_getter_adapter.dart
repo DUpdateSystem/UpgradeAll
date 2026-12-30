@@ -8,7 +8,9 @@ import 'package:ffi/ffi.dart';
 import 'package:xdg_directories/xdg_directories.dart' as xdg;
 
 import '../app/app_settings.dart';
+import '../getter_adapter.dart';
 import '../native_getter_adapter.dart';
+import '../shared/abi_mismatch.dart';
 
 const _appId = 'net.xzos.upgradeall';
 typedef _Call =
@@ -46,8 +48,18 @@ class LinuxGetterAdapter extends NativeGetterAdapter {
     Map<String, Object?> arguments,
   ) async {
     final directory = _directory;
-    final call = _call;
-    final free = _free;
+    final int call;
+    final int free;
+    try {
+      // Opens libapi_proxy.so lazily on first use; no architecture check runs
+      // up front. Only a failed load inspects the machine architecture.
+      call = _call;
+      free = _free;
+    } catch (error) {
+      final mismatch = linuxLibraryArchitectureMismatch(error, _libraryPath);
+      if (mismatch != null) throw mismatch;
+      rethrow;
+    }
     final args = jsonEncode(arguments);
     final drain =
         method == 'runtimeOperation' &&
@@ -148,5 +160,86 @@ class LinuxAppSettings extends AppSettings {
         }
       }
     }
+  }
+}
+
+final RegExp _architectureLoadFailure = RegExp(
+  r'wrong ELF class|ELFCLASS|Exec format error|errno = 8\b|cannot execute binary file|'
+  r'incompatible|unexpected e_machine|EM_[A-Z0-9_]+',
+  caseSensitive: false,
+);
+
+/// Machine architecture from `uname -m`, only called after a load failure.
+String linuxMachineArchitecture() {
+  try {
+    final result = Process.runSync('uname', <String>['-m']);
+    final arch = (result.stdout as String).trim();
+    if (result.exitCode == 0 && arch.isNotEmpty) return arch;
+  } on ProcessException {
+    // Fall through to the Dart ABI name.
+  }
+  return Abi.current().toString().replaceFirst('linux_', '');
+}
+
+/// Converts a failed `DynamicLibrary.open` of [libraryPath] into a structured
+/// architecture-mismatch error, or returns null for unrelated failures.
+GetterBridgeException? linuxLibraryArchitectureMismatch(
+  Object error,
+  String libraryPath,
+) {
+  final text = error.toString();
+  if (!_architectureLoadFailure.hasMatch(text) &&
+      !_libraryTargetsAnotherMachine(libraryPath)) {
+    return null;
+  }
+  final arch = linuxMachineArchitecture();
+  return GetterBridgeException(
+    GetterError(
+      code: abiMismatchCode,
+      message: 'Getter native library $libraryPath cannot run on $arch',
+      detail: jsonEncode(<String, Object?>{'platform': 'linux', 'arch': arch}),
+    ),
+  );
+}
+
+const Map<String, int> _elfMachineByUname = <String, int>{
+  'x86_64': 62,
+  'amd64': 62,
+  'aarch64': 183,
+  'arm64': 183,
+  'riscv64': 243,
+  'i686': 3,
+  'i386': 3,
+};
+
+/// A library built for another CPU can fail with a plain "No such file or
+/// directory" (its ELF interpreter is missing), so after a failed load only,
+/// compare the library's ELF e_machine with this machine.
+bool _libraryTargetsAnotherMachine(String libraryPath) {
+  try {
+    final file = File(libraryPath);
+    if (!file.existsSync()) return false;
+    final handle = file.openSync();
+    final List<int> header;
+    try {
+      header = handle.readSync(20);
+    } finally {
+      handle.closeSync();
+    }
+    if (header.length < 20 ||
+        header[0] != 0x7f ||
+        header[1] != 0x45 ||
+        header[2] != 0x4c ||
+        header[3] != 0x46) {
+      return false;
+    }
+    final littleEndian = header[5] != 2;
+    final machine = littleEndian
+        ? header[18] | (header[19] << 8)
+        : (header[18] << 8) | header[19];
+    final host = _elfMachineByUname[linuxMachineArchitecture()];
+    return host != null && machine != host;
+  } on FileSystemException {
+    return false;
   }
 }

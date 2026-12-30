@@ -494,7 +494,9 @@ abstract class NativeGetterAdapter
         GetterError(
           code: error.code,
           message: error.message ?? 'Getter native bridge call failed',
-          detail: error.details?.toString(),
+          detail: error.details is Map || error.details is List
+              ? jsonEncode(error.details)
+              : error.details?.toString(),
         ),
       );
     }

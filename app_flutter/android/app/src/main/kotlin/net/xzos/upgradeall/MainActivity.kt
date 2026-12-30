@@ -641,11 +641,25 @@ class MainActivity : FlutterActivity() {
                     emitRuntimeNotifications(notifications)
                 }
             } catch (error: LinkageError) {
+                // Only on failure: a missing or wrong-architecture libapi_proxy.so
+                // (for example a per-ABI APK installed on another architecture)
+                // is reported with this device's exact ABIs so Flutter can tell
+                // the user which package to download.
+                val code = NativeLibraryLoadFailure.errorCode(error)
+                val details = if (code == NativeLibraryLoadFailure.ABI_MISMATCH_CODE) {
+                    NativeLibraryLoadFailure.deviceAbiDetails(
+                        Build.SUPPORTED_ABIS,
+                        NativeLibraryLoadFailure.rootMessage(error),
+                    )
+                } else {
+                    null
+                }
                 mainHandler.post {
                     result.error(
-                        "bridge.native_unavailable",
-                        error.message ?: "Getter native bridge is unavailable",
-                        null,
+                        code,
+                        NativeLibraryLoadFailure.rootMessage(error)
+                            ?: "Getter native bridge is unavailable",
+                        details,
                     )
                 }
             } catch (error: Exception) {
