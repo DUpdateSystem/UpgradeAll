@@ -2899,6 +2899,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorNetworkFailed => '无法连接网络。请检查网络后重试。';
 
   @override
+  String get errorGithubRateLimited =>
+      '已触发 GitHub 访问频率限制。请在“来源”中配置 GitHub 令牌或稍后再试。';
+
+  @override
+  String get errorSourceAuthRequired => '更新来源需要身份验证，请在“来源”中检查账号或令牌配置。';
+
+  @override
+  String get errorInvalidProxy => '配置的 HTTP 代理地址无效，请检查代理设置。';
+
+  @override
+  String get errorTlsFailed => '安全连接（TLS/证书）失败，请检查网络、系统时间或 TLS 证书设置。';
+
+  @override
   String discoverSyncFailedBanner(String alias, String error) {
     return '同步 $alias 失败。$error';
   }

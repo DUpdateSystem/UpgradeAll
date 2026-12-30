@@ -3208,6 +3208,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not reach the network. Check the connection and try again.';
 
   @override
+  String get errorGithubRateLimited =>
+      'GitHub API rate limit reached. Add a GitHub token in Sources or try again later.';
+
+  @override
+  String get errorSourceAuthRequired =>
+      'The update source requires authentication. Check its account or token in Sources.';
+
+  @override
+  String get errorInvalidProxy =>
+      'The configured HTTP proxy URL is invalid. Check your proxy settings.';
+
+  @override
+  String get errorTlsFailed =>
+      'Secure connection (TLS/certificate) failed. Check your network, system clock, or TLS settings.';
+
+  @override
   String discoverSyncFailedBanner(String alias, String error) {
     return 'Could not sync $alias. $error';
   }
