@@ -53,7 +53,7 @@ Earlier in this branch: `origin/master` merge (`90c95ae8`), legacy rule converte
 
 | Component | Version |
 | --- | --- |
-| Flutter / Dart (CI pin in `android.yml` and `upgradeall-rewrite-validation.yml`) | `3.50.4` / `3.14.4` (latest stable as of 2026-12-26) |
+| Flutter / Dart (CI pin in `release.yml` and `upgradeall-rewrite-validation.yml`) | `3.50.4` / `3.14.4` (latest stable as of 2026-12-26) |
 | `app_flutter/android` Gradle wrapper | `9.5.1` |
 | `app_flutter/android` AGP | `9.3.3` (built-in Kotlin; `getter_bridge` does not apply KGP) |
 | Root legacy Gradle / AGP / Kotlin (unchanged, follows `master`) | `9.4.1` / `9.2.1` / `2.4.21` |

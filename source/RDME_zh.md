@@ -11,7 +11,7 @@
 <br><br>
 检查 Android 应用，Magisk 模块以及其他更新！
 <br><br>
-[![Release Builder](https://github.com/DUpdateSystem/UpgradeAll/actions/workflows/android.yml/badge.svg)](https://github.com/DUpdateSystem/UpgradeAll/actions/workflows/android.yml)
+[![Release Builder](https://github.com/DUpdateSystem/UpgradeAll/actions/workflows/release.yml/badge.svg)](https://github.com/DUpdateSystem/UpgradeAll/actions/workflows/release.yml)
 [![Weblate](https://hosted.weblate.org/widgets/upgradeall/-/upgradeall/svg-badge.svg)](https://hosted.weblate.org/projects/upgradeall/)
 
 </div>
