@@ -7,6 +7,7 @@ import '../../data/getter_rpc.dart';
 import '../../data/repository_catalog.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/horizontal_chip_bar.dart';
 import '../../shared/package_platform.dart';
 import '../../shared/user_facing_error.dart';
 import '../../shared/ui_labels.dart';
@@ -557,36 +558,33 @@ class _DiscoverPageState extends State<DiscoverPage> {
           onChanged: (value) => setState(() => _query = value),
         ),
       ),
-      SizedBox(
+      HorizontalScrollStrip.row(
         height: 48,
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          children: <Widget>[
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: FilterChip(
+              key: AppKeys.discoverFilter('all'),
+              label: Text(l10n.filterAll),
+              selected: _category == null,
+              showCheckmark: false,
+              onSelected: (_) => setState(() => _category = null),
+            ),
+          ),
+          for (final c in _categories(packages))
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: FilterChip(
-                key: AppKeys.discoverFilter('all'),
-                label: Text(l10n.filterAll),
-                selected: _category == null,
+                key: AppKeys.discoverFilter(c),
+                label: Text(discoverCategoryLabel(c, l10n)),
+                selected: _category == c,
                 showCheckmark: false,
-                onSelected: (_) => setState(() => _category = null),
+                onSelected: (selected) =>
+                    setState(() => _category = selected ? c : null),
               ),
             ),
-            for (final c in _categories(packages))
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: FilterChip(
-                  key: AppKeys.discoverFilter(c),
-                  label: Text(discoverCategoryLabel(c, l10n)),
-                  selected: _category == c,
-                  showCheckmark: false,
-                  onSelected: (selected) =>
-                      setState(() => _category = selected ? c : null),
-                ),
-              ),
-          ],
-        ),
+        ],
       ),
     ];
   }

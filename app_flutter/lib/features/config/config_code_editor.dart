@@ -6,6 +6,7 @@ import 'package:re_editor/re_editor.dart';
 import '../../app/app_keys.dart';
 import '../../data/getter_config_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/horizontal_chip_bar.dart';
 import '../../shared/ui_labels.dart';
 import 'config_syntax.dart';
 
@@ -534,8 +535,7 @@ class _EditorToolbar extends StatelessWidget {
     return Material(
       color: scheme.surfaceContainerLow,
       borderRadius: BorderRadius.circular(10),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
+      child: HorizontalScrollStrip(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
         child: Row(
           children: <Widget>[

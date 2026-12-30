@@ -95,6 +95,12 @@ Map<String, Object?> sanitizeBackupAppPreferences(Object? raw) {
       (locale == 'system' || locale == 'en' || locale == 'zh')) {
     out['locale'] = locale;
   }
+  for (final key in const <String>['sidebar_width', 'library_list_width']) {
+    final width = raw[key];
+    if (width is num && width.isFinite && width >= 0 && width <= 10000) {
+      out[key] = width.toDouble();
+    }
+  }
   final timeout = raw['http_timeout_seconds'];
   if (timeout is num && timeout == timeout.toInt() && timeout.toInt() >= 1) {
     out['http_timeout_seconds'] = timeout.toInt();

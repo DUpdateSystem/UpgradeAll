@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
@@ -102,3 +103,33 @@ Uri getPlatformDocumentBaseUri() {
   } catch (_) {}
   return Uri.base;
 }
+
+class _BrowserWebUiPreferencesStorage extends _BrowserWebSessionStorage
+    implements WebUiPreferencesStorage {
+  String get _key => '${_storagePrefix()}.ui_prefs';
+
+  @override
+  Map<String, Object?> readUiPreferences() {
+    final raw = _get('localStorage', _key);
+    if (raw == null) return <String, Object?>{};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        return <String, Object?>{
+          for (final entry in decoded.entries)
+            if (entry.key is String) entry.key as String: entry.value,
+        };
+      }
+    } catch (_) {}
+    return <String, Object?>{};
+  }
+
+  @override
+  void writeUiPreference(String key, Object value) {
+    final values = readUiPreferences()..[key] = value;
+    _set('localStorage', _key, jsonEncode(values));
+  }
+}
+
+WebUiPreferencesStorage createPlatformWebUiPreferencesStorage() =>
+    _BrowserWebUiPreferencesStorage();

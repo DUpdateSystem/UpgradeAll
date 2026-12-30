@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/app.dart';
@@ -7,6 +8,7 @@ import '../data/remote_getter_rpc.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../shared/ui_labels.dart';
 import '../shared/upgradeall_logo.dart';
+import 'web_app_settings.dart';
 import 'web_cjk_font.dart';
 import 'web_getter_adapter.dart';
 import 'web_storage.dart';
@@ -42,6 +44,7 @@ class _WebSessionGateState extends State<WebSessionGate> {
       widget.storage ?? createDefaultWebSessionStorage();
   final TextEditingController _tokenController = TextEditingController();
 
+  final WebAppSettings _settings = WebAppSettings();
   WebGetterAdapter? _adapter;
   bool _checking = false;
   bool _obscureToken = true;
@@ -50,6 +53,7 @@ class _WebSessionGateState extends State<WebSessionGate> {
   @override
   void initState() {
     super.initState();
+    unawaited(_settings.restore());
     final savedToken = _storage.readToken();
     if (savedToken != null && savedToken.isNotEmpty) {
       _tokenController.text = savedToken;
@@ -169,7 +173,11 @@ class _WebSessionGateState extends State<WebSessionGate> {
   Widget build(BuildContext context) {
     final adapter = _adapter;
     if (adapter != null) {
-      return UpgradeAllApp(getter: adapter, onSignOut: _signOut);
+      return UpgradeAllApp(
+        getter: adapter,
+        settings: _settings,
+        onSignOut: _signOut,
+      );
     }
 
     return MaterialApp(

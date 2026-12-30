@@ -10,6 +10,7 @@ import '../getter_adapter.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../legacy_migration_platform.dart';
 import '../shared/device_segments.dart';
+import '../shared/horizontal_chip_bar.dart';
 import '../shared/launch_logo.dart';
 import '../shared/window_chrome.dart';
 import '../shared/window_size.dart';
@@ -199,6 +200,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
                     onGenerateTitle: (context) =>
                         AppLocalizations.of(context).appTitle,
                     debugShowCheckedModeBanner: false,
+                    scrollBehavior: const AppScrollBehavior(),
                     theme: buildUpgradeAllTheme(
                       brightness: Brightness.light,
                       dynamicScheme: useDynamic ? dynamicLight : null,

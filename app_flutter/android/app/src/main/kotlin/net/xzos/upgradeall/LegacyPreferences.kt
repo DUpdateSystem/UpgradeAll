@@ -92,6 +92,9 @@ internal object AppPreferences {
             when (value) {
                 is String -> edit.putString(key, value)
                 is Boolean -> edit.putBoolean(key, value)
+                is Float -> edit.putFloat(key, value)
+                is Double -> edit.putFloat(key, value.toFloat())
+                is Int -> edit.putFloat(key, value.toFloat())
             }
         }
         edit.apply()
@@ -101,6 +104,9 @@ internal object AppPreferences {
         "locale" -> value == "system" || value == "zh" || value == "en"
         "themeMode" -> value == "system" || value == "light" || value == "dark"
         "useDynamicColor" -> value is Boolean
+        // Dragged pane widths; 0 means "use the default".
+        "sidebarWidth", "libraryListWidth" ->
+            value is Number && value.toDouble().let { it.isFinite() && it >= 0.0 && it <= 10000.0 }
         else -> false
     }
 }

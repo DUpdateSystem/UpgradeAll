@@ -7,6 +7,9 @@ import '../../data/host_bridge_client.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/device_segments.dart';
+import '../../app/app_settings.dart';
+import '../../shared/horizontal_chip_bar.dart';
+import '../../shared/split_pane.dart';
 import '../../shared/package_display.dart';
 import '../../shared/package_platform.dart';
 import '../../shared/ui_labels.dart';
@@ -38,6 +41,9 @@ class _LibraryPageState extends State<LibraryPage> {
   LibraryFilter _filter = LibraryFilter.all;
   String? _platform;
   String? _selectedId;
+
+  /// Live list pane width while the split divider is being dragged.
+  double? _listDragWidth;
   Future<RootModulesInventory>? _rootModules;
 
   @override
@@ -141,50 +147,85 @@ class _LibraryPageState extends State<LibraryPage> {
               ? Scaffold(
                   key: AppKeys.appsRoute,
                   body: SafeSystemInsets(
-                    child: Row(
-                      children: <Widget>[
-                        SizedBox(
-                          width: _listPaneWidth(context),
-                          // A nested scaffold keeps the title bar on the list
-                          // pane and its scrolled-under tint independent of
-                          // the detail pane.
-                          child: Scaffold(
-                            appBar: _listAppBar(context),
-                            body: _pullToRefresh(
-                              context,
-                              _buildList(
-                                context,
-                                visible,
-                                segments,
-                                platforms,
-                                split,
-                                apps,
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final settings = AppSettingsScope.of(context);
+                        final listWidth = resolveListPaneWidth(
+                          availableWidth: constraints.maxWidth,
+                          defaultWidth: _listPaneWidth(context),
+                          preferredWidth: settings.libraryListWidth,
+                          dragWidth: _listDragWidth,
+                        );
+                        return Row(
+                          children: <Widget>[
+                            SizedBox(
+                              width: listWidth,
+                              // A nested scaffold keeps the title bar on the list
+                              // pane and its scrolled-under tint independent of
+                              // the detail pane.
+                              child: Scaffold(
+                                appBar: _listAppBar(context),
+                                body: _pullToRefresh(
+                                  context,
+                                  _buildList(
+                                    context,
+                                    visible,
+                                    segments,
+                                    platforms,
+                                    split,
+                                    apps,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        ),
-                        const VerticalDivider(width: 1),
-                        Expanded(
-                          key: AppKeys.detailPane,
-                          child: SafeArea(
-                            left: false,
-                            right: false,
-                            bottom: false,
-                            child: selected == null
-                                ? StateView(
-                                    key: AppKeys.detailPlaceholder,
-                                    icon: Icons.touch_app_outlined,
-                                    title: l10n.selectPackage,
-                                  )
-                                : ReadableWidth(
-                                    child: PackageDetailView(
-                                      key: ValueKey<String>(selected.id),
-                                      app: selected,
-                                    ),
+                            ResizableSplitDivider(
+                              key: AppKeys.librarySplitDivider,
+                              onDragStart: () =>
+                                  setState(() => _listDragWidth = listWidth),
+                              onDragUpdate: (dx) => setState(
+                                () => _listDragWidth =
+                                    (_listDragWidth ?? listWidth) + dx,
+                              ),
+                              onDragEnd: () {
+                                final dragged = _listDragWidth;
+                                setState(() => _listDragWidth = null);
+                                if (dragged == null) return;
+                                settings.setLibraryListWidth(
+                                  resolveListPaneWidth(
+                                    availableWidth: constraints.maxWidth,
+                                    defaultWidth: _listPaneWidth(context),
+                                    dragWidth: dragged,
                                   ),
-                          ),
-                        ),
-                      ],
+                                );
+                              },
+                              onReset: () {
+                                setState(() => _listDragWidth = null);
+                                settings.setLibraryListWidth(null);
+                              },
+                            ),
+                            Expanded(
+                              key: AppKeys.detailPane,
+                              child: SafeArea(
+                                left: false,
+                                right: false,
+                                bottom: false,
+                                child: selected == null
+                                    ? StateView(
+                                        key: AppKeys.detailPlaceholder,
+                                        icon: Icons.touch_app_outlined,
+                                        title: l10n.selectPackage,
+                                      )
+                                    : ReadableWidth(
+                                        child: PackageDetailView(
+                                          key: ValueKey<String>(selected.id),
+                                          app: selected,
+                                        ),
+                                      ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ),
                 )
@@ -300,43 +341,40 @@ class _LibraryPageState extends State<LibraryPage> {
           onChanged: (_) => setState(() {}),
         ),
       ),
-      SizedBox(
+      HorizontalScrollStrip.row(
         height: 48,
-        child: ListView(
-          key: const PageStorageKey('library-filters'),
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          children: <Widget>[
-            for (final f in LibraryFilter.values)
+        scrollKey: const PageStorageKey('library-filters'),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        children: <Widget>[
+          for (final f in LibraryFilter.values)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: FilterChip(
+                key: AppKeys.libraryFilter(f.name),
+                label: Text(_filterLabel(f, l10n)),
+                selected: _filter == f,
+                showCheckmark: false,
+                onSelected: (_) => setState(() => _filter = f),
+              ),
+            ),
+          if (platforms.length > 1) ...<Widget>[
+            const VerticalDivider(indent: 10, endIndent: 10),
+            const SizedBox(width: 8),
+            for (final tag in platforms)
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: FilterChip(
-                  key: AppKeys.libraryFilter(f.name),
-                  label: Text(_filterLabel(f, l10n)),
-                  selected: _filter == f,
+                  key: AppKeys.platformFilter(tag),
+                  avatar: const Icon(Icons.devices_other, size: 18),
+                  label: Text(platformTagLabel(tag, l10n)),
+                  selected: _platform == tag,
                   showCheckmark: false,
-                  onSelected: (_) => setState(() => _filter = f),
+                  onSelected: (selected) =>
+                      setState(() => _platform = selected ? tag : null),
                 ),
               ),
-            if (platforms.length > 1) ...<Widget>[
-              const VerticalDivider(indent: 10, endIndent: 10),
-              const SizedBox(width: 8),
-              for (final tag in platforms)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: FilterChip(
-                    key: AppKeys.platformFilter(tag),
-                    avatar: const Icon(Icons.devices_other, size: 18),
-                    label: Text(platformTagLabel(tag, l10n)),
-                    selected: _platform == tag,
-                    showCheckmark: false,
-                    onSelected: (selected) =>
-                        setState(() => _platform = selected ? tag : null),
-                  ),
-                ),
-            ],
           ],
-        ),
+        ],
       ),
     ];
     final inline =
