@@ -1,5 +1,7 @@
 import '../getter_adapter.dart';
 import 'package_display.dart';
+import 'permission_required.dart';
+import 'user_facing_error.dart';
 import '../data/backup_bundle.dart';
 import '../l10n/gen/app_localizations.dart';
 
@@ -501,11 +503,70 @@ bool _looksLikeNetworkFailure(String text) {
   return needles.any(lower.contains);
 }
 
+String? _knownProviderOrTransportFailure(AppLocalizations l10n, String text) {
+  final permissionIds = permissionRequiredIdsFromText(text);
+  if (permissionIds != null && permissionIds.isNotEmpty) {
+    return permissionRequiredSummary(permissionIds, l10n);
+  }
+  final lower = text.toLowerCase();
+  if (lower.contains('provider.github.rate_limited') ||
+      lower.contains('rate limit exceeded') ||
+      lower.contains('rate limit') ||
+      lower.contains('http 429') ||
+      lower.contains('status 429') ||
+      lower.contains('too many requests')) {
+    return l10n.errorGithubRateLimited;
+  }
+  if (lower.contains('invalid proxy configuration') ||
+      lower.contains('invalid proxy url')) {
+    return l10n.errorInvalidProxy;
+  }
+  if (lower.contains('http 401') ||
+      lower.contains('status 401') ||
+      lower.contains('authentication is required') ||
+      lower.contains('unauthorized')) {
+    return l10n.errorSourceAuthRequired;
+  }
+  if (lower.contains('http 404') ||
+      lower.contains('status 404') ||
+      lower.contains('was not found')) {
+    return l10n.diagSourceNotFound;
+  }
+  if (lower.contains('tls_extra_ca_certs') ||
+      lower.contains('certificate') ||
+      lower.contains('close_notify') ||
+      lower.contains('platform verifier') ||
+      lower.contains('rustls') ||
+      RegExp(r'\btls\b').hasMatch(lower)) {
+    return l10n.errorTlsFailed;
+  }
+  const transportNeedles = <String>[
+    'timeout',
+    'timed out',
+    'host not found',
+    'dns',
+    'connection failed',
+    'connection reset',
+    'connection abort',
+    'broken pipe',
+    'unexpected eof',
+    'unexpected end of file',
+    'peer disconnected',
+    'transport failed',
+    'provider refresh failed',
+  ];
+  if (transportNeedles.any(lower.contains)) {
+    return l10n.errorNetworkFailed;
+  }
+  return null;
+}
+
 /// Error detail safe to show to ordinary users.
 ///
-/// Strips exception class prefixes and raw error codes. In non-English
-/// locales, English-only technical details are replaced by a short
-/// "please try again" hint so users never see internal messages.
+/// Strips exception class prefixes and raw error codes, translates known
+/// network/provider/transport failures into localized messages, and in
+/// non-English locales hides remaining English-only internal text behind a
+/// short fallback hint.
 String userFacingDetail(AppLocalizations l10n, String raw) {
   var text = raw.trim();
   text = text.replaceFirst(RegExp(r'^GetterRpcException\([^)]*\):\s*'), '');
@@ -515,8 +576,11 @@ String userFacingDetail(AppLocalizations l10n, String raw) {
     ),
     '',
   );
+  text = stripInternalErrorPrefixes(text);
   if (text.isEmpty) return l10n.errorDetailHidden;
   if (_looksLikeNetworkFailure(text)) return l10n.serverUnreachable;
+  final known = _knownProviderOrTransportFailure(l10n, text);
+  if (known != null) return known;
   final hasHan = RegExp(r'[\u4e00-\u9fff]').hasMatch(text);
   final english = l10n.localeName.startsWith('en');
   if (!english && !hasHan) return l10n.errorDetailHidden;
