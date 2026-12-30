@@ -11,7 +11,7 @@ English | [简体中文](./source/RDME_zh.md)
 <br><br>
 Check updates for Android apps, Magisk modules and more!
 <br><br>
-[![Android CI](https://github.com/DUpdateSystem/UpgradeAll/actions/workflows/android.yml/badge.svg)](https://github.com/DUpdateSystem/UpgradeAll/actions/workflows/android.yml)
+[![Android and Linux Release](https://github.com/DUpdateSystem/UpgradeAll/actions/workflows/release.yml/badge.svg)](https://github.com/DUpdateSystem/UpgradeAll/actions/workflows/release.yml)
 [![Weblate](https://hosted.weblate.org/widgets/upgradeall/-/upgradeall/svg-badge.svg)](https://hosted.weblate.org/projects/upgradeall/)
 
 </div>

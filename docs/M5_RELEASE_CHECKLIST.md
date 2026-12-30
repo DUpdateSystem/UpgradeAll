@@ -13,8 +13,8 @@ Status on `master` (after Super PR #514 merged) plus the Linux x86_64 AppImage t
 | In-place upgrade and device verification checklist | Done; execution is owner work | `docs/release/V1_VERIFICATION_CHECKLIST.md` |
 | Same `applicationId` for in-place upgrade | `net.xzos.upgradeall` (debug adds `.debug`), same as legacy | `app_flutter/android/app/build.gradle` |
 | `versionCode` above legacy 0.20.1 (107) | Fixed: 105 → **108** (`0.20.0-alpha.4+108`) | `app_flutter/pubspec.yaml` |
-| Release signing | CI signs non-PR builds from `SIGNING_KEY` secrets and checks the signer; F-Droid re-signs with its own key | `.github/workflows/android.yml` |
-| Linux x86_64 AppImage packaging | Implemented (Bookworm glibc 2.36 baseline, bundled git, `libgcc_s.so.1` first-NEEDED unwind link order); runtime GUI E2E tracked in §8 of verification checklist | `tools/package-appimage.sh`, `.github/workflows/linux.yml`, `app_flutter/linux/CMakeLists.txt` |
+| Release signing | CI signs non-PR builds from `SIGNING_KEY` secrets and checks the signer; F-Droid re-signs with its own key | `.github/workflows/release.yml` |
+| Linux x86_64 AppImage packaging | Implemented (Bookworm glibc 2.36 baseline, bundled git, `libgcc_s.so.1` first-NEEDED unwind link order); runtime GUI E2E tracked in §8 of verification checklist | `tools/package-appimage.sh`, `.github/workflows/release.yml`, `app_flutter/linux/CMakeLists.txt` |
 
 ## Legacy Kotlin module audit
 
