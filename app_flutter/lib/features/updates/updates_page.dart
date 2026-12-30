@@ -9,7 +9,11 @@ import '../../data/source_permission_grants.dart';
 import '../../app/app_shell.dart';
 import '../../app/runtime_tasks_store.dart';
 import '../../app/services.dart';
+import '../../data/data_host_client.dart';
+import '../../data/provider_setup_rpc.dart';
+import '../../data/source_remediation.dart';
 import '../../getter_adapter.dart';
+import '../../shared/remediation_card.dart';
 import '../../web/web_update_checks.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/device_segments.dart';
@@ -64,6 +68,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
 
   final UpdateSelectionController _selection = UpdateSelectionController();
   bool _webChecking = false;
+  SourceRemediation? _remediation;
 
   Future<void> _checkAllOnWeb(List<AppSummary> apps) async {
     if (_webChecking) return;
@@ -79,6 +84,16 @@ class _UpdatesPageState extends State<UpdatesPage> {
       );
       if (!mounted) return;
       ShellScope.read(context).reloadSnapshot();
+      SourceRemediation? foundRem;
+      for (final err in summary.errors.values) {
+        foundRem ??= extractSourceRemediation(err);
+      }
+      for (final res in summary.results.values) {
+        foundRem ??= res.remediation;
+      }
+      if (foundRem != null) {
+        setState(() => _remediation = foundRem);
+      }
       if (summary.errors.isNotEmpty) {
         final l10n = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -110,6 +125,21 @@ class _UpdatesPageState extends State<UpdatesPage> {
   }
 
   GetterAdapter get _getter => AppServices.of(context).getter;
+
+  Future<void> _saveRemediationSecret(
+    String providerId,
+    String key,
+    String value,
+  ) async {
+    final services = AppServices.of(context);
+    final rpc = providerSetupRpcClientFor(services.getter);
+    if (rpc != null) {
+      await rpc.putSecret(providerId, key, value);
+    } else {
+      await const MethodChannelDataHostClient().putSecret(key, value);
+    }
+    if (mounted) setState(() => _remediation = null);
+  }
 
   Future<void> _openFreshInstallSetup() async {
     final getter = _getter;
@@ -187,6 +217,9 @@ class _UpdatesPageState extends State<UpdatesPage> {
         installedVersion: app.installedVersion,
         pinVersion: app.pinVersion,
       );
+      if (result.remediation != null && mounted) {
+        setState(() => _remediation = result.remediation);
+      }
       final action = result.action;
       if (action == null) {
         _selection.setLocalPhase(
@@ -202,6 +235,10 @@ class _UpdatesPageState extends State<UpdatesPage> {
       _selection.setLocalPhase(app.id, LocalUpdatePhase.queued);
       await tasks.refresh();
     } catch (error) {
+      final rem = extractSourceRemediation(error);
+      if (rem != null && mounted) {
+        setState(() => _remediation = rem);
+      }
       _selection.setLocalPhase(app.id, LocalUpdatePhase.error, error: '$error');
     }
   }
@@ -583,7 +620,23 @@ class _UpdatesPageState extends State<UpdatesPage> {
                                       onTap: _openFreshInstallSetup,
                                       tone: StatusTone.tertiary,
                                     ),
-                                  if (startupProblems.isNotEmpty)
+                                  if (_remediation != null)
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                              child: SourceRemediationCard(
+                                remediation: _remediation!,
+                                onSaveSecret: _saveRemediationSecret,
+                                onRetry: kIsWeb
+                                    ? () => _checkAllOnWeb(apps)
+                                    : () async {
+                                        setState(() => _remediation = null);
+                                        shell.reloadSnapshot();
+                                      },
+                              ),
+                            ),
+                          ),
+                        if (startupProblems.isNotEmpty)
                                     NoticeCard(
                                       icon: Icons.info_outline,
                                       title: l10n.startupDiagnostics,

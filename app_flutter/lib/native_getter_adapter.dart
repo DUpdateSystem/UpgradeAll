@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import 'data/getter_rpc.dart';
 import 'data/task_install.dart';
+import 'data/source_remediation.dart';
 import 'getter_adapter.dart';
 
 int _nextJsonRpcId = 1;
@@ -509,6 +510,7 @@ GetterError _errorFromEnvelope(Map<String, Object?> envelope) {
     code: _asString(error['code'], 'getter bridge error.code'),
     message: _asString(error['message'], 'getter bridge error.message'),
     detail: error['detail']?.toString(),
+    remediation: SourceRemediation.tryParse(error['remediation']),
   );
 }
 

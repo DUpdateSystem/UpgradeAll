@@ -1,3 +1,5 @@
+import 'data/source_remediation.dart';
+
 /// Getter-facing UI bridge contracts for the Flutter shell.
 ///
 /// These DTOs are transport/rendering shapes. Product decisions such as
@@ -1018,22 +1020,39 @@ class RuntimeUpdateCheckResult {
     required this.update,
     required this.action,
     this.diagnostics = const [],
+    this.remediation,
   });
 
   factory RuntimeUpdateCheckResult.fromJson(Map<String, Object?> json) {
+    final providerCalls = _jsonList(
+      json['provider_calls'] ?? const [],
+      'provider_calls',
+    );
+    SourceRemediation? remediation = SourceRemediation.tryParse(
+      json['remediation'],
+    );
+    final diagnostics = <GetterDiagnostic>[];
+    for (final call in providerCalls) {
+      final callMap = _jsonMap(call, 'provider call');
+      final providerId = callMap['provider'] is String
+          ? callMap['provider'] as String
+          : null;
+      for (final item in _jsonList(
+        callMap['diagnostics'] ?? const [],
+        'diagnostics',
+      )) {
+        final diagMap = _jsonMap(item, 'diagnostic');
+        diagnostics.add(GetterDiagnostic.fromJson(diagMap));
+        remediation ??= SourceRemediation.tryParse(
+          diagMap['remediation'],
+          expectedSourceId: providerId,
+        );
+      }
+    }
     return RuntimeUpdateCheckResult(
       // Lua may have recovered from a failed provider call. Keep its final result.
-      diagnostics: [
-        for (final call in _jsonList(
-          json['provider_calls'] ?? const [],
-          'provider_calls',
-        ))
-          for (final item in _jsonList(
-            _jsonMap(call, 'provider call')['diagnostics'] ?? const [],
-            'diagnostics',
-          ))
-            GetterDiagnostic.fromJson(_jsonMap(item, 'diagnostic')),
-      ],
+      diagnostics: diagnostics,
+      remediation: remediation,
       package: RuntimePackageSummary.fromJson(
         _jsonMap(json['package'], 'runtime.package'),
       ),
@@ -1052,6 +1071,7 @@ class RuntimeUpdateCheckResult {
   final RuntimeUpdateSummary update;
   final RuntimeIssuedAction? action;
   final List<GetterDiagnostic> diagnostics;
+  final SourceRemediation? remediation;
 }
 
 class RuntimePackageSummary {
@@ -1895,11 +1915,17 @@ class InstalledAutogenAppliedPackage {
 }
 
 class GetterError {
-  const GetterError({required this.code, required this.message, this.detail});
+  const GetterError({
+    required this.code,
+    required this.message,
+    this.detail,
+    this.remediation,
+  });
 
   final String code;
   final String message;
   final String? detail;
+  final SourceRemediation? remediation;
 }
 
 enum PlatformInstallKind { androidApk }

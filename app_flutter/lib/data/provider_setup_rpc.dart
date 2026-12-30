@@ -867,6 +867,24 @@ class ProviderSetupRpcClient {
     return result['cancelled'] == true;
   }
 
+  /// Persists a provider-scoped secret (`<providerId>.*`) directly into the
+  /// host SecretStore without echoing the value back.
+  Future<bool> putSecret(
+    String providerId,
+    String secretRef,
+    String value,
+  ) async {
+    final result = await _rpc.jsonRpcMap(
+      'provider.setup.put_secret',
+      <String, Object?>{
+        'provider_id': providerId,
+        'secret_ref': secretRef,
+        'value': value,
+      },
+    );
+    return result['stored'] == true;
+  }
+
   /// Clears stored secrets, cancels sessions, and runs optional reset hook.
   Future<SetupResetResult> reset(String providerId) async {
     final result = await _rpc.jsonRpcMap(
