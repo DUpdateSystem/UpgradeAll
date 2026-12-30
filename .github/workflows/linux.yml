@@ -30,10 +30,22 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libstdc++-12-dev libssl-dev desktop-file-utils xvfb xauth file libcurl4 libgles2 libgl1-mesa-dri
       - uses: subosito/flutter-action@v2
+        if: matrix.arch == 'x86_64'
         with:
           flutter-version: 3.50.4
           channel: stable
           cache: true
+      # Flutter publishes no Linux arm64 SDK archive, so flutter-action cannot
+      # resolve 3.50.4 on aarch64. The tagged SDK checkout downloads the
+      # linux-arm64 engine artifacts itself.
+      - name: Install Flutter 3.50.4 on aarch64
+        if: matrix.arch == 'aarch64'
+        run: |
+          git clone --depth 1 --branch 3.50.4 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/flutter/bin/flutter" --disable-analytics
+          "$RUNNER_TEMP/flutter/bin/flutter" --version
+          "$RUNNER_TEMP/flutter/bin/flutter" precache --linux
       - uses: dtolnay/rust-toolchain@stable
       - name: Build Linux release bundle
         working-directory: app_flutter
