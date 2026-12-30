@@ -22,7 +22,7 @@ jobs:
           - arch: aarch64
             runner: ubuntu-22.04-arm
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
       - name: Install Linux build and smoke test dependencies
@@ -91,7 +91,7 @@ jobs:
         run: |
           UPA_BRIDGE="$GITHUB_WORKSPACE/dist/squashfs-root/lib/libapi_proxy.so" \
             flutter test --no-pub dev_test/linux_getter_adapter_test.dart
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: UpgradeAll-${{ matrix.arch }}
           path: |

@@ -27,13 +27,13 @@ jobs:
 
     steps:
       - name: Setup Repo
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           submodules: 'true'
           fetch-depth: 0
 
       - name: Install Java
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
           java-version: 21
@@ -175,14 +175,14 @@ jobs:
           fi
 
       - name: Upload Flutter debug apk
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         if: ${{ github.event_name != 'pull_request' }}
         with:
           path: ${{ env.DEBUG_APK }}
           name: build_flutter_debug_${{ env.VERSION }}
 
       - name: Upload Flutter release apk
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         if: ${{ github.event_name != 'pull_request' }}
         with:
           path: ${{ env.RELEASE_APK }}
