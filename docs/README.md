@@ -10,12 +10,12 @@ This documentation set records the design decisions for the UpgradeAll rewrite. 
 
 The rewrite should be validated on current stable toolchains, not old local SDKs:
 
-- Flutter `3.50.4` (latest stable; D5 follows stable) is pinned in CI (`.github/workflows/android.yml` and `upgradeall-rewrite-validation.yml`). `app_flutter/pubspec.yaml` still allows Flutter `>=3.44.4` and Dart `>=3.12.2 <4.0.0`.
+- Flutter `3.50.4` (latest stable; D5 follows stable) is pinned in CI (`.github/workflows/release.yml` and `upgradeall-rewrite-validation.yml`). `app_flutter/pubspec.yaml` still allows Flutter `>=3.44.4` and Dart `>=3.12.2 <4.0.0`.
 - Rust stable. The getter submodule tracks getter `master`.
 - `app_flutter` Android: Gradle `9.9.4`, Android Gradle Plugin `9.5.3`, AGP built-in Kotlin (`android.builtInKotlin=true`). `getter_bridge` does not apply the Kotlin Gradle plugin.
 - The legacy root Gradle catalog (still used by `:core-getter`) follows `master`: AGP `9.5.3`, Kotlin `2.5.0`.
 - Android product APK `minSdkVersion` follows the active stable Flutter SDK's `flutter.minSdkVersion`.
-- Linux x86_64 desktop AppImage (`.github/workflows/linux.yml`, `tools/package-appimage.sh`): built on Debian 12 (Bookworm, glibc 2.36 / GLib 2.74) with `libgcc_s.so.1` linked first in `app_flutter/linux/CMakeLists.txt` to prevent GTK + LuaJIT exception-unwinding crashes. Runtime data lives under `$XDG_DATA_HOME/net.xzos.upgradeall/getter` and appearance preferences under `$XDG_CONFIG_HOME/net.xzos.upgradeall/appearance.json`.
+- Linux x86_64 desktop AppImage (`.github/workflows/release.yml`, `tools/package-appimage.sh`): built on Debian 12 (Bookworm, glibc 2.36 / GLib 2.74) with `libgcc_s.so.1` linked first in `app_flutter/linux/CMakeLists.txt` to prevent GTK + LuaJIT exception-unwinding crashes. Runtime data lives under `$XDG_DATA_HOME/net.xzos.upgradeall/getter` and appearance preferences under `$XDG_CONFIG_HOME/net.xzos.upgradeall/appearance.json`.
 
 Start here:
 
