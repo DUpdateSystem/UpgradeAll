@@ -1,6 +1,6 @@
 [versions]
 # Build Tools
-agp = "9.2.1"
+agp = "9.5.3"
 kotlin = "2.5.0"
 ksp = "2.3.16"
 androidRust = "0.6.0"
