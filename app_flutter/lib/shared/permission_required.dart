@@ -26,16 +26,27 @@ const String kPermissionRequiredCode = 'permission_required';
 /// carry a `getter.permission_required:` marker.
 List<String>? permissionRequiredIdsFromText(String? text) {
   if (text == null) return null;
-  final start = text.indexOf(kPermissionRequiredPrefix);
-  if (start < 0) return null;
-  final rest = text.substring(start + kPermissionRequiredPrefix.length);
-  final end = rest.indexOf(RegExp(r'''[\s"']'''));
-  final ids = (end < 0 ? rest : rest.substring(0, end))
-      .split(',')
-      .map((id) => id.trim())
-      .where((id) => id.isNotEmpty)
-      .toList(growable: false);
-  return ids;
+  // A bridge exception prints its code first, e.g.
+  // "GetterBridgeException: getter.permission_required: Getter permission
+  // grant is required: getter.permission_required:source:fdroid". The first
+  // marker is then followed by the human message, so keep scanning until a
+  // marker that actually carries ids is found.
+  List<String>? fallback;
+  var from = 0;
+  while (true) {
+    final start = text.indexOf(kPermissionRequiredPrefix, from);
+    if (start < 0) return fallback;
+    final rest = text.substring(start + kPermissionRequiredPrefix.length);
+    final end = rest.indexOf(RegExp(r'''[\s"']'''));
+    final ids = (end < 0 ? rest : rest.substring(0, end))
+        .split(',')
+        .map((id) => id.trim())
+        .where((id) => id.isNotEmpty)
+        .toList(growable: false);
+    if (ids.isNotEmpty) return ids;
+    fallback ??= ids;
+    from = start + kPermissionRequiredPrefix.length;
+  }
 }
 
 bool isPermissionRequiredDiagnostic(GetterDiagnostic diagnostic) =>

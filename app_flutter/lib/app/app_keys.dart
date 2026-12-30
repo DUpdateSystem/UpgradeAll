@@ -79,6 +79,9 @@ class AppKeys {
   static const applyFreshInstallSetup = ValueKey<String>(
     'action.apply_fresh_install_setup',
   );
+  static const retryFreshInstallSetup = ValueKey<String>(
+    'action.retry_fresh_install_setup',
+  );
   static ValueKey<String> setupCandidate(String packageId) =>
       ValueKey<String>('setup.candidate.$packageId');
   static const openFirstApp = ValueKey<String>('action.open_first_app');
