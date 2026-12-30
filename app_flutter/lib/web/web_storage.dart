@@ -57,3 +57,13 @@ class InMemoryWebSessionStorage implements WebSessionStorage {
 /// Returns the document base URI (`document.baseURI` on web, respecting
 /// `<base href="...">` for subpath hosting; `Uri.base` on non-web).
 Uri documentBaseUri() => getPlatformDocumentBaseUri();
+
+/// Non-secret UI preferences (appearance, dragged pane widths) for the Web UI,
+/// kept in `localStorage` as one JSON object.
+abstract interface class WebUiPreferencesStorage {
+  Map<String, Object?> readUiPreferences();
+  void writeUiPreference(String key, Object value);
+}
+
+WebUiPreferencesStorage createDefaultWebUiPreferencesStorage() =>
+    createPlatformWebUiPreferencesStorage();

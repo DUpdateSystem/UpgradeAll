@@ -233,6 +233,8 @@ class AppKeys {
   static const librarySearch = ValueKey<String>('input.library_search');
   static const libraryEmpty = ValueKey<String>('state.library_empty');
   static const detailPane = ValueKey<String>('state.detail_pane');
+  static const librarySplitDivider = ValueKey<String>('library.split_divider');
+  static const sidebarSplitDivider = ValueKey<String>('shell.sidebar_divider');
   static const detailPlaceholder = ValueKey<String>('state.detail_placeholder');
   static const providersList = ValueKey<String>('state.providers_list');
   static const cleanTasks = ValueKey<String>('action.clean_tasks');

@@ -12,6 +12,13 @@ class AppSettings extends ChangeNotifier {
   bool useDynamicColor = true;
   Locale? localeOverride;
 
+  /// User-dragged side navigation width; null follows the window size class.
+  /// Values below the collapse threshold mean the icon-only rail.
+  double? sidebarWidth;
+
+  /// User-dragged Library list pane width; null uses the default.
+  double? libraryListWidth;
+
   Future<Map<String, Object?>?> readAppearance() =>
       _channel.invokeMapMethod<String, Object?>('read');
 
@@ -40,8 +47,38 @@ class AppSettings extends ChangeNotifier {
       'zh' => const Locale('zh'),
       _ => null,
     };
+    sidebarWidth = _paneWidth(values['sidebarWidth']);
+    libraryListWidth = _paneWidth(values['libraryListWidth']);
     _restored = true;
     if (hasListeners) notifyListeners();
+  }
+
+  /// Stored pane widths; 0 (or anything invalid) means "default".
+  static double? _paneWidth(Object? value) {
+    final parsed = switch (value) {
+      num n => n.toDouble(),
+      String s => double.tryParse(s),
+      _ => null,
+    };
+    if (parsed == null || !parsed.isFinite || parsed <= 0) return null;
+    return parsed;
+  }
+
+  /// Remembers the side navigation width (null restores the default).
+  /// Call on drag end / reset, not on every drag pixel.
+  void setSidebarWidth(double? width) {
+    if (sidebarWidth == width) return;
+    sidebarWidth = width;
+    unawaited(_save('sidebarWidth', width ?? 0));
+    notifyListeners();
+  }
+
+  /// Remembers the Library list pane width (null restores the default).
+  void setLibraryListWidth(double? width) {
+    if (libraryListWidth == width) return;
+    libraryListWidth = width;
+    unawaited(_save('libraryListWidth', width ?? 0));
+    notifyListeners();
   }
 
   Future<void> _save(String key, Object value) async {

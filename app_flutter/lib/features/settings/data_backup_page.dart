@@ -271,6 +271,12 @@ class _DataBackupPageState extends State<DataBackupPage> {
       prefs['theme_mode'] = settings.themeMode.name;
       prefs['use_dynamic_color'] = settings.useDynamicColor;
       prefs['locale'] = settings.localeOverride?.languageCode ?? 'system';
+      if (settings.sidebarWidth case final width?) {
+        prefs['sidebar_width'] = width;
+      }
+      if (settings.libraryListWidth case final width?) {
+        prefs['library_list_width'] = width;
+      }
     }
     final getter = widget.getter;
     if (getter is HttpTimeoutConfigurable) {
@@ -298,6 +304,20 @@ class _DataBackupPageState extends State<DataBackupPage> {
       final dynamicColor = safe['use_dynamic_color'];
       if (dynamicColor is bool) {
         settings.setUseDynamicColor(dynamicColor);
+        applied = true;
+      }
+      final sidebarWidth = safe['sidebar_width'];
+      if (sidebarWidth is num) {
+        settings.setSidebarWidth(
+          sidebarWidth > 0 ? sidebarWidth.toDouble() : null,
+        );
+        applied = true;
+      }
+      final listWidth = safe['library_list_width'];
+      if (listWidth is num) {
+        settings.setLibraryListWidth(
+          listWidth > 0 ? listWidth.toDouble() : null,
+        );
         applied = true;
       }
       final locale = safe['locale'];
