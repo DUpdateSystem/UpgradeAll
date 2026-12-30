@@ -11,7 +11,16 @@ permissions:
 
 jobs:
   appimage:
-    runs-on: ubuntu-22.04
+    name: appimage (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-22.04
+          - arch: aarch64
+            runner: ubuntu-22.04-arm
     steps:
       - uses: actions/checkout@v6
         with:
@@ -30,15 +39,18 @@ jobs:
         working-directory: app_flutter
         run: flutter build linux --release
       - name: Package AppImage
+        env:
+          APPIMAGE_ARCH: ${{ matrix.arch }}
         run: |
           desktop-file-validate tools/net.xzos.upgradeall.desktop
           tools/package-appimage.sh
       - name: Smoke test packaged application without FUSE
         working-directory: dist
         run: |
-          sha256sum -c UpgradeAll-x86_64.AppImage.sha256
-          ./UpgradeAll-x86_64.AppImage --appimage-extract
+          sha256sum -c UpgradeAll-${{ matrix.arch }}.AppImage.sha256
+          ./UpgradeAll-${{ matrix.arch }}.AppImage --appimage-extract
           test -s squashfs-root/lib/libapi_proxy.so
+          file squashfs-root/upgradeall squashfs-root/lib/libapi_proxy.so
           git init --bare "$RUNNER_TEMP/origin.git"
           PATH="$PWD/squashfs-root/git" GIT_EXEC_PATH="$PWD/squashfs-root/git" \
             git clone "file://$RUNNER_TEMP/origin.git" "$RUNNER_TEMP/checkout"
@@ -69,8 +81,62 @@ jobs:
             flutter test --no-pub dev_test/linux_getter_adapter_test.dart
       - uses: actions/upload-artifact@v6
         with:
-          name: UpgradeAll-x86_64
+          name: UpgradeAll-${{ matrix.arch }}
           path: |
-            dist/UpgradeAll-x86_64.AppImage
-            dist/UpgradeAll-x86_64.AppImage.sha256
+            dist/UpgradeAll-${{ matrix.arch }}.AppImage
+            dist/UpgradeAll-${{ matrix.arch }}.AppImage.sha256
           if-no-files-found: error
+
+  distribute:
+    name: Distribute AppImages to Telegram
+    needs: appimage
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: UpgradeAll-*
+          path: dist
+          merge-multiple: true
+      - name: Verify downloaded AppImages
+        run: |
+          ls -l dist
+          cd dist
+          sha256sum -c UpgradeAll-x86_64.AppImage.sha256
+          sha256sum -c UpgradeAll-aarch64.AppImage.sha256
+      - name: Generate Commit Message
+        run: |
+          VERSION=$(git rev-parse --short HEAD)
+          COMMIT_MESSAGE=$(git log -1 --pretty=format:%s)
+          AUTHOR_NAME=$(git log -1 --pretty=format:%an)
+          REMOTE_URL=$(git remote get-url origin)
+          HOME_URL=$(echo $REMOTE_URL | sed -E "s|git@github.com:|https://github.com/|" | sed -E "s|\.git$||")
+          COMMIT_URL=$HOME_URL/commit/$VERSION
+
+          TELEGRAM_MESSAGE="New push to Github!
+          \`\`\`$COMMIT_MESSAGE\`\`\`
+          by \`$AUTHOR_NAME\`
+          See commit detail [Here]($COMMIT_URL)
+          Linux AppImage (x86_64 & aarch64) is attached"
+
+          {
+            echo 'TELEGRAM_MESSAGE<<EOF'
+            echo "$TELEGRAM_MESSAGE"
+            echo 'EOF'
+          } >> "$GITHUB_ENV"
+      - name: Send commit to Telegram
+        continue-on-error: true
+        uses: xz-dev/TelegramFileUploader@v1
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        with:
+          to-who: ${{ secrets.TELEGRAM_TO }}
+          message: ${{ env.TELEGRAM_MESSAGE }}
+          files: |
+            /github/workspace/dist/UpgradeAll-x86_64.AppImage
+            /github/workspace/dist/UpgradeAll-x86_64.AppImage.sha256
+            /github/workspace/dist/UpgradeAll-aarch64.AppImage
+            /github/workspace/dist/UpgradeAll-aarch64.AppImage.sha256
