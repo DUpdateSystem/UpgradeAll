@@ -6287,6 +6287,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ready to install'**
   String get readyToInstall;
+
+  /// No description provided for @abiMismatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong package architecture'**
+  String get abiMismatchTitle;
+
+  /// No description provided for @abiMismatchAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'This UpgradeAll package does not contain the getter library for this device\'s architecture. Device architecture: {abi} (supported: {abis}). Download the UpgradeAll APK for {abi}, or the universal APK.'**
+  String abiMismatchAndroid(String abi, String abis);
+
+  /// No description provided for @abiMismatchLinux.
+  ///
+  /// In en, this message translates to:
+  /// **'This UpgradeAll package does not match this device\'s architecture, so getter cannot start. Device architecture: {arch}. Download the UpgradeAll-{arch}.AppImage.'**
+  String abiMismatchLinux(String arch);
 }
 
 class _AppLocalizationsDelegate

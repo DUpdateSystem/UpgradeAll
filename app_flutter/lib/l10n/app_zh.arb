@@ -1514,5 +1514,25 @@
   "backupPreferencesRestored": "应用偏好设置已恢复。",
   "webdavDesktopPasswordNote": "桌面端 WebDAV 密码仅在本次运行期间保存在内存中，绝不会写入备份文件。",
   "backupConfirmOtherPermission": "其他权限",
-  "readyToInstall": "待安装"
+  "readyToInstall": "待安装",
+  "abiMismatchTitle": "安装包架构不匹配",
+  "abiMismatchAndroid": "当前安装的 UpgradeAll 不包含适用于此设备架构的 getter 库。设备架构：{abi}（支持的架构：{abis}）。请下载适用于 {abi} 的 UpgradeAll APK，或下载 universal 通用包。",
+  "abiMismatchLinux": "当前安装的 UpgradeAll 与此设备的架构不一致，getter 无法启动。设备架构：{arch}。请下载 UpgradeAll-{arch}.AppImage。",
+  "@abiMismatchAndroid": {
+    "placeholders": {
+      "abi": {
+        "type": "String"
+      },
+      "abis": {
+        "type": "String"
+      }
+    }
+  },
+  "@abiMismatchLinux": {
+    "placeholders": {
+      "arch": {
+        "type": "String"
+      }
+    }
+  }
 }
