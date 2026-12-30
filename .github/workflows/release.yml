@@ -1,18 +1,9 @@
-name: Android CI
+name: Android and Linux Release
 
 on:
   push:
-    branches:
-      - master
-    paths-ignore:
-      - 'source/**'
-      - '**.md'
-      - 'fastlane/**'
+    branches: [master]
   pull_request:
-    paths-ignore:
-      - 'source/**'
-      - '**.md'
-      - 'fastlane/**'
   workflow_dispatch:
 
 permissions:
@@ -21,6 +12,10 @@ permissions:
 jobs:
   build:
     name: Build
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      release-apk: ${{ steps.locate-apks.outputs.release-apk }}
+      debug-apk: ${{ steps.locate-apks.outputs.debug-apk }}
     runs-on: ubuntu-latest
     env:
       NDK_VERSION: 29.0.14206865
@@ -87,6 +82,7 @@ jobs:
           fi
 
       - name: Retrieve version
+        id: version
         shell: bash
         run: |
           VERSION=$(git rev-parse --short HEAD)
@@ -94,6 +90,7 @@ jobs:
           UPGRADEALL_BASE_VERSION="${APP_VERSION%%+*}"
           UPGRADEALL_BUILD_NUMBER="${APP_VERSION##*+}"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           # Flutter reserves FLUTTER_BUILD_NAME / FLUTTER_BUILD_NUMBER and
           # refuses to run tests when those variables are set in the environment.
           echo "UPGRADEALL_BUILD_NAME=${UPGRADEALL_BASE_VERSION}_${VERSION}" >> "$GITHUB_ENV"
@@ -135,6 +132,7 @@ jobs:
           flutter build apk --release --build-name "$UPGRADEALL_BUILD_NAME" --build-number "$UPGRADEALL_BUILD_NUMBER"
 
       - name: Locate Flutter APK artifacts
+        id: locate-apks
         shell: bash
         run: |
           # AGP output names restored to the legacy UpgradeAll_<version>[-debug].apk scheme.
@@ -144,6 +142,8 @@ jobs:
           test -f "$RELEASE_APK"
           echo "DEBUG_APK=$DEBUG_APK" >> "$GITHUB_ENV"
           echo "RELEASE_APK=$RELEASE_APK" >> "$GITHUB_ENV"
+          echo "release-apk=$(basename "$RELEASE_APK")" >> "$GITHUB_OUTPUT"
+          echo "debug-apk=$(basename "$DEBUG_APK")" >> "$GITHUB_OUTPUT"
 
       - name: Verify Flutter APK identity and signature
         shell: bash
@@ -180,6 +180,7 @@ jobs:
         with:
           path: ${{ env.DEBUG_APK }}
           name: build_flutter_debug_${{ env.VERSION }}
+          if-no-files-found: error
 
       - name: Upload Flutter release apk
         uses: actions/upload-artifact@v6
@@ -187,6 +188,7 @@ jobs:
         with:
           path: ${{ env.RELEASE_APK }}
           name: build_flutter_release_${{ env.VERSION }}
+          if-no-files-found: error
 
       - name: Get apk info
         if: ${{ github.event_name != 'pull_request' }}
@@ -202,29 +204,173 @@ jobs:
 #          command: appcenter crashes upload-mappings --mapping app_flutter/build/app/outputs/mapping/release/mapping.txt --version-name ${{ steps.apk-info.outputs.version-name }} --version-code ${{ steps.apk-info.outputs.version-code }} --app DUpdateSystem/UpgradeAll
 #          token: ${{secrets.APP_CENTER_TOKEN}}
 
-      - name: Generate Commit Message
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+  appimage:
+    name: appimage (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-22.04
+          - arch: aarch64
+            runner: ubuntu-22.04-arm
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - name: Install Linux build and smoke test dependencies
         run: |
-          COMMIT_MESSAGE=$(git log -1 --pretty=format:%s)
-          AUTHOR_NAME=$(git log -1 --pretty=format:%an)
-          REMOTE_URL=$(git remote get-url origin)
-          HOME_URL=$(echo $REMOTE_URL | sed -E "s|git@github.com:|https://github.com/|" | sed -E "s|\.git$||")
-          COMMIT_URL=$HOME_URL/commit/${{ env.VERSION }}
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libstdc++-12-dev libssl-dev desktop-file-utils xvfb xauth file libcurl4 libgles2 libgl1-mesa-dri
+      - uses: subosito/flutter-action@v2
+        if: matrix.arch == 'x86_64'
+        with:
+          flutter-version: 3.50.4
+          channel: stable
+          cache: true
+      # Flutter publishes no Linux arm64 SDK archive, so flutter-action cannot
+      # resolve 3.50.4 on aarch64. The tagged SDK checkout downloads the
+      # linux-arm64 engine artifacts itself.
+      - name: Install Flutter 3.50.4 on aarch64
+        if: matrix.arch == 'aarch64'
+        run: |
+          git clone --depth 1 --branch 3.50.4 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/flutter/bin/flutter" --disable-analytics
+          "$RUNNER_TEMP/flutter/bin/flutter" --version
+          "$RUNNER_TEMP/flutter/bin/flutter" precache --linux
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build Linux release bundle
+        working-directory: app_flutter
+        run: flutter build linux --release
+      - name: Package AppImage
+        env:
+          APPIMAGE_ARCH: ${{ matrix.arch }}
+        run: |
+          desktop-file-validate tools/net.xzos.upgradeall.desktop
+          tools/package-appimage.sh
+      - name: Smoke test packaged application without FUSE
+        working-directory: dist
+        run: |
+          sha256sum -c UpgradeAll-${{ matrix.arch }}.AppImage.sha256
+          ./UpgradeAll-${{ matrix.arch }}.AppImage --appimage-extract
+          test -s squashfs-root/lib/libapi_proxy.so
+          file squashfs-root/upgradeall squashfs-root/lib/libapi_proxy.so
+          git init --bare "$RUNNER_TEMP/origin.git"
+          PATH="$PWD/squashfs-root/git" GIT_EXEC_PATH="$PWD/squashfs-root/git" \
+            git clone "file://$RUNNER_TEMP/origin.git" "$RUNNER_TEMP/checkout"
+          ldd -r squashfs-root/git/git-remote-https > "$RUNNER_TEMP/git-libs"
+          if grep -E 'not found|undefined symbol' "$RUNNER_TEMP/git-libs"; then exit 1; fi
+          export XDG_DATA_HOME="$RUNNER_TEMP/upa-data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/upa-config"
+          smoke() {
+            status=0
+            xvfb-run -a timeout 15s ./squashfs-root/AppRun || status=$?
+            test "$status" -eq 124
+          }
+          smoke
+          data="$XDG_DATA_HOME/net.xzos.upgradeall/getter"
+          test -s "$data/main.db"
+          test -f "$data/var/lib/portage/world"
+          # A Dart-only FFI test cannot detect unwinder conflicts with the GTK engine.
+          mkdir -p "$data/repo/local/generic/probe"
+          printf '[local]\npriority = 100\n' >> "$data/etc/portage/repos.conf"
+          echo 'generic/probe::local' >> "$data/var/lib/portage/world"
+          echo '{"type":"generic","generic":{"id":"probe"}}' > "$data/repo/local/generic/probe/metadata.jsonc"
+          printf '%s\n' '#!/bin/upa-lua v1' 'error("recoverable package error")' > "$data/repo/local/generic/probe/9999.lua"
+          smoke
+      - name: Check tracking, Lua and download through the packaged bridge
+        working-directory: app_flutter
+        run: |
+          UPA_BRIDGE="$GITHUB_WORKSPACE/dist/squashfs-root/lib/libapi_proxy.so" \
+            flutter test --no-pub dev_test/linux_getter_adapter_test.dart
+      - uses: actions/upload-artifact@v6
+        with:
+          name: UpgradeAll-${{ matrix.arch }}
+          path: |
+            dist/UpgradeAll-${{ matrix.arch }}.AppImage
+            dist/UpgradeAll-${{ matrix.arch }}.AppImage.sha256
+          if-no-files-found: error
 
-          TELEGRAM_MESSAGE="New push to Github!
-          \`\`\`$COMMIT_MESSAGE\`\`\`
-          by \`$AUTHOR_NAME\`
-          See commit detail [Here]($COMMIT_URL)
-          Flutter snapshot apk is attached"
-
+  distribute-telegram:
+    name: Distribute Release to Telegram
+    needs: [build, appimage]
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Download release APK
+        uses: actions/download-artifact@v6
+        with:
+          name: build_flutter_release_${{ needs.build.outputs.version }}
+          path: dist
+      - name: Download debug APK
+        uses: actions/download-artifact@v6
+        with:
+          name: build_flutter_debug_${{ needs.build.outputs.version }}
+          path: dist
+      - name: Download Linux x86_64 AppImage
+        uses: actions/download-artifact@v6
+        with:
+          name: UpgradeAll-x86_64
+          path: dist
+      - name: Download Linux aarch64 AppImage
+        uses: actions/download-artifact@v6
+        with:
+          name: UpgradeAll-aarch64
+          path: dist
+      - name: Verify downloaded release artifacts
+        shell: bash
+        env:
+          RELEASE_APK: ${{ needs.build.outputs.release-apk }}
+          DEBUG_APK: ${{ needs.build.outputs.debug-apk }}
+        run: |
+          set -euo pipefail
+          : "$RELEASE_APK" "$DEBUG_APK"
+          cd dist
+          files=(
+            "$RELEASE_APK"
+            "$DEBUG_APK"
+            UpgradeAll-x86_64.AppImage
+            UpgradeAll-x86_64.AppImage.sha256
+            UpgradeAll-aarch64.AppImage
+            UpgradeAll-aarch64.AppImage.sha256
+          )
+          list=""
+          for file in "${files[@]}"; do
+            if [[ ! -s "$file" ]]; then
+              echo "::error::Missing or empty release artifact: dist/$file"
+              exit 1
+            fi
+            list+="/github/workspace/dist/$file"$'\n'
+          done
+          sha256sum -c UpgradeAll-x86_64.AppImage.sha256 UpgradeAll-aarch64.AppImage.sha256
+          ls -l "${files[@]}"
           {
-            echo 'TELEGRAM_MESSAGE<<EOF'
-            echo "$TELEGRAM_MESSAGE"
+            echo 'TELEGRAM_FILES<<EOF'
+            printf '%s' "$list"
             echo 'EOF'
           } >> "$GITHUB_ENV"
-
+      - name: Generate Commit Message
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION=$(git rev-parse --short HEAD)
+          COMMIT_MESSAGE=$(git log -1 --pretty=format:%s)
+          AUTHOR_NAME=$(git log -1 --pretty=format:%an)
+          COMMIT_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$VERSION"
+          {
+            echo 'TELEGRAM_MESSAGE<<TELEGRAM_MESSAGE_EOF'
+            printf 'New push to Github!\n'
+            printf '%s%s%s\n' '```' "$COMMIT_MESSAGE" '```'
+            printf 'by %s%s%s\n' '`' "$AUTHOR_NAME" '`'
+            printf 'See commit detail [Here](%s)\n' "$COMMIT_URL"
+            printf 'Flutter snapshot APKs (release and debug) and Linux AppImages (x86_64 and aarch64) are attached\n'
+            echo 'TELEGRAM_MESSAGE_EOF'
+          } >> "$GITHUB_ENV"
       - name: Send commit to Telegram
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+        id: telegram
         continue-on-error: true
         uses: xz-dev/TelegramFileUploader@v1
         env:
@@ -234,7 +380,20 @@ jobs:
         with:
           to-who: ${{ secrets.TELEGRAM_TO }}
           message: ${{ env.TELEGRAM_MESSAGE }}
-          files: |
-            /github/workspace/${{ env.RELEASE_APK }}
-            /github/workspace/${{ env.DEBUG_APK }}
-
+          files: ${{ env.TELEGRAM_FILES }}
+      - name: Report Telegram distribution result
+        shell: bash
+        env:
+          OUTCOME: ${{ steps.telegram.outcome }}
+          MESSAGE_URLS: ${{ steps.telegram.outputs.message_urls }}
+        run: |
+          set -euo pipefail
+          if [[ "$OUTCOME" != success || -z "$MESSAGE_URLS" ]]; then
+            echo '::error::Telegram distribution did not complete successfully'
+            exit 1
+          fi
+          {
+            echo '### Telegram release'
+            IFS=',' read -ra urls <<< "$MESSAGE_URLS"
+            for url in "${urls[@]}"; do echo "- $url"; done
+          } >> "$GITHUB_STEP_SUMMARY"
