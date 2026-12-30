@@ -1674,19 +1674,39 @@ fn success_envelope(command: &str, data: Value) -> String {
 }
 
 fn operation_error_envelope(command: &str, error: BridgeOperationError) -> String {
+    let remediation = match &error {
+        BridgeOperationError::Runtime(runtime_err) => runtime_err
+            .remediation()
+            .and_then(|rem| serde_json::to_value(rem).ok()),
+        _ => None,
+    };
     let (code, message, detail) = error.parts();
-    error_envelope(command, code, message, detail)
+    error_envelope_with_remediation(command, code, message, detail, remediation)
 }
 
 fn error_envelope(command: &str, code: &str, message: &str, detail: Option<String>) -> String {
+    error_envelope_with_remediation(command, code, message, detail, None)
+}
+
+fn error_envelope_with_remediation(
+    command: &str,
+    code: &str,
+    message: &str,
+    detail: Option<String>,
+    remediation: Option<Value>,
+) -> String {
+    let mut err = json!({
+        "code": code,
+        "message": message,
+        "detail": detail,
+    });
+    if let Some(rem) = remediation {
+        err["remediation"] = rem;
+    }
     json!({
         "ok": false,
         "command": command,
-        "error": {
-            "code": code,
-            "message": message,
-            "detail": detail,
-        },
+        "error": err,
     })
     .to_string()
 }

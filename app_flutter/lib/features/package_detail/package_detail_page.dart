@@ -9,7 +9,11 @@ import '../sources/permission_grant_sheet.dart';
 import '../sources/permissions_management_page.dart';
 import '../config/config_widgets.dart';
 import '../../data/proposed_getter_api.dart';
+import '../../data/data_host_client.dart';
+import '../../data/provider_setup_rpc.dart';
+import '../../data/source_remediation.dart';
 import '../../getter_adapter.dart';
+import '../../shared/remediation_card.dart';
 import '../../web/web_update_checks.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/download_speed_estimator.dart';
@@ -95,6 +99,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
   bool _submittingDownload = false;
   String? _status;
   String? _error;
+  SourceRemediation? _remediation;
   String? _webLatestVersion;
   Future<PackageInsight>? _insight;
   String? _localPin;
@@ -157,6 +162,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
     if (oldWidget.app.id != widget.app.id) {
       _status = null;
       _error = null;
+      _remediation = null;
       _webLatestVersion = null;
       _pinOverridden = false;
       _refreshedApp = null;
@@ -237,6 +243,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       _checkingUpdate = true;
       _status = l10n.checking;
       _error = null;
+      _remediation = null;
     });
     if (kIsWeb) {
       try {
@@ -255,6 +262,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
             _setCheckError(l10n, error);
           } else if (result != null) {
             _missingFromCheckError = const <String>[];
+            _remediation = result.remediation;
             if (latest != null && latest.isNotEmpty) {
               _webLatestVersion = latest;
               _status = l10n.unknownStatusWithLatestLine(latest);
@@ -289,6 +297,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
             ? l10n.updateCheckUpToDate
             : _checkResultStatus(l10n, result);
         _error = null;
+        _remediation = result.remediation;
       });
     } catch (error) {
       if (!mounted) return;
@@ -301,13 +310,29 @@ class _PackageDetailViewState extends State<PackageDetailView> {
   void _setCheckError(AppLocalizations l10n, Object error) {
     final raw = error.toString();
     final missingIds = parsePermissionRequiredIds(raw);
+    final remediation = extractSourceRemediation(error);
     _status = null;
+    _remediation = remediation;
     if (missingIds != null && missingIds.isNotEmpty) {
       // The permission card explains this error and offers the fix.
       _missingFromCheckError = missingIds;
       _error = null;
     } else {
-      _error = userFacingDetail(l10n, raw);
+      _error = remediation != null ? null : userFacingDetail(l10n, raw);
+    }
+  }
+
+  Future<void> _saveRemediationSecret(
+    String providerId,
+    String key,
+    String value,
+  ) async {
+    final services = AppServices.of(context);
+    final rpc = providerSetupRpcClientFor(services.getter);
+    if (rpc != null) {
+      await rpc.putSecret(providerId, key, value);
+    } else {
+      await const MethodChannelDataHostClient().putSecret(key, value);
     }
   }
 
@@ -652,6 +677,15 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                   key: AppKeys.updateCheckError,
                   humanizePermissionRequiredText(_error!, l10n),
                   style: TextStyle(color: scheme.error),
+                ),
+              ),
+            if (_remediation != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: SourceRemediationCard(
+                  remediation: _remediation!,
+                  onSaveSecret: _saveRemediationSecret,
+                  onRetry: _checkForUpdate,
                 ),
               ),
             if (activeTask != null && visualPhase != null)
