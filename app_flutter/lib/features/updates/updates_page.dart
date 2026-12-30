@@ -33,6 +33,11 @@ import 'update_selection.dart';
 
 part 'update_row.dart';
 
+/// Fresh-install setup scans the Android installed-app inventory through the
+/// host bridge; Web, Linux and CLI adapters report it as unsupported.
+bool _freshInstallSetupAvailable(BuildContext context) =>
+    !kIsWeb && AppServices.of(context).hostBridge != null;
+
 /// Legacy Room import exists only on the Android app, which has the host bridge.
 bool _legacyImportAvailable(BuildContext context) =>
     AppServices.of(context).hostBridge != null;
@@ -561,7 +566,9 @@ class _UpdatesPageState extends State<UpdatesPage> {
                                       onTap: shell.reloadSnapshot,
                                       tone: StatusTone.tertiary,
                                     ),
-                                  if (data?.setup.needsPackageSetup ?? false)
+                                  if ((data?.setup.needsPackageSetup ??
+                                          false) &&
+                                      _freshInstallSetupAvailable(context))
                                     NoticeCard(
                                       key: AppKeys.openFreshInstallSetup,
                                       icon: Icons.auto_awesome,
