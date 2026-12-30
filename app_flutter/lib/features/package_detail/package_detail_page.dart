@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
@@ -95,6 +96,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
   bool _submittingDownload = false;
   String? _status;
   String? _error;
+  String? _rawError;
   String? _webLatestVersion;
   Future<PackageInsight>? _insight;
   String? _localPin;
@@ -157,6 +159,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
     if (oldWidget.app.id != widget.app.id) {
       _status = null;
       _error = null;
+      _rawError = null;
       _webLatestVersion = null;
       _pinOverridden = false;
       _refreshedApp = null;
@@ -237,6 +240,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       _checkingUpdate = true;
       _status = l10n.checking;
       _error = null;
+      _rawError = null;
     });
     if (kIsWeb) {
       try {
@@ -289,6 +293,8 @@ class _PackageDetailViewState extends State<PackageDetailView> {
             ? l10n.updateCheckUpToDate
             : _checkResultStatus(l10n, result);
         _error = null;
+        _rawError = null;
+        _rawError = null;
       });
     } catch (error) {
       if (!mounted) return;
@@ -306,8 +312,10 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       // The permission card explains this error and offers the fix.
       _missingFromCheckError = missingIds;
       _error = null;
+      _rawError = null;
     } else {
       _error = userFacingDetail(l10n, raw);
+      _rawError = raw.trim();
     }
   }
 
@@ -320,6 +328,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
     setState(() {
       _submittingDownload = true;
       _error = null;
+      _rawError = null;
     });
     try {
       await getter.submitRuntimeAction(action.actionId);
@@ -334,6 +343,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       if (!mounted) return;
       setState(() {
         _error = userFacingDetail(l10n, '$error');
+        _rawError = '$error'.trim();
       });
     } finally {
       if (mounted) setState(() => _submittingDownload = false);
@@ -440,6 +450,8 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       if (!mounted) return;
       setState(() {
         _error = null;
+        _rawError = null;
+        _rawError = null;
         _missingFromCheckError = const <String>[];
       });
       await _reloadSnapshotAndApp();
@@ -648,10 +660,9 @@ class _PackageDetailViewState extends State<PackageDetailView> {
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                child: Text(
-                  key: AppKeys.updateCheckError,
-                  humanizePermissionRequiredText(_error!, l10n),
-                  style: TextStyle(color: scheme.error),
+                child: _UpdateCheckErrorBanner(
+                  message: humanizePermissionRequiredText(_error!, l10n),
+                  rawDetails: _rawError,
                 ),
               ),
             if (activeTask != null && visualPhase != null)
@@ -1126,6 +1137,53 @@ class _PermissionPrompt extends StatelessWidget {
           label: Text(l10n.authorizePermission),
         ),
       ),
+    );
+  }
+}
+
+class _UpdateCheckErrorBanner extends StatelessWidget {
+  const _UpdateCheckErrorBanner({required this.message, this.rawDetails});
+
+  final String message;
+  final String? rawDetails;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final details = rawDetails?.trim() ?? '';
+    final hasDetails = details.isNotEmpty && details != message.trim();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          key: AppKeys.updateCheckError,
+          message,
+          style: TextStyle(color: scheme.error),
+        ),
+        if (hasDetails)
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            childrenPadding: const EdgeInsets.only(bottom: 8),
+            shape: const Border(),
+            collapsedShape: const Border(),
+            dense: true,
+            title: Text(l10n.diagnosticDetails),
+            expandedCrossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              SelectableText(details),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: () =>
+                      Clipboard.setData(ClipboardData(text: details)),
+                  icon: const Icon(Icons.copy, size: 18),
+                  label: Text(l10n.diagnosticCopyDetails),
+                ),
+              ),
+            ],
+          ),
+      ],
     );
   }
 }

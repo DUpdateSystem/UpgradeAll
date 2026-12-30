@@ -5316,6 +5316,30 @@ abstract class AppLocalizations {
   /// **'Could not reach the network. Check the connection and try again.'**
   String get errorNetworkFailed;
 
+  /// No description provided for @errorGithubRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub API rate limit reached. Add a GitHub token in Sources or try again later.'**
+  String get errorGithubRateLimited;
+
+  /// No description provided for @errorSourceAuthRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'The update source requires authentication. Check its account or token in Sources.'**
+  String get errorSourceAuthRequired;
+
+  /// No description provided for @errorInvalidProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'The configured HTTP proxy URL is invalid. Check your proxy settings.'**
+  String get errorInvalidProxy;
+
+  /// No description provided for @errorTlsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure connection (TLS/certificate) failed. Check your network, system clock, or TLS settings.'**
+  String get errorTlsFailed;
+
   /// No description provided for @discoverSyncFailedBanner.
   ///
   /// In en, this message translates to:

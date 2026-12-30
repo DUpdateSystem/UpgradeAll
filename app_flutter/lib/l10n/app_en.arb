@@ -1750,6 +1750,10 @@
   "errorRepositoryNotSyncedUnknown": "A repository has not been synced yet. Sync it from Discover packages, then try again.",
   "errorRepoSyncGitUnavailable": "The repository could not be downloaded because Git is not available on this device.",
   "errorNetworkFailed": "Could not reach the network. Check the connection and try again.",
+  "errorGithubRateLimited": "GitHub API rate limit reached. Add a GitHub token in Sources or try again later.",
+  "errorSourceAuthRequired": "The update source requires authentication. Check its account or token in Sources.",
+  "errorInvalidProxy": "The configured HTTP proxy URL is invalid. Check your proxy settings.",
+  "errorTlsFailed": "Secure connection (TLS/certificate) failed. Check your network, system clock, or TLS settings.",
   "discoverSyncFailedBanner": "Could not sync {alias}. {error}",
   "@discoverSyncFailedBanner": {
     "placeholders": {

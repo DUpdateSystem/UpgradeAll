@@ -24,7 +24,9 @@ class AppDiagnosticTile extends StatelessWidget {
     );
     final original = diagnostic.originalError;
     final hasDetails =
-        original.trim().isNotEmpty && original.trim() != summary.trim();
+        !informational &&
+        original.trim().isNotEmpty &&
+        original.trim() != summary.trim();
     final details = <String>[diagnostic.code, original].join('\n');
     return ListTile(
       leading: informational
