@@ -294,7 +294,6 @@ class _PackageDetailViewState extends State<PackageDetailView> {
             : _checkResultStatus(l10n, result);
         _error = null;
         _rawError = null;
-        _rawError = null;
       });
     } catch (error) {
       if (!mounted) return;
@@ -450,7 +449,6 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       if (!mounted) return;
       setState(() {
         _error = null;
-        _rawError = null;
         _rawError = null;
         _missingFromCheckError = const <String>[];
       });
