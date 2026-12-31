@@ -52,7 +52,7 @@
 - [x] Let UPA read and save the local inventory interval in seconds. Zero disables only periodic checks. Cancel never writes. Reject invalid input and unconfirmed replies. No Dart timer or connection.
 - [x] On local network recovery, check subscribed inventories on surviving authenticated streams. Recover a missed change with the timer off, reuse verified blocks and coalesce pending work. No redial, new publication or upstream refresh.
 - [x] Read the last complete bound inventory offline through Getter CLI and the local bridge after the host exits. Preserve origin, capture time and the distinction between unknown, empty and unreadable. Never dial or inherit an old binding's copy.
-- [ ] Display the local copy from UPA's paired device list without suggesting the device is online.
+- [x] Display the local copy from UPA's paired device list without suggesting the device is online.
 - [ ] Default add starts real pairing. On failure to reach the peer, report the error and offer `--force` without saving. Retry known offline peers every 30 seconds while active. Use heartbeats on existing sessions, separate from reconciliation.
 - [ ] On a later peer connection, start pairing automatically and prompt for confirmation. Connect UPA scanning and the CLI review to the product transport. Do not trust an address or UUID.
 - [ ] Measure UI latency, traffic, recovery and stale data under real packet loss, separately and combined with delay and throttling.
