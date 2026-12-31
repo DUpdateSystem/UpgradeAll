@@ -695,6 +695,7 @@ dependencies = [
 name = "getter-operations"
 version = "0.1.0"
 dependencies = [
+ "aws-lc-rs",
  "base64",
  "bcrypt",
  "cms",
@@ -710,6 +711,8 @@ dependencies = [
  "mlua",
  "regex",
  "rsa",
+ "rustix",
+ "rustls",
  "serde",
  "serde_json",
  "sha2",
@@ -722,6 +725,7 @@ dependencies = [
  "uuid",
  "which",
  "x509-cert",
+ "zeroize",
  "zip",
 ]
 
