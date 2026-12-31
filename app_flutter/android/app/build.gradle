@@ -146,14 +146,16 @@ dependencies {
     testImplementation "org.json:json:20250517"
 }
 
-// Keep full native symbols only in debug APKs. AGP 9 applies build-type-level
-// keepDebugSymbols to every variant, which would also leave release unstripped.
+// Keep full native symbols only for our own libapi_proxy.so in debug APKs.
+// All other native libraries remain stripped, as do all release libraries.
+// Restore only this library after stripDebugDebugSymbols: AGP 9 applies
+// build-type-level keepDebugSymbols to every variant, including release.
 tasks.matching { it.name == 'stripDebugDebugSymbols' }.configureEach { task ->
     task.doLast {
         def input = task.inputDir.get().asFile.toPath()
         def output = task.outputDir.get().asFile.toPath()
         input.toFile().eachFileRecurse(groovy.io.FileType.FILES) { File lib ->
-            if (lib.name.endsWith('.so')) {
+            if (lib.name == 'libapi_proxy.so') {
                 def target = output.resolve(input.relativize(lib.toPath()).toString())
                 java.nio.file.Files.createDirectories(target.parent)
                 java.nio.file.Files.copy(lib.toPath(), target, java.nio.file.StandardCopyOption.REPLACE_EXISTING)

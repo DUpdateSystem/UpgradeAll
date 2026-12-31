@@ -44,10 +44,10 @@ def check(debug, release):
                 print(f'  {i.filename}: {i.file_size} -> {i.compress_size} bytes, compression={i.compress_type}, debug_info={has_debug}')
                 if i.compress_type != zipfile.ZIP_DEFLATED:
                     errors.append(f'{apk}: {i.filename} is not DEFLATE-compressed')
-                if is_debug:
-                    if i.filename.endswith(('/libapi_proxy.so', '/libflutter.so')) and not has_debug:
+                if is_debug and i.filename.endswith('/libapi_proxy.so'):
+                    if not has_debug:
                         errors.append(f'{apk}: {i.filename} lost its debug information')
-                elif has_debug or '.symtab' in names:
+                elif any(name.startswith(('.debug_', '.zdebug_')) for name in names) or '.symtab' in names:
                     errors.append(f'{apk}: {i.filename} still contains debug symbols')
     if errors:
         for e in errors:
