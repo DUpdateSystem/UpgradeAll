@@ -443,6 +443,18 @@ Getter 持身份锁首次创建密钥，并在本机节点状态中另存公钥�
 
 [更新后的回环用例](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/inventory.rs)在 B 自己的配置目录执行 Getter CLI。一个软件发布为修订 1，增加两个后为修订 2。撤缓存权时 A 保留修订 1，重新授权后只取摘要表和缺块。Linux 新进程用双方原钥认证，重开同一 B 并采集未改内容，A 只取版本头。父进程把 B 的一个软件换掉，另一新进程自动推进到同代修订 3，A 仅取摘要表和一个块。测试不指定下一修订。订阅和触发时机仍由宿主控制，不代表产品已自动同步。
 
+### 4.31 按本机订阅在认证上线时对账（受控宿主）
+
+[Getter 清单运行实例](../../core-getter/src/main/rust/getter/docs/adr/0004-sqlite-main-db-and-cache-db.md#inventory-subscriptions-on-authenticated-connections)按配置目录共用已完成的六字段清单。原设备已有配对时，本机可在重连前采集一次。读头、摘要表和分块只读已发布内容，按原端当前权限分别核查。上线对账、权限刷新与心跳共用认证流，互不触发重拨。
+
+订阅由本机显式选择，旧绑定默认未订阅。Getter 在本地授权记录里保存独立的 `inventory_subscription`，不改授权修订，不发往对端，不进备份。退订不撤回已发请求，也不清除已有完整副本。适配器在摘要表、每个缺块和重试前核对本轮订阅。实测 A 在首个缺块返回前退订又重订，旧传输没有请求下一块，也不能写入。另一次 B 在两块间撤掉 `inventory`，运行实例对下一块返回 `-32003`，旧副本和心跳保留。
+
+回退到拒绝未知字段的旧 Getter 前，先停止节点活动，再由当前本机宿主调用 `InventoryRuntime::clear_subscriptions_for_rollback`。它只清理订阅标识，改号后已失活的授权簿也可处理，不改地址和权限。自动对账使用独立 SQLite 连接，遇写锁不排队，失败留旧。文件读取与 SQLite 操作仍同步执行。
+
+[保存队列](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/fleet.rs)实测：首次拒连后，由原调度器重试，认证后自动存入已知空清单。断线重连且内容未变只请求一次头，退订后再次重连零清单请求，每条连接心跳正常。反向场景中，被拨一端也能在原流上读取拨号方准备好的清单。
+
+[Linux 子进程](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/inventory.rs)重开双方配置并使用原钥。B 拨 A，A 未订阅时不请求。B 尚未采集时只返回未知，不触发 `startup`。内容未变仅取头，替换一个软件只补摘要表和一个块。各场景通过新连接验证，不代表上线后本机才完成采集时会自动通知原流。订阅入口仅供可信 Rust 宿主使用，尚未接入 CLI/UPA、产品监听、定时对账或缓存回收。
+
 ## 5. 实施顺序、验收与回退
 
 当前 [Getter TCP 入口][getter-rpc] 处理一行后关闭；[Dart 行客户端][dart] 读首个回复后销毁连接。[Android 旧 JNI 入口][jni] 只在回环地址启动占位监听。现有 [操作分派][ops] 还含配置、文件与权限管理，不能整体开放给节点。原[设备 UI 约定 §5–6][ui]的直接端点模式改为 §4.1 的未配对火种迁移。保留旧 RPC 的本机兼容性，不允许未配对条目继续调用旧远端。
