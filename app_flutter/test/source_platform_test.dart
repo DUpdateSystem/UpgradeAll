@@ -5,6 +5,7 @@ import 'package:upgradeall/app/app.dart';
 import 'package:upgradeall/app/app_keys.dart';
 import 'package:upgradeall/app/services.dart';
 import 'package:upgradeall/data/getter_rpc.dart';
+import 'package:upgradeall/data/platform_packages_rpc.dart';
 import 'package:upgradeall/data/provider_setup_rpc.dart';
 import 'package:upgradeall/data/repository_catalog.dart';
 import 'package:upgradeall/features/discover/discover_page.dart';
@@ -245,13 +246,30 @@ void main() {
       'scoop': 'windows',
       'chocolatey': 'windows',
       'microsoft_store': 'windows',
-      'homebrew': 'macos',
       'mac_app_store': 'macos',
     };
     expected.forEach((id, platform) {
       expect(fallbackSourcePlatforms(id), <String>[platform], reason: id);
     });
   });
+
+  test(
+    'fallback platforms match Windows and macOS platform package sources',
+    () {
+      for (final provider in PlatformPackageProvider.values) {
+        expect(
+          fallbackSourcePlatforms(provider.wire),
+          unorderedEquals(provider.platforms),
+          reason: provider.wire,
+        );
+      }
+      expect(fallbackSourcePlatforms('homebrew'), <String>['linux', 'macos']);
+      expect(fallbackSourcePlatforms('brew'), <String>['linux', 'macos']);
+      expect(fallbackSourcePlatforms('windows_apps'), <String>['windows']);
+      expect(fallbackSourcePlatforms('msys2'), <String>['windows']);
+      expect(fallbackSourcePlatforms('macos_apps'), <String>['macos']);
+    },
+  );
 
   test('host platform detection follows Flutter target platform', () {
     const targets = <TargetPlatform, String>{

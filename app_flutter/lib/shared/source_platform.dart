@@ -88,8 +88,11 @@ const Map<String, List<String>> _knownSourcePlatforms = <String, List<String>>{
   'scoop': <String>['windows'],
   'chocolatey': <String>['windows'],
   'microsoft_store': <String>['windows'],
-  'homebrew': <String>['macos'],
-  'brew': <String>['macos'],
+  'windows_apps': <String>['windows'],
+  'msys2': <String>['windows'],
+  'macos_apps': <String>['macos'],
+  'homebrew': <String>['linux', 'macos'],
+  'brew': <String>['linux', 'macos'],
   'mac_app_store': <String>['macos'],
   'ios': <String>['ios'],
 };
