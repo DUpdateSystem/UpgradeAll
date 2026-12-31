@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/system_packages_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/package_platform.dart';
+import '../../shared/source_platform.dart';
 import '../../shared/user_facing_error.dart';
 
 enum _SearchScope { installed, all }
@@ -27,6 +28,7 @@ class _SystemPackagesPageState extends State<SystemPackagesPage> {
   List<SystemPackage> _searchResults = const <SystemPackage>[];
   SystemPackageManager? _selected;
   String? _platform;
+  bool _platformChosen = false;
   String _query = '';
   _SearchScope _searchScope = _SearchScope.installed;
   bool _updatesOnly = false;
@@ -42,6 +44,17 @@ class _SystemPackagesPageState extends State<SystemPackagesPage> {
   @override
   void initState() {
     super.initState();
+    final platform = defaultPlatformFilter();
+    _platform = kSystemPackagePlatforms.contains(platform) ? platform : null;
+    final initial = widget.initialManager;
+    if (initial != null &&
+        _platform != null &&
+        !initial.platforms.contains(_platform!)) {
+      // Keep an explicitly requested manager visible.
+      _platform = initial.platforms
+          .where(kSystemPackagePlatforms.contains)
+          .firstOrNull;
+    }
     _loadManagers();
   }
 
@@ -61,9 +74,13 @@ class _SystemPackagesPageState extends State<SystemPackagesPage> {
       final managers = await widget.client.managers();
       if (!mounted || generation != _generation) return;
       setState(() => _managers = managers);
+      final visible = _visibleManagers;
+      final preferred =
+          _selected ?? (_platformChosen ? null : widget.initialManager);
       final next =
-          widget.initialManager ??
-          managers.where((m) => m.available).map((m) => m.manager).firstOrNull;
+          (visible.any((m) => m.manager == preferred) ? preferred : null) ??
+          visible.where((m) => m.available).map((m) => m.manager).firstOrNull ??
+          (_platform == null ? null : visible.firstOrNull?.manager);
       if (next != null) {
         await _loadPackages(next);
       } else {
@@ -151,6 +168,7 @@ class _SystemPackagesPageState extends State<SystemPackagesPage> {
   Future<void> _setPlatform(String? platform) async {
     setState(() {
       _platform = platform;
+      _platformChosen = true;
       _notice = null;
     });
     final visible = _visibleManagers;

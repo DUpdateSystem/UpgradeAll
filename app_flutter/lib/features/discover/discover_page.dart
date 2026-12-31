@@ -140,10 +140,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
 
   String get _platformFilter {
     if (_selectedPlatform != null) return _selectedPlatform!;
-    final host = widget.platformResolver != null
-        ? widget.platformResolver!()
-        : resolveHostPlatform();
-    return host ?? 'all';
+    return defaultPlatformFilter(widget.platformResolver);
   }
 
   bool _sourceMatches(String id) => sourceSupportsPlatform(
