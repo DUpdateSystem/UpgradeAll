@@ -1168,5 +1168,14 @@
   "telegramUnsavedChangesTitle": "Telegram 設定尚未儲存",
   "telegramUnsavedChangesBody": "表單中仍有未儲存的內容，確定要放棄並離開嗎？",
   "telegramUnsavedKeepEditing": "繼續編輯",
-  "telegramUnsavedDiscardAndExit": "放棄並離開"
+  "telegramUnsavedDiscardAndExit": "放棄並離開",
+  "autogenCodebergSource": "Codeberg 專案",
+  "autogenGiteaSource": "Gitea / Forgejo 專案",
+  "autogenGitSource": "任意 Git 倉庫（Tag / .zip）",
+  "autogenGitSourceBody": "追蹤遠端 Git Tag 並下載 .zip 原始碼壓縮檔",
+  "autogenGiteaHost": "Gitea / Forgejo 主機網域",
+  "autogenGitRemoteUrl": "Git 倉庫位址",
+  "autogenGitRemoteUrlHelp": "支援 https://、http://、git://、ssh:// 與 git@host:owner/repo.git",
+  "autogenGitSourceIdOptional": "用於綁定 SSH 金鑰的來源 ID（可選）",
+  "autogenGitIsolatedSshKeys": "此來源僅使用綁定的隔離 SSH 金鑰"
 }

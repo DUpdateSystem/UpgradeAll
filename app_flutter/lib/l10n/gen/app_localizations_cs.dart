@@ -1565,6 +1565,37 @@ class AppLocalizationsCs extends AppLocalizations {
   String get autogenGitlabSource => 'Projekt GitLab';
 
   @override
+  String get autogenCodebergSource => 'Projekt na Codebergu';
+
+  @override
+  String get autogenGiteaSource => 'Projekt na Gitea / Forgejo';
+
+  @override
+  String get autogenGitSource => 'Repozitář Git (tagy / .zip)';
+
+  @override
+  String get autogenGitSourceBody =>
+      'Sledovat tagy ve vzdáleném repozitáři Git a stahovat zdrojový kód jako archiv .zip';
+
+  @override
+  String get autogenGiteaHost => 'Hostitel Gitea / Forgejo';
+
+  @override
+  String get autogenGitRemoteUrl => 'URL vzdáleného repozitáře Git';
+
+  @override
+  String get autogenGitRemoteUrlHelp =>
+      'Podporuje https://, http://, git://, ssh:// a git@host:owner/repo.git';
+
+  @override
+  String get autogenGitSourceIdOptional =>
+      'ID zdroje pro přiřazení klíče SSH (volitelné)';
+
+  @override
+  String get autogenGitIsolatedSshKeys =>
+      'Pro tento zdroj používat pouze izolované klíče SSH';
+
+  @override
   String autogenForgeSourceBody(String forge) {
     return 'Sledovat aplikaci pro Android publikovanou v $forge vydání';
   }
@@ -4205,7 +4236,8 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get unusedDependencySubtitle => 'No longer needed by any app';
+  String get unusedDependencySubtitle =>
+      'Žádná aplikace už tuto závislost nepotřebuje';
 
   @override
   String get uninstallAll => 'Uninstall all';
@@ -4221,7 +4253,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String uninstallAllConfirmBody(int count) {
-    return 'This will uninstall $count unused dependencies that are no longer required by any installed app.';
+    return 'Tímto odinstalujete nepoužívané závislosti ($count), které už žádná nainstalovaná aplikace nepotřebuje.';
   }
 
   @override
@@ -4231,12 +4263,12 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String uninstallAllDone(int count) {
-    return 'Uninstalled $count unused dependencies';
+    return 'Odinstalované nepoužívané závislosti: $count';
   }
 
   @override
   String keepDependencyDone(String name) {
-    return 'Kept $name as manually installed';
+    return '$name bylo zachováno jako ručně nainstalované';
   }
 
   @override
@@ -4246,10 +4278,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get detailRequiredBy => 'Required by';
 
   @override
-  String get autoInstalledDependencyBadge => 'Auto-installed as dependency';
+  String get autoInstalledDependencyBadge =>
+      'Automaticky nainstalováno jako závislost';
 
   @override
-  String get keepAsManualAction => 'Keep as manually installed';
+  String get keepAsManualAction => 'Zachovat jako ručně nainstalované';
 
   @override
   String get dependencyMissing => 'Not installed';
