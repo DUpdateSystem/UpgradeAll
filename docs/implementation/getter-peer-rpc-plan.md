@@ -455,6 +455,16 @@ Getter 持身份锁首次创建密钥，并在本机节点状态中另存公钥�
 
 [Linux 子进程](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/inventory.rs)重开双方配置并使用原钥。B 拨 A，A 未订阅时不请求。B 尚未采集时只返回未知，不触发 `startup`。内容未变仅取头，替换一个软件只补摘要表和一个块。各场景通过新连接验证，不代表上线后本机才完成采集时会自动通知原流。订阅入口仅供可信 Rust 宿主使用，尚未接入 CLI/UPA、产品监听、定时对账或缓存回收。
 
+### 4.32 已连接时原端发布清单（受控宿主）
+
+[Getter 的 `InventoryLink`](../../core-getter/src/main/rust/getter/crates/getter-operations/src/local_settings/grants/inventory/signals.rs)只服务一条已认证连接。对端在该流上获准读取过版本头（包括未知）后，原端才会在首次备好正文或公开版本变化时尝试提示。原端重查当前绑定、`inventory` 和 `cache` 权限。相同内容的重复采集不提示。重启后第一次恢复正文仍可提示，即使持久修订没变。
+
+提示使用原流有界请求 `inventory.changed {}`，不含版本、清单或设备标识。`null` 答复不确认同步成功。接收方按当前本机订阅重新取头，并走原来的差分验证。对账期间只保留一次待处理提示。退订不广播，原端之后仍可能发来空提示，但本机不再请求清单。提示或答复丢失时不重拨，下一次对账仍可补齐。
+
+读头不代表已经存入该版本。实测修订 2 的最后一块尚未返回时，原端发布修订 3。接收端复查头看到 3，放弃修订 2，继续使用完整的修订 1。原端随后仍发出修订 3 的提示，接收端在同一流自动补到 3。测试未额外注入提示或手动刷新。
+
+[保存队列回环](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/fleet.rs)验证先未知、再已知空、最后增加一个软件。三次提示到达时首块还在传输，完成后只多核对一次版本头。撤销缓存权、退订后均未再取头，心跳正常。[Linux 新进程](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/inventory.rs)在同一条反向连接上从未知恢复到已缓存版本，只需再读头。该机制只观察当前运行实例的本机采集，不监视其他进程的文件写入，不启用产品监听或定时对账。
+
 ## 5. 实施顺序、验收与回退
 
 当前 [Getter TCP 入口][getter-rpc] 处理一行后关闭；[Dart 行客户端][dart] 读首个回复后销毁连接。[Android 旧 JNI 入口][jni] 只在回环地址启动占位监听。现有 [操作分派][ops] 还含配置、文件与权限管理，不能整体开放给节点。原[设备 UI 约定 §5–6][ui]的直接端点模式改为 §4.1 的未配对火种迁移。保留旧 RPC 的本机兼容性，不允许未配对条目继续调用旧远端。
