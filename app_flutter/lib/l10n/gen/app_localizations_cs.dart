@@ -3924,4 +3924,275 @@ class AppLocalizationsCs extends AppLocalizations {
   String abiMismatchLinux(String arch) {
     return 'Tento balíček UpgradeAll neodpovídá architektuře tohoto zařízení, takže getter nemůže být spuštěn. Architektura zařízení: $arch. Stáhněte si UpgradeAll-$arch.AppImage.';
   }
+
+  @override
+  String get discoverAppsAction => 'Objevit aplikace';
+
+  @override
+  String get sourcesManagementTooltip => 'Spravovat zdroje';
+
+  @override
+  String get libraryLastCheckedJustNow => 'Naposledy zkontrolováno: právě teď';
+
+  @override
+  String libraryLastCheckedMinutes(int minutes) {
+    return 'Naposledy zkontrolováno: před $minutes min';
+  }
+
+  @override
+  String libraryLastCheckedHours(int hours) {
+    return 'Naposledy zkontrolováno: před $hours h';
+  }
+
+  @override
+  String get libraryLastCheckedNotYet => 'Zatím nezkontrolováno';
+
+  @override
+  String libraryInProgressHeader(int count) {
+    return 'Probíhá - $count';
+  }
+
+  @override
+  String libraryUpdatesAvailableBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dostupných $count aktualizací',
+      one: 'Dostupná 1 aktualizace',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryUpToDateHeader(int count) {
+    return 'Aktuální - $count';
+  }
+
+  @override
+  String libraryAllAppsHeader(int count) {
+    return 'Aplikace - $count';
+  }
+
+  @override
+  String libraryRecentTasksHeader(int count) {
+    return 'Nedávné úlohy - $count';
+  }
+
+  @override
+  String get librarySortName => 'Řazení: Název';
+
+  @override
+  String get librarySortStatus => 'Řazení: Stav';
+
+  @override
+  String get librarySortSource => 'Řazení: Zdroj';
+
+  @override
+  String get discoverSearchOrPasteHint =>
+      'Hledat aplikace nebo vložit URL GitHub / GitLab / F-Droid';
+
+  @override
+  String get discoverDirectAddTitle => 'Přidat z vložené URL nebo ID';
+
+  @override
+  String get discoverDirectAddAction => 'Přidat nyní';
+
+  @override
+  String get discoverScanInstalledApps => 'Prohledat nainstalované aplikace';
+
+  @override
+  String get discoverStarredTitle => 'Oblíbené repozitáře';
+
+  @override
+  String get discoverStarredEmpty =>
+      'Nebyly nalezeny žádné oblíbené repozitáře.';
+
+  @override
+  String get discoverStarredLoadMore => 'Načíst další';
+
+  @override
+  String get discoverStarredAdded => 'Přidáno';
+
+  @override
+  String get discoverStarredAdd => 'Přidat';
+
+  @override
+  String discoverBindPatTitle(String provider) {
+    return 'Propojit účet $provider (PAT)';
+  }
+
+  @override
+  String get discoverBindPatBody =>
+      'Propojte osobní token jen pro čtení pro procházení oblíbených repozitářů a vyšší limity API.';
+
+  @override
+  String discoverBindPatRejectedBody(String provider) {
+    return 'Uložený token byl službou $provider zamítnut. Propojte prosím nový PAT jen pro čtení.';
+  }
+
+  @override
+  String get discoverBindPatButton => 'Propojit PAT';
+
+  @override
+  String get discoverChangePatButton => 'Aktualizovat PAT';
+
+  @override
+  String discoverCreatePatLink(String provider) {
+    return 'Vytvořit token jen pro čtení na $provider';
+  }
+
+  @override
+  String get discoverPatFieldLabel => 'Osobní přístupový token (PAT)';
+
+  @override
+  String get discoverGitlabHostLabel => 'Server GitLab (volitelné)';
+
+  @override
+  String get discoverGitlabHostHint => 'https://gitlab.com';
+
+  @override
+  String discoverPatSaved(String provider) {
+    return 'Token pro $provider uložen';
+  }
+
+  @override
+  String get tokenScopesCheckButton => 'Zkontrolovat oprávnění';
+
+  @override
+  String tokenScopesDialogTitle(String provider) {
+    return 'Oprávnění tokenu $provider';
+  }
+
+  @override
+  String get tokenScopesInfoTooltip => 'Zobrazit surová ID rozsahů';
+
+  @override
+  String get tokenScopesRawIdsHeader => 'Surová ID rozsahů';
+
+  @override
+  String get tokenScopesAccountLabel => 'Účet';
+
+  @override
+  String get tokenScopesTokenNameLabel => 'Název tokenu';
+
+  @override
+  String get tokenScopesTokenKindLabel => 'Typ tokenu';
+
+  @override
+  String get tokenScopesKindFineGrained => 'Podrobný PAT';
+
+  @override
+  String get tokenScopesKindClassic => 'Klasický PAT';
+
+  @override
+  String get tokenScopesKindGitlab => 'GitLab PAT';
+
+  @override
+  String get tokenScopesRateLimitLabel => 'Limit API';
+
+  @override
+  String tokenScopesRateLimitValue(int remaining, int limit) {
+    return 'Zbývá $remaining / $limit';
+  }
+
+  @override
+  String get tokenScopesExpiresLabel => 'Vyprší';
+
+  @override
+  String get tokenScopesStatusLabel => 'Stav';
+
+  @override
+  String get tokenScopesStatusActive => 'Aktivní';
+
+  @override
+  String get tokenScopesStatusRevoked => 'Odvolaný';
+
+  @override
+  String get tokenScopesStatusInactive => 'Neaktivní';
+
+  @override
+  String get tokenScopesPermissionsHeader => 'Oprávnění';
+
+  @override
+  String get tokenScopesStarredAccessGranted =>
+      'Čtení oblíbených repozitářů (ověřeno)';
+
+  @override
+  String get tokenScopesStarredAccessDenied =>
+      'Přístup k oblíbeným repozitářům není udělen';
+
+  @override
+  String get tokenScopesNoRawIds =>
+      'Žádné explicitní hlavičky OAuth Scope (podrobný token)';
+
+  @override
+  String get scopeDescReadApi => 'Přístup k API jen pro čtení';
+
+  @override
+  String get scopeDescApi => 'Plný přístup k API (čtení/zápis)';
+
+  @override
+  String get scopeDescReadUser => 'Číst profil uživatele';
+
+  @override
+  String get scopeDescReadRepository => 'Číst obsah repozitáře';
+
+  @override
+  String get scopeDescReadRegistry => 'Číst registr kontejnerů';
+
+  @override
+  String get scopeDescRepo =>
+      'Plná kontrola nad veřejnými i soukromými repozitáři';
+
+  @override
+  String get scopeDescPublicRepo => 'Přístup k veřejným repozitářům';
+
+  @override
+  String get scopeDescReadOrg => 'Číst informace o organizaci';
+
+  @override
+  String get scopeDescReadPackages => 'Číst balíčky';
+
+  @override
+  String get scopeDescStarringRead => 'Číst oblíbené repozitáře';
+
+  @override
+  String get scopeDescPublicReadOnly =>
+      'Přístup jen pro čtení k veřejným repozitářům';
+
+  @override
+  String get scopeDescOther => 'Jiné oprávnění';
+
+  @override
+  String get sourceGroupAppStores => 'Obchody s aplikacemi';
+
+  @override
+  String get sourceGroupCodeHosting => 'Hosting kódu';
+
+  @override
+  String get copiedToClipboard => 'Zkopírováno do schránky';
+
+  @override
+  String get checkUpdates => 'Zkontrolovat aktualizace';
+
+  @override
+  String get taskInstallOpenSettings => 'Otevřít nastavení';
+
+  @override
+  String get libraryEmptyTitle => 'Zatím žádné sledované aplikace';
+
+  @override
+  String get unsavedChangesTitle => 'Neuložené změny';
+
+  @override
+  String get unsavedChangesBody => 'Chcete své změny před odchodem uložit?';
+
+  @override
+  String get unsavedChangesSaveAndLeave => 'Uložit a odejít';
+
+  @override
+  String get unsavedChangesDiscardAndLeave => 'Zahodit a odejít';
+
+  @override
+  String get unsavedChangesKeepEditing => 'Pokračovat v úpravách';
 }

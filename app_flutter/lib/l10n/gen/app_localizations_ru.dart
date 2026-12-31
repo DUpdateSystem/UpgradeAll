@@ -3954,4 +3954,273 @@ class AppLocalizationsRu extends AppLocalizations {
   String abiMismatchLinux(String arch) {
     return 'Этот пакет UpgradeAll не соответствует архитектуре этого устройства, поэтому getter не может запуститься. Архитектура устройства: $arch. Скачайте UpgradeAll-$arch.AppImage.';
   }
+
+  @override
+  String get discoverAppsAction => 'Найти приложения';
+
+  @override
+  String get sourcesManagementTooltip => 'Управление источниками';
+
+  @override
+  String get libraryLastCheckedJustNow => 'Последняя проверка: только что';
+
+  @override
+  String libraryLastCheckedMinutes(int minutes) {
+    return 'Последняя проверка: $minutes мин назад';
+  }
+
+  @override
+  String libraryLastCheckedHours(int hours) {
+    return 'Последняя проверка: $hours ч назад';
+  }
+
+  @override
+  String get libraryLastCheckedNotYet => 'Ещё не проверялось';
+
+  @override
+  String libraryInProgressHeader(int count) {
+    return 'Выполняется - $count';
+  }
+
+  @override
+  String libraryUpdatesAvailableBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Доступно обновлений: $count',
+      one: 'Доступно 1 обновление',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryUpToDateHeader(int count) {
+    return 'Актуально - $count';
+  }
+
+  @override
+  String libraryAllAppsHeader(int count) {
+    return 'Приложения - $count';
+  }
+
+  @override
+  String libraryRecentTasksHeader(int count) {
+    return 'Недавние задачи - $count';
+  }
+
+  @override
+  String get librarySortName => 'Сортировка: Имя';
+
+  @override
+  String get librarySortStatus => 'Сортировка: Статус';
+
+  @override
+  String get librarySortSource => 'Сортировка: Источник';
+
+  @override
+  String get discoverSearchOrPasteHint =>
+      'Поиск приложений или вставка URL GitHub / GitLab / F-Droid';
+
+  @override
+  String get discoverDirectAddTitle => 'Добавить по вставленному URL или ID';
+
+  @override
+  String get discoverDirectAddAction => 'Добавить сейчас';
+
+  @override
+  String get discoverScanInstalledApps => 'Сканировать установленные';
+
+  @override
+  String get discoverStarredTitle => 'Отмеченные репозитории';
+
+  @override
+  String get discoverStarredEmpty => 'Отмеченные репозитории не найдены.';
+
+  @override
+  String get discoverStarredLoadMore => 'Загрузить ещё';
+
+  @override
+  String get discoverStarredAdded => 'Добавлено';
+
+  @override
+  String get discoverStarredAdd => 'Добавить';
+
+  @override
+  String discoverBindPatTitle(String provider) {
+    return 'Привязать аккаунт $provider (PAT)';
+  }
+
+  @override
+  String get discoverBindPatBody =>
+      'Привяжите токен только для чтения, чтобы просматривать отмеченные репозитории и увеличить лимиты API.';
+
+  @override
+  String discoverBindPatRejectedBody(String provider) {
+    return 'Сохранённый токен отклонён $provider. Привяжите новый PAT только для чтения.';
+  }
+
+  @override
+  String get discoverBindPatButton => 'Привязать PAT';
+
+  @override
+  String get discoverChangePatButton => 'Обновить PAT';
+
+  @override
+  String discoverCreatePatLink(String provider) {
+    return 'Создать токен только для чтения в $provider';
+  }
+
+  @override
+  String get discoverPatFieldLabel => 'Персональный токен доступа (PAT)';
+
+  @override
+  String get discoverGitlabHostLabel => 'Хост GitLab (необязательно)';
+
+  @override
+  String get discoverGitlabHostHint => 'https://gitlab.com';
+
+  @override
+  String discoverPatSaved(String provider) {
+    return 'Токен $provider сохранён';
+  }
+
+  @override
+  String get tokenScopesCheckButton => 'Проверить права';
+
+  @override
+  String tokenScopesDialogTitle(String provider) {
+    return 'Права токена $provider';
+  }
+
+  @override
+  String get tokenScopesInfoTooltip => 'Показать исходные ID прав';
+
+  @override
+  String get tokenScopesRawIdsHeader => 'Исходные ID прав';
+
+  @override
+  String get tokenScopesAccountLabel => 'Аккаунт';
+
+  @override
+  String get tokenScopesTokenNameLabel => 'Имя токена';
+
+  @override
+  String get tokenScopesTokenKindLabel => 'Тип токена';
+
+  @override
+  String get tokenScopesKindFineGrained => 'Гранулярный PAT';
+
+  @override
+  String get tokenScopesKindClassic => 'Классический PAT';
+
+  @override
+  String get tokenScopesKindGitlab => 'GitLab PAT';
+
+  @override
+  String get tokenScopesRateLimitLabel => 'Лимит API';
+
+  @override
+  String tokenScopesRateLimitValue(int remaining, int limit) {
+    return 'Осталось $remaining / $limit';
+  }
+
+  @override
+  String get tokenScopesExpiresLabel => 'Истекает';
+
+  @override
+  String get tokenScopesStatusLabel => 'Статус';
+
+  @override
+  String get tokenScopesStatusActive => 'Активен';
+
+  @override
+  String get tokenScopesStatusRevoked => 'Отозван';
+
+  @override
+  String get tokenScopesStatusInactive => 'Неактивен';
+
+  @override
+  String get tokenScopesPermissionsHeader => 'Права';
+
+  @override
+  String get tokenScopesStarredAccessGranted =>
+      'Чтение отмеченных репозиториев (проверено)';
+
+  @override
+  String get tokenScopesStarredAccessDenied =>
+      'Нет доступа к отмеченным репозиториям';
+
+  @override
+  String get tokenScopesNoRawIds =>
+      'Нет явных заголовков OAuth Scope (гранулярный токен)';
+
+  @override
+  String get scopeDescReadApi => 'Доступ к API только для чтения';
+
+  @override
+  String get scopeDescApi => 'Полный доступ к API (чтение/запись)';
+
+  @override
+  String get scopeDescReadUser => 'Чтение профиля пользователя';
+
+  @override
+  String get scopeDescReadRepository => 'Чтение содержимого репозитория';
+
+  @override
+  String get scopeDescReadRegistry => 'Чтение реестра контейнеров';
+
+  @override
+  String get scopeDescRepo =>
+      'Полный доступ к публичным и приватным репозиториям';
+
+  @override
+  String get scopeDescPublicRepo => 'Доступ к публичным репозиториям';
+
+  @override
+  String get scopeDescReadOrg => 'Чтение данных организации';
+
+  @override
+  String get scopeDescReadPackages => 'Чтение пакетов';
+
+  @override
+  String get scopeDescStarringRead => 'Чтение отмеченных репозиториев';
+
+  @override
+  String get scopeDescPublicReadOnly => 'Только чтение публичных репозиториев';
+
+  @override
+  String get scopeDescOther => 'Другое право';
+
+  @override
+  String get sourceGroupAppStores => 'Магазины приложений';
+
+  @override
+  String get sourceGroupCodeHosting => 'Хостинг кода';
+
+  @override
+  String get copiedToClipboard => 'Скопировано в буфер обмена';
+
+  @override
+  String get checkUpdates => 'Проверить обновления';
+
+  @override
+  String get taskInstallOpenSettings => 'Открыть настройки';
+
+  @override
+  String get libraryEmptyTitle => 'Отслеживаемых приложений пока нет';
+
+  @override
+  String get unsavedChangesTitle => 'Несохранённые изменения';
+
+  @override
+  String get unsavedChangesBody => 'Сохранить изменения перед выходом?';
+
+  @override
+  String get unsavedChangesSaveAndLeave => 'Сохранить и выйти';
+
+  @override
+  String get unsavedChangesDiscardAndLeave => 'Выйти без сохранения';
+
+  @override
+  String get unsavedChangesKeepEditing => 'Продолжить редактирование';
 }
