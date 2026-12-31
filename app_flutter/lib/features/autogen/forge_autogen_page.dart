@@ -24,6 +24,7 @@ class ForgeAutogenPage extends StatefulWidget {
     this.initialOwner = '',
     this.initialRepository = '',
     this.initialHost,
+    this.initialGitUrl,
     this.platform = const MethodChannelAutogenPlatform(),
     this.checker,
   });
@@ -33,6 +34,7 @@ class ForgeAutogenPage extends StatefulWidget {
   final String initialOwner;
   final String initialRepository;
   final String? initialHost;
+  final String? initialGitUrl;
   final AutogenPlatform platform;
   final RepositoryExistenceChecker? checker;
 
@@ -50,6 +52,10 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
   late final TextEditingController _host = TextEditingController(
     text: widget.initialHost ?? '',
   );
+  late final TextEditingController _gitUrl = TextEditingController(
+    text: widget.initialGitUrl ?? '',
+  );
+  final TextEditingController _sourceId = TextEditingController();
   final TextEditingController _androidPackage = TextEditingController();
   final TextEditingController _displayName = TextEditingController();
   late final RepositoryExistenceChecker _checker =
@@ -62,8 +68,15 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
   InstalledAutogenApplyResult? _applyResult;
   GetterError? _error;
   GitlabAutogenInput? _gitlabInput;
+  GiteaAutogenInput? _giteaInput;
+  GitTagAutogenInput? _gitTagInput;
+  bool _isolatedSshKeys = false;
 
   bool get _isGitlab => widget.forge == AutogenForge.gitlab;
+  bool get _isCodeberg => widget.forge == AutogenForge.codeberg;
+  bool get _isGitea => widget.forge == AutogenForge.gitea;
+  bool get _isGit => widget.forge == AutogenForge.git;
+  bool get _isCustomHostForge => _isGitlab || _isGitea;
 
   @override
   void initState() {
@@ -72,6 +85,8 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
       _owner,
       _repo,
       _host,
+      _gitUrl,
+      _sourceId,
       _androidPackage,
       _displayName,
     ]) {
@@ -103,6 +118,8 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
     _owner.dispose();
     _repo.dispose();
     _host.dispose();
+    _gitUrl.dispose();
+    _sourceId.dispose();
     _androidPackage.dispose();
     _displayName.dispose();
     super.dispose();
@@ -126,7 +143,7 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
       forge: widget.forge,
       owner: _owner.text,
       repository: _repo.text,
-      gitlabHost: _isGitlab ? _host.text : null,
+      gitlabHost: _isCustomHostForge ? _host.text : null,
     );
     if (!mounted) return;
     setState(() {
@@ -141,7 +158,14 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
     final repo = _repo.text.trim();
     final androidPackage = _androidPackage.text.trim();
     final displayName = _displayName.text.trim();
-    if (owner.isEmpty || repo.isEmpty || androidPackage.isEmpty) {
+    final gitUrl = _gitUrl.text.trim();
+    final missingInput = _isGit
+        ? gitUrl.isEmpty
+        : (owner.isEmpty ||
+              repo.isEmpty ||
+              androidPackage.isEmpty ||
+              (_isGitea && _host.text.trim().isEmpty));
+    if (missingInput) {
       setState(() {
         _previewResult = null;
         _applyResult = null;
@@ -160,7 +184,34 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
     });
     try {
       InstalledAutogenPreview preview;
-      if (_isGitlab) {
+      if (_isGit) {
+        final rawSlug = repo.isNotEmpty ? repo : gitUrl.split('/').last;
+        final withoutGit = rawSlug.toLowerCase().endsWith('.git')
+            ? rawSlug.substring(0, rawSlug.length - 4)
+            : rawSlug;
+        final slug = withoutGit.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
+        final input = GitTagAutogenInput(
+          url: gitUrl,
+          repoSlug: slug.isEmpty ? 'repo' : slug,
+          displayName: displayName.isEmpty ? null : displayName,
+          sourceId: _sourceId.text.trim().isEmpty ? null : _sourceId.text.trim(),
+          isolatedSshKeys: _isolatedSshKeys,
+        );
+        _gitTagInput = input;
+        preview = buildGitTagAutogenPreview(input);
+      } else if (_isCodeberg || _isGitea) {
+        final host = _host.text.trim();
+        final input = GiteaAutogenInput(
+          provider: _isCodeberg ? 'codeberg' : 'gitea',
+          owner: owner,
+          repo: repo,
+          androidPackage: androidPackage,
+          displayName: displayName.isEmpty ? null : displayName,
+          host: _isGitea && host.isNotEmpty ? host : null,
+        );
+        _giteaInput = input;
+        preview = buildGiteaAutogenPreview(input);
+      } else if (_isGitlab) {
         final host = _host.text.trim();
         final input = GitlabAutogenInput(
           owner: owner,
@@ -218,7 +269,11 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
           .map((candidate) => candidate.packageId)
           .toList(growable: false);
       final InstalledAutogenApplyResult result;
-      if (_isGitlab) {
+      if (_isGit) {
+        result = await widget.platform.writeGitTagAutogenPackage(_gitTagInput!);
+      } else if (_isCodeberg || _isGitea) {
+        result = await widget.platform.writeGiteaAutogenPackage(_giteaInput!);
+      } else if (_isGitlab) {
         result = await widget.platform.writeGitlabAutogenPackage(_gitlabInput!);
       } else {
         result = await widget.getter.applyGithubAutogen(
@@ -313,11 +368,22 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
     final theme = Theme.of(context);
     final preview = _previewResult;
     final applyResult = _applyResult;
-    final canUseBridge = _isGitlab || widget.getter.supportsInstalledAutogen;
-    final title = _isGitlab
-        ? l10n.autogenGitlabSource
-        : l10n.autogenGithubSource;
-    final forgeName = _isGitlab ? 'GitLab' : 'GitHub';
+    final canUseBridge =
+        _isGitlab || _isCodeberg || _isGitea || _isGit || widget.getter.supportsInstalledAutogen;
+    final title = switch (widget.forge) {
+      AutogenForge.github => l10n.autogenGithubSource,
+      AutogenForge.gitlab => l10n.autogenGitlabSource,
+      AutogenForge.codeberg => l10n.autogenCodebergSource,
+      AutogenForge.gitea => l10n.autogenGiteaSource,
+      AutogenForge.git => l10n.autogenGitSource,
+    };
+    final forgeName = switch (widget.forge) {
+      AutogenForge.github => 'GitHub',
+      AutogenForge.gitlab => 'GitLab',
+      AutogenForge.codeberg => 'Codeberg',
+      AutogenForge.gitea => 'Gitea / Forgejo',
+      AutogenForge.git => 'Git',
+    };
     return Scaffold(
       key: AppKeys.forgeAutogenRoute,
       appBar: PageAppBar(
@@ -375,6 +441,63 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
   }
 
   Widget _form(AppLocalizations l10n, String forgeName, bool canUseBridge) {
+    if (_isGit) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          TextField(
+            key: AppKeys.autogenGitUrlField,
+            controller: _gitUrl,
+            decoration: InputDecoration(
+              labelText: l10n.autogenGitRemoteUrl,
+              hintText: 'https://example.com/org/repo.git',
+              helperText: l10n.autogenGitRemoteUrlHelp,
+            ),
+            autocorrect: false,
+            keyboardType: TextInputType.url,
+            textInputAction: TextInputAction.next,
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            key: AppKeys.githubAutogenDisplayNameField,
+            controller: _displayName,
+            decoration: InputDecoration(
+              labelText: l10n.autogenDisplayNameOptional,
+            ),
+            textInputAction: TextInputAction.next,
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _sourceId,
+            decoration: InputDecoration(
+              labelText: l10n.autogenGitSourceIdOptional,
+              hintText: 'git:company',
+            ),
+            autocorrect: false,
+            textInputAction: TextInputAction.done,
+          ),
+          const SizedBox(height: 8),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.autogenGitIsolatedSshKeys),
+            value: _isolatedSshKeys,
+            onChanged: (value) {
+              setState(() {
+                _isolatedSshKeys = value;
+                _previewResult = null;
+                _applyResult = null;
+              });
+            },
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            key: AppKeys.previewGithubAutogen,
+            onPressed: _running || !canUseBridge ? null : _preview,
+            child: Text(_running ? l10n.autogenWorking : l10n.autogenPreview),
+          ),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -442,14 +565,14 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
             Expanded(child: _checkStatus(l10n)),
           ],
         ),
-        if (_isGitlab) ...<Widget>[
+        if (_isCustomHostForge) ...<Widget>[
           const SizedBox(height: 16),
           TextField(
             key: AppKeys.gitlabAutogenHostField,
             controller: _host,
             decoration: InputDecoration(
-              labelText: l10n.autogenGitlabHost,
-              hintText: 'gitlab.com',
+              labelText: _isGitea ? l10n.autogenGiteaHost : l10n.autogenGitlabHost,
+              hintText: _isGitea ? 'gitea.example.com' : 'gitlab.com',
             ),
             autocorrect: false,
             keyboardType: TextInputType.url,

@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1536,6 +1537,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autogenGitlabSource => 'GitLab project';
+
+  @override
+  String get autogenCodebergSource => 'Codeberg project';
+
+  @override
+  String get autogenGiteaSource => 'Gitea / Forgejo project';
+
+  @override
+  String get autogenGitSource => 'Git repository (Tags / .zip)';
+
+  @override
+  String get autogenGitSourceBody =>
+      'Track remote Git tags and download a .zip source archive';
+
+  @override
+  String get autogenGiteaHost => 'Gitea / Forgejo host';
+
+  @override
+  String get autogenGitRemoteUrl => 'Git remote URL';
+
+  @override
+  String get autogenGitRemoteUrlHelp =>
+      'Supports https://, http://, git://, ssh://, and git@host:owner/repo.git';
+
+  @override
+  String get autogenGitSourceIdOptional =>
+      'Source ID for SSH key binding (optional)';
+
+  @override
+  String get autogenGitIsolatedSshKeys =>
+      'Use isolated SSH keys only for this source';
 
   @override
   String autogenForgeSourceBody(String forge) {

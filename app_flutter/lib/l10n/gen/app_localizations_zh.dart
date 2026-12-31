@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1433,6 +1434,34 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get autogenGitlabSource => 'GitLab 项目';
+
+  @override
+  String get autogenCodebergSource => 'Codeberg 项目';
+
+  @override
+  String get autogenGiteaSource => 'Gitea / Forgejo 项目';
+
+  @override
+  String get autogenGitSource => '任意 Git 仓库（Tag / .zip）';
+
+  @override
+  String get autogenGitSourceBody => '追踪远端 Git Tag 并打包下载 .zip 源码压缩包';
+
+  @override
+  String get autogenGiteaHost => 'Gitea / Forgejo 主机域名';
+
+  @override
+  String get autogenGitRemoteUrl => 'Git 仓库地址';
+
+  @override
+  String get autogenGitRemoteUrlHelp =>
+      '支持 https://、http://、git://、ssh:// 与 git@host:owner/repo.git';
+
+  @override
+  String get autogenGitSourceIdOptional => '用于 SSH 密钥绑定的源 ID（可选）';
+
+  @override
+  String get autogenGitIsolatedSshKeys => '仅使用绑定到此源的隔离 SSH 密钥';
 
   @override
   String autogenForgeSourceBody(String forge) {

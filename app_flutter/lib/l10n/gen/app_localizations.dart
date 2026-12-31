@@ -2634,6 +2634,60 @@ abstract class AppLocalizations {
   /// **'GitLab project'**
   String get autogenGitlabSource;
 
+  /// No description provided for @autogenCodebergSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Codeberg project'**
+  String get autogenCodebergSource;
+
+  /// No description provided for @autogenGiteaSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Gitea / Forgejo project'**
+  String get autogenGiteaSource;
+
+  /// No description provided for @autogenGitSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Git repository (Tags / .zip)'**
+  String get autogenGitSource;
+
+  /// No description provided for @autogenGitSourceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Track remote Git tags and download a .zip source archive'**
+  String get autogenGitSourceBody;
+
+  /// No description provided for @autogenGiteaHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Gitea / Forgejo host'**
+  String get autogenGiteaHost;
+
+  /// No description provided for @autogenGitRemoteUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Git remote URL'**
+  String get autogenGitRemoteUrl;
+
+  /// No description provided for @autogenGitRemoteUrlHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Supports https://, http://, git://, ssh://, and git@host:owner/repo.git'**
+  String get autogenGitRemoteUrlHelp;
+
+  /// No description provided for @autogenGitSourceIdOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Source ID for SSH key binding (optional)'**
+  String get autogenGitSourceIdOptional;
+
+  /// No description provided for @autogenGitIsolatedSshKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Use isolated SSH keys only for this source'**
+  String get autogenGitIsolatedSshKeys;
+
   /// No description provided for @autogenForgeSourceBody.
   ///
   /// In en, this message translates to:

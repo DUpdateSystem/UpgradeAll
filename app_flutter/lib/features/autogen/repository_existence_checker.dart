@@ -66,6 +66,18 @@ class RepositoryExistenceChecker {
     if (forge == AutogenForge.github) {
       return Uri.https('api.github.com', '/repos/$owner/$repository');
     }
+    if (forge == AutogenForge.codeberg) {
+      return Uri.https('codeberg.org', '/api/v1/repos/$owner/$repository');
+    }
+    if (forge == AutogenForge.gitea) {
+      var host = (gitlabHost == null || gitlabHost.trim().isEmpty)
+          ? 'codeberg.org'
+          : gitlabHost.trim().replaceFirst(RegExp(r'^https?://'), '');
+      while (host.endsWith('/')) {
+        host = host.substring(0, host.length - 1);
+      }
+      return Uri.https(host, '/api/v1/repos/$owner/$repository');
+    }
     final host = (gitlabHost == null || gitlabHost.trim().isEmpty)
         ? 'gitlab.com'
         : gitlabHost.trim();
@@ -79,6 +91,9 @@ class RepositoryExistenceChecker {
     required String repository,
     String? gitlabHost,
   }) async {
+    if (forge == AutogenForge.git) {
+      return const RepositoryCheckResult(RepositoryCheckStatus.exists);
+    }
     final o = owner.trim();
     final r = repository.trim();
     if (o.isEmpty || r.isEmpty) {
