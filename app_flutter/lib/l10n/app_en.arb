@@ -2534,6 +2534,31 @@
   "@diagDownloadIntegrityFailed": {
     "description": "Shown when a downloaded file fails checksum, size, or format integrity verification."
   },
+  "appImageInstallTitle": "Install UpgradeAll?",
+  "appImageInstallBody": "You're running UpgradeAll straight from the file you downloaded. Install it for your user account? It will be copied to your personal applications folder and added to the app menu, and it can then update itself. The original file stays where it is.",
+  "appImageInstallAction": "Install",
+  "appImageInstallNotNow": "Not now",
+  "appImageInstallDontAskAgain": "Don't ask again",
+  "appImageInstalledTitle": "UpgradeAll is installed",
+  "appImageInstalledBody": "UpgradeAll was copied to your personal applications folder and added to the app menu. Open the installed copy now?",
+  "appImageInstalledLaunch": "Open installed copy",
+  "appImageInstalledLater": "Not now",
+  "appImageInstallFailed": "Couldn't install UpgradeAll: {error}",
+  "appImageUninstall": "Remove installed copy",
+  "appImageUninstallSubtitle": "Removes the installed AppImage, its app menu entry and its icon",
+  "appImageUninstallBody": "This removes the installed AppImage, its app menu entry and its icon. The file you originally downloaded is not deleted.",
+  "appImageUninstallAction": "Remove",
+  "appImageUninstalled": "The installed copy of UpgradeAll was removed",
+  "appImageUpdatedRestart": "UpgradeAll was updated. Restart it to use the new version.",
+  "appImageUpdateNotWritable": "A new version of UpgradeAll is available, but the folder containing it isn't writable, so it wasn't replaced.",
+  "appImageUpdateVerificationFailed": "The downloaded UpgradeAll update failed verification and was not installed.",
+  "@appImageInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "discoverCategoryWindowsApps": "Windows Apps",
   "discoverCategoryMacosApps": "macOS Apps",
   "platformPackageEscalatedNotice": "Completed with system administrator authorization ({method}).",

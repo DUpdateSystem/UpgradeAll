@@ -4660,6 +4660,69 @@ class AppLocalizationsRu extends AppLocalizations {
       'Загруженный файл не прошёл проверку целостности и был удалён. Повторите загрузку.';
 
   @override
+  String get appImageInstallTitle => 'Установить UpgradeAll?';
+
+  @override
+  String get appImageInstallBody =>
+      'UpgradeAll запущен прямо из скачанного файла. Установить его для вашей учётной записи? Он будет скопирован в вашу личную папку приложений и добавлен в меню приложений, а затем сможет обновлять себя сам. Исходный файл останется на месте.';
+
+  @override
+  String get appImageInstallAction => 'Установить';
+
+  @override
+  String get appImageInstallNotNow => 'Не сейчас';
+
+  @override
+  String get appImageInstallDontAskAgain => 'Больше не спрашивать';
+
+  @override
+  String get appImageInstalledTitle => 'UpgradeAll установлен';
+
+  @override
+  String get appImageInstalledBody =>
+      'UpgradeAll скопирован в вашу личную папку приложений и добавлен в меню приложений. Открыть установленную копию сейчас?';
+
+  @override
+  String get appImageInstalledLaunch => 'Открыть установленную копию';
+
+  @override
+  String get appImageInstalledLater => 'Не сейчас';
+
+  @override
+  String appImageInstallFailed(String error) {
+    return 'Не удалось установить UpgradeAll: $error';
+  }
+
+  @override
+  String get appImageUninstall => 'Удалить установленную копию';
+
+  @override
+  String get appImageUninstallSubtitle =>
+      'Удаляет установленный AppImage, его пункт в меню приложений и значок';
+
+  @override
+  String get appImageUninstallBody =>
+      'Будут удалены установленный AppImage, его пункт в меню приложений и значок. Файл, который вы скачали изначально, удалён не будет.';
+
+  @override
+  String get appImageUninstallAction => 'Удалить';
+
+  @override
+  String get appImageUninstalled => 'Установленная копия UpgradeAll удалена';
+
+  @override
+  String get appImageUpdatedRestart =>
+      'UpgradeAll обновлён. Перезапустите его, чтобы использовать новую версию.';
+
+  @override
+  String get appImageUpdateNotWritable =>
+      'Доступна новая версия UpgradeAll, но папка, где он находится, недоступна для записи, поэтому замена не выполнена.';
+
+  @override
+  String get appImageUpdateVerificationFailed =>
+      'Скачанное обновление UpgradeAll не прошло проверку и не было установлено.';
+
+  @override
   String get discoverCategoryWindowsApps => 'Приложения Windows';
 
   @override

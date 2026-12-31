@@ -1241,6 +1241,31 @@
   "remoteSave": "儲存",
   "remoteCancel": "取消",
   "diagDownloadIntegrityFailed": "下載的檔案未通過完整性校驗，已自動清理。請重新下載。",
+  "appImageInstallTitle": "要安裝 UpgradeAll 嗎？",
+  "appImageInstallBody": "你正在直接執行下載的 UpgradeAll 檔案。要為目前的使用者安裝它嗎？它會被複製到你的個人應用程式目錄並加入應用程式選單，之後還能自行更新。原本的檔案會留在原處。",
+  "appImageInstallAction": "安裝",
+  "appImageInstallNotNow": "暫時不要",
+  "appImageInstallDontAskAgain": "不要再詢問",
+  "appImageInstalledTitle": "UpgradeAll 已安裝",
+  "appImageInstalledBody": "UpgradeAll 已複製到你的個人應用程式目錄，並加入應用程式選單。要現在開啟安裝好的那一份嗎？",
+  "appImageInstalledLaunch": "開啟已安裝的副本",
+  "appImageInstalledLater": "暫時不要",
+  "appImageInstallFailed": "無法安裝 UpgradeAll：{error}",
+  "appImageUninstall": "移除已安裝的副本",
+  "appImageUninstallSubtitle": "刪除已安裝的 AppImage、應用程式選單項目和圖示",
+  "appImageUninstallBody": "這會刪除已安裝的 AppImage、它的應用程式選單項目和圖示。你最初下載的檔案不會被刪除。",
+  "appImageUninstallAction": "移除",
+  "appImageUninstalled": "已移除安裝的 UpgradeAll 副本",
+  "appImageUpdatedRestart": "UpgradeAll 已更新，重新啟動後即可使用新版本。",
+  "appImageUpdateNotWritable": "UpgradeAll 有新版本，但所在資料夾無法寫入，因此沒有取代。",
+  "appImageUpdateVerificationFailed": "下載的 UpgradeAll 更新未通過驗證，因此沒有安裝。",
+  "@appImageInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "discoverCategoryWindowsApps": "Windows 應用程式",
   "discoverCategoryMacosApps": "macOS 應用程式",
   "platformPackageEscalatedNotice": "已透過系統管理員授權（{method}）完成操作。"

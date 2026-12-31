@@ -299,6 +299,8 @@ jobs:
         run: |
           sha256sum -c UpgradeAll-${{ matrix.arch }}.AppImage.sha256
           ./UpgradeAll-${{ matrix.arch }}.AppImage --appimage-extract
+          ./UpgradeAll-${{ matrix.arch }}.AppImage --appimage-updateinformation | grep -Fx "gh-releases-zsync|DUpdateSystem|UpgradeAll|latest|UpgradeAll-${{ matrix.arch }}.AppImage.zsync"
+          test -s UpgradeAll-${{ matrix.arch }}.AppImage.zsync
           test -s squashfs-root/lib/libapi_proxy.so
           file squashfs-root/upgradeall squashfs-root/lib/libapi_proxy.so
           git init --bare "$RUNNER_TEMP/origin.git"
@@ -335,6 +337,7 @@ jobs:
           path: |
             dist/UpgradeAll-${{ matrix.arch }}.AppImage
             dist/UpgradeAll-${{ matrix.arch }}.AppImage.sha256
+            dist/UpgradeAll-${{ matrix.arch }}.AppImage.zsync
           if-no-files-found: error
 
   windows:
@@ -605,7 +608,7 @@ jobs:
             UpgradeAll-aarch64.AppImage.sha256
             "$DEBUG_APK"
           )
-          # Group 2: Windows x86_64/arm64 installers + macOS arm64/x86_64 bundles + checksums = 8 files (<= 10).
+          # Group 2: Windows x86_64/arm64 installers + macOS arm64/x86_64 bundles + checksums + 2 AppImage .zsync files = 10 files (<= 10).
           files_desktop=(
             UpgradeAll-windows-x86_64.exe
             UpgradeAll-windows-x86_64.exe.sha256
@@ -615,6 +618,8 @@ jobs:
             UpgradeAll-macos-arm64.dmg.sha256
             UpgradeAll-macos-x86_64.dmg
             UpgradeAll-macos-x86_64.dmg.sha256
+            UpgradeAll-x86_64.AppImage.zsync
+            UpgradeAll-aarch64.AppImage.zsync
           )
           list_primary=""
           for file in "${files_primary[@]}"; do

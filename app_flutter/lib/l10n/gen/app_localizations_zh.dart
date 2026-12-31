@@ -4141,6 +4141,65 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diagDownloadIntegrityFailed => '下载的文件未通过完整性校验，已自动清理。请重新下载。';
 
   @override
+  String get appImageInstallTitle => '要安装 UpgradeAll 吗？';
+
+  @override
+  String get appImageInstallBody =>
+      '你正在直接运行下载的 UpgradeAll 文件。要为当前用户安装它吗？它会被复制到你的个人应用目录并加入应用菜单，之后还可以自行更新。原来的文件会留在原处。';
+
+  @override
+  String get appImageInstallAction => '安装';
+
+  @override
+  String get appImageInstallNotNow => '暂不安装';
+
+  @override
+  String get appImageInstallDontAskAgain => '不再询问';
+
+  @override
+  String get appImageInstalledTitle => 'UpgradeAll 已安装';
+
+  @override
+  String get appImageInstalledBody =>
+      'UpgradeAll 已复制到你的个人应用目录，并加入了应用菜单。现在打开安装好的那一份吗？';
+
+  @override
+  String get appImageInstalledLaunch => '打开已安装的副本';
+
+  @override
+  String get appImageInstalledLater => '暂不';
+
+  @override
+  String appImageInstallFailed(String error) {
+    return '无法安装 UpgradeAll：$error';
+  }
+
+  @override
+  String get appImageUninstall => '移除已安装的副本';
+
+  @override
+  String get appImageUninstallSubtitle => '删除已安装的 AppImage、应用菜单项和图标';
+
+  @override
+  String get appImageUninstallBody =>
+      '这会删除已安装的 AppImage、它的应用菜单项和图标。你最初下载的文件不会被删除。';
+
+  @override
+  String get appImageUninstallAction => '移除';
+
+  @override
+  String get appImageUninstalled => '已移除安装的 UpgradeAll 副本';
+
+  @override
+  String get appImageUpdatedRestart => 'UpgradeAll 已更新，重新启动后即可使用新版本。';
+
+  @override
+  String get appImageUpdateNotWritable => 'UpgradeAll 有新版本，但所在文件夹不可写，因此没有替换。';
+
+  @override
+  String get appImageUpdateVerificationFailed => '下载的 UpgradeAll 更新未通过校验，没有安装。';
+
+  @override
   String get discoverCategoryWindowsApps => 'Windows 应用';
 
   @override
@@ -8466,6 +8525,66 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get diagDownloadIntegrityFailed => '下載的檔案未通過完整性校驗，已自動清理。請重新下載。';
+
+  @override
+  String get appImageInstallTitle => '要安裝 UpgradeAll 嗎？';
+
+  @override
+  String get appImageInstallBody =>
+      '你正在直接執行下載的 UpgradeAll 檔案。要為目前的使用者安裝它嗎？它會被複製到你的個人應用程式目錄並加入應用程式選單，之後還能自行更新。原本的檔案會留在原處。';
+
+  @override
+  String get appImageInstallAction => '安裝';
+
+  @override
+  String get appImageInstallNotNow => '暫時不要';
+
+  @override
+  String get appImageInstallDontAskAgain => '不要再詢問';
+
+  @override
+  String get appImageInstalledTitle => 'UpgradeAll 已安裝';
+
+  @override
+  String get appImageInstalledBody =>
+      'UpgradeAll 已複製到你的個人應用程式目錄，並加入應用程式選單。要現在開啟安裝好的那一份嗎？';
+
+  @override
+  String get appImageInstalledLaunch => '開啟已安裝的副本';
+
+  @override
+  String get appImageInstalledLater => '暫時不要';
+
+  @override
+  String appImageInstallFailed(String error) {
+    return '無法安裝 UpgradeAll：$error';
+  }
+
+  @override
+  String get appImageUninstall => '移除已安裝的副本';
+
+  @override
+  String get appImageUninstallSubtitle => '刪除已安裝的 AppImage、應用程式選單項目和圖示';
+
+  @override
+  String get appImageUninstallBody =>
+      '這會刪除已安裝的 AppImage、它的應用程式選單項目和圖示。你最初下載的檔案不會被刪除。';
+
+  @override
+  String get appImageUninstallAction => '移除';
+
+  @override
+  String get appImageUninstalled => '已移除安裝的 UpgradeAll 副本';
+
+  @override
+  String get appImageUpdatedRestart => 'UpgradeAll 已更新，重新啟動後即可使用新版本。';
+
+  @override
+  String get appImageUpdateNotWritable => 'UpgradeAll 有新版本，但所在資料夾無法寫入，因此沒有取代。';
+
+  @override
+  String get appImageUpdateVerificationFailed =>
+      '下載的 UpgradeAll 更新未通過驗證，因此沒有安裝。';
 
   @override
   String get discoverCategoryWindowsApps => 'Windows 應用程式';
