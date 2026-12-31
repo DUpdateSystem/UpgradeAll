@@ -175,7 +175,19 @@ object AutogenPlatform {
         val metadata = args["metadata"] as? String ?: throw IllegalArgumentException("missing metadata")
 
         val target = resolveTarget(dataDir)
-        val packageId = (listOf("android", "gitlab") + ownerSegments + repo + androidPackage).joinToString("/")
+        val provider = (args["provider"] as? String)?.trim()?.takeIf { it.isNotEmpty() } ?: "gitlab"
+        val supportedProviders = setOf(
+            "gitlab", "codeberg", "gitea", "git", "gitee", "bitbucket",
+            "azure_devops", "sourceforge", "savannah", "launchpad", "ourproject",
+        )
+        if (provider !in supportedProviders) {
+            throw IllegalArgumentException("unsupported provider " + provider)
+        }
+        val packageId = if (provider == "git") {
+            "git/" + repo
+        } else {
+            (listOf("android", provider) + ownerSegments + repo + androidPackage).joinToString("/")
+        }
         val base = if (target.packagesSubdir != null) File(target.location, target.packagesSubdir) else target.location
         val packageDir = File(base, packageId)
         val canonicalBase = base.canonicalFile
