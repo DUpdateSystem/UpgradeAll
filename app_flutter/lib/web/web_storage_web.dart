@@ -133,3 +133,36 @@ class _BrowserWebUiPreferencesStorage extends _BrowserWebSessionStorage
 
 WebUiPreferencesStorage createPlatformWebUiPreferencesStorage() =>
     _BrowserWebUiPreferencesStorage();
+
+String? consumePlatformLocalhostFragmentToken() {
+  try {
+    final host = Uri.base.host;
+    if (host != '127.0.0.1' && host != 'localhost' && host != '::1') {
+      return null;
+    }
+    final fragment = Uri.base.fragment;
+    if (fragment.isEmpty) return null;
+    final params = Uri.splitQueryString(fragment);
+    final token = params['token']?.trim();
+    if (token == null || token.isEmpty) return null;
+    final history = _window.getProperty('history'.toJS);
+    final location = _window.getProperty('location'.toJS);
+    if (history.isA<JSObject>() && location.isA<JSObject>()) {
+      final pathname =
+          ((location as JSObject).getProperty('pathname'.toJS) as JSString?)
+              ?.toDart ??
+          '/';
+      final search =
+          (location.getProperty('search'.toJS) as JSString?)?.toDart ?? '';
+      (history as JSObject).callMethod<JSAny?>(
+        'replaceState'.toJS,
+        null,
+        ''.toJS,
+        (pathname + search).toJS,
+      );
+    }
+    return token;
+  } catch (_) {
+    return null;
+  }
+}

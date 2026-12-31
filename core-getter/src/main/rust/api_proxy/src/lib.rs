@@ -1,6 +1,6 @@
 extern crate jni;
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "windows"))]
 mod desktop;
 
 #[cfg(target_os = "android")]
@@ -2700,6 +2700,8 @@ mod tests {
                 }],
                 android_apk_install: None,
                 magisk_module_install: None,
+                expected_sha256: None,
+                checksum_url: None,
                 lua_object: PackageVersionLuaObject {
                     object_id: "lua:generic/example".to_owned(),
                     dependency_digest: "sha256:test".to_owned(),
@@ -2757,6 +2759,8 @@ mod tests {
                 }],
                 android_apk_install: None,
                 magisk_module_install: None,
+                expected_sha256: None,
+                checksum_url: None,
                 lua_object: PackageVersionLuaObject {
                     object_id: "lua:generic/example".to_owned(),
                     dependency_digest: "sha256:test".to_owned(),
@@ -2818,6 +2822,8 @@ mod tests {
                 ],
                 android_apk_install: None,
                 magisk_module_install: None,
+                expected_sha256: None,
+                checksum_url: None,
                 lua_object: PackageVersionLuaObject {
                     object_id: "lua:android/org.fdroid.fdroid".to_owned(),
                     dependency_digest: "sha256:test".to_owned(),
@@ -3022,7 +3028,6 @@ return package_version {
     }
 
     #[test]
-    #[test]
     fn json_rpc_routes_backup_export_and_restore() {
         let temp = tempfile::tempdir().unwrap();
         let src = temp.path().join("src");
@@ -3144,12 +3149,12 @@ return package_version {
         }
 
         // Use the ABI here so parallel tests never compete for the same queue.
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "windows"))]
         let drained = {
             let temp = tempfile::tempdir().unwrap();
             desktop::tests::call(temp.path(), "drainRuntimeNotifications", json!({}))["data"].take()
         };
-        #[cfg(not(target_os = "linux"))]
+        #[cfg(not(any(target_os = "linux", target_os = "windows")))]
         let drained = drain_runtime_notifications().expect("drain notifications");
         let notifications = drained["notifications"].as_array().expect("notifications");
 

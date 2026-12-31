@@ -18,12 +18,44 @@ typedef _Call =
 typedef _Free = Void Function(Pointer<Utf8>);
 
 /// One process-local Rust runtime. Isolates run blocking getter operations off the UI thread.
+String _defaultDesktopGetterDirectory() {
+  if (Platform.isWindows) {
+    final base =
+        Platform.environment['LOCALAPPDATA'] ??
+        Platform.environment['APPDATA'] ??
+        Directory.current.path;
+    return '$base\\$_appId\\getter';
+  }
+  return '${xdg.dataHome.path}/$_appId/getter';
+}
+
+String _defaultDesktopLibraryPath() {
+  final exeDir = File(Platform.resolvedExecutable).parent.path;
+  if (Platform.isWindows) {
+    final sibling = '$exeDir\\api_proxy.dll';
+    if (File(sibling).existsSync()) return sibling;
+    final libPath = '$exeDir\\lib\\api_proxy.dll';
+    if (File(libPath).existsSync()) return libPath;
+    return sibling;
+  }
+  return '$exeDir/lib/libapi_proxy.so';
+}
+
+File _defaultDesktopAppearanceFile() {
+  if (Platform.isWindows) {
+    final base =
+        Platform.environment['APPDATA'] ??
+        Platform.environment['LOCALAPPDATA'] ??
+        Directory.current.path;
+    return File('$base\\$_appId\\appearance.json');
+  }
+  return File('${xdg.configHome.path}/$_appId/appearance.json');
+}
+
 class LinuxGetterAdapter extends NativeGetterAdapter {
   LinuxGetterAdapter({String? directory, String? libraryPath})
-    : _directory = directory ?? '${xdg.dataHome.path}/$_appId/getter',
-      _libraryPath =
-          libraryPath ??
-          '${File(Platform.resolvedExecutable).parent.path}/lib/libapi_proxy.so';
+    : _directory = directory ?? _defaultDesktopGetterDirectory(),
+      _libraryPath = libraryPath ?? _defaultDesktopLibraryPath();
 
   final String _directory;
   final String _libraryPath;
@@ -56,8 +88,10 @@ class LinuxGetterAdapter extends NativeGetterAdapter {
       call = _call;
       free = _free;
     } catch (error) {
-      final mismatch = linuxLibraryArchitectureMismatch(error, _libraryPath);
-      if (mismatch != null) throw mismatch;
+      if (Platform.isLinux) {
+        final mismatch = linuxLibraryArchitectureMismatch(error, _libraryPath);
+        if (mismatch != null) throw mismatch;
+      }
       rethrow;
     }
     final args = jsonEncode(arguments);
@@ -115,7 +149,7 @@ String _invoke(
 /// Desktop appearance preferences are host state, not part of the getter world.
 class LinuxAppSettings extends AppSettings {
   LinuxAppSettings({File? file})
-    : _file = file ?? File('${xdg.configHome.path}/$_appId/appearance.json');
+    : _file = file ?? _defaultDesktopAppearanceFile();
 
   final File _file;
   final _values = <String, Object?>{};
