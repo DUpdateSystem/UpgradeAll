@@ -1570,6 +1570,37 @@ class AppLocalizationsUk extends AppLocalizations {
   String get autogenGitlabSource => 'Проект GitLab';
 
   @override
+  String get autogenCodebergSource => 'Проєкт Codeberg';
+
+  @override
+  String get autogenGiteaSource => 'Проєкт Gitea / Forgejo';
+
+  @override
+  String get autogenGitSource => 'Репозиторій Git (теги / .zip)';
+
+  @override
+  String get autogenGitSourceBody =>
+      'Відстежувати теги віддаленого репозиторію Git і завантажувати вихідний код в архіві .zip';
+
+  @override
+  String get autogenGiteaHost => 'Хост Gitea / Forgejo';
+
+  @override
+  String get autogenGitRemoteUrl => 'URL віддаленого репозиторію Git';
+
+  @override
+  String get autogenGitRemoteUrlHelp =>
+      'Підтримуються https://, http://, git://, ssh:// та git@host:owner/repo.git';
+
+  @override
+  String get autogenGitSourceIdOptional =>
+      'ID джерела для прив’язування ключа SSH (необов’язково)';
+
+  @override
+  String get autogenGitIsolatedSshKeys =>
+      'Використовувати для цього джерела лише ізольовані ключі SSH';
+
+  @override
   String autogenForgeSourceBody(String forge) {
     return 'Відстежувати Android-додаток, опублікований у $forge релізах';
   }
@@ -4223,7 +4254,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get unusedDependencySubtitle => 'No longer needed by any app';
+  String get unusedDependencySubtitle =>
+      'Більше не потрібно жодному застосунку';
 
   @override
   String get uninstallAll => 'Uninstall all';
@@ -4239,7 +4271,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String uninstallAllConfirmBody(int count) {
-    return 'This will uninstall $count unused dependencies that are no longer required by any installed app.';
+    return 'Буде видалено невикористовувані залежності ($count), які більше не потрібні жодному встановленому застосунку.';
   }
 
   @override
@@ -4249,12 +4281,12 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String uninstallAllDone(int count) {
-    return 'Uninstalled $count unused dependencies';
+    return 'Видалено невикористовуваних залежностей: $count';
   }
 
   @override
   String keepDependencyDone(String name) {
-    return 'Kept $name as manually installed';
+    return '$name збережено як встановлене вручну';
   }
 
   @override
@@ -4264,10 +4296,11 @@ class AppLocalizationsUk extends AppLocalizations {
   String get detailRequiredBy => 'Required by';
 
   @override
-  String get autoInstalledDependencyBadge => 'Auto-installed as dependency';
+  String get autoInstalledDependencyBadge =>
+      'Автоматично встановлено як залежність';
 
   @override
-  String get keepAsManualAction => 'Keep as manually installed';
+  String get keepAsManualAction => 'Зберегти як встановлене вручну';
 
   @override
   String get dependencyMissing => 'Not installed';

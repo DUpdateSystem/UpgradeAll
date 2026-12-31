@@ -82,6 +82,8 @@ class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
           initialOwner: initialOwner ?? prefill?.owner ?? '',
           initialRepository: initialRepository ?? prefill?.repository ?? '',
           initialHost: prefill?.host,
+          initialGitUrl: prefill?.gitUrl,
+          initialProject: prefill?.project,
           platform: widget.platform,
           checker: widget.checker,
         ),
@@ -131,6 +133,19 @@ class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
               GroupedCard(
                 children: <Widget>[
                   ListTile(
+                    key: AppKeys.autogenSourceInstalled,
+                    leading: const Icon(Icons.manage_search),
+                    title: Text(l10n.autogenInstalledSourceTitle),
+                    subtitle: Text(l10n.autogenInstalledSourceBody),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            InstalledAutogenScanPage(getter: widget.getter),
+                      ),
+                    ),
+                  ),
+                  ListTile(
                     key: AppKeys.autogenSourceGithub,
                     leading: const Icon(Icons.code),
                     title: Text(l10n.autogenGithubSource),
@@ -147,17 +162,28 @@ class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
                     onTap: () => _openForge(context, AutogenForge.gitlab),
                   ),
                   ListTile(
-                    key: AppKeys.autogenSourceInstalled,
-                    leading: const Icon(Icons.manage_search),
-                    title: Text(l10n.autogenInstalledSourceTitle),
-                    subtitle: Text(l10n.autogenInstalledSourceBody),
+                    key: AppKeys.autogenSourceCodeberg,
+                    leading: const Icon(Icons.hub_outlined),
+                    title: Text(l10n.autogenCodebergSource),
+                    subtitle: Text(l10n.autogenForgeSourceBody('Codeberg')),
                     trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.of(context).push<void>(
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            InstalledAutogenScanPage(getter: widget.getter),
-                      ),
-                    ),
+                    onTap: () => _openForge(context, AutogenForge.codeberg),
+                  ),
+                  ListTile(
+                    key: AppKeys.autogenSourceGitea,
+                    leading: const Icon(Icons.dns_outlined),
+                    title: Text(l10n.autogenGiteaSource),
+                    subtitle: Text(l10n.autogenForgeSourceBody('Gitea / Forgejo')),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _openForge(context, AutogenForge.gitea),
+                  ),
+                  ListTile(
+                    key: AppKeys.autogenSourceGit,
+                    leading: const Icon(Icons.archive_outlined),
+                    title: Text(l10n.autogenGitSource),
+                    subtitle: Text(l10n.autogenGitSourceBody),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _openForge(context, AutogenForge.git),
                   ),
                 ],
               ),
