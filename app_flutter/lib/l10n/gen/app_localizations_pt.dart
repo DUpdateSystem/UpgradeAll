@@ -4509,6 +4509,104 @@ class AppLocalizationsPt extends AppLocalizations {
   String get platformFreeBsd => 'FreeBSD';
 
   @override
+  String get remoteHostsTitle => 'Anfitriões remotos';
+
+  @override
+  String get remoteHostsSubtitle =>
+      'Procurar atualizações e executar dependências, transferências e instalações noutros computadores por SSH';
+
+  @override
+  String get remoteHostAdd => 'Adicionar anfitrião remoto';
+
+  @override
+  String get remoteHostEdit => 'Editar anfitrião remoto';
+
+  @override
+  String get remoteHostDelete => 'Eliminar anfitrião remoto';
+
+  @override
+  String get remoteHostsEmpty => 'Ainda não há anfitriões remotos';
+
+  @override
+  String get remoteHostLabel => 'Nome';
+
+  @override
+  String get remoteHostAddress => 'Anfitrião';
+
+  @override
+  String get remoteHostPort => 'Porta';
+
+  @override
+  String get remoteHostUser => 'Nome de utilizador';
+
+  @override
+  String get remoteHostCredential => 'Chave SSH';
+
+  @override
+  String get remoteHostCredentialDefault => 'Chaves SSH e agente predefinidos';
+
+  @override
+  String get remoteShellCommand => 'Comando de shell remoto personalizado';
+
+  @override
+  String get remoteShellCommandHint =>
+      'Opcional. Qualquer comando que execute algo no anfitrião remoto, por exemplo: tailscale ssh user@host';
+
+  @override
+  String get remoteHostCacheDir => 'Diretório de cache remoto';
+
+  @override
+  String get remoteHostCacheDirHint =>
+      'Opcional. Deixe vazio para usar o diretório de cache do sistema remoto';
+
+  @override
+  String get remoteHostDataDir => 'Diretório de dados do getter remoto';
+
+  @override
+  String get remoteOperation => 'Operação';
+
+  @override
+  String get remoteOpCheck => 'Procurar atualizações';
+
+  @override
+  String get remoteOpDeps => 'Ver dependências';
+
+  @override
+  String get remoteOpDepclean => 'Limpar dependências não utilizadas';
+
+  @override
+  String get remoteOpDownload => 'Transferir';
+
+  @override
+  String get remoteOpInstall => 'Instalar ou atualizar';
+
+  @override
+  String get remotePackageId => 'ID do pacote';
+
+  @override
+  String get remoteCustomArgs => 'Argumentos personalizados do getter';
+
+  @override
+  String get remoteCustomArgsHint =>
+      'Opcional. Substitui a operação, por exemplo: app check category/package';
+
+  @override
+  String get remoteEphemeral =>
+      'Remover depois o getter temporário do anfitrião remoto';
+
+  @override
+  String get remoteRun => 'Executar no anfitrião remoto';
+
+  @override
+  String get remoteResult => 'Resultado';
+
+  @override
+  String get remoteSave => 'Guardar';
+
+  @override
+  String get remoteCancel => 'Cancelar';
+
+  @override
   String get discoverCategoryWindowsApps => 'Aplicações Windows';
 
   @override
@@ -9010,6 +9108,104 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get platformFreeBsd => 'FreeBSD';
+
+  @override
+  String get remoteHostsTitle => 'Hosts remotos';
+
+  @override
+  String get remoteHostsSubtitle =>
+      'Verificar atualizações e executar dependências, downloads e instalações em outras máquinas via SSH';
+
+  @override
+  String get remoteHostAdd => 'Adicionar host remoto';
+
+  @override
+  String get remoteHostEdit => 'Editar host remoto';
+
+  @override
+  String get remoteHostDelete => 'Excluir host remoto';
+
+  @override
+  String get remoteHostsEmpty => 'Nenhum host remoto ainda';
+
+  @override
+  String get remoteHostLabel => 'Nome';
+
+  @override
+  String get remoteHostAddress => 'Anfitrião';
+
+  @override
+  String get remoteHostPort => 'Porta';
+
+  @override
+  String get remoteHostUser => 'Nome de usuário';
+
+  @override
+  String get remoteHostCredential => 'Chave SSH';
+
+  @override
+  String get remoteHostCredentialDefault => 'Chaves SSH e agente predefinidos';
+
+  @override
+  String get remoteShellCommand => 'Comando de shell remoto personalizado';
+
+  @override
+  String get remoteShellCommandHint =>
+      'Opcional. Qualquer comando que execute algo no host remoto, por exemplo: tailscale ssh user@host';
+
+  @override
+  String get remoteHostCacheDir => 'Diretório de cache remoto';
+
+  @override
+  String get remoteHostCacheDirHint =>
+      'Opcional. Deixe vazio para usar o diretório de cache do sistema remoto';
+
+  @override
+  String get remoteHostDataDir => 'Diretório de dados do getter remoto';
+
+  @override
+  String get remoteOperation => 'Operação';
+
+  @override
+  String get remoteOpCheck => 'Procurar atualizações';
+
+  @override
+  String get remoteOpDeps => 'Ver dependências';
+
+  @override
+  String get remoteOpDepclean => 'Limpar dependências não utilizadas';
+
+  @override
+  String get remoteOpDownload => 'Baixar';
+
+  @override
+  String get remoteOpInstall => 'Instalar ou atualizar';
+
+  @override
+  String get remotePackageId => 'ID do pacote';
+
+  @override
+  String get remoteCustomArgs => 'Argumentos personalizados do getter';
+
+  @override
+  String get remoteCustomArgsHint =>
+      'Opcional. Substitui a operação, por exemplo: app check category/package';
+
+  @override
+  String get remoteEphemeral =>
+      'Remover depois o getter temporário do host remoto';
+
+  @override
+  String get remoteRun => 'Executar no host remoto';
+
+  @override
+  String get remoteResult => 'Resultado';
+
+  @override
+  String get remoteSave => 'Salvar';
+
+  @override
+  String get remoteCancel => 'Cancelar';
 
   @override
   String get discoverCategoryWindowsApps => 'Aplicativos Windows';

@@ -4517,6 +4517,105 @@ class AppLocalizationsEs extends AppLocalizations {
   String get platformFreeBsd => 'FreeBSD';
 
   @override
+  String get remoteHostsTitle => 'Equipos remotos';
+
+  @override
+  String get remoteHostsSubtitle =>
+      'Busca actualizaciones y ejecuta dependencias, descargas e instalaciones en otros equipos por SSH';
+
+  @override
+  String get remoteHostAdd => 'Añadir equipo remoto';
+
+  @override
+  String get remoteHostEdit => 'Editar equipo remoto';
+
+  @override
+  String get remoteHostDelete => 'Eliminar equipo remoto';
+
+  @override
+  String get remoteHostsEmpty => 'Todavía no hay equipos remotos';
+
+  @override
+  String get remoteHostLabel => 'Nombre';
+
+  @override
+  String get remoteHostAddress => 'Equipo';
+
+  @override
+  String get remoteHostPort => 'Puerto';
+
+  @override
+  String get remoteHostUser => 'Usuario';
+
+  @override
+  String get remoteHostCredential => 'Clave SSH';
+
+  @override
+  String get remoteHostCredentialDefault =>
+      'Claves SSH y agente predeterminados';
+
+  @override
+  String get remoteShellCommand => 'Comando de shell remoto personalizado';
+
+  @override
+  String get remoteShellCommandHint =>
+      'Opcional. Cualquier comando que ejecute algo en el equipo remoto, por ejemplo: tailscale ssh user@host';
+
+  @override
+  String get remoteHostCacheDir => 'Directorio de caché remoto';
+
+  @override
+  String get remoteHostCacheDirHint =>
+      'Opcional. Déjalo vacío para usar el directorio de caché del sistema remoto';
+
+  @override
+  String get remoteHostDataDir => 'Directorio de datos de getter remoto';
+
+  @override
+  String get remoteOperation => 'Operación';
+
+  @override
+  String get remoteOpCheck => 'Buscar actualizaciones';
+
+  @override
+  String get remoteOpDeps => 'Ver dependencias';
+
+  @override
+  String get remoteOpDepclean => 'Limpiar dependencias sin usar';
+
+  @override
+  String get remoteOpDownload => 'Descargar';
+
+  @override
+  String get remoteOpInstall => 'Instalar o actualizar';
+
+  @override
+  String get remotePackageId => 'ID del paquete';
+
+  @override
+  String get remoteCustomArgs => 'Argumentos personalizados de getter';
+
+  @override
+  String get remoteCustomArgsHint =>
+      'Opcional. Sustituye a la operación, por ejemplo: app check category/package';
+
+  @override
+  String get remoteEphemeral =>
+      'Eliminar después el getter temporal del equipo remoto';
+
+  @override
+  String get remoteRun => 'Ejecutar en el equipo remoto';
+
+  @override
+  String get remoteResult => 'Resultado';
+
+  @override
+  String get remoteSave => 'Guardar';
+
+  @override
+  String get remoteCancel => 'Cancelar';
+
+  @override
   String get discoverCategoryWindowsApps => 'Aplicaciones de Windows';
 
   @override
