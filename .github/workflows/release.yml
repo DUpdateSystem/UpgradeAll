@@ -463,7 +463,14 @@ jobs:
       - name: Install Linux cross-packaging dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y file llvm xz-utils python3 python3-libfshfs curl
+          sudo apt-get install -y file llvm xz-utils python3 curl
+      - name: Install pinned libfshfs for independent DMG verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/install-macos-dmg-verifier.py "$RUNNER_TEMP/libfshfs"
+          pythonpath="$RUNNER_TEMP/libfshfs${PYTHONPATH:+:$PYTHONPATH}"
+          echo "PYTHONPATH=$pythonpath" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

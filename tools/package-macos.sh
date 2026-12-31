@@ -7,7 +7,7 @@
 #   - zig + cargo-zigbuild on PATH
 #   - Flutter Web UI built in app_flutter/build/web (e.g. via tools/package_web_ui.mjs)
 #   - dmgr (install with tools/install-macos-dmg-tools.sh)
-#   - python3-libfshfs
+#   - libfshfs Python bindings, version 20240501 or newer (libfshfs-python)
 #
 # Usage:
 #   MACOS_ARCH=arm64 tools/package-macos.sh
@@ -48,7 +48,17 @@ command -v dmgr >/dev/null || {
   echo "Missing dmgr (install with tools/install-macos-dmg-tools.sh)" >&2
   exit 1
 }
-python3 -c 'import lzma, pyfshfs'
+python3 - <<'PY'
+import lzma
+import sys
+import pyfshfs
+
+if int(pyfshfs.get_version()) < 20240501:
+    sys.exit(
+        f"libfshfs {pyfshfs.get_version()} is too old and may crash; "
+        "install libfshfs-python 20240501 or newer"
+    )
+PY
 zig_bin=$(command -v zig)
 zig_dir=$(cd "$(dirname "$zig_bin")" && pwd)
 zig_lib_system=$(find "$zig_dir" -path '*/lib/libc/darwin/libSystem.tbd' -type f | head -n 1 || true)
