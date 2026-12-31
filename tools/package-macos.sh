@@ -330,9 +330,6 @@ cat > "$sdk/System/Library/Frameworks/Foundation.framework/Foundation.tbd" <<'EO
 tbd-version:     4
 targets:         [ x86_64-macos, arm64-macos ]
 install-name:    '/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation'
-reexported-libraries:
-  - targets:         [ x86_64-macos, arm64-macos ]
-    libraries:       [ '/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation', '/usr/lib/libobjc.A.dylib' ]
 exports:
   - targets:         [ x86_64-macos, arm64-macos ]
     symbols:         [ _NSTemporaryDirectory, _NSHomeDirectory, _NSSearchPathForDirectoriesInDomains, _NSLog ]
@@ -342,7 +339,7 @@ EOF
 linker_wrapper="$work/rust-lld-darwin.sh"
 cat > "$linker_wrapper" <<WRAP
 #!/usr/bin/env bash
-exec "$rust_lld" "\$@" -syslibroot "$sdk" -L"$sdk/usr/lib" -F"$sdk/System/Library/Frameworks" -adhoc_codesign
+exec "$rust_lld" "\$@" -syslibroot "$sdk" -L"$sdk/usr/lib" -F"$sdk/System/Library/Frameworks" -framework CoreFoundation -lobjc -adhoc_codesign
 WRAP
 chmod +x "$linker_wrapper"
 
