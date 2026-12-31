@@ -381,11 +381,13 @@ jobs:
             "$RELEASE_PREFIX-armeabi-v7a.apk"
             "$RELEASE_PREFIX-x86_64.apk"
             "$RELEASE_APK"
-            "$DEBUG_APK"
             UpgradeAll-x86_64.AppImage
             UpgradeAll-x86_64.AppImage.sha256
             UpgradeAll-aarch64.AppImage
             UpgradeAll-aarch64.AppImage.sha256
+            # Upload the largest file last to reduce how long uploaded parts wait
+            # before Telegram sends the group.
+            "$DEBUG_APK"
           )
           list=""
           for file in "${files[@]}"; do
