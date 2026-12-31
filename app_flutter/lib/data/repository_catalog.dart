@@ -359,6 +359,9 @@ class RepositoryPackageEntry {
     if (isMagiskModule) return 'magisk';
     final parts = packageId.split('/');
     if (parts.isNotEmpty && parts.first == 'lsposed') return 'lsposed';
+    // Built-in curated cross-platform catalog (getter repository curated):
+    // generic/github/<owner>/<repo> and generic/<runtime>.
+    if (parts.isNotEmpty && parts.first == 'generic') return 'curated';
     if (parts.length >= 3 &&
         (parts.first == 'linux' || parts.first == 'freebsd')) {
       final manager = SystemPackageManager.tryParse(parts[1]);

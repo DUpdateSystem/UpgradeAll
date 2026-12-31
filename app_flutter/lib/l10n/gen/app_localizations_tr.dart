@@ -1345,6 +1345,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get discoverSearchHint => 'Kaynaklarınızdan uygulama ara';
 
   @override
+  String get discoverCategoryCurated => 'Seçtiklerimiz';
+
+  @override
   String get discoverCategoryCoolapk => 'CoolApk';
 
   @override
