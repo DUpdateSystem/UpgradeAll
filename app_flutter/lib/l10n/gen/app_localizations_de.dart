@@ -4498,4 +4498,102 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get platformFreeBsd => 'FreeBSD';
+
+  @override
+  String get remoteHostsTitle => 'Remote-Hosts';
+
+  @override
+  String get remoteHostsSubtitle =>
+      'Update-Prüfungen, Abhängigkeiten, Downloads und Installationen per SSH auf anderen Rechnern ausführen';
+
+  @override
+  String get remoteHostAdd => 'Remote-Host hinzufügen';
+
+  @override
+  String get remoteHostEdit => 'Remote-Host bearbeiten';
+
+  @override
+  String get remoteHostDelete => 'Remote-Host löschen';
+
+  @override
+  String get remoteHostsEmpty => 'Noch keine Remote-Hosts';
+
+  @override
+  String get remoteHostLabel => 'Name';
+
+  @override
+  String get remoteHostAddress => 'Host';
+
+  @override
+  String get remoteHostPort => 'Port';
+
+  @override
+  String get remoteHostUser => 'Benutzername';
+
+  @override
+  String get remoteHostCredential => 'SSH-Schlüssel';
+
+  @override
+  String get remoteHostCredentialDefault => 'Standard-SSH-Schlüssel und Agent';
+
+  @override
+  String get remoteShellCommand => 'Eigener Remote-Shell-Befehl';
+
+  @override
+  String get remoteShellCommandHint =>
+      'Optional. Jeder Befehl, der etwas auf dem Remote-Host ausführt, zum Beispiel: tailscale ssh user@host';
+
+  @override
+  String get remoteHostCacheDir => 'Remote-Cache-Verzeichnis';
+
+  @override
+  String get remoteHostCacheDirHint =>
+      'Optional. Leer lassen, um das Cache-Verzeichnis des Remote-Systems zu verwenden';
+
+  @override
+  String get remoteHostDataDir => 'Remote-Datenverzeichnis von getter';
+
+  @override
+  String get remoteOperation => 'Aktion';
+
+  @override
+  String get remoteOpCheck => 'Nach Updates suchen';
+
+  @override
+  String get remoteOpDeps => 'Abhängigkeiten anzeigen';
+
+  @override
+  String get remoteOpDepclean => 'Unbenutzte Abhängigkeiten entfernen';
+
+  @override
+  String get remoteOpDownload => 'Herunterladen';
+
+  @override
+  String get remoteOpInstall => 'Installieren oder aktualisieren';
+
+  @override
+  String get remotePackageId => 'Paket-ID';
+
+  @override
+  String get remoteCustomArgs => 'Eigene getter-Argumente';
+
+  @override
+  String get remoteCustomArgsHint =>
+      'Optional. Ersetzt die Aktion, zum Beispiel: app check category/package';
+
+  @override
+  String get remoteEphemeral =>
+      'Temporäres getter danach vom Remote-Host entfernen';
+
+  @override
+  String get remoteRun => 'Auf Remote-Host ausführen';
+
+  @override
+  String get remoteResult => 'Ergebnis';
+
+  @override
+  String get remoteSave => 'Speichern';
+
+  @override
+  String get remoteCancel => 'Abbrechen';
 }

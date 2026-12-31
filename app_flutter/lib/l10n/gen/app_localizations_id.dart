@@ -4475,4 +4475,102 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get platformFreeBsd => 'FreeBSD';
+
+  @override
+  String get remoteHostsTitle => 'Host jarak jauh';
+
+  @override
+  String get remoteHostsSubtitle =>
+      'Jalankan pemeriksaan pembaruan, dependensi, unduhan, dan pemasangan di mesin lain melalui SSH';
+
+  @override
+  String get remoteHostAdd => 'Tambah host jarak jauh';
+
+  @override
+  String get remoteHostEdit => 'Edit host jarak jauh';
+
+  @override
+  String get remoteHostDelete => 'Hapus host jarak jauh';
+
+  @override
+  String get remoteHostsEmpty => 'Belum ada host jarak jauh';
+
+  @override
+  String get remoteHostLabel => 'Nama';
+
+  @override
+  String get remoteHostAddress => 'Host';
+
+  @override
+  String get remoteHostPort => 'Port';
+
+  @override
+  String get remoteHostUser => 'Nama pengguna';
+
+  @override
+  String get remoteHostCredential => 'Kunci SSH';
+
+  @override
+  String get remoteHostCredentialDefault => 'Kunci SSH dan agen bawaan';
+
+  @override
+  String get remoteShellCommand => 'Perintah shell jarak jauh khusus';
+
+  @override
+  String get remoteShellCommandHint =>
+      'Opsional. Perintah apa pun yang menjalankan sesuatu di host jarak jauh, misalnya: tailscale ssh user@host';
+
+  @override
+  String get remoteHostCacheDir => 'Direktori cache jarak jauh';
+
+  @override
+  String get remoteHostCacheDirHint =>
+      'Opsional. Kosongkan untuk memakai direktori cache sistem jarak jauh';
+
+  @override
+  String get remoteHostDataDir => 'Direktori data getter jarak jauh';
+
+  @override
+  String get remoteOperation => 'Operasi';
+
+  @override
+  String get remoteOpCheck => 'Periksa pembaruan';
+
+  @override
+  String get remoteOpDeps => 'Lihat dependensi';
+
+  @override
+  String get remoteOpDepclean => 'Bersihkan dependensi yang tidak terpakai';
+
+  @override
+  String get remoteOpDownload => 'Unduh';
+
+  @override
+  String get remoteOpInstall => 'Pasang atau tingkatkan';
+
+  @override
+  String get remotePackageId => 'ID paket';
+
+  @override
+  String get remoteCustomArgs => 'Argumen getter khusus';
+
+  @override
+  String get remoteCustomArgsHint =>
+      'Opsional. Menggantikan operasi, misalnya: app check category/package';
+
+  @override
+  String get remoteEphemeral =>
+      'Hapus getter sementara dari host jarak jauh setelah selesai';
+
+  @override
+  String get remoteRun => 'Jalankan di host jarak jauh';
+
+  @override
+  String get remoteResult => 'Hasil';
+
+  @override
+  String get remoteSave => 'Simpan';
+
+  @override
+  String get remoteCancel => 'Batal';
 }

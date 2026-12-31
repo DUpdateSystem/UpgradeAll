@@ -4041,6 +4041,101 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get platformFreeBsd => 'FreeBSD';
+
+  @override
+  String get remoteHostsTitle => '远程主机';
+
+  @override
+  String get remoteHostsSubtitle => '通过 SSH 在其他机器上检查更新、查看依赖、下载和安装';
+
+  @override
+  String get remoteHostAdd => '添加远程主机';
+
+  @override
+  String get remoteHostEdit => '编辑远程主机';
+
+  @override
+  String get remoteHostDelete => '删除远程主机';
+
+  @override
+  String get remoteHostsEmpty => '还没有远程主机';
+
+  @override
+  String get remoteHostLabel => '名称';
+
+  @override
+  String get remoteHostAddress => '主机';
+
+  @override
+  String get remoteHostPort => '端口';
+
+  @override
+  String get remoteHostUser => '用户名';
+
+  @override
+  String get remoteHostCredential => 'SSH 密钥';
+
+  @override
+  String get remoteHostCredentialDefault => '默认 SSH 密钥和代理';
+
+  @override
+  String get remoteShellCommand => '自定义远程 shell 命令';
+
+  @override
+  String get remoteShellCommandHint =>
+      '可选。任何能在远程主机上执行命令的程序，例如：tailscale ssh user@host';
+
+  @override
+  String get remoteHostCacheDir => '远程缓存目录';
+
+  @override
+  String get remoteHostCacheDirHint => '可选。留空则使用远程系统的缓存目录';
+
+  @override
+  String get remoteHostDataDir => '远程 getter 数据目录';
+
+  @override
+  String get remoteOperation => '操作';
+
+  @override
+  String get remoteOpCheck => '检查更新';
+
+  @override
+  String get remoteOpDeps => '查看依赖';
+
+  @override
+  String get remoteOpDepclean => '清理无用依赖';
+
+  @override
+  String get remoteOpDownload => '下载';
+
+  @override
+  String get remoteOpInstall => '安装或升级';
+
+  @override
+  String get remotePackageId => '软件包 ID';
+
+  @override
+  String get remoteCustomArgs => '自定义 getter 参数';
+
+  @override
+  String get remoteCustomArgsHint =>
+      '可选。填写后会替代上面的操作，例如：app check category/package';
+
+  @override
+  String get remoteEphemeral => '完成后删除远程主机上的临时 getter';
+
+  @override
+  String get remoteRun => '在远程主机上运行';
+
+  @override
+  String get remoteResult => '结果';
+
+  @override
+  String get remoteSave => '保存';
+
+  @override
+  String get remoteCancel => '取消';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -8259,4 +8354,99 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get platformFreeBsd => 'FreeBSD';
+
+  @override
+  String get remoteHostsTitle => '遠端主機';
+
+  @override
+  String get remoteHostsSubtitle => '透過 SSH 在其他機器上檢查更新、查看依賴、下載和安裝';
+
+  @override
+  String get remoteHostAdd => '新增遠端主機';
+
+  @override
+  String get remoteHostEdit => '編輯遠端主機';
+
+  @override
+  String get remoteHostDelete => '刪除遠端主機';
+
+  @override
+  String get remoteHostsEmpty => '還沒有遠端主機';
+
+  @override
+  String get remoteHostLabel => '名稱';
+
+  @override
+  String get remoteHostAddress => '主機';
+
+  @override
+  String get remoteHostPort => '連接埠';
+
+  @override
+  String get remoteHostUser => '使用者名稱';
+
+  @override
+  String get remoteHostCredential => 'SSH 金鑰';
+
+  @override
+  String get remoteHostCredentialDefault => '預設 SSH 金鑰和代理程式';
+
+  @override
+  String get remoteShellCommand => '自訂遠端 shell 命令';
+
+  @override
+  String get remoteShellCommandHint =>
+      '選填。任何能在遠端主機上執行命令的程式，例如：tailscale ssh user@host';
+
+  @override
+  String get remoteHostCacheDir => '遠端快取目錄';
+
+  @override
+  String get remoteHostCacheDirHint => '選填。留空則使用遠端系統的快取目錄';
+
+  @override
+  String get remoteHostDataDir => '遠端 getter 資料目錄';
+
+  @override
+  String get remoteOperation => '操作';
+
+  @override
+  String get remoteOpCheck => '檢查更新';
+
+  @override
+  String get remoteOpDeps => '查看依賴';
+
+  @override
+  String get remoteOpDepclean => '清理未使用的依賴';
+
+  @override
+  String get remoteOpDownload => '下載';
+
+  @override
+  String get remoteOpInstall => '安裝或升級';
+
+  @override
+  String get remotePackageId => '軟體包 ID';
+
+  @override
+  String get remoteCustomArgs => '自訂 getter 參數';
+
+  @override
+  String get remoteCustomArgsHint =>
+      '選填。填寫後會取代上面的操作，例如：app check category/package';
+
+  @override
+  String get remoteEphemeral => '完成後刪除遠端主機上的暫存 getter';
+
+  @override
+  String get remoteRun => '在遠端主機上執行';
+
+  @override
+  String get remoteResult => '結果';
+
+  @override
+  String get remoteSave => '儲存';
+
+  @override
+  String get remoteCancel => '取消';
 }
