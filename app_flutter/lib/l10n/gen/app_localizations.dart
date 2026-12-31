@@ -1050,6 +1050,54 @@ abstract class AppLocalizations {
   /// **'Add device'**
   String get addDevice;
 
+  /// No description provided for @deviceInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved inventory'**
+  String get deviceInventory;
+
+  /// No description provided for @deviceInventoryUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No inventory has been saved for this device.'**
+  String get deviceInventoryUnknown;
+
+  /// No description provided for @deviceInventoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved inventory is empty.'**
+  String get deviceInventoryEmpty;
+
+  /// No description provided for @deviceInventoryError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the saved inventory.'**
+  String get deviceInventoryError;
+
+  /// No description provided for @deviceInventoryStale.
+  ///
+  /// In en, this message translates to:
+  /// **'This local copy may be out of date.'**
+  String get deviceInventoryStale;
+
+  /// No description provided for @deviceInventoryCaptured.
+  ///
+  /// In en, this message translates to:
+  /// **'Captured {time} · Revision {revision}'**
+  String deviceInventoryCaptured(String time, int revision);
+
+  /// No description provided for @deviceInventoryVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed: {installed} · Latest: {latest}'**
+  String deviceInventoryVersions(String installed, String latest);
+
+  /// No description provided for @deviceInventoryEffective.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective installed version: {version}'**
+  String deviceInventoryEffective(String version);
+
   /// No description provided for @deviceSubscription.
   ///
   /// In en, this message translates to:

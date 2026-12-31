@@ -4,6 +4,8 @@
 /// Android MethodChannel (`NativeLib.jsonRpc`) or a remote HTTP/WS client.
 library;
 
+import '../getter_adapter.dart' show PeerInventoryApp;
+
 /// Error returned when a getter JSON-RPC call fails at the RPC or transport
 /// layer.
 class GetterRpcException implements Exception {
@@ -37,6 +39,47 @@ abstract interface class GetterRpcClient {
 abstract interface class LocalGetterRpcClient implements GetterRpcClient {}
 
 final _fingerprint = RegExp(r'^[0-9a-f]{64}$');
+final _uuid = RegExp(r'^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$');
+
+class PeerInventory {
+  PeerInventory.fromJson(String expectedPeer, Map<String, Object?> data)
+    : peerId = data['peer_id'] as String,
+      peerFingerprint = data['peer_fingerprint'] as String {
+    if (peerId != expectedPeer ||
+        !_uuid.hasMatch(peerId) ||
+        !_fingerprint.hasMatch(peerFingerprint) ||
+        !data.containsKey('cached_inventory')) {
+      throw const FormatException('Invalid inventory response');
+    }
+    final saved = data['cached_inventory'] as Map<String, Object?>?;
+    if (saved == null) {
+      copy = null;
+      return;
+    }
+    final seconds = saved['captured_at_unix'] as int;
+    final revision = saved['revision'] as int;
+    final apps = saved['apps'] as List;
+    if (!_uuid.hasMatch(saved['generation'] as String) ||
+        revision <= 0 ||
+        seconds < 0 ||
+        apps.length > 128) {
+      throw const FormatException('Invalid cached inventory');
+    }
+    final entries = [
+      for (final app in apps)
+        PeerInventoryApp.fromJson(app as Map<String, Object?>),
+    ];
+    if (entries.map((app) => app.id).toSet().length != entries.length) {
+      throw const FormatException('Duplicate inventory package');
+    }
+    copy = (capturedAtUnix: seconds, revision: revision, apps: entries);
+  }
+
+  final String peerId;
+  final String peerFingerprint;
+  late final ({int capturedAtUnix, int revision, List<PeerInventoryApp> apps})?
+  copy;
+}
 
 class PeerSubscription {
   PeerSubscription.fromJson(String expectedPeer, Map<String, Object?> data)
@@ -52,7 +95,6 @@ class PeerSubscription {
     }
   }
 
-  static final _uuid = RegExp(r'^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$');
   final String peerId;
   final String peerFingerprint;
   final String baseHash;

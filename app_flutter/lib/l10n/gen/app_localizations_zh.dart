@@ -541,6 +541,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get addDevice => '添加设备';
 
   @override
+  String get deviceInventory => '已保存的清单';
+
+  @override
+  String get deviceInventoryUnknown => '本机尚未保存这台设备的清单。';
+
+  @override
+  String get deviceInventoryEmpty => '已保存的清单为空。';
+
+  @override
+  String get deviceInventoryError => '无法读取已保存的清单。';
+
+  @override
+  String get deviceInventoryStale => '这是本机保存的副本，内容可能已过期。';
+
+  @override
+  String deviceInventoryCaptured(String time, int revision) {
+    return '采集时间：$time · 修订 $revision';
+  }
+
+  @override
+  String deviceInventoryVersions(String installed, String latest) {
+    return '已安装：$installed · 最新：$latest';
+  }
+
+  @override
+  String deviceInventoryEffective(String version) {
+    return '用于比较的已安装版本：$version';
+  }
+
+  @override
   String get deviceSubscription => '清单订阅';
 
   @override

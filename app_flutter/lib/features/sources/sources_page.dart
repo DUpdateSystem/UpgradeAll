@@ -12,6 +12,7 @@ import '../../shared/device_segments.dart';
 import '../../shared/inventory_subscription.dart';
 import '../../shared/package_display.dart';
 import '../../shared/pairing_permissions.dart';
+import '../../shared/peer_inventory.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
 import '../autogen/installed_autogen_page.dart';
@@ -78,13 +79,21 @@ class _SourcesPageState extends State<SourcesPage> {
       body: FutureBuilder<GetterSnapshot>(
         future: shell.snapshot,
         builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const StateView.loading();
-          }
-          if (snapshot.hasError) {
-            return StateView(
-              icon: Icons.cloud_off,
-              title: l10n.getterUnavailable,
+          if (snapshot.connectionState != ConnectionState.done ||
+              snapshot.hasError) {
+            return ReadableWidth(
+              child: ListView(
+                children: [
+                  const DevicesSection(),
+                  if (snapshot.connectionState != ConnectionState.done)
+                    const StateView.loading()
+                  else
+                    StateView(
+                      icon: Icons.cloud_off,
+                      title: l10n.getterUnavailable,
+                    ),
+                ],
+              ),
             );
           }
           final repositories = <RepositorySummary>[
@@ -581,6 +590,20 @@ class DevicesSection extends StatelessWidget {
                                             ),
                                       ),
                                 child: Text(l10n.deviceSubscription),
+                              ),
+                              TextButton(
+                                key: AppKeys.deviceInventory(id),
+                                onPressed: registry.busy
+                                    ? null
+                                    : () => Navigator.of(context).push<void>(
+                                        MaterialPageRoute<void>(
+                                          builder: (_) => PeerInventoryPage(
+                                            getter: getter,
+                                            peerId: id,
+                                          ),
+                                        ),
+                                      ),
+                                child: Text(l10n.deviceInventory),
                               ),
                             ],
                             for (final seed in device.addresses) ...[

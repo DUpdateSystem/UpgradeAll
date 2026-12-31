@@ -553,6 +553,8 @@ class AppKeys {
       ValueKey<String>('row.device.$id');
   static ValueKey<String> devicePermissions(String id) =>
       ValueKey<String>('action.device_permissions.$id');
+  static ValueKey<String> deviceInventory(String id) =>
+      ValueKey<String>('action.device_inventory.$id');
   static ValueKey<String> deviceSubscription(String id) =>
       ValueKey<String>('action.device_subscription.$id');
   static ValueKey<String> deviceEdit(String id) =>

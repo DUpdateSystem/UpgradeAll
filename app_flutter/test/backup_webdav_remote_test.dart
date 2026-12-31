@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -983,6 +984,290 @@ void main() {
       expect(rpc.calls, hasLength(1 + badReads.length + 2 * badWrites.length));
     });
 
+    final showCopy = find.byKey(AppKeys.deviceInventory(_backupId));
+    const readCopy = {'action': 'peer_inventory', 'peer_id': _backupId};
+    final unknownCopy = <String, Object?>{
+      'peer_id': _backupId,
+      'peer_fingerprint': fingerprint,
+      'cached_inventory': null,
+    };
+    const emptyCopy = {
+      'generation': '5aeba147-f41c-4572-bb8f-bec9afa759de',
+      'revision': 1,
+      'captured_at_unix': 1798749100,
+      'apps': <Object>[],
+    };
+    const app = {
+      'package_id': 'android/app.one',
+      'name': null,
+      'installed_version': null,
+      'effective_installed_version': null,
+      'latest_version': null,
+      'update_status': 'not_installed',
+    };
+    Map<String, Object?> copyWith(List<Object> apps) => {
+      ...unknownCopy,
+      'cached_inventory': {...emptyCopy, 'apps': apps},
+    };
+
+    testWidgets(
+      'saved inventory opens on demand for a paired peer without an address',
+      (tester) async {
+        final rpc = await settings(tester, [
+          copyWith([
+            app,
+            {
+              ...app,
+              'package_id': 'android/app.two',
+              'name': 'Example',
+              'installed_version': '1.0',
+              'effective_installed_version': '1.1',
+              'latest_version': '2.0',
+              'update_status': 'available',
+            },
+          ]),
+        ]);
+        expect(find.text('Saved inventory'), findsOneWidget);
+        expect(rpc.calls.single, {'action': 'peer_list'});
+        await tapAndSettle(tester, showCopy);
+        expect(find.text(_backupId), findsOneWidget);
+        expect(find.text(fingerprint), findsOneWidget);
+        expect(find.textContaining('may be out of date'), findsOneWidget);
+        expect(
+          find.text('Captured 2026-12-31 20:31:40 UTC · Revision 1'),
+          findsOneWidget,
+        );
+        expect(find.text('android/app.one'), findsOneWidget);
+        expect(find.text('Not installed'), findsOneWidget);
+        expect(find.text('Example'), findsOneWidget);
+        expect(find.text('android/app.two'), findsOneWidget);
+        expect(find.text('Update available'), findsOneWidget);
+        expect(find.text('Installed: 1.0 · Latest: 2.0'), findsOneWidget);
+        expect(find.text('Effective installed version: 1.1'), findsOneWidget);
+        tester.view.physicalSize = const Size(300, 360);
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.text('android/app.two'),
+          160,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(tester.takeException(), isNull);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect(rpc.calls, [
+          {'action': 'peer_list'},
+          readCopy,
+        ]);
+      },
+    );
+
+    testWidgets(
+      'Sources shows saved inventory only with a local Getter and ignores a late read',
+      (tester) async {
+        const sources = ShellDestination.sources;
+        await tester.pumpWidget(
+          const UpgradeAllApp(initialDestination: sources),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(DevicesSection), findsOneWidget);
+        expect(find.text('Saved inventory'), findsNothing);
+        await tester.pumpWidget(const SizedBox.shrink());
+
+        final first = Completer<Object>();
+        final longName = 'Long name ' * 20;
+        final rpc = _PeerRpc([
+          {
+            'legacy_imported': true,
+            'peers': [peer, withoutAddress],
+          },
+          first.future,
+          copyWith([
+            {...app, 'name': longName, 'update_status': 'no_candidates'},
+            {
+              ...app,
+              'package_id': 'android/app.two',
+              'update_status': 'up_to_date',
+            },
+          ]),
+        ]);
+        final shell = ShellController(rpc);
+        addTearDown(shell.dispose);
+        await shell.devices.loadPersisted(_FakeDataHost());
+        tester.view.physicalSize = const Size(320, 480);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          UpgradeAllApp(devices: shell.devices, initialDestination: sources),
+        );
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(showCopy);
+        await tester.pumpAndSettle();
+        expect(find.text('Saved inventory'), findsOneWidget);
+        await tester.tap(showCopy);
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        await tapAndSettle(tester, showCopy);
+        first.complete(unknownCopy);
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.text('Up to date'),
+          180,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Up to date').hitTestable(), findsOneWidget);
+        expect(find.text('No candidates'), findsOneWidget);
+        expect(find.text(longName.trim()), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        expect(rpc.calls, [
+          {'action': 'peer_list'},
+          readCopy,
+          readCopy,
+        ]);
+      },
+    );
+
+    testWidgets(
+      'saved inventory stays available while Sources loads or fails',
+      (tester) async {
+        final startup = Completer<GetterSnapshot>();
+        final rpc = _PeerRpc([
+          {
+            'legacy_imported': true,
+            'peers': [withoutAddress],
+          },
+          copyWith([app]),
+          copyWith([app]),
+        ], snapshot: startup.future);
+        final shell = ShellController(rpc);
+        addTearDown(shell.dispose);
+        await shell.devices.loadPersisted(_FakeDataHost());
+        await tester.pumpWidget(
+          UpgradeAllApp(
+            devices: shell.devices,
+            initialDestination: ShellDestination.sources,
+          ),
+        );
+        await tester.pump();
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        await tester.ensureVisible(showCopy);
+        await tester.pump();
+        await tester.tap(showCopy);
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text('android/app.one'), findsOneWidget);
+        startup.completeError(StateError('no startup snapshot'));
+        await tester.pumpAndSettle();
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect(find.text('Getter snapshot unavailable'), findsOneWidget);
+        expect(find.byKey(AppKeys.repositoriesList), findsNothing);
+        await tapAndSettle(tester, showCopy);
+        expect(find.text('android/app.one'), findsOneWidget);
+        expect(rpc.calls, [
+          {'action': 'peer_list'},
+          readCopy,
+          readCopy,
+        ]);
+      },
+    );
+
+    testWidgets(
+      'saved inventory preserves Unix seconds beyond the calendar range',
+      (tester) async {
+        const id = 'generic/vendor/app+1';
+        await settings(tester, [
+          {
+            ...unknownCopy,
+            'cached_inventory': {
+              ...emptyCopy,
+              'captured_at_unix': 8640000000001,
+              'apps': [
+                {...app, 'package_id': id},
+              ],
+            },
+          },
+        ]);
+        await tapAndSettle(tester, showCopy);
+        expect(
+          find.textContaining('Unix 8640000000001 s (UTC)'),
+          findsOneWidget,
+        );
+        expect(find.text(id), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'saved inventory distinguishes missing, empty and unreadable copies',
+      (tester) async {
+        final invalid = [
+          const GetterRpcException(code: -32603, message: 'storage'),
+          {...unknownCopy}..remove('cached_inventory'),
+          {
+            ...copyWith([app]),
+            'peer_id': _localId,
+          },
+          {
+            ...copyWith([app]),
+            'peer_fingerprint': 'bad',
+          },
+          {
+            ...unknownCopy,
+            'cached_inventory': {...emptyCopy, 'captured_at_unix': -1},
+          },
+          {
+            ...unknownCopy,
+            'cached_inventory': {...emptyCopy, 'revision': 0},
+          },
+          {
+            ...unknownCopy,
+            'cached_inventory': {...emptyCopy, 'generation': 'bad'},
+          },
+          copyWith([app, app]),
+          for (final id in ['bad', 'android/', '/app', 'android//app'])
+            copyWith([
+              app,
+              {...app, 'package_id': id},
+            ]),
+          copyWith([
+            app,
+            {...app, 'package_id': 'android/app.two', 'repository': 'local'},
+          ]),
+          copyWith([
+            {...app}..remove('installed_version'),
+          ]),
+          copyWith([
+            app,
+            {...app, 'package_id': 'android/bad', 'update_status': 'invalid'},
+          ]),
+        ];
+        final rpc = await settings(tester, [
+          unknownCopy,
+          copyWith([]),
+          ...invalid,
+          copyWith([app]),
+        ]);
+        for (final message in [
+          'No inventory has been saved for this device.',
+          'The saved inventory is empty.',
+          for (final _ in invalid) 'Could not read the saved inventory.',
+          'android/app.one',
+        ]) {
+          await tapAndSettle(tester, showCopy);
+          expect(find.text(message), findsOneWidget);
+          if (message != 'android/app.one') {
+            expect(find.text('android/app.one'), findsNothing);
+          }
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+        }
+        expect(rpc.calls.skip(1), List.filled(invalid.length + 3, readCopy));
+      },
+    );
+
     final subscription = find.byKey(AppKeys.deviceSubscription(_backupId));
     final unsubscribed = {
       'peer_id': _backupId,
@@ -1452,8 +1737,12 @@ void main() {
 }
 
 class _PeerRpc extends FakeGetterAdapter implements LocalGetterRpcClient {
-  _PeerRpc(this.results);
+  _PeerRpc(this.results, {this.snapshot});
   final List<Object> results;
+  final Future<GetterSnapshot>? snapshot;
+
+  @override
+  Future<GetterSnapshot> loadSnapshot() => snapshot ?? super.loadSnapshot();
   final calls = <Map<String, Object?>>[];
 
   @override

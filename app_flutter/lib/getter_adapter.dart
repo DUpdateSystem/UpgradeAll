@@ -670,6 +670,45 @@ class GetterSetupState {
   bool get needsPackageSetup => state == 'needs_package_setup';
 }
 
+/// A peer's saved display facts, never a local package or an update action.
+class PeerInventoryApp {
+  PeerInventoryApp.fromJson(Map<String, Object?> json)
+    : id = _jsonString(json['package_id'], 'peer.package_id'),
+      name = _jsonOptionalString(json['name'], 'peer.name'),
+      installed = _jsonOptionalString(
+        json['installed_version'],
+        'peer.installed_version',
+      ),
+      effective = _jsonOptionalString(
+        json['effective_installed_version'],
+        'peer.effective_installed_version',
+      ),
+      latest = _jsonOptionalString(
+        json['latest_version'],
+        'peer.latest_version',
+      ),
+      status = _parseUpdateStatus(json['update_status'], 'peer.update_status') {
+    if (json.length != 6 ||
+        !_idShape.hasMatch(id) ||
+        !json.containsKey('name') ||
+        !json.containsKey('installed_version') ||
+        !json.containsKey('effective_installed_version') ||
+        !json.containsKey('latest_version')) {
+      throw const FormatException('Incomplete peer app');
+    }
+  }
+
+  // Only check the wire shape. Getter decides which kinds it supports.
+  static final _idShape = RegExp(r'^[a-z0-9_-]+(?:/[a-zA-Z0-9._+-]+)+$');
+
+  final String id;
+  final String? name;
+  final String? installed;
+  final String? effective;
+  final String? latest;
+  final String status;
+}
+
 class AppSummary {
   const AppSummary({
     required this.id,
@@ -700,7 +739,7 @@ class AppSummary {
         json['latest_version'],
         'startup.app.latest_version',
       ),
-      updateStatus: _parseStartupUpdateStatus(
+      updateStatus: _parseUpdateStatus(
         json['update_status'],
         'startup.app.update_status',
       ),
@@ -2021,7 +2060,7 @@ String _jsonString(Object? value, String name) {
   throw FormatException('$name should be a string');
 }
 
-String _parseStartupUpdateStatus(Object? value, String name) {
+String _parseUpdateStatus(Object? value, String name) {
   final status = _jsonString(value, name);
   const supported = <String>{
     'available',

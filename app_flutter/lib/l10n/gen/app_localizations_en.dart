@@ -561,6 +561,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addDevice => 'Add device';
 
   @override
+  String get deviceInventory => 'Saved inventory';
+
+  @override
+  String get deviceInventoryUnknown =>
+      'No inventory has been saved for this device.';
+
+  @override
+  String get deviceInventoryEmpty => 'The saved inventory is empty.';
+
+  @override
+  String get deviceInventoryError => 'Could not read the saved inventory.';
+
+  @override
+  String get deviceInventoryStale => 'This local copy may be out of date.';
+
+  @override
+  String deviceInventoryCaptured(String time, int revision) {
+    return 'Captured $time · Revision $revision';
+  }
+
+  @override
+  String deviceInventoryVersions(String installed, String latest) {
+    return 'Installed: $installed · Latest: $latest';
+  }
+
+  @override
+  String deviceInventoryEffective(String version) {
+    return 'Effective installed version: $version';
+  }
+
+  @override
   String get deviceSubscription => 'Inventory subscription';
 
   @override
