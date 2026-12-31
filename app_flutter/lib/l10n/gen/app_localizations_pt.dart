@@ -4396,6 +4396,24 @@ class AppLocalizationsPt extends AppLocalizations {
   String get telegramUnsavedDiscardAndExit => 'Discard and exit';
 
   @override
+  String sourcesPlatformGroup(String platform, int count) {
+    return 'Fontes para $platform ($count)';
+  }
+
+  @override
+  String get sourcesAllPlatforms => 'Fontes de software';
+
+  @override
+  String get sourcesOtherPlatformRepositories =>
+      'Repositórios para outras plataformas';
+
+  @override
+  String get discoverPlatformFilter => 'Filtrar por plataforma';
+
+  @override
+  String get discoverAllPlatforms => 'Todas as plataformas';
+
+  @override
   String get syspkgTitle => 'Gestores de pacotes do sistema';
 
   @override
@@ -8865,6 +8883,24 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get telegramUnsavedDiscardAndExit => 'Discard and exit';
+
+  @override
+  String sourcesPlatformGroup(String platform, int count) {
+    return 'Fontes para $platform ($count)';
+  }
+
+  @override
+  String get sourcesAllPlatforms => 'Fontes de software';
+
+  @override
+  String get sourcesOtherPlatformRepositories =>
+      'Repositórios para outras plataformas';
+
+  @override
+  String get discoverPlatformFilter => 'Filtrar por plataforma';
+
+  @override
+  String get discoverAllPlatforms => 'Todas as plataformas';
 
   @override
   String get syspkgTitle => 'Gerenciadores de pacotes do sistema';

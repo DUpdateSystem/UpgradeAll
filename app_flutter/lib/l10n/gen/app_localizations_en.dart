@@ -4337,6 +4337,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get telegramUnsavedDiscardAndExit => 'Discard and exit';
 
   @override
+  String sourcesPlatformGroup(String platform, int count) {
+    return '$platform sources ($count)';
+  }
+
+  @override
+  String get sourcesAllPlatforms => 'Software sources';
+
+  @override
+  String get sourcesOtherPlatformRepositories =>
+      'Repositories for other platforms';
+
+  @override
+  String get discoverPlatformFilter => 'Filter by platform';
+
+  @override
+  String get discoverAllPlatforms => 'All platforms';
+
+  @override
   String get syspkgTitle => 'System package managers';
 
   @override

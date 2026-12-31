@@ -351,7 +351,7 @@ class SetupDescriptor {
   final List<String> hostCapabilities;
   final String? advancedConfigPath;
 
-  /// Platforms served by this source.
+  /// Platforms served by this source. Empty on older backends.
   final List<String> platforms;
 
   /// Returns the recommended mode if one is flagged, otherwise the first
