@@ -37,7 +37,7 @@
 - [x] Exchange the caller's grant on authenticated host streams. Keep the last known selection on timeout. Verify that a later reconnect carries the revocation and an older revision cannot undo it. Never authorize from the copy.
 - [x] Keep one saved key under the same host owner through an online session and a disconnect. Retry once after 30 seconds, reread the edited address, resume without prompting and refresh the grant on the new stream.
 - [x] Group a paired device's verified manual addresses under one owner. Rotate on failed contact. Keep pending keys separate until authentication and retain a live stream when a duplicate key disappears.
-- [ ] Share a session pool and bound concurrent dials across devices. Verify that a long list of unreachable peers cannot starve a later reachable peer.
+- [x] Reopen grouped addresses under one local host. Bound active owners and dials separately. Reach a migrated peer behind more refusals than owner slots. Retry after a shared pool slot becomes available without displacing an online peer.
 - [ ] Default add starts real pairing. On failure to reach the peer, report the error and offer `--force` without saving. Retry known offline peers every 30 seconds while active. Use heartbeats on existing sessions, separate from reconciliation.
 - [ ] On a later peer connection, start pairing automatically and prompt for confirmation. Connect UPA scanning and the CLI review to the product transport. Do not trust an address or UUID.
 - [ ] Measure UI latency, traffic, recovery and stale data under real packet loss, separately and combined with delay and throttling.
