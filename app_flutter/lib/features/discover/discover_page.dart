@@ -8,10 +8,12 @@ import '../../app/services.dart';
 import '../../data/getter_config_rpc.dart';
 import '../../data/getter_rpc.dart';
 import '../../data/provider_discover_rpc.dart';
+import '../../data/provider_setup_rpc.dart';
 import '../../data/repository_catalog.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/source_category.dart';
+import '../../shared/source_platform.dart';
 import '../../shared/page_layout.dart';
 import '../../shared/ui_labels.dart';
 import '../../shared/user_facing_error.dart';
@@ -94,6 +96,7 @@ class DiscoverPage extends StatefulWidget {
     this.discoverClient,
     this.initialQuery = '',
     this.initialCategory,
+    this.platformResolver,
   });
 
   final String initialQuery;
@@ -104,6 +107,9 @@ class DiscoverPage extends StatefulWidget {
 
   /// Test override for `provider.discover.*` RPC calls.
   final ProviderDiscoverRpcClient? discoverClient;
+
+  /// Overrides detection of the running platform.
+  final HostPlatformResolver? platformResolver;
 
   @override
   State<DiscoverPage> createState() => _DiscoverPageState();
@@ -121,6 +127,57 @@ class _DiscoverPageState extends State<DiscoverPage> {
   String _query = '';
   String? _category;
   SourceGroup? _sourceGroup;
+  String? _selectedPlatform;
+  Map<String, List<String>> _sourcePlatforms = const <String, List<String>>{};
+
+  String get _platformFilter {
+    if (_selectedPlatform != null) return _selectedPlatform!;
+    final host = widget.platformResolver != null
+        ? widget.platformResolver!()
+        : resolveHostPlatform();
+    return host ?? 'all';
+  }
+
+  bool _sourceMatches(String id) => sourceSupportsPlatform(
+    platformsForSourceId(id, _sourcePlatforms),
+    _platformFilter,
+  );
+
+  bool _entryMatches(RepositoryPackageEntry entry) => sourceSupportsPlatform(
+    catalogPlatforms(entry, _sourcePlatforms),
+    _platformFilter,
+  );
+
+  void _changePlatformFilter(String platform) {
+    setState(() {
+      _selectedPlatform = platform;
+      if (_category != null && !_sourceMatches(_category!)) {
+        _category = null;
+      }
+    });
+  }
+
+  Future<void> _loadSourcePlatforms() async {
+    try {
+      final client = providerSetupRpcClientFor(_getter);
+      if (client == null) return;
+      final providers = await client.list();
+      if (!mounted) return;
+      setState(() {
+        _sourcePlatforms = <String, List<String>>{
+          for (final provider in providers)
+            provider.providerId.toLowerCase(): sourcePlatformsOf(provider),
+        };
+        if (_category != null && !_sourceMatches(_category!)) {
+          _category = null;
+        }
+      });
+    } catch (_) {
+      // Older backends and adapters may not implement provider.setup.list.
+      // Keep using the known platform mapping in that case.
+    }
+  }
+
   final Set<String> _busy = <String>{};
   final TextEditingController _search = TextEditingController();
 
@@ -141,7 +198,11 @@ class _DiscoverPageState extends State<DiscoverPage> {
       _query = widget.initialQuery;
       _search.text = widget.initialQuery;
       _category = widget.initialCategory;
+      if (_category != null && !_sourceMatches(_category!)) {
+        _category = null;
+      }
       _load();
+      _loadSourcePlatforms();
       if (_category == 'github' || _category == 'gitlab') {
         _loadStarred(_category!);
       }
@@ -156,7 +217,9 @@ class _DiscoverPageState extends State<DiscoverPage> {
 
   GetterAdapter get _getter => AppServices.of(context).getter;
 
-  GetterConfigRpcClient? get _config => _getter is GetterRpcClient ? GetterConfigRpcClient(_getter as GetterRpcClient) : null;
+  GetterConfigRpcClient? get _config => _getter is GetterRpcClient
+      ? GetterConfigRpcClient(_getter as GetterRpcClient)
+      : null;
 
   ProviderDiscoverRpcClient? get _discoverClient =>
       widget.discoverClient ?? providerDiscoverRpcClientFor(_getter);
@@ -169,8 +232,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
     try {
       final config = _config;
       final source =
-          widget.catalogSource ??
-          repositoryCatalogSourceFor(_getter);
+          widget.catalogSource ?? repositoryCatalogSourceFor(_getter);
       final catalog = source == null
           ? const RepositoryCatalog(
               repositories: <RepositoryCatalogRepository>[],
@@ -180,8 +242,12 @@ class _DiscoverPageState extends State<DiscoverPage> {
       Map<String, String?> tracked = <String, String?>{};
       if (config != null) {
         try {
-          final rpc = _getter is GetterRpcClient ? _getter as GetterRpcClient : null;
-          tracked = rpc == null ? <String, String?>{} : await listTrackedRepositories(rpc);
+          final rpc = _getter is GetterRpcClient
+              ? _getter as GetterRpcClient
+              : null;
+          tracked = rpc == null
+              ? <String, String?>{}
+              : await listTrackedRepositories(rpc);
         } catch (_) {
           tracked = <String, String?>{};
         }
@@ -301,8 +367,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
               : describeRawErrorText(detail, l10n),
         );
       }
-      final message =
-          syncError ?? l10n.discoverOfficialAdded(result.alias);
+      final message = syncError ?? l10n.discoverOfficialAdded(result.alias);
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(message)));
@@ -381,7 +446,9 @@ class _DiscoverPageState extends State<DiscoverPage> {
     final lowerCoord = item.coordinate.toLowerCase();
     for (final id in _tracked.keys) {
       final lid = id.toLowerCase();
-      if (lid == lowerCoord || lid.endsWith('/$lowerFull') || lid == lowerFull) {
+      if (lid == lowerCoord ||
+          lid.endsWith('/$lowerFull') ||
+          lid == lowerFull) {
         return true;
       }
     }
@@ -526,26 +593,67 @@ class _DiscoverPageState extends State<DiscoverPage> {
     return '$stars';
   }
 
+  void _reloadDiscover() {
+    _load();
+    _loadSourcePlatforms();
+    if (_category == 'github' || _category == 'gitlab') {
+      _loadStarred(_category!);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // Very small round screens keep the filter and Sources actions in the bar
+    // and move reloading into the filter menu.
+    final compactActions = MediaQuery.sizeOf(context).width < 208;
     return Scaffold(
       key: AppKeys.discoverRoute,
       appBar: PageAppBar(
         title: Text(l10n.discoverAppsAction),
         actions: <Widget>[
-          IconButton(
-            key: AppKeys.discoverReload,
-            tooltip: l10n.discoverReload,
-            icon: const Icon(Icons.refresh),
-            onPressed: _loading
-                ? null
-                : () {
-                    _load();
-                    if (_category == 'github' || _category == 'gitlab') {
-                      _loadStarred(_category!);
-                    }
-                  },
+          if (!compactActions)
+            IconButton(
+              key: AppKeys.discoverReload,
+              tooltip: l10n.discoverReload,
+              icon: const Icon(Icons.refresh),
+              onPressed: _loading ? null : _reloadDiscover,
+            ),
+          PopupMenuButton<String>(
+            key: const ValueKey<String>('discover.platform_filter'),
+            tooltip: l10n.discoverPlatformFilter,
+            icon: const Icon(Icons.filter_list),
+            initialValue: _platformFilter,
+            onSelected: (value) {
+              if (value == '_reload') {
+                _reloadDiscover();
+              } else {
+                _changePlatformFilter(value);
+              }
+            },
+            itemBuilder: (context) => <PopupMenuEntry<String>>[
+              CheckedPopupMenuItem<String>(
+                key: const ValueKey<String>('discover.platform.all'),
+                value: 'all',
+                checked: _platformFilter == 'all',
+                child: Text(l10n.discoverAllPlatforms),
+              ),
+              for (final platform in kSourcePlatforms)
+                CheckedPopupMenuItem<String>(
+                  key: ValueKey<String>('discover.platform.$platform'),
+                  value: platform,
+                  checked: _platformFilter == platform,
+                  child: Text(sourcePlatformLabel(platform)),
+                ),
+              if (compactActions) ...<PopupMenuEntry<String>>[
+                const PopupMenuDivider(),
+                PopupMenuItem<String>(
+                  value: '_reload',
+                  enabled: !_loading,
+                  child: Text(l10n.discoverReload),
+                ),
+              ],
+            ],
           ),
           IconButton(
             key: AppKeys.openSources,
@@ -585,14 +693,36 @@ class _DiscoverPageState extends State<DiscoverPage> {
           repositories: <RepositoryCatalogRepository>[],
           packages: <RepositoryPackageEntry>[],
         );
-    final categories = _categories(catalog.packages);
+    final platformPackages = catalog.packages
+        .where(_entryMatches)
+        .toList(growable: false);
+    final categories = _categories(
+      platformPackages,
+    ).where(_sourceMatches).toList(growable: false);
     final q = _query.trim().toLowerCase();
-    final directResolution = guessPackageInput(_query);
+    final resolved = guessPackageInput(_query);
+    final directResolution =
+        resolved != null &&
+            _sourceMatches(resolved.providerId) &&
+            (resolved.packageId == null ||
+                _entryMatches(
+                  RepositoryPackageEntry(
+                    repositoryId: '',
+                    packageId: resolved.packageId!,
+                    displayName: '',
+                  ),
+                ))
+        ? resolved
+        : null;
 
-    final filteredCatalog = catalog.packages
+    final filteredCatalog = platformPackages
         .where((entry) {
           if (_category != null && entry.category != _category) return false;
-          if (_category == null && _sourceGroup != null && classifySourceGroup(entry.category) != _sourceGroup) return false;
+          if (_category == null &&
+              _sourceGroup != null &&
+              classifySourceGroup(entry.category) != _sourceGroup) {
+            return false;
+          }
           if (q.isEmpty) return true;
           return entry.displayName.toLowerCase().contains(q) ||
               entry.packageId.toLowerCase().contains(q) ||
@@ -689,7 +819,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
             child: Wrap(
               spacing: 8,
               runSpacing: 6,
-                  children: <Widget>[
+              children: <Widget>[
                 FilterChip(
                   key: AppKeys.discoverFilter('all'),
                   selected: _category == null && _sourceGroup == null,
@@ -701,7 +831,8 @@ class _DiscoverPageState extends State<DiscoverPage> {
                 ),
                 FilterChip(
                   key: AppKeys.discoverGroupAppStores,
-                  selected: _category == null && _sourceGroup == SourceGroup.appStore,
+                  selected:
+                      _category == null && _sourceGroup == SourceGroup.appStore,
                   label: Text(l10n.sourceGroupAppStores),
                   onSelected: (_) {
                     setState(() {
@@ -714,7 +845,9 @@ class _DiscoverPageState extends State<DiscoverPage> {
                 ),
                 FilterChip(
                   key: AppKeys.discoverGroupCodeHosting,
-                  selected: _category == null && _sourceGroup == SourceGroup.codeHosting,
+                  selected:
+                      _category == null &&
+                      _sourceGroup == SourceGroup.codeHosting,
                   label: Text(l10n.sourceGroupCodeHosting),
                   onSelected: (_) {
                     setState(() {
@@ -726,7 +859,9 @@ class _DiscoverPageState extends State<DiscoverPage> {
                   },
                 ),
                 for (final cat in categories.where(
-                  (c) => _sourceGroup == null || classifySourceGroup(c) == _sourceGroup,
+                  (c) =>
+                      _sourceGroup == null ||
+                      classifySourceGroup(c) == _sourceGroup,
                 ))
                   FilterChip(
                     key: AppKeys.discoverFilter(cat),
@@ -742,7 +877,8 @@ class _DiscoverPageState extends State<DiscoverPage> {
                     onPressed: () {
                       Navigator.of(context).push<void>(
                         HistoryPageRoute<void>(
-                          builder: (_) => InstalledAutogenScanPage(getter: _getter),
+                          builder: (_) =>
+                              InstalledAutogenScanPage(getter: _getter),
                         ),
                       );
                     },
@@ -827,7 +963,8 @@ class _DiscoverPageState extends State<DiscoverPage> {
               ),
             ),
 
-          if (catalog.repositories.isNotEmpty || catalog.invalidPackages.isNotEmpty)
+          if (catalog.repositories.isNotEmpty ||
+              catalog.invalidPackages.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: _RepositoryStatusCard(
@@ -837,14 +974,16 @@ class _DiscoverPageState extends State<DiscoverPage> {
             ),
 
           // GitHub / GitLab PAT Account & Starred Repositories section
-          if (_category == 'github' || _category == 'gitlab')
+          if ((_category == 'github' || _category == 'gitlab') &&
+              _sourceMatches(_category!))
             _buildStarredSection(context, _category!),
 
           // Repository catalog packages
           if (filteredCatalog.isNotEmpty) ...<Widget>[
             for (final entry in filteredCatalog)
               _buildCatalogTile(context, entry),
-          ] else if (_category != 'github' && _category != 'gitlab') ...<Widget>[
+          ] else if (_category != 'github' &&
+              _category != 'gitlab') ...<Widget>[
             Padding(
               padding: const EdgeInsets.all(32),
               child: StateView(
@@ -867,7 +1006,8 @@ class _DiscoverPageState extends State<DiscoverPage> {
     final providerName = discoverCategoryLabel(providerId, l10n);
     final loading = _loadingStarred.contains(providerId);
     final result = _starredByProvider[providerId];
-    final items = _starredItemsByProvider[providerId] ?? const <StarredRepoItem>[];
+    final items =
+        _starredItemsByProvider[providerId] ?? const <StarredRepoItem>[];
     final error = _starredErrorByProvider[providerId];
 
     if (loading && result == null) {
@@ -1121,10 +1261,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
     );
   }
 
-  Widget _buildCatalogTile(
-    BuildContext context,
-    RepositoryPackageEntry entry,
-  ) {
+  Widget _buildCatalogTile(BuildContext context, RepositoryPackageEntry entry) {
     final l10n = AppLocalizations.of(context);
     final trackedRepo = _tracked[entry.packageId];
     final isTrackedHere =

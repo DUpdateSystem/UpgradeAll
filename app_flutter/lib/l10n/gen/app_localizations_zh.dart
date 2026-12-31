@@ -3934,6 +3934,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get telegramUnsavedDiscardAndExit => '不保存退出';
 
   @override
+  String sourcesPlatformGroup(String platform, int count) {
+    return '$platform 软件源（$count）';
+  }
+
+  @override
+  String get sourcesAllPlatforms => '软件源';
+
+  @override
+  String get sourcesOtherPlatformRepositories => '其他平台的仓库';
+
+  @override
+  String get discoverPlatformFilter => '按平台筛选';
+
+  @override
+  String get discoverAllPlatforms => '所有平台';
+
+  @override
   String get discoverCategoryWindowsApps => 'Windows 应用';
 
   @override
@@ -8052,6 +8069,23 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get telegramUnsavedDiscardAndExit => '放棄並離開';
+
+  @override
+  String sourcesPlatformGroup(String platform, int count) {
+    return '$platform 軟體來源（$count）';
+  }
+
+  @override
+  String get sourcesAllPlatforms => '軟體來源';
+
+  @override
+  String get sourcesOtherPlatformRepositories => '其他平台的儲存庫';
+
+  @override
+  String get discoverPlatformFilter => '依平台篩選';
+
+  @override
+  String get discoverAllPlatforms => '所有平台';
 
   @override
   String get discoverCategoryWindowsApps => 'Windows 應用程式';

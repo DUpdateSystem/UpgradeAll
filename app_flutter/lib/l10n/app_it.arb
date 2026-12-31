@@ -1178,6 +1178,11 @@
   "autogenGitRemoteUrlHelp": "Supporta https://, http://, git://, ssh:// e git@host:owner/repo.git",
   "autogenGitSourceIdOptional": "ID della sorgente per associare la chiave SSH (facoltativo)",
   "autogenGitIsolatedSshKeys": "Usa solo chiavi SSH isolate per questa sorgente",
+  "sourcesPlatformGroup": "Sorgenti per {platform} ({count})",
+  "sourcesAllPlatforms": "Sorgenti software",
+  "sourcesOtherPlatformRepositories": "Repository per altre piattaforme",
+  "discoverPlatformFilter": "Filtra per piattaforma",
+  "discoverAllPlatforms": "Tutte le piattaforme",
   "discoverCategoryWindowsApps": "App Windows",
   "discoverCategoryMacosApps": "App macOS",
   "platformPackageEscalatedNotice": "Completato con autorizzazione di amministratore di sistema ({method})."
