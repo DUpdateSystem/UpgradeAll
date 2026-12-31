@@ -4547,6 +4547,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remoteCancel => 'Cancel';
 
   @override
+  String get diagDownloadIntegrityFailed =>
+      'Downloaded file failed integrity verification and was discarded. Please retry the download.';
+
+  @override
   String get discoverCategoryWindowsApps => 'Windows Apps';
 
   @override

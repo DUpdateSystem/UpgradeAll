@@ -1240,6 +1240,7 @@
   "remoteResult": "Результат",
   "remoteSave": "Сохранить",
   "remoteCancel": "Отмена",
+  "diagDownloadIntegrityFailed": "Загруженный файл не прошёл проверку целостности и был удалён. Повторите загрузку.",
   "discoverCategoryWindowsApps": "Приложения Windows",
   "discoverCategoryMacosApps": "Приложения macOS",
   "platformPackageEscalatedNotice": "Выполнено с правами системного администратора ({method})."

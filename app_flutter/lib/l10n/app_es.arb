@@ -1240,6 +1240,7 @@
   "remoteResult": "Resultado",
   "remoteSave": "Guardar",
   "remoteCancel": "Cancelar",
+  "diagDownloadIntegrityFailed": "El archivo descargado no superó la verificación de integridad y se descartó. Vuelve a intentar la descarga.",
   "discoverCategoryWindowsApps": "Aplicaciones de Windows",
   "discoverCategoryMacosApps": "Aplicaciones de macOS",
   "platformPackageEscalatedNotice": "Completado con autorización de administrador del sistema ({method})."

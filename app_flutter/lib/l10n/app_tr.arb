@@ -1240,6 +1240,7 @@
   "remoteResult": "Sonuç",
   "remoteSave": "Kaydet",
   "remoteCancel": "İptal",
+  "diagDownloadIntegrityFailed": "İndirilen dosya bütünlük doğrulamasından geçemedi ve silindi. Lütfen indirmeyi yeniden deneyin.",
   "discoverCategoryWindowsApps": "Windows Uygulamaları",
   "discoverCategoryMacosApps": "macOS Uygulamaları",
   "platformPackageEscalatedNotice": "Sistem yöneticisi yetkisiyle ({method}) tamamlandı."

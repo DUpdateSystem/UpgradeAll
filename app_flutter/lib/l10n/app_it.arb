@@ -1240,6 +1240,7 @@
   "remoteResult": "Risultato",
   "remoteSave": "Salva",
   "remoteCancel": "Annulla",
+  "diagDownloadIntegrityFailed": "Il file scaricato non ha superato la verifica di integrità ed è stato eliminato. Riprova a scaricarlo.",
   "discoverCategoryWindowsApps": "App Windows",
   "discoverCategoryMacosApps": "App macOS",
   "platformPackageEscalatedNotice": "Completato con autorizzazione di amministratore di sistema ({method})."

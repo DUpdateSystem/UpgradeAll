@@ -1240,6 +1240,7 @@
   "remoteResult": "結果",
   "remoteSave": "儲存",
   "remoteCancel": "取消",
+  "diagDownloadIntegrityFailed": "下載的檔案未通過完整性校驗，已自動清理。請重新下載。",
   "discoverCategoryWindowsApps": "Windows 應用程式",
   "discoverCategoryMacosApps": "macOS 應用程式",
   "platformPackageEscalatedNotice": "已透過系統管理員授權（{method}）完成操作。"

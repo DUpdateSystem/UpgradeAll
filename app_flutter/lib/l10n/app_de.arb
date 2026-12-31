@@ -1240,6 +1240,7 @@
   "remoteResult": "Ergebnis",
   "remoteSave": "Speichern",
   "remoteCancel": "Abbrechen",
+  "diagDownloadIntegrityFailed": "Die heruntergeladene Datei hat die Integritätsprüfung nicht bestanden und wurde verworfen. Bitte erneut herunterladen.",
   "discoverCategoryWindowsApps": "Windows-Apps",
   "discoverCategoryMacosApps": "macOS-Apps",
   "platformPackageEscalatedNotice": "Mit Systemadministrator-Berechtigung ({method}) abgeschlossen."

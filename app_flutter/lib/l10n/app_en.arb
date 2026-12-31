@@ -2530,6 +2530,10 @@
   "remoteResult": "Result",
   "remoteSave": "Save",
   "remoteCancel": "Cancel",
+  "diagDownloadIntegrityFailed": "Downloaded file failed integrity verification and was discarded. Please retry the download.",
+  "@diagDownloadIntegrityFailed": {
+    "description": "Shown when a downloaded file fails checksum, size, or format integrity verification."
+  },
   "discoverCategoryWindowsApps": "Windows Apps",
   "discoverCategoryMacosApps": "macOS Apps",
   "platformPackageEscalatedNotice": "Completed with system administrator authorization ({method}).",
