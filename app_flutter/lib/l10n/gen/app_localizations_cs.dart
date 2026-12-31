@@ -4832,4 +4832,43 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get appImageUpdateVerificationFailed =>
       'Stažená aktualizace UpgradeAll neprošla ověřením a nebyla nainstalována.';
+
+  @override
+  String get syspkgRefreshMetadata => 'Obnovit zdroje';
+
+  @override
+  String syspkgRefreshConfirmTitle(String manager) {
+    return 'Obnovit $manager';
+  }
+
+  @override
+  String syspkgRefreshSuccess(String manager) {
+    return 'Metadata pro $manager byla obnovena.';
+  }
+
+  @override
+  String syspkgRefreshSuccessElevated(String manager, String method) {
+    return 'Metadata pro $manager byla obnovena s oprávněním přes $method.';
+  }
+
+  @override
+  String syspkgRefreshFailed(String manager) {
+    return 'Obnovení metadat pro $manager se nezdařilo.';
+  }
+
+  @override
+  String get syspkgScopeInstalled => 'Nainstalované';
+
+  @override
+  String get syspkgScopeAll => 'Všechny dostupné';
+
+  @override
+  String get syspkgSearchAll => 'Hledat všechny dostupné balíčky';
+
+  @override
+  String get syspkgSearchAllPrompt =>
+      'Zadejte klíčové slovo pro vyhledání dostupných balíčků.';
+
+  @override
+  String get syspkgInstalledBadge => 'Nainstalováno';
 }

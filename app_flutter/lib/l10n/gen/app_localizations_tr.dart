@@ -4765,4 +4765,43 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get appImageUpdateVerificationFailed =>
       'İndirilen UpgradeAll güncellemesi doğrulamadan geçemedi ve kurulmadı.';
+
+  @override
+  String get syspkgRefreshMetadata => 'Kaynakları yenile';
+
+  @override
+  String syspkgRefreshConfirmTitle(String manager) {
+    return '$manager yenile';
+  }
+
+  @override
+  String syspkgRefreshSuccess(String manager) {
+    return '$manager meta verileri yenilendi.';
+  }
+
+  @override
+  String syspkgRefreshSuccessElevated(String manager, String method) {
+    return '$manager meta verileri $method yetkilendirmesiyle yenilendi.';
+  }
+
+  @override
+  String syspkgRefreshFailed(String manager) {
+    return '$manager meta verileri yenilenemedi.';
+  }
+
+  @override
+  String get syspkgScopeInstalled => 'Yüklü';
+
+  @override
+  String get syspkgScopeAll => 'Tüm paketler';
+
+  @override
+  String get syspkgSearchAll => 'Kullanılabilir tüm paketlerde ara';
+
+  @override
+  String get syspkgSearchAllPrompt =>
+      'Kullanılabilir tüm paketlerde aramak için bir anahtar sözcük girin.';
+
+  @override
+  String get syspkgInstalledBadge => 'Yüklü';
 }

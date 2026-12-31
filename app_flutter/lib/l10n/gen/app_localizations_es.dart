@@ -4819,4 +4819,43 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get appImageUpdateVerificationFailed =>
       'La actualización de UpgradeAll descargada no pasó la verificación y no se instaló.';
+
+  @override
+  String get syspkgRefreshMetadata => 'Sincronizar fuentes';
+
+  @override
+  String syspkgRefreshConfirmTitle(String manager) {
+    return 'Sincronizar $manager';
+  }
+
+  @override
+  String syspkgRefreshSuccess(String manager) {
+    return 'Se sincronizaron los metadatos de $manager.';
+  }
+
+  @override
+  String syspkgRefreshSuccessElevated(String manager, String method) {
+    return 'Se sincronizaron los metadatos de $manager con autorización mediante $method.';
+  }
+
+  @override
+  String syspkgRefreshFailed(String manager) {
+    return 'No se pudieron sincronizar los metadatos de $manager.';
+  }
+
+  @override
+  String get syspkgScopeInstalled => 'Instalados';
+
+  @override
+  String get syspkgScopeAll => 'Todos disponibles';
+
+  @override
+  String get syspkgSearchAll => 'Buscar todos los paquetes disponibles';
+
+  @override
+  String get syspkgSearchAllPrompt =>
+      'Introduce una palabra clave para buscar todos los paquetes disponibles.';
+
+  @override
+  String get syspkgInstalledBadge => 'Instalado';
 }

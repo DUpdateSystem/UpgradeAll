@@ -1305,5 +1305,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "syspkgRefreshMetadata": "Segarkan sumber",
+  "syspkgRefreshConfirmTitle": "Segarkan {manager}",
+  "syspkgRefreshSuccess": "Metadata untuk {manager} telah disegarkan.",
+  "syspkgRefreshSuccessElevated": "Metadata untuk {manager} telah disegarkan dengan otorisasi melalui {method}.",
+  "syspkgRefreshFailed": "Gagal menyegarkan metadata untuk {manager}.",
+  "syspkgScopeInstalled": "Terpasang",
+  "syspkgScopeAll": "Semua tersedia",
+  "syspkgSearchAll": "Cari semua paket yang tersedia",
+  "syspkgSearchAllPrompt": "Masukkan kata kunci untuk mencari semua paket yang tersedia.",
+  "syspkgInstalledBadge": "Terpasang"
 }

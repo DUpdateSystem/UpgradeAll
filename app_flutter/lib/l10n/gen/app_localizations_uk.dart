@@ -4849,4 +4849,43 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get appImageUpdateVerificationFailed =>
       'Завантажене оновлення UpgradeAll не пройшло перевірку і не було встановлено.';
+
+  @override
+  String get syspkgRefreshMetadata => 'Оновити джерела';
+
+  @override
+  String syspkgRefreshConfirmTitle(String manager) {
+    return 'Оновити $manager';
+  }
+
+  @override
+  String syspkgRefreshSuccess(String manager) {
+    return 'Метадані для $manager оновлено.';
+  }
+
+  @override
+  String syspkgRefreshSuccessElevated(String manager, String method) {
+    return 'Метадані для $manager оновлено з авторизацією через $method.';
+  }
+
+  @override
+  String syspkgRefreshFailed(String manager) {
+    return 'Не вдалося оновити метадані для $manager.';
+  }
+
+  @override
+  String get syspkgScopeInstalled => 'Встановлені';
+
+  @override
+  String get syspkgScopeAll => 'Усі доступні';
+
+  @override
+  String get syspkgSearchAll => 'Пошук серед усіх доступних пакунків';
+
+  @override
+  String get syspkgSearchAllPrompt =>
+      'Введіть ключове слово для пошуку серед усіх доступних пакунків.';
+
+  @override
+  String get syspkgInstalledBadge => 'Встановлено';
 }

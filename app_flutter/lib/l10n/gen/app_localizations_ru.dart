@@ -4859,4 +4859,43 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get appImageUpdateVerificationFailed =>
       'Скачанное обновление UpgradeAll не прошло проверку и не было установлено.';
+
+  @override
+  String get syspkgRefreshMetadata => 'Обновить индексы';
+
+  @override
+  String syspkgRefreshConfirmTitle(String manager) {
+    return 'Обновить $manager';
+  }
+
+  @override
+  String syspkgRefreshSuccess(String manager) {
+    return 'Метаданные для $manager обновлены.';
+  }
+
+  @override
+  String syspkgRefreshSuccessElevated(String manager, String method) {
+    return 'Метаданные для $manager обновлены с правами через $method.';
+  }
+
+  @override
+  String syspkgRefreshFailed(String manager) {
+    return 'Не удалось обновить метаданные для $manager.';
+  }
+
+  @override
+  String get syspkgScopeInstalled => 'Установленные';
+
+  @override
+  String get syspkgScopeAll => 'Все доступные';
+
+  @override
+  String get syspkgSearchAll => 'Поиск среди всех доступных пакетов';
+
+  @override
+  String get syspkgSearchAllPrompt =>
+      'Введите ключевое слово для поиска среди всех доступных пакетов.';
+
+  @override
+  String get syspkgInstalledBadge => 'Установлено';
 }

@@ -1805,5 +1805,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "syspkgRefreshMetadata": "刷新源",
+  "syspkgRefreshConfirmTitle": "刷新 {manager}",
+  "syspkgRefreshSuccess": "已刷新 {manager} 的软件源。",
+  "syspkgRefreshSuccessElevated": "已通过 {method} 授权刷新 {manager} 的软件源。",
+  "syspkgRefreshFailed": "刷新 {manager} 的软件源失败。",
+  "syspkgScopeInstalled": "已安装",
+  "syspkgScopeAll": "全部可用",
+  "syspkgSearchAll": "搜索所有可用软件包",
+  "syspkgSearchAllPrompt": "输入关键词以搜索所有可用软件包。",
+  "syspkgInstalledBadge": "已安装"
 }

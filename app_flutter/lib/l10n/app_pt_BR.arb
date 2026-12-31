@@ -1305,5 +1305,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "syspkgRefreshMetadata": "Atualizar fontes",
+  "syspkgRefreshConfirmTitle": "Atualizar {manager}",
+  "syspkgRefreshSuccess": "Metadados de {manager} atualizados.",
+  "syspkgRefreshSuccessElevated": "Metadados de {manager} atualizados com autorização via {method}.",
+  "syspkgRefreshFailed": "Falha ao atualizar metadados de {manager}.",
+  "syspkgScopeInstalled": "Instalados",
+  "syspkgScopeAll": "Todos disponíveis",
+  "syspkgSearchAll": "Buscar todos os pacotes disponíveis",
+  "syspkgSearchAllPrompt": "Digite uma palavra-chave para buscar todos os pacotes disponíveis.",
+  "syspkgInstalledBadge": "Instalado"
 }

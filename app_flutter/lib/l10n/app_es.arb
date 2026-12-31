@@ -1305,5 +1305,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "syspkgRefreshMetadata": "Sincronizar fuentes",
+  "syspkgRefreshConfirmTitle": "Sincronizar {manager}",
+  "syspkgRefreshSuccess": "Se sincronizaron los metadatos de {manager}.",
+  "syspkgRefreshSuccessElevated": "Se sincronizaron los metadatos de {manager} con autorización mediante {method}.",
+  "syspkgRefreshFailed": "No se pudieron sincronizar los metadatos de {manager}.",
+  "syspkgScopeInstalled": "Instalados",
+  "syspkgScopeAll": "Todos disponibles",
+  "syspkgSearchAll": "Buscar todos los paquetes disponibles",
+  "syspkgSearchAllPrompt": "Introduce una palabra clave para buscar todos los paquetes disponibles.",
+  "syspkgInstalledBadge": "Instalado"
 }

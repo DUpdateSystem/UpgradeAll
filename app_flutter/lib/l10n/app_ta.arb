@@ -1305,5 +1305,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "syspkgRefreshMetadata": "மூலங்களைப் புதுப்பி",
+  "syspkgRefreshConfirmTitle": "{manager} புதுப்பி",
+  "syspkgRefreshSuccess": "{manager} மெட்டாடேட்டா புதுப்பிக்கப்பட்டது.",
+  "syspkgRefreshSuccessElevated": "{method} அனுமதியுடன் {manager} மெட்டாடேட்டா புதுப்பிக்கப்பட்டது.",
+  "syspkgRefreshFailed": "{manager} மெட்டாடேட்டா புதுப்பிப்பு தோல்வியடைந்தது.",
+  "syspkgScopeInstalled": "நிறுவப்பட்டவை",
+  "syspkgScopeAll": "அனைத்தும்",
+  "syspkgSearchAll": "கிடைக்கும் அனைத்து தொகுப்புகளையும் தேடு",
+  "syspkgSearchAllPrompt": "கிடைக்கும் அனைத்து தொகுப்புகளையும் தேட ஒரு சொல்லை உள்ளிடவும்.",
+  "syspkgInstalledBadge": "நிறுவப்பட்டது"
 }

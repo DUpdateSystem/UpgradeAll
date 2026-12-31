@@ -1305,5 +1305,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "syspkgRefreshMetadata": "Obnovit zdroje",
+  "syspkgRefreshConfirmTitle": "Obnovit {manager}",
+  "syspkgRefreshSuccess": "Metadata pro {manager} byla obnovena.",
+  "syspkgRefreshSuccessElevated": "Metadata pro {manager} byla obnovena s oprávněním přes {method}.",
+  "syspkgRefreshFailed": "Obnovení metadat pro {manager} se nezdařilo.",
+  "syspkgScopeInstalled": "Nainstalované",
+  "syspkgScopeAll": "Všechny dostupné",
+  "syspkgSearchAll": "Hledat všechny dostupné balíčky",
+  "syspkgSearchAllPrompt": "Zadejte klíčové slovo pro vyhledání dostupných balíčků.",
+  "syspkgInstalledBadge": "Nainstalováno"
 }

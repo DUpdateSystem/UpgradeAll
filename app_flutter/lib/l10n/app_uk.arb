@@ -1305,5 +1305,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "syspkgRefreshMetadata": "Оновити джерела",
+  "syspkgRefreshConfirmTitle": "Оновити {manager}",
+  "syspkgRefreshSuccess": "Метадані для {manager} оновлено.",
+  "syspkgRefreshSuccessElevated": "Метадані для {manager} оновлено з авторизацією через {method}.",
+  "syspkgRefreshFailed": "Не вдалося оновити метадані для {manager}.",
+  "syspkgScopeInstalled": "Встановлені",
+  "syspkgScopeAll": "Усі доступні",
+  "syspkgSearchAll": "Пошук серед усіх доступних пакунків",
+  "syspkgSearchAllPrompt": "Введіть ключове слово для пошуку серед усіх доступних пакунків.",
+  "syspkgInstalledBadge": "Встановлено"
 }

@@ -4830,4 +4830,43 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get appImageUpdateVerificationFailed =>
       'La mise à jour d\'UpgradeAll téléchargée a échoué à la vérification et n\'a pas été installée.';
+
+  @override
+  String get syspkgRefreshMetadata => 'Actualiser les dépôts';
+
+  @override
+  String syspkgRefreshConfirmTitle(String manager) {
+    return 'Actualiser $manager';
+  }
+
+  @override
+  String syspkgRefreshSuccess(String manager) {
+    return 'Les métadonnées de $manager ont été actualisées.';
+  }
+
+  @override
+  String syspkgRefreshSuccessElevated(String manager, String method) {
+    return 'Les métadonnées de $manager ont été actualisées avec autorisation via $method.';
+  }
+
+  @override
+  String syspkgRefreshFailed(String manager) {
+    return 'Échec de l\'actualisation des métadonnées de $manager.';
+  }
+
+  @override
+  String get syspkgScopeInstalled => 'Installés';
+
+  @override
+  String get syspkgScopeAll => 'Tous disponibles';
+
+  @override
+  String get syspkgSearchAll => 'Rechercher tous les paquets disponibles';
+
+  @override
+  String get syspkgSearchAllPrompt =>
+      'Saisissez un mot-clé pour rechercher tous les paquets disponibles.';
+
+  @override
+  String get syspkgInstalledBadge => 'Installé';
 }
