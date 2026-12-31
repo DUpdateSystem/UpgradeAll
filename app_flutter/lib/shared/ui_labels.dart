@@ -397,6 +397,9 @@ String appDiagnosticText(
     if (c.contains('network')) return l10n.diagPermissionNetwork;
     return l10n.diagPermissionGeneric;
   }
+  if (c == 'download.integrity_failed') {
+    return l10n.diagDownloadIntegrityFailed;
+  }
   if (c == 'startup.provider_cache_miss' ||
       message.toLowerCase().contains('cache-only miss')) {
     // Nothing cached yet because the app has not been checked online.

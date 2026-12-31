@@ -4596,4 +4596,8 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get remoteCancel => 'Abbrechen';
+
+  @override
+  String get diagDownloadIntegrityFailed =>
+      'Die heruntergeladene Datei hat die Integritätsprüfung nicht bestanden und wurde verworfen. Bitte erneut herunterladen.';
 }

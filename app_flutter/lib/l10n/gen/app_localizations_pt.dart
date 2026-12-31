@@ -4605,6 +4605,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get remoteCancel => 'Cancelar';
+
+  @override
+  String get diagDownloadIntegrityFailed =>
+      'O ficheiro transferido falhou a verificação de integridade e foi descartado. Tente transferir novamente.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -9195,4 +9199,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get remoteCancel => 'Cancelar';
+
+  @override
+  String get diagDownloadIntegrityFailed =>
+      'O arquivo baixado falhou na verificação de integridade e foi descartado. Tente baixar novamente.';
 }

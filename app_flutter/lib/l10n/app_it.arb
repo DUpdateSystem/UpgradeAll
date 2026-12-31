@@ -1239,5 +1239,6 @@
   "remoteRun": "Esegui sull'host remoto",
   "remoteResult": "Risultato",
   "remoteSave": "Salva",
-  "remoteCancel": "Annulla"
+  "remoteCancel": "Annulla",
+  "diagDownloadIntegrityFailed": "Il file scaricato non ha superato la verifica di integrità ed è stato eliminato. Riprova a scaricarlo."
 }

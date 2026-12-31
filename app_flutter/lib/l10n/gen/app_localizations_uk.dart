@@ -4644,4 +4644,8 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get remoteCancel => 'Скасувати';
+
+  @override
+  String get diagDownloadIntegrityFailed =>
+      'Завантажений файл не пройшов перевірку цілісності й був видалений. Спробуйте завантажити ще раз.';
 }

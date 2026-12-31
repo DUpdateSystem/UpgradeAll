@@ -4521,4 +4521,8 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get remoteCancel => 'ยกเลิก';
+
+  @override
+  String get diagDownloadIntegrityFailed =>
+      'ไฟล์ที่ดาวน์โหลดไม่ผ่านการตรวจสอบความสมบูรณ์และถูกลบออกแล้ว โปรดลองดาวน์โหลดอีกครั้ง';
 }

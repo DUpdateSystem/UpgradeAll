@@ -4560,4 +4560,8 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get remoteCancel => 'İptal';
+
+  @override
+  String get diagDownloadIntegrityFailed =>
+      'İndirilen dosya bütünlük doğrulamasından geçemedi ve silindi. Lütfen indirmeyi yeniden deneyin.';
 }

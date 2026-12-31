@@ -1239,5 +1239,6 @@
   "remoteRun": "Exécuter sur l'hôte distant",
   "remoteResult": "Résultat",
   "remoteSave": "Enregistrer",
-  "remoteCancel": "Annuler"
+  "remoteCancel": "Annuler",
+  "diagDownloadIntegrityFailed": "Le fichier téléchargé a échoué à la vérification d’intégrité et a été supprimé. Veuillez relancer le téléchargement."
 }

@@ -1239,5 +1239,6 @@
   "remoteRun": "在遠端主機上執行",
   "remoteResult": "結果",
   "remoteSave": "儲存",
-  "remoteCancel": "取消"
+  "remoteCancel": "取消",
+  "diagDownloadIntegrityFailed": "下載的檔案未通過完整性校驗，已自動清理。請重新下載。"
 }

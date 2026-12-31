@@ -1239,5 +1239,6 @@
   "remoteRun": "Ejecutar en el equipo remoto",
   "remoteResult": "Resultado",
   "remoteSave": "Guardar",
-  "remoteCancel": "Cancelar"
+  "remoteCancel": "Cancelar",
+  "diagDownloadIntegrityFailed": "El archivo descargado no superó la verificación de integridad y se descartó. Vuelve a intentar la descarga."
 }

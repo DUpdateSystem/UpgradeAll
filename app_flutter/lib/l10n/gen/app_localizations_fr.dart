@@ -4624,4 +4624,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get remoteCancel => 'Annuler';
+
+  @override
+  String get diagDownloadIntegrityFailed =>
+      'Le fichier téléchargé a échoué à la vérification d’intégrité et a été supprimé. Veuillez relancer le téléchargement.';
 }

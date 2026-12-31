@@ -4136,6 +4136,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get remoteCancel => '取消';
+
+  @override
+  String get diagDownloadIntegrityFailed => '下载的文件未通过完整性校验，已自动清理。请重新下载。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -8449,4 +8452,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get remoteCancel => '取消';
+
+  @override
+  String get diagDownloadIntegrityFailed => '下載的檔案未通過完整性校驗，已自動清理。請重新下載。';
 }

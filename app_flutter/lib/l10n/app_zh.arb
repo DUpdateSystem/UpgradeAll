@@ -1739,5 +1739,6 @@
   "remoteRun": "在远程主机上运行",
   "remoteResult": "结果",
   "remoteSave": "保存",
-  "remoteCancel": "取消"
+  "remoteCancel": "取消",
+  "diagDownloadIntegrityFailed": "下载的文件未通过完整性校验，已自动清理。请重新下载。"
 }

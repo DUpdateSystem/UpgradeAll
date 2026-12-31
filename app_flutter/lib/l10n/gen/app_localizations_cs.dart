@@ -4626,4 +4626,8 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get remoteCancel => 'Zrušit';
+
+  @override
+  String get diagDownloadIntegrityFailed =>
+      'Stažený soubor neprošel ověřením integrity a byl odstraněn. Zkuste stahování zopakovat.';
 }

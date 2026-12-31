@@ -1239,5 +1239,6 @@
   "remoteRun": "Auf Remote-Host ausführen",
   "remoteResult": "Ergebnis",
   "remoteSave": "Speichern",
-  "remoteCancel": "Abbrechen"
+  "remoteCancel": "Abbrechen",
+  "diagDownloadIntegrityFailed": "Die heruntergeladene Datei hat die Integritätsprüfung nicht bestanden und wurde verworfen. Bitte erneut herunterladen."
 }

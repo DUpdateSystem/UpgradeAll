@@ -1239,5 +1239,6 @@
   "remoteRun": "Spustit na vzdáleném hostiteli",
   "remoteResult": "Výsledek",
   "remoteSave": "Uložit",
-  "remoteCancel": "Zrušit"
+  "remoteCancel": "Zrušit",
+  "diagDownloadIntegrityFailed": "Stažený soubor neprošel ověřením integrity a byl odstraněn. Zkuste stahování zopakovat."
 }

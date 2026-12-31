@@ -1239,5 +1239,6 @@
   "remoteRun": "Jalankan di host jarak jauh",
   "remoteResult": "Hasil",
   "remoteSave": "Simpan",
-  "remoteCancel": "Batal"
+  "remoteCancel": "Batal",
+  "diagDownloadIntegrityFailed": "File yang diunduh gagal verifikasi integritas dan telah dihapus. Silakan coba unduh lagi."
 }
