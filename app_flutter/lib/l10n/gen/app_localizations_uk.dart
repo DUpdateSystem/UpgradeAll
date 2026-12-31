@@ -4890,6 +4890,66 @@ class AppLocalizationsUk extends AppLocalizations {
   String get syspkgInstalledBadge => 'Встановлено';
 
   @override
+  String get uninstallSelf => 'Видалити UpgradeAll';
+
+  @override
+  String get uninstallSelfSubtitle => 'Видаляє UpgradeAll із цього пристрою';
+
+  @override
+  String get uninstallSelfTitle => 'Видалити UpgradeAll?';
+
+  @override
+  String get uninstallSelfBody =>
+      'UpgradeAll буде видалено разом із ярликами в меню «Пуск» і на робочому столі. Ваші дані збережуться, якщо ви не вирішите їх видалити.';
+
+  @override
+  String get uninstallSelfDeleteData => 'Також видалити мої дані';
+
+  @override
+  String get uninstallSelfKeepDataHint =>
+      'Налаштування, відстежувані застосунки та завантажені файли';
+
+  @override
+  String get uninstallSelfAction => 'Видалити';
+
+  @override
+  String uninstallSelfFailed(String error) {
+    return 'Не вдалося видалити UpgradeAll: $error';
+  }
+
+  @override
+  String get windowsInstallTitle => 'Установити UpgradeAll?';
+
+  @override
+  String get windowsInstallBody =>
+      'UpgradeAll запущено не з папки, куди його було встановлено. Установити його для вашого облікового запису? Його буде встановлено у вашу особисту папку програм і додано до меню «Пуск», після чого він зможе оновлюватися сам. Права адміністратора не потрібні.';
+
+  @override
+  String get windowsInstallAction => 'Установити';
+
+  @override
+  String get windowsInstallNotNow => 'Не зараз';
+
+  @override
+  String get windowsInstallDontAskAgain => 'Більше не питати';
+
+  @override
+  String get windowsInstalling => 'Завантаження інсталятора UpgradeAll…';
+
+  @override
+  String windowsInstallFailed(String error) {
+    return 'Не вдалося встановити UpgradeAll: $error';
+  }
+
+  @override
+  String get windowsUpdatingRestart =>
+      'UpgradeAll зараз закриється та встановить оновлення. Після завершення оновлення він відкриється знову.';
+
+  @override
+  String get windowsUpdateVerificationFailed =>
+      'Завантажене оновлення UpgradeAll не пройшло перевірку й не було встановлено.';
+
+  @override
   String get discoverStoreEmpty => 'У цьому магазині поки немає застосунків.';
 
   @override

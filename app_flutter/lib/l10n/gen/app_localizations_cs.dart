@@ -4873,6 +4873,66 @@ class AppLocalizationsCs extends AppLocalizations {
   String get syspkgInstalledBadge => 'Nainstalováno';
 
   @override
+  String get uninstallSelf => 'Odinstalovat UpgradeAll';
+
+  @override
+  String get uninstallSelfSubtitle => 'Odebere UpgradeAll z tohoto zařízení';
+
+  @override
+  String get uninstallSelfTitle => 'Odinstalovat UpgradeAll?';
+
+  @override
+  String get uninstallSelfBody =>
+      'UpgradeAll bude odebrán spolu se zástupci v nabídce Start a na ploše. Vaše data zůstanou zachována, pokud je nevyberete ke smazání.';
+
+  @override
+  String get uninstallSelfDeleteData => 'Smazat také moje data';
+
+  @override
+  String get uninstallSelfKeepDataHint =>
+      'Nastavení, sledované aplikace a stažené soubory';
+
+  @override
+  String get uninstallSelfAction => 'Odinstalovat';
+
+  @override
+  String uninstallSelfFailed(String error) {
+    return 'UpgradeAll se nepodařilo odinstalovat: $error';
+  }
+
+  @override
+  String get windowsInstallTitle => 'Nainstalovat UpgradeAll?';
+
+  @override
+  String get windowsInstallBody =>
+      'UpgradeAll běží mimo umístění, kam byl nainstalován. Nainstalovat ho pro váš uživatelský účet? Bude nainstalován do vaší osobní složky programů, přidán do nabídky Start a poté se bude moci sám aktualizovat. Nejsou potřeba oprávnění správce.';
+
+  @override
+  String get windowsInstallAction => 'Nainstalovat';
+
+  @override
+  String get windowsInstallNotNow => 'Teď ne';
+
+  @override
+  String get windowsInstallDontAskAgain => 'Už se neptat';
+
+  @override
+  String get windowsInstalling => 'Stahuje se instalační program UpgradeAll…';
+
+  @override
+  String windowsInstallFailed(String error) {
+    return 'UpgradeAll se nepodařilo nainstalovat: $error';
+  }
+
+  @override
+  String get windowsUpdatingRestart =>
+      'UpgradeAll se nyní zavře a nainstaluje aktualizaci. Po dokončení se znovu otevře.';
+
+  @override
+  String get windowsUpdateVerificationFailed =>
+      'Stažená aktualizace UpgradeAll neprošla ověřením a nebyla nainstalována.';
+
+  @override
   String get discoverStoreEmpty =>
       'V tomto obchodě zatím nejsou žádné aplikace.';
 

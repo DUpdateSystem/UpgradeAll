@@ -34,6 +34,9 @@ class AppSettings extends ChangeNotifier {
   /// Linux AppImage: the user chose "Don't ask again" on the install prompt.
   bool appImageInstallPromptDismissed = false;
 
+  /// Windows: the user chose "Don't ask again" on the install prompt.
+  bool windowsInstallPromptDismissed = false;
+
   /// Saved Discover orders, keyed by list id (`groups`, `appStores`,
   /// `codeHosting`). Stored as comma-separated ids.
   final Map<String, List<String>> discoverOrders = <String, List<String>>{};
@@ -66,6 +69,8 @@ class AppSettings extends ChangeNotifier {
     libraryListWidth = _paneWidth(values['libraryListWidth']);
     appImageInstallPromptDismissed =
         values['appImageInstallPromptDismissed'] == true;
+    windowsInstallPromptDismissed =
+        values['windowsInstallPromptDismissed'] == true;
     discoverOrders.clear();
     for (final list in kDiscoverOrderLists) {
       final raw = values['$kDiscoverOrderPrefix$list'];
@@ -136,6 +141,13 @@ class AppSettings extends ChangeNotifier {
     if (appImageInstallPromptDismissed) return;
     appImageInstallPromptDismissed = true;
     unawaited(_save('appImageInstallPromptDismissed', true));
+    notifyListeners();
+  }
+
+  void dismissWindowsInstallPrompt() {
+    if (windowsInstallPromptDismissed) return;
+    windowsInstallPromptDismissed = true;
+    unawaited(_save('windowsInstallPromptDismissed', true));
     notifyListeners();
   }
 

@@ -15,6 +15,8 @@ void main() {
       final appearance = File('${temp.path}/config/appearance.json');
       LinuxGetterAdapter open() => LinuxGetterAdapter(
         directory: root,
+        // This test checks the bridge with an isolated library.
+        trackWindowsSelf: false,
         libraryPath:
             Platform.environment['UPA_BRIDGE'] ??
             File(

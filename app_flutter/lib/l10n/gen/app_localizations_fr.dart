@@ -4871,6 +4871,67 @@ class AppLocalizationsFr extends AppLocalizations {
   String get syspkgInstalledBadge => 'Installé';
 
   @override
+  String get uninstallSelf => 'Désinstaller UpgradeAll';
+
+  @override
+  String get uninstallSelfSubtitle => 'Supprime UpgradeAll de cet appareil';
+
+  @override
+  String get uninstallSelfTitle => 'Désinstaller UpgradeAll ?';
+
+  @override
+  String get uninstallSelfBody =>
+      'UpgradeAll sera supprimé, ainsi que ses raccourcis du menu Démarrer et du Bureau. Vos données sont conservées, sauf si vous choisissez de les supprimer.';
+
+  @override
+  String get uninstallSelfDeleteData => 'Supprimer aussi mes données';
+
+  @override
+  String get uninstallSelfKeepDataHint =>
+      'Paramètres, applications suivies et fichiers téléchargés';
+
+  @override
+  String get uninstallSelfAction => 'Désinstaller';
+
+  @override
+  String uninstallSelfFailed(String error) {
+    return 'Impossible de désinstaller UpgradeAll : $error';
+  }
+
+  @override
+  String get windowsInstallTitle => 'Installer UpgradeAll ?';
+
+  @override
+  String get windowsInstallBody =>
+      'Vous exécutez UpgradeAll en dehors de son emplacement d\'installation. L\'installer pour votre compte d\'utilisateur ? Il sera installé dans votre dossier de programmes personnel et ajouté au menu Démarrer, et pourra ensuite se mettre à jour tout seul. Aucun droit d\'administrateur n\'est nécessaire.';
+
+  @override
+  String get windowsInstallAction => 'Installer';
+
+  @override
+  String get windowsInstallNotNow => 'Pas maintenant';
+
+  @override
+  String get windowsInstallDontAskAgain => 'Ne plus demander';
+
+  @override
+  String get windowsInstalling =>
+      'Téléchargement du programme d\'installation d\'UpgradeAll…';
+
+  @override
+  String windowsInstallFailed(String error) {
+    return 'Impossible d\'installer UpgradeAll : $error';
+  }
+
+  @override
+  String get windowsUpdatingRestart =>
+      'UpgradeAll va se fermer et installer la mise à jour. Il se rouvrira une fois la mise à jour terminée.';
+
+  @override
+  String get windowsUpdateVerificationFailed =>
+      'La mise à jour d\'UpgradeAll téléchargée a échoué à la vérification et n\'a pas été installée.';
+
+  @override
   String get discoverStoreEmpty =>
       'Cette boutique ne contient pas encore d’applications.';
 

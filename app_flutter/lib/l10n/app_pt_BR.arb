@@ -1316,6 +1316,37 @@
   "syspkgSearchAll": "Buscar todos os pacotes disponíveis",
   "syspkgSearchAllPrompt": "Digite uma palavra-chave para buscar todos os pacotes disponíveis.",
   "syspkgInstalledBadge": "Instalado",
+  "uninstallSelf": "Desinstalar o UpgradeAll",
+  "uninstallSelfSubtitle": "Remove o UpgradeAll deste dispositivo",
+  "uninstallSelfTitle": "Desinstalar o UpgradeAll?",
+  "uninstallSelfBody": "O UpgradeAll será removido, junto com seus atalhos do menu Iniciar e da área de trabalho. Seus dados serão mantidos, a menos que você escolha excluí-los.",
+  "uninstallSelfDeleteData": "Excluir também meus dados",
+  "uninstallSelfKeepDataHint": "Configurações, apps monitorados e arquivos baixados",
+  "uninstallSelfAction": "Desinstalar",
+  "uninstallSelfFailed": "Não foi possível desinstalar o UpgradeAll: {error}",
+  "windowsInstallTitle": "Instalar o UpgradeAll?",
+  "windowsInstallBody": "Você está executando o UpgradeAll fora do local onde ele foi instalado. Instalar para sua conta de usuário? Ele será instalado na sua pasta pessoal de programas e adicionado ao menu Iniciar, e depois poderá se atualizar sozinho. Não são necessários direitos de administrador.",
+  "windowsInstallAction": "Instalar",
+  "windowsInstallNotNow": "Agora não",
+  "windowsInstallDontAskAgain": "Não perguntar novamente",
+  "windowsInstalling": "Baixando o instalador do UpgradeAll…",
+  "windowsInstallFailed": "Não foi possível instalar o UpgradeAll: {error}",
+  "windowsUpdatingRestart": "O UpgradeAll será fechado e instalará a atualização. Ele abrirá de novo quando a atualização terminar.",
+  "windowsUpdateVerificationFailed": "A atualização do UpgradeAll baixada falhou na verificação e não foi instalada.",
+  "@uninstallSelfFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@windowsInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "discoverStoreEmpty": "Esta loja ainda não tem aplicativos.",
   "discoverPatSet": "O PAT do {provider} está definido",
   "discoverRemovePatButton": "Remover PAT"

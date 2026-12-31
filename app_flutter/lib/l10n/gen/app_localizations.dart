@@ -7976,6 +7976,108 @@ abstract class AppLocalizations {
   /// **'Installed'**
   String get syspkgInstalledBadge;
 
+  /// No description provided for @uninstallSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Uninstall UpgradeAll'**
+  String get uninstallSelf;
+
+  /// No description provided for @uninstallSelfSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes UpgradeAll from this device'**
+  String get uninstallSelfSubtitle;
+
+  /// No description provided for @uninstallSelfTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Uninstall UpgradeAll?'**
+  String get uninstallSelfTitle;
+
+  /// No description provided for @uninstallSelfBody.
+  ///
+  /// In en, this message translates to:
+  /// **'UpgradeAll will be removed, along with its Start menu and desktop shortcuts. Your data is kept unless you choose to delete it.'**
+  String get uninstallSelfBody;
+
+  /// No description provided for @uninstallSelfDeleteData.
+  ///
+  /// In en, this message translates to:
+  /// **'Also delete my data'**
+  String get uninstallSelfDeleteData;
+
+  /// No description provided for @uninstallSelfKeepDataHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings, tracked apps and downloaded files'**
+  String get uninstallSelfKeepDataHint;
+
+  /// No description provided for @uninstallSelfAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Uninstall'**
+  String get uninstallSelfAction;
+
+  /// No description provided for @uninstallSelfFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t uninstall UpgradeAll: {error}'**
+  String uninstallSelfFailed(String error);
+
+  /// No description provided for @windowsInstallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Install UpgradeAll?'**
+  String get windowsInstallTitle;
+
+  /// No description provided for @windowsInstallBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re running UpgradeAll from outside its installed location. Install it for your user account? It will be installed in your personal programs folder and added to the Start menu, and it can then update itself. No administrator rights are needed.'**
+  String get windowsInstallBody;
+
+  /// No description provided for @windowsInstallAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get windowsInstallAction;
+
+  /// No description provided for @windowsInstallNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get windowsInstallNotNow;
+
+  /// No description provided for @windowsInstallDontAskAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t ask again'**
+  String get windowsInstallDontAskAgain;
+
+  /// No description provided for @windowsInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the UpgradeAll installer…'**
+  String get windowsInstalling;
+
+  /// No description provided for @windowsInstallFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t install UpgradeAll: {error}'**
+  String windowsInstallFailed(String error);
+
+  /// No description provided for @windowsUpdatingRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'UpgradeAll will now close and install the update. It opens again when the update is finished.'**
+  String get windowsUpdatingRestart;
+
+  /// No description provided for @windowsUpdateVerificationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded UpgradeAll update failed verification and was not installed.'**
+  String get windowsUpdateVerificationFailed;
+
   /// No description provided for @discoverStoreEmpty.
   ///
   /// In en, this message translates to:
