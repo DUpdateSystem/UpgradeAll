@@ -2700,6 +2700,8 @@ mod tests {
                 }],
                 android_apk_install: None,
                 magisk_module_install: None,
+                expected_sha256: None,
+                checksum_url: None,
                 lua_object: PackageVersionLuaObject {
                     object_id: "lua:generic/example".to_owned(),
                     dependency_digest: "sha256:test".to_owned(),
@@ -2757,6 +2759,8 @@ mod tests {
                 }],
                 android_apk_install: None,
                 magisk_module_install: None,
+                expected_sha256: None,
+                checksum_url: None,
                 lua_object: PackageVersionLuaObject {
                     object_id: "lua:generic/example".to_owned(),
                     dependency_digest: "sha256:test".to_owned(),
@@ -2818,6 +2822,8 @@ mod tests {
                 ],
                 android_apk_install: None,
                 magisk_module_install: None,
+                expected_sha256: None,
+                checksum_url: None,
                 lua_object: PackageVersionLuaObject {
                     object_id: "lua:android/org.fdroid.fdroid".to_owned(),
                     dependency_digest: "sha256:test".to_owned(),
