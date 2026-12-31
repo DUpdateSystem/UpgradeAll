@@ -1358,6 +1358,9 @@ class AppLocalizationsTa extends AppLocalizations {
       'உங்கள் மூலங்களிலிருந்து செயலிகளைத் தேடுங்கள்';
 
   @override
+  String get discoverCategoryCurated => 'தேர்ந்தெடுத்தவை';
+
+  @override
   String get discoverCategoryCoolapk => 'CoolApk';
 
   @override
