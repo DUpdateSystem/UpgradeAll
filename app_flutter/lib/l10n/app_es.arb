@@ -1346,5 +1346,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "uninstallSelfLinuxBody": "Se eliminarán UpgradeAll, su entrada de menú y su icono. Tus datos se conservarán a menos que elijas eliminarlos.",
+  "uninstallSelfMacBody": "UpgradeAll se moverá a la Papelera. Tus datos se conservarán a menos que elijas eliminarlos.",
+  "uninstallSelfAndroidBody": "Android te pedirá confirmación antes de desinstalar UpgradeAll.",
+  "uninstallSelfAndroidDataNote": "En la siguiente pantalla, Android te permite elegir si conservar los datos de UpgradeAll.",
+  "clearCache": "Borrar caché",
+  "clearCacheSubtitle": "Tamaño de la caché: {size}",
+  "clearCacheSubtitleUnknown": "Libera el espacio usado por archivos temporales",
+  "clearCacheDone": "Caché borrada. Tamaño de la caché: {size}",
+  "clearCacheFailed": "No se pudo borrar la caché: {error}"
 }

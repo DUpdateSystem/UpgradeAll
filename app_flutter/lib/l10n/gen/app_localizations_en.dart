@@ -4850,4 +4850,41 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get windowsUpdateVerificationFailed =>
       'The downloaded UpgradeAll update failed verification and was not installed.';
+
+  @override
+  String get uninstallSelfLinuxBody =>
+      'UpgradeAll and its menu entry and icon will be removed. Your data is kept unless you choose to delete it.';
+
+  @override
+  String get uninstallSelfMacBody =>
+      'UpgradeAll will be moved to the Trash. Your data is kept unless you choose to delete it.';
+
+  @override
+  String get uninstallSelfAndroidBody =>
+      'Android will ask you to confirm before UpgradeAll is uninstalled.';
+
+  @override
+  String get uninstallSelfAndroidDataNote =>
+      'On the next screen, Android lets you choose whether to keep UpgradeAll\'s data.';
+
+  @override
+  String get clearCache => 'Clear cache';
+
+  @override
+  String clearCacheSubtitle(String size) {
+    return 'Cache size: $size';
+  }
+
+  @override
+  String get clearCacheSubtitleUnknown => 'Frees space used by temporary files';
+
+  @override
+  String clearCacheDone(String size) {
+    return 'Cache cleared. Cache size: $size';
+  }
+
+  @override
+  String clearCacheFailed(String error) {
+    return 'Couldn\'t clear the cache: $error';
+  }
 }

@@ -1346,5 +1346,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "uninstallSelfLinuxBody": "UpgradeAll 及其選單項目和圖示將被移除。除非你選擇刪除，否則你的資料會保留。",
+  "uninstallSelfMacBody": "UpgradeAll 將被移到垃圾桶。除非你選擇刪除，否則你的資料會保留。",
+  "uninstallSelfAndroidBody": "Android 會請你確認後再解除安裝 UpgradeAll。",
+  "uninstallSelfAndroidDataNote": "在下一個畫面中，你可以選擇是否保留 UpgradeAll 的資料。",
+  "clearCache": "清除快取",
+  "clearCacheSubtitle": "快取大小：{size}",
+  "clearCacheSubtitleUnknown": "釋放暫存檔案佔用的空間",
+  "clearCacheDone": "快取已清除。快取大小：{size}",
+  "clearCacheFailed": "無法清除快取：{error}"
 }

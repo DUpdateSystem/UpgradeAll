@@ -4948,4 +4948,42 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get windowsUpdateVerificationFailed =>
       'Завантажене оновлення UpgradeAll не пройшло перевірку й не було встановлено.';
+
+  @override
+  String get uninstallSelfLinuxBody =>
+      'UpgradeAll, його пункт меню та піктограму буде видалено. Ваші дані збережуться, якщо ви не вирішите їх видалити.';
+
+  @override
+  String get uninstallSelfMacBody =>
+      'UpgradeAll буде переміщено в Кошик. Ваші дані збережуться, якщо ви не вирішите їх видалити.';
+
+  @override
+  String get uninstallSelfAndroidBody =>
+      'Android попросить підтвердити видалення UpgradeAll.';
+
+  @override
+  String get uninstallSelfAndroidDataNote =>
+      'На наступному екрані ви зможете вибрати, чи зберігати дані UpgradeAll.';
+
+  @override
+  String get clearCache => 'Очистити кеш';
+
+  @override
+  String clearCacheSubtitle(String size) {
+    return 'Розмір кешу: $size';
+  }
+
+  @override
+  String get clearCacheSubtitleUnknown =>
+      'Звільняє місце, зайняте тимчасовими файлами';
+
+  @override
+  String clearCacheDone(String size) {
+    return 'Кеш очищено. Розмір кешу: $size';
+  }
+
+  @override
+  String clearCacheFailed(String error) {
+    return 'Не вдалося очистити кеш: $error';
+  }
 }

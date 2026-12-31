@@ -15,8 +15,8 @@ import '../../getter_adapter.dart';
 import '../../l10n/app_locales.dart';
 import '../../linux/appimage_self_platform.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../maintenance/maintenance_platform.dart';
 import '../../shared/uninstall_dialog.dart';
-import '../../windows/windows_self_platform.dart';
 import '../../shared/page_layout.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
@@ -494,13 +494,19 @@ class _SettingsPageState extends State<SettingsPage> {
                 SectionHeader(l10n.settingsAbout),
                 GroupedCard(
                   children: <Widget>[
-                    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows)
-                      UninstallSettingsTile(
-                        backend: defaultUninstallBackend(),
-                        narrow: narrow,
-                      )
+                    ClearCacheSettingsTile(
+                      maintenance: defaultCacheMaintenance(services.getter),
+                      narrow: narrow,
+                    ),
+                    if (usesLinuxUninstallTile)
+                      AppImageUninstallTile(narrow: narrow)
                     else
-                      AppImageUninstallTile(narrow: narrow),
+                      UninstallSettingsTile(
+                        backend: defaultPlatformUninstallBackend(
+                          services.getter,
+                        ),
+                        narrow: narrow,
+                      ),
                     ListTile(
                       leading: narrow ? null : const Icon(Icons.info_outline),
                       title: Text(l10n.appTitle),

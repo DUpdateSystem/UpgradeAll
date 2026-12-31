@@ -175,6 +175,7 @@ class MainActivity : FlutterActivity() {
             }
         }
         bridgeHandler.register(messenger)
+        AppMaintenance(this).register(messenger)
         MethodChannel(messenger, "net.xzos.upgradeall/autogen_platform").setMethodCallHandler { call, result ->
             when (call.method) {
                 "listInstalledApps" -> getterBridgeExecutor.execute {
