@@ -38,6 +38,7 @@
 - [x] Keep one saved key under the same host owner through an online session and a disconnect. Retry once after 30 seconds, reread the edited address, resume without prompting and refresh the grant on the new stream.
 - [x] Group a paired device's verified manual addresses under one owner. Rotate on failed contact. Keep pending keys separate until authentication and retain a live stream when a duplicate key disappears.
 - [x] Reopen grouped addresses under one local host. Bound active owners and dials separately. Reach a migrated peer behind more refusals than owner slots. Retry after a shared pool slot becomes available without displacing an online peer.
+- [x] Move the fixed-snapshot retry queue and verified alias arbitration into Getter. Keep transport and pool adapters in the test host and preserve the existing loopback checks.
 - [ ] Default add starts real pairing. On failure to reach the peer, report the error and offer `--force` without saving. Retry known offline peers every 30 seconds while active. Use heartbeats on existing sessions, separate from reconciliation.
 - [ ] On a later peer connection, start pairing automatically and prompt for confirmation. Connect UPA scanning and the CLI review to the product transport. Do not trust an address or UUID.
 - [ ] Measure UI latency, traffic, recovery and stale data under real packet loss, separately and combined with delay and throttling.
