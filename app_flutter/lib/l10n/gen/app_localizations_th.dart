@@ -4527,6 +4527,69 @@ class AppLocalizationsTh extends AppLocalizations {
       'ไฟล์ที่ดาวน์โหลดไม่ผ่านการตรวจสอบความสมบูรณ์และถูกลบออกแล้ว โปรดลองดาวน์โหลดอีกครั้ง';
 
   @override
+  String get appImageInstallTitle => 'ติดตั้ง UpgradeAll หรือไม่';
+
+  @override
+  String get appImageInstallBody =>
+      'คุณกำลังเรียกใช้ UpgradeAll จากไฟล์ที่ดาวน์โหลดมาโดยตรง ต้องการติดตั้งสำหรับบัญชีผู้ใช้ของคุณหรือไม่ ไฟล์จะถูกคัดลอกไปยังโฟลเดอร์แอปส่วนตัวของคุณและเพิ่มลงในเมนูแอป จากนั้นจะอัปเดตตัวเองได้ ไฟล์ต้นฉบับจะยังอยู่ที่เดิม';
+
+  @override
+  String get appImageInstallAction => 'ติดตั้ง';
+
+  @override
+  String get appImageInstallNotNow => 'ไม่ใช่ตอนนี้';
+
+  @override
+  String get appImageInstallDontAskAgain => 'ไม่ต้องถามอีก';
+
+  @override
+  String get appImageInstalledTitle => 'ติดตั้ง UpgradeAll แล้ว';
+
+  @override
+  String get appImageInstalledBody =>
+      'คัดลอก UpgradeAll ไปยังโฟลเดอร์แอปส่วนตัวของคุณและเพิ่มลงในเมนูแอปแล้ว เปิดสำเนาที่ติดตั้งตอนนี้หรือไม่';
+
+  @override
+  String get appImageInstalledLaunch => 'เปิดสำเนาที่ติดตั้ง';
+
+  @override
+  String get appImageInstalledLater => 'ไม่ใช่ตอนนี้';
+
+  @override
+  String appImageInstallFailed(String error) {
+    return 'ติดตั้ง UpgradeAll ไม่สำเร็จ: $error';
+  }
+
+  @override
+  String get appImageUninstall => 'ลบสำเนาที่ติดตั้ง';
+
+  @override
+  String get appImageUninstallSubtitle =>
+      'ลบ AppImage ที่ติดตั้ง รายการในเมนูแอป และไอคอนของมัน';
+
+  @override
+  String get appImageUninstallBody =>
+      'การดำเนินการนี้จะลบ AppImage ที่ติดตั้ง รายการในเมนูแอป และไอคอนของมัน ไฟล์ที่คุณดาวน์โหลดไว้เดิมจะไม่ถูกลบ';
+
+  @override
+  String get appImageUninstallAction => 'ลบ';
+
+  @override
+  String get appImageUninstalled => 'ลบสำเนา UpgradeAll ที่ติดตั้งแล้ว';
+
+  @override
+  String get appImageUpdatedRestart =>
+      'อัปเดต UpgradeAll แล้ว เริ่มใหม่เพื่อใช้เวอร์ชันใหม่';
+
+  @override
+  String get appImageUpdateNotWritable =>
+      'มี UpgradeAll เวอร์ชันใหม่ แต่โฟลเดอร์ที่เก็บไฟล์เขียนไม่ได้ จึงไม่ได้แทนที่';
+
+  @override
+  String get appImageUpdateVerificationFailed =>
+      'อัปเดต UpgradeAll ที่ดาวน์โหลดไม่ผ่านการตรวจสอบ จึงไม่ได้ติดตั้ง';
+
+  @override
   String get discoverStoreEmpty => 'ร้านนี้ยังไม่มีแอป';
 
   @override

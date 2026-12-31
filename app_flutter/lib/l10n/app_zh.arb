@@ -1741,6 +1741,31 @@
   "remoteSave": "保存",
   "remoteCancel": "取消",
   "diagDownloadIntegrityFailed": "下载的文件未通过完整性校验，已自动清理。请重新下载。",
+  "appImageInstallTitle": "要安装 UpgradeAll 吗？",
+  "appImageInstallBody": "你正在直接运行下载的 UpgradeAll 文件。要为当前用户安装它吗？它会被复制到你的个人应用目录并加入应用菜单，之后还可以自行更新。原来的文件会留在原处。",
+  "appImageInstallAction": "安装",
+  "appImageInstallNotNow": "暂不安装",
+  "appImageInstallDontAskAgain": "不再询问",
+  "appImageInstalledTitle": "UpgradeAll 已安装",
+  "appImageInstalledBody": "UpgradeAll 已复制到你的个人应用目录，并加入了应用菜单。现在打开安装好的那一份吗？",
+  "appImageInstalledLaunch": "打开已安装的副本",
+  "appImageInstalledLater": "暂不",
+  "appImageInstallFailed": "无法安装 UpgradeAll：{error}",
+  "appImageUninstall": "移除已安装的副本",
+  "appImageUninstallSubtitle": "删除已安装的 AppImage、应用菜单项和图标",
+  "appImageUninstallBody": "这会删除已安装的 AppImage、它的应用菜单项和图标。你最初下载的文件不会被删除。",
+  "appImageUninstallAction": "移除",
+  "appImageUninstalled": "已移除安装的 UpgradeAll 副本",
+  "appImageUpdatedRestart": "UpgradeAll 已更新，重新启动后即可使用新版本。",
+  "appImageUpdateNotWritable": "UpgradeAll 有新版本，但所在文件夹不可写，因此没有替换。",
+  "appImageUpdateVerificationFailed": "下载的 UpgradeAll 更新未通过校验，没有安装。",
+  "@appImageInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "discoverStoreEmpty": "这个商店里还没有应用。",
   "discoverPatSet": "已设置 {provider} PAT",
   "discoverRemovePatButton": "移除 PAT"

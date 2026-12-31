@@ -1241,6 +1241,31 @@
   "remoteSave": "Uložit",
   "remoteCancel": "Zrušit",
   "diagDownloadIntegrityFailed": "Stažený soubor neprošel ověřením integrity a byl odstraněn. Zkuste stahování zopakovat.",
+  "appImageInstallTitle": "Nainstalovat UpgradeAll?",
+  "appImageInstallBody": "UpgradeAll běží přímo ze staženého souboru. Chcete ho nainstalovat pro svůj uživatelský účet? Zkopíruje se do vaší osobní složky aplikací, přidá se do nabídky aplikací a bude se moci sám aktualizovat. Původní soubor zůstane na svém místě.",
+  "appImageInstallAction": "Nainstalovat",
+  "appImageInstallNotNow": "Teď ne",
+  "appImageInstallDontAskAgain": "Znovu se neptat",
+  "appImageInstalledTitle": "UpgradeAll je nainstalován",
+  "appImageInstalledBody": "UpgradeAll byl zkopírován do vaší osobní složky aplikací a přidán do nabídky aplikací. Otevřít nyní nainstalovanou kopii?",
+  "appImageInstalledLaunch": "Otevřít nainstalovanou kopii",
+  "appImageInstalledLater": "Teď ne",
+  "appImageInstallFailed": "UpgradeAll se nepodařilo nainstalovat: {error}",
+  "appImageUninstall": "Odebrat nainstalovanou kopii",
+  "appImageUninstallSubtitle": "Odebere nainstalovaný AppImage, jeho položku v nabídce aplikací a ikonu",
+  "appImageUninstallBody": "Odebere nainstalovaný AppImage, jeho položku v nabídce aplikací a ikonu. Původně stažený soubor se nesmaže.",
+  "appImageUninstallAction": "Odebrat",
+  "appImageUninstalled": "Nainstalovaná kopie UpgradeAll byla odebrána",
+  "appImageUpdatedRestart": "UpgradeAll byl aktualizován. Novou verzi použijete po restartu.",
+  "appImageUpdateNotWritable": "Je dostupná nová verze UpgradeAll, ale složka, ve které se nachází, není zapisovatelná, takže nebyla nahrazena.",
+  "appImageUpdateVerificationFailed": "Stažená aktualizace UpgradeAll neprošla ověřením a nebyla nainstalována.",
+  "@appImageInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "discoverStoreEmpty": "V tomto obchodě zatím nejsou žádné aplikace.",
   "discoverPatSet": "PAT pro {provider} je nastaven",
   "discoverRemovePatButton": "Odebrat PAT"

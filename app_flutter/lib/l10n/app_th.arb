@@ -1241,6 +1241,31 @@
   "remoteSave": "บันทึก",
   "remoteCancel": "ยกเลิก",
   "diagDownloadIntegrityFailed": "ไฟล์ที่ดาวน์โหลดไม่ผ่านการตรวจสอบความสมบูรณ์และถูกลบออกแล้ว โปรดลองดาวน์โหลดอีกครั้ง",
+  "appImageInstallTitle": "ติดตั้ง UpgradeAll หรือไม่",
+  "appImageInstallBody": "คุณกำลังเรียกใช้ UpgradeAll จากไฟล์ที่ดาวน์โหลดมาโดยตรง ต้องการติดตั้งสำหรับบัญชีผู้ใช้ของคุณหรือไม่ ไฟล์จะถูกคัดลอกไปยังโฟลเดอร์แอปส่วนตัวของคุณและเพิ่มลงในเมนูแอป จากนั้นจะอัปเดตตัวเองได้ ไฟล์ต้นฉบับจะยังอยู่ที่เดิม",
+  "appImageInstallAction": "ติดตั้ง",
+  "appImageInstallNotNow": "ไม่ใช่ตอนนี้",
+  "appImageInstallDontAskAgain": "ไม่ต้องถามอีก",
+  "appImageInstalledTitle": "ติดตั้ง UpgradeAll แล้ว",
+  "appImageInstalledBody": "คัดลอก UpgradeAll ไปยังโฟลเดอร์แอปส่วนตัวของคุณและเพิ่มลงในเมนูแอปแล้ว เปิดสำเนาที่ติดตั้งตอนนี้หรือไม่",
+  "appImageInstalledLaunch": "เปิดสำเนาที่ติดตั้ง",
+  "appImageInstalledLater": "ไม่ใช่ตอนนี้",
+  "appImageInstallFailed": "ติดตั้ง UpgradeAll ไม่สำเร็จ: {error}",
+  "appImageUninstall": "ลบสำเนาที่ติดตั้ง",
+  "appImageUninstallSubtitle": "ลบ AppImage ที่ติดตั้ง รายการในเมนูแอป และไอคอนของมัน",
+  "appImageUninstallBody": "การดำเนินการนี้จะลบ AppImage ที่ติดตั้ง รายการในเมนูแอป และไอคอนของมัน ไฟล์ที่คุณดาวน์โหลดไว้เดิมจะไม่ถูกลบ",
+  "appImageUninstallAction": "ลบ",
+  "appImageUninstalled": "ลบสำเนา UpgradeAll ที่ติดตั้งแล้ว",
+  "appImageUpdatedRestart": "อัปเดต UpgradeAll แล้ว เริ่มใหม่เพื่อใช้เวอร์ชันใหม่",
+  "appImageUpdateNotWritable": "มี UpgradeAll เวอร์ชันใหม่ แต่โฟลเดอร์ที่เก็บไฟล์เขียนไม่ได้ จึงไม่ได้แทนที่",
+  "appImageUpdateVerificationFailed": "อัปเดต UpgradeAll ที่ดาวน์โหลดไม่ผ่านการตรวจสอบ จึงไม่ได้ติดตั้ง",
+  "@appImageInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "discoverStoreEmpty": "ร้านนี้ยังไม่มีแอป",
   "discoverPatSet": "ตั้งค่า PAT ของ {provider} แล้ว",
   "discoverRemovePatButton": "ลบ PAT"

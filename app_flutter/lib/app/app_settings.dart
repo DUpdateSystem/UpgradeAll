@@ -31,6 +31,9 @@ class AppSettings extends ChangeNotifier {
   /// User-dragged Library list pane width; null uses the default.
   double? libraryListWidth;
 
+  /// Linux AppImage: the user chose "Don't ask again" on the install prompt.
+  bool appImageInstallPromptDismissed = false;
+
   /// Saved Discover orders, keyed by list id (`groups`, `appStores`,
   /// `codeHosting`). Stored as comma-separated ids.
   final Map<String, List<String>> discoverOrders = <String, List<String>>{};
@@ -61,6 +64,8 @@ class AppSettings extends ChangeNotifier {
     localeOverride = parseLocalePreference(values['locale']);
     sidebarWidth = _paneWidth(values['sidebarWidth']);
     libraryListWidth = _paneWidth(values['libraryListWidth']);
+    appImageInstallPromptDismissed =
+        values['appImageInstallPromptDismissed'] == true;
     discoverOrders.clear();
     for (final list in kDiscoverOrderLists) {
       final raw = values['$kDiscoverOrderPrefix$list'];
@@ -124,6 +129,14 @@ class AppSettings extends ChangeNotifier {
       // Keep the in-memory selection if Android storage is unavailable.
       return;
     }
+  }
+
+  /// Remembers that the AppImage install prompt should not be shown again.
+  void dismissAppImageInstallPrompt() {
+    if (appImageInstallPromptDismissed) return;
+    appImageInstallPromptDismissed = true;
+    unawaited(_save('appImageInstallPromptDismissed', true));
+    notifyListeners();
   }
 
   void setThemeMode(ThemeMode mode) {

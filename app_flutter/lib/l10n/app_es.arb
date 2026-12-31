@@ -1241,6 +1241,31 @@
   "remoteSave": "Guardar",
   "remoteCancel": "Cancelar",
   "diagDownloadIntegrityFailed": "El archivo descargado no superó la verificación de integridad y se descartó. Vuelve a intentar la descarga.",
+  "appImageInstallTitle": "¿Instalar UpgradeAll?",
+  "appImageInstallBody": "Estás ejecutando UpgradeAll directamente desde el archivo descargado. ¿Quieres instalarlo para tu cuenta de usuario? Se copiará a tu carpeta personal de aplicaciones, se añadirá al menú de aplicaciones y podrá actualizarse solo. El archivo original se queda donde está.",
+  "appImageInstallAction": "Instalar",
+  "appImageInstallNotNow": "Ahora no",
+  "appImageInstallDontAskAgain": "No volver a preguntar",
+  "appImageInstalledTitle": "UpgradeAll está instalado",
+  "appImageInstalledBody": "UpgradeAll se copió a tu carpeta personal de aplicaciones y se añadió al menú de aplicaciones. ¿Abrir ahora la copia instalada?",
+  "appImageInstalledLaunch": "Abrir la copia instalada",
+  "appImageInstalledLater": "Ahora no",
+  "appImageInstallFailed": "No se pudo instalar UpgradeAll: {error}",
+  "appImageUninstall": "Quitar la copia instalada",
+  "appImageUninstallSubtitle": "Quita el AppImage instalado, su entrada del menú de aplicaciones y su icono",
+  "appImageUninstallBody": "Esto quita el AppImage instalado, su entrada del menú de aplicaciones y su icono. El archivo que descargaste originalmente no se borra.",
+  "appImageUninstallAction": "Quitar",
+  "appImageUninstalled": "Se quitó la copia instalada de UpgradeAll",
+  "appImageUpdatedRestart": "UpgradeAll se actualizó. Reinícialo para usar la nueva versión.",
+  "appImageUpdateNotWritable": "Hay una nueva versión de UpgradeAll, pero la carpeta donde está no permite escritura, así que no se reemplazó.",
+  "appImageUpdateVerificationFailed": "La actualización de UpgradeAll descargada no pasó la verificación y no se instaló.",
+  "@appImageInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "discoverStoreEmpty": "Esta tienda aún no tiene aplicaciones.",
   "discoverPatSet": "El PAT de {provider} está configurado",
   "discoverRemovePatButton": "Quitar PAT"
