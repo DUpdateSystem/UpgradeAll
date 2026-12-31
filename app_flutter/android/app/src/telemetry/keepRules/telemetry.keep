@@ -1,0 +1,2 @@
+# Loaded reflectively by TelemetryBridge only in builds that ship telemetry.
+-keep class net.xzos.upgradeall.telemetry.OptionalTelemetryInstaller { *; }

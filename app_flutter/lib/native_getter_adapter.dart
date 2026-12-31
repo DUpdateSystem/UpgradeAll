@@ -1,5 +1,6 @@
 // ignore_for_file: prefer_initializing_formals
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -8,6 +9,7 @@ import 'data/getter_rpc.dart';
 import 'data/task_install.dart';
 import 'data/source_remediation.dart';
 import 'getter_adapter.dart';
+import 'telemetry/error_telemetry.dart';
 
 int _nextJsonRpcId = 1;
 
@@ -92,6 +94,18 @@ abstract class NativeGetterAdapter
         'request': request,
       });
     } on PlatformException catch (error) {
+      unawaited(
+        ErrorTelemetry.instance.record(
+          error.message ?? 'Getter JSON-RPC bridge call failed',
+          error.stacktrace == null
+              ? null
+              : StackTrace.fromString(error.stacktrace!),
+          code: error.code,
+          detail: error.details?.toString(),
+          source: 'getter_rpc',
+          keys: <String, String>{'rpc_method': method},
+        ),
+      );
       throw GetterRpcException(
         code: -32603,
         message: error.message ?? 'Getter JSON-RPC bridge call failed',
@@ -120,6 +134,16 @@ abstract class NativeGetterAdapter
         final message = rawMessage is String
             ? rawMessage
             : 'Getter JSON-RPC error';
+        unawaited(
+          ErrorTelemetry.instance.record(
+            message,
+            null,
+            code: 'rpc.$code',
+            detail: error['data']?.toString(),
+            source: 'getter_rpc',
+            keys: <String, String>{'rpc_method': method},
+          ),
+        );
         throw GetterRpcException(
           code: code,
           message: message,
@@ -337,7 +361,9 @@ abstract class NativeGetterAdapter
         'include_self': false,
       },
     });
-    return GetterSnapshot.fromStartupJson(data);
+    final snapshot = GetterSnapshot.fromStartupJson(data);
+    reportSnapshotDiagnostics(snapshot);
+    return snapshot;
   }
 
   @override
@@ -357,7 +383,23 @@ abstract class NativeGetterAdapter
       'update_check_package_issue_action',
       payload: payload,
     );
-    return RuntimeUpdateCheckResult.fromJson(data);
+    final result = RuntimeUpdateCheckResult.fromJson(data);
+    for (final diagnostic in result.diagnostics) {
+      unawaited(
+        ErrorTelemetry.instance.record(
+          diagnostic.message,
+          null,
+          code: diagnostic.code,
+          detail: diagnostic.details ?? diagnostic.originalError,
+          source: 'update_check',
+          keys: <String, String>{
+            'package_id': packageId,
+            'repository_id': ?repositoryId,
+          },
+        ),
+      );
+    }
+    return result;
   }
 
   @override
@@ -487,10 +529,41 @@ abstract class NativeGetterAdapter
       }
       final envelope = _asMap(jsonDecode(response), 'getter bridge response');
       if (envelope['ok'] != true) {
-        throw GetterBridgeException(_errorFromEnvelope(envelope));
+        final bridgeError = _errorFromEnvelope(envelope);
+        unawaited(
+          ErrorTelemetry.instance.record(
+            bridgeError.message,
+            null,
+            code: bridgeError.code,
+            detail: bridgeError.detail,
+            source: 'getter_bridge',
+            keys: <String, String>{
+              'bridge_method': method,
+              if (arguments['operation'] is String)
+                'operation': arguments['operation']! as String,
+              if (arguments['package_id'] is String)
+                'package_id': arguments['package_id']! as String,
+              if (arguments['payload'] is Map &&
+                  (arguments['payload']! as Map)['package_id'] is String)
+                'package_id':
+                    (arguments['payload']! as Map)['package_id']! as String,
+            },
+          ),
+        );
+        throw GetterBridgeException(bridgeError);
       }
       return _asMap(envelope['data'], 'getter bridge data');
     } on PlatformException catch (error) {
+      unawaited(
+        ErrorTelemetry.instance.record(
+          error.message ?? 'Getter native bridge call failed',
+          null,
+          code: error.code,
+          detail: error.details?.toString(),
+          source: 'getter_bridge',
+          keys: <String, String>{'bridge_method': method},
+        ),
+      );
       throw GetterBridgeException(
         GetterError(
           code: error.code,
@@ -529,4 +602,33 @@ List<Object?> _asList(Object? value, String name) {
 String _asString(Object? value, String name) {
   if (value is String) return value;
   throw FormatException('$name should be a string');
+}
+
+/// Reports getter diagnostics carried by a successful startup snapshot.
+///
+/// Package evaluation failures (including Lua runtime and builtin/host
+/// failures) are returned as diagnostics instead of being thrown, so they
+/// would otherwise never reach telemetry.
+void reportSnapshotDiagnostics(GetterSnapshot snapshot) {
+  void report(GetterDiagnostic diagnostic, {String? packageId}) {
+    unawaited(
+      ErrorTelemetry.instance.record(
+        diagnostic.message,
+        null,
+        code: diagnostic.code,
+        detail: diagnostic.details,
+        source: 'getter_diagnostic',
+        keys: <String, String>{'package_id': ?packageId},
+      ),
+    );
+  }
+
+  for (final diagnostic in snapshot.diagnostics) {
+    report(diagnostic);
+  }
+  for (final app in snapshot.apps) {
+    for (final diagnostic in app.diagnostics) {
+      report(diagnostic, packageId: app.id);
+    }
+  }
 }
