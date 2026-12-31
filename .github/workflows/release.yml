@@ -337,9 +337,196 @@ jobs:
             dist/UpgradeAll-${{ matrix.arch }}.AppImage.sha256
           if-no-files-found: error
 
+  windows:
+    name: windows (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: windows-latest
+            rust_target: x86_64-pc-windows-msvc
+          - arch: arm64
+            runner: windows-11-arm
+            rust_target: aarch64-pc-windows-msvc
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: subosito/flutter-action@v2
+        if: matrix.arch == 'x86_64'
+        with:
+          flutter-version: 3.50.4
+          channel: stable
+          cache: true
+      - name: Install Flutter 3.50.4 on Windows ARM64
+        if: matrix.arch == 'arm64'
+        shell: pwsh
+        run: |
+          $flutterDir = Join-Path $env:RUNNER_TEMP 'flutter'
+          git clone --depth 1 --branch 3.50.4 https://github.com/flutter/flutter.git $flutterDir
+          "$flutterDir\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & "$flutterDir\bin\flutter.bat" --disable-analytics
+          & "$flutterDir\bin\flutter.bat" --version
+          & "$flutterDir\bin\flutter.bat" precache --windows
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_target }}
+      - name: Ensure Inno Setup 6 is installed
+        shell: pwsh
+        run: |
+          $iscc = Get-Command iscc.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source -First 1
+          if (-not $iscc) {
+            foreach ($p in @(
+              "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+              "${env:ProgramFiles}\Inno Setup 6\ISCC.exe"
+            )) {
+              if (Test-Path $p) { $iscc = $p; break }
+            }
+          }
+          if (-not $iscc) {
+            choco install -y innosetup --no-progress
+          }
+      - name: Build getter bridge (api_proxy.dll) with visible Cargo output
+        shell: pwsh
+        env:
+          UPA_RUST_TARGET: ${{ matrix.rust_target }}
+        run: |
+          $arch = if ('${{ matrix.rust_target }}' -like 'aarch64-*') { 'arm64' } else { 'x64' }
+          $env:VSCMD_ARG_TGT_ARCH = $arch
+          cargo build --locked --release --target '${{ matrix.rust_target }}' --manifest-path core-getter/src/main/rust/api_proxy/Cargo.toml --target-dir "app_flutter/build/windows/$(if ('${{ matrix.arch }}' -eq 'arm64') { 'arm64' } else { 'x64' })/cargo"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem -Recurse -Filter api_proxy.dll app_flutter/build/windows | Select-Object FullName, Length | Format-List Name, Length
+      - name: Build Windows release bundle
+        working-directory: app_flutter
+        env:
+          UPA_RUST_TARGET: ${{ matrix.rust_target }}
+        run: flutter build windows --release
+      - name: Package Windows installer (.exe)
+        shell: pwsh
+        run: pwsh -NoProfile -File tools/package-windows.ps1 -Arch ${{ matrix.arch }}
+      - name: Smoke test Windows installer and packaged FFI bridge
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $arch = '${{ matrix.arch }}'
+          $exe = Join-Path $PWD "dist\UpgradeAll-windows-$arch.exe"
+          $shaFile = "$exe.sha256"
+          $expected = ((Get-Content $shaFile -Raw).Trim() -split '\s+')[0].ToLowerInvariant()
+          $actual = (Get-FileHash -Path $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) {
+            throw "SHA-256 mismatch for ${exe}: expected $expected, got $actual"
+          }
+          $installDir = Join-Path $env:RUNNER_TEMP "upa-win-install-$arch"
+          if (Test-Path $installDir) { Remove-Item -Recurse -Force $installDir }
+          $proc = Start-Process -Wait -PassThru -FilePath $exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=$installDir"
+          if ($proc.ExitCode -ne 0) {
+            throw "Silent install failed with exit code $($proc.ExitCode)"
+          }
+          $installedExe = Join-Path $installDir 'upgradeall.exe'
+          $installedDll = Join-Path $installDir 'api_proxy.dll'
+          if (-not (Test-Path $installedExe) -or -not (Test-Path $installedDll)) {
+            throw "Installed bundle missing upgradeall.exe or api_proxy.dll in $installDir"
+          }
+          Push-Location app_flutter
+          try {
+            $env:UPA_BRIDGE = $installedDll
+            flutter test --no-pub dev_test/linux_getter_adapter_test.dart
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            Pop-Location
+          }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: UpgradeAll-windows-${{ matrix.arch }}
+          path: |
+            dist/UpgradeAll-windows-${{ matrix.arch }}.exe
+            dist/UpgradeAll-windows-${{ matrix.arch }}.exe.sha256
+          if-no-files-found: error
+
+  macos:
+    name: macos (${{ matrix.arch }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            rust_target: aarch64-apple-darwin
+          - arch: x86_64
+            rust_target: x86_64-apple-darwin
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Install Linux cross-packaging dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y file llvm xz-utils python3 curl
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.4
+          channel: stable
+          cache: true
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_target }}
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: '0.15.2'
+      - name: Install pinned cargo-zigbuild for Darwin cross-packaging
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive=cargo-zigbuild-x86_64-unknown-linux-gnu.tar.xz
+          curl -fsSLo "$RUNNER_TEMP/$archive" "https://github.com/rust-cross/cargo-zigbuild/releases/download/v0.25.1/$archive"
+          echo "58b40e7992d49d967f0f024577d608524ef10dc125ea6edc5aa9ab5828c80ecd  $RUNNER_TEMP/$archive" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/cargo-zigbuild"
+          tar -xJf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/cargo-zigbuild"
+          mkdir -p "$HOME/.cargo/bin"
+          install -m 0755 "$(find "$RUNNER_TEMP/cargo-zigbuild" -type f -name cargo-zigbuild | head -n 1)" "$HOME/.cargo/bin/cargo-zigbuild"
+          cargo-zigbuild --version
+          zig version
+      - name: Build Flutter Web UI for macOS bundle
+        run: node tools/package_web_ui.mjs
+      - name: Cross-package macOS application bundle on Linux
+        env:
+          MACOS_ARCH: ${{ matrix.arch }}
+        run: tools/package-macos.sh
+      - name: Verify macOS archive structure and Mach-O binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          arch='${{ matrix.arch }}'
+          cd dist
+          sha256sum -c "UpgradeAll-macos-$arch.tar.xz.sha256"
+          verify_dir="$RUNNER_TEMP/macos-verify-$arch"
+          rm -rf "$verify_dir" && mkdir -p "$verify_dir"
+          tar -xJf "UpgradeAll-macos-$arch.tar.xz" -C "$verify_dir"
+          app="$verify_dir/UpgradeAll.app"
+          test -s "$app/Contents/Info.plist"
+          test -x "$app/Contents/MacOS/UpgradeAll"
+          test -x "$app/Contents/MacOS/getter-cli"
+          test -s "$app/Contents/Resources/AppIcon.icns"
+          test -s "$app/Contents/Resources/webui/index.html"
+          file_out=$(file "$app/Contents/MacOS/getter-cli"); echo "$file_out"; [[ "$file_out" == *"Mach-O 64-bit"* && "$file_out" == *"$arch"* ]]
+          llvm-objdump --macho --private-headers "$app/Contents/MacOS/getter-cli" | grep -q "LC_CODE_SIGNATURE"
+          echo "::notice::macOS $arch was cross-packaged on Linux (no macOS runner) and structurally verified."
+      - uses: actions/upload-artifact@v7
+        with:
+          name: UpgradeAll-macos-${{ matrix.arch }}
+          path: |
+            dist/UpgradeAll-macos-${{ matrix.arch }}.tar.xz
+            dist/UpgradeAll-macos-${{ matrix.arch }}.tar.xz.sha256
+          if-no-files-found: error
+
   distribute-telegram:
     name: Distribute Release to Telegram
-    needs: [build, appimage]
+    needs: [build, appimage, windows, macos]
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
     runs-on: ubuntu-latest
     steps:
@@ -364,6 +551,26 @@ jobs:
         with:
           name: UpgradeAll-aarch64
           path: dist
+      - name: Download Windows x86_64 installer
+        uses: actions/download-artifact@v6
+        with:
+          name: UpgradeAll-windows-x86_64
+          path: dist
+      - name: Download Windows arm64 installer
+        uses: actions/download-artifact@v6
+        with:
+          name: UpgradeAll-windows-arm64
+          path: dist
+      - name: Download macOS arm64 bundle
+        uses: actions/download-artifact@v6
+        with:
+          name: UpgradeAll-macos-arm64
+          path: dist
+      - name: Download macOS x86_64 bundle
+        uses: actions/download-artifact@v6
+        with:
+          name: UpgradeAll-macos-x86_64
+          path: dist
       - name: Verify downloaded release artifacts
         shell: bash
         env:
@@ -374,9 +581,8 @@ jobs:
           : "$RELEASE_APK" "$DEBUG_APK"
           cd dist
           RELEASE_PREFIX="${RELEASE_APK%-universal.apk}"
-          # 4 release APKs + debug APK + 2 AppImages + 2 checksums = 9 files,
-          # within Telegram's 10-item media group limit.
-          files=(
+          # Group 1: 4 release APKs + 2 Linux AppImages + 2 checksums + debug APK = 9 files (<= 10).
+          files_primary=(
             "$RELEASE_PREFIX-arm64-v8a.apk"
             "$RELEASE_PREFIX-armeabi-v7a.apk"
             "$RELEASE_PREFIX-x86_64.apk"
@@ -385,23 +591,49 @@ jobs:
             UpgradeAll-x86_64.AppImage.sha256
             UpgradeAll-aarch64.AppImage
             UpgradeAll-aarch64.AppImage.sha256
-            # Upload the largest file last to reduce how long uploaded parts wait
-            # before Telegram sends the group.
             "$DEBUG_APK"
           )
-          list=""
-          for file in "${files[@]}"; do
+          # Group 2: Windows x86_64/arm64 installers + macOS arm64/x86_64 bundles + checksums = 8 files (<= 10).
+          files_desktop=(
+            UpgradeAll-windows-x86_64.exe
+            UpgradeAll-windows-x86_64.exe.sha256
+            UpgradeAll-windows-arm64.exe
+            UpgradeAll-windows-arm64.exe.sha256
+            UpgradeAll-macos-arm64.tar.xz
+            UpgradeAll-macos-arm64.tar.xz.sha256
+            UpgradeAll-macos-x86_64.tar.xz
+            UpgradeAll-macos-x86_64.tar.xz.sha256
+          )
+          list_primary=""
+          for file in "${files_primary[@]}"; do
             if [[ ! -s "$file" ]]; then
               echo "::error::Missing or empty release artifact: dist/$file"
               exit 1
             fi
-            list+="/github/workspace/dist/$file"$'\n'
+            list_primary+="/github/workspace/dist/$file"$'\n'
           done
-          sha256sum -c UpgradeAll-x86_64.AppImage.sha256 UpgradeAll-aarch64.AppImage.sha256
-          ls -l "${files[@]}"
+          list_desktop=""
+          for file in "${files_desktop[@]}"; do
+            if [[ ! -s "$file" ]]; then
+              echo "::error::Missing or empty release artifact: dist/$file"
+              exit 1
+            fi
+            list_desktop+="/github/workspace/dist/$file"$'\n'
+          done
+          sha256sum -c \
+            UpgradeAll-x86_64.AppImage.sha256 \
+            UpgradeAll-aarch64.AppImage.sha256 \
+            UpgradeAll-windows-x86_64.exe.sha256 \
+            UpgradeAll-windows-arm64.exe.sha256 \
+            UpgradeAll-macos-arm64.tar.xz.sha256 \
+            UpgradeAll-macos-x86_64.tar.xz.sha256
+          ls -lh "${files_primary[@]}" "${files_desktop[@]}"
           {
             echo 'TELEGRAM_FILES<<EOF'
-            printf '%s' "$list"
+            printf '%s' "$list_primary"
+            echo 'EOF'
+            echo 'TELEGRAM_DESKTOP_FILES<<EOF'
+            printf '%s' "$list_desktop"
             echo 'EOF'
           } >> "$GITHUB_ENV"
       - name: Generate Commit Message
@@ -420,8 +652,11 @@ jobs:
             printf 'See commit detail [Here](%s)\n' "$COMMIT_URL"
             printf 'Flutter snapshot APKs (release arm64-v8a, armeabi-v7a, x86_64 and universal, plus debug) and Linux AppImages (x86_64 and aarch64) are attached\n'
             echo 'TELEGRAM_MESSAGE_EOF'
+            echo 'TELEGRAM_DESKTOP_MESSAGE<<TELEGRAM_DESKTOP_MESSAGE_EOF'
+            printf 'Windows installers (x86_64 and arm64 .exe) and macOS bundles (arm64 and x86_64 .tar.xz) for commit %s\n' "$VERSION"
+            echo 'TELEGRAM_DESKTOP_MESSAGE_EOF'
           } >> "$GITHUB_ENV"
-      - name: Send commit to Telegram
+      - name: Send Android and Linux artifacts to Telegram
         id: telegram
         continue-on-error: true
         uses: xz-dev/TelegramFileUploader@v1
@@ -433,14 +668,28 @@ jobs:
           to-who: ${{ secrets.TELEGRAM_TO }}
           message: ${{ env.TELEGRAM_MESSAGE }}
           files: ${{ env.TELEGRAM_FILES }}
+      - name: Send Windows and macOS artifacts to Telegram
+        id: telegram-desktop
+        continue-on-error: true
+        uses: xz-dev/TelegramFileUploader@v1
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        with:
+          to-who: ${{ secrets.TELEGRAM_TO }}
+          message: ${{ env.TELEGRAM_DESKTOP_MESSAGE }}
+          files: ${{ env.TELEGRAM_DESKTOP_FILES }}
       - name: Report Telegram distribution result
         shell: bash
         env:
           OUTCOME: ${{ steps.telegram.outcome }}
           MESSAGE_URLS: ${{ steps.telegram.outputs.message_urls }}
+          DESKTOP_OUTCOME: ${{ steps.telegram-desktop.outcome }}
+          DESKTOP_MESSAGE_URLS: ${{ steps.telegram-desktop.outputs.message_urls }}
         run: |
           set -euo pipefail
-          if [[ "$OUTCOME" != success || -z "$MESSAGE_URLS" ]]; then
+          if [[ "$OUTCOME" != success || -z "$MESSAGE_URLS" || "$DESKTOP_OUTCOME" != success || -z "$DESKTOP_MESSAGE_URLS" ]]; then
             echo '::error::Telegram distribution did not complete successfully'
             exit 1
           fi
@@ -448,4 +697,6 @@ jobs:
             echo '### Telegram release'
             IFS=',' read -ra urls <<< "$MESSAGE_URLS"
             for url in "${urls[@]}"; do echo "- $url"; done
+            IFS=',' read -ra durls <<< "$DESKTOP_MESSAGE_URLS"
+            for url in "${durls[@]}"; do echo "- $url"; done
           } >> "$GITHUB_STEP_SUMMARY"

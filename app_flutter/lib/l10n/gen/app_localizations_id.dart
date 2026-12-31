@@ -4364,6 +4364,24 @@ class AppLocalizationsId extends AppLocalizations {
   String get telegramUnsavedDiscardAndExit => 'Discard and exit';
 
   @override
+  String sourcesPlatformGroup(String platform, int count) {
+    return 'Sumber untuk $platform ($count)';
+  }
+
+  @override
+  String get sourcesAllPlatforms => 'Sumber perangkat lunak';
+
+  @override
+  String get sourcesOtherPlatformRepositories =>
+      'Repositori untuk platform lain';
+
+  @override
+  String get discoverPlatformFilter => 'Filter menurut platform';
+
+  @override
+  String get discoverAllPlatforms => 'Semua platform';
+
+  @override
   String get diagDownloadIntegrityFailed =>
       'File yang diunduh gagal verifikasi integritas dan telah dihapus. Silakan coba unduh lagi.';
 }

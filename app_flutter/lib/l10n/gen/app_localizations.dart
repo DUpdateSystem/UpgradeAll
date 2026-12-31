@@ -7190,6 +7190,36 @@ abstract class AppLocalizations {
   /// **'Discard and exit'**
   String get telegramUnsavedDiscardAndExit;
 
+  /// No description provided for @sourcesPlatformGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'{platform} sources ({count})'**
+  String sourcesPlatformGroup(String platform, int count);
+
+  /// No description provided for @sourcesAllPlatforms.
+  ///
+  /// In en, this message translates to:
+  /// **'Software sources'**
+  String get sourcesAllPlatforms;
+
+  /// No description provided for @sourcesOtherPlatformRepositories.
+  ///
+  /// In en, this message translates to:
+  /// **'Repositories for other platforms'**
+  String get sourcesOtherPlatformRepositories;
+
+  /// No description provided for @discoverPlatformFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by platform'**
+  String get discoverPlatformFilter;
+
+  /// No description provided for @discoverAllPlatforms.
+  ///
+  /// In en, this message translates to:
+  /// **'All platforms'**
+  String get discoverAllPlatforms;
+
   /// Shown when a downloaded file fails checksum, size, or format integrity verification.
   ///
   /// In en, this message translates to:

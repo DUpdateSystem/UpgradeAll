@@ -4404,6 +4404,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get telegramUnsavedDiscardAndExit => 'Descartar y salir';
 
   @override
+  String sourcesPlatformGroup(String platform, int count) {
+    return 'Fuentes para $platform ($count)';
+  }
+
+  @override
+  String get sourcesAllPlatforms => 'Fuentes de software';
+
+  @override
+  String get sourcesOtherPlatformRepositories =>
+      'Repositorios para otras plataformas';
+
+  @override
+  String get discoverPlatformFilter => 'Filtrar por plataforma';
+
+  @override
+  String get discoverAllPlatforms => 'Todas las plataformas';
+
+  @override
   String get diagDownloadIntegrityFailed =>
       'El archivo descargado no superó la verificación de integridad y se descartó. Vuelve a intentar la descarga.';
 }

@@ -3934,6 +3934,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get telegramUnsavedDiscardAndExit => '不保存退出';
 
   @override
+  String sourcesPlatformGroup(String platform, int count) {
+    return '$platform 软件源（$count）';
+  }
+
+  @override
+  String get sourcesAllPlatforms => '软件源';
+
+  @override
+  String get sourcesOtherPlatformRepositories => '其他平台的仓库';
+
+  @override
+  String get discoverPlatformFilter => '按平台筛选';
+
+  @override
+  String get discoverAllPlatforms => '所有平台';
+
+  @override
   String get diagDownloadIntegrityFailed => '下载的文件未通过完整性校验，已自动清理。请重新下载。';
 }
 
@@ -8044,6 +8061,23 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get telegramUnsavedDiscardAndExit => '放棄並離開';
+
+  @override
+  String sourcesPlatformGroup(String platform, int count) {
+    return '$platform 軟體來源（$count）';
+  }
+
+  @override
+  String get sourcesAllPlatforms => '軟體來源';
+
+  @override
+  String get sourcesOtherPlatformRepositories => '其他平台的儲存庫';
+
+  @override
+  String get discoverPlatformFilter => '依平台篩選';
+
+  @override
+  String get discoverAllPlatforms => '所有平台';
 
   @override
   String get diagDownloadIntegrityFailed => '下載的檔案未通過完整性校驗，已自動清理。請重新下載。';

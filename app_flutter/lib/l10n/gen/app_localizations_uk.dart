@@ -4435,6 +4435,24 @@ class AppLocalizationsUk extends AppLocalizations {
   String get telegramUnsavedDiscardAndExit => 'Discard and exit';
 
   @override
+  String sourcesPlatformGroup(String platform, int count) {
+    return 'Джерела для $platform ($count)';
+  }
+
+  @override
+  String get sourcesAllPlatforms => 'Джерела програм';
+
+  @override
+  String get sourcesOtherPlatformRepositories =>
+      'Репозиторії для інших платформ';
+
+  @override
+  String get discoverPlatformFilter => 'Фільтрувати за платформою';
+
+  @override
+  String get discoverAllPlatforms => 'Усі платформи';
+
+  @override
   String get diagDownloadIntegrityFailed =>
       'Завантажений файл не пройшов перевірку цілісності й був видалений. Спробуйте завантажити ще раз.';
 }

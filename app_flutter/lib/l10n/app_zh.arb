@@ -1678,5 +1678,10 @@
   "telegramUnsavedChangesBody": "表单中还有未保存的输入内容，确定不保存直接退出吗？",
   "telegramUnsavedKeepEditing": "继续编辑",
   "telegramUnsavedDiscardAndExit": "不保存退出",
+  "sourcesPlatformGroup": "{platform} 软件源（{count}）",
+  "sourcesAllPlatforms": "软件源",
+  "sourcesOtherPlatformRepositories": "其他平台的仓库",
+  "discoverPlatformFilter": "按平台筛选",
+  "discoverAllPlatforms": "所有平台",
   "diagDownloadIntegrityFailed": "下载的文件未通过完整性校验，已自动清理。请重新下载。"
 }

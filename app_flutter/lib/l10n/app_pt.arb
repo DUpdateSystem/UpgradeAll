@@ -1178,5 +1178,10 @@
   "autogenGitRemoteUrlHelp": "Suporta https://, http://, git://, ssh:// e git@host:owner/repo.git",
   "autogenGitSourceIdOptional": "ID da fonte para associar a chave SSH (opcional)",
   "autogenGitIsolatedSshKeys": "Utilizar apenas chaves SSH isoladas para esta fonte",
+  "sourcesPlatformGroup": "Fontes para {platform} ({count})",
+  "sourcesAllPlatforms": "Fontes de software",
+  "sourcesOtherPlatformRepositories": "Repositórios para outras plataformas",
+  "discoverPlatformFilter": "Filtrar por plataforma",
+  "discoverAllPlatforms": "Todas as plataformas",
   "diagDownloadIntegrityFailed": "O ficheiro transferido falhou a verificação de integridade e foi descartado. Tente transferir novamente."
 }

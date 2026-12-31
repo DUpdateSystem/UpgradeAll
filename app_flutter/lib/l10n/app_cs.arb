@@ -1178,5 +1178,10 @@
   "autogenGitRemoteUrlHelp": "Podporuje https://, http://, git://, ssh:// a git@host:owner/repo.git",
   "autogenGitSourceIdOptional": "ID zdroje pro přiřazení klíče SSH (volitelné)",
   "autogenGitIsolatedSshKeys": "Pro tento zdroj používat pouze izolované klíče SSH",
+  "sourcesPlatformGroup": "Zdroje pro {platform} ({count})",
+  "sourcesAllPlatforms": "Softwarové zdroje",
+  "sourcesOtherPlatformRepositories": "Repozitáře pro jiné platformy",
+  "discoverPlatformFilter": "Filtrovat podle platformy",
+  "discoverAllPlatforms": "Všechny platformy",
   "diagDownloadIntegrityFailed": "Stažený soubor neprošel ověřením integrity a byl odstraněn. Zkuste stahování zopakovat."
 }
