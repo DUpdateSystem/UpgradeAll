@@ -6,6 +6,7 @@ Checks for every lib/l10n/app_<locale>.arb:
   * @@locale equals the locale in the file name
   * exactly the same message keys as app_en.arb
   * every {placeholder} and ICU plural/select argument and selector matches English
+    (cs, ru and uk may add the CLDR plural categories one/few/many)
   * balanced braces, no empty values (unless English is empty/whitespace)
   * leading/trailing whitespace kept as in English
   * product name UpgradeAll kept
@@ -84,6 +85,35 @@ def icu_signature(s):
     return sorted(sig)
 
 
+# Slavic languages need CLDR categories that English does not use.
+EXTRA_PLURAL_CATEGORIES = {
+    'cs': {'=one', '=few', '=many'},
+    'ru': {'=one', '=few', '=many'},
+    'uk': {'=one', '=few', '=many'},
+}
+
+
+def icu_compatible(src, v, loc):
+    """Same placeholders and plural/select arguments as English.
+
+    Every selector used by English must be kept. Czech, Russian and Ukrainian
+    may additionally use the CLDR categories one/few/many.
+    """
+    a = icu_signature(src)
+    b = icu_signature(v)
+    if a == b:
+        return True
+    extra = EXTRA_PLURAL_CATEGORIES.get(loc)
+    if not extra:
+        return False
+    if any(x.startswith('BAD') or x == 'UNCLOSED' for x in b):
+        return False
+    sa, sb = set(a), set(b)
+    if not sa <= sb:
+        return False
+    return (sb - sa) <= extra
+
+
 def placeholders(s):
     """Argument names used by a message, including plural/select arguments."""
     return sorted(set(re.findall(r'\{\s*([A-Za-z_]\w*)\s*[,}]', s)))
@@ -136,7 +166,7 @@ def main():
                 if placeholders(src) != placeholders(v):
                     errors.append(f'{loc}.{k}: placeholder mismatch: {src!r} -> {v!r}')
                     problems += 1
-            elif icu_signature(src) != icu_signature(v):
+            elif not icu_compatible(src, v, loc):
                 errors.append(f'{loc}.{k}: placeholder/ICU mismatch: {src!r} -> {v!r}')
                 problems += 1
             # Chinese typography drops the ASCII spaces around inserted fragments.

@@ -131,7 +131,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get sectionAvailable => 'கிடைக்கும் புதுப்பிப்புகள்';
 
   @override
-  String get sectionPinned => 'பொருத்தப்பட்டது';
+  String get sectionPinned => 'பின் செய்யப்பட்டவை';
 
   @override
   String get sectionAttention => 'கவனிக்க வேண்டியவை';
@@ -315,7 +315,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get pinVersion => 'பின் பதிப்பு';
 
   @override
-  String get unpinVersion => 'பின் திறக்கவும்';
+  String get unpinVersion => 'பின் நீக்கவும்';
 
   @override
   String get pinDialogTitle => 'ஒரு பதிப்புக்கு பின் செய்யவும்';
@@ -353,10 +353,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get cancel => 'ரத்து செய்யவும்';
 
   @override
-  String get pause => 'இடைவேளை';
+  String get pause => 'இடைநிறுத்து';
 
   @override
-  String get resume => 'சுயவிவரம்';
+  String get resume => 'தொடரவும்';
 
   @override
   String get retry => 'மீண்டும் முயற்சி';
@@ -674,16 +674,16 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get configMirrors => 'கண்ணாடிகளை பதிவிறக்கம் செய்யவும்';
+  String get configMirrors => 'பதிவிறக்க மிரர்கள்';
 
   @override
-  String get configAddMirror => 'கண்ணாடி URL சேர்க்கவும்';
+  String get configAddMirror => 'மிரர் URL சேர்க்கவும்';
 
   @override
-  String get configProxySection => 'பிரதிநிதி';
+  String get configProxySection => 'ப்ராக்ஸி';
 
   @override
-  String get configHttpProxy => 'HTTP பிரதிநிதி';
+  String get configHttpProxy => 'HTTP ப்ராக்ஸி';
 
   @override
   String get configHttpsProxy => 'HTTPS பிரதிநிதி';
@@ -914,7 +914,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get pending => 'நிலுவையில் உள்ளது...';
 
   @override
-  String get preparing => 'தயாராக...';
+  String get preparing => 'தயாராகிறது…';
 
   @override
   String get verifying => 'சரிபார்க்கிறது...';
@@ -1492,7 +1492,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String permissionNameSource(String source) {
-    return 'பயன்பாடு $source மூலம்';
+    return '$source மூலத்தைப் பயன்படுத்துதல்';
   }
 
   @override
@@ -1760,7 +1760,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get installMethodSystem => 'கணினி நிறுவி';
 
   @override
-  String get installMethodShizuku => 'ஷிசுகு';
+  String get installMethodShizuku => 'Shizuku';
 
   @override
   String get installMethodRoot => 'Root';
@@ -1840,7 +1840,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'Shizuku நிறுவப்பட்டுள்ளது ஆனால் இயங்கவில்லை. Shizuku-வை தொடங்கி மீண்டும் முயற்சி செய்.';
 
   @override
-  String get shizukuNotInstalled => 'ஷிசுகு நிறுவப்படவில்லை.';
+  String get shizukuNotInstalled => 'Shizuku நிறுவப்படவில்லை.';
 
   @override
   String get installAutoDelete =>
@@ -3171,7 +3171,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String permissionUseSource(String name) {
-    return 'பயன்படுத்தவும் $name மூலம்';
+    return '$name மூலத்தைப் பயன்படுத்தவும்';
   }
 
   @override
@@ -3189,7 +3189,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String permissionBridge(String name) {
-    return 'பயன்படுத்தவும் $name இணைப்பு';
+    return '$name இணைப்பைப் பயன்படுத்தவும்';
   }
 
   @override
@@ -3227,7 +3227,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get installerSystemName => 'கணினி நிறுவி';
 
   @override
-  String get installerShizukuName => 'ஷிசுகு';
+  String get installerShizukuName => 'Shizuku';
 
   @override
   String get installerRootName => 'Root';

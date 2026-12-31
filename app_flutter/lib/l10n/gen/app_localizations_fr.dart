@@ -1473,7 +1473,7 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count les applications n\'ont pas pu être lues',
+      other: '$count applications n\'ont pas pu être lues',
       one: '1 application n\'a pas pu être lue',
     );
     return '$_temp0';
@@ -1492,7 +1492,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String permissionNameSource(String source) {
-    return 'Utilisation de la $source source';
+    return 'Utiliser la source $source';
   }
 
   @override
@@ -1537,7 +1537,7 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count des packages nécessitent une attention',
+      other: '$count paquets nécessitent une intervention',
       one: '1 package nécessite une attention',
     );
     return '$_temp0';
@@ -2031,7 +2031,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other: '$count fichiers',
       one: '1 fichier',
     );
-    return '$source contient $_temp0$created.';
+    return '$source contient $_temp0$created.\n\nLa restauration remplace les paramètres correspondants sur cet appareil. Les paramètres absents de la sauvegarde sont conservés.';
   }
 
   @override
@@ -2192,11 +2192,11 @@ class AppLocalizationsFr extends AppLocalizations {
       other: '$count fichiers',
       one: '1 fichier',
     );
-    return 'Sauvegarde téléchargée ($_temp0).';
+    return 'Sauvegarde envoyée vers WebDAV ($_temp0).';
   }
 
   @override
-  String get webdavUploadFailed => 'Échec du téléchargement sur WebDAV.';
+  String get webdavUploadFailed => 'Échec de l\'envoi vers WebDAV.';
 
   @override
   String get webdavDownloadFailed =>
@@ -3184,7 +3184,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String permissionUseSource(String name) {
-    return 'Utiliser le $name source';
+    return 'Utiliser la source $name';
   }
 
   @override
@@ -3202,7 +3202,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String permissionBridge(String name) {
-    return 'Utiliser le $name connexion';
+    return 'Utiliser la connexion $name';
   }
 
   @override
@@ -3413,7 +3413,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String backupConfirmBody(String source, int count, String created) {
-    return '$source contient $count fichiers$created.';
+    return '$source contient $count fichiers$created.\n\nLa restauration écrase les fichiers de paramètres correspondants sur cet appareil. Les fichiers absents de la sauvegarde sont conservés.';
   }
 
   @override

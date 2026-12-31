@@ -36,9 +36,11 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count оновлення доступні',
-      one: '1 оновлення доступне',
-      zero: 'Всі додатки оновлені',
+      other: 'Доступно $count оновлення',
+      many: 'Доступно $count оновлень',
+      few: 'Доступно $count оновлення',
+      one: 'Доступне $count оновлення',
+      zero: 'Усі застосунки оновлено',
     );
     return '$_temp0';
   }
@@ -144,8 +146,10 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count пакети не встановлені',
-      one: '1 пакет не встановлено',
+      other: '$count пакунка не встановлено',
+      many: '$count пакунків не встановлено',
+      few: '$count пакунки не встановлено',
+      one: '$count пакунок не встановлено',
     );
     return '$_temp0';
   }
@@ -158,8 +162,10 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count пакети зі статусом невідомий',
-      one: '1 пакет зі статусом невідомий',
+      other: '$count пакунка з невідомим станом',
+      many: '$count пакунків із невідомим станом',
+      few: '$count пакунки з невідомим станом',
+      one: '$count пакунок із невідомим станом',
     );
     return '$_temp0';
   }
@@ -169,8 +175,10 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Показати $count оновлені пакети',
-      one: 'Показати 1 оновлений пакет',
+      other: 'Показати $count актуального пакунка',
+      many: 'Показати $count актуальних пакунків',
+      few: 'Показати $count актуальні пакунки',
+      one: 'Показати $count актуальний пакунок',
     );
     return '$_temp0';
   }
@@ -387,7 +395,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get sourcesGenerateBody =>
-      'Скани налаштовані програми, F-Droid або GitHub та додати їх';
+      'Сканувати встановлені застосунки, F-Droid або GitHub і додати їх';
 
   @override
   String get repositoryLocal => 'Додано на цьому пристрої';
@@ -531,8 +539,10 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count пристрої',
-      one: '1 пристрій',
+      other: '$count пристрою',
+      many: '$count пристроїв',
+      few: '$count пристрої',
+      one: '$count пристрій',
     );
     return '$_temp0';
   }
@@ -856,7 +866,9 @@ class AppLocalizationsUk extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count помилки',
-      one: '1 помилка',
+      many: '$count помилок',
+      few: '$count помилки',
+      one: '$count помилка',
     );
     return '$_temp0';
   }
@@ -867,7 +879,9 @@ class AppLocalizationsUk extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count попередження',
-      one: '1 попередження',
+      many: '$count попереджень',
+      few: '$count попередження',
+      one: '$count попередження',
     );
     return '$_temp0';
   }
@@ -1151,9 +1165,11 @@ class AppLocalizationsUk extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count повідомлення журналу',
-      one: '1 повідомлення журналу',
+      many: '$count повідомлень журналу',
+      few: '$count повідомлення журналу',
+      one: '$count повідомлення журналу',
     );
-    return 'Очистжено $_temp0';
+    return 'Очищено: $_temp0';
   }
 
   @override
@@ -1162,9 +1178,11 @@ class AppLocalizationsUk extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count повідомлення журналу',
-      one: '1 повідомлення журналу',
+      many: '$count повідомлень журналу',
+      few: '$count повідомлення журналу',
+      one: '$count повідомлення журналу',
     );
-    return 'Скопійовано $_temp0';
+    return 'Скопійовано: $_temp0';
   }
 
   @override
@@ -1453,8 +1471,10 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count додатки',
-      one: '1 додаток',
+      other: '$count застосунку',
+      many: '$count застосунків',
+      few: '$count застосунки',
+      one: '$count застосунок',
     );
     return '$_temp0';
   }
@@ -1464,8 +1484,10 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count додатки не вдалося прочитати',
-      one: '1 додаток не вдалося прочитати',
+      other: 'Не вдалося прочитати $count застосунку',
+      many: 'Не вдалося прочитати $count застосунків',
+      few: 'Не вдалося прочитати $count застосунки',
+      one: 'Не вдалося прочитати $count застосунок',
     );
     return '$_temp0';
   }
@@ -1483,7 +1505,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String permissionNameSource(String source) {
-    return 'Використання $source джерела';
+    return 'Використовувати джерело $source';
   }
 
   @override
@@ -1509,7 +1531,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String permissionRequiredTapToAuthorize(String summary) {
-    return '$summaryНатисніть Авторизувати, щоб переглянути та надати доступ.';
+    return '$summary. Натисніть Авторизувати, щоб переглянути та надати доступ.';
   }
 
   @override
@@ -1527,8 +1549,10 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count пакети потребують уваги',
-      one: '1 пакет потребує уваги',
+      other: '$count пакунка потребують уваги',
+      many: '$count пакунків потребують уваги',
+      few: '$count пакунки потребують уваги',
+      one: '$count пакунок потребує уваги',
     );
     return '$_temp0';
   }
@@ -1631,9 +1655,11 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       candidates,
       locale: localeName,
-      other: '$candidates додатки для додавання',
-      one: '1 додаток для додавання',
-      zero: 'Додати немає нових додатків',
+      other: '$candidates застосунка для додавання',
+      many: '$candidates застосунків для додавання',
+      few: '$candidates застосунки для додавання',
+      one: '$candidates застосунок для додавання',
+      zero: 'Немає нових застосунків для додавання',
     );
     String _temp1 = intl.Intl.pluralLogic(
       skipped,
@@ -1661,7 +1687,9 @@ class AppLocalizationsUk extends AppLocalizations {
       hours,
       locale: localeName,
       other: 'Кожні $hours години',
-      one: 'Щогодини',
+      many: 'Кожні $hours годин',
+      few: 'Кожні $hours години',
+      one: 'Що $hours годину',
     );
     return '$_temp0';
   }
@@ -1727,14 +1755,18 @@ class AppLocalizationsUk extends AppLocalizations {
       updates,
       locale: localeName,
       other: 'Остання перевірка: $updates оновлення',
-      one: 'Остання перевірка: 1 оновлення',
+      many: 'Остання перевірка: $updates оновлень',
+      few: 'Остання перевірка: $updates оновлення',
+      one: 'Остання перевірка: $updates оновлення',
       zero: 'Остання перевірка: оновлень немає',
     );
     String _temp1 = intl.Intl.pluralLogic(
       checked,
       locale: localeName,
-      other: '$checked додатки',
-      one: '1 додаток',
+      other: '$checked застосунку',
+      many: '$checked застосунках',
+      few: '$checked застосунках',
+      one: '$checked застосунку',
     );
     return '$_temp0 у $_temp1';
   }
@@ -1876,11 +1908,13 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count відстежувані додатки',
-      one: '1 відстежуваний додаток',
-      zero: 'відстежуваних додатків немає',
+      other: '$count відстежуваного застосунку',
+      many: '$count відстежуваних застосунків',
+      few: '$count відстежувані застосунки',
+      one: '$count відстежуваний застосунок',
+      zero: 'немає відстежуваних застосунків',
     );
-    return 'Підключено: $_temp0.';
+    return 'Підключено: $_temp0';
   }
 
   @override
@@ -1903,9 +1937,11 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count відстежувані додатки',
-      one: '1 відстежуваний додаток',
-      zero: 'відстежуваних додатків немає',
+      other: '$count відстежуваного застосунку',
+      many: '$count відстежуваних застосунків',
+      few: '$count відстежувані застосунки',
+      one: '$count відстежуваний застосунок',
+      zero: 'немає відстежуваних застосунків',
     );
     return 'Підключено · $_temp0';
   }
@@ -1980,8 +2016,10 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count файли',
-      one: '1 файл',
+      other: '$count файла',
+      many: '$count файлів',
+      few: '$count файли',
+      one: '$count файл',
     );
     return 'Резервна копія ($_temp0)';
   }
@@ -2014,10 +2052,12 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count файли',
-      one: '1 файл',
+      other: '$count файла',
+      many: '$count файлів',
+      few: '$count файли',
+      one: '$count файл',
     );
-    return '$source містить $_temp0$created.';
+    return '$source містить $_temp0$created.\n\nВідновлення замінить відповідні налаштування на цьому пристрої. Налаштування, яких немає в резервній копії, залишаться без змін.';
   }
 
   @override
@@ -2041,10 +2081,12 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count файли',
-      one: '1 файл',
+      other: '$count файла',
+      many: '$count файлів',
+      few: '$count файли',
+      one: '$count файл',
     );
-    return 'Відновлено $_temp0.';
+    return 'Відновлено: $_temp0.';
   }
 
   @override
@@ -2052,16 +2094,20 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       restored,
       locale: localeName,
-      other: '$restored файли',
-      one: '1 файл',
+      other: '$restored файла',
+      many: '$restored файлів',
+      few: '$restored файли',
+      one: '$restored файл',
     );
     String _temp1 = intl.Intl.pluralLogic(
       failed,
       locale: localeName,
-      other: '$failed не вдалося',
-      one: '1 не вдалося',
+      other: '$failed файла',
+      many: '$failed файлів',
+      few: '$failed файли',
+      one: '$failed файл',
     );
-    return 'Відновлено $_temp0, $_temp1: $details';
+    return 'Відновлено: $_temp0, не вдалося відновити: $_temp1: $details';
   }
 
   @override
@@ -2169,10 +2215,12 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count файли',
-      one: '1 файл',
+      other: '$count файла',
+      many: '$count файлів',
+      few: '$count файли',
+      one: '$count файл',
     );
-    return 'Резервна копія завантажена ($_temp0).';
+    return 'Резервну копію завантажено ($_temp0).';
   }
 
   @override
@@ -2193,8 +2241,12 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Знайдено резервні копії. Натисніть одну, щоб відновити.',
-      one: 'Знайдено 1 резервну копію. Натисніть на неї, щоб відновити.',
+      other:
+          'Знайдено $count резервної копії. Натисніть на одну, щоб відновити.',
+      many:
+          'Знайдено $count резервних копій. Натисніть на одну, щоб відновити.',
+      few: 'Знайдено $count резервні копії. Натисніть на одну, щоб відновити.',
+      one: 'Знайдено $count резервну копію. Натисніть на неї, щоб відновити.',
     );
     return '$_temp0';
   }
@@ -2399,7 +2451,9 @@ class AppLocalizationsUk extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count помилки',
-      one: '1 помилка',
+      many: '$count помилок',
+      few: '$count помилки',
+      one: '$count помилка',
     );
     return '$_temp0';
   }
@@ -3146,7 +3200,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String permissionUseSource(String name) {
-    return 'Використовувати $name джерела';
+    return 'Використовувати джерело $name';
   }
 
   @override
@@ -3163,7 +3217,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String permissionBridge(String name) {
-    return 'Використовувати $name підключення';
+    return 'Використовувати підключення $name';
   }
 
   @override
@@ -3265,8 +3319,10 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count додано застосунків',
-      one: 'Додано 1 застосунок',
+      other: 'Додано $count застосунку',
+      many: 'Додано $count застосунків',
+      few: 'Додано $count застосунки',
+      one: 'Додано $count застосунок',
     );
     return '$_temp0';
   }
@@ -3345,8 +3401,10 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count пакети мають невідомий статус',
-      one: '1 пакет має невідомий статус',
+      other: '$count пакунка мають невідомий стан',
+      many: '$count пакунків мають невідомий стан',
+      few: '$count пакунки мають невідомий стан',
+      one: '$count пакунок має невідомий стан',
     );
     return '$_temp0';
   }
@@ -3375,7 +3433,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String backupConfirmBody(String source, int count, String created) {
-    return '$source містить $count файли$created.';
+    return '$source містить $count файлів$created.\n\nВідновлення перезапише відповідні файли налаштувань на цьому пристрої. Файли, яких немає в резервній копії, залишаться без змін.';
   }
 
   @override
@@ -3420,10 +3478,12 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count файли',
-      one: '1 файл',
+      other: '$count файла',
+      many: '$count файлів',
+      few: '$count файли',
+      one: '$count файл',
     );
-    return 'Відновлено $_temp0.';
+    return 'Відновлено: $_temp0.';
   }
 
   @override
@@ -3436,10 +3496,12 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count файли',
-      one: '1 файл',
+      other: '$count файла',
+      many: '$count файлів',
+      few: '$count файли',
+      one: '$count файл',
     );
-    return 'Резервна копія збережена ($_temp0).';
+    return 'Резервну копію збережено ($_temp0).';
   }
 
   @override
@@ -3849,8 +3911,10 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Видалено $count зайві файли.',
-      one: 'Видалено 1 зайвий файл.',
+      other: 'Видалено $count зайвого файла.',
+      many: 'Видалено $count зайвих файлів.',
+      few: 'Видалено $count зайві файли.',
+      one: 'Видалено $count зайвий файл.',
     );
     return '$_temp0';
   }

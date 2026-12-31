@@ -36,8 +36,10 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count aktualizace k dispozici',
-      one: '1 aktualizace k dispozici',
+      other: 'K dispozici je $count aktualizací',
+      many: 'K dispozici je $count aktualizace',
+      few: 'K dispozici jsou $count aktualizace',
+      one: 'K dispozici je 1 aktualizace',
       zero: 'Všechny aplikace jsou aktuální',
     );
     return '$_temp0';
@@ -144,7 +146,9 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count balíčky nejsou nainstalovány',
+      other: '$count balíčků není nainstalováno',
+      many: '$count balíčku není nainstalováno',
+      few: '$count balíčky nejsou nainstalovány',
       one: '1 balíček není nainstalován',
     );
     return '$_temp0';
@@ -158,8 +162,10 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count balíčky se stavem neznámý',
-      one: '1 balíček se stavem neznámý',
+      other: '$count balíčků s neznámým stavem',
+      many: '$count balíčku s neznámým stavem',
+      few: '$count balíčky s neznámým stavem',
+      one: '1 balíček s neznámým stavem',
     );
     return '$_temp0';
   }
@@ -169,7 +175,9 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Zobrazit $count aktuální balíčky',
+      other: 'Zobrazit $count aktuálních balíčků',
+      many: 'Zobrazit $count aktuálního balíčku',
+      few: 'Zobrazit $count aktuální balíčky',
       one: 'Zobrazit 1 aktuální balíček',
     );
     return '$_temp0';
@@ -853,7 +861,9 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count chyby',
+      other: '$count chyb',
+      many: '$count chyby',
+      few: '$count chyby',
       one: '1 chyba',
     );
     return '$_temp0';
@@ -1148,10 +1158,12 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count zprávy záznamu',
-      one: '1 zpráva záznamu',
+      other: '$count zpráv protokolu',
+      many: '$count zprávy protokolu',
+      few: '$count zprávy protokolu',
+      one: '1 zpráva protokolu',
     );
-    return 'Vymazáno $_temp0';
+    return 'Vymazáno: $_temp0';
   }
 
   @override
@@ -1159,10 +1171,12 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count zprávy záznamu',
-      one: '1 zpráva záznamu',
+      other: '$count zpráv protokolu',
+      many: '$count zprávy protokolu',
+      few: '$count zprávy protokolu',
+      one: '1 zpráva protokolu',
     );
-    return 'Zkopírováno $_temp0';
+    return 'Zkopírováno: $_temp0';
   }
 
   @override
@@ -1451,7 +1465,9 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count aplikace',
+      other: '$count aplikací',
+      many: '$count aplikace',
+      few: '$count aplikace',
       one: '1 aplikace',
     );
     return '$_temp0';
@@ -1462,7 +1478,9 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count aplikace se nepodařilo načíst',
+      other: '$count aplikací se nepodařilo načíst',
+      many: '$count aplikace se nepodařilo načíst',
+      few: '$count aplikace se nepodařilo načíst',
       one: '1 aplikaci se nepodařilo načíst',
     );
     return '$_temp0';
@@ -1481,7 +1499,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String permissionNameSource(String source) {
-    return 'Použití $source zdroje';
+    return 'Použít zdroj $source';
   }
 
   @override
@@ -1526,8 +1544,10 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count balíčky potřebují pozornost',
-      one: '1 balíček potřebuje pozornost',
+      other: '$count balíčků vyžaduje pozornost',
+      many: '$count balíčku vyžaduje pozornost',
+      few: '$count balíčky vyžadují pozornost',
+      one: '1 balíček vyžaduje pozornost',
     );
     return '$_temp0';
   }
@@ -1630,7 +1650,9 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       candidates,
       locale: localeName,
-      other: '$candidates aplikace k přidání',
+      other: '$candidates aplikací k přidání',
+      many: '$candidates aplikace k přidání',
+      few: '$candidates aplikace k přidání',
       one: '1 aplikace k přidání',
       zero: 'Žádné nové aplikace k přidání',
     );
@@ -1658,7 +1680,9 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       hours,
       locale: localeName,
-      other: 'Každý $hours hodiny',
+      other: 'Každých $hours hodin',
+      many: 'Každých $hours hodiny',
+      few: 'Každé $hours hodiny',
       one: 'Každou hodinu',
     );
     return '$_temp0';
@@ -1724,15 +1748,19 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       updates,
       locale: localeName,
-      other: 'Poslední kontrola: $updates aktualizace',
+      other: 'Poslední kontrola: $updates aktualizací',
+      many: 'Poslední kontrola: $updates aktualizace',
+      few: 'Poslední kontrola: $updates aktualizace',
       one: 'Poslední kontrola: 1 aktualizace',
       zero: 'Poslední kontrola: žádné aktualizace',
     );
     String _temp1 = intl.Intl.pluralLogic(
       checked,
       locale: localeName,
-      other: '$checked aplikace',
-      one: '1 aplikace',
+      other: '$checked aplikacích',
+      many: '$checked aplikace',
+      few: '$checked aplikacích',
+      one: '1 aplikaci',
     );
     return '$_temp0 v $_temp1';
   }
@@ -1873,7 +1901,9 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count sledované aplikace',
+      other: '$count sledovaných aplikací',
+      many: '$count sledované aplikace',
+      few: '$count sledované aplikace',
       one: '1 sledovaná aplikace',
       zero: 'žádné sledované aplikace',
     );
@@ -1900,7 +1930,9 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count sledované aplikace',
+      other: '$count sledovaných aplikací',
+      many: '$count sledované aplikace',
+      few: '$count sledované aplikace',
       one: '1 sledovaná aplikace',
       zero: 'žádné sledované aplikace',
     );
@@ -1975,7 +2007,9 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count soubory',
+      other: '$count souborů',
+      many: '$count souboru',
+      few: '$count soubory',
       one: '1 soubor',
     );
     return 'Záloha ($_temp0)';
@@ -2008,10 +2042,12 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count soubory',
+      other: '$count souborů',
+      many: '$count souboru',
+      few: '$count soubory',
       one: '1 soubor',
     );
-    return '$source obsahuje $_temp0$created.';
+    return '$source obsahuje $_temp0$created.\n\nObnovení nahradí odpovídající nastavení v tomto zařízení. Nastavení, která v záloze nejsou, zůstanou zachována.';
   }
 
   @override
@@ -2035,10 +2071,12 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count soubory',
+      other: '$count souborů',
+      many: '$count souboru',
+      few: '$count soubory',
       one: '1 soubor',
     );
-    return 'Obnoveno $_temp0.';
+    return 'Obnoveno: $_temp0.';
   }
 
   @override
@@ -2046,16 +2084,20 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       restored,
       locale: localeName,
-      other: '$restored soubory',
+      other: '$restored souborů',
+      many: '$restored souboru',
+      few: '$restored soubory',
       one: '1 soubor',
     );
     String _temp1 = intl.Intl.pluralLogic(
       failed,
       locale: localeName,
-      other: '$failed selhalo',
-      one: '1 selhalo',
+      other: '$failed se nezdařilo',
+      many: '$failed se nezdařilo',
+      few: '$failed se nezdařily',
+      one: '1 se nezdařil',
     );
-    return 'Obnoveno $_temp0, $_temp1: $details';
+    return 'Obnoveno: $_temp0, $_temp1: $details';
   }
 
   @override
@@ -2160,7 +2202,9 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count soubory',
+      other: '$count souborů',
+      many: '$count souboru',
+      few: '$count soubory',
       one: '1 soubor',
     );
     return 'Záloha nahrána ($_temp0).';
@@ -2183,7 +2227,9 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Byly nalezeny zálohy. Klepněte na jednu pro obnovení.',
+      other: 'Bylo nalezeno $count záloh. Klepněte na jednu pro obnovení.',
+      many: 'Bylo nalezeno $count zálohy. Klepněte na jednu pro obnovení.',
+      few: 'Byly nalezeny $count zálohy. Klepněte na jednu pro obnovení.',
       one: 'Byla nalezena 1 záloha. Klepněte na ni pro obnovení.',
     );
     return '$_temp0';
@@ -2389,7 +2435,9 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count chyby',
+      other: '$count chyb',
+      many: '$count chyby',
+      few: '$count chyby',
       one: '1 chyba',
     );
     return '$_temp0';
@@ -3133,7 +3181,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String permissionUseSource(String name) {
-    return 'Použít $name zdroje';
+    return 'Použít zdroj $name';
   }
 
   @override
@@ -3150,7 +3198,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String permissionBridge(String name) {
-    return 'Použít $name připojení';
+    return 'Použít připojení $name';
   }
 
   @override
@@ -3252,8 +3300,10 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count aplikace přidány',
-      one: '1 aplikace přidána',
+      other: 'Přidáno $count aplikací',
+      many: 'Přidáno $count aplikace',
+      few: 'Přidány $count aplikace',
+      one: 'Přidána 1 aplikace',
     );
     return '$_temp0';
   }
@@ -3332,7 +3382,9 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count balíčky mají neznámý stav',
+      other: '$count balíčků má neznámý stav',
+      many: '$count balíčku má neznámý stav',
+      few: '$count balíčky mají neznámý stav',
       one: '1 balíček má neznámý stav',
     );
     return '$_temp0';
@@ -3362,7 +3414,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String backupConfirmBody(String source, int count, String created) {
-    return '$source obsahuje $count soubory$created.';
+    return '$source obsahuje $count souborů$created.\n\nObnovení přepíše odpovídající soubory nastavení v tomto zařízení. Soubory, které v záloze nejsou, zůstanou zachovány.';
   }
 
   @override
@@ -3407,10 +3459,12 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count soubory',
+      other: '$count souborů',
+      many: '$count souboru',
+      few: '$count soubory',
       one: '1 soubor',
     );
-    return 'Obnoveno $_temp0.';
+    return 'Obnoveno: $_temp0.';
   }
 
   @override
@@ -3423,7 +3477,9 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count soubory',
+      other: '$count souborů',
+      many: '$count souboru',
+      few: '$count soubory',
       one: '1 soubor',
     );
     return 'Záloha uložena ($_temp0).';
@@ -3835,7 +3891,9 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Odstraněno $count nadbytečné soubory.',
+      other: 'Odstraněno $count nadbytečných souborů.',
+      many: 'Odstraněno $count nadbytečného souboru.',
+      few: 'Odstraněny $count nadbytečné soubory.',
       one: 'Odstraněn 1 nadbytečný soubor.',
     );
     return '$_temp0';

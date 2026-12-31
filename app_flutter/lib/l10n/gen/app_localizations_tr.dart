@@ -36,7 +36,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count güncellemeler mevcut',
+      other: '$count güncelleme mevcut',
       one: '1 güncelleme mevcut',
       zero: 'Tüm uygulamalar güncel',
     );
@@ -144,7 +144,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count paketler kurulmamış',
+      other: '$count paket kurulmamış',
       one: '1 paket kurulmamış',
     );
     return '$_temp0';
@@ -158,7 +158,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count durumları bilinmeyen paketler',
+      other: '$count paketin durumu bilinmiyor',
       one: '1 paketin durumu bilinmiyor',
     );
     return '$_temp0';
@@ -169,7 +169,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Göster $count güncel paketler',
+      other: '$count güncel paketi göster',
       one: '1 güncel paketi göster',
     );
     return '$_temp0';
@@ -197,7 +197,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legacyRecoveryNote =>
-      'Eski veritabanınız ve tercihlerinize bu cihazda hala bulunuyor. Kaynak izinlerini gözden geçirin, tekrar oturum açın ve WebDAV şifrenizi yeniden girin. Otomatik kurulum ve özel indirme ayarları taşınmadı.';
+      'Eski veritabanınız ve tercihleriniz hâlâ bu cihazda duruyor. Kaynak izinlerini gözden geçirin, tekrar oturum açın ve WebDAV şifrenizi yeniden girin. Otomatik kurulum ve özel indirme ayarları taşınmadı.';
 
   @override
   String get searchPackages => 'Uygulamalarda ara';
@@ -530,7 +530,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count cihazlar',
+      other: '$count cihaz',
       one: '1 cihaz',
     );
     return '$_temp0';
@@ -854,7 +854,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count hatalar',
+      other: '$count hata',
       one: '1 hata',
     );
     return '$_temp0';
@@ -865,7 +865,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count uyarılar',
+      other: '$count uyarı',
       one: '1 uyarı',
     );
     return '$_temp0';
@@ -1148,7 +1148,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count günlük mesajlar',
+      other: '$count günlük mesajı',
       one: '1 günlük mesaj',
     );
     return 'Temizlendi $_temp0';
@@ -1159,7 +1159,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count günlük mesajlar',
+      other: '$count günlük mesajı',
       one: '1 günlük mesaj',
     );
     return 'Kopyalandı $_temp0';
@@ -1368,7 +1368,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String discoverResultCount(int visible, int total) {
-    return '$visible nın $total uygulamalar';
+    return '$total uygulamadan $visible tanesi';
   }
 
   @override
@@ -1447,7 +1447,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count uygulamalar',
+      other: '$count uygulama',
       one: '1 uygulama',
     );
     return '$_temp0';
@@ -1458,7 +1458,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count uygulamalar okunamadı',
+      other: '$count uygulama okunamadı',
       one: '1 uygulama okunamadı',
     );
     return '$_temp0';
@@ -1477,7 +1477,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String permissionNameSource(String source) {
-    return 'Kullanımı $source kaynak';
+    return '$source kaynağını kullan';
   }
 
   @override
@@ -1503,7 +1503,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String permissionRequiredTapToAuthorize(String summary) {
-    return '$summaryİncelemek ve onaylamak için Yetkilendir\'e dokunun.';
+    return '$summary. İncelemek ve onaylamak için Yetkilendir\'e dokunun.';
   }
 
   @override
@@ -1521,7 +1521,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count paketler ilgi gerektiriyor',
+      other: '$count paket ilgi gerektiriyor',
       one: '1 paket ilgi gerektiriyor',
     );
     return '$_temp0';
@@ -1541,7 +1541,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String autogenForgeSourceBody(String forge) {
-    return 'Yayınlanan bir Android uygulamasını takip et $forge sürümler';
+    return '$forge sürümlerinde yayınlanan bir Android uygulamasını takip edin';
   }
 
   @override
@@ -1624,7 +1624,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       candidates,
       locale: localeName,
-      other: '$candidates eklenecek uygulamalar',
+      other: '$candidates uygulama eklenecek',
       one: '1 uygulama eklenecek',
       zero: 'Eklenebilecek yeni uygulama yok',
     );
@@ -1718,14 +1718,14 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       updates,
       locale: localeName,
-      other: 'Son kontrol: $updates güncellemeler',
+      other: 'Son kontrol: $updates güncelleme',
       one: 'Son kontrol: 1 güncelleme',
       zero: 'Son kontrol: güncelleme yok',
     );
     String _temp1 = intl.Intl.pluralLogic(
       checked,
       locale: localeName,
-      other: '$checked uygulamalar',
+      other: '$checked uygulama',
       one: '1 uygulama',
     );
     return '$_temp0 içinde $_temp1';
@@ -1867,7 +1867,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count izlenen uygulamalar',
+      other: '$count izlenen uygulama',
       one: '1 izlenen uygulama',
       zero: 'izlenen uygulama yok',
     );
@@ -1886,7 +1886,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String setupPermissionsPending(int count) {
-    return '$count izinler beklemede';
+    return 'Bekleyen $count izin';
   }
 
   @override
@@ -1894,7 +1894,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count izlenen uygulamalar',
+      other: '$count izlenen uygulama',
       one: '1 izlenen uygulama',
       zero: 'izlenen uygulama yok',
     );
@@ -1969,7 +1969,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dosyalar',
+      other: '$count dosya',
       one: '1 dosya',
     );
     return 'Yedekleme ($_temp0)';
@@ -2003,10 +2003,10 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dosyalar',
+      other: '$count dosya',
       one: '1 dosya',
     );
-    return '$source içerir $_temp0$created.';
+    return '$source $_temp0$created içeriyor.\n\nGeri yükleme, bu cihazdaki eşleşen ayarların yerine geçer. Yedekte bulunmayan ayarlar korunur.';
   }
 
   @override
@@ -2030,7 +2030,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dosyalar',
+      other: '$count dosya',
       one: '1 dosya',
     );
     return 'Geri yüklendi $_temp0.';
@@ -2041,7 +2041,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       restored,
       locale: localeName,
-      other: '$restored dosyalar',
+      other: '$restored dosya',
       one: '1 dosya',
     );
     String _temp1 = intl.Intl.pluralLogic(
@@ -2158,7 +2158,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dosyalar',
+      other: '$count dosya',
       one: '1 dosya',
     );
     return 'Yedek yüklendi ($_temp0).';
@@ -2181,7 +2181,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count yedekler bulundu. Geri yüklemek için birine dokunun.',
+      other: '$count yedek bulundu. Geri yüklemek için birine dokunun.',
       one: '1 yedek bulundu. Geri yüklemek için üzerine dokunun.',
     );
     return '$_temp0';
@@ -2386,7 +2386,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count hatalar',
+      other: '$count hata',
       one: '1 hata',
     );
     return '$_temp0';
@@ -2790,7 +2790,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String autogenFdroidStatus(String source, int apps, int releases) {
-    return 'F-Droid uygulama listesi ($source): $apps uygulamalar, $releases sürümler';
+    return 'F-Droid uygulama listesi ($source): $apps uygulama, $releases sürüm';
   }
 
   @override
@@ -2800,7 +2800,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String autogenScanStats(int seen, int returned, int system, int self) {
-    return 'Kontrol edildi $seen uygulamalar, saklandı $returned, atlandı $system sistem uygulamaları ve UpgradeAll kendisi ($self)';
+    return '$seen uygulama denetlendi, $returned tanesi tutuldu, $system sistem uygulaması ve UpgradeAll uygulamasının kendisi ($self) atlandı';
   }
 
   @override
@@ -2887,7 +2887,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String migrationImported(int count) {
-    return 'Geçmiş geçişi içe aktarıldı $count kayıtlar';
+    return 'Eski sürümden geçişte $count kayıt içe aktarıldı';
   }
 
   @override
@@ -3127,7 +3127,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String permissionUseSource(String name) {
-    return 'Kullan $name kaynak';
+    return '$name kaynağını kullan';
   }
 
   @override
@@ -3145,7 +3145,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String permissionBridge(String name) {
-    return 'Kullan $name bağlantı';
+    return '$name bağlantısını kullan';
   }
 
   @override
@@ -3156,7 +3156,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String devicesCount(int count) {
-    return '$count cihazlar';
+    return '$count cihaz';
   }
 
   @override
@@ -3247,7 +3247,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count uygulamalar eklendi',
+      other: '$count uygulama eklendi',
       one: '1 uygulama eklendi',
     );
     return '$_temp0';
@@ -3325,7 +3325,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count paketlerin durumu bilinmiyor',
+      other: '$count paketin durumu bilinmiyor',
       one: '1 paketin durumu bilinmiyor',
     );
     return '$_temp0';
@@ -3355,7 +3355,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String backupConfirmBody(String source, int count, String created) {
-    return '$source içerir $count dosyalar$created.';
+    return '$source $count dosya$created içeriyor.\n\nGeri yükleme, bu cihazdaki eşleşen ayar dosyalarının üzerine yazar. Yedekte bulunmayan dosyalar korunur.';
   }
 
   @override
@@ -3400,7 +3400,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dosyalar',
+      other: '$count dosya',
       one: '1 dosya',
     );
     return 'Geri yüklendi $_temp0.';
@@ -3408,7 +3408,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String backupRestoredSkipped(int count, String skipped) {
-    return 'Geri yüklendi $count dosyalar. Atlandı: $skipped.';
+    return 'Geri yüklendi $count dosya. Atlandı: $skipped.';
   }
 
   @override
@@ -3416,7 +3416,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dosyalar',
+      other: '$count dosya',
       one: '1 dosya',
     );
     return 'Yedek kaydedildi ($_temp0).';
@@ -3599,7 +3599,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String permissionsRequiredCount(int count) {
-    return '$count gerekli izinler';
+    return '$count gerekli izin';
   }
 
   @override
@@ -3610,7 +3610,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String updateChecksFailed(int failed, int total, String detail) {
-    return 'Kontrol edilemedi $failed nın $total uygulamalar. $detail';
+    return '$total uygulamadan $failed tanesi denetlenemedi. $detail';
   }
 
   @override
@@ -3827,7 +3827,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Kaldırıldı $count fazla dosya.',
+      other: '$count fazla dosya kaldırıldı.',
       one: '1 fazla dosya kaldırıldı.',
     );
     return '$_temp0';
@@ -3851,7 +3851,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String abiMismatchAndroid(String abi, String abis) {
-    return 'Bu UpgradeAll paketi, bu cihazın mimarisi için getter kütüphanesini içermiyor. Cihaz mimarisi: $abi (destekleniyor: $abis). ${abi}için UpgradeAll APK\'sını indirin veya evrensel APK\'yı.';
+    return 'Bu UpgradeAll paketi, bu cihazın mimarisi için getter kütüphanesini içermiyor. Cihaz mimarisi: $abi (destekleniyor: $abis). $abi için UpgradeAll APK\'sını indirin veya evrensel APK\'yı.';
   }
 
   @override

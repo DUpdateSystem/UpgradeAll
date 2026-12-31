@@ -365,7 +365,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sourcesRepositoriesBody =>
-      'เมื่อแอปเดียวกันมาจากหลายแหล่ง แหล่งที่อยู่สูงกว่าจะแสดงผล';
+      'เมื่อแอปเดียวกันมาจากหลายแหล่ง แหล่งที่อยู่ลำดับสูงกว่าจะถูกใช้ก่อน';
 
   @override
   String priority(int value) {
@@ -667,10 +667,10 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get configMirrors => 'กระจกดาวน์โหลด';
+  String get configMirrors => 'มิเรอร์ดาวน์โหลด';
 
   @override
-  String get configAddMirror => 'เพิ่ม URL กระจก';
+  String get configAddMirror => 'เพิ่ม URL มิเรอร์';
 
   @override
   String get configProxySection => 'พร็อกซี';
@@ -1432,7 +1432,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String discoverRepoBranchMismatch(String actual, String expected) {
-    return 'แหล่งนี้เปิดอยู่ $actual, แต่ตั้งค่าให้ติดตาม $expectedซิงค์เพื่อตัดไป';
+    return 'แหล่งนี้เปิดอยู่ $actual, แต่ตั้งค่าให้ติดตาม $expected ซิงค์เพื่อสลับ';
   }
 
   @override
@@ -1451,7 +1451,7 @@ class AppLocalizationsTh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ไม่สามารถอ่านแอปได้',
+      other: 'ไม่สามารถอ่าน $count แอปได้',
       one: 'ไม่สามารถอ่านแอป 1 แอปได้',
     );
     return '$_temp0';
@@ -1470,7 +1470,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String permissionNameSource(String source) {
-    return 'การใช้ $source แหล่ง';
+    return 'ใช้แหล่ง $source';
   }
 
   @override
@@ -1995,7 +1995,7 @@ class AppLocalizationsTh extends AppLocalizations {
       other: '$count ไฟล์',
       one: '1 ไฟล์',
     );
-    return '$source มี $_temp0$created.';
+    return '$source มี $_temp0$created.\n\nการกู้คืนจะแทนที่การตั้งค่าที่ตรงกันบนอุปกรณ์นี้ ส่วนการตั้งค่าที่ไม่มีในข้อมูลสำรองจะยังคงอยู่';
   }
 
   @override
@@ -3097,7 +3097,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String permissionUseSource(String name) {
-    return 'ใช้ $name แหล่ง';
+    return 'ใช้แหล่ง $name';
   }
 
   @override
@@ -3114,7 +3114,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String permissionBridge(String name) {
-    return 'ใช้ $name การเชื่อมต่อ';
+    return 'ใช้การเชื่อมต่อ $name';
   }
 
   @override
@@ -3230,7 +3230,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String autogenSkipCovered(String repo) {
-    return 'มีให้บริการแล้วโดย $repoคุณสามารถติดตามแอปนั้นแทน';
+    return 'มีให้บริการแล้วโดย $repo คุณสามารถติดตามแอปนั้นแทน';
   }
 
   @override
@@ -3324,7 +3324,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String backupConfirmBody(String source, int count, String created) {
-    return '$source มี $count ไฟล์$created.';
+    return '$source มี $count ไฟล์$created.\n\nการกู้คืนจะเขียนทับไฟล์การตั้งค่าที่ตรงกันบนอุปกรณ์นี้ ส่วนไฟล์ที่ไม่มีในข้อมูลสำรองจะยังคงอยู่';
   }
 
   @override

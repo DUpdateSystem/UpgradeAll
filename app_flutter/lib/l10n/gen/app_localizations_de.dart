@@ -1482,7 +1482,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String permissionNameSource(String source) {
-    return 'Verwendung der $source Quelle';
+    return 'Quelle $source verwenden';
   }
 
   @override
@@ -2016,7 +2016,7 @@ class AppLocalizationsDe extends AppLocalizations {
       other: '$count Dateien',
       one: '1 Datei',
     );
-    return '$source enthält $_temp0$created.';
+    return '$source enthält $_temp0$created.\n\nBeim Wiederherstellen werden die entsprechenden Einstellungen auf diesem Gerät ersetzt. Einstellungen, die nicht in der Sicherung enthalten sind, bleiben erhalten.';
   }
 
   @override
@@ -3152,7 +3152,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String permissionUseSource(String name) {
-    return 'Verwende das $name Quelle';
+    return 'Quelle $name verwenden';
   }
 
   @override
@@ -3170,7 +3170,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String permissionBridge(String name) {
-    return 'Verwende das $name Verbindung';
+    return 'Verbindung $name verwenden';
   }
 
   @override
@@ -3384,7 +3384,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String backupConfirmBody(String source, int count, String created) {
-    return '$source enthält $count Dateien$created.';
+    return '$source enthält $count Dateien$created.\n\nBeim Wiederherstellen werden die entsprechenden Einstellungsdateien auf diesem Gerät überschrieben. Dateien, die nicht in der Sicherung enthalten sind, bleiben erhalten.';
   }
 
   @override

@@ -20,7 +20,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get navLibrary => 'Libreria';
 
   @override
-  String get navTasks => 'Compiti';
+  String get navTasks => 'Attività';
 
   @override
   String get navSources => 'Sorgenti';
@@ -1464,7 +1464,7 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Impossibile leggere le app',
+      other: 'Impossibile leggere $count app',
       one: 'Impossibile leggere 1 app',
     );
     return '$_temp0';
@@ -1483,7 +1483,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String permissionNameSource(String source) {
-    return 'Uso del $source fonte';
+    return 'Usare la fonte $source';
   }
 
   @override
@@ -1510,7 +1510,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String permissionRequiredTapToAuthorize(String summary) {
-    return '${summary}Tocca Autorizza per esaminarlo e concederlo.';
+    return '$summary. Tocca Autorizza per esaminarlo e concederlo.';
   }
 
   @override
@@ -2017,7 +2017,7 @@ class AppLocalizationsIt extends AppLocalizations {
       other: '$count file',
       one: '1 file',
     );
-    return '$source contiene $_temp0$created.';
+    return '$source contiene $_temp0$created.\n\nIl ripristino sostituisce le impostazioni corrispondenti su questo dispositivo. Le impostazioni non presenti nel backup vengono mantenute.';
   }
 
   @override
@@ -3162,7 +3162,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String permissionUseSource(String name) {
-    return 'Usa il $name fonte';
+    return 'Usa la fonte $name';
   }
 
   @override
@@ -3180,7 +3180,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String permissionBridge(String name) {
-    return 'Usa il $name connessione';
+    return 'Usa la connessione $name';
   }
 
   @override
@@ -3361,7 +3361,7 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count i pacchetti hanno stato sconosciuto',
+      other: '$count pacchetti hanno stato sconosciuto',
       one: '1 pacchetto ha stato sconosciuto',
     );
     return '$_temp0';
@@ -3391,7 +3391,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String backupConfirmBody(String source, int count, String created) {
-    return '$source contiene $count file$created.';
+    return '$source contiene $count file$created.\n\nIl ripristino sovrascrive i file di impostazioni corrispondenti su questo dispositivo. I file non presenti nel backup vengono mantenuti.';
   }
 
   @override

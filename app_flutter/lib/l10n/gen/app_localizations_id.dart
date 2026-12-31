@@ -545,7 +545,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get authorizeAndUpdate => 'Otorisasi dan perbarui';
 
   @override
-  String get grantConfirmTitle => 'Beri izin-izin ini?';
+  String get grantConfirmTitle => 'Beri izin ini?';
 
   @override
   String get grantConfirmBody =>
@@ -1479,7 +1479,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String permissionNameSource(String source) {
-    return 'Penggunaan $source sumber';
+    return 'Menggunakan sumber $source';
   }
 
   @override
@@ -1523,7 +1523,7 @@ class AppLocalizationsId extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count paket-paket membutuhkan perhatian',
+      other: '$count paket membutuhkan perhatian',
       one: '1 paket membutuhkan perhatian',
     );
     return '$_temp0';
@@ -2008,7 +2008,7 @@ class AppLocalizationsId extends AppLocalizations {
       other: '$count file',
       one: '1 file',
     );
-    return '$source berisi $_temp0$created.';
+    return '$source berisi $_temp0$created.\n\nPemulihan akan mengganti pengaturan yang cocok di perangkat ini. Pengaturan yang tidak ada dalam cadangan tetap dipertahankan.';
   }
 
   @override
@@ -2848,7 +2848,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get autogenFailed => 'Tidak dapat menambahkan aplikasi.';
 
   @override
-  String get autogenConfirmTitle => 'Tambahkan aplikasi-aplikasi ini?';
+  String get autogenConfirmTitle => 'Tambahkan aplikasi ini?';
 
   @override
   String autogenTargetRepo(String repo) {
@@ -3138,7 +3138,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String permissionUseSource(String name) {
-    return 'Gunakan $name sumber';
+    return 'Gunakan sumber $name';
   }
 
   @override
@@ -3155,7 +3155,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String permissionBridge(String name) {
-    return 'Gunakan $name koneksi';
+    return 'Gunakan koneksi $name';
   }
 
   @override
@@ -3365,7 +3365,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String backupConfirmBody(String source, int count, String created) {
-    return '$source berisi $count file$created.';
+    return '$source berisi $count file$created.\n\nPemulihan akan menimpa file pengaturan yang cocok di perangkat ini. File yang tidak ada dalam cadangan tetap dipertahankan.';
   }
 
   @override

@@ -7,7 +7,7 @@ The legacy Android strings in `app/src/main/res/values-*/strings.xml` stay as th
 
 1. Open <https://hosted.weblate.org/projects/upgradeall/> and pick your language.
 2. Translate the Flutter UI strings. Each string can show a description that explains where it is used.
-3. Keep placeholders exactly as in English: `{count}`, `{name}`, and ICU plurals such as `{count, plural, =1{1 file} other{{count} files}}`. Keep the same plural and select branches as the English source (`=0`, `=1`, `one`, `few`, `many`, `other`, and so on). The ARB check requires that structure, except for Simplified Chinese, which may omit plural branches that Chinese does not distinguish.
+3. Keep placeholders exactly as in English: `{count}`, `{name}`, and ICU plurals such as `{count, plural, =1{1 file} other{{count} files}}`. Keep every plural and select branch that the English source uses (`=0`, `=1`, `other`, and so on). Czech, Russian and Ukrainian may add the plural categories `one`, `few` and `many`, which those languages need. Simplified Chinese may omit plural branches that Chinese does not distinguish.
 4. Do not translate product and service names: UpgradeAll, GitHub, GitLab, F-Droid, Magisk, KernelSU, APatch, Shizuku, WebDAV, AppImage, APK, SHA-256, PAT, Lua.
 5. Keep button and navigation labels short so they fit on a phone screen.
 
@@ -62,7 +62,7 @@ The repository root `.weblate` points the Weblate command-line client at `upgrad
 - The generated files in `app_flutter/lib/l10n/gen/` are committed. Regenerate them with `flutter gen-l10n` after changing ARB files.
 - `l10n.yaml` sets `preferred-supported-locales: [en]`, so English is the fallback for unsupported device languages.
 - `app_flutter/lib/l10n/app_locales.dart` lists the supported languages and their native names, maps device locales (`zh_TW`, `zh_HK`, `pt_PT`, `pt_BR`, legacy `in`) to a supported locale, and converts stored preference codes.
-- `app_flutter/tool/check_arb.py` checks every ARB file: valid JSON, `@@locale`, the same keys as `app_en.arb`, the same placeholders and ICU plural/select arguments, and no empty values. `app_flutter/test/l10n_arb_test.dart` enforces the same rules in `flutter test` and loads every locale through `AppLocalizations.delegate`.
+- `app_flutter/tool/check_arb.py` checks every ARB file: valid JSON, `@@locale`, the same keys as `app_en.arb`, the same placeholders and ICU plural/select arguments (Czech, Russian and Ukrainian may add `one`, `few` and `many`), and no empty values. `app_flutter/test/l10n_arb_test.dart` enforces the same rules in `flutter test` and loads every locale through `AppLocalizations.delegate`.
 
 ```bash
 cd app_flutter

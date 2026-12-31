@@ -57,6 +57,28 @@ List<String> _icuSignature(String message) {
   return signature;
 }
 
+
+/// Slavic languages need CLDR plural categories that English does not use.
+const _extraPluralCategories = <String, Set<String>>{
+  'cs': <String>{'one', 'few', 'many'},
+  'ru': <String>{'one', 'few', 'many'},
+  'uk': <String>{'one', 'few', 'many'},
+};
+
+/// Same placeholders and plural/select arguments as English. Every selector
+/// used by English must be kept; cs, ru and uk may add one/few/many.
+bool _icuCompatible(String source, String text, String locale) {
+  final a = _icuSignature(source);
+  final b = _icuSignature(text);
+  if (a.join('\u0000') == b.join('\u0000')) return true;
+  final extra = _extraPluralCategories[locale];
+  if (extra == null) return false;
+  final sa = a.toSet();
+  final sb = b.toSet();
+  if (!sb.containsAll(sa)) return false;
+  return sb.difference(sa).every(extra.contains);
+}
+
 void main() {
   final en = _readArb('en');
   final keys = _messageKeys(en);
@@ -99,8 +121,8 @@ void main() {
         );
         if (locale != 'zh') {
           expect(
-            _icuSignature(text),
-            _icuSignature(source),
+            _icuCompatible(source, text, locale),
+            isTrue,
             reason: '$locale.$key ICU plural/select structure differs',
           );
         }

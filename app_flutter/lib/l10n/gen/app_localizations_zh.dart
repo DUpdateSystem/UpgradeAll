@@ -3605,8 +3605,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 個軟體包未安裝',
-      one: '1 個軟體包未安裝',
+      other: '$count 個套件未安裝',
+      one: '1 個套件未安裝',
     );
     return '$_temp0';
   }
@@ -3619,8 +3619,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 個軟體包狀態未知',
-      one: '1 個軟體包狀態未知',
+      other: '$count 個套件狀態未知',
+      one: '1 個套件狀態未知',
     );
     return '$_temp0';
   }
@@ -3630,8 +3630,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '顯示 $count 個已是最新的軟體包',
-      one: '顯示 1 個已是最新的軟體包',
+      other: '顯示 $count 個已是最新的套件',
+      one: '顯示 1 個已是最新的套件',
     );
     return '$_temp0';
   }
@@ -3652,11 +3652,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get importLegacy => '從舊版 UpgradeAll 匯入';
 
   @override
-  String get importLegacyBody => '恢復舊版追蹤的應用程式並檢視遷移報告';
+  String get importLegacyBody => '還原舊版追蹤的應用程式並檢視遷移報告';
 
   @override
   String get legacyRecoveryNote =>
-      '舊版資料庫和偏好設定仍保留在此裝置上。請重新確認來源授權、重新登入並再次輸入 WebDAV 密碼。自動安裝和自定義下載設定未遷移。';
+      '舊版資料庫和偏好設定仍保留在此裝置上。請重新確認來源授權、重新登入並再次輸入 WebDAV 密碼。自動安裝和自訂下載設定未遷移。';
 
   @override
   String get searchPackages => '搜尋應用程式';
@@ -3706,7 +3706,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String noCandidatesLine(String installed) {
-    return '已安裝 $installed • 暫未檢測到更新';
+    return '已安裝 $installed • 暫未偵測到更新';
   }
 
   @override
@@ -3722,7 +3722,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get statusUpToDate => '已是最新';
 
   @override
-  String get statusNoCandidates => '暫未檢測到更新';
+  String get statusNoCandidates => '暫未偵測到更新';
 
   @override
   String get statusNotInstalled => '未安裝';
@@ -3739,7 +3739,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get latestLabel => '最新';
 
   @override
-  String get packageIdLabel => '應用程式包名';
+  String get packageIdLabel => '應用程式套件名稱';
 
   @override
   String get detailChangelog => '更新內容';
@@ -3760,7 +3760,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get noAdvisories => '已安裝版本暫無已知安全公告';
 
   @override
-  String get networkAccessRequired => '需要網路訪問權限';
+  String get networkAccessRequired => '需要網路存取權限';
 
   @override
   String get update => '更新';
@@ -3830,10 +3830,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get sourcesProviders => '來源型別';
+  String get sourcesProviders => '來源類型';
 
   @override
-  String get sourcesProvidersBody => 'UpgradeAll 可以用來檢查更新的網站和服務型別。';
+  String get sourcesProvidersBody => 'UpgradeAll 可以用來檢查更新的網站和服務類型。';
 
   @override
   String get sourcesGenerate => '自動生成應用程式';
@@ -3917,7 +3917,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get previewBadge => '預覽';
 
   @override
-  String get addPackageInputLabel => '連結或應用程式包名';
+  String get addPackageInputLabel => '連結或應用程式套件名稱';
 
   @override
   String get addPackageInputHint =>
@@ -3962,7 +3962,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get deviceName => '裝置名稱';
 
   @override
-  String get deviceRpcUrl => '裝置地址';
+  String get deviceRpcUrl => '裝置位址';
 
   @override
   String get localEndpoint => '在本機上';
@@ -3978,8 +3978,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 台裝置',
-      one: '1 台裝置',
+      other: '$count 臺裝置',
+      one: '1 臺裝置',
     );
     return '$_temp0';
   }
@@ -4026,13 +4026,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sourceKindExtra => '第三方';
 
   @override
-  String get settingsConfiguration => '高階設定與指令碼';
+  String get settingsConfiguration => '進階設定與指令碼';
 
   @override
-  String get configurationTitle => '高階設定';
+  String get configurationTitle => '進階設定';
 
   @override
-  String get configurationBody => '更新通道、下載設定、應用程式列表和自定義指令碼。';
+  String get configurationBody => '更新通道、下載設定、應用程式列表和自訂指令碼。';
 
   @override
   String get configRpcUnavailableTitle => '暫時無法開啟設定';
@@ -4045,13 +4045,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get configModeSimple => '簡單';
 
   @override
-  String get configModeAdvanced => '高階';
+  String get configModeAdvanced => '進階';
 
   @override
   String get configReadonly => '只讀';
 
   @override
-  String get configAdvancedCardTitle => '高階編輯';
+  String get configAdvancedCardTitle => '進階編輯';
 
   @override
   String configAdvancedCardBody(String path) {
@@ -4104,19 +4104,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String configMakeOptsOutOfRange(String raw, int max) {
-    return '當前值 $raw 超過滑塊上限 $max，在您主動調整前將原樣保留。';
+    return '目前值 $raw 超過滑塊上限 $max，在您主動調整前將原樣保留。';
   }
 
   @override
   String configMakeOptsCurrent(String raw) {
-    return '當前值：$raw';
+    return '目前值：$raw';
   }
 
   @override
-  String get configMirrors => '下載映象';
+  String get configMirrors => '下載鏡像';
 
   @override
-  String get configAddMirror => '新增映象地址';
+  String get configAddMirror => '新增鏡像位址';
 
   @override
   String get configProxySection => '代理';
@@ -4131,7 +4131,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get configSaveProxy => '儲存代理';
 
   @override
-  String get configHooksTitle => '自定義指令碼';
+  String get configHooksTitle => '自訂指令碼';
 
   @override
   String get configHooksBody =>
@@ -4141,7 +4141,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get configHooksExposedPhases => '指令碼可以執行的時機';
 
   @override
-  String get configHooksEmpty => '還沒有自定義指令碼。';
+  String get configHooksEmpty => '還沒有自訂指令碼。';
 
   @override
   String get configHooksFileEnabled => '檔案已啟用';
@@ -4165,7 +4165,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get configSetName => '集合名稱';
 
   @override
-  String get configAtomLabel => '應用程式包名（如 android/app/org.example）';
+  String get configAtomLabel => '應用程式套件名稱（如 android/app/org.example）';
 
   @override
   String get configTags => '標籤';
@@ -4315,7 +4315,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get configEditorNoCompletions => '當前位置無補全建議。';
+  String get configEditorNoCompletions => '目前位置無補全建議。';
 
   @override
   String get configEditorNoHover => '這裡沒有說明。';
@@ -4426,7 +4426,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get setupResetConfirmBody => '將清除已儲存的登入資訊，並把這個來源恢復為未設定狀態。';
+  String get setupResetConfirmBody => '將清除已儲存的登入資訊，並把這個來源還原為未設定狀態。';
 
   @override
   String setupResetDone(String provider) {
@@ -4482,7 +4482,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get setupWebLoginCancelled => '已取消登入，可隨時重試。';
 
   @override
-  String get setupWebLoginUnavailable => '當前宿主不支援內嵌 WebView 登入，請複製連結在外部完成後繼續。';
+  String get setupWebLoginUnavailable => '目前宿主不支援內嵌 WebView 登入，請複製連結在外部完成後繼續。';
 
   @override
   String get setupDeviceCodeLabel => '驗證碼';
@@ -4533,7 +4533,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get setupCapabilities => '可用能力';
 
   @override
-  String get setupActiveMode => '當前登入方式';
+  String get setupActiveMode => '目前登入方式';
 
   @override
   String setupErrorCode(String code) {
@@ -4550,7 +4550,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get logsEmptyBody => '檢查更新、下載和同步的活動記錄會顯示在這裡。';
 
   @override
-  String get logsUnavailable => '當前連線無法檢視活動日誌。';
+  String get logsUnavailable => '目前連線無法檢視活動日誌。';
 
   @override
   String get logsRefresh => '重新載入日誌';
@@ -4627,19 +4627,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get logsRetry => '重試';
 
   @override
-  String get logsNoMatch => '沒有符合當前篩選條件的日誌';
+  String get logsNoMatch => '沒有符合目前篩選條件的日誌';
 
   @override
   String get filterMagisk => 'Magisk';
 
   @override
-  String get magiskTrackedHeader => '已跟蹤的 Magisk 模組';
+  String get magiskTrackedHeader => '已追蹤的 Magisk 模組';
 
   @override
-  String get magiskInstalledHeader => '已安裝但未跟蹤的模組';
+  String get magiskInstalledHeader => '已安裝但未追蹤的模組';
 
   @override
-  String get magiskNoTracked => '沒有已跟蹤的 Magisk 模組。';
+  String get magiskNoTracked => '沒有已追蹤的 Magisk 模組。';
 
   @override
   String get magiskRefresh => '重新整理已安裝模組';
@@ -4649,13 +4649,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get magiskUnavailableBody =>
-      '只有在已 root 且裝有模組管理器的 Android 裝置上才能列出已安裝的 Magisk/KernelSU/APatch 模組。上方仍會顯示已跟蹤的 Magisk 包。';
+      '只有在已 root 且裝有模組管理器的 Android 裝置上才能列出已安裝的 Magisk/KernelSU/APatch 模組。上方仍會顯示已追蹤的 Magisk 包。';
 
   @override
   String get magiskInstalledEmpty => '沒有已安裝的 Magisk 模組。';
 
   @override
-  String get magiskAllInstalledTracked => '所有已安裝模組都已跟蹤。';
+  String get magiskAllInstalledTracked => '所有已安裝模組都已追蹤。';
 
   @override
   String get magiskInstalledOnDevice => '已安裝';
@@ -4679,7 +4679,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get trackingOptionsTitle => '更新偏好';
 
   @override
-  String get trackingUnavailable => '當前連線無法修改更新偏好。';
+  String get trackingUnavailable => '目前連線無法修改更新偏好。';
 
   @override
   String get trackingLoadFailed => '無法載入更新偏好';
@@ -4693,14 +4693,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get trackingPinTitle => '手動指定當前版本';
+  String get trackingPinTitle => '手動指定目前版本';
 
   @override
   String get trackingPinBody =>
-      '如果 UpgradeAll 無法正確識別這個應用程式已安裝的版本，可以在這裡填寫你當前安裝的版本號，之後會以它為基準查詢更新。這不會阻止更新。';
+      '如果 UpgradeAll 無法正確識別這個應用程式已安裝的版本，可以在這裡填寫你目前安裝的版本號，之後會以它為基準查詢更新。這不會阻止更新。';
 
   @override
-  String get trackingPinLabel => '當前版本號';
+  String get trackingPinLabel => '目前版本號';
 
   @override
   String get trackingPinSet => '儲存版本號';
@@ -4811,7 +4811,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get discoverUnavailableTitle => '無法瀏覽來源';
 
   @override
-  String get discoverUnavailableBody => '當前連線無法列出來源中的應用程式。';
+  String get discoverUnavailableBody => '目前連線無法列出來源中的應用程式。';
 
   @override
   String get discoverLoadFailed => '無法載入來源應用程式';
@@ -4860,7 +4860,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String discoverRepoBranchMismatch(String actual, String expected) {
-    return '這個來源當前在 $actual 上，但設定為跟隨 $expected。同步即可切換。';
+    return '這個來源目前在 $actual 上，但設定為跟隨 $expected。同步即可切換。';
   }
 
   @override
@@ -4889,11 +4889,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get authorizePermission => '授權';
 
   @override
-  String get permissionNameNetwork => '網路訪問權限';
+  String get permissionNameNetwork => '網路存取權限';
 
   @override
   String permissionNameNetworkHost(String host) {
-    return '訪問 $host 的網路權限';
+    return '存取 $host 的網路權限';
   }
 
   @override
@@ -4912,7 +4912,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get permissionRequiredNetwork => '需要授予網路訪問權限';
+  String get permissionRequiredNetwork => '需要授予網路存取權限';
 
   @override
   String permissionRequiredNamed(String names) {
@@ -4928,7 +4928,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get permissionRequiredDetailBody => '授予缺少的權限之前無法檢查該軟體包。確認之後才會授予。';
+  String get permissionRequiredDetailBody => '授予缺少的權限之前無法檢查該套件。確認之後才會授予。';
 
   @override
   String get authorizeAttention => '授權';
@@ -4941,8 +4941,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 個軟體包需要處理',
-      one: '1 個軟體包需要處理',
+      other: '$count 個套件需要處理',
+      one: '1 個套件需要處理',
     );
     return '$_temp0';
   }
@@ -4979,20 +4979,20 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String autogenForgeFormDescription(String forge) {
-    return '填寫 $forge 專案及其應用程式的 Android 包名。';
+    return '填寫 $forge 專案及其應用程式的 Android 套件名稱。';
   }
 
   @override
   String get autogenPickInstalledApp => '選擇已安裝的應用程式';
 
   @override
-  String get autogenSearchInstalledApps => '按應用程式名或包名搜尋';
+  String get autogenSearchInstalledApps => '按應用程式名或套件名稱搜尋';
 
   @override
   String get autogenIncludeSystemApps => '包含系統應用程式';
 
   @override
-  String get autogenNoInstalledApps => '沒有可用的已安裝應用程式，可手動輸入包名。';
+  String get autogenNoInstalledApps => '沒有可用的已安裝應用程式，可手動輸入套件名稱。';
 
   @override
   String autogenOwnerLabel(String forge) {
@@ -5023,7 +5023,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get autogenRepoCheckFailed => '無法檢查倉庫';
 
   @override
-  String get autogenGitlabHost => 'GitLab 主機（可選，自建例項填寫）';
+  String get autogenGitlabHost => 'GitLab 主機（可選，自建執行個體填寫）';
 
   @override
   String get autogenDisplayNameOptional => '顯示名稱（可選）';
@@ -5032,7 +5032,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get autogenPreview => '預覽';
 
   @override
-  String get autogenInputIncomplete => '請填寫所有者、倉庫和 Android 包名。';
+  String get autogenInputIncomplete => '請填寫所有者、倉庫和 Android 套件名稱。';
 
   @override
   String autogenPreviewSummary(int candidates, int skipped) {
@@ -5118,7 +5118,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get backgroundRunScheduled => '已安排後臺檢查，結果會透過通知顯示。';
 
   @override
-  String get backgroundRunUnavailable => '當前平臺不支援後臺檢查。';
+  String get backgroundRunUnavailable => '目前平臺不支援後臺檢查。';
 
   @override
   String backgroundLastCheck(int updates, int checked) {
@@ -5174,7 +5174,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get installRootNotReady =>
-      '已選擇 Root 安裝，但當前無法獲得 Root 權限。在授予 Root 權限之前，安裝會失敗。';
+      '已選擇 Root 安裝，但目前無法獲得 Root 權限。在授予 Root 權限之前，安裝會失敗。';
 
   @override
   String get installShizukuTitle => 'Shizuku';
@@ -5183,7 +5183,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get installRootTitle => 'Root 權限';
 
   @override
-  String get installShizukuUnavailable => '當前平臺無法檢視 Shizuku 狀態。';
+  String get installShizukuUnavailable => '目前平臺無法檢視 Shizuku 狀態。';
 
   @override
   String get installGrant => '授權';
@@ -5247,7 +5247,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '可填寫 host:port、tcp://host:port 或 http(s)://host:port';
 
   @override
-  String get deviceTokenLabel => '訪問密碼（可選）';
+  String get deviceTokenLabel => '存取密碼（可選）';
 
   @override
   String get deviceTokenHelp => '僅當對方裝置要求密碼時才需要填寫。會安全地儲存在本機。';
@@ -5256,7 +5256,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get deviceTestConnection => '測試連線';
 
   @override
-  String get deviceInvalidAddress => '請輸入有效的裝置地址，例如 tcp://192.168.1.20:7420。';
+  String get deviceInvalidAddress => '請輸入有效的裝置位址，例如 tcp://192.168.1.20:7420。';
 
   @override
   String get deviceNameRequired => '請輸入裝置名稱。';
@@ -5313,7 +5313,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get deviceUnknownError => '未知錯誤';
 
   @override
-  String get deviceInvalidEndpointStatus => '裝置地址無效。';
+  String get deviceInvalidEndpointStatus => '裝置位址無效。';
 
   @override
   String get deviceNotTested => '尚未測試。';
@@ -5332,19 +5332,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get backupLocalBody =>
-      '儲存你的設定、來源、自定義指令碼和已追蹤的應用程式。密碼、登入金鑰等敏感資訊儲存在本機的安全儲存中，為了安全不會包含在備份裡。';
+      '儲存你的設定、來源、自訂指令碼和已追蹤的應用程式。密碼、登入金鑰等敏感資訊儲存在本機的安全儲存中，為了安全不會包含在備份裡。';
 
   @override
   String get backupExport => '匯出備份';
 
   @override
-  String get backupRestoreFile => '從檔案恢復';
+  String get backupRestoreFile => '從檔案還原';
 
   @override
   String get backupNeedsService => '未連線到 UpgradeAll 服務，無法備份。';
 
   @override
-  String get restoreNeedsService => '未連線到 UpgradeAll 服務，無法恢復。';
+  String get restoreNeedsService => '未連線到 UpgradeAll 服務，無法還原。';
 
   @override
   String get backupNothingToSave => '目前還沒有可以備份的內容。';
@@ -5384,13 +5384,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get continueAction => '繼續';
 
   @override
-  String get restoreCancelled => '已取消恢復。';
+  String get restoreCancelled => '已取消還原。';
 
   @override
   String get restoreOpenFailed => '無法開啟備份檔案。';
 
   @override
-  String get restoreConfirmTitle => '恢復備份？';
+  String get restoreConfirmTitle => '還原備份？';
 
   @override
   String restoreConfirmBody(String source, int count, String created) {
@@ -5409,7 +5409,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get restoreAction => '恢復';
+  String get restoreAction => '還原';
 
   @override
   String get restoreSourceFile => '該備份';
@@ -5496,7 +5496,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get webdavUnavailable => 'WebDAV 備份僅在 Android 應用程式中可用。';
 
   @override
-  String get webdavUrl => '伺服器地址';
+  String get webdavUrl => '伺服器位址';
 
   @override
   String get webdavPath => '伺服器上的資料夾（可選）';
@@ -5523,7 +5523,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get webdavUpload => '備份到 WebDAV';
 
   @override
-  String get webdavRestore => '從 WebDAV 恢復';
+  String get webdavRestore => '從 WebDAV 還原';
 
   @override
   String get webdavList => '檢視備份列表';
@@ -5578,7 +5578,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get configFileMakeConf => '通用更新設定';
 
   @override
-  String get configFileMakeConfBody => '更新通道、附加選項、映象和代理';
+  String get configFileMakeConfBody => '更新通道、附加選項、鏡像和代理';
 
   @override
   String get configFileMakeGlobals => '預設設定';
@@ -5626,7 +5626,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get configFilePatch => '補丁';
 
   @override
-  String get configFilePatchBody => '安裝前應用程式到應用程式上的自定義修改';
+  String get configFilePatchBody => '安裝前套用到應用程式上的自訂修改';
 
   @override
   String get configFilePackageMask => '忽略更新的應用程式';
@@ -5665,7 +5665,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get configFilePackageLicenseBody => '特定應用程式接受哪些許可證';
 
   @override
-  String get configFileMirrors => '下載映象';
+  String get configFileMirrors => '下載鏡像';
 
   @override
   String get configFileMirrorsBody => '備用下載伺服器';
@@ -5841,7 +5841,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get cfgMsgHookApiGetterBuiltinDescription => '供指令碼使用的內建輔助函式。';
 
   @override
-  String get cfgMsgHookCtxAbortDescription => '中止當前操作。';
+  String get cfgMsgHookCtxAbortDescription => '中止目前操作。';
 
   @override
   String get cfgMsgHookCtxHostHttpGetDescription => '從網址下載內容。';
@@ -5850,7 +5850,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get cfgMsgHookCtxLogDescription => '向活動日誌寫入一條訊息。';
 
   @override
-  String get cfgMsgHookCtxWorkDirDescription => '指令碼當前工作的資料夾。';
+  String get cfgMsgHookCtxWorkDirDescription => '指令碼目前工作的資料夾。';
 
   @override
   String get cfgMsgHookDisabledMarkerDescription => '表示某個指令碼步驟已關閉。';
@@ -5869,10 +5869,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get cfgMsgConfigDownloadRetryBackoffMsDescription => '下載失敗後等待多久再重試。';
 
   @override
-  String get cfgMsgConfigFetchcommandDescription => '用於下載檔案的自定義命令。';
+  String get cfgMsgConfigFetchcommandDescription => '用於下載檔案的自訂命令。';
 
   @override
-  String get cfgMsgConfigResumecommandDescription => '用於繼續中斷下載的自定義命令。';
+  String get cfgMsgConfigResumecommandDescription => '用於繼續中斷下載的自訂命令。';
 
   @override
   String get cfgMsgConfigHttpProxyDescription => 'HTTP 下載使用的代理伺服器。';
@@ -6035,7 +6035,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get diagSourceNotFound => '更新來源中找不到這個應用程式。';
 
   @override
-  String get diagSourceHttpError => '無法訪問更新來源，或來源返回了錯誤。';
+  String get diagSourceHttpError => '無法存取更新來源，或來源返回了錯誤。';
 
   @override
   String get diagGeneric => 'UpgradeAll 在檢查這個應用程式時發現了問題。';
@@ -6062,7 +6062,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get severityLow => '低';
 
   @override
-  String get logLevelTrace => '跟蹤';
+  String get logLevelTrace => '追蹤';
 
   @override
   String get logLevelDebug => '除錯';
@@ -6089,7 +6089,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get autogenPreviewFdroid => '與 F-Droid 匹配';
 
   @override
-  String get autogenBridgeUnavailable => '當前連線無法自動生成應用程式。';
+  String get autogenBridgeUnavailable => '目前連線無法自動生成應用程式。';
 
   @override
   String get autogenWorking => '處理中…';
@@ -6128,7 +6128,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get autogenGithubRepo => 'GitHub 倉庫';
 
   @override
-  String get autogenAndroidPackage => 'Android 包名';
+  String get autogenAndroidPackage => 'Android 套件名稱';
 
   @override
   String get autogenDisplayName => '顯示名稱（可選）';
@@ -6137,7 +6137,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get autogenPreviewGithub => '預覽 GitHub 應用程式';
 
   @override
-  String get autogenGithubIncomplete => '請填寫所有者、來源和 Android 包名。';
+  String get autogenGithubIncomplete => '請填寫所有者、來源和 Android 套件名稱。';
 
   @override
   String get autogenFailed => '無法生成應用程式。';
@@ -6212,7 +6212,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get migrationRunning => '正在匯入…';
 
   @override
-  String get migrationBridgeUnavailable => '當前連線無法從舊版匯入。';
+  String get migrationBridgeUnavailable => '目前連線無法從舊版匯入。';
 
   @override
   String get migrationReady => '匯入你在 UpgradeAll 0.x 中追蹤的應用程式。';
@@ -6323,10 +6323,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get setupCapVersionHistory => '檢視歷史版本';
 
   @override
-  String get setupCapHigherRateLimit => '訪問次數限制更寬鬆';
+  String get setupCapHigherRateLimit => '存取次數限制更寬鬆';
 
   @override
-  String get setupCapPrivateProjects => '訪問私有專案';
+  String get setupCapPrivateProjects => '存取私有專案';
 
   @override
   String get setupCapInstalledVersion => '讀取已安裝的版本';
@@ -6341,7 +6341,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get setupModeAccount => '已用帳號登入';
 
   @override
-  String get setupModeToken => '訪問金鑰';
+  String get setupModeToken => '存取金鑰';
 
   @override
   String get setupModeCookie => '瀏覽器登入資訊';
@@ -6359,7 +6359,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get setupModeFallback => '備用登入方式';
 
   @override
-  String get setupPrefDispenserUrl => '共享登入服務地址';
+  String get setupPrefDispenserUrl => '共享登入服務位址';
 
   @override
   String get autogenSourceCache => '已儲存的副本';
@@ -6374,7 +6374,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get diagNotCheckedYet => '尚未檢查更新';
 
   @override
-  String get summaryNoTrackedApps => '還沒有跟蹤任何應用程式';
+  String get summaryNoTrackedApps => '還沒有追蹤任何應用程式';
 
   @override
   String get diagnosticDetails => '詳細資訊';
@@ -6383,10 +6383,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get diagnosticCopyDetails => '複製詳細資訊';
 
   @override
-  String get backupTitle => '備份與恢復';
+  String get backupTitle => '備份與還原';
 
   @override
-  String get backupEntryBody => '把設定和已追蹤的應用程式儲存到檔案或 WebDAV 伺服器，或從備份中恢復';
+  String get backupEntryBody => '把設定和已追蹤的應用程式儲存到檔案或 WebDAV 伺服器，或從備份中還原';
 
   @override
   String get permissionsTitle => '權限管理';
@@ -6415,7 +6415,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get permissionAllowNetworkBody =>
-      '允許應用程式內的更新指令碼訪問網際網路。未允許時，這些應用程式無法檢查新版本。';
+      '允許應用程式內的更新指令碼存取網際網路。未允許時，這些應用程式無法檢查新版本。';
 
   @override
   String permissionConnectHost(String host) {
@@ -6508,13 +6508,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get errorGithubRateLimited =>
-      '已觸發 GitHub 訪問頻率限制。請在“來源”中配置 GitHub 令牌或稍後再試。';
+      '已觸發 GitHub 存取頻率限制。請在“來源”中設定 GitHub 令牌或稍後再試。';
 
   @override
-  String get errorSourceAuthRequired => '更新來源需要身份驗證，請在“來源”中檢查帳號或令牌配置。';
+  String get errorSourceAuthRequired => '更新來源需要身份驗證，請在“來源”中檢查帳號或令牌設定。';
 
   @override
-  String get errorInvalidProxy => '配置的 HTTP 代理地址無效，請檢查代理設定。';
+  String get errorInvalidProxy => '設定的 HTTP 代理位址無效，請檢查代理設定。';
 
   @override
   String get errorTlsFailed => '安全連線（TLS/證書）失敗，請檢查網路、系統時間或 TLS 證書設定。';
@@ -6575,16 +6575,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get webSignInTitle => '登入 UpgradeAll';
 
   @override
-  String get webSignInBody => '請輸入此伺服器上設定的訪問令牌。';
+  String get webSignInBody => '請輸入此伺服器上設定的存取令牌。';
 
   @override
-  String get webSignInTokenLabel => '訪問令牌';
+  String get webSignInTokenLabel => '存取令牌';
 
   @override
   String get webSignInTokenHint => '貼上伺服器令牌';
 
   @override
-  String get webSignInTokenRequired => '請輸入伺服器訪問令牌。';
+  String get webSignInTokenRequired => '請輸入伺服器存取令牌。';
 
   @override
   String get webSignInAction => '登入';
@@ -6611,8 +6611,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 個軟體包狀態未知',
-      one: '1 個軟體包狀態未知',
+      other: '$count 個套件狀態未知',
+      one: '1 個套件狀態未知',
     );
     return '$_temp0';
   }
@@ -6629,17 +6629,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get webRetryAction => '重試';
 
   @override
-  String get webSignInUnauthorized => '令牌不正確，請核對伺服器上設定的訪問令牌。';
+  String get webSignInUnauthorized => '令牌不正確，請核對伺服器上設定的存取令牌。';
 
   @override
-  String get webSignInForbidden => '伺服器不允許從當前網路地址訪問。';
+  String get webSignInForbidden => '伺服器不允許從目前網路位址存取。';
 
   @override
-  String get backupConfirmTitle => '恢復備份？';
+  String get backupConfirmTitle => '還原備份？';
 
   @override
   String backupConfirmBody(String source, int count, String created) {
-    return '$source包含 $count 個檔案$created。\n\n恢復會覆蓋此裝置上對應的設定檔案。備份中沒有的檔案會保留。';
+    return '$source包含 $count 個檔案$created。\n\n還原會覆蓋此裝置上對應的設定檔案。備份中沒有的檔案會保留。';
   }
 
   @override
@@ -6649,7 +6649,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String backupConfirmLocalRecipes(int count) {
-    return '本地或自動生成的軟體包檔案：$count 個';
+    return '本機或自動生成的套件檔案：$count 個';
   }
 
   @override
@@ -6661,13 +6661,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get backupConfirmRestorePermissions => '同時恢復這些權限授予';
+  String get backupConfirmRestorePermissions => '同時還原這些權限授予';
 
   @override
   String get backupCancel => '取消';
 
   @override
-  String get backupRestoreAction => '恢復';
+  String get backupRestoreAction => '還原';
 
   @override
   String get backupSourceDefault => '備份';
@@ -6690,7 +6690,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String backupRestoredSkipped(int count, String skipped) {
-    return '已恢復 $count 個檔案。已跳過：$skipped。';
+    return '已還原 $count 個檔案。已跳過：$skipped。';
   }
 
   @override
@@ -6706,11 +6706,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String backupTooLarge(int limit) {
-    return '備份太大，無法儲存或恢復（上限 $limit MB）。';
+    return '備份太大，無法儲存或還原（上限 $limit MB）。';
   }
 
   @override
-  String get backupPermissionsNotRestored => '未恢復備份中的權限授予，此裝置上現有的權限保持不變。';
+  String get backupPermissionsNotRestored => '未還原備份中的權限授予，此裝置上現有的權限保持不變。';
 
   @override
   String get backupFilePermissions => '權限授予';
@@ -6730,10 +6730,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get backupKeptCredentials => '已保留此裝置上現有的登入憑據。';
 
   @override
-  String get backupRemovedCredentials => '備份不包含機密資訊，已移除登入憑據。恢復後可能需要重新填寫。';
+  String get backupRemovedCredentials => '備份不包含機密資訊，已移除登入憑據。還原後可能需要重新填寫。';
 
   @override
-  String get backupPossibleSecret => '此檔案可能包含機密訪問令牌。請勿公開此備份，並將令牌移至安全儲存。';
+  String get backupPossibleSecret => '此檔案可能包含機密存取令牌。請勿公開此備份，並將令牌移至安全儲存。';
 
   @override
   String get backupPortableSources => '已調整來源的儲存位置，以便在其他裝置上使用此備份。';
@@ -6745,7 +6745,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get backupSkippedBinary => '此檔案不是文字檔案，因此未備份。';
 
   @override
-  String get backupWarningUnknown => '此備份的部分內容出現問題，請檢查備份和恢復後的設定。';
+  String get backupWarningUnknown => '此備份的部分內容出現問題，請檢查備份和還原後的設定。';
 
   @override
   String get backupUnknownDate => '日期未知';
@@ -6795,7 +6795,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '請在系統設定中允許 UpgradeAll 安裝未知應用程式，然後重試。';
 
   @override
-  String get taskInstallErrorPackageMismatch => '此 APK 的包名與追蹤的應用程式不匹配，已阻止安裝。';
+  String get taskInstallErrorPackageMismatch => '此 APK 的套件名稱與追蹤的應用程式不匹配，已阻止安裝。';
 
   @override
   String get taskInstallErrorInvalidArtifact => '已下載的檔案不是有效的 APK 安裝包。';
@@ -6849,7 +6849,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String updateCheckReadyToDownload(String version) {
-    return '已檢測到最新版本 $version，可點選下載';
+    return '已偵測到最新版本 $version，可點選下載';
   }
 
   @override
@@ -6881,10 +6881,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get installAvailability => '其他安裝方式';
 
   @override
-  String get httpTimeoutTitle => '請求超時';
+  String get httpTimeoutTitle => '請求逾時';
 
   @override
-  String get httpTimeoutBody => '等待來源響應的最長時間。網路較慢時可以調到 60 秒。';
+  String get httpTimeoutBody => '等待來源回應的最長時間。網路較慢時可以調到 60 秒。';
 
   @override
   String get httpTimeoutUnit => '秒';
@@ -6916,7 +6916,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsNetworkTls => '服務、網路與 TLS';
 
   @override
-  String get settingsNetworkTlsBody => '證書信任順序、自定義 CA 證書與本地 RPC 服務';
+  String get settingsNetworkTlsBody => '證書信任順序、自訂 CA 證書與本機 RPC 服務';
 
   @override
   String get networkTlsTitle => '服務、網路與 TLS';
@@ -6937,19 +6937,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get tlsPriorityBuiltin => '內建根證書優先';
 
   @override
-  String get tlsExtraCaTitle => '自定義 CA 證書';
+  String get tlsExtraCaTitle => '自訂 CA 證書';
 
   @override
   String get tlsExtraCaBody => '新增用於 HTTPS 驗證的 PEM 或 DER 證書檔案路徑。';
 
   @override
-  String get tlsExtraCaEmpty => '尚未配置自定義 CA 證書。';
+  String get tlsExtraCaEmpty => '尚未設定自訂 CA 證書。';
 
   @override
   String get tlsExtraCaAdd => '新增證書路徑';
 
   @override
-  String get tlsExtraCaAddTitle => '新增自定義 CA 證書';
+  String get tlsExtraCaAddTitle => '新增自訂 CA 證書';
 
   @override
   String get tlsExtraCaPathLabel => '證書檔案路徑';
@@ -6967,10 +6967,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get tlsSaved => 'TLS 設定已儲存。';
 
   @override
-  String get serverSectionTitle => '本地 RPC 服務';
+  String get serverSectionTitle => '本機 RPC 服務';
 
   @override
-  String get serverUnavailableNote => '僅在連線本地 getter 例項時可配置本地 RPC 服務。';
+  String get serverUnavailableNote => '僅在連線本機 getter 執行個體時可設定本機 RPC 服務。';
 
   @override
   String serverStatusRunning(String address) {
@@ -6990,29 +6990,29 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get serverExposeTitle => '向區域網暴露服務';
 
   @override
-  String get serverExposeBody => '監聽所有網路介面（0.0.0.0），而不僅限於本機訪問。';
+  String get serverExposeBody => '監聽所有網路介面（0.0.0.0），而不僅限於本機存取。';
 
   @override
-  String get serverAdvancedToggle => '高階地址與訪問令牌';
+  String get serverAdvancedToggle => '進階位址與存取令牌';
 
   @override
-  String get serverBindLabel => '監聽地址（可選）';
+  String get serverBindLabel => '監聽位址（可選）';
 
   @override
   String get serverBindHint => '127.0.0.1:7420 或 0.0.0.0:7420';
 
   @override
   String get serverBindInvalid =>
-      '請輸入有效的 host:port 地址（例如 127.0.0.1:7420 或 [::1]:7420）。';
+      '請輸入有效的 host:port 位址（例如 127.0.0.1:7420 或 [::1]:7420）。';
 
   @override
-  String get serverTokenLabel => '共享訪問令牌（可選）';
+  String get serverTokenLabel => '共享存取令牌（可選）';
 
   @override
-  String get serverTokenHint => '留空以保留當前令牌';
+  String get serverTokenHint => '留空以保留目前令牌';
 
   @override
-  String get serverTokenConfigured => '已配置共享訪問令牌。';
+  String get serverTokenConfigured => '已設定共享存取令牌。';
 
   @override
   String get serverTokenClear => '清除令牌';
@@ -7021,7 +7021,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get serverAllowlistTitle => '啟用 IP 白名單';
 
   @override
-  String get serverAllowlistBody => '僅允許列表中的 IP 地址或 CIDR 網段連線 RPC 服務。';
+  String get serverAllowlistBody => '僅允許列表中的 IP 位址或 CIDR 網段連線 RPC 服務。';
 
   @override
   String get serverAllowlistEmpty => '尚未新增允許的 IP。';
@@ -7033,13 +7033,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get serverAllowlistAddTitle => '新增允許的 IP 或 CIDR';
 
   @override
-  String get serverAllowlistInputLabel => 'IP 地址或 CIDR 網段';
+  String get serverAllowlistInputLabel => 'IP 位址或 CIDR 網段';
 
   @override
   String get serverAllowlistInputHint => '192.168.1.0/24 或 10.0.0.5';
 
   @override
-  String get serverAllowlistInvalid => '請輸入有效的 IPv4/IPv6 地址或 CIDR 網段。';
+  String get serverAllowlistInvalid => '請輸入有效的 IPv4/IPv6 位址或 CIDR 網段。';
 
   @override
   String get serverSaveAction => '儲存服務設定';
@@ -7051,23 +7051,23 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get serverSavedRestartNote => '服務設定已儲存，重啟服務後生效。';
 
   @override
-  String get backupConfirmPreferences => '包含應用程式偏好設定（主題、語言、請求超時），不包含任何密碼或令牌。';
+  String get backupConfirmPreferences => '包含應用程式偏好設定（主題、語言、請求逾時），不包含任何密碼或令牌。';
 
   @override
-  String get backupReplaceModeTitle => '覆蓋現有配置';
+  String get backupReplaceModeTitle => '覆蓋現有設定';
 
   @override
-  String get backupReplaceModeBody => '會刪除本地多餘且不在備份中的配置檔案。預設關閉以安全合併。';
+  String get backupReplaceModeBody => '會刪除本機多餘且不在備份中的設定檔案。預設關閉以安全合併。';
 
   @override
-  String get backupReplaceConfirmTitle => '確認覆蓋現有配置？';
+  String get backupReplaceConfirmTitle => '確認覆蓋現有設定？';
 
   @override
   String get backupReplaceConfirmBody =>
-      '開啟覆蓋模式將刪除備份中不存在的本地配置檔案，密碼和令牌不受影響。確定繼續嗎？';
+      '開啟覆蓋模式將刪除備份中不存在的本機設定檔案，密碼和令牌不受影響。確定繼續嗎？';
 
   @override
-  String get backupReplaceConfirmAction => '覆蓋並恢復';
+  String get backupReplaceConfirmAction => '覆蓋並還原';
 
   @override
   String backupRemovedCount(int count) {
@@ -7081,7 +7081,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get backupPreferencesRestored => '應用程式偏好設定已恢復。';
+  String get backupPreferencesRestored => '應用程式偏好設定已還原。';
 
   @override
   String get webdavDesktopPasswordNote =>
@@ -7098,11 +7098,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String abiMismatchAndroid(String abi, String abis) {
-    return '當前安裝的 UpgradeAll 不包含適用於此裝置架構的 getter 庫。裝置架構：$abi（支援的架構：$abis）。請下載適用於 $abi 的 UpgradeAll APK，或下載 universal 通用包。';
+    return '目前安裝的 UpgradeAll 不包含適用於此裝置架構的 getter 庫。裝置架構：$abi（支援的架構：$abis）。請下載適用於 $abi 的 UpgradeAll APK，或下載 universal 通用包。';
   }
 
   @override
   String abiMismatchLinux(String arch) {
-    return '當前安裝的 UpgradeAll 與此裝置的架構不一致，getter 無法啟動。裝置架構：$arch。請下載 UpgradeAll-$arch.AppImage。';
+    return '目前安裝的 UpgradeAll 與此裝置的架構不一致，getter 無法啟動。裝置架構：$arch。請下載 UpgradeAll-$arch.AppImage。';
   }
 }

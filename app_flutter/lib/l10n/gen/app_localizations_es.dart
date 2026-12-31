@@ -197,7 +197,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get legacyRecoveryNote =>
-      'Tu antigua base de datos y preferencias aún están en este dispositivo. Revisa los permisos de origen, inicia sesión nuevamente y vuelve a introducir tu contraseña de WebDAV. La instalación automática y la configuración personalizada de descargas no se migraron.';
+      'Tu antigua base de datos y preferencias aún están en este dispositivo. Revisa los permisos de las fuentes, inicia sesión nuevamente y vuelve a introducir tu contraseña de WebDAV. La instalación automática y la configuración personalizada de descargas no se migraron.';
 
   @override
   String get searchPackages => 'Buscar aplicaciones';
@@ -1466,7 +1466,7 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count No se pudieron leer las aplicaciones',
+      other: 'No se pudieron leer $count aplicaciones',
       one: 'No se pudo leer 1 aplicación',
     );
     return '$_temp0';
@@ -1485,7 +1485,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String permissionNameSource(String source) {
-    return 'Uso de la $source fuente';
+    return 'Usar la fuente $source';
   }
 
   @override
@@ -2020,7 +2020,7 @@ class AppLocalizationsEs extends AppLocalizations {
       other: '$count archivos',
       one: '1 archivo',
     );
-    return '$source contiene $_temp0$created.';
+    return '$source contiene $_temp0$created.\n\nAl restaurar se reemplazan los ajustes correspondientes de este dispositivo. Los ajustes que no estén en la copia de seguridad se conservan.';
   }
 
   @override
@@ -2744,7 +2744,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cfgMsgConfigUnknownReposConfAttribute =>
-      'Esta configuración de origen no es reconocida.';
+      'Esta configuración de la fuente no es reconocida.';
 
   @override
   String get cfgMsgConfigUnknownVariable =>
@@ -2755,7 +2755,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get diagPermissionNetwork =>
-      'Esta aplicación necesita acceso a internet para buscar actualizaciones. Permitir acceso a la red para su origen.';
+      'Esta aplicación necesita acceso a internet para buscar actualizaciones. Permitir acceso a la red para su fuente.';
 
   @override
   String get diagPermissionGeneric =>
@@ -3173,7 +3173,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String permissionUseSource(String name) {
-    return 'Usar el $name fuente';
+    return 'Usar la fuente $name';
   }
 
   @override
@@ -3191,7 +3191,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String permissionBridge(String name) {
-    return 'Usar el $name conexión';
+    return 'Usar la conexión $name';
   }
 
   @override
@@ -3403,7 +3403,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String backupConfirmBody(String source, int count, String created) {
-    return '$source contiene $count archivos$created.';
+    return '$source contiene $count archivos$created.\n\nAl restaurar se sobrescriben los archivos de ajustes correspondientes de este dispositivo. Los archivos que no estén en la copia de seguridad se conservan.';
   }
 
   @override
