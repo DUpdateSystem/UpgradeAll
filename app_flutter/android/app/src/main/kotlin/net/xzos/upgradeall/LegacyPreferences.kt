@@ -58,8 +58,7 @@ internal object LegacyPreferences {
             AppPreferences.PREFS_NAME -> {
                 if (old["locale_custom"] != true) return@buildMap
                 val code = old["language_locale_code"] as? String ?: return@buildMap
-                val language = code.substringBefore('_').substringBefore('-').lowercase()
-                if (language == "zh" || language == "en") put("locale", language)
+                AppPreferences.normalizeLocaleCode(code)?.let { put("locale", it) }
             }
             DataBackupHost.PREFS_NAME -> {
                 if (hasPassword) return@buildMap
@@ -100,8 +99,31 @@ internal object AppPreferences {
         edit.apply()
     }
 
+    private val supportedLocales = setOf(
+        "en", "zh", "zh_Hant", "cs", "de", "es", "fr", "id",
+        "it", "pt", "pt_BR", "ru", "ta", "th", "tr", "uk",
+    )
+
+    /**
+     * Maps a stored or legacy language code (`zh-TW`, `pt-BR`, `in`, `de-DE`, ...)
+     * to the canonical code used by the Flutter UI, or null if unsupported.
+     */
+    fun normalizeLocaleCode(raw: String): String? {
+        val parts = raw.trim().replace('-', '_').split('_').filter { it.isNotEmpty() }
+        if (parts.isEmpty()) return null
+        val language = parts.first().lowercase().let { if (it == "in") "id" else it }
+        val rest = parts.drop(1).map { it.lowercase() }
+        if (language == "zh") {
+            val hans = "hans" in rest
+            val traditional = "hant" in rest || (!hans && rest.any { it in setOf("tw", "hk", "mo") })
+            return if (traditional) "zh_Hant" else "zh"
+        }
+        if (language == "pt") return if ("br" in rest) "pt_BR" else "pt"
+        return language.takeIf { it in supportedLocales }
+    }
+
     private fun valid(key: String, value: Any?): Boolean = when (key) {
-        "locale" -> value == "system" || value == "zh" || value == "en"
+        "locale" -> value == "system" || (value is String && value in supportedLocales)
         "themeMode" -> value == "system" || value == "light" || value == "dark"
         "useDynamicColor" -> value is Boolean
         // Dragged pane widths; 0 means "use the default".
