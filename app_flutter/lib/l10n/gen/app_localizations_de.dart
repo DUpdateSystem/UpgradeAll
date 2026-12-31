@@ -4944,4 +4944,15 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get windowsUpdateVerificationFailed =>
       'Das heruntergeladene UpgradeAll-Update hat die Überprüfung nicht bestanden und wurde nicht installiert.';
+
+  @override
+  String get discoverCategoryWindowsApps => 'Windows-Apps';
+
+  @override
+  String get discoverCategoryMacosApps => 'macOS-Apps';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Mit Systemadministrator-Berechtigung ($method) abgeschlossen.';
+  }
 }

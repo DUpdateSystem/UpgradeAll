@@ -1358,5 +1358,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "discoverCategoryWindowsApps": "Aplikasi Windows",
+  "discoverCategoryMacosApps": "Aplikasi macOS",
+  "platformPackageEscalatedNotice": "Selesai dengan otorisasi administrator sistem ({method})."
 }

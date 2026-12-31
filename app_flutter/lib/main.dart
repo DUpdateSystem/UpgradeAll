@@ -5,6 +5,7 @@ import 'app/app.dart';
 import 'legacy_migration_platform.dart';
 import 'linux/entry_stub.dart' if (dart.library.ffi) 'linux/entry.dart';
 import 'native_getter_adapter.dart';
+import 'telemetry/error_telemetry.dart';
 import 'web/web_cjk_font.dart';
 import 'web/web_session_gate.dart';
 
@@ -12,6 +13,8 @@ export 'app/app.dart' show UpgradeAllApp;
 export 'app/app_keys.dart' show AppKeys;
 
 Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  installTelemetryErrorHandlers();
   if (!kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.linux ||
           defaultTargetPlatform == TargetPlatform.windows)) {

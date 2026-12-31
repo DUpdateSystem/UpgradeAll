@@ -1358,5 +1358,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "discoverCategoryWindowsApps": "Aplicaciones de Windows",
+  "discoverCategoryMacosApps": "Aplicaciones de macOS",
+  "platformPackageEscalatedNotice": "Completado con autorización de administrador del sistema ({method})."
 }

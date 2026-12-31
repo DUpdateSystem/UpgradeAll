@@ -1358,5 +1358,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "discoverCategoryWindowsApps": "Windows-Apps",
+  "discoverCategoryMacosApps": "macOS-Apps",
+  "platformPackageEscalatedNotice": "Mit Systemadministrator-Berechtigung ({method}) abgeschlossen."
 }

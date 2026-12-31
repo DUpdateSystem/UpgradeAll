@@ -1,0 +1,91 @@
+import com.android.build.api.variant.ScopedArtifacts
+import com.android.build.api.artifact.ScopedArtifact
+import org.gradle.api.DefaultTask
+import org.gradle.api.file.Directory
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.RegularFile
+import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.ListProperty
+import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.OutputFile
+import org.gradle.api.tasks.TaskAction
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
+
+// Flutter's embedding contains unused wrappers for optional store-based
+// deferred components. UpgradeAll does not use deferred components.
+abstract class RemoveUnusedDeferredComponentClasses extends DefaultTask {
+    @InputFiles
+    abstract ListProperty<RegularFile> getInputJars()
+
+    @InputFiles
+    abstract ListProperty<Directory> getInputDirectories()
+
+    @OutputFile
+    abstract RegularFileProperty getOutputJar()
+
+    static boolean unwanted(String name) {
+        return (name.startsWith('io/flutter/embedding/android/FlutterPlayStoreSplitApplication') ||
+                name.startsWith('io/flutter/embedding/engine/deferredcomponents/PlayStoreDeferredComponentManager')) &&
+                name.endsWith('.class')
+    }
+
+    @TaskAction
+    void run() {
+        File output = outputJar.get().asFile
+        output.parentFile.mkdirs()
+        Set<String> written = new HashSet<>()
+        new ZipOutputStream(new BufferedOutputStream(new FileOutputStream(output))).withCloseable { out ->
+            inputJars.get().each { jar ->
+                new ZipFile(jar.asFile).withCloseable { zip ->
+                    zip.entries().each { entry ->
+                        String name = entry.name
+                        if (!entry.directory && name.endsWith('.class') && !unwanted(name) && written.add(name)) {
+                            ZipEntry copy = new ZipEntry(name)
+                            copy.time = 0L
+                            out.putNextEntry(copy)
+                            zip.getInputStream(entry).withCloseable { input -> input.transferTo(out) }
+                            out.closeEntry()
+                        }
+                    }
+                }
+            }
+            inputDirectories.get().each { dir ->
+                File base = dir.asFile
+                if (base.exists()) {
+                    base.eachFileRecurse { File file ->
+                        if (file.isFile()) {
+                            String name = base.toPath().relativize(file.toPath()).toString().replace(File.separatorChar, (char)'/')
+                            if (name.endsWith('.class') && !unwanted(name) && written.add(name)) {
+                                ZipEntry copy = new ZipEntry(name)
+                                copy.time = 0L
+                                out.putNextEntry(copy)
+                                out.write(file.bytes)
+                                out.closeEntry()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        def taskName = "remove${variant.name.capitalize()}UnusedDeferredComponentClasses"
+        def filterTask = tasks.register(taskName, RemoveUnusedDeferredComponentClasses) {
+            outputJar.set(layout.buildDirectory.file("intermediates/foss-classes/${variant.name}/classes.jar"))
+        }
+        variant.artifacts
+            .forScope(ScopedArtifacts.Scope.ALL)
+            .use(filterTask)
+            .toTransform(
+                ScopedArtifact.CLASSES.INSTANCE,
+                { t -> t.inputJars },
+                { t -> t.inputDirectories },
+                { t -> t.outputJar }
+            )
+    }
+}

@@ -4990,4 +4990,15 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get windowsUpdateVerificationFailed =>
       'Завантажене оновлення UpgradeAll не пройшло перевірку й не було встановлено.';
+
+  @override
+  String get discoverCategoryWindowsApps => 'Програми Windows';
+
+  @override
+  String get discoverCategoryMacosApps => 'Програми macOS';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Виконано з правами системного адміністратора ($method).';
+  }
 }
