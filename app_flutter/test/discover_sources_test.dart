@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +11,7 @@ import 'package:upgradeall/data/getter_config_rpc.dart';
 import 'package:upgradeall/data/getter_rpc.dart';
 import 'package:upgradeall/data/repository_catalog.dart';
 import 'package:upgradeall/data/source_permission_grants.dart';
+import 'package:upgradeall/features/discover/discover_page.dart';
 import 'package:upgradeall/getter_adapter.dart';
 
 const String _termux = 'android/f-droid/app/com.termux';
@@ -282,6 +285,59 @@ class _RpcGetter extends FakeGetterAdapter implements GetterRpcClient {
     apps: <AppSummary>[],
     repositories: <RepositorySummary>[],
   );
+}
+
+class _OfficialCrossPlatformBackend extends _Backend {
+  final Map<String, Map<String, Object?>>
+  metadata = <String, Map<String, Object?>>{
+    for (final id in const <String>[
+      'generic/github/Niko1221/Strata',
+      'generic/github/earendil-works/pi',
+      'generic/nodejs',
+    ])
+      id:
+          (jsonDecode(
+                    File(
+                      '../core-getter/src/main/rust/getter/crates/getter-operations/tests/fixtures/official_cross_platform/$id/metadata.jsonc',
+                    ).readAsStringSync(),
+                  )
+                  as Map)
+              .cast<String, Object?>(),
+  };
+
+  @override
+  Future<Object?> jsonRpc(
+    String method, [
+    Map<String, Object?> params = const <String, Object?>{},
+  ]) async {
+    final result = await super.jsonRpc(method, params);
+    if (method == 'repo.sync') {
+      repoPackages = <String, Object?>{
+        'repos': <Object?>[
+          <String, Object?>{
+            'repo': 'upgradeall-official',
+            'synced': true,
+            'package_count': metadata.length,
+            'sync_git_branch': 'lua-packages-v1',
+            'checked_out_branch': 'lua-packages-v1',
+            'packages_subdir': 'packages',
+          },
+        ],
+        'packages': <Object?>[
+          for (final entry in metadata.entries)
+            <String, Object?>{
+              'repo': 'upgradeall-official',
+              'id': entry.key,
+              'display_name': entry.value['display_name'],
+              'type': entry.value['type'],
+              'platforms': entry.value['platforms'],
+            },
+        ],
+        'invalid_packages': <Object?>[],
+      };
+    }
+    return result;
+  }
 }
 
 const List<RepositoryPackageEntry> _packages = <RepositoryPackageEntry>[
@@ -1012,4 +1068,63 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('android/app/broken'), findsOneWidget);
   });
+  testWidgets(
+    'Discover shows cross-platform apps after syncing official source',
+    (tester) async {
+      tester.view.physicalSize = const Size(1200, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final backend = _OfficialCrossPlatformBackend();
+      await tester.pumpWidget(
+        UpgradeAllApp(
+          getter: _RpcGetter(backend),
+          initialDestination: ShellDestination.sources,
+        ),
+      );
+      await _openDiscover(tester);
+      for (final id in backend.metadata.keys) {
+        expect(
+          find.byKey(AppKeys.discoverRow('upgradeall-official', id)),
+          findsNothing,
+        );
+      }
+      await tester.tap(find.byKey(AppKeys.discoverOfficialAdd));
+      await tester.pumpAndSettle();
+      expect(backend.methods(), contains('repo.sync'));
+      await _expandAllStores(tester);
+      const labels = <String, String>{
+        'generic/github/Niko1221/Strata': 'GitHub',
+        'generic/github/earendil-works/pi': 'GitHub',
+        'generic/nodejs': 'Node.js',
+      };
+      for (final entry in backend.metadata.entries) {
+        final row = find.byKey(
+          AppKeys.discoverRow('upgradeall-official', entry.key),
+        );
+        expect(row, findsOneWidget);
+        expect(
+          find.descendant(
+            of: row,
+            matching: find.text(entry.value['display_name'] as String),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: row,
+            matching: find.text('${labels[entry.key]} · ${entry.key}'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(AppKeys.discoverRow('curated', entry.key)),
+          findsNothing,
+        );
+      }
+      expect(find.textContaining('curated'), findsNothing);
+      expect(find.text('精选'), findsNothing);
+      expect(kDiscoverCategoryOrder, isNot(contains('curated')));
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.linux),
+  );
 }

@@ -157,7 +157,7 @@ const _names = <String, String>{
 
 Future<void> _expectDiscover(WidgetTester tester, String selected) async {
   // Stores are collapsed by default; open each visible store row to see apps.
-  for (final id in <String>{'curated', ..._specific.values}) {
+  for (final id in <String>{'generic', ..._specific.values}) {
     final row = find.byKey(AppKeys.discoverStoreRow(id));
     if (row.evaluate().isEmpty) continue;
     final tile = find
@@ -445,7 +445,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Android app'), findsNothing);
-    await _tap(tester, find.byKey(AppKeys.discoverStoreRow('curated')));
+    await _tap(tester, find.byKey(AppKeys.discoverStoreRow('generic')));
     expect(find.text('Cross-platform app'), findsOneWidget);
   });
 }

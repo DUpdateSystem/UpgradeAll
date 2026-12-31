@@ -1358,9 +1358,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'உங்கள் மூலங்களிலிருந்து செயலிகளைத் தேடுங்கள்';
 
   @override
-  String get discoverCategoryCurated => 'தேர்ந்தெடுத்தவை';
-
-  @override
   String get discoverCategoryCoolapk => 'CoolApk';
 
   @override
@@ -4619,6 +4616,147 @@ class AppLocalizationsTa extends AppLocalizations {
       'பதிவிறக்கப்பட்ட கோப்பு ஒருமைப்பாட்டுச் சரிபார்ப்பில் தோல்வியடைந்து நீக்கப்பட்டது. மீண்டும் பதிவிறக்கவும்.';
 
   @override
+  String get appimageTitle => 'AppImage';
+
+  @override
+  String get appimageDescription =>
+      'இந்தக் கணினியில் உள்ள AppImage கோப்புகளைக் கண்காணித்து, அவற்றின் பதிப்பைப் பார்த்து, கோப்பை மாற்றுவதன் மூலம் புதுப்பிக்கலாம். நிர்வாகி அனுமதி தேவையில்லை.';
+
+  @override
+  String get appimageAdd => 'AppImage சேர்…';
+
+  @override
+  String get appimageFileTypeLabel => 'AppImage கோப்புகள்';
+
+  @override
+  String get appimageScan => 'மீண்டும் தேடு';
+
+  @override
+  String get appimageFound => 'இந்தக் கணினியில் கண்டறியப்பட்டவை';
+
+  @override
+  String appimageScannedFolders(String dirs) {
+    return 'தேடிய கோப்புறைகள்: $dirs';
+  }
+
+  @override
+  String get appimageNoFound =>
+      'இந்தக் கோப்புறைகளில் புதிய AppImage கோப்புகள் இல்லை. எங்கிருந்தும் தேர்ந்தெடுக்க “AppImage சேர்…” ஐப் பயன்படுத்தவும்.';
+
+  @override
+  String get appimageAddFound => 'சேர்';
+
+  @override
+  String get appimageTracked => 'கண்காணிக்கப்படும் AppImage';
+
+  @override
+  String get appimageEmpty => 'இன்னும் AppImage எதுவும் கண்காணிக்கப்படவில்லை.';
+
+  @override
+  String appimageVersion(String version) {
+    return 'பதிப்பு: $version';
+  }
+
+  @override
+  String get appimageUnknownVersion => 'தெரியவில்லை';
+
+  @override
+  String appimageAdded(String name) {
+    return '$name சேர்க்கப்பட்டது.';
+  }
+
+  @override
+  String get appimageBindSource => 'மூலத்தைத் தேர்ந்தெடு';
+
+  @override
+  String appimageBoundTo(String source) {
+    return 'மூலம்: $source';
+  }
+
+  @override
+  String get appimageUnbound => 'இன்னும் மூலம் தேர்ந்தெடுக்கப்படவில்லை';
+
+  @override
+  String get appimageSuggested =>
+      'இந்த AppImage இல் சேமிக்கப்பட்ட புதுப்பிப்புத் தகவலில் இருந்து நிரப்பப்பட்டது.';
+
+  @override
+  String get appimageSourceKind => 'மூல வகை';
+
+  @override
+  String get appimageKindGitea => 'Codeberg / Gitea / Forgejo';
+
+  @override
+  String get appimageKindPackage => 'சேர்க்கப்பட்ட மூலத்தில் உள்ள தொகுப்பு';
+
+  @override
+  String get appimageKindUrl => 'நேரடி பதிவிறக்க இணைப்பு';
+
+  @override
+  String get appimageOwner => 'உரிமையாளர்';
+
+  @override
+  String get appimageRepo => 'களஞ்சியம்';
+
+  @override
+  String get appimageApiBaseUrl => 'API அடிப்படை URL (விருப்பம்)';
+
+  @override
+  String get appimagePackageId => 'தொகுப்பு ID';
+
+  @override
+  String get appimageRepositoryId => 'மூல ID (விருப்பம்)';
+
+  @override
+  String get appimageUrl => '.AppImage பதிவிறக்க இணைப்பு';
+
+  @override
+  String get appimageInclude =>
+      'கோப்புப் பெயர் வடிகட்டி (ரெகுலர் எக்ஸ்பிரஷன், விருப்பம்)';
+
+  @override
+  String get appimageSave => 'சேமி';
+
+  @override
+  String get appimageCancel => 'ரத்து';
+
+  @override
+  String get appimageUnbind => 'மூலத்தை நீக்கு';
+
+  @override
+  String get appimageCheck => 'புதுப்பிப்புகளைச் சரிபார்';
+
+  @override
+  String get appimageCheckAll => 'அனைத்து புதுப்பிப்புகளையும் சரிபார்';
+
+  @override
+  String get appimageUpdate => 'புதுப்பி';
+
+  @override
+  String get appimageRemove => 'கண்காணிப்பதை நிறுத்து';
+
+  @override
+  String appimageUpdateAvailable(String version) {
+    return 'புதுப்பிப்பு உள்ளது: $version';
+  }
+
+  @override
+  String get appimageUpToDate => 'புதுப்பித்த நிலையில் உள்ளது';
+
+  @override
+  String appimageUpdated(String version) {
+    return '$version க்கு புதுப்பிக்கப்பட்டது.';
+  }
+
+  @override
+  String get appimageNoMatchingAsset =>
+      'இந்த கட்டமைப்புக்கான .AppImage மூலத்தில் இல்லை.';
+
+  @override
+  String get appimageNotWritable =>
+      'இந்தக் கோப்பு உள்ள கோப்புறையில் எழுத முடியாது, எனவே அது மாற்றப்படவில்லை.';
+
+  @override
   String get appImageInstallTitle => 'UpgradeAll ஐ நிறுவவா?';
 
   @override
@@ -4680,6 +4818,45 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get appImageUpdateVerificationFailed =>
       'பதிவிறக்கிய UpgradeAll புதுப்பிப்பு சரிபார்ப்பில் தோல்வியடைந்ததால் நிறுவப்படவில்லை.';
+
+  @override
+  String get syspkgRefreshMetadata => 'மூலங்களைப் புதுப்பி';
+
+  @override
+  String syspkgRefreshConfirmTitle(String manager) {
+    return '$manager புதுப்பி';
+  }
+
+  @override
+  String syspkgRefreshSuccess(String manager) {
+    return '$manager மெட்டாடேட்டா புதுப்பிக்கப்பட்டது.';
+  }
+
+  @override
+  String syspkgRefreshSuccessElevated(String manager, String method) {
+    return '$method அனுமதியுடன் $manager மெட்டாடேட்டா புதுப்பிக்கப்பட்டது.';
+  }
+
+  @override
+  String syspkgRefreshFailed(String manager) {
+    return '$manager மெட்டாடேட்டா புதுப்பிப்பு தோல்வியடைந்தது.';
+  }
+
+  @override
+  String get syspkgScopeInstalled => 'நிறுவப்பட்டவை';
+
+  @override
+  String get syspkgScopeAll => 'அனைத்தும்';
+
+  @override
+  String get syspkgSearchAll => 'கிடைக்கும் அனைத்து தொகுப்புகளையும் தேடு';
+
+  @override
+  String get syspkgSearchAllPrompt =>
+      'கிடைக்கும் அனைத்து தொகுப்புகளையும் தேட ஒரு சொல்லை உள்ளிடவும்.';
+
+  @override
+  String get syspkgInstalledBadge => 'நிறுவப்பட்டது';
 
   @override
   String get discoverStoreEmpty => 'இந்த ஸ்டோரில் இன்னும் செயலிகள் இல்லை.';

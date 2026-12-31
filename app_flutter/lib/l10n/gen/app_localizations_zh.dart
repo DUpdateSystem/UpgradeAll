@@ -1262,9 +1262,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get discoverSearchHint => '搜索来源中的应用';
 
   @override
-  String get discoverCategoryCurated => '精选';
-
-  @override
   String get discoverCategoryCoolapk => '酷安';
 
   @override
@@ -4141,6 +4138,143 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diagDownloadIntegrityFailed => '下载的文件未通过完整性校验，已自动清理。请重新下载。';
 
   @override
+  String get appimageTitle => 'AppImage 应用';
+
+  @override
+  String get appimageDescription =>
+      '追踪这台电脑上的 AppImage 文件，查看它们的版本，并通过替换文件来更新。更新不需要管理员权限。';
+
+  @override
+  String get appimageAdd => '添加 AppImage…';
+
+  @override
+  String get appimageFileTypeLabel => 'AppImage 文件';
+
+  @override
+  String get appimageScan => '重新扫描';
+
+  @override
+  String get appimageFound => '在这台电脑上找到的';
+
+  @override
+  String appimageScannedFolders(String dirs) {
+    return '已扫描的文件夹：$dirs';
+  }
+
+  @override
+  String get appimageNoFound =>
+      '这些文件夹里没有找到新的 AppImage 文件。可以用“添加 AppImage…”从任意位置选择。';
+
+  @override
+  String get appimageAddFound => '添加';
+
+  @override
+  String get appimageTracked => '已追踪的 AppImage';
+
+  @override
+  String get appimageEmpty => '还没有追踪任何 AppImage。';
+
+  @override
+  String appimageVersion(String version) {
+    return '版本：$version';
+  }
+
+  @override
+  String get appimageUnknownVersion => '未知';
+
+  @override
+  String appimageAdded(String name) {
+    return '已添加 $name。';
+  }
+
+  @override
+  String get appimageBindSource => '选择来源';
+
+  @override
+  String appimageBoundTo(String source) {
+    return '来源：$source';
+  }
+
+  @override
+  String get appimageUnbound => '尚未选择来源';
+
+  @override
+  String get appimageSuggested => '已根据这个 AppImage 内置的更新信息自动填写。';
+
+  @override
+  String get appimageSourceKind => '来源类型';
+
+  @override
+  String get appimageKindGitea => 'Codeberg / Gitea / Forgejo 代码托管';
+
+  @override
+  String get appimageKindPackage => '已添加来源中的软件包';
+
+  @override
+  String get appimageKindUrl => '直接下载链接';
+
+  @override
+  String get appimageOwner => '所有者';
+
+  @override
+  String get appimageRepo => '仓库';
+
+  @override
+  String get appimageApiBaseUrl => 'API 基础地址（可选）';
+
+  @override
+  String get appimagePackageId => '软件包 ID';
+
+  @override
+  String get appimageRepositoryId => '来源 ID（可选）';
+
+  @override
+  String get appimageUrl => '.AppImage 的下载链接';
+
+  @override
+  String get appimageInclude => '文件名过滤（正则表达式，可选）';
+
+  @override
+  String get appimageSave => '保存';
+
+  @override
+  String get appimageCancel => '取消';
+
+  @override
+  String get appimageUnbind => '移除来源';
+
+  @override
+  String get appimageCheck => '检查更新';
+
+  @override
+  String get appimageCheckAll => '检查全部更新';
+
+  @override
+  String get appimageUpdate => '更新';
+
+  @override
+  String get appimageRemove => '停止追踪';
+
+  @override
+  String appimageUpdateAvailable(String version) {
+    return '有可用更新：$version';
+  }
+
+  @override
+  String get appimageUpToDate => '已是最新';
+
+  @override
+  String appimageUpdated(String version) {
+    return '已更新到 $version。';
+  }
+
+  @override
+  String get appimageNoMatchingAsset => '来源中没有适用于此架构的 .AppImage。';
+
+  @override
+  String get appimageNotWritable => '该文件所在的文件夹不可写，因此没有替换。';
+
+  @override
   String get appImageInstallTitle => '要安装 UpgradeAll 吗？';
 
   @override
@@ -4198,6 +4332,44 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get appImageUpdateVerificationFailed => '下载的 UpgradeAll 更新未通过校验，没有安装。';
+
+  @override
+  String get syspkgRefreshMetadata => '刷新源';
+
+  @override
+  String syspkgRefreshConfirmTitle(String manager) {
+    return '刷新 $manager';
+  }
+
+  @override
+  String syspkgRefreshSuccess(String manager) {
+    return '已刷新 $manager 的软件源。';
+  }
+
+  @override
+  String syspkgRefreshSuccessElevated(String manager, String method) {
+    return '已通过 $method 授权刷新 $manager 的软件源。';
+  }
+
+  @override
+  String syspkgRefreshFailed(String manager) {
+    return '刷新 $manager 的软件源失败。';
+  }
+
+  @override
+  String get syspkgScopeInstalled => '已安装';
+
+  @override
+  String get syspkgScopeAll => '全部可用';
+
+  @override
+  String get syspkgSearchAll => '搜索所有可用软件包';
+
+  @override
+  String get syspkgSearchAllPrompt => '输入关键词以搜索所有可用软件包。';
+
+  @override
+  String get syspkgInstalledBadge => '已安装';
 
   @override
   String get discoverStoreEmpty => '这个商店里还没有应用。';
@@ -5509,9 +5681,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get discoverSearchHint => '搜尋來源中的應用程式';
-
-  @override
-  String get discoverCategoryCurated => '精選';
 
   @override
   String get discoverCategoryCoolapk => '酷安';
@@ -8527,6 +8696,143 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get diagDownloadIntegrityFailed => '下載的檔案未通過完整性校驗，已自動清理。請重新下載。';
 
   @override
+  String get appimageTitle => 'AppImage 應用';
+
+  @override
+  String get appimageDescription =>
+      '追蹤這台電腦上的 AppImage 檔案，查看它們的版本，並透過取代檔案來更新。更新不需要管理員權限。';
+
+  @override
+  String get appimageAdd => '新增 AppImage…';
+
+  @override
+  String get appimageFileTypeLabel => 'AppImage 檔案';
+
+  @override
+  String get appimageScan => '重新掃描';
+
+  @override
+  String get appimageFound => '在這台電腦上找到的';
+
+  @override
+  String appimageScannedFolders(String dirs) {
+    return '已掃描的資料夾：$dirs';
+  }
+
+  @override
+  String get appimageNoFound =>
+      '這些資料夾裡沒有找到新的 AppImage 檔案。可以用「新增 AppImage…」從任意位置選擇。';
+
+  @override
+  String get appimageAddFound => '新增';
+
+  @override
+  String get appimageTracked => '已追蹤的 AppImage';
+
+  @override
+  String get appimageEmpty => '尚未追蹤任何 AppImage。';
+
+  @override
+  String appimageVersion(String version) {
+    return '版本：$version';
+  }
+
+  @override
+  String get appimageUnknownVersion => '未知';
+
+  @override
+  String appimageAdded(String name) {
+    return '已新增 $name。';
+  }
+
+  @override
+  String get appimageBindSource => '選擇來源';
+
+  @override
+  String appimageBoundTo(String source) {
+    return '來源：$source';
+  }
+
+  @override
+  String get appimageUnbound => '尚未選擇來源';
+
+  @override
+  String get appimageSuggested => '已根據這個 AppImage 內建的更新資訊自動填寫。';
+
+  @override
+  String get appimageSourceKind => '來源類型';
+
+  @override
+  String get appimageKindGitea => 'Codeberg / Gitea / Forgejo 程式碼託管';
+
+  @override
+  String get appimageKindPackage => '已新增來源中的軟體包';
+
+  @override
+  String get appimageKindUrl => '直接下載連結';
+
+  @override
+  String get appimageOwner => '擁有者';
+
+  @override
+  String get appimageRepo => '儲存庫';
+
+  @override
+  String get appimageApiBaseUrl => 'API 基礎網址（選填）';
+
+  @override
+  String get appimagePackageId => '軟體包 ID';
+
+  @override
+  String get appimageRepositoryId => '來源 ID（選填）';
+
+  @override
+  String get appimageUrl => '.AppImage 的下載連結';
+
+  @override
+  String get appimageInclude => '檔名篩選（正規表示式，選填）';
+
+  @override
+  String get appimageSave => '儲存';
+
+  @override
+  String get appimageCancel => '取消';
+
+  @override
+  String get appimageUnbind => '移除來源';
+
+  @override
+  String get appimageCheck => '檢查更新';
+
+  @override
+  String get appimageCheckAll => '檢查全部更新';
+
+  @override
+  String get appimageUpdate => '更新';
+
+  @override
+  String get appimageRemove => '停止追蹤';
+
+  @override
+  String appimageUpdateAvailable(String version) {
+    return '有可用更新：$version';
+  }
+
+  @override
+  String get appimageUpToDate => '已是最新';
+
+  @override
+  String appimageUpdated(String version) {
+    return '已更新到 $version。';
+  }
+
+  @override
+  String get appimageNoMatchingAsset => '來源中沒有適用於此架構的 .AppImage。';
+
+  @override
+  String get appimageNotWritable => '該檔案所在的資料夾無法寫入，因此沒有取代。';
+
+  @override
   String get appImageInstallTitle => '要安裝 UpgradeAll 嗎？';
 
   @override
@@ -8585,6 +8891,44 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get appImageUpdateVerificationFailed =>
       '下載的 UpgradeAll 更新未通過驗證，因此沒有安裝。';
+
+  @override
+  String get syspkgRefreshMetadata => '重新整理來源';
+
+  @override
+  String syspkgRefreshConfirmTitle(String manager) {
+    return '重新整理 $manager';
+  }
+
+  @override
+  String syspkgRefreshSuccess(String manager) {
+    return '已重新整理 $manager 的套件來源。';
+  }
+
+  @override
+  String syspkgRefreshSuccessElevated(String manager, String method) {
+    return '已透過 $method 授權重新整理 $manager 的套件來源。';
+  }
+
+  @override
+  String syspkgRefreshFailed(String manager) {
+    return '重新整理 $manager 的套件來源失敗。';
+  }
+
+  @override
+  String get syspkgScopeInstalled => '已安裝';
+
+  @override
+  String get syspkgScopeAll => '全部可用';
+
+  @override
+  String get syspkgSearchAll => '搜尋所有可用套件';
+
+  @override
+  String get syspkgSearchAllPrompt => '輸入關鍵字以搜尋所有可用套件。';
+
+  @override
+  String get syspkgInstalledBadge => '已安裝';
 
   @override
   String get discoverStoreEmpty => '這個商店裡還沒有應用程式。';

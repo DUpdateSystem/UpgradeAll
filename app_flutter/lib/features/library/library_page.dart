@@ -63,6 +63,7 @@ class LibraryPage extends StatefulWidget {
 
 class _LibraryPageState extends State<LibraryPage> {
   final _search = TextEditingController();
+  final _libraryHeaderKey = GlobalKey(debugLabel: 'libraryHeader');
   String get _query => _search.text;
 
   LibraryFilter _filter = LibraryFilter.all;
@@ -695,59 +696,151 @@ class _LibraryPageState extends State<LibraryPage> {
               )
               .toList(growable: false);
 
-    return ListView(
-      key: AppKeys.appsList,
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.only(bottom: 32),
-      children: <Widget>[
-        // Top status bar: last checked time + Check for updates button
-        Padding(
-          key: AppKeys.libraryStatusBar,
-          padding: const EdgeInsets.fromLTRB(16, 8, 12, 4),
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            runSpacing: 4,
-            children: <Widget>[
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Icon(
-                    Icons.schedule,
-                    size: 16,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      _formatLastChecked(shell.lastCheckedAt, l10n),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
+    final header = KeyedSubtree(
+      key: _libraryHeaderKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          // Top status bar: last checked time + Check for updates button
+          Padding(
+            key: AppKeys.libraryStatusBar,
+            padding: const EdgeInsets.fromLTRB(16, 8, 12, 4),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 4,
+              children: <Widget>[
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Icon(
+                      Icons.schedule,
+                      size: 16,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        _formatLastChecked(shell.lastCheckedAt, l10n),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
                       ),
                     ),
+                  ],
+                ),
+                TextButton.icon(
+                  key: AppKeys.libraryCheckUpdatesButton,
+                  onPressed: _checkingUpdates
+                      ? null
+                      : () => _checkForUpdates(apps),
+                  icon: _checkingUpdates
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.sync, size: 16),
+                  label: Text(l10n.checkUpdates),
+                ),
+              ],
+            ),
+          ),
+          if (apps.isNotEmpty) ...<Widget>[
+            // Search bar + Sort menu
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: TextField(
+                      key: AppKeys.librarySearch,
+                      controller: _search,
+                      decoration: InputDecoration(
+                        prefixIcon: const Icon(Icons.search),
+                        hintText: l10n.searchPackages,
+                        isDense: true,
+                        suffixIcon: _query.isEmpty
+                            ? null
+                            : IconButton(
+                                icon: const Icon(Icons.clear),
+                                onPressed: () {
+                                  _search.clear();
+                                  setState(() {});
+                                },
+                              ),
+                      ),
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  PopupMenuButton<LibrarySort>(
+                    tooltip: l10n.librarySortName,
+                    icon: const Icon(Icons.sort),
+                    initialValue: _sort,
+                    onSelected: (value) => setState(() => _sort = value),
+                    itemBuilder: (context) => <PopupMenuEntry<LibrarySort>>[
+                      PopupMenuItem<LibrarySort>(
+                        value: LibrarySort.name,
+                        child: Text(l10n.librarySortName),
+                      ),
+                      PopupMenuItem<LibrarySort>(
+                        value: LibrarySort.status,
+                        child: Text(l10n.librarySortStatus),
+                      ),
+                      PopupMenuItem<LibrarySort>(
+                        value: LibrarySort.source,
+                        child: Text(l10n.librarySortSource),
+                      ),
+                    ],
                   ),
                 ],
               ),
-              TextButton.icon(
-                key: AppKeys.libraryCheckUpdatesButton,
-                onPressed: _checkingUpdates
-                    ? null
-                    : () => _checkForUpdates(apps),
-                icon: _checkingUpdates
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.sync, size: 16),
-                label: Text(l10n.checkUpdates),
+            ),
+
+            // Horizontal scrollable filter chips
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: HorizontalScrollStrip(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    children: <Widget>[
+                      for (final f in LibraryFilter.values)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: FilterChip(
+                            key: AppKeys.libraryFilter(f.name),
+                            selected: _filter == f,
+                            label: Text(_filterLabel(f, l10n)),
+                            onSelected: (_) => setState(() => _filter = f),
+                          ),
+                        ),
+                      for (final p in platforms)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: FilterChip(
+                            key: AppKeys.platformFilter(p),
+                            selected: _platform == p,
+                            label: Text(platformTagLabel(p, l10n)),
+                            onSelected: (on) =>
+                                setState(() => _platform = on ? p : null),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ),
-            ],
-          ),
-        ),
+            ),
+          ],
+        ],
+      ),
+    );
+    final content = <Widget>[
         if (_remediation case final rem?)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
@@ -992,92 +1085,6 @@ class _LibraryPageState extends State<LibraryPage> {
             ),
           ),
         if (apps.isNotEmpty) ...<Widget>[
-          // Search bar + Sort menu
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: TextField(
-                    key: AppKeys.librarySearch,
-                    controller: _search,
-                    decoration: InputDecoration(
-                      prefixIcon: const Icon(Icons.search),
-                      hintText: l10n.searchPackages,
-                      isDense: true,
-                      suffixIcon: _query.isEmpty
-                          ? null
-                          : IconButton(
-                              icon: const Icon(Icons.clear),
-                              onPressed: () {
-                                _search.clear();
-                                setState(() {});
-                              },
-                            ),
-                    ),
-                    onChanged: (_) => setState(() {}),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                PopupMenuButton<LibrarySort>(
-                  tooltip: l10n.librarySortName,
-                  icon: const Icon(Icons.sort),
-                  initialValue: _sort,
-                  onSelected: (value) => setState(() => _sort = value),
-                  itemBuilder: (context) => <PopupMenuEntry<LibrarySort>>[
-                    PopupMenuItem<LibrarySort>(
-                      value: LibrarySort.name,
-                      child: Text(l10n.librarySortName),
-                    ),
-                    PopupMenuItem<LibrarySort>(
-                      value: LibrarySort.status,
-                      child: Text(l10n.librarySortStatus),
-                    ),
-                    PopupMenuItem<LibrarySort>(
-                      value: LibrarySort.source,
-                      child: Text(l10n.librarySortSource),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-
-          // Horizontal scrollable filter chips
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: HorizontalScrollStrip(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  children: <Widget>[
-                    for (final f in LibraryFilter.values)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: FilterChip(
-                          key: AppKeys.libraryFilter(f.name),
-                          selected: _filter == f,
-                          label: Text(_filterLabel(f, l10n)),
-                          onSelected: (_) => setState(() => _filter = f),
-                        ),
-                      ),
-                    for (final p in platforms)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: FilterChip(
-                          key: AppKeys.platformFilter(p),
-                          selected: _platform == p,
-                          label: Text(platformTagLabel(p, l10n)),
-                          onSelected: (on) =>
-                              setState(() => _platform = on ? p : null),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
           if (_filter == LibraryFilter.magisk)
             _buildMagiskSection(
               context,
@@ -1151,7 +1158,35 @@ class _LibraryPageState extends State<LibraryPage> {
             ],
           ),
         ],
-      ],
+    ];
+    ListView list({required bool includeHeader}) => ListView(
+      key: AppKeys.appsList,
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.only(bottom: 32),
+      children: includeHeader ? <Widget>[header, ...content] : content,
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final extraText =
+            (MediaQuery.textScalerOf(context).scale(64) - 64).clamp(
+              0.0,
+              double.infinity,
+            );
+        final minimumPinnedHeight = (apps.isEmpty ? 160.0 : 320.0) + extraText;
+        // Very short windows and open keyboards need the whole page to scroll.
+        // The header still precedes every filtered section.
+        if (constraints.maxHeight < minimumPinnedHeight) {
+          return list(includeHeader: true);
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            header,
+            Expanded(child: list(includeHeader: false)),
+          ],
+        );
+      },
     );
   }
 

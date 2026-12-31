@@ -1368,9 +1368,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get discoverSearchHint => 'Шукати додатки з ваших джерел';
 
   @override
-  String get discoverCategoryCurated => 'Добірка';
-
-  @override
   String get discoverCategoryCoolapk => 'CoolApk';
 
   @override
@@ -4650,6 +4647,147 @@ class AppLocalizationsUk extends AppLocalizations {
       'Завантажений файл не пройшов перевірку цілісності й був видалений. Спробуйте завантажити ще раз.';
 
   @override
+  String get appimageTitle => 'AppImage';
+
+  @override
+  String get appimageDescription =>
+      'Відстежуйте файли AppImage на цьому комп’ютері, переглядайте їхню версію та оновлюйте їх заміною файлу. Права адміністратора не потрібні.';
+
+  @override
+  String get appimageAdd => 'Додати AppImage…';
+
+  @override
+  String get appimageFileTypeLabel => 'Файли AppImage';
+
+  @override
+  String get appimageScan => 'Сканувати знову';
+
+  @override
+  String get appimageFound => 'Знайдено на цьому комп’ютері';
+
+  @override
+  String appimageScannedFolders(String dirs) {
+    return 'Перевірені папки: $dirs';
+  }
+
+  @override
+  String get appimageNoFound =>
+      'У цих папках не знайдено нових файлів AppImage. Натисніть «Додати AppImage…», щоб вибрати файл будь-де.';
+
+  @override
+  String get appimageAddFound => 'Додати';
+
+  @override
+  String get appimageTracked => 'Відстежувані AppImage';
+
+  @override
+  String get appimageEmpty => 'Поки немає відстежуваних AppImage.';
+
+  @override
+  String appimageVersion(String version) {
+    return 'Версія: $version';
+  }
+
+  @override
+  String get appimageUnknownVersion => 'Невідомо';
+
+  @override
+  String appimageAdded(String name) {
+    return 'Додано: $name.';
+  }
+
+  @override
+  String get appimageBindSource => 'Вибрати джерело';
+
+  @override
+  String appimageBoundTo(String source) {
+    return 'Джерело: $source';
+  }
+
+  @override
+  String get appimageUnbound => 'Джерело ще не вибрано';
+
+  @override
+  String get appimageSuggested =>
+      'Заповнено за даними про оновлення, записаними в цьому AppImage.';
+
+  @override
+  String get appimageSourceKind => 'Тип джерела';
+
+  @override
+  String get appimageKindGitea => 'Codeberg / Gitea / Forgejo';
+
+  @override
+  String get appimageKindPackage => 'Пакунок у доданому джерелі';
+
+  @override
+  String get appimageKindUrl => 'Пряме посилання на завантаження';
+
+  @override
+  String get appimageOwner => 'Власник';
+
+  @override
+  String get appimageRepo => 'Репозиторій';
+
+  @override
+  String get appimageApiBaseUrl => 'Базова URL-адреса API (необов’язково)';
+
+  @override
+  String get appimagePackageId => 'ID пакунка';
+
+  @override
+  String get appimageRepositoryId => 'ID джерела (необов’язково)';
+
+  @override
+  String get appimageUrl => 'Посилання на завантаження .AppImage';
+
+  @override
+  String get appimageInclude =>
+      'Фільтр назви файлу (регулярний вираз, необов’язково)';
+
+  @override
+  String get appimageSave => 'Зберегти';
+
+  @override
+  String get appimageCancel => 'Скасувати';
+
+  @override
+  String get appimageUnbind => 'Прибрати джерело';
+
+  @override
+  String get appimageCheck => 'Перевірити оновлення';
+
+  @override
+  String get appimageCheckAll => 'Перевірити оновлення всіх';
+
+  @override
+  String get appimageUpdate => 'Оновити';
+
+  @override
+  String get appimageRemove => 'Не відстежувати';
+
+  @override
+  String appimageUpdateAvailable(String version) {
+    return 'Доступне оновлення: $version';
+  }
+
+  @override
+  String get appimageUpToDate => 'Оновлень немає';
+
+  @override
+  String appimageUpdated(String version) {
+    return 'Оновлено до $version.';
+  }
+
+  @override
+  String get appimageNoMatchingAsset =>
+      'У джерелі немає .AppImage для цієї архітектури.';
+
+  @override
+  String get appimageNotWritable =>
+      'Папка з цим файлом недоступна для запису, тому файл не було замінено.';
+
+  @override
   String get appImageInstallTitle => 'Встановити UpgradeAll?';
 
   @override
@@ -4711,6 +4849,45 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get appImageUpdateVerificationFailed =>
       'Завантажене оновлення UpgradeAll не пройшло перевірку і не було встановлено.';
+
+  @override
+  String get syspkgRefreshMetadata => 'Оновити джерела';
+
+  @override
+  String syspkgRefreshConfirmTitle(String manager) {
+    return 'Оновити $manager';
+  }
+
+  @override
+  String syspkgRefreshSuccess(String manager) {
+    return 'Метадані для $manager оновлено.';
+  }
+
+  @override
+  String syspkgRefreshSuccessElevated(String manager, String method) {
+    return 'Метадані для $manager оновлено з авторизацією через $method.';
+  }
+
+  @override
+  String syspkgRefreshFailed(String manager) {
+    return 'Не вдалося оновити метадані для $manager.';
+  }
+
+  @override
+  String get syspkgScopeInstalled => 'Встановлені';
+
+  @override
+  String get syspkgScopeAll => 'Усі доступні';
+
+  @override
+  String get syspkgSearchAll => 'Пошук серед усіх доступних пакунків';
+
+  @override
+  String get syspkgSearchAllPrompt =>
+      'Введіть ключове слово для пошуку серед усіх доступних пакунків.';
+
+  @override
+  String get syspkgInstalledBadge => 'Встановлено';
 
   @override
   String get discoverStoreEmpty => 'У цьому магазині поки немає застосунків.';
