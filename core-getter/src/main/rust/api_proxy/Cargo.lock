@@ -721,6 +721,7 @@ dependencies = [
  "stylua",
  "subtle",
  "thiserror 2.0.24",
+ "tokio",
  "ureq",
  "uuid",
  "which",
