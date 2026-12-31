@@ -67,3 +67,8 @@ abstract interface class WebUiPreferencesStorage {
 
 WebUiPreferencesStorage createDefaultWebUiPreferencesStorage() =>
     createPlatformWebUiPreferencesStorage();
+
+/// Consumes an optional `#token=...` URL fragment when served from localhost
+/// (used by the local macOS launcher) and strips it from browser history.
+String? consumeLocalhostFragmentToken() =>
+    consumePlatformLocalhostFragmentToken();
