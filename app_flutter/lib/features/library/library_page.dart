@@ -15,6 +15,7 @@ import '../../shared/package_platform.dart';
 import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
+import '../dependencies/unused_dependencies_section.dart';
 import '../package_detail/package_detail_page.dart';
 
 enum LibraryFilter { all, updates, pinned, network, notInstalled, magisk }
@@ -390,6 +391,10 @@ class _LibraryPageState extends State<LibraryPage> {
             padding: EdgeInsets.only(bottom: listBottomPaddingForFab(context)),
             children: [
               ...prefix,
+              if (_filter == LibraryFilter.all && _query.trim().isEmpty)
+                UnusedDependenciesSection(
+                  onChanged: () => ShellScope.read(context).reloadSnapshot(),
+                ),
               if (visible.isEmpty)
                 StateView(
                   key: AppKeys.libraryEmpty,

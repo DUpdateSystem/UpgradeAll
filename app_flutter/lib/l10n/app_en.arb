@@ -2120,5 +2120,57 @@
         "type": "String"
       }
     }
-  }
+  },
+  "sectionUnusedDependencies": "Unused dependencies",
+  "unusedDependenciesCount": "Unused dependencies ({count})",
+  "@unusedDependenciesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unusedDependencySubtitle": "No longer needed by any app",
+  "uninstallAll": "Uninstall all",
+  "uninstallAction": "Uninstall",
+  "keepDependencyAction": "Keep",
+  "uninstallAllConfirmTitle": "Uninstall unused dependencies?",
+  "uninstallAllConfirmBody": "This will uninstall {count} unused dependencies that are no longer required by any installed app.",
+  "@uninstallAllConfirmBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "uninstallDependencyDone": "Uninstalled {name}",
+  "@uninstallDependencyDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "uninstallAllDone": "Uninstalled {count} unused dependencies",
+  "@uninstallAllDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "keepDependencyDone": "Kept {name} as manually installed",
+  "@keepDependencyDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detailDependencies": "Dependencies",
+  "detailRequiredBy": "Required by",
+  "autoInstalledDependencyBadge": "Auto-installed as dependency",
+  "keepAsManualAction": "Keep as manually installed",
+  "dependencyMissing": "Not installed",
+  "dependencyConflictTitle": "Version dependency conflict"
 }

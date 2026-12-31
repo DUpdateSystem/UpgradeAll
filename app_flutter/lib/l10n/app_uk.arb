@@ -1038,5 +1038,22 @@
   "readyToInstall": "Готово до встановлення",
   "abiMismatchTitle": "Неправильна архітектура пакета",
   "abiMismatchAndroid": "Цей пакет UpgradeAll не містить бібліотеки getter для архітектури цього пристрою. Архітектура пристрою: {abi} (підтримуються: {abis}). Завантажте APK UpgradeAll для {abi}, або універсальний APK.",
-  "abiMismatchLinux": "Цей пакет UpgradeAll не відповідає архітектурі цього пристрою, тому getter не може запуститися. Архітектура пристрою: {arch}. Завантажте UpgradeAll-{arch}.AppImage."
+  "abiMismatchLinux": "Цей пакет UpgradeAll не відповідає архітектурі цього пристрою, тому getter не може запуститися. Архітектура пристрою: {arch}. Завантажте UpgradeAll-{arch}.AppImage.",
+  "sectionUnusedDependencies": "Unused dependencies",
+  "unusedDependenciesCount": "Unused dependencies ({count})",
+  "unusedDependencySubtitle": "No longer needed by any app",
+  "uninstallAll": "Uninstall all",
+  "uninstallAction": "Uninstall",
+  "keepDependencyAction": "Keep",
+  "uninstallAllConfirmTitle": "Uninstall unused dependencies?",
+  "uninstallAllConfirmBody": "This will uninstall {count} unused dependencies that are no longer required by any installed app.",
+  "uninstallDependencyDone": "Uninstalled {name}",
+  "uninstallAllDone": "Uninstalled {count} unused dependencies",
+  "keepDependencyDone": "Kept {name} as manually installed",
+  "detailDependencies": "Dependencies",
+  "detailRequiredBy": "Required by",
+  "autoInstalledDependencyBadge": "Auto-installed as dependency",
+  "keepAsManualAction": "Keep as manually installed",
+  "dependencyMissing": "Not installed",
+  "dependencyConflictTitle": "Version dependency conflict"
 }

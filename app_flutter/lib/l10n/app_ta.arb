@@ -1038,5 +1038,22 @@
   "readyToInstall": "நிறுவ தயாராக உள்ளது",
   "abiMismatchTitle": "தொகுப்பின் கட்டமைப்பு பொருந்தவில்லை",
   "abiMismatchAndroid": "இந்த UpgradeAll தொகுப்பில் இந்தச் சாதனத்தின் கட்டமைப்புக்கான getter நூலகம் இல்லை. சாதனக் கட்டமைப்பு: {abi} (ஆதரிக்கப்படுபவை: {abis}). {abi} க்கான UpgradeAll APK ஐ அல்லது universal APK ஐப் பதிவிறக்கவும்.",
-  "abiMismatchLinux": "இந்த UpgradeAll தொகுப்பு இந்தச் சாதனத்தின் கட்டமைப்புடன் பொருந்தவில்லை, எனவே getter தொடங்க முடியாது. சாதனக் கட்டமைப்பு: {arch}. UpgradeAll-{arch}.AppImage ஐப் பதிவிறக்கவும்."
+  "abiMismatchLinux": "இந்த UpgradeAll தொகுப்பு இந்தச் சாதனத்தின் கட்டமைப்புடன் பொருந்தவில்லை, எனவே getter தொடங்க முடியாது. சாதனக் கட்டமைப்பு: {arch}. UpgradeAll-{arch}.AppImage ஐப் பதிவிறக்கவும்.",
+  "sectionUnusedDependencies": "Unused dependencies",
+  "unusedDependenciesCount": "Unused dependencies ({count})",
+  "unusedDependencySubtitle": "No longer needed by any app",
+  "uninstallAll": "Uninstall all",
+  "uninstallAction": "Uninstall",
+  "keepDependencyAction": "Keep",
+  "uninstallAllConfirmTitle": "Uninstall unused dependencies?",
+  "uninstallAllConfirmBody": "This will uninstall {count} unused dependencies that are no longer required by any installed app.",
+  "uninstallDependencyDone": "Uninstalled {name}",
+  "uninstallAllDone": "Uninstalled {count} unused dependencies",
+  "keepDependencyDone": "Kept {name} as manually installed",
+  "detailDependencies": "Dependencies",
+  "detailRequiredBy": "Required by",
+  "autoInstalledDependencyBadge": "Auto-installed as dependency",
+  "keepAsManualAction": "Keep as manually installed",
+  "dependencyMissing": "Not installed",
+  "dependencyConflictTitle": "Version dependency conflict"
 }

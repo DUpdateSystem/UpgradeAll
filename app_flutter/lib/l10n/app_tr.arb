@@ -1038,5 +1038,22 @@
   "readyToInstall": "Yüklemeye hazır",
   "abiMismatchTitle": "Yanlış paket mimarisi",
   "abiMismatchAndroid": "Bu UpgradeAll paketi, bu cihazın mimarisi için getter kütüphanesini içermiyor. Cihaz mimarisi: {abi} (destekleniyor: {abis}). {abi} için UpgradeAll APK'sını indirin veya evrensel APK'yı.",
-  "abiMismatchLinux": "Bu UpgradeAll paketi bu cihazın mimarisiyle eşleşmiyor, bu nedenle getter başlatılamıyor. Cihaz mimarisi: {arch}. UpgradeAll-{arch}.AppImage'ı indirin."
+  "abiMismatchLinux": "Bu UpgradeAll paketi bu cihazın mimarisiyle eşleşmiyor, bu nedenle getter başlatılamıyor. Cihaz mimarisi: {arch}. UpgradeAll-{arch}.AppImage'ı indirin.",
+  "sectionUnusedDependencies": "Unused dependencies",
+  "unusedDependenciesCount": "Unused dependencies ({count})",
+  "unusedDependencySubtitle": "No longer needed by any app",
+  "uninstallAll": "Uninstall all",
+  "uninstallAction": "Uninstall",
+  "keepDependencyAction": "Keep",
+  "uninstallAllConfirmTitle": "Uninstall unused dependencies?",
+  "uninstallAllConfirmBody": "This will uninstall {count} unused dependencies that are no longer required by any installed app.",
+  "uninstallDependencyDone": "Uninstalled {name}",
+  "uninstallAllDone": "Uninstalled {count} unused dependencies",
+  "keepDependencyDone": "Kept {name} as manually installed",
+  "detailDependencies": "Dependencies",
+  "detailRequiredBy": "Required by",
+  "autoInstalledDependencyBadge": "Auto-installed as dependency",
+  "keepAsManualAction": "Keep as manually installed",
+  "dependencyMissing": "Not installed",
+  "dependencyConflictTitle": "Version dependency conflict"
 }
