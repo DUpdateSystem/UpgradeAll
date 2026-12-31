@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import 'bcp47_locale.dart';
+
 import '../getter_adapter.dart';
 import 'getter_rpc.dart';
 
@@ -8,8 +10,8 @@ const int kRemediationSchemaVersion = 1;
 const int _maxLinks = 8;
 const int _maxActions = 8;
 
-/// Text that can be either a plain string or a locale-keyed map
-/// (e.g. `{"zh": "...", "en": "..."}`).
+/// Text that can be either a plain string or a map keyed by BCP 47 language
+/// tags (e.g. `{"en-US": "...", "zh-Hans": "...", "zh-Hant": "..."}`).
 class LocalizedText {
   const LocalizedText._({this.plain, this.map});
 
@@ -28,7 +30,10 @@ class LocalizedText {
         if (entry.key is String && entry.value is String) {
           final v = (entry.value as String).trim();
           if (v.isNotEmpty) {
-            parsed[entry.key as String] = v;
+            // Canonicalize BCP 47 keys (`pt_BR` -> `pt-BR`, `zh-TW` ->
+            // `zh-Hant-TW`, `in` -> `id`); keep unknown keys verbatim.
+            final key = entry.key as String;
+            parsed.putIfAbsent(canonicalizeLanguageTag(key) ?? key, () => v);
           }
         }
       }
@@ -38,33 +43,19 @@ class LocalizedText {
     return null;
   }
 
-  /// Resolves the best string for [locale], falling back to base language,
-  /// then `"en"`, then the first available value.
-  String resolve(Locale? locale) {
+  /// Resolves the best string for [locale] with the same BCP 47 fallback
+  /// chain as getter (see [resolveLocalized]): exact canonical match,
+  /// progressive subtag stripping, same-language/same-script fallback, then
+  /// `en-US` / `en` / any `en-*`, then the first available value.
+  String resolve(Locale? locale) => resolveTag(localeToBcp47(locale));
+
+  /// Resolves the best string for a BCP 47 [localeTag] such as `zh-Hant`.
+  String resolveTag(String? localeTag) {
     final p = plain;
     if (p != null) return p;
     final m = map;
     if (m == null || m.isEmpty) return '';
-    if (locale != null) {
-      final lang = locale.languageCode.toLowerCase();
-      final country = locale.countryCode?.toLowerCase();
-      if (country != null && country.isNotEmpty) {
-        final full = '$lang-$country';
-        for (final entry in m.entries) {
-          if (entry.key.replaceAll('_', '-').toLowerCase() == full) {
-            return entry.value;
-          }
-        }
-      }
-      for (final entry in m.entries) {
-        if (entry.key.toLowerCase() == lang) {
-          return entry.value;
-        }
-      }
-    }
-    final en = m['en'];
-    if (en != null && en.isNotEmpty) return en;
-    return m.values.first;
+    return resolveLocalized(m, localeTag) ?? '';
   }
 }
 
@@ -173,10 +164,7 @@ class SourceRemediation {
   /// - `configure_secret` and `configure_option` keys must be well-formed dotted IDs
   ///   scoped to `<source_id>.*` (using [expectedSourceId] or inferred from [code]).
   /// Returns `null` if any guardrail fails.
-  static SourceRemediation? tryParse(
-    Object? raw, {
-    String? expectedSourceId,
-  }) {
+  static SourceRemediation? tryParse(Object? raw, {String? expectedSourceId}) {
     if (raw is! Map) return null;
     final json = raw.cast<Object?, Object?>();
     final version = json['schema_version'];
@@ -289,9 +277,7 @@ class SourceRemediation {
               ),
             );
           case 'retry':
-            actions.add(
-              RetryRemediationAction(primary: primary, label: label),
-            );
+            actions.add(RetryRemediationAction(primary: primary, label: label));
           default:
             return null;
         }
