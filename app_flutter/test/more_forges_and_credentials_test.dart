@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upgradeall/data/credentials_rpc.dart';
@@ -11,7 +11,6 @@ import 'package:upgradeall/l10n/gen/app_localizations.dart';
 import 'package:upgradeall/shared/credential_scopes.dart';
 
 class _StubRpc implements GetterRpcClient {
-  @override
   Future<Map<String, Object?>> jsonRpcMap(
     String method,
     Map<String, Object?> params,
