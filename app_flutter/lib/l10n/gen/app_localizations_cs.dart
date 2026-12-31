@@ -4382,4 +4382,15 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get telegramUnsavedDiscardAndExit => 'Discard and exit';
+
+  @override
+  String get discoverCategoryWindowsApps => 'Aplikace Windows';
+
+  @override
+  String get discoverCategoryMacosApps => 'Aplikace macOS';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Dokončeno se systémovým oprávněním správce ($method).';
+  }
 }

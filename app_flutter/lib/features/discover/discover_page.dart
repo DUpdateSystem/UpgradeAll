@@ -35,6 +35,13 @@ const List<String> kDiscoverCategoryOrder = <String>[
   'magisk',
   'lsposed',
   'telegram',
+  'homebrew',
+  'winget',
+  'scoop',
+  'chocolatey',
+  'msys2',
+  'windows_apps',
+  'macos_apps',
 ];
 
 String discoverCategoryLabel(String category, AppLocalizations l10n) =>
@@ -48,6 +55,13 @@ String discoverCategoryLabel(String category, AppLocalizations l10n) =>
       'magisk' => 'Magisk',
       'lsposed' => 'LSPosed',
       'telegram' => 'Telegram Channel',
+      'homebrew' => 'Homebrew',
+      'winget' => 'WinGet',
+      'scoop' => 'Scoop',
+      'chocolatey' => 'Chocolatey',
+      'msys2' => 'MSYS2',
+      'windows_apps' => l10n.discoverCategoryWindowsApps,
+      'macos_apps' => l10n.discoverCategoryMacosApps,
       _ => category,
     };
 

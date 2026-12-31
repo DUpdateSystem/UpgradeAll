@@ -1668,5 +1668,8 @@
   "telegramUnsavedChangesTitle": "Telegram 配置尚未保存",
   "telegramUnsavedChangesBody": "表单中还有未保存的输入内容，确定不保存直接退出吗？",
   "telegramUnsavedKeepEditing": "继续编辑",
-  "telegramUnsavedDiscardAndExit": "不保存退出"
+  "telegramUnsavedDiscardAndExit": "不保存退出",
+  "discoverCategoryWindowsApps": "Windows 应用",
+  "discoverCategoryMacosApps": "macOS 应用",
+  "platformPackageEscalatedNotice": "已通过系统管理员授权（{method}）完成操作。"
 }

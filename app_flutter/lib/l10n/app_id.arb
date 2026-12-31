@@ -1168,5 +1168,8 @@
   "telegramUnsavedChangesTitle": "Unsaved Telegram setup changes",
   "telegramUnsavedChangesBody": "You have unsaved input in the Telegram setup form. Leave without saving?",
   "telegramUnsavedKeepEditing": "Keep editing",
-  "telegramUnsavedDiscardAndExit": "Discard and exit"
+  "telegramUnsavedDiscardAndExit": "Discard and exit",
+  "discoverCategoryWindowsApps": "Aplikasi Windows",
+  "discoverCategoryMacosApps": "Aplikasi macOS",
+  "platformPackageEscalatedNotice": "Selesai dengan otorisasi administrator sistem ({method})."
 }

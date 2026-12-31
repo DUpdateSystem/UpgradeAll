@@ -4369,4 +4369,15 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get telegramUnsavedDiscardAndExit => 'Discard and exit';
+
+  @override
+  String get discoverCategoryWindowsApps => 'Windows செயலிகள்';
+
+  @override
+  String get discoverCategoryMacosApps => 'macOS செயலிகள்';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'கணினி நிர்வாகி அனுமதியுடன் ($method) நிறைவடைந்தது.';
+  }
 }

@@ -1056,9 +1056,12 @@ dependencies = [
  "json_comments",
  "md-5",
  "mlua",
+ "plist",
  "regex",
  "reqwest",
+ "roxmltree",
  "rsa",
+ "rusqlite",
  "rustls",
  "rustls-native-certs",
  "rustls-platform-verifier",
@@ -1075,6 +1078,8 @@ dependencies = [
  "webpki-root-certs",
  "webpki-roots",
  "which",
+ "windows-sys 0.59.0",
+ "winreg",
  "x509-cert",
  "zip",
 ]
@@ -3374,6 +3379,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
+name = "plist"
+version = "1.11.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ee9ed0a8a14bf6932f200f29e14f7cd3e63d6a446d21af7429a9058c8d52376c"
+dependencies = [
+ "base64",
+ "indexmap 2.15.0",
+ "quick-xml",
+ "serde",
+ "time",
+]
+
+[[package]]
 name = "portable-atomic"
 version = "1.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3443,6 +3461,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf52d87428247c5aa3760ac8e7d8b13ec7b3579b955a8c3f311668b6860acba5"
 dependencies = [
  "parking_lot 0.12.5",
+]
+
+[[package]]
+name = "quick-xml"
+version = "0.43.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d2163a4eb88ec81db00536d33b0a98bc395555c95c6df9da1e5e12b9733b40d7"
+dependencies = [
+ "memchr",
 ]
 
 [[package]]

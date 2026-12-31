@@ -4304,4 +4304,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get telegramUnsavedDiscardAndExit => 'Discard and exit';
+
+  @override
+  String get discoverCategoryWindowsApps => 'Windows Apps';
+
+  @override
+  String get discoverCategoryMacosApps => 'macOS Apps';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Completed with system administrator authorization ($method).';
+  }
 }

@@ -1168,5 +1168,8 @@
   "telegramUnsavedChangesTitle": "Telegram 設定尚未儲存",
   "telegramUnsavedChangesBody": "表單中仍有未儲存的內容，確定要放棄並離開嗎？",
   "telegramUnsavedKeepEditing": "繼續編輯",
-  "telegramUnsavedDiscardAndExit": "放棄並離開"
+  "telegramUnsavedDiscardAndExit": "放棄並離開",
+  "discoverCategoryWindowsApps": "Windows 應用程式",
+  "discoverCategoryMacosApps": "macOS 應用程式",
+  "platformPackageEscalatedNotice": "已透過系統管理員授權（{method}）完成操作。"
 }

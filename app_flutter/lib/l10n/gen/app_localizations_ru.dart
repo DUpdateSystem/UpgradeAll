@@ -4410,4 +4410,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get telegramUnsavedDiscardAndExit => 'Сбросить и выйти';
+
+  @override
+  String get discoverCategoryWindowsApps => 'Приложения Windows';
+
+  @override
+  String get discoverCategoryMacosApps => 'Приложения macOS';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Выполнено с правами системного администратора ($method).';
+  }
 }
