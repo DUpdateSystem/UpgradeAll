@@ -43,6 +43,7 @@
 - [x] Read a prepared Getter summary over a verified loopback stream. Check the source grant for each manifest and block. Revoke between blocks, keep the old copy and retry after a new grant.
 - [x] Store the Linux ML-DSA-65 key in `<data-dir>/etc/private-keys/`. Verify private access, backup isolation and mutual authentication in a new process. Never replace a missing or damaged established key automatically.
 - [x] Bind inventory headers to the subscribed origin on a verified stream. Reuse complete cached blocks, reject mismatched or late versions and commit only a verified replacement.
+- [x] Publish the local six-field summary with a durable generation, capture time and revision. Reopen the same origin without a fixture-supplied next revision. Keep remote reads separate from startup.
 - [ ] Default add starts real pairing. On failure to reach the peer, report the error and offer `--force` without saving. Retry known offline peers every 30 seconds while active. Use heartbeats on existing sessions, separate from reconciliation.
 - [ ] On a later peer connection, start pairing automatically and prompt for confirmation. Connect UPA scanning and the CLI review to the product transport. Do not trust an address or UUID.
 - [ ] Measure UI latency, traffic, recovery and stale data under real packet loss, separately and combined with delay and throttling.
