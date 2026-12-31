@@ -1362,9 +1362,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get discoverSearchHint => 'Hledat aplikace ze svých zdrojů';
 
   @override
-  String get discoverCategoryCurated => 'Doporučené';
-
-  @override
   String get discoverCategoryCoolapk => 'CoolApk';
 
   @override
@@ -4632,6 +4629,147 @@ class AppLocalizationsCs extends AppLocalizations {
       'Stažený soubor neprošel ověřením integrity a byl odstraněn. Zkuste stahování zopakovat.';
 
   @override
+  String get appimageTitle => 'AppImage';
+
+  @override
+  String get appimageDescription =>
+      'Sledujte soubory AppImage v tomto počítači, zobrazte jejich verzi a aktualizujte je nahrazením souboru. Nejsou potřeba práva správce.';
+
+  @override
+  String get appimageAdd => 'Přidat AppImage…';
+
+  @override
+  String get appimageFileTypeLabel => 'Soubory AppImage';
+
+  @override
+  String get appimageScan => 'Znovu vyhledat';
+
+  @override
+  String get appimageFound => 'Nalezeno v tomto počítači';
+
+  @override
+  String appimageScannedFolders(String dirs) {
+    return 'Prohledané složky: $dirs';
+  }
+
+  @override
+  String get appimageNoFound =>
+      'V těchto složkách nebyly nalezeny žádné nové soubory AppImage. Pomocí „Přidat AppImage…“ vyberete soubor kdekoli.';
+
+  @override
+  String get appimageAddFound => 'Přidat';
+
+  @override
+  String get appimageTracked => 'Sledované AppImage';
+
+  @override
+  String get appimageEmpty => 'Zatím nejsou sledovány žádné AppImage.';
+
+  @override
+  String appimageVersion(String version) {
+    return 'Verze: $version';
+  }
+
+  @override
+  String get appimageUnknownVersion => 'Neznámá';
+
+  @override
+  String appimageAdded(String name) {
+    return 'Přidáno: $name.';
+  }
+
+  @override
+  String get appimageBindSource => 'Vybrat zdroj';
+
+  @override
+  String appimageBoundTo(String source) {
+    return 'Zdroj: $source';
+  }
+
+  @override
+  String get appimageUnbound => 'Zdroj zatím není vybrán';
+
+  @override
+  String get appimageSuggested =>
+      'Vyplněno podle informací o aktualizaci uložených v této AppImage.';
+
+  @override
+  String get appimageSourceKind => 'Typ zdroje';
+
+  @override
+  String get appimageKindGitea => 'Codeberg / Gitea / Forgejo';
+
+  @override
+  String get appimageKindPackage => 'Balíček v přidaném zdroji';
+
+  @override
+  String get appimageKindUrl => 'Přímý odkaz ke stažení';
+
+  @override
+  String get appimageOwner => 'Vlastník';
+
+  @override
+  String get appimageRepo => 'Repozitář';
+
+  @override
+  String get appimageApiBaseUrl => 'Základní URL API (volitelné)';
+
+  @override
+  String get appimagePackageId => 'ID balíčku';
+
+  @override
+  String get appimageRepositoryId => 'ID zdroje (volitelné)';
+
+  @override
+  String get appimageUrl => 'Odkaz ke stažení .AppImage';
+
+  @override
+  String get appimageInclude =>
+      'Filtr názvu souboru (regulární výraz, volitelné)';
+
+  @override
+  String get appimageSave => 'Uložit';
+
+  @override
+  String get appimageCancel => 'Zrušit';
+
+  @override
+  String get appimageUnbind => 'Odebrat zdroj';
+
+  @override
+  String get appimageCheck => 'Zkontrolovat aktualizace';
+
+  @override
+  String get appimageCheckAll => 'Zkontrolovat aktualizace všech';
+
+  @override
+  String get appimageUpdate => 'Aktualizovat';
+
+  @override
+  String get appimageRemove => 'Přestat sledovat';
+
+  @override
+  String appimageUpdateAvailable(String version) {
+    return 'Dostupná aktualizace: $version';
+  }
+
+  @override
+  String get appimageUpToDate => 'Aktuální';
+
+  @override
+  String appimageUpdated(String version) {
+    return 'Aktualizováno na $version.';
+  }
+
+  @override
+  String get appimageNoMatchingAsset =>
+      'Zdroj nemá žádný .AppImage pro tuto architekturu.';
+
+  @override
+  String get appimageNotWritable =>
+      'Složka s tímto souborem není zapisovatelná, proto nebyl nahrazen.';
+
+  @override
   String get appImageInstallTitle => 'Nainstalovat UpgradeAll?';
 
   @override
@@ -4694,6 +4832,45 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get appImageUpdateVerificationFailed =>
       'Stažená aktualizace UpgradeAll neprošla ověřením a nebyla nainstalována.';
+
+  @override
+  String get syspkgRefreshMetadata => 'Obnovit zdroje';
+
+  @override
+  String syspkgRefreshConfirmTitle(String manager) {
+    return 'Obnovit $manager';
+  }
+
+  @override
+  String syspkgRefreshSuccess(String manager) {
+    return 'Metadata pro $manager byla obnovena.';
+  }
+
+  @override
+  String syspkgRefreshSuccessElevated(String manager, String method) {
+    return 'Metadata pro $manager byla obnovena s oprávněním přes $method.';
+  }
+
+  @override
+  String syspkgRefreshFailed(String manager) {
+    return 'Obnovení metadat pro $manager se nezdařilo.';
+  }
+
+  @override
+  String get syspkgScopeInstalled => 'Nainstalované';
+
+  @override
+  String get syspkgScopeAll => 'Všechny dostupné';
+
+  @override
+  String get syspkgSearchAll => 'Hledat všechny dostupné balíčky';
+
+  @override
+  String get syspkgSearchAllPrompt =>
+      'Zadejte klíčové slovo pro vyhledání dostupných balíčků.';
+
+  @override
+  String get syspkgInstalledBadge => 'Nainstalováno';
 
   @override
   String get discoverCategoryWindowsApps => 'Aplikace Windows';

@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/widgets.dart' as fw;
+import 'package:flutter/foundation.dart'
+    show debugDefaultTargetPlatformOverride;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:upgradeall/data/getter_rpc.dart';
@@ -12,6 +14,7 @@ import 'package:upgradeall/features/discover/discover_page.dart';
 import 'package:upgradeall/features/sources/system_packages_page.dart';
 import 'package:upgradeall/l10n/gen/app_localizations.dart';
 import 'package:upgradeall/shared/package_platform.dart';
+import 'package:upgradeall/shared/source_platform.dart';
 
 class _Rpc implements GetterRpcClient {
   final List<(String, Map<String, Object?>)> calls =
@@ -56,6 +59,14 @@ class _Rpc implements GetterRpcClient {
           ],
         };
       case 'syspkg.plan_command':
+        if (params['action'] == 'refresh') {
+          return <String, Object?>{
+            'command': <String, Object?>{
+              'program': 'git',
+              'args': <String>['-C', '/usr/ports', 'pull', '--ff-only'],
+            },
+          };
+        }
         return <String, Object?>{
           'command': <String, Object?>{
             'program': 'make',
@@ -65,6 +76,37 @@ class _Rpc implements GetterRpcClient {
               'install',
             ],
           },
+        };
+      case 'syspkg.refresh':
+        return <String, Object?>{
+          'ok': true,
+          'escalated_with': 'none',
+          'stdout': 'Already up to date.',
+          'stderr': '',
+        };
+      case 'syspkg.search':
+        return <String, Object?>{
+          'packages': <Object?>[
+            <String, Object?>{
+              'manager': params['manager'],
+              'name': 'vim',
+              'version': '9.0',
+              'origin': 'editors/vim',
+              'install_scope': 'system',
+              'update_available': false,
+              'installed': true,
+            },
+            <String, Object?>{
+              'manager': params['manager'],
+              'name': 'ripgrep',
+              'version': '14.1.1',
+              'description': 'Fast line-oriented search tool',
+              'origin': 'textproc/ripgrep',
+              'install_scope': 'system',
+              'update_available': false,
+              'installed': false,
+            },
+          ],
         };
       case 'syspkg.upgrade':
         upgraded = true;
@@ -94,6 +136,12 @@ Widget _app(_Rpc rpc) => MaterialApp(
 );
 
 void main() {
+  setUp(() {
+    debugHostPlatformResolver = () => 'freebsd';
+  });
+  tearDown(() {
+    debugHostPlatformResolver = null;
+  });
   test('all direct-database managers declare their platforms and labels', () {
     final l10n = lookupAppLocalizations(const Locale('en'));
     for (final m in SystemPackageManager.values) {
@@ -202,6 +250,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    debugHostPlatformResolver = () => 'linux';
     final rpc = _Rpc();
     await tester.pumpWidget(_app(rpc));
     await tester.pumpAndSettle();
@@ -225,5 +274,142 @@ void main() {
       'scope': 'user',
     });
     expect(find.textContaining('package unavailable'), findsOneWidget);
+  });
+
+  testWidgets(
+    'platform dropdown uses transparent focusColor, supports refresh and all-package search',
+    (tester) async {
+      tester.view.physicalSize = const fw.Size(1000, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final rpc = _Rpc();
+      await tester.pumpWidget(_app(rpc));
+      await tester.pumpAndSettle();
+
+      // Dropdown focus highlight fix: transparent focusColor & unfocus on change.
+      final dropdown = tester.widget<DropdownButton<String>>(
+        find.byKey(const Key('syspkg_platform_filter')),
+      );
+      expect(dropdown.focusColor, Colors.transparent);
+
+      // Refresh metadata flow.
+      await tester.tap(find.byKey(const Key('syspkg_refresh')));
+      await tester.pumpAndSettle();
+      expect(find.text('git -C /usr/ports pull --ff-only'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('syspkg_confirm')));
+      await tester.pumpAndSettle();
+      expect(rpc.calls.where((c) => c.$1 == 'syspkg.refresh').length, 1);
+
+      // Switch search scope to All available and search.
+      await tester.tap(find.text('All available'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('syspkg_search')), 'rip');
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('syspkg_search_submit')));
+      await tester.pumpAndSettle();
+
+      final searchCall = rpc.calls.singleWhere((c) => c.$1 == 'syspkg.search');
+      expect(searchCall.$2['query'], 'rip');
+      expect(find.text('ripgrep'), findsOneWidget);
+      expect(
+        find.byKey(
+          const Key('syspkg_install_result_freebsd_ports_system_ripgrep'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  for (final entry in <TargetPlatform, String>{
+    TargetPlatform.linux: 'linux',
+    TargetPlatform.macOS: 'macos',
+    TargetPlatform.windows: 'windows',
+    TargetPlatform.android: 'android',
+  }.entries) {
+    testWidgets('platform dropdown defaults to host ${entry.value}', (
+      tester,
+    ) async {
+      debugHostPlatformResolver = null;
+      debugDefaultTargetPlatformOverride = entry.key;
+      try {
+        final rpc = _Rpc();
+        await tester.pumpWidget(_app(rpc));
+        await tester.pumpAndSettle();
+        final dropdown = tester.widget<DropdownButton<String>>(
+          find.byKey(const Key('syspkg_platform_filter')),
+        );
+        expect(dropdown.value, entry.value);
+        for (final m in SystemPackageManager.values) {
+          expect(
+            find.byKey(Key('syspkg_manager_${m.id}')),
+            m.platforms.contains(entry.value) ? findsOneWidget : findsNothing,
+          );
+        }
+        expect(
+          rpc.calls
+              .where((c) => c.$1 == 'syspkg.installed')
+              .every(
+                (c) => SystemPackageManager.parse(
+                  c.$2['manager'],
+                ).platforms.contains(entry.value),
+              ),
+          isTrue,
+        );
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+  }
+
+  testWidgets('host default can switch to all platforms and other platforms', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const fw.Size(1000, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    debugHostPlatformResolver = () => 'linux';
+    await tester.pumpWidget(_app(_Rpc()));
+    await tester.pumpAndSettle();
+
+    String? value() => tester
+        .widget<DropdownButton<String>>(
+          find.byKey(const Key('syspkg_platform_filter')),
+        )
+        .value;
+    expect(value(), 'linux');
+    expect(find.byKey(const Key('syspkg_manager_apt')), findsOneWidget);
+    expect(find.byKey(const Key('syspkg_manager_freebsd_pkg')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('syspkg_platform_filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All platforms').last);
+    await tester.pumpAndSettle();
+    expect(value(), '');
+    expect(find.byKey(const Key('syspkg_manager_apt')), findsOneWidget);
+    expect(find.byKey(const Key('syspkg_manager_freebsd_pkg')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('syspkg_platform_filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('FreeBSD').last);
+    await tester.pumpAndSettle();
+    expect(value(), 'freebsd');
+    expect(find.text('vim'), findsOneWidget);
+    expect(find.byKey(const Key('syspkg_manager_apt')), findsNothing);
+  });
+
+  testWidgets('FreeBSD host defaults to FreeBSD', (tester) async {
+    await tester.pumpWidget(_app(_Rpc()));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<DropdownButton<String>>(
+            find.byKey(const Key('syspkg_platform_filter')),
+          )
+          .value,
+      'freebsd',
+    );
+    expect(find.text('vim'), findsOneWidget);
   });
 }
