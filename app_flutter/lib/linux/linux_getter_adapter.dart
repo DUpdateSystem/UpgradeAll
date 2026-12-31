@@ -55,12 +55,18 @@ File _defaultDesktopAppearanceFile() {
 }
 
 class LinuxGetterAdapter extends NativeGetterAdapter {
-  LinuxGetterAdapter({String? directory, String? libraryPath})
+  LinuxGetterAdapter({
+    String? directory,
+    String? libraryPath,
+    bool? trackWindowsSelf,
+  })
     : _directory = directory ?? _defaultDesktopGetterDirectory(),
-      _libraryPath = libraryPath ?? _defaultDesktopLibraryPath();
+      _libraryPath = libraryPath ?? _defaultDesktopLibraryPath(),
+      _trackWindowsSelf = trackWindowsSelf ?? Platform.isWindows;
 
   final String _directory;
   final String _libraryPath;
+  final bool _trackWindowsSelf;
   bool _windowsSelfTrackingReady = false;
 
   /// On Windows, keeps UpgradeAll itself tracked as a built-in app bound to
@@ -68,7 +74,7 @@ class LinuxGetterAdapter extends NativeGetterAdapter {
   /// build version as its installed version.
   @override
   Future<GetterSnapshot> loadSnapshot() async {
-    final selfTrack = Platform.isWindows;
+    final selfTrack = _trackWindowsSelf;
     if (selfTrack && !_windowsSelfTrackingReady) {
       try {
         // Make sure getter has created its data directory first.

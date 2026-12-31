@@ -64,6 +64,7 @@ class _WindowsSelfHostState extends State<WindowsSelfHost> {
     _tasks = tasks;
     tasks?.addListener(_onTasksChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) => _maybePrompt());
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   @override

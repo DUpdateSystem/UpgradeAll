@@ -394,7 +394,13 @@ typedef DetachedStarter =
     Future<void> Function(String executable, List<String> arguments);
 
 Future<void> _startDetached(String executable, List<String> arguments) async {
-  await Process.start(executable, arguments, mode: ProcessStartMode.detached);
+  await Process.start(
+    executable,
+    arguments,
+    // Don't keep the installation directory open while it is replaced/removed.
+    workingDirectory: Directory.systemTemp.path,
+    mode: ProcessStartMode.detached,
+  );
 }
 
 /// Starts [executable] with [arguments] after this process has exited, so the
