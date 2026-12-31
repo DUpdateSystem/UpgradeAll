@@ -671,7 +671,7 @@ jobs:
       - name: Send Android and Linux artifacts to Telegram
         id: telegram
         continue-on-error: true
-        uses: xz-dev/TelegramFileUploader@v1
+        uses: xz-dev/TelegramFileUploader@v1.3.0
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           API_ID: ${{ secrets.TELEGRAM_API_ID }}
@@ -683,7 +683,7 @@ jobs:
       - name: Send Windows and macOS artifacts to Telegram
         id: telegram-desktop
         continue-on-error: true
-        uses: xz-dev/TelegramFileUploader@v1
+        uses: xz-dev/TelegramFileUploader@v1.3.0
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           API_ID: ${{ secrets.TELEGRAM_API_ID }}
@@ -692,6 +692,7 @@ jobs:
           to-who: ${{ secrets.TELEGRAM_TO }}
           message: ${{ env.TELEGRAM_DESKTOP_MESSAGE }}
           files: ${{ env.TELEGRAM_DESKTOP_FILES }}
+          reply-to: ${{ steps.telegram.outcome == 'success' && steps.telegram.outputs.message_id || '' }}
       - name: Report Telegram distribution result
         shell: bash
         env:
