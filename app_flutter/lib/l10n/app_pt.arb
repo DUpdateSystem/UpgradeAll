@@ -1241,6 +1241,31 @@
   "remoteSave": "Guardar",
   "remoteCancel": "Cancelar",
   "diagDownloadIntegrityFailed": "O ficheiro transferido falhou a verificação de integridade e foi descartado. Tente transferir novamente.",
+  "appImageInstallTitle": "Instalar o UpgradeAll?",
+  "appImageInstallBody": "Está a executar o UpgradeAll diretamente a partir do ficheiro transferido. Instalá-lo para a sua conta de utilizador? Será copiado para a sua pasta pessoal de aplicações e adicionado ao menu de aplicações, e depois poderá atualizar-se sozinho. O ficheiro original fica onde está.",
+  "appImageInstallAction": "Instalar",
+  "appImageInstallNotNow": "Agora não",
+  "appImageInstallDontAskAgain": "Não perguntar novamente",
+  "appImageInstalledTitle": "O UpgradeAll está instalado",
+  "appImageInstalledBody": "O UpgradeAll foi copiado para a sua pasta pessoal de aplicações e adicionado ao menu de aplicações. Abrir agora a cópia instalada?",
+  "appImageInstalledLaunch": "Abrir a cópia instalada",
+  "appImageInstalledLater": "Agora não",
+  "appImageInstallFailed": "Não foi possível instalar o UpgradeAll: {error}",
+  "appImageUninstall": "Remover a cópia instalada",
+  "appImageUninstallSubtitle": "Remove o AppImage instalado, a sua entrada no menu de aplicações e o seu ícone",
+  "appImageUninstallBody": "Isto remove o AppImage instalado, a sua entrada no menu de aplicações e o seu ícone. O ficheiro que transferiu originalmente não é eliminado.",
+  "appImageUninstallAction": "Remover",
+  "appImageUninstalled": "A cópia instalada do UpgradeAll foi removida",
+  "appImageUpdatedRestart": "O UpgradeAll foi atualizado. Reinicie-o para usar a nova versão.",
+  "appImageUpdateNotWritable": "Está disponível uma nova versão do UpgradeAll, mas a pasta onde se encontra não permite escrita, por isso não foi substituído.",
+  "appImageUpdateVerificationFailed": "A atualização do UpgradeAll transferida falhou a verificação e não foi instalada.",
+  "@appImageInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "syspkgRefreshMetadata": "Sincronizar fontes",
   "syspkgRefreshConfirmTitle": "Sincronizar {manager}",
   "syspkgRefreshSuccess": "Metadados de {manager} sincronizados.",
