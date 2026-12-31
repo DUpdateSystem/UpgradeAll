@@ -11,6 +11,7 @@ const List<String> kSourcePlatforms = <String>[
   'macos',
   'windows',
   'linux',
+  'freebsd',
 ];
 
 /// Resolves the running platform. Returns null only for unsupported hosts.
@@ -39,6 +40,7 @@ String sourcePlatformLabel(String platform) => switch (platform) {
   'macos' => 'macOS',
   'windows' => 'Windows',
   'linux' => 'Linux',
+  'freebsd' => 'FreeBSD',
   'ios' => 'iOS',
   _ => platform,
 };
@@ -54,6 +56,22 @@ const Map<String, List<String>> _knownSourcePlatforms = <String, List<String>>{
   'magisk': <String>['android'],
   'kernelsu': <String>['android'],
   'apatch': <String>['android'],
+  'apt': <String>['linux'],
+  'dpkg': <String>['linux'],
+  'apk': <String>['linux'],
+  'rpm': <String>['linux'],
+  'dnf': <String>['linux'],
+  'yum': <String>['linux'],
+  'zypper': <String>['linux'],
+  'emerge': <String>['linux'],
+  'portage': <String>['linux'],
+  'pacman': <String>['linux'],
+  'xbps': <String>['linux'],
+  'appman': <String>['linux'],
+  'am': <String>['linux'],
+  'nix': <String>['linux', 'macos'],
+  'freebsd_pkg': <String>['freebsd'],
+  'freebsd_ports': <String>['freebsd'],
   'flathub': <String>['linux'],
   'flatpak': <String>['linux'],
   'appimage': <String>['linux'],

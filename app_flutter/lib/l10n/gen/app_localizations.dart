@@ -7220,6 +7220,156 @@ abstract class AppLocalizations {
   /// **'All platforms'**
   String get discoverAllPlatforms;
 
+  /// No description provided for @syspkgTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'System package managers'**
+  String get syspkgTitle;
+
+  /// No description provided for @syspkgDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Read installed software directly from local package databases and check for updates without administrator privileges.'**
+  String get syspkgDescription;
+
+  /// No description provided for @syspkgAllPlatforms.
+  ///
+  /// In en, this message translates to:
+  /// **'All platforms'**
+  String get syspkgAllPlatforms;
+
+  /// No description provided for @syspkgDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected'**
+  String get syspkgDetected;
+
+  /// No description provided for @syspkgNotDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not detected'**
+  String get syspkgNotDetected;
+
+  /// No description provided for @syspkgCheckUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get syspkgCheckUpdates;
+
+  /// No description provided for @syspkgSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search installed packages'**
+  String get syspkgSearch;
+
+  /// No description provided for @syspkgUpdatesOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates only'**
+  String get syspkgUpdatesOnly;
+
+  /// No description provided for @syspkgNoManagers.
+  ///
+  /// In en, this message translates to:
+  /// **'No package managers detected on this device.'**
+  String get syspkgNoManagers;
+
+  /// No description provided for @syspkgEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching packages.'**
+  String get syspkgEmpty;
+
+  /// No description provided for @syspkgInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get syspkgInstall;
+
+  /// No description provided for @syspkgUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade'**
+  String get syspkgUpgrade;
+
+  /// No description provided for @syspkgPackageName.
+  ///
+  /// In en, this message translates to:
+  /// **'Package name'**
+  String get syspkgPackageName;
+
+  /// No description provided for @syspkgScopeUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Current user'**
+  String get syspkgScopeUser;
+
+  /// No description provided for @syspkgScopeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System-wide'**
+  String get syspkgScopeSystem;
+
+  /// No description provided for @syspkgPermissionNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'The operation starts without administrator privileges. If permission is denied, the system will ask for authorization.'**
+  String get syspkgPermissionNotice;
+
+  /// No description provided for @syspkgInstallPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'Install {package}'**
+  String syspkgInstallPackage(String package);
+
+  /// No description provided for @syspkgUpgradePackage.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade {package}'**
+  String syspkgUpgradePackage(String package);
+
+  /// No description provided for @syspkgSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed the operation for {package}.'**
+  String syspkgSuccess(String package);
+
+  /// No description provided for @syspkgSuccessElevated.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed the operation for {package} with authorization through {method}.'**
+  String syspkgSuccessElevated(String package, String method);
+
+  /// No description provided for @syspkgFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The operation for {package} failed.'**
+  String syspkgFailed(String package);
+
+  /// No description provided for @syspkgVersionUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} → {latest}'**
+  String syspkgVersionUpdate(String current, String latest);
+
+  /// No description provided for @syspkgInstalledVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed: {current}'**
+  String syspkgInstalledVersion(String current);
+
+  /// No description provided for @syspkgFreeBsdPorts.
+  ///
+  /// In en, this message translates to:
+  /// **'FreeBSD Ports'**
+  String get syspkgFreeBsdPorts;
+
+  /// No description provided for @platformFreeBsd.
+  ///
+  /// In en, this message translates to:
+  /// **'FreeBSD'**
+  String get platformFreeBsd;
+
   /// No description provided for @remoteHostsTitle.
   ///
   /// In en, this message translates to:

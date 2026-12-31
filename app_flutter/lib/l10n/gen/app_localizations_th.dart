@@ -4331,6 +4331,97 @@ class AppLocalizationsTh extends AppLocalizations {
   String get discoverAllPlatforms => 'ทุกแพลตฟอร์ม';
 
   @override
+  String get syspkgTitle => 'ตัวจัดการแพ็กเกจของระบบ';
+
+  @override
+  String get syspkgDescription =>
+      'อ่านซอฟต์แวร์ที่ติดตั้งจากฐานข้อมูลแพ็กเกจในเครื่องโดยตรง และตรวจสอบอัปเดตโดยไม่ต้องใช้สิทธิ์ผู้ดูแลระบบ';
+
+  @override
+  String get syspkgAllPlatforms => 'ทุกแพลตฟอร์ม';
+
+  @override
+  String get syspkgDetected => 'ตรวจพบแล้ว';
+
+  @override
+  String get syspkgNotDetected => 'ไม่พบ';
+
+  @override
+  String get syspkgCheckUpdates => 'ตรวจสอบอัปเดต';
+
+  @override
+  String get syspkgSearch => 'ค้นหาแพ็กเกจที่ติดตั้ง';
+
+  @override
+  String get syspkgUpdatesOnly => 'เฉพาะอัปเดต';
+
+  @override
+  String get syspkgNoManagers => 'ไม่พบตัวจัดการแพ็กเกจในอุปกรณ์นี้';
+
+  @override
+  String get syspkgEmpty => 'ไม่มีแพ็กเกจที่ตรงกัน';
+
+  @override
+  String get syspkgInstall => 'ติดตั้ง';
+
+  @override
+  String get syspkgUpgrade => 'อัปเกรด';
+
+  @override
+  String get syspkgPackageName => 'ชื่อแพ็กเกจ';
+
+  @override
+  String get syspkgScopeUser => 'ผู้ใช้ปัจจุบัน';
+
+  @override
+  String get syspkgScopeSystem => 'ทั้งระบบ';
+
+  @override
+  String get syspkgPermissionNotice =>
+      'การดำเนินการจะเริ่มโดยไม่ใช้สิทธิ์ผู้ดูแลระบบ หากถูกปฏิเสธสิทธิ์ ระบบจะขออนุญาต';
+
+  @override
+  String syspkgInstallPackage(String package) {
+    return 'ติดตั้ง $package';
+  }
+
+  @override
+  String syspkgUpgradePackage(String package) {
+    return 'อัปเกรด $package';
+  }
+
+  @override
+  String syspkgSuccess(String package) {
+    return 'ดำเนินการสำหรับ $package เสร็จแล้ว';
+  }
+
+  @override
+  String syspkgSuccessElevated(String package, String method) {
+    return 'ดำเนินการสำหรับ $package เสร็จแล้วโดยได้รับอนุญาตผ่าน $method';
+  }
+
+  @override
+  String syspkgFailed(String package) {
+    return 'ดำเนินการสำหรับ $package ไม่สำเร็จ';
+  }
+
+  @override
+  String syspkgVersionUpdate(String current, String latest) {
+    return '$current → $latest';
+  }
+
+  @override
+  String syspkgInstalledVersion(String current) {
+    return 'ติดตั้งแล้ว: $current';
+  }
+
+  @override
+  String get syspkgFreeBsdPorts => 'พอร์ต FreeBSD';
+
+  @override
+  String get platformFreeBsd => 'FreeBSD';
+
+  @override
   String get remoteHostsTitle => 'โฮสต์ระยะไกล';
 
   @override

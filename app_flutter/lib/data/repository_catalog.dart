@@ -1,3 +1,4 @@
+import 'system_packages_rpc.dart';
 import '../getter_adapter.dart' show packagePlatforms;
 import '../native_getter_adapter.dart';
 import 'getter_config_rpc.dart';
@@ -358,6 +359,15 @@ class RepositoryPackageEntry {
     if (isMagiskModule) return 'magisk';
     final parts = packageId.split('/');
     if (parts.isNotEmpty && parts.first == 'lsposed') return 'lsposed';
+    if (parts.length >= 3 &&
+        (parts.first == 'linux' || parts.first == 'freebsd')) {
+      final manager = SystemPackageManager.tryParse(parts[1]);
+      if (manager != null) return manager.id;
+    }
+    if (parts.length >= 2) {
+      final manager = SystemPackageManager.tryParse(parts.first);
+      if (manager != null) return manager.id;
+    }
     if (parts.length >= 2 && parts.first == 'android') {
       return switch (parts[1]) {
         'github' => 'github',
