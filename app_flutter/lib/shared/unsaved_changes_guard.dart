@@ -3,7 +3,48 @@ import 'package:material_ui/material_ui.dart';
 import '../app/app_keys.dart';
 import '../l10n/gen/app_localizations.dart';
 
-enum UnsavedChangesChoice { save, discard, cancel }
+enum UnsavedChangesChoice { saveAndExit, discardAndExit, continueEditing }
+
+/// Shows the localized unsaved-changes dialog.
+///
+/// Pressing Escape, Back, or tapping outside only dismisses the dialog and
+/// keeps the user on the editing page.
+Future<UnsavedChangesChoice> showUnsavedChangesDialog(
+  BuildContext context,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final result = await showDialog<UnsavedChangesChoice>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      key: AppKeys.unsavedChangesDialog,
+      title: Text(l10n.unsavedChangesTitle),
+      content: Text(l10n.unsavedChangesBody),
+      actions: <Widget>[
+        TextButton(
+          key: AppKeys.unsavedChangesCancel,
+          onPressed: () => Navigator.of(
+            dialogContext,
+          ).pop(UnsavedChangesChoice.continueEditing),
+          child: Text(l10n.unsavedChangesKeepEditing),
+        ),
+        TextButton(
+          key: AppKeys.unsavedChangesDiscard,
+          onPressed: () => Navigator.of(
+            dialogContext,
+          ).pop(UnsavedChangesChoice.discardAndExit),
+          child: Text(l10n.unsavedChangesDiscardAndLeave),
+        ),
+        FilledButton(
+          key: AppKeys.unsavedChangesSave,
+          onPressed: () =>
+              Navigator.of(dialogContext).pop(UnsavedChangesChoice.saveAndExit),
+          child: Text(l10n.unsavedChangesSaveAndLeave),
+        ),
+      ],
+    ),
+  );
+  return result ?? UnsavedChangesChoice.continueEditing;
+}
 
 /// Guards an editable page against accidental Back / Escape navigation when
 /// [hasUnsavedChanges] is true.
@@ -40,47 +81,19 @@ class _UnsavedChangesGuardState extends State<UnsavedChangesGuard> {
     if (_prompting || !mounted) return;
     _prompting = true;
     try {
-      final l10n = AppLocalizations.of(context);
-      final choice = await showDialog<UnsavedChangesChoice>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          key: AppKeys.unsavedChangesDialog,
-          title: Text(l10n.unsavedChangesTitle),
-          content: Text(l10n.unsavedChangesBody),
-          actions: <Widget>[
-            TextButton(
-              key: AppKeys.unsavedChangesCancel,
-              onPressed: () =>
-                  Navigator.of(dialogContext).pop(UnsavedChangesChoice.cancel),
-              child: Text(l10n.unsavedChangesKeepEditing),
-            ),
-            TextButton(
-              key: AppKeys.unsavedChangesDiscard,
-              onPressed: () =>
-                  Navigator.of(dialogContext).pop(UnsavedChangesChoice.discard),
-              child: Text(l10n.unsavedChangesDiscardAndLeave),
-            ),
-            FilledButton(
-              key: AppKeys.unsavedChangesSave,
-              onPressed: () =>
-                  Navigator.of(dialogContext).pop(UnsavedChangesChoice.save),
-              child: Text(l10n.unsavedChangesSaveAndLeave),
-            ),
-          ],
-        ),
-      );
+      final choice = await showUnsavedChangesDialog(context);
       if (!mounted) return;
-      if (choice == UnsavedChangesChoice.discard) {
+      if (choice == UnsavedChangesChoice.discardAndExit) {
         setState(() => _allowPop = true);
         if (mounted) Navigator.of(context).pop();
-      } else if (choice == UnsavedChangesChoice.save) {
+      } else if (choice == UnsavedChangesChoice.saveAndExit) {
         final saved = await widget.onSave();
         if (saved && mounted) {
           setState(() => _allowPop = true);
           Navigator.of(context).pop();
         }
       }
-      // choice == null (Esc / Back / barrier tap) or cancel: stay on page!
+      // Esc / Back / barrier tap or continue editing: stay on page!
     } finally {
       _prompting = false;
     }

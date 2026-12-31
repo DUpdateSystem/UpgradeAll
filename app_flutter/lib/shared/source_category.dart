@@ -24,7 +24,8 @@ const Set<String> kCodeHostingProviderIds = <String>{
 /// [SourceGroup.appStore]. Custom/self-hosted git forges are automatically
 /// routed to [SourceGroup.codeHosting].
 SourceGroup classifySourceGroup(String providerId) {
-  final normalized = providerId.trim().toLowerCase();
+  // Self-hosted instances use IDs such as '<provider>:<slug>'.
+  final normalized = providerId.trim().toLowerCase().split(':').first;
   if (kCodeHostingProviderIds.contains(normalized)) {
     return SourceGroup.codeHosting;
   }
