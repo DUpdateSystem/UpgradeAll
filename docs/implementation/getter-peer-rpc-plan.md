@@ -495,6 +495,14 @@ Getter 在每次对账结束后计时。提示和到期检查串行处理，均�
 
 [控件测试](../../app_flutter/test/backup_webdav_remote_test.dart)使用模拟本机桥，验证修改、取消、关闭、重复提交、输入变化时的旧按钮回调和异常答复。模拟键盘使对话框切换为全屏时，输入焦点和内容保持不变。同一帧内先保存再取消或先取消再保存，只执行先收到的操作，仍停留在设置页。保存设置不代表产品已建立会话。
 
+### 4.37 网络恢复后在原连接补差（受控宿主）
+
+本机宿主通过 [Getter 的 `InventoryRuntime::network_restored`](../../core-getter/src/main/rust/getter/docs/adr/0004-sqlite-main-db-and-cache-db.md#inventory-subscriptions-on-authenticated-connections) 通知同一配置下仍在运行的认证流。每条流重新检查本机订阅，再向原端请求获准的版本头。恢复信号不触发拨号、发布或上游刷新。新连接走上线核对，不补发旧信号。
+
+[回环用例](../../core-getter/src/main/rust/getter/tests/peer-session/README.md#network-recovery-on-a-surviving-stream-host-only)关闭定时和原端提示，替换两个软件中的一个。连续三次恢复信号只触发一轮对账，复用未变的块，只补摘要表和一个新块，复核版本头后整份切到修订 3。退订后不再请求。传输中分别注入多次变更提示、多次恢复信号或两者交错，三种情况都只追加一次核对。被拨端恢复时若原端已撤销 `cache`，请求返回 `-32003`，旧副本保留。
+
+这里只注入本机事件，未接入系统网络回调，未模拟实际断网或丢包。失效连接仍须重新认证。
+
 ## 5. 实施顺序、验收与回退
 
 当前 [Getter TCP 入口][getter-rpc] 处理一行后关闭；[Dart 行客户端][dart] 读首个回复后销毁连接。[Android 旧 JNI 入口][jni] 只在回环地址启动占位监听。现有 [操作分派][ops] 还含配置、文件与权限管理，不能整体开放给节点。原[设备 UI 约定 §5–6][ui]的直接端点模式改为 §4.1 的未配对火种迁移。保留旧 RPC 的本机兼容性，不允许未配对条目继续调用旧远端。
