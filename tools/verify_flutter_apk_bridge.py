@@ -11,6 +11,13 @@ EXPECTED_ABIS = ("arm64-v8a", "armeabi-v7a", "x86_64")
 DEX_MARKERS = (
     b"net/xzos/upgradeall/getter/NativeLib",
     b"net/xzos/upgradeall/getter/platform/InstalledInventoryProvider",
+    # Loaded only from Rust through JNI; R8 must not strip it from release APKs,
+    # otherwise TLS verification fails with "failed to call native verifier".
+    b"org/rustls/platformverifier/CertificateVerifier",
+    # Reflection/JNI-only dependencies that R8 also stripped when release
+    # builds were minified.
+    b"com/aurora/gplayapi/PlayClient;",
+    b"Lrikka/shizuku/Shizuku;",
 )
 
 
