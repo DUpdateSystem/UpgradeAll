@@ -1239,5 +1239,31 @@
   "remoteRun": "Exécuter sur l'hôte distant",
   "remoteResult": "Résultat",
   "remoteSave": "Enregistrer",
-  "remoteCancel": "Annuler"
+  "remoteCancel": "Annuler",
+  "diagDownloadIntegrityFailed": "Le fichier téléchargé a échoué à la vérification d’intégrité et a été supprimé. Veuillez relancer le téléchargement.",
+  "appImageInstallTitle": "Installer UpgradeAll ?",
+  "appImageInstallBody": "Vous exécutez UpgradeAll directement depuis le fichier téléchargé. L'installer pour votre compte utilisateur ? Il sera copié dans votre dossier personnel d'applications, ajouté au menu des applications et pourra ensuite se mettre à jour lui-même. Le fichier d'origine reste où il est.",
+  "appImageInstallAction": "Installer",
+  "appImageInstallNotNow": "Pas maintenant",
+  "appImageInstallDontAskAgain": "Ne plus demander",
+  "appImageInstalledTitle": "UpgradeAll est installé",
+  "appImageInstalledBody": "UpgradeAll a été copié dans votre dossier personnel d'applications et ajouté au menu des applications. Ouvrir la copie installée maintenant ?",
+  "appImageInstalledLaunch": "Ouvrir la copie installée",
+  "appImageInstalledLater": "Pas maintenant",
+  "appImageInstallFailed": "Impossible d'installer UpgradeAll : {error}",
+  "appImageUninstall": "Supprimer la copie installée",
+  "appImageUninstallSubtitle": "Supprime l'AppImage installée, son entrée du menu des applications et son icône",
+  "appImageUninstallBody": "Cela supprime l'AppImage installée, son entrée du menu des applications et son icône. Le fichier téléchargé à l'origine n'est pas supprimé.",
+  "appImageUninstallAction": "Supprimer",
+  "appImageUninstalled": "La copie installée d'UpgradeAll a été supprimée",
+  "appImageUpdatedRestart": "UpgradeAll a été mis à jour. Redémarrez-le pour utiliser la nouvelle version.",
+  "appImageUpdateNotWritable": "Une nouvelle version d'UpgradeAll est disponible, mais le dossier qui la contient n'est pas accessible en écriture, elle n'a donc pas été remplacée.",
+  "appImageUpdateVerificationFailed": "La mise à jour d'UpgradeAll téléchargée a échoué à la vérification et n'a pas été installée.",
+  "@appImageInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -4545,4 +4545,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get remoteCancel => 'Cancel';
+
+  @override
+  String get diagDownloadIntegrityFailed =>
+      'Downloaded file failed integrity verification and was discarded. Please retry the download.';
+
+  @override
+  String get appImageInstallTitle => 'Install UpgradeAll?';
+
+  @override
+  String get appImageInstallBody =>
+      'You\'re running UpgradeAll straight from the file you downloaded. Install it for your user account? It will be copied to your personal applications folder and added to the app menu, and it can then update itself. The original file stays where it is.';
+
+  @override
+  String get appImageInstallAction => 'Install';
+
+  @override
+  String get appImageInstallNotNow => 'Not now';
+
+  @override
+  String get appImageInstallDontAskAgain => 'Don\'t ask again';
+
+  @override
+  String get appImageInstalledTitle => 'UpgradeAll is installed';
+
+  @override
+  String get appImageInstalledBody =>
+      'UpgradeAll was copied to your personal applications folder and added to the app menu. Open the installed copy now?';
+
+  @override
+  String get appImageInstalledLaunch => 'Open installed copy';
+
+  @override
+  String get appImageInstalledLater => 'Not now';
+
+  @override
+  String appImageInstallFailed(String error) {
+    return 'Couldn\'t install UpgradeAll: $error';
+  }
+
+  @override
+  String get appImageUninstall => 'Remove installed copy';
+
+  @override
+  String get appImageUninstallSubtitle =>
+      'Removes the installed AppImage, its app menu entry and its icon';
+
+  @override
+  String get appImageUninstallBody =>
+      'This removes the installed AppImage, its app menu entry and its icon. The file you originally downloaded is not deleted.';
+
+  @override
+  String get appImageUninstallAction => 'Remove';
+
+  @override
+  String get appImageUninstalled =>
+      'The installed copy of UpgradeAll was removed';
+
+  @override
+  String get appImageUpdatedRestart =>
+      'UpgradeAll was updated. Restart it to use the new version.';
+
+  @override
+  String get appImageUpdateNotWritable =>
+      'A new version of UpgradeAll is available, but the folder containing it isn\'t writable, so it wasn\'t replaced.';
+
+  @override
+  String get appImageUpdateVerificationFailed =>
+      'The downloaded UpgradeAll update failed verification and was not installed.';
 }

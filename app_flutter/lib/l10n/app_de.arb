@@ -1239,5 +1239,31 @@
   "remoteRun": "Auf Remote-Host ausführen",
   "remoteResult": "Ergebnis",
   "remoteSave": "Speichern",
-  "remoteCancel": "Abbrechen"
+  "remoteCancel": "Abbrechen",
+  "diagDownloadIntegrityFailed": "Die heruntergeladene Datei hat die Integritätsprüfung nicht bestanden und wurde verworfen. Bitte erneut herunterladen.",
+  "appImageInstallTitle": "UpgradeAll installieren?",
+  "appImageInstallBody": "UpgradeAll läuft direkt aus der heruntergeladenen Datei. Für Ihr Benutzerkonto installieren? Es wird in Ihren persönlichen Anwendungsordner kopiert, zum Anwendungsmenü hinzugefügt und kann sich dann selbst aktualisieren. Die ursprüngliche Datei bleibt, wo sie ist.",
+  "appImageInstallAction": "Installieren",
+  "appImageInstallNotNow": "Jetzt nicht",
+  "appImageInstallDontAskAgain": "Nicht mehr fragen",
+  "appImageInstalledTitle": "UpgradeAll ist installiert",
+  "appImageInstalledBody": "UpgradeAll wurde in Ihren persönlichen Anwendungsordner kopiert und zum Anwendungsmenü hinzugefügt. Die installierte Kopie jetzt öffnen?",
+  "appImageInstalledLaunch": "Installierte Kopie öffnen",
+  "appImageInstalledLater": "Jetzt nicht",
+  "appImageInstallFailed": "UpgradeAll konnte nicht installiert werden: {error}",
+  "appImageUninstall": "Installierte Kopie entfernen",
+  "appImageUninstallSubtitle": "Entfernt das installierte AppImage, seinen Eintrag im Anwendungsmenü und sein Symbol",
+  "appImageUninstallBody": "Entfernt das installierte AppImage, seinen Eintrag im Anwendungsmenü und sein Symbol. Die ursprünglich heruntergeladene Datei wird nicht gelöscht.",
+  "appImageUninstallAction": "Entfernen",
+  "appImageUninstalled": "Die installierte Kopie von UpgradeAll wurde entfernt",
+  "appImageUpdatedRestart": "UpgradeAll wurde aktualisiert. Starten Sie es neu, um die neue Version zu verwenden.",
+  "appImageUpdateNotWritable": "Eine neue Version von UpgradeAll ist verfügbar, aber der Ordner, in dem es liegt, ist nicht beschreibbar, daher wurde es nicht ersetzt.",
+  "appImageUpdateVerificationFailed": "Das heruntergeladene UpgradeAll-Update hat die Überprüfung nicht bestanden und wurde nicht installiert.",
+  "@appImageInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -299,6 +299,8 @@ jobs:
         run: |
           sha256sum -c UpgradeAll-${{ matrix.arch }}.AppImage.sha256
           ./UpgradeAll-${{ matrix.arch }}.AppImage --appimage-extract
+          ./UpgradeAll-${{ matrix.arch }}.AppImage --appimage-updateinformation | grep -Fx "gh-releases-zsync|DUpdateSystem|UpgradeAll|latest|UpgradeAll-${{ matrix.arch }}.AppImage.zsync"
+          test -s UpgradeAll-${{ matrix.arch }}.AppImage.zsync
           test -s squashfs-root/lib/libapi_proxy.so
           file squashfs-root/upgradeall squashfs-root/lib/libapi_proxy.so
           git init --bare "$RUNNER_TEMP/origin.git"
@@ -334,6 +336,7 @@ jobs:
           name: UpgradeAll-${{ matrix.arch }}
           path: |
             dist/UpgradeAll-${{ matrix.arch }}.AppImage
+            dist/UpgradeAll-${{ matrix.arch }}.AppImage.zsync
           if-no-files-found: error
 
   windows:
@@ -600,12 +603,14 @@ jobs:
             UpgradeAll-aarch64.AppImage
             "$DEBUG_APK"
           )
-          # Group 2: Windows x86_64/arm64 installers + macOS arm64/x86_64 bundles = 4 files (<= 10).
+          # Group 2: Windows x86_64/arm64 installers + macOS arm64/x86_64 bundles + 2 AppImage .zsync files = 6 files (<= 10).
           files_desktop=(
             UpgradeAll-windows-x86_64.exe
             UpgradeAll-windows-arm64.exe
             UpgradeAll-macos-arm64.dmg
             UpgradeAll-macos-x86_64.dmg
+            UpgradeAll-x86_64.AppImage.zsync
+            UpgradeAll-aarch64.AppImage.zsync
           )
           for file in "${files_primary[@]}" "${files_desktop[@]}"; do
             if [[ ! -s "$file" ]]; then
@@ -658,7 +663,7 @@ jobs:
             printf 'Flutter snapshot APKs (release arm64-v8a, armeabi-v7a, x86_64 and universal, plus debug) and Linux AppImages (x86_64 and aarch64) are attached. SHA256SUMS contains the checksums for all release files\n'
             echo 'TELEGRAM_MESSAGE_EOF'
             echo 'TELEGRAM_DESKTOP_MESSAGE<<TELEGRAM_DESKTOP_MESSAGE_EOF'
-            printf 'Windows installers (x86_64 and arm64 .exe) and macOS disk images (arm64 and x86_64 .dmg) for commit %s\n' "$VERSION"
+            printf 'Windows installers (x86_64 and arm64 .exe) and macOS disk images (arm64 and x86_64 .dmg), together with Linux AppImage .zsync files (x86_64 and aarch64), for commit %s\n' "$VERSION"
             echo 'TELEGRAM_DESKTOP_MESSAGE_EOF'
           } >> "$GITHUB_ENV"
       - name: Send Android and Linux artifacts to Telegram

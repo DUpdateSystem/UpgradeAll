@@ -1239,5 +1239,31 @@
   "remoteRun": "Выполнить на удалённом хосте",
   "remoteResult": "Результат",
   "remoteSave": "Сохранить",
-  "remoteCancel": "Отмена"
+  "remoteCancel": "Отмена",
+  "diagDownloadIntegrityFailed": "Загруженный файл не прошёл проверку целостности и был удалён. Повторите загрузку.",
+  "appImageInstallTitle": "Установить UpgradeAll?",
+  "appImageInstallBody": "UpgradeAll запущен прямо из скачанного файла. Установить его для вашей учётной записи? Он будет скопирован в вашу личную папку приложений и добавлен в меню приложений, а затем сможет обновлять себя сам. Исходный файл останется на месте.",
+  "appImageInstallAction": "Установить",
+  "appImageInstallNotNow": "Не сейчас",
+  "appImageInstallDontAskAgain": "Больше не спрашивать",
+  "appImageInstalledTitle": "UpgradeAll установлен",
+  "appImageInstalledBody": "UpgradeAll скопирован в вашу личную папку приложений и добавлен в меню приложений. Открыть установленную копию сейчас?",
+  "appImageInstalledLaunch": "Открыть установленную копию",
+  "appImageInstalledLater": "Не сейчас",
+  "appImageInstallFailed": "Не удалось установить UpgradeAll: {error}",
+  "appImageUninstall": "Удалить установленную копию",
+  "appImageUninstallSubtitle": "Удаляет установленный AppImage, его пункт в меню приложений и значок",
+  "appImageUninstallBody": "Будут удалены установленный AppImage, его пункт в меню приложений и значок. Файл, который вы скачали изначально, удалён не будет.",
+  "appImageUninstallAction": "Удалить",
+  "appImageUninstalled": "Установленная копия UpgradeAll удалена",
+  "appImageUpdatedRestart": "UpgradeAll обновлён. Перезапустите его, чтобы использовать новую версию.",
+  "appImageUpdateNotWritable": "Доступна новая версия UpgradeAll, но папка, где он находится, недоступна для записи, поэтому замена не выполнена.",
+  "appImageUpdateVerificationFailed": "Скачанное обновление UpgradeAll не прошло проверку и не было установлено.",
+  "@appImageInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

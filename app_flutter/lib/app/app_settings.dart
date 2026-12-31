@@ -21,6 +21,9 @@ class AppSettings extends ChangeNotifier {
   /// User-dragged Library list pane width; null uses the default.
   double? libraryListWidth;
 
+  /// Linux AppImage: the user chose "Don't ask again" on the install prompt.
+  bool appImageInstallPromptDismissed = false;
+
   Future<Map<String, Object?>?> readAppearance() =>
       _channel.invokeMapMethod<String, Object?>('read');
 
@@ -47,6 +50,8 @@ class AppSettings extends ChangeNotifier {
     localeOverride = parseLocalePreference(values['locale']);
     sidebarWidth = _paneWidth(values['sidebarWidth']);
     libraryListWidth = _paneWidth(values['libraryListWidth']);
+    appImageInstallPromptDismissed =
+        values['appImageInstallPromptDismissed'] == true;
     _restored = true;
     if (hasListeners) notifyListeners();
   }
@@ -89,6 +94,14 @@ class AppSettings extends ChangeNotifier {
       // Keep the in-memory selection if Android storage is unavailable.
       return;
     }
+  }
+
+  /// Remembers that the AppImage install prompt should not be shown again.
+  void dismissAppImageInstallPrompt() {
+    if (appImageInstallPromptDismissed) return;
+    appImageInstallPromptDismissed = true;
+    unawaited(_save('appImageInstallPromptDismissed', true));
+    notifyListeners();
   }
 
   void setThemeMode(ThemeMode mode) {

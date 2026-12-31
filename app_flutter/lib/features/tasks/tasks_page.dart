@@ -727,6 +727,9 @@ String? describeInstallErrorCode(String? errorCode, {AppLocalizations? l10n}) {
     'installer.task_plan_missing' =>
       l10n?.taskInstallErrorPlanMissing ??
           'This download cannot be installed directly. Use “Open with another app” or “Save to…”.',
+    'download.integrity_failed' =>
+      l10n?.diagDownloadIntegrityFailed ??
+          'Downloaded file failed integrity verification and was discarded. Please retry the download.',
     'artifact.sha256_mismatch' =>
       l10n?.taskInstallErrorSha256Mismatch ??
           'The downloaded file failed verification. Please download it again.',
