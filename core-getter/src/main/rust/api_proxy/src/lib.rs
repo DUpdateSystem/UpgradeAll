@@ -2838,6 +2838,8 @@ return package_version {
                 .unwrap()
         };
         let read = || call(json!({"action":"peer_subscription", "peer_id":id}));
+        let inventory = || call(json!({"action":"peer_inventory", "peer_id":id}));
+        assert_eq!(inventory()["error"]["code"], -32602);
         assert_eq!(read()["error"]["code"], -32602);
         let peer = PeerSession::from_transport(
             dir,
@@ -2858,6 +2860,32 @@ return package_version {
             assert_eq!(result["result"], read()["result"]);
             assert_eq!(peer.granted_permissions().unwrap(), grant);
         }
+        assert_eq!(
+            inventory()["result"],
+            json!({"peer_id":id, "peer_fingerprint":"02".repeat(32), "cached_inventory":null})
+        );
+        assert!(!dir.join("cache.db").exists());
+
+        let generation = "5e65b6c6-f775-45d7-a4ad-341870bc7de5";
+        let head = json!({"source_id":id, "source_fingerprint":"02".repeat(32),
+            "generation":generation, "revision":1, "captured_at_unix":100,
+            "root":"828f92ad1e526d6ce3f19d5b01f7480b27f1fe14c07b86f820c4d9ed8e58cd78"});
+        peer.set_inventory_subscription(true).unwrap();
+        let mut cache = getter::storage::CacheDb::open(dir.join("cache.db")).unwrap();
+        let getter::operations::local_settings::grants::InventoryPlan::Refresh(update) = peer
+            .inventory_for(&mut cache, id)
+            .unwrap()
+            .plan(head.clone())
+            .unwrap()
+        else {
+            panic!("expected a fresh inventory")
+        };
+        assert!(update.commit(head, std::iter::empty()).unwrap());
+        drop((peer, cache));
+        assert_eq!(
+            inventory()["result"]["cached_inventory"],
+            json!({"generation":generation, "revision":1, "captured_at_unix":100, "apps":[]})
+        );
     }
 
     #[test]
