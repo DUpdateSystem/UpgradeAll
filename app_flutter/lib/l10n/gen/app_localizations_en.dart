@@ -2,7 +2,6 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -233,7 +232,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryEmpty => 'No apps match';
 
   @override
-  String get libraryEmptyBody => 'Try another filter, or add an app.';
+  String get libraryEmptyBody =>
+      'Discover apps from stores or code repositories to track updates.';
 
   @override
   String installedVersionLine(String installed, String latest) {
@@ -3849,6 +3849,276 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get discoverAppsAction => 'Discover apps';
+
+  @override
+  String get sourcesManagementTooltip => 'Manage sources';
+
+  @override
+  String get libraryLastCheckedJustNow => 'Last checked: just now';
+
+  @override
+  String libraryLastCheckedMinutes(int minutes) {
+    return 'Last checked: ${minutes}m ago';
+  }
+
+  @override
+  String libraryLastCheckedHours(int hours) {
+    return 'Last checked: ${hours}h ago';
+  }
+
+  @override
+  String get libraryLastCheckedNotYet => 'Not checked yet';
+
+  @override
+  String libraryInProgressHeader(int count) {
+    return 'In progress - $count';
+  }
+
+  @override
+  String libraryUpdatesAvailableBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count updates available',
+      one: '1 update available',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryUpToDateHeader(int count) {
+    return 'Up to date - $count';
+  }
+
+  @override
+  String libraryAllAppsHeader(int count) {
+    return 'Apps - $count';
+  }
+
+  @override
+  String libraryRecentTasksHeader(int count) {
+    return 'Recent tasks - $count';
+  }
+
+  @override
+  String get librarySortName => 'Sort: Name';
+
+  @override
+  String get librarySortStatus => 'Sort: Status';
+
+  @override
+  String get librarySortSource => 'Sort: Source';
+
+  @override
+  String get discoverSearchOrPasteHint =>
+      'Search apps or paste a GitHub / GitLab / F-Droid URL';
+
+  @override
+  String get discoverDirectAddTitle => 'Add from pasted URL or ID';
+
+  @override
+  String get discoverDirectAddAction => 'Add now';
+
+  @override
+  String get discoverScanInstalledApps => 'Scan installed apps';
+
+  @override
+  String get discoverStarredTitle => 'Starred repositories';
+
+  @override
+  String get discoverStarredEmpty => 'No starred repositories found.';
+
+  @override
+  String get discoverStarredLoadMore => 'Load more';
+
+  @override
+  String get discoverStarredAdded => 'Added';
+
+  @override
+  String get discoverStarredAdd => 'Add';
+
+  @override
+  String discoverBindPatTitle(String provider) {
+    return 'Bind $provider account (PAT)';
+  }
+
+  @override
+  String get discoverBindPatBody =>
+      'Bind a read-only Personal Access Token to browse your starred repositories and raise API rate limits.';
+
+  @override
+  String discoverBindPatRejectedBody(String provider) {
+    return 'The saved token was rejected by $provider. Bind a new read-only Personal Access Token to continue.';
+  }
+
+  @override
+  String get discoverBindPatButton => 'Bind PAT';
+
+  @override
+  String get discoverChangePatButton => 'Update PAT';
+
+  @override
+  String discoverCreatePatLink(String provider) {
+    return 'Create read-only token on $provider';
+  }
+
+  @override
+  String get discoverPatFieldLabel => 'Personal Access Token';
+
+  @override
+  String get discoverGitlabHostLabel => 'GitLab host (optional)';
+
+  @override
+  String get discoverGitlabHostHint => 'https://gitlab.com';
+
+  @override
+  String discoverPatSaved(String provider) {
+    return '$provider token saved';
+  }
+
+  @override
+  String get tokenScopesCheckButton => 'Check scopes';
+
+  @override
+  String tokenScopesDialogTitle(String provider) {
+    return '$provider token permissions';
+  }
+
+  @override
+  String get tokenScopesInfoTooltip => 'Show raw scope IDs';
+
+  @override
+  String get tokenScopesRawIdsHeader => 'Raw scope IDs';
+
+  @override
+  String get tokenScopesAccountLabel => 'Account';
+
+  @override
+  String get tokenScopesTokenNameLabel => 'Token name';
+
+  @override
+  String get tokenScopesTokenKindLabel => 'Token type';
+
+  @override
+  String get tokenScopesKindFineGrained => 'Fine-grained PAT';
+
+  @override
+  String get tokenScopesKindClassic => 'Classic PAT';
+
+  @override
+  String get tokenScopesKindGitlab => 'GitLab PAT';
+
+  @override
+  String get tokenScopesRateLimitLabel => 'API rate limit';
+
+  @override
+  String tokenScopesRateLimitValue(int remaining, int limit) {
+    return '$remaining / $limit remaining';
+  }
+
+  @override
+  String get tokenScopesExpiresLabel => 'Expires';
+
+  @override
+  String get tokenScopesStatusLabel => 'Status';
+
+  @override
+  String get tokenScopesStatusActive => 'Active';
+
+  @override
+  String get tokenScopesStatusRevoked => 'Revoked';
+
+  @override
+  String get tokenScopesStatusInactive => 'Inactive';
+
+  @override
+  String get tokenScopesPermissionsHeader => 'Permissions';
+
+  @override
+  String get tokenScopesStarredAccessGranted =>
+      'Read starred repositories (verified)';
+
+  @override
+  String get tokenScopesStarredAccessDenied =>
+      'Starred repositories access not granted';
+
+  @override
+  String get tokenScopesNoRawIds =>
+      'No explicit OAuth scope headers (fine-grained token)';
+
+  @override
+  String get scopeDescReadApi => 'Read-only API access';
+
+  @override
+  String get scopeDescApi => 'Full API read/write access';
+
+  @override
+  String get scopeDescReadUser => 'Read user profile';
+
+  @override
+  String get scopeDescReadRepository => 'Read repository contents';
+
+  @override
+  String get scopeDescReadRegistry => 'Read container registry';
+
+  @override
+  String get scopeDescRepo => 'Full control of public and private repositories';
+
+  @override
+  String get scopeDescPublicRepo => 'Access public repositories';
+
+  @override
+  String get scopeDescReadOrg => 'Read organization info';
+
+  @override
+  String get scopeDescReadPackages => 'Read packages';
+
+  @override
+  String get scopeDescStarringRead => 'Read starred repositories';
+
+  @override
+  String get scopeDescPublicReadOnly =>
+      'Read-only access to public repositories';
+
+  @override
+  String get scopeDescOther => 'Other permission';
+
+  @override
+  String get sourceGroupAppStores => 'App stores';
+
+  @override
+  String get sourceGroupCodeHosting => 'Code hosting';
+
+  @override
+  String get copiedToClipboard => 'Copied to clipboard';
+
+  @override
+  String get checkUpdates => 'Check for updates';
+
+  @override
+  String get taskInstallOpenSettings => 'Open settings';
+
+  @override
+  String get libraryEmptyTitle => 'No tracked apps yet';
+
+  @override
+  String get unsavedChangesTitle => 'Unsaved changes';
+
+  @override
+  String get unsavedChangesBody =>
+      'Do you want to save your changes before leaving?';
+
+  @override
+  String get unsavedChangesSaveAndLeave => 'Save & leave';
+
+  @override
+  String get unsavedChangesDiscardAndLeave => 'Discard & leave';
+
+  @override
+  String get unsavedChangesKeepEditing => 'Keep editing';
+
+  @override
   String get sectionUnusedDependencies => 'Unused dependencies';
 
   @override
@@ -3908,4 +4178,130 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dependencyConflictTitle => 'Version dependency conflict';
+
+  @override
+  String get telegramSourceTitle => 'Telegram Channel source';
+
+  @override
+  String get telegramSourceSubtitle =>
+      'Subscribe to public or joined private Telegram channels as software sources.';
+
+  @override
+  String get telegramModeMtprotoRecommended => 'MTProto mode (Recommended)';
+
+  @override
+  String get telegramModeAnonymousPublic => 'Anonymous public mode';
+
+  @override
+  String get telegramAnonymousModeDescription =>
+      'Scrapes public https://t.me/s/<channel> without login. Supports update tracking, opening posts in Telegram, and extracting direct external download links. Direct Telegram attachment downloads and private channels require MTProto mode (Recommended).';
+
+  @override
+  String get telegramApiGuideTitle => 'How to get your own api_id & api_hash';
+
+  @override
+  String get telegramApiGuideSteps =>
+      'UpgradeAll never bundles shared API credentials.\n1. Open https://my.telegram.org/apps and sign in with your Telegram phone number.\n2. Click \"API development tools\" and create an app (any title/short name, platform: Other/Desktop).\n3. Copy App api_id and App api_hash and paste them below (stored locally in encrypted credentials, never shared).';
+
+  @override
+  String get telegramApiGuideOpenPortal => 'Open my.telegram.org/apps';
+
+  @override
+  String get telegramApiIdLabel => 'App api_id';
+
+  @override
+  String get telegramApiHashLabel => 'App api_hash';
+
+  @override
+  String get telegramPhoneLabel =>
+      'Telegram phone number (international format)';
+
+  @override
+  String get telegramSendCodeButton => 'Send login code';
+
+  @override
+  String get telegramLoginCodeLabel => 'Telegram login code';
+
+  @override
+  String get telegramVerifyCodeButton => 'Verify login code';
+
+  @override
+  String get telegramTwoFactorPasswordLabel => '2FA cloud password';
+
+  @override
+  String get telegramVerifyPasswordButton => 'Verify 2FA password';
+
+  @override
+  String get telegramSignOutButton => 'Sign out';
+
+  @override
+  String get telegramMtprotoAuthorizedStatus =>
+      'MTProto signed in (direct resumable downloads enabled)';
+
+  @override
+  String get telegramLoginCodeSent =>
+      'Login code sent to your Telegram app. Enter it below.';
+
+  @override
+  String get telegramTwoFactorRequired =>
+      'Two-step verification enabled. Enter your 2FA cloud password.';
+
+  @override
+  String get telegramMtprotoSignedIn => 'Telegram MTProto sign-in succeeded.';
+
+  @override
+  String get telegramMtprotoSignedOut => 'Signed out of Telegram MTProto.';
+
+  @override
+  String get telegramValidationApiIdRequired =>
+      'Enter a valid positive integer App api_id from https://my.telegram.org/apps.';
+
+  @override
+  String get telegramValidationApiHashRequired =>
+      'Enter your App api_hash from https://my.telegram.org/apps.';
+
+  @override
+  String get telegramValidationPhoneRequired =>
+      'Enter your Telegram phone number in international format (e.g. +8613800138000).';
+
+  @override
+  String get telegramValidationCodeRequired =>
+      'Enter the login code sent to your Telegram app.';
+
+  @override
+  String get telegramValidationPasswordRequired =>
+      'Enter your Telegram 2FA cloud password.';
+
+  @override
+  String get telegramChannelInputLabel =>
+      'Telegram Channel (@channel, t.me/<channel>, t.me/c/<id>)';
+
+  @override
+  String get telegramFileRegexLabel => 'Filename regex (optional)';
+
+  @override
+  String get telegramVersionRegexLabel => 'Version regex (optional)';
+
+  @override
+  String telegramDetectedPublicChannel(String channel) {
+    return 'Detected public channel: $channel';
+  }
+
+  @override
+  String telegramDetectedPrivateChannel(String channel) {
+    return 'Detected private channel ($channel) — requires MTProto mode (Recommended)';
+  }
+
+  @override
+  String get telegramUnsavedChangesTitle => 'Unsaved Telegram setup changes';
+
+  @override
+  String get telegramUnsavedChangesBody =>
+      'You have unsaved input in the Telegram setup form. Leave without saving?';
+
+  @override
+  String get telegramUnsavedKeepEditing => 'Keep editing';
+
+  @override
+  String get telegramUnsavedDiscardAndExit => 'Discard and exit';
 }

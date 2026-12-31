@@ -23,31 +23,18 @@ void main() {
       // Initially nothing is tracked.
       expect(find.text('V2rayNG'), findsNothing);
 
-      // Open Sources -> Discover and track V2rayNG.
-      await _openTab(tester, AppKeys.openRepositories);
-      final discoverEntry = find.byKey(AppKeys.sourcesOpenDiscover);
-      await tester.scrollUntilVisible(
-        discoverEntry,
-        200,
-        scrollable: find.byType(Scrollable).last,
-      );
-      await tester.ensureVisible(discoverEntry);
-      await tester.pumpAndSettle();
-      await tester.tap(discoverEntry);
+      // Open Discover directly and track V2rayNG.
+      await tester.tap(find.byKey(AppKeys.openDiscover).first);
       await tester.pumpAndSettle();
 
       expect(find.text('V2rayNG'), findsOneWidget);
       await tester.tap(find.byKey(AppKeys.discoverTrackToggle(_v2rayId)));
       await tester.pumpAndSettle();
 
-      // Return to the shell and check Updates and Library immediately (no restart).
+      // Return to the unified Library shell and verify V2rayNG appears immediately (no restart).
       await tester.pageBack();
       await tester.pumpAndSettle();
 
-      await _openTab(tester, AppKeys.openUpdates);
-      expect(find.text('V2rayNG'), findsOneWidget);
-
-      await _openTab(tester, AppKeys.openApps);
       expect(find.text('V2rayNG'), findsOneWidget);
     },
   );
@@ -108,7 +95,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
 
       expect(getter.submittedActionIds, <String>['action-v2ray-2.3.15']);
-      expect(find.byKey(AppKeys.downloadsRoute), findsOneWidget);
+      expect(find.byKey(AppKeys.appsRoute), findsOneWidget);
       expect(find.byKey(AppKeys.downloadTaskRow('task-v2ray')), findsOneWidget);
     },
   );

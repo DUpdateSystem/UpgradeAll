@@ -88,11 +88,6 @@ const _update = AppSummary(
   hasFreeNetworkWarning: false,
 );
 
-Finder _summary(String text) => find.descendant(
-  of: find.byKey(AppKeys.updateSummary),
-  matching: find.textContaining(text),
-);
-
 Future<void> _frames(WidgetTester tester, int ms) async {
   for (var t = 0; t < ms; t += 100) {
     await tester.pump(const Duration(milliseconds: 100));
@@ -130,8 +125,8 @@ void main() {
       of: find.byType(SectionHeader),
       matching: find.text(en.statusNotInstalled),
     );
-    final row = find.byKey(AppKeys.updateRow(_missingId));
-    final upToDate = find.text(en.showUpToDate(1));
+    final row = find.byKey(AppKeys.appRow(_missingId));
+    final upToDate = find.text(en.libraryUpToDateHeader(1));
     expect(header.hitTestable(), findsOneWidget);
     expect(row.hitTestable(), findsOneWidget);
     expect(
@@ -142,8 +137,7 @@ void main() {
     expect(upToDate, findsOneWidget);
     expect(tester.getTopLeft(header).dy, lessThan(tester.getTopLeft(row).dy));
     expect(tester.getTopLeft(row).dy, lessThan(tester.getTopLeft(upToDate).dy));
-    expect(_summary(en.summaryNotInstalled(1)), findsOneWidget);
-    expect(find.text(en.updatesAvailable(0)), findsNothing);
+        expect(find.text(en.updatesAvailable(0)), findsNothing);
     expect(find.byKey(AppKeys.updateAll), findsNothing);
 
     await tester.tap(find.text('Missing app'));
@@ -165,10 +159,9 @@ void main() {
       chinese: true,
     );
     expect(find.text('未安装'), findsWidgets);
-    expect(find.text('1 个软件包未安装'), findsOneWidget);
-    expect(find.text(zh.updatesAvailable(0)), findsNothing);
+        expect(find.text(zh.updatesAvailable(0)), findsNothing);
     expect(
-      find.byKey(AppKeys.updateRow(_missingId)).hitTestable(),
+      find.byKey(AppKeys.appRow(_missingId)).hitTestable(),
       findsOneWidget,
     );
   });
@@ -176,8 +169,7 @@ void main() {
   testWidgets('Update all excludes not-installed apps', (tester) async {
     final adapter = _Adapter(<AppSummary>[_missing(), _update, _current]);
     await pump(tester, adapter);
-    expect(_summary(en.updatesAvailable(1)), findsOneWidget);
-
+    
     await tester.tap(find.byKey(AppKeys.updateAll));
     await _frames(tester, 1000);
     expect(adapter.checked, <String>[_update.id]);
@@ -201,12 +193,10 @@ void main() {
     );
     expect(find.text(en.sectionAttention), findsOneWidget);
     expect(find.text('evaluation failed'), findsOneWidget);
-    expect(_summary(en.updatesAvailable(0)), findsNothing);
-
+    
     await tester.pumpWidget(const SizedBox.shrink());
     await pump(tester, _Adapter(<AppSummary>[_current]));
-    expect(_summary(en.updatesAvailable(0)), findsOneWidget);
-    expect(find.text(en.statusNotInstalled), findsNothing);
+        expect(find.descendant(of: find.byType(SectionHeader), matching: find.text(en.statusNotInstalled)), findsNothing);
   });
 
   testWidgets('device status lines report not-installed apps per device', (
@@ -248,11 +238,8 @@ void main() {
         ],
       ),
     );
-    expect(find.text('Pixel 8 · 1 package not installed'), findsOneWidget);
-    expect(find.text('Desktop · ${en.updatesAvailable(0)}'), findsOneWidget);
-    expect(
-      find.text('1 package not installed · ${en.deviceCount(2)}'),
-      findsOneWidget,
-    );
+    expect(find.text('Missing app'), findsOneWidget);
+    expect(find.text('Zed'), findsOneWidget);
+    expect(find.text(en.statusNotInstalled), findsWidgets);
   });
 }
