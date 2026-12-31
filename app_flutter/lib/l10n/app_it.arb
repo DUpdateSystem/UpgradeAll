@@ -1240,6 +1240,7 @@
   "remoteResult": "Risultato",
   "remoteSave": "Salva",
   "remoteCancel": "Annulla",
+  "diagDownloadIntegrityFailed": "Il file scaricato non ha superato la verifica di integrità ed è stato eliminato. Riprova a scaricarlo.",
   "uninstallSelf": "Disinstalla UpgradeAll",
   "uninstallSelfSubtitle": "Rimuove UpgradeAll da questo dispositivo",
   "uninstallSelfTitle": "Disinstallare UpgradeAll?",

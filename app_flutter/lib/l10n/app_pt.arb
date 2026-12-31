@@ -1240,6 +1240,7 @@
   "remoteResult": "Resultado",
   "remoteSave": "Guardar",
   "remoteCancel": "Cancelar",
+  "diagDownloadIntegrityFailed": "O ficheiro transferido falhou a verificação de integridade e foi descartado. Tente transferir novamente.",
   "uninstallSelf": "Desinstalar o UpgradeAll",
   "uninstallSelfSubtitle": "Remove o UpgradeAll deste dispositivo",
   "uninstallSelfTitle": "Desinstalar o UpgradeAll?",

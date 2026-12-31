@@ -1740,6 +1740,7 @@
   "remoteResult": "结果",
   "remoteSave": "保存",
   "remoteCancel": "取消",
+  "diagDownloadIntegrityFailed": "下载的文件未通过完整性校验，已自动清理。请重新下载。",
   "uninstallSelf": "卸载 UpgradeAll",
   "uninstallSelfSubtitle": "从这台设备上移除 UpgradeAll",
   "uninstallSelfTitle": "要卸载 UpgradeAll 吗？",

@@ -1240,6 +1240,7 @@
   "remoteResult": "Ergebnis",
   "remoteSave": "Speichern",
   "remoteCancel": "Abbrechen",
+  "diagDownloadIntegrityFailed": "Die heruntergeladene Datei hat die Integritätsprüfung nicht bestanden und wurde verworfen. Bitte erneut herunterladen.",
   "uninstallSelf": "UpgradeAll deinstallieren",
   "uninstallSelfSubtitle": "Entfernt UpgradeAll von diesem Gerät",
   "uninstallSelfTitle": "UpgradeAll deinstallieren?",

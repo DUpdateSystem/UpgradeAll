@@ -1240,6 +1240,7 @@
   "remoteResult": "ผลลัพธ์",
   "remoteSave": "บันทึก",
   "remoteCancel": "ยกเลิก",
+  "diagDownloadIntegrityFailed": "ไฟล์ที่ดาวน์โหลดไม่ผ่านการตรวจสอบความสมบูรณ์และถูกลบออกแล้ว โปรดลองดาวน์โหลดอีกครั้ง",
   "uninstallSelf": "ถอนการติดตั้ง UpgradeAll",
   "uninstallSelfSubtitle": "ลบ UpgradeAll ออกจากอุปกรณ์นี้",
   "uninstallSelfTitle": "ถอนการติดตั้ง UpgradeAll หรือไม่",

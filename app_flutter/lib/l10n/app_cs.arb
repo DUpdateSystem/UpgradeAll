@@ -1240,6 +1240,7 @@
   "remoteResult": "Výsledek",
   "remoteSave": "Uložit",
   "remoteCancel": "Zrušit",
+  "diagDownloadIntegrityFailed": "Stažený soubor neprošel ověřením integrity a byl odstraněn. Zkuste stahování zopakovat.",
   "uninstallSelf": "Odinstalovat UpgradeAll",
   "uninstallSelfSubtitle": "Odebere UpgradeAll z tohoto zařízení",
   "uninstallSelfTitle": "Odinstalovat UpgradeAll?",

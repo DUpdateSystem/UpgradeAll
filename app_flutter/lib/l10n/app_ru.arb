@@ -1240,6 +1240,7 @@
   "remoteResult": "Результат",
   "remoteSave": "Сохранить",
   "remoteCancel": "Отмена",
+  "diagDownloadIntegrityFailed": "Загруженный файл не прошёл проверку целостности и был удалён. Повторите загрузку.",
   "uninstallSelf": "Удалить UpgradeAll",
   "uninstallSelfSubtitle": "Удаляет UpgradeAll с этого устройства",
   "uninstallSelfTitle": "Удалить UpgradeAll?",
