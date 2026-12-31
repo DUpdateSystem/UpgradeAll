@@ -107,7 +107,7 @@ Open the UI at `/upgradeall/` through the reverse proxy. Getter's built-in `--we
 
 ## Optional Fallback Fonts
 
-The default package includes a self-hosted Simplified Chinese fallback font. Chinese UI locales load it before startup; other locales load it in the background. The packager subsets this font to the UI strings plus the display names of the official repository catalog (`tools/web_cjk_catalog_chars.txt`), so catalog names render from that one small font.
+The default package includes a self-hosted Simplified Chinese fallback font. Chinese UI locales (Simplified and Traditional) load it before startup; other locales load it in the background. The packager subsets this font to the UI strings plus the display names of the official repository catalog (`tools/web_cjk_catalog_chars.txt`), so catalog names render from that one small font.
 
 CanvasKit still asks for Noto fallback slices under `fonts/` for glyphs that no loaded font covers (rare characters, Japanese, Korean, emoji). `fontFallbackBaseUrl` stays `fonts/`, so those requests are same-origin and pass through the `window.fetch` layer in `index.html` and through `sw.js`:
 
@@ -123,4 +123,4 @@ node tools/fetch_web_fallback_fonts.mjs
 node tools/fetch_web_fallback_fonts.mjs --families notosanssc,notosansarabic
 ```
 
-This downloads fonts once on the packaging machine. Deployed browsers fetch individual slices from the same origin only when needed. The default selection is Chinese, Japanese, Korean, Arabic, Hebrew, Thai, Devanagari, symbols, and emoji. Run the command again after rebuilding the web package.
+This downloads fonts once on the packaging machine. Deployed browsers fetch individual slices from the same origin only when needed. The default selection is Chinese, Japanese, Korean, Arabic, Hebrew, Thai, Devanagari, symbols, and emoji. Traditional Chinese text uses the Simplified Chinese slices where they contain the glyph and otherwise these fallback slices. Tamil is not in the default selection; add it for Tamil users, for example `--families notosanstamil` or `--families notosanssc,notosansthai,notosanstamil`. Run the command again after rebuilding the web package.

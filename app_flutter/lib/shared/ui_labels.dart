@@ -354,8 +354,9 @@ String diagnosticPlainSummary(AppLocalizations l10n, String message) {
       return l10n.diagGeneric;
     }
     final english = l10n.localeName.startsWith('en');
+    final chinese = l10n.localeName.startsWith('zh');
     final hasHan = RegExp(r'[\u4e00-\u9fff]').hasMatch(cause);
-    if (english || hasHan) return cause;
+    if (english || (chinese && hasHan)) return cause;
     return l10n.diagGeneric;
   }
   if (looksLikeInternalError(message)) return l10n.diagGeneric;
@@ -417,8 +418,9 @@ String appDiagnosticText(
   final summary = diagnosticWithoutTraceback(message);
   if (summary.isNotEmpty && !looksLikeIdentifier(summary)) {
     final english = l10n.localeName.startsWith('en');
+    final chinese = l10n.localeName.startsWith('zh');
     final hasHan = RegExp(r'[\u4e00-\u9fff]').hasMatch(message);
-    if (english || hasHan) return summary;
+    if (english || (chinese && hasHan)) return summary;
   }
   return l10n.diagGeneric;
 }
@@ -583,7 +585,8 @@ String userFacingDetail(AppLocalizations l10n, String raw) {
   if (known != null) return known;
   final hasHan = RegExp(r'[\u4e00-\u9fff]').hasMatch(text);
   final english = l10n.localeName.startsWith('en');
-  if (!english && !hasHan) return l10n.errorDetailHidden;
+  final chinese = l10n.localeName.startsWith('zh');
+  if (!english && !(chinese && hasHan)) return l10n.errorDetailHidden;
   if (looksLikeIdentifier(text)) return l10n.errorDetailHidden;
   if (text.contains('Exception') || text.contains('JSON-RPC')) {
     return l10n.errorDetailHidden;

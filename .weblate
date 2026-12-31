@@ -1,0 +1,5 @@
+# Default component for the Weblate client (https://docs.weblate.org/en/latest/wlc.html).
+# See docs/app/translations.md.
+[weblate]
+url = https://hosted.weblate.org/api/
+translation = upgradeall/app-flutter

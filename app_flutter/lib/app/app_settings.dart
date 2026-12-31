@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_locales.dart';
+
 /// Injected settings stay in memory unless the production shell calls restore.
 class AppSettings extends ChangeNotifier {
   static const _channel = MethodChannel('net.xzos.upgradeall/appearance');
@@ -42,11 +44,7 @@ class AppSettings extends ChangeNotifier {
       _ => ThemeMode.system,
     };
     useDynamicColor = values['useDynamicColor'] != false;
-    localeOverride = switch (values['locale']) {
-      'en' => const Locale('en'),
-      'zh' => const Locale('zh'),
-      _ => null,
-    };
+    localeOverride = parseLocalePreference(values['locale']);
     sidebarWidth = _paneWidth(values['sidebarWidth']);
     libraryListWidth = _paneWidth(values['libraryListWidth']);
     _restored = true;
@@ -110,7 +108,7 @@ class AppSettings extends ChangeNotifier {
   void setLocaleOverride(Locale? locale) {
     if (localeOverride == locale) return;
     localeOverride = locale;
-    unawaited(_save('locale', locale?.languageCode ?? 'system'));
+    unawaited(_save('locale', encodeLocalePreference(locale)));
     notifyListeners();
   }
 }
