@@ -4825,6 +4825,17 @@ class AppLocalizationsTh extends AppLocalizations {
       'การอัปเดต UpgradeAll ที่ดาวน์โหลดไม่ผ่านการตรวจสอบ จึงไม่ได้ติดตั้ง';
 
   @override
+  String get discoverCategoryWindowsApps => 'แอป Windows';
+
+  @override
+  String get discoverCategoryMacosApps => 'แอป macOS';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'เสร็จสิ้นด้วยการอนุญาตจากผู้ดูแลระบบ ($method)';
+  }
+
+  @override
   String get selfInstallManagedExternally =>
       'จัดการโดยตัวจัดการแพ็กเกจภายนอก ปิดใช้งานการติดตั้งตัวเอง';
 }

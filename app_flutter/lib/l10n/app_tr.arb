@@ -1347,5 +1347,8 @@
       }
     }
   },
+  "discoverCategoryWindowsApps": "Windows Uygulamaları",
+  "discoverCategoryMacosApps": "macOS Uygulamaları",
+  "platformPackageEscalatedNotice": "Sistem yöneticisi yetkisiyle ({method}) tamamlandı.",
   "selfInstallManagedExternally": "Harici bir paket yöneticisi tarafından yönetiliyor; kendi kendine kurulum devre dışı"
 }

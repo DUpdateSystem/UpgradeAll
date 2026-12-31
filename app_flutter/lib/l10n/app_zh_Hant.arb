@@ -1347,5 +1347,8 @@
       }
     }
   },
+  "discoverCategoryWindowsApps": "Windows 應用程式",
+  "discoverCategoryMacosApps": "macOS 應用程式",
+  "platformPackageEscalatedNotice": "已透過系統管理員授權（{method}）完成操作。",
   "selfInstallManagedExternally": "由外部套件管理器管理；已停用自我安裝"
 }

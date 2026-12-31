@@ -1347,5 +1347,8 @@
       }
     }
   },
+  "discoverCategoryWindowsApps": "Приложения Windows",
+  "discoverCategoryMacosApps": "Приложения macOS",
+  "platformPackageEscalatedNotice": "Выполнено с правами системного администратора ({method}).",
   "selfInstallManagedExternally": "Управляется внешним менеджером пакетов; самоустановка отключена"
 }

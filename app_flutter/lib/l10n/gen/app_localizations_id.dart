@@ -4880,6 +4880,17 @@ class AppLocalizationsId extends AppLocalizations {
       'Pembaruan UpgradeAll yang diunduh gagal diverifikasi dan tidak dipasang.';
 
   @override
+  String get discoverCategoryWindowsApps => 'Aplikasi Windows';
+
+  @override
+  String get discoverCategoryMacosApps => 'Aplikasi macOS';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Selesai dengan otorisasi administrator sistem ($method).';
+  }
+
+  @override
   String get selfInstallManagedExternally =>
       'Dikelola oleh pengelola paket eksternal; pemasangan mandiri dinonaktifkan';
 }

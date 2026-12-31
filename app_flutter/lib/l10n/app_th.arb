@@ -1347,5 +1347,8 @@
       }
     }
   },
+  "discoverCategoryWindowsApps": "แอป Windows",
+  "discoverCategoryMacosApps": "แอป macOS",
+  "platformPackageEscalatedNotice": "เสร็จสิ้นด้วยการอนุญาตจากผู้ดูแลระบบ ({method})",
   "selfInstallManagedExternally": "จัดการโดยตัวจัดการแพ็กเกจภายนอก ปิดใช้งานการติดตั้งตัวเอง"
 }

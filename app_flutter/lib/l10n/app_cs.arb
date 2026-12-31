@@ -1347,5 +1347,8 @@
       }
     }
   },
+  "discoverCategoryWindowsApps": "Aplikace Windows",
+  "discoverCategoryMacosApps": "Aplikace macOS",
+  "platformPackageEscalatedNotice": "Dokončeno se systémovým oprávněním správce ({method}).",
   "selfInstallManagedExternally": "Spravováno externím správcem balíčků; samoinstalace je zakázána"
 }

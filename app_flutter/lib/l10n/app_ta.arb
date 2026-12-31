@@ -1347,5 +1347,8 @@
       }
     }
   },
+  "discoverCategoryWindowsApps": "Windows செயலிகள்",
+  "discoverCategoryMacosApps": "macOS செயலிகள்",
+  "platformPackageEscalatedNotice": "கணினி நிர்வாகி அனுமதியுடன் ({method}) நிறைவடைந்தது.",
   "selfInstallManagedExternally": "வெளிப்புற தொகுப்பு மேலாளரால் நிர்வகிக்கப்படுகிறது; சுய நிறுவல் முடக்கப்பட்டுள்ளது"
 }

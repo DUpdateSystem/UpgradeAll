@@ -1347,5 +1347,8 @@
       }
     }
   },
+  "discoverCategoryWindowsApps": "Windows-Apps",
+  "discoverCategoryMacosApps": "macOS-Apps",
+  "platformPackageEscalatedNotice": "Mit Systemadministrator-Berechtigung ({method}) abgeschlossen.",
   "selfInstallManagedExternally": "Wird von einem externen Paketmanager verwaltet; Selbstinstallation ist deaktiviert"
 }

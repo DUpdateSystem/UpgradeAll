@@ -1847,5 +1847,8 @@
       }
     }
   },
+  "discoverCategoryWindowsApps": "Windows 应用",
+  "discoverCategoryMacosApps": "macOS 应用",
+  "platformPackageEscalatedNotice": "已通过系统管理员授权（{method}）完成操作。",
   "selfInstallManagedExternally": "由外部包管理器管理；已禁用自我安装"
 }

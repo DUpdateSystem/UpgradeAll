@@ -4933,6 +4933,17 @@ class AppLocalizationsCs extends AppLocalizations {
       'Stažená aktualizace UpgradeAll neprošla ověřením a nebyla nainstalována.';
 
   @override
+  String get discoverCategoryWindowsApps => 'Aplikace Windows';
+
+  @override
+  String get discoverCategoryMacosApps => 'Aplikace macOS';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Dokončeno se systémovým oprávněním správce ($method).';
+  }
+
+  @override
   String get selfInstallManagedExternally =>
       'Spravováno externím správcem balíčků; samoinstalace je zakázána';
 }

@@ -4852,6 +4852,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'The downloaded UpgradeAll update failed verification and was not installed.';
 
   @override
+  String get discoverCategoryWindowsApps => 'Windows Apps';
+
+  @override
+  String get discoverCategoryMacosApps => 'macOS Apps';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Completed with system administrator authorization ($method).';
+  }
+
+  @override
   String get selfInstallManagedExternally =>
       'Managed by an external package manager; self-install is disabled';
 }

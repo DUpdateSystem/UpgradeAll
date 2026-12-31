@@ -1347,5 +1347,8 @@
       }
     }
   },
+  "discoverCategoryWindowsApps": "Aplikasi Windows",
+  "discoverCategoryMacosApps": "Aplikasi macOS",
+  "platformPackageEscalatedNotice": "Selesai dengan otorisasi administrator sistem ({method}).",
   "selfInstallManagedExternally": "Dikelola oleh pengelola paket eksternal; pemasangan mandiri dinonaktifkan"
 }

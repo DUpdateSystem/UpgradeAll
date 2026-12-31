@@ -4429,6 +4429,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get windowsUpdateVerificationFailed => '下载的 UpgradeAll 更新未通过校验，没有安装。';
 
   @override
+  String get discoverCategoryWindowsApps => 'Windows 应用';
+
+  @override
+  String get discoverCategoryMacosApps => 'macOS 应用';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return '已通过系统管理员授权（$method）完成操作。';
+  }
+
+  @override
   String get selfInstallManagedExternally => '由外部包管理器管理；已禁用自我安装';
 }
 
@@ -9036,6 +9047,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get windowsUpdateVerificationFailed =>
       '下載的 UpgradeAll 更新未通過驗證，因此沒有安裝。';
+
+  @override
+  String get discoverCategoryWindowsApps => 'Windows 應用程式';
+
+  @override
+  String get discoverCategoryMacosApps => 'macOS 應用程式';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return '已透過系統管理員授權（$method）完成操作。';
+  }
 
   @override
   String get selfInstallManagedExternally => '由外部套件管理器管理；已停用自我安裝';
