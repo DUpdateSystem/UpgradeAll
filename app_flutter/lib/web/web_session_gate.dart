@@ -55,6 +55,13 @@ class _WebSessionGateState extends State<WebSessionGate> {
   void initState() {
     super.initState();
     unawaited(_settings.restore());
+    final fragmentToken = consumeLocalhostFragmentToken();
+    if (fragmentToken != null && fragmentToken.isNotEmpty) {
+      _storage.writeToken(fragmentToken);
+      _tokenController.text = fragmentToken;
+      _adapter = _makeAdapter(_makeClient(fragmentToken));
+      return;
+    }
     final savedToken = _storage.readToken();
     if (savedToken != null && savedToken.isNotEmpty) {
       _tokenController.text = savedToken;
