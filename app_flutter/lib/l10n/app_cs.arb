@@ -1055,5 +1055,6 @@
   "autoInstalledDependencyBadge": "Auto-installed as dependency",
   "keepAsManualAction": "Keep as manually installed",
   "dependencyMissing": "Not installed",
-  "dependencyConflictTitle": "Version dependency conflict"
+  "dependencyConflictTitle": "Version dependency conflict",
+  "diagDownloadIntegrityFailed": "Stažený soubor neprošel ověřením integrity a byl odstraněn. Zkuste stahování zopakovat."
 }

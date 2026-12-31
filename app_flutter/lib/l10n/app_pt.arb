@@ -1055,5 +1055,6 @@
   "autoInstalledDependencyBadge": "Auto-installed as dependency",
   "keepAsManualAction": "Keep as manually installed",
   "dependencyMissing": "Not installed",
-  "dependencyConflictTitle": "Version dependency conflict"
+  "dependencyConflictTitle": "Version dependency conflict",
+  "diagDownloadIntegrityFailed": "O ficheiro transferido falhou a verificação de integridade e foi descartado. Tente transferir novamente."
 }

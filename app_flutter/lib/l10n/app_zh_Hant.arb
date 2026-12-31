@@ -1055,5 +1055,6 @@
   "autoInstalledDependencyBadge": "作為相依項目自動安裝",
   "keepAsManualAction": "保留為手動安裝",
   "dependencyMissing": "未安裝",
-  "dependencyConflictTitle": "版本相依衝突"
+  "dependencyConflictTitle": "版本相依衝突",
+  "diagDownloadIntegrityFailed": "下載的檔案未通過完整性校驗，已自動清理。請重新下載。"
 }

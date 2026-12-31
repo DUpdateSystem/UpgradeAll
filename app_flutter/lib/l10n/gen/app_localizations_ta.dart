@@ -2,7 +2,6 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3972,4 +3971,8 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get dependencyConflictTitle => 'Version dependency conflict';
+
+  @override
+  String get diagDownloadIntegrityFailed =>
+      'பதிவிறக்கப்பட்ட கோப்பு ஒருமைப்பாட்டுச் சரிபார்ப்பில் தோல்வியடைந்து நீக்கப்பட்டது. மீண்டும் பதிவிறக்கவும்.';
 }

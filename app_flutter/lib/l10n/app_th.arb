@@ -1055,5 +1055,6 @@
   "autoInstalledDependencyBadge": "Auto-installed as dependency",
   "keepAsManualAction": "Keep as manually installed",
   "dependencyMissing": "Not installed",
-  "dependencyConflictTitle": "Version dependency conflict"
+  "dependencyConflictTitle": "Version dependency conflict",
+  "diagDownloadIntegrityFailed": "ไฟล์ที่ดาวน์โหลดไม่ผ่านการตรวจสอบความสมบูรณ์และถูกลบออกแล้ว โปรดลองดาวน์โหลดอีกครั้ง"
 }

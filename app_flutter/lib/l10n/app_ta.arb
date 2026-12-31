@@ -1055,5 +1055,6 @@
   "autoInstalledDependencyBadge": "Auto-installed as dependency",
   "keepAsManualAction": "Keep as manually installed",
   "dependencyMissing": "Not installed",
-  "dependencyConflictTitle": "Version dependency conflict"
+  "dependencyConflictTitle": "Version dependency conflict",
+  "diagDownloadIntegrityFailed": "பதிவிறக்கப்பட்ட கோப்பு ஒருமைப்பாட்டுச் சரிபார்ப்பில் தோல்வியடைந்து நீக்கப்பட்டது. மீண்டும் பதிவிறக்கவும்."
 }

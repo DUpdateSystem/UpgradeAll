@@ -1055,5 +1055,6 @@
   "autoInstalledDependencyBadge": "Auto-installed as dependency",
   "keepAsManualAction": "Keep as manually installed",
   "dependencyMissing": "Not installed",
-  "dependencyConflictTitle": "Version dependency conflict"
+  "dependencyConflictTitle": "Version dependency conflict",
+  "diagDownloadIntegrityFailed": "Le fichier téléchargé a échoué à la vérification d’intégrité et a été supprimé. Veuillez relancer le téléchargement."
 }

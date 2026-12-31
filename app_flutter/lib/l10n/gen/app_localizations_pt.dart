@@ -2,7 +2,6 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3964,6 +3963,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dependencyConflictTitle => 'Version dependency conflict';
+
+  @override
+  String get diagDownloadIntegrityFailed =>
+      'O ficheiro transferido falhou a verificação de integridade e foi descartado. Tente transferir novamente.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -7914,4 +7917,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get dependencyConflictTitle => 'Version dependency conflict';
+
+  @override
+  String get diagDownloadIntegrityFailed =>
+      'O arquivo baixado falhou na verificação de integridade e foi descartado. Tente baixar novamente.';
 }

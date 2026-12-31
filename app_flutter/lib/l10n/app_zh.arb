@@ -1555,5 +1555,6 @@
   "autoInstalledDependencyBadge": "作为依赖自动安装",
   "keepAsManualAction": "保留为手动安装",
   "dependencyMissing": "未安装",
-  "dependencyConflictTitle": "版本依赖冲突"
+  "dependencyConflictTitle": "版本依赖冲突",
+  "diagDownloadIntegrityFailed": "下载的文件未通过完整性校验，已自动清理。请重新下载。"
 }

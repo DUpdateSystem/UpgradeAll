@@ -2,7 +2,6 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3529,6 +3528,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dependencyConflictTitle => '版本依赖冲突';
+
+  @override
+  String get diagDownloadIntegrityFailed => '下载的文件未通过完整性校验，已自动清理。请重新下载。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -7228,4 +7230,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get dependencyConflictTitle => '版本相依衝突';
+
+  @override
+  String get diagDownloadIntegrityFailed => '下載的檔案未通過完整性校驗，已自動清理。請重新下載。';
 }

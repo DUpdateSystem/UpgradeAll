@@ -6457,6 +6457,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Version dependency conflict'**
   String get dependencyConflictTitle;
+
+  /// Shown when a downloaded file fails checksum, size, or format integrity verification.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded file failed integrity verification and was discarded. Please retry the download.'**
+  String get diagDownloadIntegrityFailed;
 }
 
 class _AppLocalizationsDelegate
