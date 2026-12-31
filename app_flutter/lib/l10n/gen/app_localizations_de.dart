@@ -4495,4 +4495,68 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get platformFreeBsd => 'FreeBSD';
+
+  @override
+  String get appImageInstallTitle => 'UpgradeAll installieren?';
+
+  @override
+  String get appImageInstallBody =>
+      'UpgradeAll läuft direkt aus der heruntergeladenen Datei. Für Ihr Benutzerkonto installieren? Es wird in Ihren persönlichen Anwendungsordner kopiert, zum Anwendungsmenü hinzugefügt und kann sich dann selbst aktualisieren. Die ursprüngliche Datei bleibt, wo sie ist.';
+
+  @override
+  String get appImageInstallAction => 'Installieren';
+
+  @override
+  String get appImageInstallNotNow => 'Jetzt nicht';
+
+  @override
+  String get appImageInstallDontAskAgain => 'Nicht mehr fragen';
+
+  @override
+  String get appImageInstalledTitle => 'UpgradeAll ist installiert';
+
+  @override
+  String get appImageInstalledBody =>
+      'UpgradeAll wurde in Ihren persönlichen Anwendungsordner kopiert und zum Anwendungsmenü hinzugefügt. Die installierte Kopie jetzt öffnen?';
+
+  @override
+  String get appImageInstalledLaunch => 'Installierte Kopie öffnen';
+
+  @override
+  String get appImageInstalledLater => 'Jetzt nicht';
+
+  @override
+  String appImageInstallFailed(String error) {
+    return 'UpgradeAll konnte nicht installiert werden: $error';
+  }
+
+  @override
+  String get appImageUninstall => 'Installierte Kopie entfernen';
+
+  @override
+  String get appImageUninstallSubtitle =>
+      'Entfernt das installierte AppImage, seinen Eintrag im Anwendungsmenü und sein Symbol';
+
+  @override
+  String get appImageUninstallBody =>
+      'Entfernt das installierte AppImage, seinen Eintrag im Anwendungsmenü und sein Symbol. Die ursprünglich heruntergeladene Datei wird nicht gelöscht.';
+
+  @override
+  String get appImageUninstallAction => 'Entfernen';
+
+  @override
+  String get appImageUninstalled =>
+      'Die installierte Kopie von UpgradeAll wurde entfernt';
+
+  @override
+  String get appImageUpdatedRestart =>
+      'UpgradeAll wurde aktualisiert. Starten Sie es neu, um die neue Version zu verwenden.';
+
+  @override
+  String get appImageUpdateNotWritable =>
+      'Eine neue Version von UpgradeAll ist verfügbar, aber der Ordner, in dem es liegt, ist nicht beschreibbar, daher wurde es nicht ersetzt.';
+
+  @override
+  String get appImageUpdateVerificationFailed =>
+      'Das heruntergeladene UpgradeAll-Update hat die Überprüfung nicht bestanden und wurde nicht installiert.';
 }

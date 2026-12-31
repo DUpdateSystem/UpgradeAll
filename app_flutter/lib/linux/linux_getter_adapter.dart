@@ -11,6 +11,8 @@ import '../app/app_settings.dart';
 import '../getter_adapter.dart';
 import '../native_getter_adapter.dart';
 import '../shared/abi_mismatch.dart';
+import 'appimage_self.dart';
+import 'appimage_self_tracking.dart';
 
 const _appId = 'net.xzos.upgradeall';
 typedef _Call =
@@ -53,12 +55,52 @@ File _defaultDesktopAppearanceFile() {
 }
 
 class LinuxGetterAdapter extends NativeGetterAdapter {
-  LinuxGetterAdapter({String? directory, String? libraryPath})
-    : _directory = directory ?? _defaultDesktopGetterDirectory(),
-      _libraryPath = libraryPath ?? _defaultDesktopLibraryPath();
+  LinuxGetterAdapter({
+    String? directory,
+    String? libraryPath,
+    RunningAppImage? Function()? runningAppImage,
+    Future<String?> Function()? buildVersion,
+  }) : _directory = directory ?? _defaultDesktopGetterDirectory(),
+       _libraryPath = libraryPath ?? _defaultDesktopLibraryPath(),
+       _runningAppImage = runningAppImage ?? RunningAppImage.detect,
+       _buildVersion = buildVersion ?? readBuildVersion;
 
   final String _directory;
   final String _libraryPath;
+  final RunningAppImage? Function() _runningAppImage;
+  final Future<String?> Function() _buildVersion;
+  bool _selfTrackingReady = false;
+
+  /// On Linux AppImage builds, keeps UpgradeAll itself tracked as a built-in
+  /// app and reports the build version as its installed version.
+  @override
+  Future<GetterSnapshot> loadSnapshot() async {
+    final running = _runningAppImage();
+    if (running != null && !_selfTrackingReady) {
+      try {
+        // Make sure getter has created its data directory first.
+        await super.loadSnapshot();
+        await ensureSelfTrackingPackage(
+          getterDirectory: _directory,
+          rpc: this,
+          arch: running.paths.arch,
+        );
+        _selfTrackingReady = true;
+      } catch (_) {
+        // Self-tracking is best effort; the rest of the library still loads.
+      }
+    }
+    final snapshot = await super.loadSnapshot();
+    if (running == null) return snapshot;
+    final version = await _buildVersion();
+    if (version == null) return snapshot;
+    return applySelfTrackingToSnapshot(
+      snapshot,
+      getter: this,
+      version: version,
+    );
+  }
+
   late final _library = DynamicLibrary.open(_libraryPath);
   late final _call = _library.lookup<NativeFunction<_Call>>('upa_call').address;
   late final _free = _library.lookup<NativeFunction<_Free>>('upa_free').address;

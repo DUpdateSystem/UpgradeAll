@@ -7369,6 +7369,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'FreeBSD'**
   String get platformFreeBsd;
+
+  /// No description provided for @appImageInstallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Install UpgradeAll?'**
+  String get appImageInstallTitle;
+
+  /// No description provided for @appImageInstallBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re running UpgradeAll straight from the file you downloaded. Install it for your user account? It will be copied to your personal applications folder and added to the app menu, and it can then update itself. The original file stays where it is.'**
+  String get appImageInstallBody;
+
+  /// No description provided for @appImageInstallAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get appImageInstallAction;
+
+  /// No description provided for @appImageInstallNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get appImageInstallNotNow;
+
+  /// No description provided for @appImageInstallDontAskAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t ask again'**
+  String get appImageInstallDontAskAgain;
+
+  /// No description provided for @appImageInstalledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'UpgradeAll is installed'**
+  String get appImageInstalledTitle;
+
+  /// No description provided for @appImageInstalledBody.
+  ///
+  /// In en, this message translates to:
+  /// **'UpgradeAll was copied to your personal applications folder and added to the app menu. Open the installed copy now?'**
+  String get appImageInstalledBody;
+
+  /// No description provided for @appImageInstalledLaunch.
+  ///
+  /// In en, this message translates to:
+  /// **'Open installed copy'**
+  String get appImageInstalledLaunch;
+
+  /// No description provided for @appImageInstalledLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get appImageInstalledLater;
+
+  /// No description provided for @appImageInstallFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t install UpgradeAll: {error}'**
+  String appImageInstallFailed(String error);
+
+  /// No description provided for @appImageUninstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove installed copy'**
+  String get appImageUninstall;
+
+  /// No description provided for @appImageUninstallSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes the installed AppImage, its app menu entry and its icon'**
+  String get appImageUninstallSubtitle;
+
+  /// No description provided for @appImageUninstallBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the installed AppImage, its app menu entry and its icon. The file you originally downloaded is not deleted.'**
+  String get appImageUninstallBody;
+
+  /// No description provided for @appImageUninstallAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get appImageUninstallAction;
+
+  /// No description provided for @appImageUninstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'The installed copy of UpgradeAll was removed'**
+  String get appImageUninstalled;
+
+  /// No description provided for @appImageUpdatedRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'UpgradeAll was updated. Restart it to use the new version.'**
+  String get appImageUpdatedRestart;
+
+  /// No description provided for @appImageUpdateNotWritable.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version of UpgradeAll is available, but the folder containing it isn\'t writable, so it wasn\'t replaced.'**
+  String get appImageUpdateNotWritable;
+
+  /// No description provided for @appImageUpdateVerificationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded UpgradeAll update failed verification and was not installed.'**
+  String get appImageUpdateVerificationFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -4511,4 +4511,67 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get platformFreeBsd => 'FreeBSD';
+
+  @override
+  String get appImageInstallTitle => 'UpgradeAll ஐ நிறுவவா?';
+
+  @override
+  String get appImageInstallBody =>
+      'நீங்கள் பதிவிறக்கிய கோப்பிலிருந்தே UpgradeAll இயங்குகிறது. உங்கள் பயனர் கணக்கிற்கு இதை நிறுவவா? இது உங்கள் தனிப்பட்ட செயலி கோப்புறையில் நகலெடுக்கப்பட்டு செயலி பட்டியில் சேர்க்கப்படும், பின்னர் தன்னைத்தானே புதுப்பித்துக்கொள்ளும். அசல் கோப்பு இருந்த இடத்திலேயே இருக்கும்.';
+
+  @override
+  String get appImageInstallAction => 'நிறுவு';
+
+  @override
+  String get appImageInstallNotNow => 'இப்போது வேண்டாம்';
+
+  @override
+  String get appImageInstallDontAskAgain => 'மீண்டும் கேட்க வேண்டாம்';
+
+  @override
+  String get appImageInstalledTitle => 'UpgradeAll நிறுவப்பட்டது';
+
+  @override
+  String get appImageInstalledBody =>
+      'UpgradeAll உங்கள் தனிப்பட்ட செயலி கோப்புறையில் நகலெடுக்கப்பட்டு செயலி பட்டியில் சேர்க்கப்பட்டது. நிறுவப்பட்ட நகலை இப்போது திறக்கவா?';
+
+  @override
+  String get appImageInstalledLaunch => 'நிறுவப்பட்ட நகலைத் திற';
+
+  @override
+  String get appImageInstalledLater => 'இப்போது வேண்டாம்';
+
+  @override
+  String appImageInstallFailed(String error) {
+    return 'UpgradeAll ஐ நிறுவ முடியவில்லை: $error';
+  }
+
+  @override
+  String get appImageUninstall => 'நிறுவப்பட்ட நகலை அகற்று';
+
+  @override
+  String get appImageUninstallSubtitle =>
+      'நிறுவப்பட்ட AppImage, அதன் செயலி பட்டி உள்ளீடு மற்றும் சின்னத்தை அகற்றும்';
+
+  @override
+  String get appImageUninstallBody =>
+      'இது நிறுவப்பட்ட AppImage, அதன் செயலி பட்டி உள்ளீடு மற்றும் சின்னத்தை அகற்றும். நீங்கள் முதலில் பதிவிறக்கிய கோப்பு நீக்கப்படாது.';
+
+  @override
+  String get appImageUninstallAction => 'அகற்று';
+
+  @override
+  String get appImageUninstalled => 'நிறுவப்பட்ட UpgradeAll நகல் அகற்றப்பட்டது';
+
+  @override
+  String get appImageUpdatedRestart =>
+      'UpgradeAll புதுப்பிக்கப்பட்டது. புதிய பதிப்பைப் பயன்படுத்த அதை மீண்டும் தொடங்கவும்.';
+
+  @override
+  String get appImageUpdateNotWritable =>
+      'UpgradeAll இன் புதிய பதிப்பு உள்ளது, ஆனால் அது உள்ள கோப்புறையில் எழுத முடியாததால் அது மாற்றப்படவில்லை.';
+
+  @override
+  String get appImageUpdateVerificationFailed =>
+      'பதிவிறக்கிய UpgradeAll புதுப்பிப்பு சரிபார்ப்பில் தோல்வியடைந்ததால் நிறுவப்படவில்லை.';
 }

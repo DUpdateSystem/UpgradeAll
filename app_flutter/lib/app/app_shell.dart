@@ -5,6 +5,7 @@ import '../features/library/library_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/sources/sources_page.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../linux/appimage_self_ui.dart';
 import '../shared/split_pane.dart';
 import '../shared/upgradeall_logo.dart';
 import '../shared/window_size.dart';
@@ -35,9 +36,9 @@ class AppShell extends StatefulWidget {
   );
 
   static Future<void> openSettings(BuildContext context) {
-    return Navigator.of(context).push<void>(
-      HistoryPageRoute<void>(builder: (_) => const SettingsPage()),
-    );
+    return Navigator.of(
+      context,
+    ).push<void>(HistoryPageRoute<void>(builder: (_) => const SettingsPage()));
   }
 
   static Future<void> openDiscover(
@@ -56,9 +57,9 @@ class AppShell extends StatefulWidget {
   }
 
   static Future<void> openSources(BuildContext context) {
-    return Navigator.of(context).push<void>(
-      HistoryPageRoute<void>(builder: (_) => const SourcesPage()),
-    );
+    return Navigator.of(
+      context,
+    ).push<void>(HistoryPageRoute<void>(builder: (_) => const SourcesPage()));
   }
 
   /// Legacy alias: opens the unified Discover Apps page.
@@ -93,52 +94,54 @@ class _AppShellState extends State<AppShell> {
     const visibleKinds = <ShellDestination>[ShellDestination.library];
     const selected = 0;
 
-    return ListenableBuilder(
-      listenable: tasksStore,
-      builder: (context, _) {
-        final destinations = _destinations(l10n, tasksStore.activeCount);
-        final menu = usesNavigationMenu(context);
-        final short = MediaQuery.sizeOf(context).height < 520;
-        final extended = size.usesExtendedRail;
-        return Scaffold(
-          bottomNavigationBar: !size.usesNavigationBar || !menu
-              ? null
-              : SafeArea(
-                  top: false,
-                  child: TextButton.icon(
-                    key: AppKeys.shellNavigation,
-                    onPressed: () => _openMenu(context, shell),
-                    icon: const Icon(Icons.menu),
-                    label: Text(
-                      destinations[selected].label,
-                      overflow: TextOverflow.ellipsis,
+    return AppImageSelfHost(
+      child: ListenableBuilder(
+        listenable: tasksStore,
+        builder: (context, _) {
+          final destinations = _destinations(l10n, tasksStore.activeCount);
+          final menu = usesNavigationMenu(context);
+          final short = MediaQuery.sizeOf(context).height < 520;
+          final extended = size.usesExtendedRail;
+          return Scaffold(
+            bottomNavigationBar: !size.usesNavigationBar || !menu
+                ? null
+                : SafeArea(
+                    top: false,
+                    child: TextButton.icon(
+                      key: AppKeys.shellNavigation,
+                      onPressed: () => _openMenu(context, shell),
+                      icon: const Icon(Icons.menu),
+                      label: Text(
+                        destinations[selected].label,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ),
-                ),
-          body: SafeArea(
-            top: menu,
-            left: false,
-            right: false,
-            bottom: false,
-            child: Row(
-              children: <Widget>[
-                ..._sideNavigation(
-                  context,
-                  size: size,
-                  extended: extended,
-                  short: short,
-                  destinations: destinations,
-                  selected: selected,
-                  visibleKinds: visibleKinds,
-                  shell: shell,
-                  l10n: l10n,
-                ),
-                Expanded(child: body),
-              ],
+            body: SafeArea(
+              top: menu,
+              left: false,
+              right: false,
+              bottom: false,
+              child: Row(
+                children: <Widget>[
+                  ..._sideNavigation(
+                    context,
+                    size: size,
+                    extended: extended,
+                    short: short,
+                    destinations: destinations,
+                    selected: selected,
+                    visibleKinds: visibleKinds,
+                    shell: shell,
+                    l10n: l10n,
+                  ),
+                  Expanded(child: body),
+                ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
@@ -699,6 +702,7 @@ class _NavigationRow extends StatelessWidget {
             ),
           ),
         ),
-      ),    );
+      ),
+    );
   }
 }
