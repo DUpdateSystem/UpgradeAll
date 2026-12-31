@@ -4579,6 +4579,70 @@ class AppLocalizationsId extends AppLocalizations {
       'File yang diunduh gagal verifikasi integritas dan telah dihapus. Silakan coba unduh lagi.';
 
   @override
+  String get appImageInstallTitle => 'Instal UpgradeAll?';
+
+  @override
+  String get appImageInstallBody =>
+      'Anda menjalankan UpgradeAll langsung dari berkas yang diunduh. Instal untuk akun pengguna Anda? Berkas akan disalin ke folder aplikasi pribadi Anda dan ditambahkan ke menu aplikasi, lalu dapat memperbarui dirinya sendiri. Berkas asli tetap di tempatnya.';
+
+  @override
+  String get appImageInstallAction => 'Instal';
+
+  @override
+  String get appImageInstallNotNow => 'Jangan sekarang';
+
+  @override
+  String get appImageInstallDontAskAgain => 'Jangan tanya lagi';
+
+  @override
+  String get appImageInstalledTitle => 'UpgradeAll sudah terinstal';
+
+  @override
+  String get appImageInstalledBody =>
+      'UpgradeAll telah disalin ke folder aplikasi pribadi Anda dan ditambahkan ke menu aplikasi. Buka salinan yang terinstal sekarang?';
+
+  @override
+  String get appImageInstalledLaunch => 'Buka salinan terinstal';
+
+  @override
+  String get appImageInstalledLater => 'Jangan sekarang';
+
+  @override
+  String appImageInstallFailed(String error) {
+    return 'Tidak dapat menginstal UpgradeAll: $error';
+  }
+
+  @override
+  String get appImageUninstall => 'Hapus salinan terinstal';
+
+  @override
+  String get appImageUninstallSubtitle =>
+      'Menghapus AppImage yang terinstal, entri menu aplikasi, dan ikonnya';
+
+  @override
+  String get appImageUninstallBody =>
+      'Ini menghapus AppImage yang terinstal, entri menu aplikasi, dan ikonnya. Berkas yang awalnya Anda unduh tidak dihapus.';
+
+  @override
+  String get appImageUninstallAction => 'Hapus';
+
+  @override
+  String get appImageUninstalled =>
+      'Salinan UpgradeAll yang terinstal telah dihapus';
+
+  @override
+  String get appImageUpdatedRestart =>
+      'UpgradeAll telah diperbarui. Mulai ulang untuk menggunakan versi baru.';
+
+  @override
+  String get appImageUpdateNotWritable =>
+      'Versi baru UpgradeAll tersedia, tetapi folder tempatnya berada tidak dapat ditulisi, jadi tidak diganti.';
+
+  @override
+  String get appImageUpdateVerificationFailed =>
+      'Pembaruan UpgradeAll yang diunduh gagal diverifikasi dan tidak dipasang.';
+
+  @override
   String get uninstallSelf => 'Copot pemasangan UpgradeAll';
 
   @override

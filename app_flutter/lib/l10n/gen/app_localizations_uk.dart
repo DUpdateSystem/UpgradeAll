@@ -4650,6 +4650,69 @@ class AppLocalizationsUk extends AppLocalizations {
       'Завантажений файл не пройшов перевірку цілісності й був видалений. Спробуйте завантажити ще раз.';
 
   @override
+  String get appImageInstallTitle => 'Встановити UpgradeAll?';
+
+  @override
+  String get appImageInstallBody =>
+      'UpgradeAll запущено прямо із завантаженого файлу. Встановити його для вашого облікового запису? Його буде скопійовано до вашої особистої теки програм і додано до меню програм, а потім він зможе оновлювати себе сам. Початковий файл залишиться на місці.';
+
+  @override
+  String get appImageInstallAction => 'Встановити';
+
+  @override
+  String get appImageInstallNotNow => 'Не зараз';
+
+  @override
+  String get appImageInstallDontAskAgain => 'Більше не питати';
+
+  @override
+  String get appImageInstalledTitle => 'UpgradeAll встановлено';
+
+  @override
+  String get appImageInstalledBody =>
+      'UpgradeAll скопійовано до вашої особистої теки програм і додано до меню програм. Відкрити встановлену копію зараз?';
+
+  @override
+  String get appImageInstalledLaunch => 'Відкрити встановлену копію';
+
+  @override
+  String get appImageInstalledLater => 'Не зараз';
+
+  @override
+  String appImageInstallFailed(String error) {
+    return 'Не вдалося встановити UpgradeAll: $error';
+  }
+
+  @override
+  String get appImageUninstall => 'Видалити встановлену копію';
+
+  @override
+  String get appImageUninstallSubtitle =>
+      'Видаляє встановлений AppImage, його пункт у меню програм та піктограму';
+
+  @override
+  String get appImageUninstallBody =>
+      'Буде видалено встановлений AppImage, його пункт у меню програм та піктограму. Файл, який ви завантажили спочатку, видалено не буде.';
+
+  @override
+  String get appImageUninstallAction => 'Видалити';
+
+  @override
+  String get appImageUninstalled => 'Встановлену копію UpgradeAll видалено';
+
+  @override
+  String get appImageUpdatedRestart =>
+      'UpgradeAll оновлено. Перезапустіть його, щоб скористатися новою версією.';
+
+  @override
+  String get appImageUpdateNotWritable =>
+      'Доступна нова версія UpgradeAll, але тека, де він міститься, недоступна для запису, тому його не замінено.';
+
+  @override
+  String get appImageUpdateVerificationFailed =>
+      'Завантажене оновлення UpgradeAll не пройшло перевірку і не було встановлено.';
+
+  @override
   String get uninstallSelf => 'Видалити UpgradeAll';
 
   @override

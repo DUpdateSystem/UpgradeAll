@@ -1241,6 +1241,31 @@
   "remoteSave": "Зберегти",
   "remoteCancel": "Скасувати",
   "diagDownloadIntegrityFailed": "Завантажений файл не пройшов перевірку цілісності й був видалений. Спробуйте завантажити ще раз.",
+  "appImageInstallTitle": "Встановити UpgradeAll?",
+  "appImageInstallBody": "UpgradeAll запущено прямо із завантаженого файлу. Встановити його для вашого облікового запису? Його буде скопійовано до вашої особистої теки програм і додано до меню програм, а потім він зможе оновлювати себе сам. Початковий файл залишиться на місці.",
+  "appImageInstallAction": "Встановити",
+  "appImageInstallNotNow": "Не зараз",
+  "appImageInstallDontAskAgain": "Більше не питати",
+  "appImageInstalledTitle": "UpgradeAll встановлено",
+  "appImageInstalledBody": "UpgradeAll скопійовано до вашої особистої теки програм і додано до меню програм. Відкрити встановлену копію зараз?",
+  "appImageInstalledLaunch": "Відкрити встановлену копію",
+  "appImageInstalledLater": "Не зараз",
+  "appImageInstallFailed": "Не вдалося встановити UpgradeAll: {error}",
+  "appImageUninstall": "Видалити встановлену копію",
+  "appImageUninstallSubtitle": "Видаляє встановлений AppImage, його пункт у меню програм та піктограму",
+  "appImageUninstallBody": "Буде видалено встановлений AppImage, його пункт у меню програм та піктограму. Файл, який ви завантажили спочатку, видалено не буде.",
+  "appImageUninstallAction": "Видалити",
+  "appImageUninstalled": "Встановлену копію UpgradeAll видалено",
+  "appImageUpdatedRestart": "UpgradeAll оновлено. Перезапустіть його, щоб скористатися новою версією.",
+  "appImageUpdateNotWritable": "Доступна нова версія UpgradeAll, але тека, де він міститься, недоступна для запису, тому його не замінено.",
+  "appImageUpdateVerificationFailed": "Завантажене оновлення UpgradeAll не пройшло перевірку і не було встановлено.",
+  "@appImageInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "uninstallSelf": "Видалити UpgradeAll",
   "uninstallSelfSubtitle": "Видаляє UpgradeAll із цього пристрою",
   "uninstallSelfTitle": "Видалити UpgradeAll?",

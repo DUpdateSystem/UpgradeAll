@@ -13,6 +13,8 @@ import '../native_getter_adapter.dart';
 import '../shared/abi_mismatch.dart';
 import '../windows/windows_self.dart';
 import '../windows/windows_self_tracking.dart';
+import 'appimage_self.dart';
+import 'appimage_self_tracking.dart';
 
 const _appId = 'net.xzos.upgradeall';
 typedef _Call =
@@ -59,21 +61,42 @@ class LinuxGetterAdapter extends NativeGetterAdapter {
     String? directory,
     String? libraryPath,
     bool? trackWindowsSelf,
-  })
-    : _directory = directory ?? _defaultDesktopGetterDirectory(),
-      _libraryPath = libraryPath ?? _defaultDesktopLibraryPath(),
-      _trackWindowsSelf = trackWindowsSelf ?? Platform.isWindows;
+    RunningAppImage? Function()? runningAppImage,
+    Future<String?> Function()? buildVersion,
+  }) : _directory = directory ?? _defaultDesktopGetterDirectory(),
+       _libraryPath = libraryPath ?? _defaultDesktopLibraryPath(),
+       _trackWindowsSelf = trackWindowsSelf ?? Platform.isWindows,
+       _runningAppImage = runningAppImage ?? RunningAppImage.detect,
+       _buildVersion = buildVersion ?? readBuildVersion;
 
   final String _directory;
   final String _libraryPath;
+  final RunningAppImage? Function() _runningAppImage;
+  final Future<String?> Function() _buildVersion;
+  bool _selfTrackingReady = false;
+
   final bool _trackWindowsSelf;
   bool _windowsSelfTrackingReady = false;
 
-  /// On Windows, keeps UpgradeAll itself tracked as a built-in app bound to
-  /// the GitHub release installer for this architecture, and reports the
-  /// build version as its installed version.
+  /// On Linux AppImage and Windows builds, keeps UpgradeAll itself tracked as
+  /// a built-in app and reports the build version as its installed version.
   @override
   Future<GetterSnapshot> loadSnapshot() async {
+    final running = _runningAppImage();
+    if (running != null && !_selfTrackingReady) {
+      try {
+        // Make sure getter has created its data directory first.
+        await super.loadSnapshot();
+        await ensureSelfTrackingPackage(
+          getterDirectory: _directory,
+          rpc: this,
+          arch: running.paths.arch,
+        );
+        _selfTrackingReady = true;
+      } catch (_) {
+        // Self-tracking is best effort; the rest of the library still loads.
+      }
+    }
     final selfTrack = _trackWindowsSelf;
     if (selfTrack && !_windowsSelfTrackingReady) {
       try {
@@ -90,15 +113,25 @@ class LinuxGetterAdapter extends NativeGetterAdapter {
       }
     }
     final snapshot = await super.loadSnapshot();
-    if (!selfTrack) return snapshot;
-    final version = await readWindowsBuildVersion();
+    if (selfTrack) {
+      final version = await readWindowsBuildVersion();
+      if (version == null) return snapshot;
+      return applyWindowsSelfTrackingToSnapshot(
+        snapshot,
+        getter: this,
+        version: version,
+      );
+    }
+    if (running == null) return snapshot;
+    final version = await _buildVersion();
     if (version == null) return snapshot;
-    return applyWindowsSelfTrackingToSnapshot(
+    return applySelfTrackingToSnapshot(
       snapshot,
       getter: this,
       version: version,
     );
   }
+
   late final _library = DynamicLibrary.open(_libraryPath);
   late final _call = _library.lookup<NativeFunction<_Call>>('upa_call').address;
   late final _free = _library.lookup<NativeFunction<_Free>>('upa_free').address;

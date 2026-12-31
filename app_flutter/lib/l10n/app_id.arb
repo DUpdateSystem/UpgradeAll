@@ -1241,6 +1241,31 @@
   "remoteSave": "Simpan",
   "remoteCancel": "Batal",
   "diagDownloadIntegrityFailed": "File yang diunduh gagal verifikasi integritas dan telah dihapus. Silakan coba unduh lagi.",
+  "appImageInstallTitle": "Instal UpgradeAll?",
+  "appImageInstallBody": "Anda menjalankan UpgradeAll langsung dari berkas yang diunduh. Instal untuk akun pengguna Anda? Berkas akan disalin ke folder aplikasi pribadi Anda dan ditambahkan ke menu aplikasi, lalu dapat memperbarui dirinya sendiri. Berkas asli tetap di tempatnya.",
+  "appImageInstallAction": "Instal",
+  "appImageInstallNotNow": "Jangan sekarang",
+  "appImageInstallDontAskAgain": "Jangan tanya lagi",
+  "appImageInstalledTitle": "UpgradeAll sudah terinstal",
+  "appImageInstalledBody": "UpgradeAll telah disalin ke folder aplikasi pribadi Anda dan ditambahkan ke menu aplikasi. Buka salinan yang terinstal sekarang?",
+  "appImageInstalledLaunch": "Buka salinan terinstal",
+  "appImageInstalledLater": "Jangan sekarang",
+  "appImageInstallFailed": "Tidak dapat menginstal UpgradeAll: {error}",
+  "appImageUninstall": "Hapus salinan terinstal",
+  "appImageUninstallSubtitle": "Menghapus AppImage yang terinstal, entri menu aplikasi, dan ikonnya",
+  "appImageUninstallBody": "Ini menghapus AppImage yang terinstal, entri menu aplikasi, dan ikonnya. Berkas yang awalnya Anda unduh tidak dihapus.",
+  "appImageUninstallAction": "Hapus",
+  "appImageUninstalled": "Salinan UpgradeAll yang terinstal telah dihapus",
+  "appImageUpdatedRestart": "UpgradeAll telah diperbarui. Mulai ulang untuk menggunakan versi baru.",
+  "appImageUpdateNotWritable": "Versi baru UpgradeAll tersedia, tetapi folder tempatnya berada tidak dapat ditulisi, jadi tidak diganti.",
+  "appImageUpdateVerificationFailed": "Pembaruan UpgradeAll yang diunduh gagal diverifikasi dan tidak dipasang.",
+  "@appImageInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "uninstallSelf": "Copot pemasangan UpgradeAll",
   "uninstallSelfSubtitle": "Menghapus UpgradeAll dari perangkat ini",
   "uninstallSelfTitle": "Copot pemasangan UpgradeAll?",

@@ -13,6 +13,7 @@ import '../../data/host_bridge_client.dart';
 import '../../data/task_install.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/app_locales.dart';
+import '../../linux/appimage_self_platform.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/uninstall_dialog.dart';
 import '../../windows/windows_self_platform.dart';
@@ -493,10 +494,13 @@ class _SettingsPageState extends State<SettingsPage> {
                 SectionHeader(l10n.settingsAbout),
                 GroupedCard(
                   children: <Widget>[
-                    UninstallSettingsTile(
-                      backend: defaultUninstallBackend(),
-                      narrow: narrow,
-                    ),
+                    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows)
+                      UninstallSettingsTile(
+                        backend: defaultUninstallBackend(),
+                        narrow: narrow,
+                      )
+                    else
+                      AppImageUninstallTile(narrow: narrow),
                     ListTile(
                       leading: narrow ? null : const Icon(Icons.info_outline),
                       title: Text(l10n.appTitle),

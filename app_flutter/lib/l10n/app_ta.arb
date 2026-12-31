@@ -1241,6 +1241,31 @@
   "remoteSave": "சேமி",
   "remoteCancel": "ரத்து",
   "diagDownloadIntegrityFailed": "பதிவிறக்கப்பட்ட கோப்பு ஒருமைப்பாட்டுச் சரிபார்ப்பில் தோல்வியடைந்து நீக்கப்பட்டது. மீண்டும் பதிவிறக்கவும்.",
+  "appImageInstallTitle": "UpgradeAll ஐ நிறுவவா?",
+  "appImageInstallBody": "நீங்கள் பதிவிறக்கிய கோப்பிலிருந்தே UpgradeAll இயங்குகிறது. உங்கள் பயனர் கணக்கிற்கு இதை நிறுவவா? இது உங்கள் தனிப்பட்ட செயலி கோப்புறையில் நகலெடுக்கப்பட்டு செயலி பட்டியில் சேர்க்கப்படும், பின்னர் தன்னைத்தானே புதுப்பித்துக்கொள்ளும். அசல் கோப்பு இருந்த இடத்திலேயே இருக்கும்.",
+  "appImageInstallAction": "நிறுவு",
+  "appImageInstallNotNow": "இப்போது வேண்டாம்",
+  "appImageInstallDontAskAgain": "மீண்டும் கேட்க வேண்டாம்",
+  "appImageInstalledTitle": "UpgradeAll நிறுவப்பட்டது",
+  "appImageInstalledBody": "UpgradeAll உங்கள் தனிப்பட்ட செயலி கோப்புறையில் நகலெடுக்கப்பட்டு செயலி பட்டியில் சேர்க்கப்பட்டது. நிறுவப்பட்ட நகலை இப்போது திறக்கவா?",
+  "appImageInstalledLaunch": "நிறுவப்பட்ட நகலைத் திற",
+  "appImageInstalledLater": "இப்போது வேண்டாம்",
+  "appImageInstallFailed": "UpgradeAll ஐ நிறுவ முடியவில்லை: {error}",
+  "appImageUninstall": "நிறுவப்பட்ட நகலை அகற்று",
+  "appImageUninstallSubtitle": "நிறுவப்பட்ட AppImage, அதன் செயலி பட்டி உள்ளீடு மற்றும் சின்னத்தை அகற்றும்",
+  "appImageUninstallBody": "இது நிறுவப்பட்ட AppImage, அதன் செயலி பட்டி உள்ளீடு மற்றும் சின்னத்தை அகற்றும். நீங்கள் முதலில் பதிவிறக்கிய கோப்பு நீக்கப்படாது.",
+  "appImageUninstallAction": "அகற்று",
+  "appImageUninstalled": "நிறுவப்பட்ட UpgradeAll நகல் அகற்றப்பட்டது",
+  "appImageUpdatedRestart": "UpgradeAll புதுப்பிக்கப்பட்டது. புதிய பதிப்பைப் பயன்படுத்த அதை மீண்டும் தொடங்கவும்.",
+  "appImageUpdateNotWritable": "UpgradeAll இன் புதிய பதிப்பு உள்ளது, ஆனால் அது உள்ள கோப்புறையில் எழுத முடியாததால் அது மாற்றப்படவில்லை.",
+  "appImageUpdateVerificationFailed": "பதிவிறக்கிய UpgradeAll புதுப்பிப்பு சரிபார்ப்பில் தோல்வியடைந்ததால் நிறுவப்படவில்லை.",
+  "@appImageInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "uninstallSelf": "UpgradeAll-ஐ நிறுவல் நீக்கு",
   "uninstallSelfSubtitle": "இந்தச் சாதனத்திலிருந்து UpgradeAll-ஐ நீக்கும்",
   "uninstallSelfTitle": "UpgradeAll-ஐ நிறுவல் நீக்கவா?",
