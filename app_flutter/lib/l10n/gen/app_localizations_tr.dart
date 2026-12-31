@@ -4563,6 +4563,147 @@ class AppLocalizationsTr extends AppLocalizations {
       'İndirilen dosya bütünlük doğrulamasından geçemedi ve silindi. Lütfen indirmeyi yeniden deneyin.';
 
   @override
+  String get appimageTitle => 'AppImage';
+
+  @override
+  String get appimageDescription =>
+      'Bu bilgisayardaki AppImage dosyalarını izleyin, sürümlerini görün ve dosyayı değiştirerek güncelleyin. Yönetici hakları gerekmez.';
+
+  @override
+  String get appimageAdd => 'AppImage ekle…';
+
+  @override
+  String get appimageFileTypeLabel => 'AppImage dosyaları';
+
+  @override
+  String get appimageScan => 'Yeniden tara';
+
+  @override
+  String get appimageFound => 'Bu bilgisayarda bulunanlar';
+
+  @override
+  String appimageScannedFolders(String dirs) {
+    return 'Taranan klasörler: $dirs';
+  }
+
+  @override
+  String get appimageNoFound =>
+      'Bu klasörlerde yeni AppImage dosyası bulunamadı. Herhangi bir yerden seçmek için “AppImage ekle…” düğmesini kullanın.';
+
+  @override
+  String get appimageAddFound => 'Ekle';
+
+  @override
+  String get appimageTracked => 'İzlenen AppImage dosyaları';
+
+  @override
+  String get appimageEmpty => 'Henüz izlenen AppImage yok.';
+
+  @override
+  String appimageVersion(String version) {
+    return 'Sürüm: $version';
+  }
+
+  @override
+  String get appimageUnknownVersion => 'Bilinmiyor';
+
+  @override
+  String appimageAdded(String name) {
+    return '$name eklendi.';
+  }
+
+  @override
+  String get appimageBindSource => 'Kaynak seç';
+
+  @override
+  String appimageBoundTo(String source) {
+    return 'Kaynak: $source';
+  }
+
+  @override
+  String get appimageUnbound => 'Henüz kaynak seçilmedi';
+
+  @override
+  String get appimageSuggested =>
+      'Bu AppImage içinde saklanan güncelleme bilgisinden dolduruldu.';
+
+  @override
+  String get appimageSourceKind => 'Kaynak türü';
+
+  @override
+  String get appimageKindGitea => 'Codeberg / Gitea / Forgejo';
+
+  @override
+  String get appimageKindPackage => 'Eklenen bir kaynaktaki paket';
+
+  @override
+  String get appimageKindUrl => 'Doğrudan indirme bağlantısı';
+
+  @override
+  String get appimageOwner => 'Sahip';
+
+  @override
+  String get appimageRepo => 'Depo';
+
+  @override
+  String get appimageApiBaseUrl => 'API temel URL’si (isteğe bağlı)';
+
+  @override
+  String get appimagePackageId => 'Paket kimliği';
+
+  @override
+  String get appimageRepositoryId => 'Kaynak kimliği (isteğe bağlı)';
+
+  @override
+  String get appimageUrl => '.AppImage indirme bağlantısı';
+
+  @override
+  String get appimageInclude =>
+      'Dosya adı filtresi (düzenli ifade, isteğe bağlı)';
+
+  @override
+  String get appimageSave => 'Kaydet';
+
+  @override
+  String get appimageCancel => 'İptal';
+
+  @override
+  String get appimageUnbind => 'Kaynağı kaldır';
+
+  @override
+  String get appimageCheck => 'Güncellemeleri denetle';
+
+  @override
+  String get appimageCheckAll => 'Tüm güncellemeleri denetle';
+
+  @override
+  String get appimageUpdate => 'Güncelle';
+
+  @override
+  String get appimageRemove => 'İzlemeyi bırak';
+
+  @override
+  String appimageUpdateAvailable(String version) {
+    return 'Güncelleme var: $version';
+  }
+
+  @override
+  String get appimageUpToDate => 'Güncel';
+
+  @override
+  String appimageUpdated(String version) {
+    return '$version sürümüne güncellendi.';
+  }
+
+  @override
+  String get appimageNoMatchingAsset =>
+      'Kaynakta bu mimari için .AppImage yok.';
+
+  @override
+  String get appimageNotWritable =>
+      'Bu dosyanın bulunduğu klasöre yazılamıyor, bu yüzden dosya değiştirilmedi.';
+
+  @override
   String get appImageInstallTitle => 'UpgradeAll kurulsun mu?';
 
   @override

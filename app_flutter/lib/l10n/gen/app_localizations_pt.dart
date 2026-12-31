@@ -4608,6 +4608,147 @@ class AppLocalizationsPt extends AppLocalizations {
       'O ficheiro transferido falhou a verificação de integridade e foi descartado. Tente transferir novamente.';
 
   @override
+  String get appimageTitle => 'AppImage';
+
+  @override
+  String get appimageDescription =>
+      'Acompanhe os ficheiros AppImage neste computador, veja a versão e atualize-os substituindo o ficheiro. Não são necessárias permissões de administrador.';
+
+  @override
+  String get appimageAdd => 'Adicionar AppImage…';
+
+  @override
+  String get appimageFileTypeLabel => 'Ficheiros AppImage';
+
+  @override
+  String get appimageScan => 'Procurar novamente';
+
+  @override
+  String get appimageFound => 'Encontrados neste computador';
+
+  @override
+  String appimageScannedFolders(String dirs) {
+    return 'Pastas verificadas: $dirs';
+  }
+
+  @override
+  String get appimageNoFound =>
+      'Não foram encontrados novos ficheiros AppImage nestas pastas. Use “Adicionar AppImage…” para escolher um em qualquer local.';
+
+  @override
+  String get appimageAddFound => 'Adicionar';
+
+  @override
+  String get appimageTracked => 'AppImages acompanhadas';
+
+  @override
+  String get appimageEmpty => 'Ainda não há AppImages acompanhadas.';
+
+  @override
+  String appimageVersion(String version) {
+    return 'Versão: $version';
+  }
+
+  @override
+  String get appimageUnknownVersion => 'Desconhecida';
+
+  @override
+  String appimageAdded(String name) {
+    return '$name adicionada.';
+  }
+
+  @override
+  String get appimageBindSource => 'Escolher origem';
+
+  @override
+  String appimageBoundTo(String source) {
+    return 'Origem: $source';
+  }
+
+  @override
+  String get appimageUnbound => 'Ainda sem origem escolhida';
+
+  @override
+  String get appimageSuggested =>
+      'Preenchido com a informação de atualização guardada nesta AppImage.';
+
+  @override
+  String get appimageSourceKind => 'Tipo de origem';
+
+  @override
+  String get appimageKindGitea => 'Codeberg / Gitea / Forgejo';
+
+  @override
+  String get appimageKindPackage => 'Pacote numa origem adicionada';
+
+  @override
+  String get appimageKindUrl => 'Ligação de transferência direta';
+
+  @override
+  String get appimageOwner => 'Proprietário';
+
+  @override
+  String get appimageRepo => 'Repositório';
+
+  @override
+  String get appimageApiBaseUrl => 'URL base da API (opcional)';
+
+  @override
+  String get appimagePackageId => 'ID do pacote';
+
+  @override
+  String get appimageRepositoryId => 'ID da origem (opcional)';
+
+  @override
+  String get appimageUrl => 'Ligação de transferência do .AppImage';
+
+  @override
+  String get appimageInclude =>
+      'Filtro de nome de ficheiro (expressão regular, opcional)';
+
+  @override
+  String get appimageSave => 'Guardar';
+
+  @override
+  String get appimageCancel => 'Cancelar';
+
+  @override
+  String get appimageUnbind => 'Remover origem';
+
+  @override
+  String get appimageCheck => 'Procurar atualizações';
+
+  @override
+  String get appimageCheckAll => 'Procurar atualizações de todas';
+
+  @override
+  String get appimageUpdate => 'Atualizar';
+
+  @override
+  String get appimageRemove => 'Deixar de acompanhar';
+
+  @override
+  String appimageUpdateAvailable(String version) {
+    return 'Atualização disponível: $version';
+  }
+
+  @override
+  String get appimageUpToDate => 'Atualizada';
+
+  @override
+  String appimageUpdated(String version) {
+    return 'Atualizada para $version.';
+  }
+
+  @override
+  String get appimageNoMatchingAsset =>
+      'A origem não tem nenhum .AppImage para esta arquitetura.';
+
+  @override
+  String get appimageNotWritable =>
+      'A pasta deste ficheiro não permite escrita, por isso não foi substituído.';
+
+  @override
   String get appImageInstallTitle => 'Instalar o UpgradeAll?';
 
   @override
@@ -9261,6 +9402,147 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get diagDownloadIntegrityFailed =>
       'O arquivo baixado falhou na verificação de integridade e foi descartado. Tente baixar novamente.';
+
+  @override
+  String get appimageTitle => 'AppImage';
+
+  @override
+  String get appimageDescription =>
+      'Acompanhe os arquivos AppImage neste computador, veja a versão e atualize-os substituindo o arquivo. Não são necessárias permissões de administrador.';
+
+  @override
+  String get appimageAdd => 'Adicionar AppImage…';
+
+  @override
+  String get appimageFileTypeLabel => 'Arquivos AppImage';
+
+  @override
+  String get appimageScan => 'Procurar novamente';
+
+  @override
+  String get appimageFound => 'Encontrados neste computador';
+
+  @override
+  String appimageScannedFolders(String dirs) {
+    return 'Pastas verificadas: $dirs';
+  }
+
+  @override
+  String get appimageNoFound =>
+      'Nenhum arquivo AppImage novo foi encontrado nessas pastas. Use “Adicionar AppImage…” para escolher um em qualquer lugar.';
+
+  @override
+  String get appimageAddFound => 'Adicionar';
+
+  @override
+  String get appimageTracked => 'AppImages acompanhadas';
+
+  @override
+  String get appimageEmpty => 'Ainda não há AppImages acompanhadas.';
+
+  @override
+  String appimageVersion(String version) {
+    return 'Versão: $version';
+  }
+
+  @override
+  String get appimageUnknownVersion => 'Desconhecida';
+
+  @override
+  String appimageAdded(String name) {
+    return '$name adicionada.';
+  }
+
+  @override
+  String get appimageBindSource => 'Escolher origem';
+
+  @override
+  String appimageBoundTo(String source) {
+    return 'Origem: $source';
+  }
+
+  @override
+  String get appimageUnbound => 'Ainda sem origem escolhida';
+
+  @override
+  String get appimageSuggested =>
+      'Preenchido com a informação de atualização guardada nesta AppImage.';
+
+  @override
+  String get appimageSourceKind => 'Tipo de origem';
+
+  @override
+  String get appimageKindGitea => 'Codeberg / Gitea / Forgejo';
+
+  @override
+  String get appimageKindPackage => 'Pacote numa origem adicionada';
+
+  @override
+  String get appimageKindUrl => 'Link de download direto';
+
+  @override
+  String get appimageOwner => 'Proprietário';
+
+  @override
+  String get appimageRepo => 'Repositório';
+
+  @override
+  String get appimageApiBaseUrl => 'URL base da API (opcional)';
+
+  @override
+  String get appimagePackageId => 'ID do pacote';
+
+  @override
+  String get appimageRepositoryId => 'ID da origem (opcional)';
+
+  @override
+  String get appimageUrl => 'Link de download do .AppImage';
+
+  @override
+  String get appimageInclude =>
+      'Filtro de nome de arquivo (expressão regular, opcional)';
+
+  @override
+  String get appimageSave => 'Guardar';
+
+  @override
+  String get appimageCancel => 'Cancelar';
+
+  @override
+  String get appimageUnbind => 'Remover origem';
+
+  @override
+  String get appimageCheck => 'Procurar atualizações';
+
+  @override
+  String get appimageCheckAll => 'Procurar atualizações de todas';
+
+  @override
+  String get appimageUpdate => 'Atualizar';
+
+  @override
+  String get appimageRemove => 'Parar de acompanhar';
+
+  @override
+  String appimageUpdateAvailable(String version) {
+    return 'Atualização disponível: $version';
+  }
+
+  @override
+  String get appimageUpToDate => 'Atualizada';
+
+  @override
+  String appimageUpdated(String version) {
+    return 'Atualizada para $version.';
+  }
+
+  @override
+  String get appimageNoMatchingAsset =>
+      'A origem não tem nenhum .AppImage para esta arquitetura.';
+
+  @override
+  String get appimageNotWritable =>
+      'A pasta deste ficheiro não permite escrita, por isso não foi substituído.';
 
   @override
   String get appImageInstallTitle => 'Instalar o UpgradeAll?';

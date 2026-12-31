@@ -4657,6 +4657,147 @@ class AppLocalizationsRu extends AppLocalizations {
       'Загруженный файл не прошёл проверку целостности и был удалён. Повторите загрузку.';
 
   @override
+  String get appimageTitle => 'AppImage';
+
+  @override
+  String get appimageDescription =>
+      'Отслеживайте файлы AppImage на этом компьютере, смотрите их версию и обновляйте их заменой файла. Права администратора не нужны.';
+
+  @override
+  String get appimageAdd => 'Добавить AppImage…';
+
+  @override
+  String get appimageFileTypeLabel => 'Файлы AppImage';
+
+  @override
+  String get appimageScan => 'Сканировать снова';
+
+  @override
+  String get appimageFound => 'Найдено на этом компьютере';
+
+  @override
+  String appimageScannedFolders(String dirs) {
+    return 'Проверенные папки: $dirs';
+  }
+
+  @override
+  String get appimageNoFound =>
+      'В этих папках не найдено новых файлов AppImage. Нажмите «Добавить AppImage…», чтобы выбрать файл в любом месте.';
+
+  @override
+  String get appimageAddFound => 'Добавить';
+
+  @override
+  String get appimageTracked => 'Отслеживаемые AppImage';
+
+  @override
+  String get appimageEmpty => 'Пока нет отслеживаемых AppImage.';
+
+  @override
+  String appimageVersion(String version) {
+    return 'Версия: $version';
+  }
+
+  @override
+  String get appimageUnknownVersion => 'Неизвестно';
+
+  @override
+  String appimageAdded(String name) {
+    return 'Добавлено: $name.';
+  }
+
+  @override
+  String get appimageBindSource => 'Выбрать источник';
+
+  @override
+  String appimageBoundTo(String source) {
+    return 'Источник: $source';
+  }
+
+  @override
+  String get appimageUnbound => 'Источник ещё не выбран';
+
+  @override
+  String get appimageSuggested =>
+      'Заполнено по данным об обновлении, записанным в этом AppImage.';
+
+  @override
+  String get appimageSourceKind => 'Тип источника';
+
+  @override
+  String get appimageKindGitea => 'Codeberg / Gitea / Forgejo';
+
+  @override
+  String get appimageKindPackage => 'Пакет в добавленном источнике';
+
+  @override
+  String get appimageKindUrl => 'Прямая ссылка на скачивание';
+
+  @override
+  String get appimageOwner => 'Владелец';
+
+  @override
+  String get appimageRepo => 'Репозиторий';
+
+  @override
+  String get appimageApiBaseUrl => 'Базовый URL API (необязательно)';
+
+  @override
+  String get appimagePackageId => 'ID пакета';
+
+  @override
+  String get appimageRepositoryId => 'ID источника (необязательно)';
+
+  @override
+  String get appimageUrl => 'Ссылка на скачивание .AppImage';
+
+  @override
+  String get appimageInclude =>
+      'Фильтр имени файла (регулярное выражение, необязательно)';
+
+  @override
+  String get appimageSave => 'Сохранить';
+
+  @override
+  String get appimageCancel => 'Отмена';
+
+  @override
+  String get appimageUnbind => 'Убрать источник';
+
+  @override
+  String get appimageCheck => 'Проверить обновления';
+
+  @override
+  String get appimageCheckAll => 'Проверить обновления всех';
+
+  @override
+  String get appimageUpdate => 'Обновить';
+
+  @override
+  String get appimageRemove => 'Не отслеживать';
+
+  @override
+  String appimageUpdateAvailable(String version) {
+    return 'Доступно обновление: $version';
+  }
+
+  @override
+  String get appimageUpToDate => 'Обновлений нет';
+
+  @override
+  String appimageUpdated(String version) {
+    return 'Обновлено до $version.';
+  }
+
+  @override
+  String get appimageNoMatchingAsset =>
+      'В источнике нет .AppImage для этой архитектуры.';
+
+  @override
+  String get appimageNotWritable =>
+      'Папка с этим файлом недоступна для записи, поэтому файл не был заменён.';
+
+  @override
   String get appImageInstallTitle => 'Установить UpgradeAll?';
 
   @override
