@@ -4521,4 +4521,42 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get remoteCancel => 'ยกเลิก';
+
+  @override
+  String get syspkgRefreshMetadata => 'รีเฟรชแหล่งแพ็กเกจ';
+
+  @override
+  String syspkgRefreshConfirmTitle(String manager) {
+    return 'รีเฟรช $manager';
+  }
+
+  @override
+  String syspkgRefreshSuccess(String manager) {
+    return 'ซิงค์ข้อมูลแพ็กเกจของ $manager แล้ว';
+  }
+
+  @override
+  String syspkgRefreshSuccessElevated(String manager, String method) {
+    return 'ซิงค์ข้อมูลแพ็กเกจของ $manager ด้วยสิทธิ์ผ่าน $method แล้ว';
+  }
+
+  @override
+  String syspkgRefreshFailed(String manager) {
+    return 'ซิงค์ข้อมูลแพ็กเกจของ $manager ไม่สำเร็จ';
+  }
+
+  @override
+  String get syspkgScopeInstalled => 'ติดตั้งแล้ว';
+
+  @override
+  String get syspkgScopeAll => 'ทั้งหมดที่มี';
+
+  @override
+  String get syspkgSearchAll => 'ค้นหาแพ็กเกจทั้งหมดที่มี';
+
+  @override
+  String get syspkgSearchAllPrompt => 'ป้อนคำค้นเพื่อค้นหาแพ็กเกจทั้งหมดที่มี';
+
+  @override
+  String get syspkgInstalledBadge => 'ติดตั้งแล้ว';
 }

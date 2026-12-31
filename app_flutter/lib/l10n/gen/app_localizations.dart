@@ -7561,6 +7561,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get remoteCancel;
+
+  /// No description provided for @syspkgRefreshMetadata.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync metadata'**
+  String get syspkgRefreshMetadata;
+
+  /// No description provided for @syspkgRefreshConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync {manager}'**
+  String syspkgRefreshConfirmTitle(String manager);
+
+  /// No description provided for @syspkgRefreshSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced metadata for {manager}.'**
+  String syspkgRefreshSuccess(String manager);
+
+  /// No description provided for @syspkgRefreshSuccessElevated.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced metadata for {manager} with authorization through {method}.'**
+  String syspkgRefreshSuccessElevated(String manager, String method);
+
+  /// No description provided for @syspkgRefreshFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to sync metadata for {manager}.'**
+  String syspkgRefreshFailed(String manager);
+
+  /// No description provided for @syspkgScopeInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get syspkgScopeInstalled;
+
+  /// No description provided for @syspkgScopeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All available'**
+  String get syspkgScopeAll;
+
+  /// No description provided for @syspkgSearchAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Search all available packages'**
+  String get syspkgSearchAll;
+
+  /// No description provided for @syspkgSearchAllPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a keyword to search all available packages.'**
+  String get syspkgSearchAllPrompt;
+
+  /// No description provided for @syspkgInstalledBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get syspkgInstalledBadge;
 }
 
 class _AppLocalizationsDelegate

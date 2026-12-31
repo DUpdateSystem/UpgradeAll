@@ -1239,5 +1239,15 @@
   "remoteRun": "Executar no anfitrião remoto",
   "remoteResult": "Resultado",
   "remoteSave": "Guardar",
-  "remoteCancel": "Cancelar"
+  "remoteCancel": "Cancelar",
+  "syspkgRefreshMetadata": "Sincronizar fontes",
+  "syspkgRefreshConfirmTitle": "Sincronizar {manager}",
+  "syspkgRefreshSuccess": "Metadados de {manager} sincronizados.",
+  "syspkgRefreshSuccessElevated": "Metadados de {manager} sincronizados com autorização através de {method}.",
+  "syspkgRefreshFailed": "Falha ao sincronizar metadados de {manager}.",
+  "syspkgScopeInstalled": "Instalados",
+  "syspkgScopeAll": "Todos disponíveis",
+  "syspkgSearchAll": "Pesquisar todos os pacotes disponíveis",
+  "syspkgSearchAllPrompt": "Introduza uma palavra-chave para pesquisar todos os pacotes disponíveis.",
+  "syspkgInstalledBadge": "Instalado"
 }

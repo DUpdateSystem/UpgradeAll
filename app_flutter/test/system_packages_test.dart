@@ -56,6 +56,14 @@ class _Rpc implements GetterRpcClient {
           ],
         };
       case 'syspkg.plan_command':
+        if (params['action'] == 'refresh') {
+          return <String, Object?>{
+            'command': <String, Object?>{
+              'program': 'git',
+              'args': <String>['-C', '/usr/ports', 'pull', '--ff-only'],
+            },
+          };
+        }
         return <String, Object?>{
           'command': <String, Object?>{
             'program': 'make',
@@ -65,6 +73,37 @@ class _Rpc implements GetterRpcClient {
               'install',
             ],
           },
+        };
+      case 'syspkg.refresh':
+        return <String, Object?>{
+          'ok': true,
+          'escalated_with': 'none',
+          'stdout': 'Already up to date.',
+          'stderr': '',
+        };
+      case 'syspkg.search':
+        return <String, Object?>{
+          'packages': <Object?>[
+            <String, Object?>{
+              'manager': params['manager'],
+              'name': 'vim',
+              'version': '9.0',
+              'origin': 'editors/vim',
+              'install_scope': 'system',
+              'update_available': false,
+              'installed': true,
+            },
+            <String, Object?>{
+              'manager': params['manager'],
+              'name': 'ripgrep',
+              'version': '14.1.1',
+              'description': 'Fast line-oriented search tool',
+              'origin': 'textproc/ripgrep',
+              'install_scope': 'system',
+              'update_available': false,
+              'installed': false,
+            },
+          ],
         };
       case 'syspkg.upgrade':
         upgraded = true;
@@ -226,4 +265,49 @@ void main() {
     });
     expect(find.textContaining('package unavailable'), findsOneWidget);
   });
+
+  testWidgets(
+    'platform dropdown uses transparent focusColor, supports refresh and all-package search',
+    (tester) async {
+      tester.view.physicalSize = const fw.Size(1000, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final rpc = _Rpc();
+      await tester.pumpWidget(_app(rpc));
+      await tester.pumpAndSettle();
+
+      // Dropdown focus highlight fix: transparent focusColor & unfocus on change.
+      final dropdown = tester.widget<DropdownButton<String>>(
+        find.byKey(const Key('syspkg_platform_filter')),
+      );
+      expect(dropdown.focusColor, Colors.transparent);
+
+      // Refresh metadata flow.
+      await tester.tap(find.byKey(const Key('syspkg_refresh')));
+      await tester.pumpAndSettle();
+      expect(find.text('git -C /usr/ports pull --ff-only'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('syspkg_confirm')));
+      await tester.pumpAndSettle();
+      expect(rpc.calls.where((c) => c.$1 == 'syspkg.refresh').length, 1);
+
+      // Switch search scope to All available and search.
+      await tester.tap(find.text('All available'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('syspkg_search')), 'rip');
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('syspkg_search_submit')));
+      await tester.pumpAndSettle();
+
+      final searchCall = rpc.calls.singleWhere((c) => c.$1 == 'syspkg.search');
+      expect(searchCall.$2['query'], 'rip');
+      expect(find.text('ripgrep'), findsOneWidget);
+      expect(
+        find.byKey(
+          const Key('syspkg_install_result_freebsd_ports_system_ripgrep'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 }

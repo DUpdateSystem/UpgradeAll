@@ -1239,5 +1239,15 @@
   "remoteRun": "Exécuter sur l'hôte distant",
   "remoteResult": "Résultat",
   "remoteSave": "Enregistrer",
-  "remoteCancel": "Annuler"
+  "remoteCancel": "Annuler",
+  "syspkgRefreshMetadata": "Actualiser les dépôts",
+  "syspkgRefreshConfirmTitle": "Actualiser {manager}",
+  "syspkgRefreshSuccess": "Les métadonnées de {manager} ont été actualisées.",
+  "syspkgRefreshSuccessElevated": "Les métadonnées de {manager} ont été actualisées avec autorisation via {method}.",
+  "syspkgRefreshFailed": "Échec de l'actualisation des métadonnées de {manager}.",
+  "syspkgScopeInstalled": "Installés",
+  "syspkgScopeAll": "Tous disponibles",
+  "syspkgSearchAll": "Rechercher tous les paquets disponibles",
+  "syspkgSearchAllPrompt": "Saisissez un mot-clé pour rechercher tous les paquets disponibles.",
+  "syspkgInstalledBadge": "Installé"
 }

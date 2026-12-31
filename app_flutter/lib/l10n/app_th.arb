@@ -1239,5 +1239,15 @@
   "remoteRun": "เรียกใช้บนโฮสต์ระยะไกล",
   "remoteResult": "ผลลัพธ์",
   "remoteSave": "บันทึก",
-  "remoteCancel": "ยกเลิก"
+  "remoteCancel": "ยกเลิก",
+  "syspkgRefreshMetadata": "รีเฟรชแหล่งแพ็กเกจ",
+  "syspkgRefreshConfirmTitle": "รีเฟรช {manager}",
+  "syspkgRefreshSuccess": "ซิงค์ข้อมูลแพ็กเกจของ {manager} แล้ว",
+  "syspkgRefreshSuccessElevated": "ซิงค์ข้อมูลแพ็กเกจของ {manager} ด้วยสิทธิ์ผ่าน {method} แล้ว",
+  "syspkgRefreshFailed": "ซิงค์ข้อมูลแพ็กเกจของ {manager} ไม่สำเร็จ",
+  "syspkgScopeInstalled": "ติดตั้งแล้ว",
+  "syspkgScopeAll": "ทั้งหมดที่มี",
+  "syspkgSearchAll": "ค้นหาแพ็กเกจทั้งหมดที่มี",
+  "syspkgSearchAllPrompt": "ป้อนคำค้นเพื่อค้นหาแพ็กเกจทั้งหมดที่มี",
+  "syspkgInstalledBadge": "ติดตั้งแล้ว"
 }

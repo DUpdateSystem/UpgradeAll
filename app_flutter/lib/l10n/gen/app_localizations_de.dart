@@ -4596,4 +4596,43 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get remoteCancel => 'Abbrechen';
+
+  @override
+  String get syspkgRefreshMetadata => 'Quellen aktualisieren';
+
+  @override
+  String syspkgRefreshConfirmTitle(String manager) {
+    return '$manager aktualisieren';
+  }
+
+  @override
+  String syspkgRefreshSuccess(String manager) {
+    return 'Metadaten für $manager wurden aktualisiert.';
+  }
+
+  @override
+  String syspkgRefreshSuccessElevated(String manager, String method) {
+    return 'Metadaten für $manager wurden mit Autorisierung über $method aktualisiert.';
+  }
+
+  @override
+  String syspkgRefreshFailed(String manager) {
+    return 'Aktualisierung der Metadaten für $manager fehlgeschlagen.';
+  }
+
+  @override
+  String get syspkgScopeInstalled => 'Installiert';
+
+  @override
+  String get syspkgScopeAll => 'Alle verfügbaren';
+
+  @override
+  String get syspkgSearchAll => 'Alle verfügbaren Pakete durchsuchen';
+
+  @override
+  String get syspkgSearchAllPrompt =>
+      'Geben Sie ein Stichwort ein, um alle verfügbaren Pakete zu durchsuchen.';
+
+  @override
+  String get syspkgInstalledBadge => 'Installiert';
 }

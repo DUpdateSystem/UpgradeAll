@@ -3,8 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/system_packages_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/package_platform.dart';
-import '../../shared/page_layout.dart';
 import '../../shared/user_facing_error.dart';
+
+enum _SearchScope { installed, all }
 
 class SystemPackagesPage extends StatefulWidget {
   const SystemPackagesPage({
@@ -20,23 +21,34 @@ class SystemPackagesPage extends StatefulWidget {
 }
 
 class _SystemPackagesPageState extends State<SystemPackagesPage> {
+  final TextEditingController _searchController = TextEditingController();
   List<SystemPackageManagerInfo> _managers = const <SystemPackageManagerInfo>[];
   List<SystemPackage> _packages = const <SystemPackage>[];
+  List<SystemPackage> _searchResults = const <SystemPackage>[];
   SystemPackageManager? _selected;
   String? _platform;
   String _query = '';
+  _SearchScope _searchScope = _SearchScope.installed;
   bool _updatesOnly = false;
   bool _loading = true;
+  bool _searching = false;
   bool _busy = false;
   bool _confirming = false;
   String? _error;
   String? _notice;
   int _generation = 0;
+  int _searchGeneration = 0;
 
   @override
   void initState() {
     super.initState();
     _loadManagers();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadManagers() async {
@@ -71,6 +83,7 @@ class _SystemPackagesPageState extends State<SystemPackagesPage> {
     setState(() {
       _selected = manager;
       _packages = const <SystemPackage>[];
+      _searchResults = const <SystemPackage>[];
       _loading = true;
       _error = null;
     });
@@ -87,10 +100,43 @@ class _SystemPackagesPageState extends State<SystemPackagesPage> {
         _packages = packages;
         _loading = false;
       });
+      if (_searchScope == _SearchScope.all && _query.trim().isNotEmpty) {
+        await _runSearch(manager, _query);
+      }
     } catch (e) {
       if (!mounted || generation != _generation) return;
       setState(() {
         _loading = false;
+        _error = '$e';
+      });
+    }
+  }
+
+  Future<void> _runSearch(SystemPackageManager manager, String query) async {
+    final trimmed = query.trim();
+    final generation = ++_searchGeneration;
+    if (trimmed.isEmpty) {
+      setState(() {
+        _searchResults = const <SystemPackage>[];
+        _searching = false;
+      });
+      return;
+    }
+    setState(() {
+      _searching = true;
+      _error = null;
+    });
+    try {
+      final results = await widget.client.search(manager, trimmed);
+      if (!mounted || generation != _searchGeneration) return;
+      setState(() {
+        _searchResults = results;
+        _searching = false;
+      });
+    } catch (e) {
+      if (!mounted || generation != _searchGeneration) return;
+      setState(() {
+        _searching = false;
         _error = '$e';
       });
     }
@@ -118,9 +164,80 @@ class _SystemPackagesPageState extends State<SystemPackagesPage> {
       setState(() {
         _selected = null;
         _packages = const <SystemPackage>[];
+        _searchResults = const <SystemPackage>[];
         _loading = false;
         _error = null;
       });
+    }
+  }
+
+  Future<void> _refreshMetadata(SystemPackageManager manager) async {
+    final l10n = AppLocalizations.of(context);
+    final label = systemPackageManagerLabel(manager, l10n);
+    setState(() {
+      _busy = true;
+      _notice = null;
+    });
+    try {
+      final command = await widget.client.planRefresh(manager);
+      if (!mounted) return;
+      setState(() => _confirming = true);
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.syspkgRefreshConfirmTitle(label)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              SelectableText(command.join(' ')),
+              const SizedBox(height: 12),
+              Text(l10n.syspkgPermissionNotice),
+            ],
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              key: const Key('syspkg_confirm'),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.syspkgRefreshMetadata),
+            ),
+          ],
+        ),
+      );
+      if (!mounted) return;
+      setState(() => _confirming = false);
+      if (confirmed != true) return;
+      final result = await widget.client.refresh(manager);
+      if (!mounted) return;
+      final details = result.stderr.trim().isNotEmpty
+          ? result.stderr.trim()
+          : result.stdout.trim();
+      final message = result.ok
+          ? (result.escalatedWith == 'none'
+                ? l10n.syspkgRefreshSuccess(label)
+                : l10n.syspkgRefreshSuccessElevated(
+                    label,
+                    result.escalatedWith,
+                  ))
+          : details.isEmpty
+          ? l10n.syspkgRefreshFailed(label)
+          : '${l10n.syspkgRefreshFailed(label)}\n$details';
+      setState(() => _notice = message);
+      if (result.ok) await _loadPackages(manager);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _notice = describeRawErrorText('$e', l10n));
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _confirming = false;
+        });
+      }
     }
   }
 
@@ -174,8 +291,9 @@ class _SystemPackagesPageState extends State<SystemPackagesPage> {
           ],
         ),
       );
-      if (mounted) setState(() => _confirming = false);
-      if (confirmed != true || !mounted) return;
+      if (!mounted) return;
+      setState(() => _confirming = false);
+      if (confirmed != true) return;
       final result = await widget.client.execute(
         manager,
         package,
@@ -183,49 +301,50 @@ class _SystemPackagesPageState extends State<SystemPackagesPage> {
         scope: scope,
       );
       if (!mounted) return;
-      String notice;
-      if (!result.ok) {
-        final detail = result.stderr.trim().isNotEmpty
-            ? result.stderr.trim()
-            : result.stdout.trim();
-        notice = [
-          l10n.syspkgFailed(package),
-          if (detail.isNotEmpty) detail,
-        ].join('\n');
-      } else if (result.escalatedWith != 'none') {
-        notice = l10n.syspkgSuccessElevated(package, result.escalatedWith);
-      } else {
-        notice = l10n.syspkgSuccess(package);
-      }
-      setState(() => _notice = notice);
-      if (result.ok) {
-        try {
-          final managers = await widget.client.managers();
-          if (mounted) setState(() => _managers = managers);
-        } catch (_) {
-          // Reloading the inventory below reports any connection error.
-        }
-        if (mounted) await _loadPackages(manager);
-      }
+      final details = result.stderr.trim().isNotEmpty
+          ? result.stderr.trim()
+          : result.stdout.trim();
+      final message = result.ok
+          ? (result.escalatedWith == 'none'
+                ? l10n.syspkgSuccess(package)
+                : l10n.syspkgSuccessElevated(package, result.escalatedWith))
+          : details.isEmpty
+          ? l10n.syspkgFailed(package)
+          : '${l10n.syspkgFailed(package)}\n$details';
+      setState(() => _notice = message);
+      if (result.ok) await _loadPackages(manager);
     } catch (e) {
-      if (mounted) {
-        final detail = describeRawErrorText('$e', l10n);
-        setState(
-          () => _notice = [l10n.syspkgFailed(package), detail].join('\n'),
-        );
-      }
+      if (!mounted) return;
+      setState(() => _notice = describeRawErrorText('$e', l10n));
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _confirming = false;
+        });
+      }
     }
   }
 
   Future<void> _promptInstall(SystemPackageManager manager) async {
-    final answer = await showDialog<(String, String?)>(
+    final choice = await showDialog<(String, String?)>(
       context: context,
       builder: (context) => _InstallDialog(manager: manager),
     );
-    if (answer == null || !mounted) return;
-    await _run(manager, answer.$1, upgrade: false, scope: answer.$2);
+    if (choice == null || !mounted) return;
+    await _run(manager, choice.$1, upgrade: false, scope: choice.$2);
+  }
+
+  List<SystemPackage> get _filteredInstalled {
+    final q = _query.trim().toLowerCase();
+    return <SystemPackage>[
+      for (final p in _packages)
+        if ((!_updatesOnly || p.updateAvailable) &&
+            (q.isEmpty ||
+                p.name.toLowerCase().contains(q) ||
+                (p.description?.toLowerCase().contains(q) ?? false)))
+          p,
+    ];
   }
 
   @override
@@ -234,18 +353,12 @@ class _SystemPackagesPageState extends State<SystemPackagesPage> {
     final theme = Theme.of(context);
     final selected = _selected;
     final info = _managers.where((m) => m.manager == selected).firstOrNull;
-    final q = _query.trim().toLowerCase();
-    final packages = _packages
-        .where((p) {
-          if (_updatesOnly && !p.updateAvailable) return false;
-          return q.isEmpty ||
-              p.name.toLowerCase().contains(q) ||
-              (p.description?.toLowerCase().contains(q) ?? false);
-        })
-        .toList(growable: false);
+    final visible = _searchScope == _SearchScope.installed
+        ? _filteredInstalled
+        : _searchResults;
 
     return Scaffold(
-      appBar: PageAppBar(
+      appBar: AppBar(
         title: Text(l10n.syspkgTitle),
         actions: <Widget>[
           IconButton(
@@ -274,6 +387,7 @@ class _SystemPackagesPageState extends State<SystemPackagesPage> {
                     DropdownButton<String>(
                       key: const Key('syspkg_platform_filter'),
                       isExpanded: true,
+                      focusColor: Colors.transparent,
                       value: _platform ?? '',
                       items: <DropdownMenuItem<String>>[
                         DropdownMenuItem<String>(
@@ -288,9 +402,12 @@ class _SystemPackagesPageState extends State<SystemPackagesPage> {
                       ],
                       onChanged: _busy
                           ? null
-                          : (value) => _setPlatform(
-                              value == null || value.isEmpty ? null : value,
-                            ),
+                          : (value) {
+                              FocusManager.instance.primaryFocus?.unfocus();
+                              _setPlatform(
+                                value == null || value.isEmpty ? null : value,
+                              );
+                            },
                     ),
                   const SizedBox(height: 8),
                   Wrap(
@@ -347,13 +464,27 @@ class _SystemPackagesPageState extends State<SystemPackagesPage> {
                           '${systemPackageManagerLabel(selected, l10n)} · ${platformLabels(info?.platforms ?? selected.platforms, l10n)}',
                           style: theme.textTheme.titleMedium,
                         ),
-                        FilledButton.tonalIcon(
-                          key: const Key('syspkg_install'),
-                          onPressed: _busy || _loading
-                              ? null
-                              : () => _promptInstall(selected),
-                          icon: const Icon(Icons.add),
-                          label: Text(l10n.syspkgInstall),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: <Widget>[
+                            OutlinedButton.icon(
+                              key: const Key('syspkg_refresh'),
+                              onPressed: _busy || _loading
+                                  ? null
+                                  : () => _refreshMetadata(selected),
+                              icon: const Icon(Icons.sync),
+                              label: Text(l10n.syspkgRefreshMetadata),
+                            ),
+                            FilledButton.tonalIcon(
+                              key: const Key('syspkg_install'),
+                              onPressed: _busy || _loading
+                                  ? null
+                                  : () => _promptInstall(selected),
+                              icon: const Icon(Icons.add),
+                              label: Text(l10n.syspkgInstall),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -369,27 +500,76 @@ class _SystemPackagesPageState extends State<SystemPackagesPage> {
                         Text(path, style: theme.textTheme.bodySmall),
                     ],
                     const SizedBox(height: 12),
-                    TextField(
-                      key: const Key('syspkg_search'),
-                      decoration: InputDecoration(
-                        prefixIcon: const Icon(Icons.search),
-                        hintText: l10n.syspkgSearch,
-                      ),
-                      onChanged: (value) => setState(() => _query = value),
-                    ),
-                    const SizedBox(height: 8),
                     Align(
                       alignment: AlignmentDirectional.centerStart,
-                      child: FilterChip(
-                        key: const Key('syspkg_updates_only'),
-                        label: Text(l10n.syspkgUpdatesOnly),
-                        selected: _updatesOnly,
-                        onSelected: (value) =>
-                            setState(() => _updatesOnly = value),
+                      child: SegmentedButton<_SearchScope>(
+                        key: const Key('syspkg_search_scope'),
+                        segments: <ButtonSegment<_SearchScope>>[
+                          ButtonSegment<_SearchScope>(
+                            value: _SearchScope.installed,
+                            label: Text(l10n.syspkgScopeInstalled),
+                          ),
+                          ButtonSegment<_SearchScope>(
+                            value: _SearchScope.all,
+                            label: Text(l10n.syspkgScopeAll),
+                          ),
+                        ],
+                        selected: <_SearchScope>{_searchScope},
+                        onSelectionChanged: (values) {
+                          final nextScope = values.first;
+                          setState(() {
+                            _searchScope = nextScope;
+                            _error = null;
+                          });
+                          if (nextScope == _SearchScope.all &&
+                              _query.trim().isNotEmpty) {
+                            _runSearch(selected, _query);
+                          }
+                        },
                       ),
                     ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      key: const Key('syspkg_search'),
+                      controller: _searchController,
+                      decoration: InputDecoration(
+                        prefixIcon: const Icon(Icons.search),
+                        hintText: _searchScope == _SearchScope.installed
+                            ? l10n.syspkgSearch
+                            : l10n.syspkgSearchAll,
+                        suffixIcon: _searchScope == _SearchScope.all
+                            ? IconButton(
+                                key: const Key('syspkg_search_submit'),
+                                tooltip: l10n.syspkgSearchAll,
+                                icon: const Icon(Icons.arrow_forward),
+                                onPressed: _searching || _query.trim().isEmpty
+                                    ? null
+                                    : () => _runSearch(selected, _query),
+                              )
+                            : null,
+                      ),
+                      onChanged: (value) => setState(() => _query = value),
+                      onSubmitted: (value) {
+                        if (_searchScope == _SearchScope.all) {
+                          _runSearch(selected, value);
+                        }
+                      },
+                    ),
+                    if (_searchScope == _SearchScope.installed) ...<Widget>[
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: FilterChip(
+                          key: const Key('syspkg_updates_only'),
+                          label: Text(l10n.syspkgUpdatesOnly),
+                          selected: _updatesOnly,
+                          onSelected: (value) =>
+                              setState(() => _updatesOnly = value),
+                        ),
+                      ),
+                    ],
                   ],
-                  if (_loading) ...<Widget>[
+                  if (_loading || _searching) ...<Widget>[
                     const SizedBox(height: 24),
                     const Center(child: CircularProgressIndicator()),
                   ] else if (_error != null) ...<Widget>[
@@ -398,68 +578,95 @@ class _SystemPackagesPageState extends State<SystemPackagesPage> {
                     Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: TextButton(
-                        onPressed: _busy
-                            ? null
-                            : () => selected == null
-                                  ? _loadManagers()
-                                  : _loadPackages(selected),
+                        onPressed: () => selected == null
+                            ? _loadManagers()
+                            : _searchScope == _SearchScope.all
+                            ? _runSearch(selected, _query)
+                            : _loadPackages(selected),
                         child: Text(l10n.retry),
                       ),
                     ),
-                  ] else if (packages.isEmpty) ...<Widget>[
-                    const SizedBox(height: 12),
-                    Text(
-                      selected == null
-                          ? l10n.syspkgNoManagers
-                          : l10n.syspkgEmpty,
-                    ),
+                  ] else if (selected == null) ...<Widget>[
+                    const SizedBox(height: 24),
+                    Text(l10n.syspkgNoManagers),
+                  ] else if (_searchScope == _SearchScope.all &&
+                      _query.trim().isEmpty) ...<Widget>[
+                    const SizedBox(height: 24),
+                    Text(l10n.syspkgSearchAllPrompt),
+                  ] else if (visible.isEmpty) ...<Widget>[
+                    const SizedBox(height: 24),
+                    Text(l10n.syspkgEmpty),
                   ],
                 ],
               ),
             ),
           ),
           SliverList.builder(
-            itemCount: packages.length,
+            itemCount: (_loading || _searching || _error != null)
+                ? 0
+                : visible.length,
             itemBuilder: (context, index) {
-              final p = packages[index];
-              final id = [p.manager.id, p.scope, p.name].join('_');
+              final p = visible[index];
+              final id = '${p.manager.id}_${p.scope}_${p.name}';
               final version = p.updateAvailable && p.candidateVersion != null
                   ? l10n.syspkgVersionUpdate(p.version, p.candidateVersion!)
-                  : l10n.syspkgInstalledVersion(p.version);
+                  : p.installed
+                  ? l10n.syspkgInstalledVersion(p.version)
+                  : p.version;
+              Widget? trailing;
+              if (p.canUpgrade) {
+                trailing = TextButton(
+                  key: Key('syspkg_upgrade_$id'),
+                  onPressed: _busy
+                      ? null
+                      : () => _run(
+                          p.manager,
+                          p.upgradeTarget,
+                          upgrade: true,
+                          scope: p.scope,
+                        ),
+                  child: Text(l10n.syspkgUpgrade),
+                );
+              } else if (!p.installed) {
+                trailing = TextButton(
+                  key: Key('syspkg_install_result_$id'),
+                  onPressed: _busy
+                      ? null
+                      : () => _run(
+                          p.manager,
+                          p.upgradeTarget,
+                          upgrade: false,
+                        ),
+                  child: Text(l10n.syspkgInstall),
+                );
+              } else if (_searchScope == _SearchScope.all) {
+                trailing = Text(
+                  l10n.syspkgInstalledBadge,
+                  style: theme.textTheme.labelMedium,
+                );
+              }
               return ListTile(
                 key: Key('syspkg_package_$id'),
                 title: Text(p.name),
                 subtitle: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(version),
+                    if (version.isNotEmpty) Text(version),
                     if (p.description != null && p.description!.isNotEmpty)
                       Text(
                         p.description!,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
-                    Text(
-                      p.scope == 'user'
-                          ? l10n.syspkgScopeUser
-                          : l10n.syspkgScopeSystem,
-                    ),
+                    if (p.installed)
+                      Text(
+                        p.scope == 'user'
+                            ? l10n.syspkgScopeUser
+                            : l10n.syspkgScopeSystem,
+                      ),
                   ],
                 ),
-                trailing: p.canUpgrade
-                    ? TextButton(
-                        key: Key('syspkg_upgrade_$id'),
-                        onPressed: _busy
-                            ? null
-                            : () => _run(
-                                p.manager,
-                                p.upgradeTarget,
-                                upgrade: true,
-                                scope: p.scope,
-                              ),
-                        child: Text(l10n.syspkgUpgrade),
-                      )
-                    : null,
+                trailing: trailing,
               );
             },
           ),

@@ -1239,5 +1239,15 @@
   "remoteRun": "Auf Remote-Host ausführen",
   "remoteResult": "Ergebnis",
   "remoteSave": "Speichern",
-  "remoteCancel": "Abbrechen"
+  "remoteCancel": "Abbrechen",
+  "syspkgRefreshMetadata": "Quellen aktualisieren",
+  "syspkgRefreshConfirmTitle": "{manager} aktualisieren",
+  "syspkgRefreshSuccess": "Metadaten für {manager} wurden aktualisiert.",
+  "syspkgRefreshSuccessElevated": "Metadaten für {manager} wurden mit Autorisierung über {method} aktualisiert.",
+  "syspkgRefreshFailed": "Aktualisierung der Metadaten für {manager} fehlgeschlagen.",
+  "syspkgScopeInstalled": "Installiert",
+  "syspkgScopeAll": "Alle verfügbaren",
+  "syspkgSearchAll": "Alle verfügbaren Pakete durchsuchen",
+  "syspkgSearchAllPrompt": "Geben Sie ein Stichwort ein, um alle verfügbaren Pakete zu durchsuchen.",
+  "syspkgInstalledBadge": "Installiert"
 }

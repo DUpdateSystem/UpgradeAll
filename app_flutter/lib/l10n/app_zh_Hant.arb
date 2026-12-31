@@ -1239,5 +1239,15 @@
   "remoteRun": "在遠端主機上執行",
   "remoteResult": "結果",
   "remoteSave": "儲存",
-  "remoteCancel": "取消"
+  "remoteCancel": "取消",
+  "syspkgRefreshMetadata": "重新整理來源",
+  "syspkgRefreshConfirmTitle": "重新整理 {manager}",
+  "syspkgRefreshSuccess": "已重新整理 {manager} 的套件來源。",
+  "syspkgRefreshSuccessElevated": "已透過 {method} 授權重新整理 {manager} 的套件來源。",
+  "syspkgRefreshFailed": "重新整理 {manager} 的套件來源失敗。",
+  "syspkgScopeInstalled": "已安裝",
+  "syspkgScopeAll": "全部可用",
+  "syspkgSearchAll": "搜尋所有可用套件",
+  "syspkgSearchAllPrompt": "輸入關鍵字以搜尋所有可用套件。",
+  "syspkgInstalledBadge": "已安裝"
 }

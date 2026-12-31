@@ -4545,4 +4545,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get remoteCancel => 'Cancel';
+
+  @override
+  String get syspkgRefreshMetadata => 'Sync metadata';
+
+  @override
+  String syspkgRefreshConfirmTitle(String manager) {
+    return 'Sync $manager';
+  }
+
+  @override
+  String syspkgRefreshSuccess(String manager) {
+    return 'Synced metadata for $manager.';
+  }
+
+  @override
+  String syspkgRefreshSuccessElevated(String manager, String method) {
+    return 'Synced metadata for $manager with authorization through $method.';
+  }
+
+  @override
+  String syspkgRefreshFailed(String manager) {
+    return 'Failed to sync metadata for $manager.';
+  }
+
+  @override
+  String get syspkgScopeInstalled => 'Installed';
+
+  @override
+  String get syspkgScopeAll => 'All available';
+
+  @override
+  String get syspkgSearchAll => 'Search all available packages';
+
+  @override
+  String get syspkgSearchAllPrompt =>
+      'Enter a keyword to search all available packages.';
+
+  @override
+  String get syspkgInstalledBadge => 'Installed';
 }

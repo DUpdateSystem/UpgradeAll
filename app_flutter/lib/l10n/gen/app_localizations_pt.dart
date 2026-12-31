@@ -4605,6 +4605,45 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get remoteCancel => 'Cancelar';
+
+  @override
+  String get syspkgRefreshMetadata => 'Sincronizar fontes';
+
+  @override
+  String syspkgRefreshConfirmTitle(String manager) {
+    return 'Sincronizar $manager';
+  }
+
+  @override
+  String syspkgRefreshSuccess(String manager) {
+    return 'Metadados de $manager sincronizados.';
+  }
+
+  @override
+  String syspkgRefreshSuccessElevated(String manager, String method) {
+    return 'Metadados de $manager sincronizados com autorização através de $method.';
+  }
+
+  @override
+  String syspkgRefreshFailed(String manager) {
+    return 'Falha ao sincronizar metadados de $manager.';
+  }
+
+  @override
+  String get syspkgScopeInstalled => 'Instalados';
+
+  @override
+  String get syspkgScopeAll => 'Todos disponíveis';
+
+  @override
+  String get syspkgSearchAll => 'Pesquisar todos os pacotes disponíveis';
+
+  @override
+  String get syspkgSearchAllPrompt =>
+      'Introduza uma palavra-chave para pesquisar todos os pacotes disponíveis.';
+
+  @override
+  String get syspkgInstalledBadge => 'Instalado';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -9195,4 +9234,43 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get remoteCancel => 'Cancelar';
+
+  @override
+  String get syspkgRefreshMetadata => 'Atualizar fontes';
+
+  @override
+  String syspkgRefreshConfirmTitle(String manager) {
+    return 'Atualizar $manager';
+  }
+
+  @override
+  String syspkgRefreshSuccess(String manager) {
+    return 'Metadados de $manager atualizados.';
+  }
+
+  @override
+  String syspkgRefreshSuccessElevated(String manager, String method) {
+    return 'Metadados de $manager atualizados com autorização via $method.';
+  }
+
+  @override
+  String syspkgRefreshFailed(String manager) {
+    return 'Falha ao atualizar metadados de $manager.';
+  }
+
+  @override
+  String get syspkgScopeInstalled => 'Instalados';
+
+  @override
+  String get syspkgScopeAll => 'Todos disponíveis';
+
+  @override
+  String get syspkgSearchAll => 'Buscar todos os pacotes disponíveis';
+
+  @override
+  String get syspkgSearchAllPrompt =>
+      'Digite uma palavra-chave para buscar todos os pacotes disponíveis.';
+
+  @override
+  String get syspkgInstalledBadge => 'Instalado';
 }

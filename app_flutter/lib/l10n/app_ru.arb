@@ -1239,5 +1239,15 @@
   "remoteRun": "Выполнить на удалённом хосте",
   "remoteResult": "Результат",
   "remoteSave": "Сохранить",
-  "remoteCancel": "Отмена"
+  "remoteCancel": "Отмена",
+  "syspkgRefreshMetadata": "Обновить индексы",
+  "syspkgRefreshConfirmTitle": "Обновить {manager}",
+  "syspkgRefreshSuccess": "Метаданные для {manager} обновлены.",
+  "syspkgRefreshSuccessElevated": "Метаданные для {manager} обновлены с правами через {method}.",
+  "syspkgRefreshFailed": "Не удалось обновить метаданные для {manager}.",
+  "syspkgScopeInstalled": "Установленные",
+  "syspkgScopeAll": "Все доступные",
+  "syspkgSearchAll": "Поиск среди всех доступных пакетов",
+  "syspkgSearchAllPrompt": "Введите ключевое слово для поиска среди всех доступных пакетов.",
+  "syspkgInstalledBadge": "Установлено"
 }

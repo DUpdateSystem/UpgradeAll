@@ -4613,4 +4613,43 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get remoteCancel => 'ரத்து';
+
+  @override
+  String get syspkgRefreshMetadata => 'மூலங்களைப் புதுப்பி';
+
+  @override
+  String syspkgRefreshConfirmTitle(String manager) {
+    return '$manager புதுப்பி';
+  }
+
+  @override
+  String syspkgRefreshSuccess(String manager) {
+    return '$manager மெட்டாடேட்டா புதுப்பிக்கப்பட்டது.';
+  }
+
+  @override
+  String syspkgRefreshSuccessElevated(String manager, String method) {
+    return '$method அனுமதியுடன் $manager மெட்டாடேட்டா புதுப்பிக்கப்பட்டது.';
+  }
+
+  @override
+  String syspkgRefreshFailed(String manager) {
+    return '$manager மெட்டாடேட்டா புதுப்பிப்பு தோல்வியடைந்தது.';
+  }
+
+  @override
+  String get syspkgScopeInstalled => 'நிறுவப்பட்டவை';
+
+  @override
+  String get syspkgScopeAll => 'அனைத்தும்';
+
+  @override
+  String get syspkgSearchAll => 'கிடைக்கும் அனைத்து தொகுப்புகளையும் தேடு';
+
+  @override
+  String get syspkgSearchAllPrompt =>
+      'கிடைக்கும் அனைத்து தொகுப்புகளையும் தேட ஒரு சொல்லை உள்ளிடவும்.';
+
+  @override
+  String get syspkgInstalledBadge => 'நிறுவப்பட்டது';
 }

@@ -4136,6 +4136,44 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get remoteCancel => '取消';
+
+  @override
+  String get syspkgRefreshMetadata => '刷新源';
+
+  @override
+  String syspkgRefreshConfirmTitle(String manager) {
+    return '刷新 $manager';
+  }
+
+  @override
+  String syspkgRefreshSuccess(String manager) {
+    return '已刷新 $manager 的软件源。';
+  }
+
+  @override
+  String syspkgRefreshSuccessElevated(String manager, String method) {
+    return '已通过 $method 授权刷新 $manager 的软件源。';
+  }
+
+  @override
+  String syspkgRefreshFailed(String manager) {
+    return '刷新 $manager 的软件源失败。';
+  }
+
+  @override
+  String get syspkgScopeInstalled => '已安装';
+
+  @override
+  String get syspkgScopeAll => '全部可用';
+
+  @override
+  String get syspkgSearchAll => '搜索所有可用软件包';
+
+  @override
+  String get syspkgSearchAllPrompt => '输入关键词以搜索所有可用软件包。';
+
+  @override
+  String get syspkgInstalledBadge => '已安装';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -8449,4 +8487,42 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get remoteCancel => '取消';
+
+  @override
+  String get syspkgRefreshMetadata => '重新整理來源';
+
+  @override
+  String syspkgRefreshConfirmTitle(String manager) {
+    return '重新整理 $manager';
+  }
+
+  @override
+  String syspkgRefreshSuccess(String manager) {
+    return '已重新整理 $manager 的套件來源。';
+  }
+
+  @override
+  String syspkgRefreshSuccessElevated(String manager, String method) {
+    return '已透過 $method 授權重新整理 $manager 的套件來源。';
+  }
+
+  @override
+  String syspkgRefreshFailed(String manager) {
+    return '重新整理 $manager 的套件來源失敗。';
+  }
+
+  @override
+  String get syspkgScopeInstalled => '已安裝';
+
+  @override
+  String get syspkgScopeAll => '全部可用';
+
+  @override
+  String get syspkgSearchAll => '搜尋所有可用套件';
+
+  @override
+  String get syspkgSearchAllPrompt => '輸入關鍵字以搜尋所有可用套件。';
+
+  @override
+  String get syspkgInstalledBadge => '已安裝';
 }

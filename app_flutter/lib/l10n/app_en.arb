@@ -2529,5 +2529,46 @@
   "remoteRun": "Run on remote host",
   "remoteResult": "Result",
   "remoteSave": "Save",
-  "remoteCancel": "Cancel"
+  "remoteCancel": "Cancel",
+  "syspkgRefreshMetadata": "Sync metadata",
+  "syspkgRefreshConfirmTitle": "Sync {manager}",
+  "@syspkgRefreshConfirmTitle": {
+    "placeholders": {
+      "manager": {
+        "type": "String"
+      }
+    }
+  },
+  "syspkgRefreshSuccess": "Synced metadata for {manager}.",
+  "@syspkgRefreshSuccess": {
+    "placeholders": {
+      "manager": {
+        "type": "String"
+      }
+    }
+  },
+  "syspkgRefreshSuccessElevated": "Synced metadata for {manager} with authorization through {method}.",
+  "@syspkgRefreshSuccessElevated": {
+    "placeholders": {
+      "manager": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "syspkgRefreshFailed": "Failed to sync metadata for {manager}.",
+  "@syspkgRefreshFailed": {
+    "placeholders": {
+      "manager": {
+        "type": "String"
+      }
+    }
+  },
+  "syspkgScopeInstalled": "Installed",
+  "syspkgScopeAll": "All available",
+  "syspkgSearchAll": "Search all available packages",
+  "syspkgSearchAllPrompt": "Enter a keyword to search all available packages.",
+  "syspkgInstalledBadge": "Installed"
 }

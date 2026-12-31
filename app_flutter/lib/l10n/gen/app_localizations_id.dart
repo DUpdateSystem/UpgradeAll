@@ -4573,4 +4573,43 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get remoteCancel => 'Batal';
+
+  @override
+  String get syspkgRefreshMetadata => 'Segarkan sumber';
+
+  @override
+  String syspkgRefreshConfirmTitle(String manager) {
+    return 'Segarkan $manager';
+  }
+
+  @override
+  String syspkgRefreshSuccess(String manager) {
+    return 'Metadata untuk $manager telah disegarkan.';
+  }
+
+  @override
+  String syspkgRefreshSuccessElevated(String manager, String method) {
+    return 'Metadata untuk $manager telah disegarkan dengan otorisasi melalui $method.';
+  }
+
+  @override
+  String syspkgRefreshFailed(String manager) {
+    return 'Gagal menyegarkan metadata untuk $manager.';
+  }
+
+  @override
+  String get syspkgScopeInstalled => 'Terpasang';
+
+  @override
+  String get syspkgScopeAll => 'Semua tersedia';
+
+  @override
+  String get syspkgSearchAll => 'Cari semua paket yang tersedia';
+
+  @override
+  String get syspkgSearchAllPrompt =>
+      'Masukkan kata kunci untuk mencari semua paket yang tersedia.';
+
+  @override
+  String get syspkgInstalledBadge => 'Terpasang';
 }

@@ -1239,5 +1239,15 @@
   "remoteRun": "Uzak makinede çalıştır",
   "remoteResult": "Sonuç",
   "remoteSave": "Kaydet",
-  "remoteCancel": "İptal"
+  "remoteCancel": "İptal",
+  "syspkgRefreshMetadata": "Kaynakları yenile",
+  "syspkgRefreshConfirmTitle": "{manager} yenile",
+  "syspkgRefreshSuccess": "{manager} meta verileri yenilendi.",
+  "syspkgRefreshSuccessElevated": "{manager} meta verileri {method} yetkilendirmesiyle yenilendi.",
+  "syspkgRefreshFailed": "{manager} meta verileri yenilenemedi.",
+  "syspkgScopeInstalled": "Yüklü",
+  "syspkgScopeAll": "Tüm paketler",
+  "syspkgSearchAll": "Kullanılabilir tüm paketlerde ara",
+  "syspkgSearchAllPrompt": "Kullanılabilir tüm paketlerde aramak için bir anahtar sözcük girin.",
+  "syspkgInstalledBadge": "Yüklü"
 }
