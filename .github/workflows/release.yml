@@ -418,12 +418,30 @@ jobs:
           if ($actual -ne $expected) {
             throw "SHA-256 mismatch for ${exe}: expected $expected, got $actual"
           }
-          $installDir = Join-Path $env:RUNNER_TEMP "upa-win-install-$arch"
+          # Per-user install into the default location, without /DIR.
+          $installDir = Join-Path $env:LOCALAPPDATA 'Programs\UpgradeAll'
           if (Test-Path $installDir) { Remove-Item -Recurse -Force $installDir }
-          $proc = Start-Process -Wait -PassThru -FilePath $exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=$installDir"
+          $uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{8E9A74B0-2D6F-4D5A-9C3E-7A4B1F2E6D8C}_is1'
+          $machineKey = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{8E9A74B0-2D6F-4D5A-9C3E-7A4B1F2E6D8C}_is1'
+          $startMenuShortcut = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\UpgradeAll.lnk'
+          $proc = Start-Process -Wait -PassThru -FilePath $exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/CURRENTUSER', '/NORESTART'
           if ($proc.ExitCode -ne 0) {
             throw "Silent install failed with exit code $($proc.ExitCode)"
           }
+          if (-not (Test-Path $uninstallKey)) {
+            throw "Per-user uninstall entry missing under HKCU"
+          }
+          if (Test-Path $machineKey) {
+            throw "Installer wrote a machine-wide uninstall entry under HKLM"
+          }
+          $registered = (Get-ItemProperty -Path $uninstallKey).InstallLocation
+          if (-not $registered -or ((Resolve-Path $registered).Path.TrimEnd('\') -ne (Resolve-Path $installDir).Path.TrimEnd('\'))) {
+            throw "InstallLocation '$registered' is not the per-user folder $installDir"
+          }
+          if (-not (Test-Path $startMenuShortcut)) {
+            throw "Start Menu shortcut missing at $startMenuShortcut"
+          }
+          Write-Host "Installed per-user to $installDir"
           $installedExe = Join-Path $installDir 'upgradeall.exe'
           $installedDll = Join-Path $installDir 'api_proxy.dll'
           if (-not (Test-Path $installedExe) -or -not (Test-Path $installedDll)) {
@@ -437,6 +455,28 @@ jobs:
           } finally {
             Pop-Location
           }
+          # User data must survive a default uninstall.
+          $userData = Join-Path $env:APPDATA 'net.xzos.upgradeall'
+          New-Item -ItemType Directory -Path $userData -Force | Out-Null
+          Set-Content -Path (Join-Path $userData 'smoke-keep.txt') -Value 'keep'
+          $uninstaller = Join-Path $installDir 'unins000.exe'
+          if (-not (Test-Path $uninstaller)) { throw "Uninstaller missing at $uninstaller" }
+          $uproc = Start-Process -Wait -PassThru -FilePath $uninstaller -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
+          if ($uproc.ExitCode -ne 0) {
+            throw "Silent uninstall failed with exit code $($uproc.ExitCode)"
+          }
+          # The uninstaller removes itself asynchronously; wait for it.
+          for ($i = 0; $i -lt 60 -and ((Test-Path $uninstallKey) -or (Test-Path (Join-Path $installDir 'upgradeall.exe'))); $i++) {
+            Start-Sleep -Seconds 1
+          }
+          foreach ($gone in @((Join-Path $installDir 'upgradeall.exe'), (Join-Path $installDir 'api_proxy.dll'), $startMenuShortcut, $uninstallKey)) {
+            if (Test-Path $gone) { throw "Still present after uninstall: $gone" }
+          }
+          if (-not (Test-Path (Join-Path $userData 'smoke-keep.txt'))) {
+            throw "Uninstall removed user data without /DELETEUSERDATA=1"
+          }
+          Remove-Item -Recurse -Force $userData
+          Write-Host "Uninstalled per-user; user data kept"
       - uses: actions/upload-artifact@v7
         with:
           name: UpgradeAll-windows-${{ matrix.arch }}

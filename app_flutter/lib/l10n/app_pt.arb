@@ -1239,5 +1239,36 @@
   "remoteRun": "Executar no anfitrião remoto",
   "remoteResult": "Resultado",
   "remoteSave": "Guardar",
-  "remoteCancel": "Cancelar"
+  "remoteCancel": "Cancelar",
+  "uninstallSelf": "Desinstalar o UpgradeAll",
+  "uninstallSelfSubtitle": "Remove o UpgradeAll deste dispositivo",
+  "uninstallSelfTitle": "Desinstalar o UpgradeAll?",
+  "uninstallSelfBody": "O UpgradeAll será removido, juntamente com os seus atalhos do menu Iniciar e do ambiente de trabalho. Os seus dados são mantidos, a menos que opte por eliminá-los.",
+  "uninstallSelfDeleteData": "Eliminar também os meus dados",
+  "uninstallSelfKeepDataHint": "Definições, aplicações monitorizadas e ficheiros transferidos",
+  "uninstallSelfAction": "Desinstalar",
+  "uninstallSelfFailed": "Não foi possível desinstalar o UpgradeAll: {error}",
+  "windowsInstallTitle": "Instalar o UpgradeAll?",
+  "windowsInstallBody": "Está a executar o UpgradeAll fora do local onde foi instalado. Instalá-lo para a sua conta de utilizador? Será instalado na sua pasta de programas pessoal e adicionado ao menu Iniciar, e depois poderá atualizar-se sozinho. Não são necessários direitos de administrador.",
+  "windowsInstallAction": "Instalar",
+  "windowsInstallNotNow": "Agora não",
+  "windowsInstallDontAskAgain": "Não perguntar novamente",
+  "windowsInstalling": "A transferir o instalador do UpgradeAll…",
+  "windowsInstallFailed": "Não foi possível instalar o UpgradeAll: {error}",
+  "windowsUpdatingRestart": "O UpgradeAll vai fechar e instalar a atualização. Voltará a abrir quando a atualização terminar.",
+  "windowsUpdateVerificationFailed": "A atualização do UpgradeAll transferida falhou a verificação e não foi instalada.",
+  "@uninstallSelfFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@windowsInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

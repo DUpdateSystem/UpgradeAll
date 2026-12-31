@@ -4596,4 +4596,65 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get remoteCancel => 'Abbrechen';
+
+  @override
+  String get uninstallSelf => 'UpgradeAll deinstallieren';
+
+  @override
+  String get uninstallSelfSubtitle => 'Entfernt UpgradeAll von diesem Gerät';
+
+  @override
+  String get uninstallSelfTitle => 'UpgradeAll deinstallieren?';
+
+  @override
+  String get uninstallSelfBody =>
+      'UpgradeAll wird zusammen mit den Startmenü- und Desktop-Verknüpfungen entfernt. Ihre Daten bleiben erhalten, sofern Sie sie nicht löschen lassen.';
+
+  @override
+  String get uninstallSelfDeleteData => 'Auch meine Daten löschen';
+
+  @override
+  String get uninstallSelfKeepDataHint =>
+      'Einstellungen, beobachtete Apps und heruntergeladene Dateien';
+
+  @override
+  String get uninstallSelfAction => 'Deinstallieren';
+
+  @override
+  String uninstallSelfFailed(String error) {
+    return 'UpgradeAll konnte nicht deinstalliert werden: $error';
+  }
+
+  @override
+  String get windowsInstallTitle => 'UpgradeAll installieren?';
+
+  @override
+  String get windowsInstallBody =>
+      'UpgradeAll läuft außerhalb des Installationsorts. Für Ihr Benutzerkonto installieren? Es wird in Ihrem persönlichen Programmordner installiert, zum Startmenü hinzugefügt und kann sich dann selbst aktualisieren. Administratorrechte sind nicht erforderlich.';
+
+  @override
+  String get windowsInstallAction => 'Installieren';
+
+  @override
+  String get windowsInstallNotNow => 'Jetzt nicht';
+
+  @override
+  String get windowsInstallDontAskAgain => 'Nicht mehr fragen';
+
+  @override
+  String get windowsInstalling =>
+      'Das UpgradeAll-Installationsprogramm wird heruntergeladen …';
+
+  @override
+  String windowsInstallFailed(String error) {
+    return 'UpgradeAll konnte nicht installiert werden: $error';
+  }
+
+  @override
+  String get windowsUpdatingRestart =>
+      'UpgradeAll wird jetzt geschlossen und das Update installiert. Danach wird es wieder geöffnet.';
+
+  @override
+  String get windowsUpdateVerificationFailed =>
+      'Das heruntergeladene UpgradeAll-Update hat die Überprüfung nicht bestanden und wurde nicht installiert.';
 }

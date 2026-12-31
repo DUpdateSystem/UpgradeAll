@@ -4521,4 +4521,64 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get remoteCancel => 'ยกเลิก';
+
+  @override
+  String get uninstallSelf => 'ถอนการติดตั้ง UpgradeAll';
+
+  @override
+  String get uninstallSelfSubtitle => 'ลบ UpgradeAll ออกจากอุปกรณ์นี้';
+
+  @override
+  String get uninstallSelfTitle => 'ถอนการติดตั้ง UpgradeAll หรือไม่';
+
+  @override
+  String get uninstallSelfBody =>
+      'UpgradeAll จะถูกลบออก พร้อมกับทางลัดในเมนูเริ่มและบนเดสก์ท็อป ข้อมูลของคุณจะยังอยู่ เว้นแต่คุณเลือกที่จะลบ';
+
+  @override
+  String get uninstallSelfDeleteData => 'ลบข้อมูลของฉันด้วย';
+
+  @override
+  String get uninstallSelfKeepDataHint =>
+      'การตั้งค่า แอปที่ติดตาม และไฟล์ที่ดาวน์โหลด';
+
+  @override
+  String get uninstallSelfAction => 'ถอนการติดตั้ง';
+
+  @override
+  String uninstallSelfFailed(String error) {
+    return 'ถอนการติดตั้ง UpgradeAll ไม่สำเร็จ: $error';
+  }
+
+  @override
+  String get windowsInstallTitle => 'ติดตั้ง UpgradeAll หรือไม่';
+
+  @override
+  String get windowsInstallBody =>
+      'คุณกำลังเรียกใช้ UpgradeAll จากนอกตำแหน่งที่ติดตั้งไว้ ต้องการติดตั้งสำหรับบัญชีผู้ใช้ของคุณหรือไม่ แอปจะถูกติดตั้งในโฟลเดอร์โปรแกรมส่วนตัวของคุณและเพิ่มลงในเมนูเริ่ม จากนั้นจะอัปเดตตัวเองได้ โดยไม่ต้องใช้สิทธิ์ผู้ดูแลระบบ';
+
+  @override
+  String get windowsInstallAction => 'ติดตั้ง';
+
+  @override
+  String get windowsInstallNotNow => 'ไม่ใช่ตอนนี้';
+
+  @override
+  String get windowsInstallDontAskAgain => 'ไม่ต้องถามอีก';
+
+  @override
+  String get windowsInstalling => 'กำลังดาวน์โหลดตัวติดตั้ง UpgradeAll…';
+
+  @override
+  String windowsInstallFailed(String error) {
+    return 'ติดตั้ง UpgradeAll ไม่สำเร็จ: $error';
+  }
+
+  @override
+  String get windowsUpdatingRestart =>
+      'UpgradeAll จะปิดและติดตั้งการอัปเดต จากนั้นจะเปิดอีกครั้งเมื่ออัปเดตเสร็จ';
+
+  @override
+  String get windowsUpdateVerificationFailed =>
+      'การอัปเดต UpgradeAll ที่ดาวน์โหลดไม่ผ่านการตรวจสอบ จึงไม่ได้ติดตั้ง';
 }

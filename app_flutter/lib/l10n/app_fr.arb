@@ -1239,5 +1239,36 @@
   "remoteRun": "Exécuter sur l'hôte distant",
   "remoteResult": "Résultat",
   "remoteSave": "Enregistrer",
-  "remoteCancel": "Annuler"
+  "remoteCancel": "Annuler",
+  "uninstallSelf": "Désinstaller UpgradeAll",
+  "uninstallSelfSubtitle": "Supprime UpgradeAll de cet appareil",
+  "uninstallSelfTitle": "Désinstaller UpgradeAll ?",
+  "uninstallSelfBody": "UpgradeAll sera supprimé, ainsi que ses raccourcis du menu Démarrer et du Bureau. Vos données sont conservées, sauf si vous choisissez de les supprimer.",
+  "uninstallSelfDeleteData": "Supprimer aussi mes données",
+  "uninstallSelfKeepDataHint": "Paramètres, applications suivies et fichiers téléchargés",
+  "uninstallSelfAction": "Désinstaller",
+  "uninstallSelfFailed": "Impossible de désinstaller UpgradeAll : {error}",
+  "windowsInstallTitle": "Installer UpgradeAll ?",
+  "windowsInstallBody": "Vous exécutez UpgradeAll en dehors de son emplacement d'installation. L'installer pour votre compte d'utilisateur ? Il sera installé dans votre dossier de programmes personnel et ajouté au menu Démarrer, et pourra ensuite se mettre à jour tout seul. Aucun droit d'administrateur n'est nécessaire.",
+  "windowsInstallAction": "Installer",
+  "windowsInstallNotNow": "Pas maintenant",
+  "windowsInstallDontAskAgain": "Ne plus demander",
+  "windowsInstalling": "Téléchargement du programme d'installation d'UpgradeAll…",
+  "windowsInstallFailed": "Impossible d'installer UpgradeAll : {error}",
+  "windowsUpdatingRestart": "UpgradeAll va se fermer et installer la mise à jour. Il se rouvrira une fois la mise à jour terminée.",
+  "windowsUpdateVerificationFailed": "La mise à jour d'UpgradeAll téléchargée a échoué à la vérification et n'a pas été installée.",
+  "@uninstallSelfFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@windowsInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

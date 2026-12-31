@@ -4654,4 +4654,64 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get remoteCancel => 'Отмена';
+
+  @override
+  String get uninstallSelf => 'Удалить UpgradeAll';
+
+  @override
+  String get uninstallSelfSubtitle => 'Удаляет UpgradeAll с этого устройства';
+
+  @override
+  String get uninstallSelfTitle => 'Удалить UpgradeAll?';
+
+  @override
+  String get uninstallSelfBody =>
+      'UpgradeAll будет удалён вместе с ярлыками в меню «Пуск» и на рабочем столе. Ваши данные сохранятся, если вы не решите их удалить.';
+
+  @override
+  String get uninstallSelfDeleteData => 'Также удалить мои данные';
+
+  @override
+  String get uninstallSelfKeepDataHint =>
+      'Настройки, отслеживаемые приложения и скачанные файлы';
+
+  @override
+  String get uninstallSelfAction => 'Удалить';
+
+  @override
+  String uninstallSelfFailed(String error) {
+    return 'Не удалось удалить UpgradeAll: $error';
+  }
+
+  @override
+  String get windowsInstallTitle => 'Установить UpgradeAll?';
+
+  @override
+  String get windowsInstallBody =>
+      'UpgradeAll запущен не из папки, в которую он был установлен. Установить его для вашей учётной записи? Он будет установлен в вашу личную папку программ и добавлен в меню «Пуск», после чего сможет обновляться сам. Права администратора не нужны.';
+
+  @override
+  String get windowsInstallAction => 'Установить';
+
+  @override
+  String get windowsInstallNotNow => 'Не сейчас';
+
+  @override
+  String get windowsInstallDontAskAgain => 'Больше не спрашивать';
+
+  @override
+  String get windowsInstalling => 'Скачивание установщика UpgradeAll…';
+
+  @override
+  String windowsInstallFailed(String error) {
+    return 'Не удалось установить UpgradeAll: $error';
+  }
+
+  @override
+  String get windowsUpdatingRestart =>
+      'UpgradeAll сейчас закроется и установит обновление. После завершения обновления он откроется снова.';
+
+  @override
+  String get windowsUpdateVerificationFailed =>
+      'Скачанное обновление UpgradeAll не прошло проверку и не было установлено.';
 }

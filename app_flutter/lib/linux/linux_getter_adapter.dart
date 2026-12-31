@@ -11,6 +11,8 @@ import '../app/app_settings.dart';
 import '../getter_adapter.dart';
 import '../native_getter_adapter.dart';
 import '../shared/abi_mismatch.dart';
+import '../windows/windows_self.dart';
+import '../windows/windows_self_tracking.dart';
 
 const _appId = 'net.xzos.upgradeall';
 typedef _Call =
@@ -59,6 +61,38 @@ class LinuxGetterAdapter extends NativeGetterAdapter {
 
   final String _directory;
   final String _libraryPath;
+  bool _windowsSelfTrackingReady = false;
+
+  /// On Windows, keeps UpgradeAll itself tracked as a built-in app bound to
+  /// the GitHub release installer for this architecture, and reports the
+  /// build version as its installed version.
+  @override
+  Future<GetterSnapshot> loadSnapshot() async {
+    final selfTrack = Platform.isWindows;
+    if (selfTrack && !_windowsSelfTrackingReady) {
+      try {
+        // Make sure getter has created its data directory first.
+        await super.loadSnapshot();
+        await ensureWindowsSelfTrackingPackage(
+          getterDirectory: _directory,
+          rpc: this,
+          arch: windowsArchName(),
+        );
+        _windowsSelfTrackingReady = true;
+      } catch (_) {
+        // Self-tracking is best effort; the rest of the library still loads.
+      }
+    }
+    final snapshot = await super.loadSnapshot();
+    if (!selfTrack) return snapshot;
+    final version = await readWindowsBuildVersion();
+    if (version == null) return snapshot;
+    return applyWindowsSelfTrackingToSnapshot(
+      snapshot,
+      getter: this,
+      version: version,
+    );
+  }
   late final _library = DynamicLibrary.open(_libraryPath);
   late final _call = _library.lookup<NativeFunction<_Call>>('upa_call').address;
   late final _free = _library.lookup<NativeFunction<_Free>>('upa_free').address;

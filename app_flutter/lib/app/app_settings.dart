@@ -21,6 +21,9 @@ class AppSettings extends ChangeNotifier {
   /// User-dragged Library list pane width; null uses the default.
   double? libraryListWidth;
 
+  /// Windows: the user chose "Don't ask again" on the install prompt.
+  bool windowsInstallPromptDismissed = false;
+
   Future<Map<String, Object?>?> readAppearance() =>
       _channel.invokeMapMethod<String, Object?>('read');
 
@@ -47,6 +50,8 @@ class AppSettings extends ChangeNotifier {
     localeOverride = parseLocalePreference(values['locale']);
     sidebarWidth = _paneWidth(values['sidebarWidth']);
     libraryListWidth = _paneWidth(values['libraryListWidth']);
+    windowsInstallPromptDismissed =
+        values['windowsInstallPromptDismissed'] == true;
     _restored = true;
     if (hasListeners) notifyListeners();
   }
@@ -89,6 +94,13 @@ class AppSettings extends ChangeNotifier {
       // Keep the in-memory selection if Android storage is unavailable.
       return;
     }
+  }
+
+  void dismissWindowsInstallPrompt() {
+    if (windowsInstallPromptDismissed) return;
+    windowsInstallPromptDismissed = true;
+    unawaited(_save('windowsInstallPromptDismissed', true));
+    notifyListeners();
   }
 
   void setThemeMode(ThemeMode mode) {

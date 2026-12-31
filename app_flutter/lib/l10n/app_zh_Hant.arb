@@ -1239,5 +1239,36 @@
   "remoteRun": "在遠端主機上執行",
   "remoteResult": "結果",
   "remoteSave": "儲存",
-  "remoteCancel": "取消"
+  "remoteCancel": "取消",
+  "uninstallSelf": "解除安裝 UpgradeAll",
+  "uninstallSelfSubtitle": "從這部裝置移除 UpgradeAll",
+  "uninstallSelfTitle": "要解除安裝 UpgradeAll 嗎？",
+  "uninstallSelfBody": "UpgradeAll 及其開始功能表和桌面捷徑將被移除。除非你選擇刪除，否則你的資料會保留。",
+  "uninstallSelfDeleteData": "同時刪除我的資料",
+  "uninstallSelfKeepDataHint": "包括設定、追蹤的應用程式和已下載的檔案",
+  "uninstallSelfAction": "解除安裝",
+  "uninstallSelfFailed": "無法解除安裝 UpgradeAll：{error}",
+  "windowsInstallTitle": "要安裝 UpgradeAll 嗎？",
+  "windowsInstallBody": "你正在從安裝位置以外的地方執行 UpgradeAll。要為目前的使用者安裝它嗎？它會安裝到你的個人程式資料夾並加入開始功能表，之後還能自行更新。不需要系統管理員權限。",
+  "windowsInstallAction": "安裝",
+  "windowsInstallNotNow": "暫時不要",
+  "windowsInstallDontAskAgain": "不要再詢問",
+  "windowsInstalling": "正在下載 UpgradeAll 安裝程式…",
+  "windowsInstallFailed": "無法安裝 UpgradeAll：{error}",
+  "windowsUpdatingRestart": "UpgradeAll 即將關閉並安裝更新，更新完成後會重新開啟。",
+  "windowsUpdateVerificationFailed": "下載的 UpgradeAll 更新未通過驗證，因此沒有安裝。",
+  "@uninstallSelfFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@windowsInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }
