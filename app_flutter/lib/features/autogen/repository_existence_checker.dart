@@ -69,6 +69,60 @@ class RepositoryExistenceChecker {
     if (forge == AutogenForge.codeberg) {
       return Uri.https('codeberg.org', '/api/v1/repos/$owner/$repository');
     }
+    switch (forge) {
+      case AutogenForge.gitee:
+        return Uri(
+          scheme: 'https',
+          host: 'gitee.com',
+          pathSegments: ['api', 'v5', 'repos', owner, repository],
+        );
+      case AutogenForge.bitbucket:
+        return Uri(
+          scheme: 'https',
+          host: 'api.bitbucket.org',
+          pathSegments: ['2.0', 'repositories', owner, repository],
+        );
+      case AutogenForge.azureDevops:
+        if ((gitlabHost ?? '').trim().isNotEmpty) {
+          final host = gitlabHost!.trim();
+          return Uri(scheme: 'https', host: host, pathSegments: [owner]);
+        }
+        return Uri(
+          scheme: 'https',
+          host: 'dev.azure.com',
+          pathSegments: [owner],
+        );
+      case AutogenForge.sourceforge:
+        return Uri(
+          scheme: 'https',
+          host: 'sourceforge.net',
+          pathSegments: ['projects', repository],
+        );
+      case AutogenForge.savannah:
+        return Uri(
+          scheme: 'https',
+          host: owner == 'nongnu' ? 'savannah.nongnu.org' : 'savannah.gnu.org',
+          pathSegments: ['projects', repository],
+        );
+      case AutogenForge.launchpad:
+        return Uri(
+          scheme: 'https',
+          host: 'launchpad.net',
+          pathSegments: [repository],
+        );
+      case AutogenForge.ourproject:
+        return Uri(
+          scheme: 'https',
+          host: 'ourproject.org',
+          pathSegments: ['projects', repository],
+        );
+      case AutogenForge.github:
+      case AutogenForge.gitlab:
+      case AutogenForge.codeberg:
+      case AutogenForge.gitea:
+      case AutogenForge.git:
+        break;
+    }
     if (forge == AutogenForge.gitea) {
       var host = (gitlabHost == null || gitlabHost.trim().isEmpty)
           ? 'codeberg.org'
@@ -90,6 +144,7 @@ class RepositoryExistenceChecker {
     required String owner,
     required String repository,
     String? gitlabHost,
+    String? project,
   }) async {
     if (forge == AutogenForge.git) {
       return const RepositoryCheckResult(RepositoryCheckStatus.exists);
@@ -99,12 +154,38 @@ class RepositoryExistenceChecker {
     if (o.isEmpty || r.isEmpty) {
       return const RepositoryCheckResult(RepositoryCheckStatus.invalidInput);
     }
+    if (forge == AutogenForge.azureDevops &&
+        (project?.trim() ?? '').isNotEmpty &&
+        owner.trim().isNotEmpty &&
+        repository.trim().isNotEmpty) {
+      final host = (gitlabHost ?? '').trim();
+      return _checkUri(
+        forge,
+        Uri(
+          scheme: 'https',
+          host: host.isEmpty ? 'dev.azure.com' : host,
+          pathSegments: [
+            owner.trim(),
+            project!.trim(),
+            '_apis',
+            'git',
+            'repositories',
+            repository.trim(),
+          ],
+          queryParameters: {'api-version': '7.1'},
+        ),
+      );
+    }
     final uri = buildUri(
       forge: forge,
       owner: o,
       repository: r,
       gitlabHost: gitlabHost,
     );
+    return _checkUri(forge, uri);
+  }
+
+  Future<RepositoryCheckResult> _checkUri(AutogenForge forge, Uri uri) async {
     try {
       final response = await _transport(uri, <String, String>{
         'Accept': forge == AutogenForge.github

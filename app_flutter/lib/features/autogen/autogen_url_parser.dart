@@ -7,9 +7,24 @@
 /// as /releases are ignored) and extends them for Codeberg, Gitea/Forgejo,
 /// arbitrary Git remotes (.git, git://, ssh://, and SCP-style git@host:path),
 /// optional www., http, missing scheme, and GitLab nested groups.
+/// Additional forges: Gitee, Bitbucket, Azure DevOps & self-hosted Azure DevOps
+/// Server, SourceForge, GNU Savannah (gnu & nongnu), Launchpad, and Ourproject.org.
 library;
 
-enum AutogenForge { github, gitlab, codeberg, gitea, git }
+enum AutogenForge {
+  github,
+  gitlab,
+  codeberg,
+  gitea,
+  git,
+  gitee,
+  bitbucket,
+  azureDevops,
+  sourceforge,
+  savannah,
+  launchpad,
+  ourproject,
+}
 
 class AutogenUrlParseResult {
   const AutogenUrlParseResult({
@@ -18,6 +33,7 @@ class AutogenUrlParseResult {
     required this.repository,
     this.host,
     this.gitUrl,
+    this.project,
   });
 
   final AutogenForge forge;
@@ -27,12 +43,15 @@ class AutogenUrlParseResult {
   /// Custom host (for self-hosted GitLab / Gitea / Forgejo), null for default host.
   final String? host;
 
+  /// Optional Azure DevOps project segment (org/project/_git/repo).
+  final String? project;
+
   /// Original remote URL for arbitrary Git tag/zip repositories.
   final String? gitUrl;
 
   @override
   String toString() =>
-      'AutogenUrlParseResult(${forge.name}, $owner/$repository, host: $host, gitUrl: $gitUrl)';
+      'AutogenUrlParseResult(${forge.name}, $owner/$repository, host: $host, gitUrl: $gitUrl, project: $project)';
 }
 
 const Set<String> _githubHosts = <String>{'github.com', 'www.github.com'};
@@ -42,6 +61,24 @@ const Set<String> _knownGiteaForgejoHosts = <String>{
   'git.disroot.org',
   'gitea.com',
   'www.gitea.com',
+};
+
+const Set<String> _giteeHosts = <String>{'gitee.com', 'www.gitee.com'};
+const Set<String> _bitbucketHosts = <String>{
+  'bitbucket.org',
+  'www.bitbucket.org',
+};
+const Set<String> _sourceforgeHosts = <String>{
+  'sourceforge.net',
+  'www.sourceforge.net',
+};
+const Set<String> _launchpadHosts = <String>{
+  'launchpad.net',
+  'www.launchpad.net',
+};
+const Set<String> _ourprojectHosts = <String>{
+  'ourproject.org',
+  'www.ourproject.org',
 };
 
 const Set<String> _gitlabReservedFirstSegments = <String>{
@@ -92,7 +129,10 @@ AutogenUrlParseResult? parseAutogenUrl(String raw) {
   } else if (input.toLowerCase().startsWith('ssh://') ||
       input.toLowerCase().startsWith('git://')) {
     isExplicitSshOrGitScheme = true;
-    input = input.replaceFirst(RegExp(r'^(ssh|git)://', caseSensitive: false), 'https://');
+    input = input.replaceFirst(
+      RegExp(r'^(ssh|git)://', caseSensitive: false),
+      'https://',
+    );
   } else if (!RegExp(r'^[a-zA-Z][a-zA-Z0-9+.-]*://').hasMatch(input)) {
     input = 'https://$input';
   }
@@ -121,7 +161,9 @@ AutogenUrlParseResult? parseAutogenUrl(String raw) {
   }
 
   // SSH remote targeting GitHub still maps cleanly to GitHub when using git@github.com:owner/repo.git
-  if (_githubHosts.contains(host) && isExplicitSshOrGitScheme && !trimmed.toLowerCase().startsWith('git://')) {
+  if (_githubHosts.contains(host) &&
+      isExplicitSshOrGitScheme &&
+      !trimmed.toLowerCase().startsWith('git://')) {
     if (segments.length < 2) return null;
     final owner = segments[0];
     final repo = _stripGitSuffix(segments[1]);
@@ -143,6 +185,115 @@ AutogenUrlParseResult? parseAutogenUrl(String raw) {
       owner: owner,
       repository: repo,
     );
+  }
+
+  if (_giteeHosts.contains(host)) {
+    if (segments.length < 2) return null;
+    final owner = segments[0];
+    final repo = _stripGitSuffix(segments[1]);
+    if (!_validSegment(owner) || !_validSegment(repo)) return null;
+    return AutogenUrlParseResult(
+      forge: AutogenForge.gitee,
+      owner: owner,
+      repository: repo,
+    );
+  }
+
+  if (_bitbucketHosts.contains(host)) {
+    if (segments.length < 2) return null;
+    final owner = segments[0];
+    final repo = _stripGitSuffix(segments[1]);
+    if (!_validSegment(owner) || !_validSegment(repo)) return null;
+    return AutogenUrlParseResult(
+      forge: AutogenForge.bitbucket,
+      owner: owner,
+      repository: repo,
+    );
+  }
+
+  // Azure DevOps Services & self-hosted Azure DevOps Server:
+  //   https://dev.azure.com/{org}/{project}/_git/{repo}
+  //   https://{host}/{collection}/{project}/_git/{repo}
+  final gitMarker = segments.indexOf('_git');
+  if (gitMarker >= 2 && gitMarker + 1 < segments.length) {
+    final orgOrCollection = segments[gitMarker - 2];
+    final project = segments[gitMarker - 1];
+    final repo = _stripGitSuffix(segments[gitMarker + 1]);
+    if (_validSegment(orgOrCollection) &&
+        _validSegment(project) &&
+        _validSegment(repo)) {
+      final isCloud =
+          host == 'dev.azure.com' || host.endsWith('.visualstudio.com');
+      return AutogenUrlParseResult(
+        forge: AutogenForge.azureDevops,
+        owner: orgOrCollection,
+        project: project,
+        repository: repo,
+        host: isCloud ? null : host,
+      );
+    }
+  }
+
+  if (_sourceforgeHosts.contains(host)) {
+    if (segments.length >= 2 &&
+        (segments[0] == 'projects' || segments[0] == 'p')) {
+      final proj = segments[1];
+      if (_validSegment(proj)) {
+        return AutogenUrlParseResult(
+          forge: AutogenForge.sourceforge,
+          owner: proj,
+          repository: proj,
+        );
+      }
+    }
+    return null;
+  }
+
+  if (host == 'savannah.gnu.org' ||
+      host == 'savannah.nongnu.org' ||
+      host == 'download.savannah.gnu.org' ||
+      host == 'download.savannah.nongnu.org') {
+    final group = host.contains('nongnu') ? 'nongnu' : 'gnu';
+    if (segments.length >= 2 &&
+        (segments[0] == 'projects' || segments[0] == 'releases')) {
+      final proj = segments[1];
+      if (_validSegment(proj)) {
+        return AutogenUrlParseResult(
+          forge: AutogenForge.savannah,
+          owner: group,
+          repository: proj,
+        );
+      }
+    }
+    return null;
+  }
+
+  if (_launchpadHosts.contains(host)) {
+    if (segments.isNotEmpty &&
+        !segments[0].startsWith('~') &&
+        _validSegment(segments[0])) {
+      final proj = segments[0];
+      return AutogenUrlParseResult(
+        forge: AutogenForge.launchpad,
+        owner: proj,
+        repository: proj,
+      );
+    }
+    return null;
+  }
+
+  if (_ourprojectHosts.contains(host)) {
+    if (segments.length >= 2 && segments[0] == 'projects') {
+      final proj = segments[1];
+      if (_validSegment(proj)) {
+        return AutogenUrlParseResult(
+          forge: AutogenForge.ourproject,
+          owner: proj,
+          repository: proj,
+        );
+      }
+    }
+    return null;
   }
 
   if (_isGiteaOrForgejoHost(host)) {

@@ -25,6 +25,7 @@ class ForgeAutogenPage extends StatefulWidget {
     this.initialRepository = '',
     this.initialHost,
     this.initialGitUrl,
+    this.initialProject,
     this.platform = const MethodChannelAutogenPlatform(),
     this.checker,
   });
@@ -35,6 +36,7 @@ class ForgeAutogenPage extends StatefulWidget {
   final String initialRepository;
   final String? initialHost;
   final String? initialGitUrl;
+  final String? initialProject;
   final AutogenPlatform platform;
   final RepositoryExistenceChecker? checker;
 
@@ -71,6 +73,11 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
   GiteaAutogenInput? _giteaInput;
   GitTagAutogenInput? _gitTagInput;
   bool _isolatedSshKeys = false;
+  AdditionalForgeAutogenInput? _additionalForgeInput;
+
+  String? get _additionalProvider =>
+      AdditionalForgeAutogenInput.providerFor(widget.forge);
+  bool get _isAdditionalForge => _additionalProvider != null;
 
   bool get _isGitlab => widget.forge == AutogenForge.gitlab;
   bool get _isCodeberg => widget.forge == AutogenForge.codeberg;
@@ -143,7 +150,10 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
       forge: widget.forge,
       owner: _owner.text,
       repository: _repo.text,
-      gitlabHost: _isCustomHostForge ? _host.text : null,
+      gitlabHost: widget.forge == AutogenForge.azureDevops
+          ? widget.initialHost
+          : (_isCustomHostForge ? _host.text : null),
+      project: widget.initialProject,
     );
     if (!mounted) return;
     setState(() {
@@ -184,6 +194,15 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
     });
     try {
       InstalledAutogenPreview preview;
+      if (widget.forge == AutogenForge.azureDevops &&
+          (widget.initialProject?.trim() ?? '').isEmpty) {
+        throw const GetterBridgeException(
+          GetterError(
+            code: 'bridge.autogen_input_error',
+            message: 'Azure DevOps project is required',
+          ),
+        );
+      }
       if (_isGit) {
         final rawSlug = repo.isNotEmpty ? repo : gitUrl.split('/').last;
         final withoutGit = rawSlug.toLowerCase().endsWith('.git')
@@ -211,6 +230,18 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
         );
         _giteaInput = input;
         preview = buildGiteaAutogenPreview(input);
+      } else if (_isAdditionalForge) {
+        final input = AdditionalForgeAutogenInput(
+          provider: _additionalProvider!,
+          owner: owner,
+          repo: repo,
+          androidPackage: androidPackage,
+          displayName: displayName.isEmpty ? null : displayName,
+          host: widget.initialHost,
+          project: widget.initialProject,
+        );
+        _additionalForgeInput = input;
+        preview = input.buildPreview();
       } else if (_isGitlab) {
         final host = _host.text.trim();
         final input = GitlabAutogenInput(
@@ -271,6 +302,10 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
       final InstalledAutogenApplyResult result;
       if (_isGit) {
         result = await widget.platform.writeGitTagAutogenPackage(_gitTagInput!);
+      } else if (_isAdditionalForge) {
+        result = await widget.platform.writeAdditionalForgeAutogenPackage(
+          _additionalForgeInput!,
+        );
       } else if (_isCodeberg || _isGitea) {
         result = await widget.platform.writeGiteaAutogenPackage(_giteaInput!);
       } else if (_isGitlab) {
@@ -369,20 +404,39 @@ class _ForgeAutogenPageState extends State<ForgeAutogenPage> {
     final preview = _previewResult;
     final applyResult = _applyResult;
     final canUseBridge =
-        _isGitlab || _isCodeberg || _isGitea || _isGit || widget.getter.supportsInstalledAutogen;
-    final title = switch (widget.forge) {
-      AutogenForge.github => l10n.autogenGithubSource,
-      AutogenForge.gitlab => l10n.autogenGitlabSource,
-      AutogenForge.codeberg => l10n.autogenCodebergSource,
-      AutogenForge.gitea => l10n.autogenGiteaSource,
-      AutogenForge.git => l10n.autogenGitSource,
-    };
+        _isGitlab ||
+        _isCodeberg ||
+        _isGitea ||
+        _isGit ||
+        _isAdditionalForge ||
+        widget.getter.supportsInstalledAutogen;
     final forgeName = switch (widget.forge) {
+      AutogenForge.gitee => 'Gitee',
+      AutogenForge.bitbucket => 'Bitbucket',
+      AutogenForge.azureDevops => 'Azure DevOps',
+      AutogenForge.sourceforge => 'SourceForge',
+      AutogenForge.savannah => 'Savannah',
+      AutogenForge.launchpad => 'Launchpad',
+      AutogenForge.ourproject => 'Ourproject.org',
       AutogenForge.github => 'GitHub',
       AutogenForge.gitlab => 'GitLab',
       AutogenForge.codeberg => 'Codeberg',
       AutogenForge.gitea => 'Gitea / Forgejo',
       AutogenForge.git => 'Git',
+    };
+    final title = switch (widget.forge) {
+      AutogenForge.gitee => forgeName,
+      AutogenForge.bitbucket => forgeName,
+      AutogenForge.azureDevops => forgeName,
+      AutogenForge.sourceforge => forgeName,
+      AutogenForge.savannah => forgeName,
+      AutogenForge.launchpad => forgeName,
+      AutogenForge.ourproject => forgeName,
+      AutogenForge.github => l10n.autogenGithubSource,
+      AutogenForge.gitlab => l10n.autogenGitlabSource,
+      AutogenForge.codeberg => l10n.autogenCodebergSource,
+      AutogenForge.gitea => l10n.autogenGiteaSource,
+      AutogenForge.git => l10n.autogenGitSource,
     };
     return Scaffold(
       key: AppKeys.forgeAutogenRoute,

@@ -7,6 +7,7 @@ import 'permission_grant_sheet.dart';
 import '../../data/host_bridge_client.dart';
 import '../../data/provider_setup_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/credential_scopes.dart';
 import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
@@ -386,21 +387,68 @@ class ProviderSetupSectionState extends State<ProviderSetupSection>
             ),
           )
         else if (widget.compact)
-          GroupedCard(
-            key: AppKeys.providerSetupList,
-            children: <Widget>[
-              for (final descriptor in _descriptors)
-                _ProviderSetupRow(
-                  descriptor: descriptor,
-                  status: _statuses[descriptor.providerId],
-                  pendingPermissions: _pendingPermissionCount(
-                    descriptor.providerId,
-                  ),
-                  onTap: widget.onOpenProvider == null
-                      ? null
-                      : () => widget.onOpenProvider!(descriptor),
-                ),
-            ],
+          Builder(
+            builder: (context) {
+              final isZh =
+                  Localizations.localeOf(context).languageCode.toLowerCase() ==
+                  'zh';
+              final appStores = _descriptors
+                  .where(
+                    (d) =>
+                        classifySourceCategory(d.providerId) ==
+                        SourceCategory.appStore,
+                  )
+                  .toList(growable: false);
+              final codeHosting = _descriptors
+                  .where(
+                    (d) =>
+                        classifySourceCategory(d.providerId) ==
+                        SourceCategory.codeHosting,
+                  )
+                  .toList(growable: false);
+              return Column(
+                key: AppKeys.providerSetupList,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  if (appStores.isNotEmpty) ...<Widget>[
+                    SectionHeader(isZh ? '应用商店' : 'App stores'),
+                    GroupedCard(
+                      children: <Widget>[
+                        for (final descriptor in appStores)
+                          _ProviderSetupRow(
+                            descriptor: descriptor,
+                            status: _statuses[descriptor.providerId],
+                            pendingPermissions: _pendingPermissionCount(
+                              descriptor.providerId,
+                            ),
+                            onTap: widget.onOpenProvider == null
+                                ? null
+                                : () => widget.onOpenProvider!(descriptor),
+                          ),
+                      ],
+                    ),
+                  ],
+                  if (codeHosting.isNotEmpty) ...<Widget>[
+                    SectionHeader(isZh ? '代码托管仓库' : 'Code hosting'),
+                    GroupedCard(
+                      children: <Widget>[
+                        for (final descriptor in codeHosting)
+                          _ProviderSetupRow(
+                            descriptor: descriptor,
+                            status: _statuses[descriptor.providerId],
+                            pendingPermissions: _pendingPermissionCount(
+                              descriptor.providerId,
+                            ),
+                            onTap: widget.onOpenProvider == null
+                                ? null
+                                : () => widget.onOpenProvider!(descriptor),
+                          ),
+                      ],
+                    ),
+                  ],
+                ],
+              );
+            },
           )
         else
           Column(

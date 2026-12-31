@@ -3,6 +3,9 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import '../../getter_adapter.dart';
+import 'autogen_url_parser.dart';
+
+part 'additional_forge_autogen.dart';
 
 /// One installed Android app shown in the Autogen package picker.
 class InstalledAppEntry {
@@ -431,6 +434,43 @@ class MethodChannelAutogenPlatform implements AutogenPlatform {
         GetterError(
           code: error.code,
           message: error.message ?? 'Git autogen write failed',
+          detail: error.details?.toString(),
+        ),
+      );
+    }
+  }
+
+  Future<InstalledAutogenApplyResult> _writeAdditionalForgeAutogenPackage(
+    AdditionalForgeAutogenInput input,
+  ) async {
+    try {
+      final response = await _channel
+          .invokeMethod<String>('writeGitlabAutogenPackage', <String, Object?>{
+            'provider': input.provider,
+            'owner': input.storageOwner,
+            'repo': input.repo.trim(),
+            'android_package': input.androidPackage.trim(),
+            'display_name': input.effectiveDisplayName,
+            'lua': input.renderLua(),
+            'metadata': encodeAdditionalForgeMetadata(input),
+          });
+      final envelope = jsonDecode(response ?? '{}') as Map<String, Object?>;
+      if (envelope['ok'] != true) {
+        throw GetterBridgeException(
+          GetterError(
+            code: 'autogen.${input.provider}_write_failed',
+            message: '${input.provider} autogen package was not written',
+          ),
+        );
+      }
+      return InstalledAutogenApplyResult.fromJson(
+        (envelope['data'] as Map<Object?, Object?>).cast<String, Object?>(),
+      );
+    } on PlatformException catch (error) {
+      throw GetterBridgeException(
+        GetterError(
+          code: error.code,
+          message: error.message ?? '${input.provider} autogen write failed',
           detail: error.details?.toString(),
         ),
       );

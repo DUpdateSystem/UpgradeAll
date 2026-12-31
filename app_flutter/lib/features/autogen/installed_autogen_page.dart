@@ -83,6 +83,7 @@ class _InstalledAutogenPageState extends State<InstalledAutogenPage> {
           initialRepository: initialRepository ?? prefill?.repository ?? '',
           initialHost: prefill?.host,
           initialGitUrl: prefill?.gitUrl,
+          initialProject: prefill?.project,
           platform: widget.platform,
           checker: widget.checker,
         ),
