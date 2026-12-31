@@ -4847,4 +4847,64 @@ class AppLocalizationsTr extends AppLocalizations {
   String getterDaemonStartFailed(String error) {
     return 'getter arka plan hizmeti başlatılamadı: $error';
   }
+
+  @override
+  String get uninstallSelf => 'UpgradeAll\'ı kaldır';
+
+  @override
+  String get uninstallSelfSubtitle => 'UpgradeAll\'ı bu cihazdan kaldırır';
+
+  @override
+  String get uninstallSelfTitle => 'UpgradeAll kaldırılsın mı?';
+
+  @override
+  String get uninstallSelfBody =>
+      'UpgradeAll, Başlat menüsü ve masaüstü kısayollarıyla birlikte kaldırılacak. Silmeyi seçmediğiniz sürece verileriniz korunur.';
+
+  @override
+  String get uninstallSelfDeleteData => 'Verilerimi de sil';
+
+  @override
+  String get uninstallSelfKeepDataHint =>
+      'Ayarlar, takip edilen uygulamalar ve indirilen dosyalar';
+
+  @override
+  String get uninstallSelfAction => 'Kaldır';
+
+  @override
+  String uninstallSelfFailed(String error) {
+    return 'UpgradeAll kaldırılamadı: $error';
+  }
+
+  @override
+  String get windowsInstallTitle => 'UpgradeAll yüklensin mi?';
+
+  @override
+  String get windowsInstallBody =>
+      'UpgradeAll\'ı yüklü olduğu konumun dışından çalıştırıyorsunuz. Kullanıcı hesabınız için yüklensin mi? Kişisel programlar klasörünüze yüklenir, Başlat menüsüne eklenir ve ardından kendini güncelleyebilir. Yönetici hakları gerekmez.';
+
+  @override
+  String get windowsInstallAction => 'Yükle';
+
+  @override
+  String get windowsInstallNotNow => 'Şimdi değil';
+
+  @override
+  String get windowsInstallDontAskAgain => 'Bir daha sorma';
+
+  @override
+  String get windowsInstalling => 'UpgradeAll yükleyicisi indiriliyor…';
+
+  @override
+  String windowsInstallFailed(String error) {
+    return 'UpgradeAll yüklenemedi: $error';
+  }
+
+  @override
+  String get windowsUpdatingRestart =>
+      'UpgradeAll şimdi kapanacak ve güncellemeyi yükleyecek. Güncelleme bitince yeniden açılacak.';
+
+  @override
+  String get windowsUpdateVerificationFailed =>
+      'İndirilen UpgradeAll güncellemesi doğrulamadan geçmedi ve yüklenmedi.';
 }

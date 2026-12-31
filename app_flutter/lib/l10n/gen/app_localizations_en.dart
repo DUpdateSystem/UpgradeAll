@@ -4833,4 +4833,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String getterDaemonStartFailed(String error) {
     return 'Couldn\'t start the getter background service: $error';
   }
+
+  @override
+  String get uninstallSelf => 'Uninstall UpgradeAll';
+
+  @override
+  String get uninstallSelfSubtitle => 'Removes UpgradeAll from this device';
+
+  @override
+  String get uninstallSelfTitle => 'Uninstall UpgradeAll?';
+
+  @override
+  String get uninstallSelfBody =>
+      'UpgradeAll will be removed, along with its Start menu and desktop shortcuts. Your data is kept unless you choose to delete it.';
+
+  @override
+  String get uninstallSelfDeleteData => 'Also delete my data';
+
+  @override
+  String get uninstallSelfKeepDataHint =>
+      'Settings, tracked apps and downloaded files';
+
+  @override
+  String get uninstallSelfAction => 'Uninstall';
+
+  @override
+  String uninstallSelfFailed(String error) {
+    return 'Couldn\'t uninstall UpgradeAll: $error';
+  }
+
+  @override
+  String get windowsInstallTitle => 'Install UpgradeAll?';
+
+  @override
+  String get windowsInstallBody =>
+      'You\'re running UpgradeAll from outside its installed location. Install it for your user account? It will be installed in your personal programs folder and added to the Start menu, and it can then update itself. No administrator rights are needed.';
+
+  @override
+  String get windowsInstallAction => 'Install';
+
+  @override
+  String get windowsInstallNotNow => 'Not now';
+
+  @override
+  String get windowsInstallDontAskAgain => 'Don\'t ask again';
+
+  @override
+  String get windowsInstalling => 'Downloading the UpgradeAll installer…';
+
+  @override
+  String windowsInstallFailed(String error) {
+    return 'Couldn\'t install UpgradeAll: $error';
+  }
+
+  @override
+  String get windowsUpdatingRestart =>
+      'UpgradeAll will now close and install the update. It opens again when the update is finished.';
+
+  @override
+  String get windowsUpdateVerificationFailed =>
+      'The downloaded UpgradeAll update failed verification and was not installed.';
 }

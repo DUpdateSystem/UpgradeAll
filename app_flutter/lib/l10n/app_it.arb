@@ -1327,5 +1327,36 @@
   "getterDaemonNotRunningBody": "L'avvio automatico è disattivato e nessun daemon di getter è in esecuzione.",
   "getterDaemonStartOnce": "Avvia una volta",
   "getterDaemonStartHint": "Puoi anche eseguire getter daemon manualmente o affidarlo a un gestore di servizi come systemd o launchd.",
-  "getterDaemonStartFailed": "Impossibile avviare il servizio in background di getter: {error}"
+  "getterDaemonStartFailed": "Impossibile avviare il servizio in background di getter: {error}",
+  "uninstallSelf": "Disinstalla UpgradeAll",
+  "uninstallSelfSubtitle": "Rimuove UpgradeAll da questo dispositivo",
+  "uninstallSelfTitle": "Disinstallare UpgradeAll?",
+  "uninstallSelfBody": "UpgradeAll verrà rimosso, insieme ai collegamenti nel menu Start e sul desktop. I tuoi dati vengono conservati, a meno che tu non scelga di eliminarli.",
+  "uninstallSelfDeleteData": "Elimina anche i miei dati",
+  "uninstallSelfKeepDataHint": "Impostazioni, app monitorate e file scaricati",
+  "uninstallSelfAction": "Disinstalla",
+  "uninstallSelfFailed": "Impossibile disinstallare UpgradeAll: {error}",
+  "windowsInstallTitle": "Installare UpgradeAll?",
+  "windowsInstallBody": "Stai eseguendo UpgradeAll da una posizione diversa da quella di installazione. Installarlo per il tuo account utente? Verrà installato nella tua cartella programmi personale e aggiunto al menu Start, e potrà poi aggiornarsi da solo. Non servono diritti di amministratore.",
+  "windowsInstallAction": "Installa",
+  "windowsInstallNotNow": "Non ora",
+  "windowsInstallDontAskAgain": "Non chiedere più",
+  "windowsInstalling": "Download del programma di installazione di UpgradeAll…",
+  "windowsInstallFailed": "Impossibile installare UpgradeAll: {error}",
+  "windowsUpdatingRestart": "UpgradeAll verrà chiuso e installerà l'aggiornamento. Si riaprirà al termine dell'aggiornamento.",
+  "windowsUpdateVerificationFailed": "L'aggiornamento di UpgradeAll scaricato non ha superato la verifica e non è stato installato.",
+  "@uninstallSelfFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@windowsInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

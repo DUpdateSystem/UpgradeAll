@@ -4410,6 +4410,63 @@ class AppLocalizationsZh extends AppLocalizations {
   String getterDaemonStartFailed(String error) {
     return '无法启动 getter 后台服务：$error';
   }
+
+  @override
+  String get uninstallSelf => '卸载 UpgradeAll';
+
+  @override
+  String get uninstallSelfSubtitle => '从这台设备上移除 UpgradeAll';
+
+  @override
+  String get uninstallSelfTitle => '要卸载 UpgradeAll 吗？';
+
+  @override
+  String get uninstallSelfBody =>
+      'UpgradeAll 及其开始菜单和桌面快捷方式将被移除。除非你选择删除，否则你的数据会保留。';
+
+  @override
+  String get uninstallSelfDeleteData => '同时删除我的数据';
+
+  @override
+  String get uninstallSelfKeepDataHint => '包括设置、跟踪的应用和已下载的文件';
+
+  @override
+  String get uninstallSelfAction => '卸载';
+
+  @override
+  String uninstallSelfFailed(String error) {
+    return '无法卸载 UpgradeAll：$error';
+  }
+
+  @override
+  String get windowsInstallTitle => '要安装 UpgradeAll 吗？';
+
+  @override
+  String get windowsInstallBody =>
+      '你正在从安装位置以外的地方运行 UpgradeAll。要为当前用户安装它吗？它会安装到你的个人程序文件夹并加入开始菜单，之后还可以自行更新。不需要管理员权限。';
+
+  @override
+  String get windowsInstallAction => '安装';
+
+  @override
+  String get windowsInstallNotNow => '暂不安装';
+
+  @override
+  String get windowsInstallDontAskAgain => '不再询问';
+
+  @override
+  String get windowsInstalling => '正在下载 UpgradeAll 安装程序…';
+
+  @override
+  String windowsInstallFailed(String error) {
+    return '无法安装 UpgradeAll：$error';
+  }
+
+  @override
+  String get windowsUpdatingRestart => 'UpgradeAll 即将关闭并安装更新，更新完成后会重新打开。';
+
+  @override
+  String get windowsUpdateVerificationFailed => '下载的 UpgradeAll 更新未通过校验，没有安装。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -8998,4 +9055,62 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String getterDaemonStartFailed(String error) {
     return '無法啟動 getter 背景服務：$error';
   }
+
+  @override
+  String get uninstallSelf => '解除安裝 UpgradeAll';
+
+  @override
+  String get uninstallSelfSubtitle => '從這部裝置移除 UpgradeAll';
+
+  @override
+  String get uninstallSelfTitle => '要解除安裝 UpgradeAll 嗎？';
+
+  @override
+  String get uninstallSelfBody =>
+      'UpgradeAll 及其開始功能表和桌面捷徑將被移除。除非你選擇刪除，否則你的資料會保留。';
+
+  @override
+  String get uninstallSelfDeleteData => '同時刪除我的資料';
+
+  @override
+  String get uninstallSelfKeepDataHint => '包括設定、追蹤的應用程式和已下載的檔案';
+
+  @override
+  String get uninstallSelfAction => '解除安裝';
+
+  @override
+  String uninstallSelfFailed(String error) {
+    return '無法解除安裝 UpgradeAll：$error';
+  }
+
+  @override
+  String get windowsInstallTitle => '要安裝 UpgradeAll 嗎？';
+
+  @override
+  String get windowsInstallBody =>
+      '你正在從安裝位置以外的地方執行 UpgradeAll。要為目前的使用者安裝它嗎？它會安裝到你的個人程式資料夾並加入開始功能表，之後還能自行更新。不需要系統管理員權限。';
+
+  @override
+  String get windowsInstallAction => '安裝';
+
+  @override
+  String get windowsInstallNotNow => '暫時不要';
+
+  @override
+  String get windowsInstallDontAskAgain => '不要再詢問';
+
+  @override
+  String get windowsInstalling => '正在下載 UpgradeAll 安裝程式…';
+
+  @override
+  String windowsInstallFailed(String error) {
+    return '無法安裝 UpgradeAll：$error';
+  }
+
+  @override
+  String get windowsUpdatingRestart => 'UpgradeAll 即將關閉並安裝更新，更新完成後會重新開啟。';
+
+  @override
+  String get windowsUpdateVerificationFailed =>
+      '下載的 UpgradeAll 更新未通過驗證，因此沒有安裝。';
 }
