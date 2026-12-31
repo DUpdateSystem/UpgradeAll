@@ -1347,6 +1347,9 @@
       }
     }
   },
+  "discoverCategoryWindowsApps": "แอป Windows",
+  "discoverCategoryMacosApps": "แอป macOS",
+  "platformPackageEscalatedNotice": "เสร็จสิ้นด้วยการอนุญาตจากผู้ดูแลระบบ ({method})",
   "uninstallSelfLinuxBody": "UpgradeAll รวมถึงรายการเมนูและไอคอนจะถูกลบ ข้อมูลของคุณจะยังอยู่ เว้นแต่คุณเลือกที่จะลบ",
   "uninstallSelfMacBody": "UpgradeAll จะถูกย้ายไปยังถังขยะ ข้อมูลของคุณจะยังอยู่ เว้นแต่คุณเลือกที่จะลบ",
   "uninstallSelfAndroidBody": "Android จะขอให้คุณยืนยันก่อนถอนการติดตั้ง UpgradeAll",

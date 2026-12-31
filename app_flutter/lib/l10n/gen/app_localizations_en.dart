@@ -4852,6 +4852,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'The downloaded UpgradeAll update failed verification and was not installed.';
 
   @override
+  String get discoverCategoryWindowsApps => 'Windows Apps';
+
+  @override
+  String get discoverCategoryMacosApps => 'macOS Apps';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Completed with system administrator authorization ($method).';
+  }
+
+  @override
   String get uninstallSelfLinuxBody =>
       'UpgradeAll and its menu entry and icon will be removed. Your data is kept unless you choose to delete it.';
 

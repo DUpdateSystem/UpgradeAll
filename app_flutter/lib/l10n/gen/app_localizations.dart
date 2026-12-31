@@ -8078,6 +8078,24 @@ abstract class AppLocalizations {
   /// **'The downloaded UpgradeAll update failed verification and was not installed.'**
   String get windowsUpdateVerificationFailed;
 
+  /// Discover category label for locally installed Windows applications
+  ///
+  /// In en, this message translates to:
+  /// **'Windows Apps'**
+  String get discoverCategoryWindowsApps;
+
+  /// Discover category label for locally installed macOS applications
+  ///
+  /// In en, this message translates to:
+  /// **'macOS Apps'**
+  String get discoverCategoryMacosApps;
+
+  /// Notice shown when a package install or upgrade completed via on-demand privilege escalation
+  ///
+  /// In en, this message translates to:
+  /// **'Completed with system administrator authorization ({method}).'**
+  String platformPackageEscalatedNotice(String method);
+
   /// No description provided for @uninstallSelfLinuxBody.
   ///
   /// In en, this message translates to:

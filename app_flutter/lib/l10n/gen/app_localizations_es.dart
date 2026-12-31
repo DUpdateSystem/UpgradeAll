@@ -4920,6 +4920,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'La actualización de UpgradeAll descargada no pasó la verificación y no se instaló.';
 
   @override
+  String get discoverCategoryWindowsApps => 'Aplicaciones de Windows';
+
+  @override
+  String get discoverCategoryMacosApps => 'Aplicaciones de macOS';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Completado con autorización de administrador del sistema ($method).';
+  }
+
+  @override
   String get uninstallSelfLinuxBody =>
       'Se eliminarán UpgradeAll, su entrada de menú y su icono. Tus datos se conservarán a menos que elijas eliminarlos.';
 

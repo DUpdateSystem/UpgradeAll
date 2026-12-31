@@ -4960,6 +4960,17 @@ class AppLocalizationsRu extends AppLocalizations {
       'Скачанное обновление UpgradeAll не прошло проверку и не было установлено.';
 
   @override
+  String get discoverCategoryWindowsApps => 'Приложения Windows';
+
+  @override
+  String get discoverCategoryMacosApps => 'Приложения macOS';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Выполнено с правами системного администратора ($method).';
+  }
+
+  @override
   String get uninstallSelfLinuxBody =>
       'UpgradeAll, его пункт меню и значок будут удалены. Ваши данные сохранятся, если вы не решите их удалить.';
 

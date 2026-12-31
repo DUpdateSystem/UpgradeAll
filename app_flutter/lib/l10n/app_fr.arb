@@ -1347,6 +1347,9 @@
       }
     }
   },
+  "discoverCategoryWindowsApps": "Applications Windows",
+  "discoverCategoryMacosApps": "Applications macOS",
+  "platformPackageEscalatedNotice": "Terminé avec l'autorisation d'administrateur système ({method}).",
   "uninstallSelfLinuxBody": "UpgradeAll, son entrée de menu et son icône seront supprimés. Vos données sont conservées sauf si vous choisissez de les supprimer.",
   "uninstallSelfMacBody": "UpgradeAll sera placé dans la corbeille. Vos données sont conservées sauf si vous choisissez de les supprimer.",
   "uninstallSelfAndroidBody": "Android vous demandera de confirmer avant de désinstaller UpgradeAll.",

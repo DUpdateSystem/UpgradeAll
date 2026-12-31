@@ -4920,6 +4920,17 @@ class AppLocalizationsTa extends AppLocalizations {
       'பதிவிறக்கிய UpgradeAll புதுப்பிப்பு சரிபார்ப்பில் தோல்வியடைந்ததால் நிறுவப்படவில்லை.';
 
   @override
+  String get discoverCategoryWindowsApps => 'Windows செயலிகள்';
+
+  @override
+  String get discoverCategoryMacosApps => 'macOS செயலிகள்';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'கணினி நிர்வாகி அனுமதியுடன் ($method) நிறைவடைந்தது.';
+  }
+
+  @override
   String get uninstallSelfLinuxBody =>
       'UpgradeAll மற்றும் அதன் மெனு உள்ளீடும் சின்னமும் அகற்றப்படும். நீங்கள் நீக்கத் தேர்வுசெய்தாலன்றி உங்கள் தரவு வைக்கப்படும்.';
 

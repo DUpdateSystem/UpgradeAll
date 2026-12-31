@@ -1347,6 +1347,9 @@
       }
     }
   },
+  "discoverCategoryWindowsApps": "Приложения Windows",
+  "discoverCategoryMacosApps": "Приложения macOS",
+  "platformPackageEscalatedNotice": "Выполнено с правами системного администратора ({method}).",
   "uninstallSelfLinuxBody": "UpgradeAll, его пункт меню и значок будут удалены. Ваши данные сохранятся, если вы не решите их удалить.",
   "uninstallSelfMacBody": "UpgradeAll будет перемещён в Корзину. Ваши данные сохранятся, если вы не решите их удалить.",
   "uninstallSelfAndroidBody": "Android попросит подтвердить удаление UpgradeAll.",

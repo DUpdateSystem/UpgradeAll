@@ -1347,6 +1347,9 @@
       }
     }
   },
+  "discoverCategoryWindowsApps": "Aplikace Windows",
+  "discoverCategoryMacosApps": "Aplikace macOS",
+  "platformPackageEscalatedNotice": "Dokončeno se systémovým oprávněním správce ({method}).",
   "uninstallSelfLinuxBody": "UpgradeAll a jeho položka v nabídce a ikona budou odstraněny. Vaše data zůstanou zachována, pokud je neodstraníte.",
   "uninstallSelfMacBody": "UpgradeAll bude přesunut do Koše. Vaše data zůstanou zachována, pokud je neodstraníte.",
   "uninstallSelfAndroidBody": "Android vás před odinstalací UpgradeAll požádá o potvrzení.",

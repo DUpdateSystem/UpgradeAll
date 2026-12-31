@@ -4866,6 +4866,17 @@ class AppLocalizationsTr extends AppLocalizations {
       'İndirilen UpgradeAll güncellemesi doğrulamadan geçmedi ve yüklenmedi.';
 
   @override
+  String get discoverCategoryWindowsApps => 'Windows Uygulamaları';
+
+  @override
+  String get discoverCategoryMacosApps => 'macOS Uygulamaları';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Sistem yöneticisi yetkisiyle ($method) tamamlandı.';
+  }
+
+  @override
   String get uninstallSelfLinuxBody =>
       'UpgradeAll, menü girişi ve simgesi kaldırılacak. Silmeyi seçmediğiniz sürece verileriniz korunur.';
 

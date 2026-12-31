@@ -127,6 +127,7 @@ class MainActivity : FlutterActivity() {
         LaunchDestination.record(intent)
         UpdateNotifications.ensureChannels(applicationContext)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        net.xzos.upgradeall.telemetry.TelemetryBridge.register(messenger)
         MethodChannel(messenger, "net.xzos.upgradeall/window").setMethodCallHandler { call, result ->
             when (call.method) {
                 "isScreenRound" -> result.success(resources.configuration.isScreenRound)

@@ -4950,6 +4950,17 @@ class AppLocalizationsUk extends AppLocalizations {
       'Завантажене оновлення UpgradeAll не пройшло перевірку й не було встановлено.';
 
   @override
+  String get discoverCategoryWindowsApps => 'Програми Windows';
+
+  @override
+  String get discoverCategoryMacosApps => 'Програми macOS';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Виконано з правами системного адміністратора ($method).';
+  }
+
+  @override
   String get uninstallSelfLinuxBody =>
       'UpgradeAll, його пункт меню та піктограму буде видалено. Ваші дані збережуться, якщо ви не вирішите їх видалити.';
 

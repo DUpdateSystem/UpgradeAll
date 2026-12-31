@@ -4880,6 +4880,17 @@ class AppLocalizationsId extends AppLocalizations {
       'Pembaruan UpgradeAll yang diunduh gagal diverifikasi dan tidak dipasang.';
 
   @override
+  String get discoverCategoryWindowsApps => 'Aplikasi Windows';
+
+  @override
+  String get discoverCategoryMacosApps => 'Aplikasi macOS';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Selesai dengan otorisasi administrator sistem ($method).';
+  }
+
+  @override
   String get uninstallSelfLinuxBody =>
       'UpgradeAll beserta entri menu dan ikonnya akan dihapus. Data Anda tetap disimpan kecuali Anda memilih untuk menghapusnya.';
 

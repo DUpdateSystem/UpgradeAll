@@ -4912,6 +4912,17 @@ class AppLocalizationsPt extends AppLocalizations {
       'A atualização do UpgradeAll transferida falhou a verificação e não foi instalada.';
 
   @override
+  String get discoverCategoryWindowsApps => 'Aplicações Windows';
+
+  @override
+  String get discoverCategoryMacosApps => 'Aplicações macOS';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Concluído com autorização de administrador do sistema ($method).';
+  }
+
+  @override
   String get uninstallSelfLinuxBody =>
       'O UpgradeAll, a sua entrada no menu e o seu ícone serão removidos. Os seus dados são mantidos, a menos que opte por eliminá-los.';
 
@@ -9843,6 +9854,17 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get windowsUpdateVerificationFailed =>
       'A atualização do UpgradeAll baixada falhou na verificação e não foi instalada.';
+
+  @override
+  String get discoverCategoryWindowsApps => 'Aplicativos Windows';
+
+  @override
+  String get discoverCategoryMacosApps => 'Aplicativos macOS';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Concluído com autorização de administrador do sistema ($method).';
+  }
 
   @override
   String get uninstallSelfLinuxBody =>

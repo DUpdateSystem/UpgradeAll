@@ -1347,6 +1347,9 @@
       }
     }
   },
+  "discoverCategoryWindowsApps": "Aplikasi Windows",
+  "discoverCategoryMacosApps": "Aplikasi macOS",
+  "platformPackageEscalatedNotice": "Selesai dengan otorisasi administrator sistem ({method}).",
   "uninstallSelfLinuxBody": "UpgradeAll beserta entri menu dan ikonnya akan dihapus. Data Anda tetap disimpan kecuali Anda memilih untuk menghapusnya.",
   "uninstallSelfMacBody": "UpgradeAll akan dipindahkan ke Tong Sampah. Data Anda tetap disimpan kecuali Anda memilih untuk menghapusnya.",
   "uninstallSelfAndroidBody": "Android akan meminta konfirmasi sebelum UpgradeAll dicopot.",
