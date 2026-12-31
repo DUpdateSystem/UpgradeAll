@@ -39,7 +39,6 @@ const List<String> kDiscoverCategoryOrder = <String>[
   'magisk',
   'lsposed',
   'telegram',
-  'curated',
   'apt',
   'apk',
   'rpm',
@@ -66,7 +65,7 @@ String discoverCategoryLabel(String category, AppLocalizations l10n) =>
       'magisk' => 'Magisk',
       'lsposed' => 'LSPosed',
       'telegram' => 'Telegram Channel',
-      'curated' => l10n.discoverCategoryCurated,
+      'nodejs' => 'Node.js',
       _ when SystemPackageManager.tryParse(category) != null =>
         systemPackageManagerLabel(
           SystemPackageManager.tryParse(category)!,

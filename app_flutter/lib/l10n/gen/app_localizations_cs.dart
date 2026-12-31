@@ -1362,9 +1362,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get discoverSearchHint => 'Hledat aplikace ze svých zdrojů';
 
   @override
-  String get discoverCategoryCurated => 'Doporučené';
-
-  @override
   String get discoverCategoryCoolapk => 'CoolApk';
 
   @override
