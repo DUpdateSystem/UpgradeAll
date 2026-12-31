@@ -5,6 +5,14 @@ import struct
 import sys
 import zipfile
 
+TLS_VERIFIER_DEX_MARKER = b'org/rustls/platformverifier/CertificateVerifier'
+# Classes R8 removed from minified release APKs (gplayapi, Shizuku).
+JNI_REFLECTION_DEX_MARKERS = (
+    b'com/aurora/gplayapi/PlayClient;',
+    b'Lrikka/shizuku/Shizuku;',
+)
+
+
 def sections(data):
     if data[:4] != b'\x7fELF':
         raise ValueError('not an ELF file')
@@ -36,6 +44,23 @@ def check(debug, release):
             print(f'{os.path.basename(apk)}: {os.path.getsize(apk)} bytes ({os.path.getsize(apk) / 1048576:.2f} MiB), ABIs: {", ".join(abis)}')
             if not libs:
                 errors.append(f'{apk}: no native libraries')
+            # The rustls platform verifier class is only reached from Rust via
+            # JNI, so R8 can drop it from shrunk release APKs. Without it every
+            # HTTPS request fails with "failed to call native verifier: Error".
+            dex = b''.join(
+                z.read(name) for name in z.namelist()
+                if name.startswith('classes') and name.endswith('.dex')
+            )
+            if TLS_VERIFIER_DEX_MARKER not in dex:
+                errors.append(
+                    f'{apk}: missing {TLS_VERIFIER_DEX_MARKER.decode()} '
+                    '(rustls platform verifier stripped by R8?)'
+                )
+            for marker in JNI_REFLECTION_DEX_MARKERS:
+                if marker not in dex:
+                    errors.append(
+                        f'{apk}: missing {marker.decode()} (stripped by R8?)'
+                    )
             if is_debug and abis != ['arm64-v8a', 'armeabi-v7a', 'x86_64']:
                 errors.append(f'{apk}: debug APK should contain all supported ABIs')
             for i in libs:
