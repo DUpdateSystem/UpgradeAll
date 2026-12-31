@@ -40,6 +40,7 @@
 - [x] Reopen grouped addresses under one local host. Bound active owners and dials separately. Reach a migrated peer behind more refusals than owner slots. Retry after a shared pool slot becomes available without displacing an online peer.
 - [x] Move the fixed-snapshot retry queue and verified alias arbitration into Getter. Keep transport and pool adapters in the test host and preserve the existing loopback checks.
 - [x] Let the running Getter queue discover newly saved or repaired addresses. Preserve active streams and retry state. Skip deleted targets and missed rounds.
+- [x] Read a prepared Getter summary over a verified loopback stream. Check the source grant for each manifest and block. Revoke between blocks, keep the old copy and retry after a new grant.
 - [ ] Default add starts real pairing. On failure to reach the peer, report the error and offer `--force` without saving. Retry known offline peers every 30 seconds while active. Use heartbeats on existing sessions, separate from reconciliation.
 - [ ] On a later peer connection, start pairing automatically and prompt for confirmation. Connect UPA scanning and the CLI review to the product transport. Do not trust an address or UUID.
 - [ ] Measure UI latency, traffic, recovery and stale data under real packet loss, separately and combined with delay and throttling.
