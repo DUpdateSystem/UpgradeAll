@@ -3469,6 +3469,67 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get sectionUnusedDependencies => '闲置依赖';
+
+  @override
+  String unusedDependenciesCount(int count) {
+    return '闲置依赖 ($count)';
+  }
+
+  @override
+  String get unusedDependencySubtitle => '已无其他应用依赖';
+
+  @override
+  String get uninstallAll => '一键卸载';
+
+  @override
+  String get uninstallAction => '卸载';
+
+  @override
+  String get keepDependencyAction => '保留';
+
+  @override
+  String get uninstallAllConfirmTitle => '确认一键卸载闲置依赖？';
+
+  @override
+  String uninstallAllConfirmBody(int count) {
+    return '将卸载 $count 个已无其他应用依赖的闲置依赖。';
+  }
+
+  @override
+  String uninstallDependencyDone(String name) {
+    return '已卸载 $name';
+  }
+
+  @override
+  String uninstallAllDone(int count) {
+    return '已卸载 $count 个闲置依赖';
+  }
+
+  @override
+  String keepDependencyDone(String name) {
+    return '已保留 $name 为手动安装';
+  }
+
+  @override
+  String get detailDependencies => '依赖项';
+
+  @override
+  String get detailRequiredBy => '被以下应用依赖';
+
+  @override
+  String get autoInstalledDependencyBadge => '作为依赖自动安装';
+
+  @override
+  String get keepAsManualAction => '保留为手动安装';
+
+  @override
+  String get dependencyMissing => '未安装';
+
+  @override
+  String get dependencyConflictTitle => '版本依赖冲突';
+
+  @override
   String get telegramSourceTitle => 'Telegram 频道软件源';
 
   @override
@@ -7223,6 +7284,67 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String abiMismatchLinux(String arch) {
     return '目前安裝的 UpgradeAll 與此裝置的架構不一致，getter 無法啟動。裝置架構：$arch。請下載 UpgradeAll-$arch.AppImage。';
   }
+
+  @override
+  String get sectionUnusedDependencies => '閒置相依套件';
+
+  @override
+  String unusedDependenciesCount(int count) {
+    return '閒置相依套件 ($count)';
+  }
+
+  @override
+  String get unusedDependencySubtitle => '已無其他應用程式相依';
+
+  @override
+  String get uninstallAll => '一鍵解除安裝';
+
+  @override
+  String get uninstallAction => '解除安裝';
+
+  @override
+  String get keepDependencyAction => '保留';
+
+  @override
+  String get uninstallAllConfirmTitle => '確認一鍵解除安裝閒置相依套件？';
+
+  @override
+  String uninstallAllConfirmBody(int count) {
+    return '將解除安裝 $count 個已無其他應用程式相依的閒置相依套件。';
+  }
+
+  @override
+  String uninstallDependencyDone(String name) {
+    return '已解除安裝 $name';
+  }
+
+  @override
+  String uninstallAllDone(int count) {
+    return '已解除安裝 $count 個閒置相依套件';
+  }
+
+  @override
+  String keepDependencyDone(String name) {
+    return '已保留 $name 為手動安裝';
+  }
+
+  @override
+  String get detailDependencies => '相依項目';
+
+  @override
+  String get detailRequiredBy => '被以下應用程式相依';
+
+  @override
+  String get autoInstalledDependencyBadge => '作為相依項目自動安裝';
+
+  @override
+  String get keepAsManualAction => '保留為手動安裝';
+
+  @override
+  String get dependencyMissing => '未安裝';
+
+  @override
+  String get dependencyConflictTitle => '版本相依衝突';
 
   @override
   String get telegramSourceTitle => 'Telegram 頻道軟體源';
