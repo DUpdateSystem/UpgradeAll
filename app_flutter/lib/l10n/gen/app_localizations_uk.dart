@@ -4648,4 +4648,15 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get diagDownloadIntegrityFailed =>
       'Завантажений файл не пройшов перевірку цілісності й був видалений. Спробуйте завантажити ще раз.';
+
+  @override
+  String get discoverStoreEmpty => 'У цьому магазині поки немає застосунків.';
+
+  @override
+  String discoverPatSet(String provider) {
+    return 'PAT для $provider налаштовано';
+  }
+
+  @override
+  String get discoverRemovePatButton => 'Видалити PAT';
 }

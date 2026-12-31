@@ -1240,5 +1240,8 @@
   "remoteResult": "ผลลัพธ์",
   "remoteSave": "บันทึก",
   "remoteCancel": "ยกเลิก",
-  "diagDownloadIntegrityFailed": "ไฟล์ที่ดาวน์โหลดไม่ผ่านการตรวจสอบความสมบูรณ์และถูกลบออกแล้ว โปรดลองดาวน์โหลดอีกครั้ง"
+  "diagDownloadIntegrityFailed": "ไฟล์ที่ดาวน์โหลดไม่ผ่านการตรวจสอบความสมบูรณ์และถูกลบออกแล้ว โปรดลองดาวน์โหลดอีกครั้ง",
+  "discoverStoreEmpty": "ร้านนี้ยังไม่มีแอป",
+  "discoverPatSet": "ตั้งค่า PAT ของ {provider} แล้ว",
+  "discoverRemovePatButton": "ลบ PAT"
 }

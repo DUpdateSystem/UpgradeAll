@@ -4549,4 +4549,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diagDownloadIntegrityFailed =>
       'Downloaded file failed integrity verification and was discarded. Please retry the download.';
+
+  @override
+  String get discoverStoreEmpty => 'No apps in this store yet.';
+
+  @override
+  String discoverPatSet(String provider) {
+    return '$provider PAT is set';
+  }
+
+  @override
+  String get discoverRemovePatButton => 'Remove PAT';
 }

@@ -1240,5 +1240,8 @@
   "remoteResult": "Hasil",
   "remoteSave": "Simpan",
   "remoteCancel": "Batal",
-  "diagDownloadIntegrityFailed": "File yang diunduh gagal verifikasi integritas dan telah dihapus. Silakan coba unduh lagi."
+  "diagDownloadIntegrityFailed": "File yang diunduh gagal verifikasi integritas dan telah dihapus. Silakan coba unduh lagi.",
+  "discoverStoreEmpty": "Belum ada aplikasi di toko ini.",
+  "discoverPatSet": "PAT {provider} sudah diatur",
+  "discoverRemovePatButton": "Hapus PAT"
 }

@@ -1240,5 +1240,8 @@
   "remoteResult": "Résultat",
   "remoteSave": "Enregistrer",
   "remoteCancel": "Annuler",
-  "diagDownloadIntegrityFailed": "Le fichier téléchargé a échoué à la vérification d’intégrité et a été supprimé. Veuillez relancer le téléchargement."
+  "diagDownloadIntegrityFailed": "Le fichier téléchargé a échoué à la vérification d’intégrité et a été supprimé. Veuillez relancer le téléchargement.",
+  "discoverStoreEmpty": "Cette boutique ne contient pas encore d’applications.",
+  "discoverPatSet": "Le PAT {provider} est configuré",
+  "discoverRemovePatButton": "Supprimer le PAT"
 }

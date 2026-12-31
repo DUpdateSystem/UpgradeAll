@@ -223,7 +223,9 @@ void main() {
     expect(gitlabPrefilledPatUrl(), contains('scopes=read_api'));
     expect(
       gitlabPrefilledPatUrl(host: 'git.example.org'),
-      startsWith('https://git.example.org/-/user_settings/personal_access_tokens'),
+      startsWith(
+        'https://git.example.org/-/user_settings/personal_access_tokens',
+      ),
     );
   });
 
@@ -234,7 +236,10 @@ void main() {
         taskId: 'dl-1',
         packageId: 'app.alpha',
         status: 'running',
-        phase: const RuntimeTaskPhase(category: 'download', reason: 'downloading'),
+        phase: const RuntimeTaskPhase(
+          category: 'download',
+          reason: 'downloading',
+        ),
         progress: const RuntimeTaskProgress(
           unit: 'bytes',
           current: 120 * 1024,
@@ -288,6 +293,10 @@ void main() {
       expect(find.byKey(AppKeys.libraryStatusBar), findsOneWidget);
       expect(find.byKey(AppKeys.libraryInProgressSection), findsOneWidget);
       expect(find.byKey(AppKeys.libraryUpdatesSection), findsOneWidget);
+      expect(find.byKey(AppKeys.librarySystemPackages), findsOneWidget);
+      await tester.drag(find.byKey(AppKeys.appsList), const Offset(0, -400));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
       expect(find.byKey(AppKeys.libraryUpToDateSection), findsOneWidget);
       expect(find.byKey(AppKeys.updateAll), findsOneWidget);
       expect(find.text('Beta Pending'), findsOneWidget);
@@ -338,11 +347,7 @@ void main() {
     'Discover shows PAT binding card when unconfigured, starred repos when bound, and localized scopes with raw IDs toggle',
     (tester) async {
       final adapter = _MockDiscoverRpcAdapter(githubBound: false);
-      await tester.pumpWidget(
-        UpgradeAllApp(
-          getter: adapter,
-        ),
-      );
+      await tester.pumpWidget(UpgradeAllApp(getter: adapter));
       await tester.pumpAndSettle();
 
       // Open Discover via search icon
@@ -353,24 +358,29 @@ void main() {
       expect(find.byKey(AppKeys.discoverGroupAppStores), findsOneWidget);
       expect(find.byKey(AppKeys.discoverGroupCodeHosting), findsOneWidget);
 
-      // Select GitHub chip -> shows PAT binding card
-      await tester.tap(find.byKey(AppKeys.discoverFilter('github')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(AppKeys.discoverBindPatButton), findsOneWidget);
+      // Code hosting rows are expanded by default -> PAT binding action
+      expect(find.byKey(AppKeys.discoverForgeRow('github')), findsOneWidget);
+      expect(find.byKey(AppKeys.discoverBindPatFor('github')), findsOneWidget);
 
       // Bind PAT via dialog -> reloads starred repos
-      await tester.tap(find.byKey(AppKeys.discoverBindPatButton));
+      await tester.tap(find.byKey(AppKeys.discoverBindPatFor('github')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).last, 'ghp_test_token_123');
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
 
       expect(adapter.savedSecrets['github.pat'], 'ghp_test_token_123');
-      expect(find.byKey(AppKeys.discoverStarredRow('DUpdateSystem/UpgradeAll')), findsOneWidget);
-      expect(find.byKey(AppKeys.discoverStarredAdd('DUpdateSystem/UpgradeAll')), findsOneWidget);
+      expect(
+        find.byKey(AppKeys.discoverStarredRow('DUpdateSystem/UpgradeAll')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(AppKeys.discoverStarredAdd('DUpdateSystem/UpgradeAll')),
+        findsOneWidget,
+      );
 
       // Tap Check scopes -> localized scope labels shown, raw IDs hidden until info icon tapped
-      await tester.tap(find.byKey(AppKeys.discoverCheckScopesButton));
+      await tester.tap(find.byKey(AppKeys.discoverCheckScopesFor('github')));
       await tester.pumpAndSettle();
       expect(find.text('Access public repositories'), findsOneWidget);
       expect(find.text('Read user profile'), findsOneWidget);
@@ -380,7 +390,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(AppKeys.tokenScopesRawIds), findsOneWidget);
       expect(find.text('public_repo, read:user'), findsOneWidget);
-
     },
   );
 
@@ -413,13 +422,37 @@ void main() {
       expect(find.byKey(AppKeys.discoverRoute), findsOneWidget);
 
       // 3. browserBack / browserForward keys
-      HardwareKeyboard.instance.handleKeyEvent(const KeyDownEvent(physicalKey: PhysicalKeyboardKey.browserBack, logicalKey: LogicalKeyboardKey.browserBack, timeStamp: Duration.zero));
-      HardwareKeyboard.instance.handleKeyEvent(const KeyUpEvent(physicalKey: PhysicalKeyboardKey.browserBack, logicalKey: LogicalKeyboardKey.browserBack, timeStamp: Duration.zero));
+      HardwareKeyboard.instance.handleKeyEvent(
+        const KeyDownEvent(
+          physicalKey: PhysicalKeyboardKey.browserBack,
+          logicalKey: LogicalKeyboardKey.browserBack,
+          timeStamp: Duration.zero,
+        ),
+      );
+      HardwareKeyboard.instance.handleKeyEvent(
+        const KeyUpEvent(
+          physicalKey: PhysicalKeyboardKey.browserBack,
+          logicalKey: LogicalKeyboardKey.browserBack,
+          timeStamp: Duration.zero,
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.byKey(AppKeys.discoverRoute), findsNothing);
 
-      HardwareKeyboard.instance.handleKeyEvent(const KeyDownEvent(physicalKey: PhysicalKeyboardKey.browserForward, logicalKey: LogicalKeyboardKey.browserForward, timeStamp: Duration.zero));
-      HardwareKeyboard.instance.handleKeyEvent(const KeyUpEvent(physicalKey: PhysicalKeyboardKey.browserForward, logicalKey: LogicalKeyboardKey.browserForward, timeStamp: Duration.zero));
+      HardwareKeyboard.instance.handleKeyEvent(
+        const KeyDownEvent(
+          physicalKey: PhysicalKeyboardKey.browserForward,
+          logicalKey: LogicalKeyboardKey.browserForward,
+          timeStamp: Duration.zero,
+        ),
+      );
+      HardwareKeyboard.instance.handleKeyEvent(
+        const KeyUpEvent(
+          physicalKey: PhysicalKeyboardKey.browserForward,
+          logicalKey: LogicalKeyboardKey.browserForward,
+          timeStamp: Duration.zero,
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.byKey(AppKeys.discoverRoute), findsOneWidget);
 
@@ -453,17 +486,41 @@ void main() {
       // 5. macOS Cmd+[ / Cmd+]
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
       try {
-        await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft, platform: 'macos');
-        await tester.sendKeyDownEvent(LogicalKeyboardKey.bracketLeft, platform: 'macos');
-        await tester.sendKeyUpEvent(LogicalKeyboardKey.bracketLeft, platform: 'macos');
-        await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft, platform: 'macos');
+        await tester.sendKeyDownEvent(
+          LogicalKeyboardKey.metaLeft,
+          platform: 'macos',
+        );
+        await tester.sendKeyDownEvent(
+          LogicalKeyboardKey.bracketLeft,
+          platform: 'macos',
+        );
+        await tester.sendKeyUpEvent(
+          LogicalKeyboardKey.bracketLeft,
+          platform: 'macos',
+        );
+        await tester.sendKeyUpEvent(
+          LogicalKeyboardKey.metaLeft,
+          platform: 'macos',
+        );
         await tester.pumpAndSettle();
         expect(find.byKey(AppKeys.discoverRoute), findsNothing);
 
-        await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft, platform: 'macos');
-        await tester.sendKeyDownEvent(LogicalKeyboardKey.bracketRight, platform: 'macos');
-        await tester.sendKeyUpEvent(LogicalKeyboardKey.bracketRight, platform: 'macos');
-        await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft, platform: 'macos');
+        await tester.sendKeyDownEvent(
+          LogicalKeyboardKey.metaLeft,
+          platform: 'macos',
+        );
+        await tester.sendKeyDownEvent(
+          LogicalKeyboardKey.bracketRight,
+          platform: 'macos',
+        );
+        await tester.sendKeyUpEvent(
+          LogicalKeyboardKey.bracketRight,
+          platform: 'macos',
+        );
+        await tester.sendKeyUpEvent(
+          LogicalKeyboardKey.metaLeft,
+          platform: 'macos',
+        );
         await tester.pumpAndSettle();
         expect(find.byKey(AppKeys.discoverRoute), findsOneWidget);
       } finally {
@@ -566,7 +623,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey<String>('dirty.settings.page')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('dirty.settings.page')),
+        findsOneWidget,
+      );
 
       // Make the form dirty
       await tester.enterText(
@@ -590,7 +650,10 @@ void main() {
       await tester.sendKeyUpEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
       expect(find.byKey(AppKeys.unsavedChangesDialog), findsNothing);
-      expect(find.byKey(const ValueKey<String>('dirty.settings.page')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('dirty.settings.page')),
+        findsOneWidget,
+      );
       expect(textController.text, 'https://dav.example.com/unsaved');
       expect(saved, isFalse);
 
@@ -601,7 +664,10 @@ void main() {
       expect(find.byKey(AppKeys.unsavedChangesDialog), findsOneWidget);
       await tester.tap(find.byKey(AppKeys.unsavedChangesDiscard));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey<String>('dirty.settings.page')), findsNothing);
+      expect(
+        find.byKey(const ValueKey<String>('dirty.settings.page')),
+        findsNothing,
+      );
       expect(find.byKey(AppKeys.appsRoute), findsOneWidget);
     },
   );

@@ -4564,4 +4564,15 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get diagDownloadIntegrityFailed =>
       'İndirilen dosya bütünlük doğrulamasından geçemedi ve silindi. Lütfen indirmeyi yeniden deneyin.';
+
+  @override
+  String get discoverStoreEmpty => 'Bu mağazada henüz uygulama yok.';
+
+  @override
+  String discoverPatSet(String provider) {
+    return '$provider PAT ayarlandı';
+  }
+
+  @override
+  String get discoverRemovePatButton => 'PAT\'yi kaldır';
 }

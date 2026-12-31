@@ -4617,4 +4617,15 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get diagDownloadIntegrityFailed =>
       'பதிவிறக்கப்பட்ட கோப்பு ஒருமைப்பாட்டுச் சரிபார்ப்பில் தோல்வியடைந்து நீக்கப்பட்டது. மீண்டும் பதிவிறக்கவும்.';
+
+  @override
+  String get discoverStoreEmpty => 'இந்த ஸ்டோரில் இன்னும் செயலிகள் இல்லை.';
+
+  @override
+  String discoverPatSet(String provider) {
+    return '$provider PAT அமைக்கப்பட்டுள்ளது';
+  }
+
+  @override
+  String get discoverRemovePatButton => 'PAT-ஐ நீக்கு';
 }

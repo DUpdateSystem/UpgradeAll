@@ -4630,4 +4630,16 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get diagDownloadIntegrityFailed =>
       'Stažený soubor neprošel ověřením integrity a byl odstraněn. Zkuste stahování zopakovat.';
+
+  @override
+  String get discoverStoreEmpty =>
+      'V tomto obchodě zatím nejsou žádné aplikace.';
+
+  @override
+  String discoverPatSet(String provider) {
+    return 'PAT pro $provider je nastaven';
+  }
+
+  @override
+  String get discoverRemovePatButton => 'Odebrat PAT';
 }

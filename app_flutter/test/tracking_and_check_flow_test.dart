@@ -27,7 +27,20 @@ void main() {
       await tester.tap(find.byKey(AppKeys.openDiscover).first);
       await tester.pumpAndSettle();
 
+      if (find.text('V2rayNG').evaluate().isEmpty) {
+        await tester.tap(
+          find.descendant(
+            of: find.byKey(AppKeys.discoverStoreRow('official')),
+            matching: find.text('Official app source'),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
       expect(find.text('V2rayNG'), findsOneWidget);
+      await tester.ensureVisible(
+        find.byKey(AppKeys.discoverTrackToggle(_v2rayId)),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(AppKeys.discoverTrackToggle(_v2rayId)));
       await tester.pumpAndSettle();
 

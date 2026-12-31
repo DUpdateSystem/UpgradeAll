@@ -1240,5 +1240,8 @@
   "remoteResult": "Ergebnis",
   "remoteSave": "Speichern",
   "remoteCancel": "Abbrechen",
-  "diagDownloadIntegrityFailed": "Die heruntergeladene Datei hat die Integritätsprüfung nicht bestanden und wurde verworfen. Bitte erneut herunterladen."
+  "diagDownloadIntegrityFailed": "Die heruntergeladene Datei hat die Integritätsprüfung nicht bestanden und wurde verworfen. Bitte erneut herunterladen.",
+  "discoverStoreEmpty": "In diesem Store gibt es noch keine Apps.",
+  "discoverPatSet": "PAT für {provider} ist eingerichtet",
+  "discoverRemovePatButton": "PAT entfernen"
 }

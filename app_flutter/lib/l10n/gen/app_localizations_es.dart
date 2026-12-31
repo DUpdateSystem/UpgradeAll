@@ -4618,4 +4618,15 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get diagDownloadIntegrityFailed =>
       'El archivo descargado no superó la verificación de integridad y se descartó. Vuelve a intentar la descarga.';
+
+  @override
+  String get discoverStoreEmpty => 'Esta tienda aún no tiene aplicaciones.';
+
+  @override
+  String discoverPatSet(String provider) {
+    return 'El PAT de $provider está configurado';
+  }
+
+  @override
+  String get discoverRemovePatButton => 'Quitar PAT';
 }

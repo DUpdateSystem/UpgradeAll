@@ -7567,6 +7567,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Downloaded file failed integrity verification and was discarded. Please retry the download.'**
   String get diagDownloadIntegrityFailed;
+
+  /// No description provided for @discoverStoreEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No apps in this store yet.'**
+  String get discoverStoreEmpty;
+
+  /// No description provided for @discoverPatSet.
+  ///
+  /// In en, this message translates to:
+  /// **'{provider} PAT is set'**
+  String discoverPatSet(String provider);
+
+  /// No description provided for @discoverRemovePatButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove PAT'**
+  String get discoverRemovePatButton;
 }
 
 class _AppLocalizationsDelegate

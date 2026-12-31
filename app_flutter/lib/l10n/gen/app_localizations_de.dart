@@ -4600,4 +4600,15 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get diagDownloadIntegrityFailed =>
       'Die heruntergeladene Datei hat die Integritätsprüfung nicht bestanden und wurde verworfen. Bitte erneut herunterladen.';
+
+  @override
+  String get discoverStoreEmpty => 'In diesem Store gibt es noch keine Apps.';
+
+  @override
+  String discoverPatSet(String provider) {
+    return 'PAT für $provider ist eingerichtet';
+  }
+
+  @override
+  String get discoverRemovePatButton => 'PAT entfernen';
 }

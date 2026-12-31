@@ -4139,6 +4139,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diagDownloadIntegrityFailed => '下载的文件未通过完整性校验，已自动清理。请重新下载。';
+
+  @override
+  String get discoverStoreEmpty => '这个商店里还没有应用。';
+
+  @override
+  String discoverPatSet(String provider) {
+    return '已设置 $provider PAT';
+  }
+
+  @override
+  String get discoverRemovePatButton => '移除 PAT';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -8455,4 +8466,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get diagDownloadIntegrityFailed => '下載的檔案未通過完整性校驗，已自動清理。請重新下載。';
+
+  @override
+  String get discoverStoreEmpty => '這個商店裡還沒有應用程式。';
+
+  @override
+  String discoverPatSet(String provider) {
+    return '已設定 $provider PAT';
+  }
+
+  @override
+  String get discoverRemovePatButton => '移除 PAT';
 }

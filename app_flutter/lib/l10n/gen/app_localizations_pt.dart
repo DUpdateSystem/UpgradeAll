@@ -4609,6 +4609,17 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get diagDownloadIntegrityFailed =>
       'O ficheiro transferido falhou a verificação de integridade e foi descartado. Tente transferir novamente.';
+
+  @override
+  String get discoverStoreEmpty => 'Esta loja ainda não tem aplicações.';
+
+  @override
+  String discoverPatSet(String provider) {
+    return 'O PAT do $provider está definido';
+  }
+
+  @override
+  String get discoverRemovePatButton => 'Remover PAT';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -9203,4 +9214,15 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get diagDownloadIntegrityFailed =>
       'O arquivo baixado falhou na verificação de integridade e foi descartado. Tente baixar novamente.';
+
+  @override
+  String get discoverStoreEmpty => 'Esta loja ainda não tem aplicativos.';
+
+  @override
+  String discoverPatSet(String provider) {
+    return 'O PAT do $provider está definido';
+  }
+
+  @override
+  String get discoverRemovePatButton => 'Remover PAT';
 }

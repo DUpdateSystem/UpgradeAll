@@ -4577,4 +4577,15 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get diagDownloadIntegrityFailed =>
       'File yang diunduh gagal verifikasi integritas dan telah dihapus. Silakan coba unduh lagi.';
+
+  @override
+  String get discoverStoreEmpty => 'Belum ada aplikasi di toko ini.';
+
+  @override
+  String discoverPatSet(String provider) {
+    return 'PAT $provider sudah diatur';
+  }
+
+  @override
+  String get discoverRemovePatButton => 'Hapus PAT';
 }

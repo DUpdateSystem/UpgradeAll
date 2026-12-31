@@ -1240,5 +1240,8 @@
   "remoteResult": "Resultado",
   "remoteSave": "Salvar",
   "remoteCancel": "Cancelar",
-  "diagDownloadIntegrityFailed": "O arquivo baixado falhou na verificação de integridade e foi descartado. Tente baixar novamente."
+  "diagDownloadIntegrityFailed": "O arquivo baixado falhou na verificação de integridade e foi descartado. Tente baixar novamente.",
+  "discoverStoreEmpty": "Esta loja ainda não tem aplicativos.",
+  "discoverPatSet": "O PAT do {provider} está definido",
+  "discoverRemovePatButton": "Remover PAT"
 }

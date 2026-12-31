@@ -1240,5 +1240,8 @@
   "remoteResult": "Výsledek",
   "remoteSave": "Uložit",
   "remoteCancel": "Zrušit",
-  "diagDownloadIntegrityFailed": "Stažený soubor neprošel ověřením integrity a byl odstraněn. Zkuste stahování zopakovat."
+  "diagDownloadIntegrityFailed": "Stažený soubor neprošel ověřením integrity a byl odstraněn. Zkuste stahování zopakovat.",
+  "discoverStoreEmpty": "V tomto obchodě zatím nejsou žádné aplikace.",
+  "discoverPatSet": "PAT pro {provider} je nastaven",
+  "discoverRemovePatButton": "Odebrat PAT"
 }

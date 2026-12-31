@@ -4658,4 +4658,15 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get diagDownloadIntegrityFailed =>
       'Загруженный файл не прошёл проверку целостности и был удалён. Повторите загрузку.';
+
+  @override
+  String get discoverStoreEmpty => 'В этом магазине пока нет приложений.';
+
+  @override
+  String discoverPatSet(String provider) {
+    return 'PAT для $provider задан';
+  }
+
+  @override
+  String get discoverRemovePatButton => 'Удалить PAT';
 }

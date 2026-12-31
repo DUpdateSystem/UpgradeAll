@@ -1740,5 +1740,8 @@
   "remoteResult": "结果",
   "remoteSave": "保存",
   "remoteCancel": "取消",
-  "diagDownloadIntegrityFailed": "下载的文件未通过完整性校验，已自动清理。请重新下载。"
+  "diagDownloadIntegrityFailed": "下载的文件未通过完整性校验，已自动清理。请重新下载。",
+  "discoverStoreEmpty": "这个商店里还没有应用。",
+  "discoverPatSet": "已设置 {provider} PAT",
+  "discoverRemovePatButton": "移除 PAT"
 }

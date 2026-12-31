@@ -1240,5 +1240,8 @@
   "remoteResult": "Результат",
   "remoteSave": "Зберегти",
   "remoteCancel": "Скасувати",
-  "diagDownloadIntegrityFailed": "Завантажений файл не пройшов перевірку цілісності й був видалений. Спробуйте завантажити ще раз."
+  "diagDownloadIntegrityFailed": "Завантажений файл не пройшов перевірку цілісності й був видалений. Спробуйте завантажити ще раз.",
+  "discoverStoreEmpty": "У цьому магазині поки немає застосунків.",
+  "discoverPatSet": "PAT для {provider} налаштовано",
+  "discoverRemovePatButton": "Видалити PAT"
 }

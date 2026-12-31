@@ -1240,5 +1240,8 @@
   "remoteResult": "Resultado",
   "remoteSave": "Guardar",
   "remoteCancel": "Cancelar",
-  "diagDownloadIntegrityFailed": "El archivo descargado no superó la verificación de integridad y se descartó. Vuelve a intentar la descarga."
+  "diagDownloadIntegrityFailed": "El archivo descargado no superó la verificación de integridad y se descartó. Vuelve a intentar la descarga.",
+  "discoverStoreEmpty": "Esta tienda aún no tiene aplicaciones.",
+  "discoverPatSet": "El PAT de {provider} está configurado",
+  "discoverRemovePatButton": "Quitar PAT"
 }

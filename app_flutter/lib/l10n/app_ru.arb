@@ -1240,5 +1240,8 @@
   "remoteResult": "Результат",
   "remoteSave": "Сохранить",
   "remoteCancel": "Отмена",
-  "diagDownloadIntegrityFailed": "Загруженный файл не прошёл проверку целостности и был удалён. Повторите загрузку."
+  "diagDownloadIntegrityFailed": "Загруженный файл не прошёл проверку целостности и был удалён. Повторите загрузку.",
+  "discoverStoreEmpty": "В этом магазине пока нет приложений.",
+  "discoverPatSet": "PAT для {provider} задан",
+  "discoverRemovePatButton": "Удалить PAT"
 }
