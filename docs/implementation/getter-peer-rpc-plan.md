@@ -449,11 +449,11 @@ Getter 持身份锁首次创建密钥，并在本机节点状态中另存公钥�
 
 订阅由本机显式选择，旧绑定默认未订阅。Getter 在本地授权记录里保存独立的 `inventory_subscription`，不改授权修订，不发往对端，不进备份。退订不撤回已发请求，也不清除已有完整副本。适配器在摘要表、每个缺块和重试前核对本轮订阅。实测 A 在首个缺块返回前退订又重订，旧传输没有请求下一块，也不能写入。另一次 B 在两块间撤掉 `inventory`，运行实例对下一块返回 `-32003`，旧副本和心跳保留。
 
-回退到拒绝未知字段的旧 Getter 前，先停止节点活动，再由当前本机宿主调用 `InventoryRuntime::clear_subscriptions_for_rollback`。它只清理订阅标识，改号后已失活的授权簿也可处理，不改地址和权限。自动对账使用独立 SQLite 连接，遇写锁不排队，失败留旧。文件读取与 SQLite 操作仍同步执行。
+回退到拒绝未知字段的旧 Getter 前，先关闭订阅编辑器并停止节点活动，再由当前本机宿主调用 `InventoryRuntime::clear_subscriptions_for_rollback`。它只清理订阅标识和退订标记，改号后已失活的授权簿也可处理，不改地址和权限。自动对账使用独立 SQLite 连接，遇写锁不排队，失败留旧。文件读取与 SQLite 操作仍同步执行。
 
 [保存队列](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/fleet.rs)实测：首次拒连后，由原调度器重试，认证后自动存入已知空清单。断线重连且内容未变只请求一次头，退订后再次重连零清单请求，每条连接心跳正常。反向场景中，被拨一端也能在原流上读取拨号方准备好的清单。
 
-[Linux 子进程](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/inventory.rs)重开双方配置并使用原钥。B 拨 A，A 未订阅时不请求。B 尚未采集时只返回未知，不触发 `startup`。内容未变仅取头，替换一个软件只补摘要表和一个块。各场景通过新连接验证，不代表上线后本机才完成采集时会自动通知原流。订阅入口仅供可信 Rust 宿主使用，尚未接入 CLI/UPA、产品监听或缓存回收。定时对账见 §4.33。
+[Linux 子进程](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/inventory.rs)重开双方配置并使用原钥。B 拨 A，A 未订阅时不请求。B 尚未采集时只返回未知，不触发 `startup`。内容未变仅取头，替换一个软件只补摘要表和一个块。各场景通过新连接验证，不代表上线后本机才完成采集时会自动通知原流。本机订阅入口见 §4.34，定时对账见 §4.33。产品监听和缓存回收尚未接入。
 
 ### 4.32 已连接时原端发布清单（受控宿主）
 
@@ -472,6 +472,14 @@ Getter 持身份锁首次创建密钥，并在本机节点状态中另存公钥�
 Getter 在每次对账结束后计时。提示和到期检查串行处理，均需核对当前订阅。空闲连接按配置目录共享间隔设置，每 30 秒重读一次，包括定时关闭时。发现设置变化后按新值重新计时。到期时再检查一次，避免按已关闭的设置取数。读取失败时报告错误、暂停定时，设置恢复后重新计时。设置重读不依赖拨号队列或心跳。此处尚未接入 Flutter 设置页。
 
 [回环用例](../../core-getter/src/main/rust/getter/tests/peer-session/README.md#periodic-inventory-checks-host-only)省略应用层提示，不模拟网络丢包。漏提示后才用另一 CLI 进程开启定时。虚拟时间经过 30 秒只加载设置，再过 120 秒复用旧块，仅取摘要表和一个新块。改为 240 秒后原期限不取数，跨过十个新周期只核对一次版本头。退订不取数，关闭定时后提示仍生效。被拨端没有拨号队列，配置损坏后也能在修复后恢复对账。全程保留原认证流，不触发重拨、原端采集或上游刷新。
+
+### 4.34 在本机订阅或退订已配对设备的清单
+
+[Getter CLI](../../core-getter/src/main/rust/getter/docs/adr/0006-package-centric-cli-command-contract.md#inventory-subscription-for-a-paired-device) 的 `peer subscription <uuid>` 和 UPA「来源」「设置」里的「清单订阅」使用同一组[本机操作](../architecture/adr/0007-flutter-getter-bridge-contract.md#pending-device-addresses)。已配对但没有手动地址时也能操作。打开后核对 UUID、指纹和当前选择。保存不发起连接、不更改本机授予对方的权限。对方仍需授权读取和缓存。未配对地址没有此入口。
+
+曾复现「未订阅 → 订阅 → 退订」后，第一次打开的窗口仍可重新开启订阅。现在退订时将原订阅标识移入仅本机的 `inventory_reset`。Getter 在身份锁内检查绑定和订阅状态对应的 `base_hash`，拒绝过期编辑。重订时移除退订标记并分配新标识。回退前按 §4.31 清理这两个字段。
+
+[受控回环](../../core-getter/src/main/rust/getter/tests/peer-session/README.md#inventory-changes-on-a-live-stream-host-only)中，另一 CLI 进程退订后，即使收到提示也不再取数，修订 2 的完整副本仍在。重新订阅后，夹具再次发出提示，原流取回已知空的修订 3。这里验证的是下一次检查采用本机选择，不是保存操作立即取数。Flutter 控件测试用模拟桥，原生桥和 Rust 回环分别验证，未启用发行版监听。
 
 ## 5. 实施顺序、验收与回退
 
