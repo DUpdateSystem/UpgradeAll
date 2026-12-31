@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/app_keys.dart';
 import '../../app/app_settings.dart';
 import '../../app/services.dart';
+import '../../data/credentials_rpc.dart';
+import '../credentials/credentials_page.dart';
 import '../../data/host_bridge_client.dart';
 import '../../data/task_install.dart';
 import '../../getter_adapter.dart';
@@ -260,6 +262,35 @@ class _SettingsPageState extends State<SettingsPage> {
                 SectionHeader(l10n.settingsUpdates),
                 GroupedCard(
                   children: <Widget>[
+                    if (credentialsRpcClientFor(services.getter) != null)
+                      ListTile(
+                        key: const Key('settings_credentials_row'),
+                        leading: narrow ? null : const Icon(Icons.key_outlined),
+                        title: Text(
+                          Localizations.localeOf(
+                                    context,
+                                  ).languageCode.toLowerCase() ==
+                                  'zh'
+                              ? '登录凭证'
+                              : 'Credentials',
+                        ),
+                        subtitle: Text(
+                          Localizations.localeOf(
+                                    context,
+                                  ).languageCode.toLowerCase() ==
+                                  'zh'
+                              ? '管理 PAT、账号密码、SSH 密钥与凭证优先级'
+                              : 'Manage PATs, passwords, SSH keys & priority',
+                        ),
+                        trailing: narrow
+                            ? null
+                            : const Icon(Icons.chevron_right),
+                        onTap: () => push(
+                          CredentialsPage(
+                            client: credentialsRpcClientFor(services.getter)!,
+                          ),
+                        ),
+                      ),
                     if (!kIsWeb && services.hostBridge != null) ...<Widget>[
                       ListTile(
                         key: AppKeys.settingsBackgroundRow,
