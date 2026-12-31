@@ -7,6 +7,8 @@ import '../../app/app_settings.dart';
 import '../../app/services.dart';
 import '../../data/credentials_rpc.dart';
 import '../credentials/credentials_page.dart';
+import '../../data/remote_hosts_rpc.dart';
+import '../remote/remote_hosts_page.dart';
 import '../../data/host_bridge_client.dart';
 import '../../data/task_install.dart';
 import '../../getter_adapter.dart';
@@ -288,6 +290,21 @@ class _SettingsPageState extends State<SettingsPage> {
                         onTap: () => push(
                           CredentialsPage(
                             client: credentialsRpcClientFor(services.getter)!,
+                          ),
+                        ),
+                      ),
+                    if (remoteHostsRpcClientFor(services.getter) != null)
+                      ListTile(
+                        key: const Key('settings_remote_hosts_row'),
+                        leading: narrow ? null : const Icon(Icons.dns_outlined),
+                        title: Text(l10n.remoteHostsTitle),
+                        subtitle: Text(l10n.remoteHostsSubtitle),
+                        trailing: narrow
+                            ? null
+                            : const Icon(Icons.chevron_right),
+                        onTap: () => push(
+                          RemoteHostsPage(
+                            client: remoteHostsRpcClientFor(services.getter)!,
                           ),
                         ),
                       ),

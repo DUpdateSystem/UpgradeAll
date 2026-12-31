@@ -1338,6 +1338,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get discoverSearchHint => 'ค้นหาแอปจากแหล่งของคุณ';
 
   @override
+  String get discoverCategoryCurated => 'คัดสรร';
+
+  @override
   String get discoverCategoryCoolapk => 'CoolApk';
 
   @override
@@ -4420,6 +4423,104 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get platformFreeBsd => 'FreeBSD';
+
+  @override
+  String get remoteHostsTitle => 'โฮสต์ระยะไกล';
+
+  @override
+  String get remoteHostsSubtitle =>
+      'ตรวจสอบอัปเดต ดูการขึ้นต่อกัน ดาวน์โหลด และติดตั้งบนเครื่องอื่นผ่าน SSH';
+
+  @override
+  String get remoteHostAdd => 'เพิ่มโฮสต์ระยะไกล';
+
+  @override
+  String get remoteHostEdit => 'แก้ไขโฮสต์ระยะไกล';
+
+  @override
+  String get remoteHostDelete => 'ลบโฮสต์ระยะไกล';
+
+  @override
+  String get remoteHostsEmpty => 'ยังไม่มีโฮสต์ระยะไกล';
+
+  @override
+  String get remoteHostLabel => 'ชื่อ';
+
+  @override
+  String get remoteHostAddress => 'โฮสต์';
+
+  @override
+  String get remoteHostPort => 'พอร์ต';
+
+  @override
+  String get remoteHostUser => 'ชื่อผู้ใช้';
+
+  @override
+  String get remoteHostCredential => 'คีย์ SSH';
+
+  @override
+  String get remoteHostCredentialDefault => 'คีย์ SSH และเอเจนต์เริ่มต้น';
+
+  @override
+  String get remoteShellCommand => 'คำสั่งเชลล์ระยะไกลที่กำหนดเอง';
+
+  @override
+  String get remoteShellCommandHint =>
+      'ไม่บังคับ คำสั่งใดก็ได้ที่สั่งงานบนโฮสต์ระยะไกล เช่น tailscale ssh user@host';
+
+  @override
+  String get remoteHostCacheDir => 'ไดเรกทอรีแคชระยะไกล';
+
+  @override
+  String get remoteHostCacheDirHint =>
+      'ไม่บังคับ เว้นว่างไว้เพื่อใช้ไดเรกทอรีแคชของระบบระยะไกล';
+
+  @override
+  String get remoteHostDataDir => 'ไดเรกทอรีข้อมูล getter ระยะไกล';
+
+  @override
+  String get remoteOperation => 'การทำงาน';
+
+  @override
+  String get remoteOpCheck => 'ตรวจสอบอัปเดต';
+
+  @override
+  String get remoteOpDeps => 'แสดงการขึ้นต่อกัน';
+
+  @override
+  String get remoteOpDepclean => 'ล้างการขึ้นต่อกันที่ไม่ได้ใช้';
+
+  @override
+  String get remoteOpDownload => 'ดาวน์โหลด';
+
+  @override
+  String get remoteOpInstall => 'ติดตั้งหรืออัปเกรด';
+
+  @override
+  String get remotePackageId => 'รหัสแพ็กเกจ';
+
+  @override
+  String get remoteCustomArgs => 'อาร์กิวเมนต์ getter ที่กำหนดเอง';
+
+  @override
+  String get remoteCustomArgsHint =>
+      'ไม่บังคับ ใช้แทนการทำงานที่เลือก เช่น app check category/package';
+
+  @override
+  String get remoteEphemeral =>
+      'ลบ getter ชั่วคราวออกจากโฮสต์ระยะไกลเมื่อเสร็จ';
+
+  @override
+  String get remoteRun => 'เรียกใช้บนโฮสต์ระยะไกล';
+
+  @override
+  String get remoteResult => 'ผลลัพธ์';
+
+  @override
+  String get remoteSave => 'บันทึก';
+
+  @override
+  String get remoteCancel => 'ยกเลิก';
 
   @override
   String get appImageInstallTitle => 'ติดตั้ง UpgradeAll หรือไม่';

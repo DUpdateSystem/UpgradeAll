@@ -467,6 +467,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y file llvm xz-utils python3 curl
+      - name: Install pinned libfshfs for independent DMG verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/install-macos-dmg-verifier.py "$RUNNER_TEMP/libfshfs"
+          pythonpath="$RUNNER_TEMP/libfshfs${PYTHONPATH:+:$PYTHONPATH}"
+          echo "PYTHONPATH=$pythonpath" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -494,22 +501,27 @@ jobs:
           install -m 0755 "$(find "$RUNNER_TEMP/cargo-zigbuild" -type f -name cargo-zigbuild | head -n 1)" "$HOME/.cargo/bin/cargo-zigbuild"
           cargo-zigbuild --version
           zig version
+      - name: Install pinned dmgr for macOS disk images
+        run: |
+          tools/install-macos-dmg-tools.sh "$RUNNER_TEMP/dmgr-bin"
+          echo "$RUNNER_TEMP/dmgr-bin" >> "$GITHUB_PATH"
       - name: Build Flutter Web UI for macOS bundle
         run: node tools/package_web_ui.mjs
       - name: Cross-package macOS application bundle on Linux
         env:
           MACOS_ARCH: ${{ matrix.arch }}
         run: tools/package-macos.sh
-      - name: Verify macOS archive structure and Mach-O binary
+      - name: Verify macOS disk image structure and Mach-O binary
         shell: bash
         run: |
           set -euo pipefail
           arch='${{ matrix.arch }}'
-          cd dist
-          sha256sum -c "UpgradeAll-macos-$arch.tar.xz.sha256"
           verify_dir="$RUNNER_TEMP/macos-verify-$arch"
           rm -rf "$verify_dir" && mkdir -p "$verify_dir"
-          tar -xJf "UpgradeAll-macos-$arch.tar.xz" -C "$verify_dir"
+          (cd dist && sha256sum -c "UpgradeAll-macos-$arch.dmg.sha256")
+          python3 tools/verify_macos_dmg.py "dist/UpgradeAll-macos-$arch.dmg" "$verify_dir"
+          test -L "$verify_dir/Applications"
+          test "$(readlink "$verify_dir/Applications")" = /Applications
           app="$verify_dir/UpgradeAll.app"
           test -s "$app/Contents/Info.plist"
           test -x "$app/Contents/MacOS/UpgradeAll"
@@ -523,8 +535,8 @@ jobs:
         with:
           name: UpgradeAll-macos-${{ matrix.arch }}
           path: |
-            dist/UpgradeAll-macos-${{ matrix.arch }}.tar.xz
-            dist/UpgradeAll-macos-${{ matrix.arch }}.tar.xz.sha256
+            dist/UpgradeAll-macos-${{ matrix.arch }}.dmg
+            dist/UpgradeAll-macos-${{ matrix.arch }}.dmg.sha256
           if-no-files-found: error
 
   distribute-telegram:
@@ -602,10 +614,10 @@ jobs:
             UpgradeAll-windows-x86_64.exe.sha256
             UpgradeAll-windows-arm64.exe
             UpgradeAll-windows-arm64.exe.sha256
-            UpgradeAll-macos-arm64.tar.xz
-            UpgradeAll-macos-arm64.tar.xz.sha256
-            UpgradeAll-macos-x86_64.tar.xz
-            UpgradeAll-macos-x86_64.tar.xz.sha256
+            UpgradeAll-macos-arm64.dmg
+            UpgradeAll-macos-arm64.dmg.sha256
+            UpgradeAll-macos-x86_64.dmg
+            UpgradeAll-macos-x86_64.dmg.sha256
             UpgradeAll-x86_64.AppImage.zsync
             UpgradeAll-aarch64.AppImage.zsync
           )
@@ -630,8 +642,8 @@ jobs:
             UpgradeAll-aarch64.AppImage.sha256 \
             UpgradeAll-windows-x86_64.exe.sha256 \
             UpgradeAll-windows-arm64.exe.sha256 \
-            UpgradeAll-macos-arm64.tar.xz.sha256 \
-            UpgradeAll-macos-x86_64.tar.xz.sha256
+            UpgradeAll-macos-arm64.dmg.sha256 \
+            UpgradeAll-macos-x86_64.dmg.sha256
           ls -lh "${files_primary[@]}" "${files_desktop[@]}"
           {
             echo 'TELEGRAM_FILES<<EOF'
@@ -658,7 +670,7 @@ jobs:
             printf 'Flutter snapshot APKs (release arm64-v8a, armeabi-v7a, x86_64 and universal, plus debug) and Linux AppImages (x86_64 and aarch64) are attached\n'
             echo 'TELEGRAM_MESSAGE_EOF'
             echo 'TELEGRAM_DESKTOP_MESSAGE<<TELEGRAM_DESKTOP_MESSAGE_EOF'
-            printf 'Windows installers (x86_64 and arm64 .exe) and macOS bundles (arm64 and x86_64 .tar.xz) for commit %s\n' "$VERSION"
+            printf 'Windows installers (x86_64 and arm64 .exe) and macOS disk images (arm64 and x86_64 .dmg) for commit %s\n' "$VERSION"
             echo 'TELEGRAM_DESKTOP_MESSAGE_EOF'
           } >> "$GITHUB_ENV"
       - name: Send Android and Linux artifacts to Telegram

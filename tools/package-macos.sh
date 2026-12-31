@@ -6,6 +6,8 @@
 #   - rustc + rustup target add aarch64-apple-darwin x86_64-apple-darwin
 #   - zig + cargo-zigbuild on PATH
 #   - Flutter Web UI built in app_flutter/build/web (e.g. via tools/package_web_ui.mjs)
+#   - dmgr (install with tools/install-macos-dmg-tools.sh)
+#   - libfshfs Python bindings, version 20240501 or newer (libfshfs-python)
 #
 # Usage:
 #   MACOS_ARCH=arm64 tools/package-macos.sh
@@ -42,6 +44,21 @@ if [[ ! -s "$web_dir/index.html" ]]; then
   exit 1
 fi
 
+command -v dmgr >/dev/null || {
+  echo "Missing dmgr (install with tools/install-macos-dmg-tools.sh)" >&2
+  exit 1
+}
+python3 - <<'PY'
+import lzma
+import sys
+import pyfshfs
+
+if int(pyfshfs.get_version()) < 20240501:
+    sys.exit(
+        f"libfshfs {pyfshfs.get_version()} is too old and may crash; "
+        "install libfshfs-python 20240501 or newer"
+    )
+PY
 zig_bin=$(command -v zig)
 zig_dir=$(cd "$(dirname "$zig_bin")" && pwd)
 zig_lib_system=$(find "$zig_dir" -path '*/lib/libc/darwin/libSystem.tbd' -type f | head -n 1 || true)
@@ -515,9 +532,21 @@ exit 1
 LAUNCHER
 chmod 0755 "$app/Contents/MacOS/UpgradeAll"
 
+# Keep the copied application readable and executable for every macOS user.
+chmod -R u+rwX,go+rX,go-w "$app"
+ln -s /Applications "$stage/Applications"
+
+archive="UpgradeAll-macos-$arch.dmg"
+SOURCE_DATE_EPOCH=$(git -C "$root" log -1 --format=%ct 2>/dev/null || echo 0) \
+  dmgr create -o "$work/initial.dmg" -V UpgradeAll \
+  --srcfolder "$stage" --filesystem hfs+ --layout gpt \
+  --format ULMO --level 9 --owner 99:99 --no-xattrs --reproducible
+python3 "$root/tools/recompress_macos_dmg.py" "$work/initial.dmg" "$work/$archive"
+python3 "$root/tools/verify_macos_dmg.py" "$work/$archive" "$work/verify" --source "$stage"
+
 mkdir -p "$root/dist"
-archive="UpgradeAll-macos-$arch.tar.xz"
-XZ_OPT="-9e" tar -C "$stage" -cJf "$root/dist/$archive" UpgradeAll.app
+mv "$work/$archive" "$root/dist/$archive"
+rm -f "$root/dist/UpgradeAll-macos-$arch.tar.xz" "$root/dist/UpgradeAll-macos-$arch.tar.xz.sha256"
 cd "$root/dist"
 sha256sum "$archive" > "$archive.sha256"
 ls -lh "$archive" "$archive.sha256"

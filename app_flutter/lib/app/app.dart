@@ -175,73 +175,71 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
         child: NavigationHistoryScope(
           controller: _navHistory,
           child: ShellScope(
-            controller: _shell,
-            child: DynamicColorScope(
-              builder: (context, dynamicLight, dynamicDark) {
-                return ListenableBuilder(
-                  listenable: _settings,
-                  builder: (context, _) {
-                    final useDynamic = _settings.useDynamicColor;
-                    return MaterialApp(
-                      navigatorKey: widget.navigatorKey,
-                      navigatorObservers: <NavigatorObserver>[
-                        _navHistory.observer,
-                      ],
-                      // The launch overlay lives above the navigator so the
-                      // spinning logo can fly into the Updates refresh button.
-                      builder: (context, child) =>
-                          AnnotatedRegion<SystemUiOverlayStyle>(
-                            value: systemOverlayStyleFor(
-                              _effectiveBrightness(context),
-                            ),
-                            child: WindowChromeSync(
-                              child: AdaptiveWindow(
-                                child: _WideSnackBars(
-                                  child: AppNavigationShortcuts(
-                                    controller: _navHistory,
-                                    child: LaunchLogoHost(
-                                      controller: _launch,
-                                      startupPending: _starting,
-                                      child: child!,
-                                    ),
+          controller: _shell,
+          child: DynamicColorScope(
+            builder: (context, dynamicLight, dynamicDark) {
+              return ListenableBuilder(
+                listenable: _settings,
+                builder: (context, _) {
+                  final useDynamic = _settings.useDynamicColor;
+                  return MaterialApp(
+                    navigatorKey: widget.navigatorKey,
+                    navigatorObservers: <NavigatorObserver>[_navHistory.observer],
+                    // The launch overlay lives above the navigator so the
+                    // spinning logo can fly into the Updates refresh button.
+                    builder: (context, child) =>
+                        AnnotatedRegion<SystemUiOverlayStyle>(
+                          value: systemOverlayStyleFor(
+                            _effectiveBrightness(context),
+                          ),
+                          child: WindowChromeSync(
+                            child: AdaptiveWindow(
+                              child: _WideSnackBars(
+                                child: AppNavigationShortcuts(
+                                  controller: _navHistory,
+                                  child: LaunchLogoHost(
+                                    controller: _launch,
+                                    startupPending: _starting,
+                                    child: child!,
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                      onGenerateTitle: (context) =>
-                          AppLocalizations.of(context).appTitle,
-                      debugShowCheckedModeBanner: false,
-                      scrollBehavior: const AppScrollBehavior(),
-                      theme: buildUpgradeAllTheme(
-                        brightness: Brightness.light,
-                        dynamicScheme: useDynamic ? dynamicLight : null,
-                      ),
-                      darkTheme: buildUpgradeAllTheme(
-                        brightness: Brightness.dark,
-                        dynamicScheme: useDynamic ? dynamicDark : null,
-                      ),
-                      themeMode: _settings.themeMode,
-                      locale: _settings.localeOverride,
-                      localizationsDelegates: <LocalizationsDelegate<dynamic>>[
-                        AppLocalizations.delegate,
-                        ...GlobalMaterialLocalizations.delegates,
-                      ],
-                      supportedLocales: AppLocalizations.supportedLocales,
-                      localeListResolutionCallback: resolveAppLocale,
-                      home: _starting
-                          ? MigrationPage(
-                              getter: widget.getter,
-                              legacyMigrationPlatform:
-                                  widget.legacyMigrationPlatform,
-                              onStartupComplete: _finishStartup,
-                            )
-                          : AppShell(onSignOut: widget.onSignOut),
-                    );
-                  },
-                );
-              },
-            ),
+                        ),
+                    onGenerateTitle: (context) =>
+                        AppLocalizations.of(context).appTitle,
+                    debugShowCheckedModeBanner: false,
+                    scrollBehavior: const AppScrollBehavior(),
+                    theme: buildUpgradeAllTheme(
+                      brightness: Brightness.light,
+                      dynamicScheme: useDynamic ? dynamicLight : null,
+                    ),
+                    darkTheme: buildUpgradeAllTheme(
+                      brightness: Brightness.dark,
+                      dynamicScheme: useDynamic ? dynamicDark : null,
+                    ),
+                    themeMode: _settings.themeMode,
+                    locale: _settings.localeOverride,
+                    localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+                      AppLocalizations.delegate,
+                      ...GlobalMaterialLocalizations.delegates,
+                    ],
+                    supportedLocales: AppLocalizations.supportedLocales,
+                    localeListResolutionCallback: resolveAppLocale,
+                    home: _starting
+                        ? MigrationPage(
+                            getter: widget.getter,
+                            legacyMigrationPlatform:
+                                widget.legacyMigrationPlatform,
+                            onStartupComplete: _finishStartup,
+                          )
+                        : AppShell(onSignOut: widget.onSignOut),
+                  );
+                },
+              );
+            },
+          ),
           ),
         ),
       ),
