@@ -5,7 +5,7 @@ import '../features/library/library_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/sources/sources_page.dart';
 import '../l10n/gen/app_localizations.dart';
-import '../linux/appimage_self_ui.dart';
+import '../linux/appimage_self_platform.dart';
 import '../shared/split_pane.dart';
 import '../shared/upgradeall_logo.dart';
 import '../shared/window_size.dart';

@@ -151,15 +151,24 @@ void main() {
 
   group('install and uninstall', () {
     test('copies the AppImage, writes the desktop entry and icon', () async {
-      final source = File(
-        '/workspace/upgradeall-spine/dist/UpgradeAll-x86_64.AppImage',
-      );
-      expect(source.existsSync(), isTrue);
+      final icon = File(
+        'android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png',
+      ).absolute;
+      expect(icon.existsSync(), isTrue);
       final floating = File(
         '${temp.path}/Downloads/UpgradeAll-x86_64.AppImage',
       );
       floating.parent.createSync(recursive: true);
-      source.copySync(floating.path);
+      floating.writeAsStringSync(
+        [
+          '#!/bin/sh',
+          'set -eu',
+          r'test "$1" = "--appimage-extract"',
+          'mkdir -p squashfs-root',
+          "cp '${icon.path}' \"squashfs-root/\$2\"",
+        ].join('\n'),
+      );
+      await Process.run('chmod', <String>['755', floating.path]);
       final p = paths();
       final running = RunningAppImage(path: floating.path, paths: p);
       final calls = <String>[];
@@ -179,7 +188,7 @@ void main() {
         buildInstalledDesktopEntry(p.installedAppImage),
       );
       expect(result.iconInstalled, isTrue);
-      expect(File(p.icon).existsSync(), isTrue);
+      expect(File(p.icon).readAsBytesSync(), icon.readAsBytesSync());
 
       await uninstallInstalledAppImage(p);
       expect(File(p.installedAppImage).existsSync(), isFalse);
