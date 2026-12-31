@@ -9,8 +9,10 @@ import '../../data/provider_setup_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
+import '../../shared/source_category.dart';
 import '../../shared/window_size.dart';
 import 'provider_setup_sheet.dart';
+import 'token_scopes_dialog.dart';
 
 const int _kMaxAutoActionHops = 2;
 
@@ -386,22 +388,7 @@ class ProviderSetupSectionState extends State<ProviderSetupSection>
             ),
           )
         else if (widget.compact)
-          GroupedCard(
-            key: AppKeys.providerSetupList,
-            children: <Widget>[
-              for (final descriptor in _descriptors)
-                _ProviderSetupRow(
-                  descriptor: descriptor,
-                  status: _statuses[descriptor.providerId],
-                  pendingPermissions: _pendingPermissionCount(
-                    descriptor.providerId,
-                  ),
-                  onTap: widget.onOpenProvider == null
-                      ? null
-                      : () => widget.onOpenProvider!(descriptor),
-                ),
-            ],
-          )
+          _buildCategorizedCompactList(context, l10n)
         else
           Column(
             key: AppKeys.providerSetupList,
@@ -436,6 +423,68 @@ class ProviderSetupSectionState extends State<ProviderSetupSection>
                   ),
             ],
           ),
+      ],
+    );
+  }
+
+  Widget _buildCategorizedCompactList(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) {
+    final appStores = _descriptors
+        .where((d) => classifySourceGroup(d.providerId) == SourceGroup.appStore)
+        .toList(growable: false);
+    final codeHosting = _descriptors
+        .where(
+          (d) => classifySourceGroup(d.providerId) == SourceGroup.codeHosting,
+        )
+        .toList(growable: false);
+    return Column(
+      key: AppKeys.providerSetupList,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (appStores.isNotEmpty) ...<Widget>[
+          SectionHeader(
+            l10n.sourceGroupAppStores,
+            key: AppKeys.sourcesGroupAppStores,
+          ),
+          GroupedCard(
+            children: <Widget>[
+              for (final descriptor in appStores)
+                _ProviderSetupRow(
+                  descriptor: descriptor,
+                  status: _statuses[descriptor.providerId],
+                  pendingPermissions: _pendingPermissionCount(
+                    descriptor.providerId,
+                  ),
+                  onTap: widget.onOpenProvider == null
+                      ? null
+                      : () => widget.onOpenProvider!(descriptor),
+                ),
+            ],
+          ),
+        ],
+        if (codeHosting.isNotEmpty) ...<Widget>[
+          SectionHeader(
+            l10n.sourceGroupCodeHosting,
+            key: AppKeys.sourcesGroupCodeHosting,
+          ),
+          GroupedCard(
+            children: <Widget>[
+              for (final descriptor in codeHosting)
+                _ProviderSetupRow(
+                  descriptor: descriptor,
+                  status: _statuses[descriptor.providerId],
+                  pendingPermissions: _pendingPermissionCount(
+                    descriptor.providerId,
+                  ),
+                  onTap: widget.onOpenProvider == null
+                      ? null
+                      : () => widget.onOpenProvider!(descriptor),
+                ),
+            ],
+          ),
+        ],
       ],
     );
   }
@@ -677,6 +726,20 @@ class _ProviderSetupCard extends StatelessWidget {
                           : l10n.setupConfigure,
                     ),
                   ),
+                  if ((descriptor.providerId == 'github' ||
+                          descriptor.providerId == 'gitlab') &&
+                      (status?.hasAnyStoredSecret ?? false))
+                    OutlinedButton.icon(
+                      key: AppKeys.providerCheckScopes(descriptor.providerId),
+                      onPressed: busy
+                          ? null
+                          : () => showTokenScopesDialog(
+                              context,
+                              providerId: descriptor.providerId,
+                            ),
+                      icon: const Icon(Icons.verified_user_outlined, size: 18),
+                      label: Text(l10n.tokenScopesCheckButton),
+                    ),
                   if (canReset)
                     TextButton(
                       key: AppKeys.providerSetupReset(descriptor.providerId),

@@ -16,6 +16,7 @@ import '../shared/window_chrome.dart';
 import '../shared/window_size.dart';
 import 'app_settings.dart';
 import 'app_shell.dart';
+import 'navigation_history.dart';
 import 'dynamic_color_scope.dart';
 import 'runtime_tasks_store.dart';
 import 'services.dart';
@@ -30,7 +31,7 @@ class UpgradeAllApp extends StatefulWidget {
     this.devices,
     this.grants,
     this.hostBridge = const MethodChannelHostBridgeClient(),
-    this.initialDestination = ShellDestination.updates,
+    this.initialDestination = ShellDestination.library,
     this.navigatorKey,
     this.initialFocusPackageId,
     this.onSignOut,
@@ -84,6 +85,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
     hostBridge: widget.hostBridge,
   )..start();
   final LaunchLogoController _launch = LaunchLogoController();
+  final NavigationHistoryController _navHistory = NavigationHistoryController();
   late final SourcePermissionGrantStore _grants =
       widget.grants ?? SourcePermissionGrantStore();
 
@@ -154,6 +156,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
     _shell.dispose();
     _tasks.dispose();
     _launch.dispose();
+    _navHistory.dispose();
     super.dispose();
   }
 
@@ -168,7 +171,9 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
       onSignOut: widget.onSignOut,
       child: AppSettingsScope(
         settings: _settings,
-        child: ShellScope(
+        child: NavigationHistoryScope(
+          controller: _navHistory,
+          child: ShellScope(
           controller: _shell,
           child: DynamicColorScope(
             builder: (context, dynamicLight, dynamicDark) {
@@ -178,6 +183,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
                   final useDynamic = _settings.useDynamicColor;
                   return MaterialApp(
                     navigatorKey: widget.navigatorKey,
+                    navigatorObservers: <NavigatorObserver>[_navHistory.observer],
                     // The launch overlay lives above the navigator so the
                     // spinning logo can fly into the Updates refresh button.
                     builder: (context, child) =>
@@ -188,10 +194,13 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
                           child: WindowChromeSync(
                             child: AdaptiveWindow(
                               child: _WideSnackBars(
-                                child: LaunchLogoHost(
-                                  controller: _launch,
-                                  startupPending: _starting,
-                                  child: child!,
+                                child: AppNavigationShortcuts(
+                                  controller: _navHistory,
+                                  child: LaunchLogoHost(
+                                    controller: _launch,
+                                    startupPending: _starting,
+                                    child: child!,
+                                  ),
                                 ),
                               ),
                             ),
@@ -228,6 +237,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
                 },
               );
             },
+          ),
           ),
         ),
       ),

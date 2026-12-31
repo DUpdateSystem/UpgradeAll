@@ -431,6 +431,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Category chip.
+    await tester.ensureVisible(find.byKey(AppKeys.discoverFilter('magisk')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(AppKeys.discoverFilter('magisk')));
     await tester.pumpAndSettle();
     expect(
@@ -554,9 +556,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(AppKeys.openAddPackage).first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(AppKeys.addPackageDiscover));
+    await tester.tap(find.byKey(AppKeys.openDiscover).first);
     await tester.pumpAndSettle();
     expect(find.byKey(AppKeys.discoverRoute), findsOneWidget);
   });

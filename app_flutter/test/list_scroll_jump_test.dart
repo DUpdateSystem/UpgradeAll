@@ -99,12 +99,9 @@ void main() {
 
       await tester.pumpWidget(const UpgradeAllApp());
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.descendant(
-          of: find.byKey(AppKeys.shellNavigation),
-          matching: find.byKey(AppKeys.openRepositories),
-        ),
-      );
+      await tester.tap(find.byKey(AppKeys.openDiscover).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppKeys.openSources));
       await tester.pumpAndSettle();
       expect(find.byKey(AppKeys.repositoriesRoute), findsOneWidget);
 

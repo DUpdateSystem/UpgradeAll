@@ -3,10 +3,38 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:upgradeall/app/app.dart';
 import 'package:upgradeall/app/app_keys.dart';
+import 'package:upgradeall/app/services.dart';
 import 'package:upgradeall/data/proposed_getter_api.dart';
 import 'package:upgradeall/data/source_permission_grants.dart';
 import 'package:upgradeall/dev/demo_getter_adapter.dart';
+import 'package:upgradeall/features/updates/updates_page.dart';
 import 'package:upgradeall/shared/device_segments.dart';
+
+Future<void> pumpUpdatesPage(
+  WidgetTester tester, {
+  DeviceRegistry? devices,
+  SourcePermissionGrantStore? grants,
+}) async {
+  final nav = GlobalKey<NavigatorState>();
+  await tester.pumpWidget(
+    UpgradeAllApp(
+      getter: DemoGetterAdapter(),
+      devices: devices,
+      grants: grants,
+      navigatorKey: nav,
+    ),
+  );
+  await tester.pumpAndSettle();
+  final shell = ShellScope.read(
+    tester.element(find.byKey(AppKeys.appsRoute)),
+  );
+  nav.currentState!.push(
+    MaterialPageRoute<void>(
+      builder: (_) => ShellScope(controller: shell, child: const UpdatesPage()),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
 
 const fdroid = 'android/app/org.fdroid.fdroid';
 const termux = 'android/app/com.termux';
@@ -14,6 +42,17 @@ const newpipe = 'android/app/org.schabi.newpipe';
 const messages = 'android/app/com.google.android.apps.messaging';
 
 Future<void> openShellDestination(WidgetTester tester, Key key) async {
+  if (key == AppKeys.openRepositories) {
+    await tester.tap(find.byKey(AppKeys.openDiscover).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppKeys.openSources));
+    await tester.pumpAndSettle();
+    return;
+  }
+  if (key == AppKeys.openApps || key == AppKeys.openDownloads) {
+    await tester.pumpAndSettle();
+    return;
+  }
   await tester.tap(
     find.descendant(
       of: find.byKey(AppKeys.shellNavigation),
@@ -108,8 +147,7 @@ void main() {
     tester,
   ) async {
     await phoneTall(tester);
-    await tester.pumpWidget(UpgradeAllApp(getter: DemoGetterAdapter()));
-    await tester.pumpAndSettle();
+    await pumpUpdatesPage(tester);
 
     expect(find.byKey(AppKeys.rowCheckbox(fdroid)), findsNothing);
     await tester.tap(find.byKey(AppKeys.selectPackages));
@@ -138,13 +176,7 @@ void main() {
     'Update all auto-checks included rows in gray and excludes pinned and '
     'needs-permissions rows; right side shows progress',
     (tester) async {
-      await tester.pumpWidget(
-        UpgradeAllApp(
-          getter: DemoGetterAdapter(),
-          grants: grantedNetworkSources(),
-        ),
-      );
-      await tester.pumpAndSettle();
+      await pumpUpdatesPage(tester, grants: grantedNetworkSources());
 
       // Permission group is shown separately (install permissions still pending).
       expect(find.text('Needs permissions'), findsOneWidget);
@@ -198,8 +230,7 @@ void main() {
     tester,
   ) async {
     await phoneTall(tester);
-    await tester.pumpWidget(UpgradeAllApp(getter: DemoGetterAdapter()));
-    await tester.pumpAndSettle();
+    await pumpUpdatesPage(tester);
 
     await tester.tap(find.byKey(AppKeys.selectPackages));
     await tester.pumpAndSettle();
@@ -224,10 +255,7 @@ void main() {
   testWidgets('device segments: dashed dividers labelled with device names, '
       'local first', (tester) async {
     await phoneTall(tester);
-    await tester.pumpWidget(
-      UpgradeAllApp(getter: DemoGetterAdapter(), devices: registryWithRemote()),
-    );
-    await tester.pumpAndSettle();
+    await pumpUpdatesPage(tester, devices: registryWithRemote());
 
     final local = find.byKey(AppKeys.deviceDivider(kLocalDeviceId));
     final remote = find.byKey(AppKeys.deviceDivider('pc-1'));
@@ -323,10 +351,7 @@ void main() {
     tester,
   ) async {
     await phoneTall(tester);
-    await tester.pumpWidget(
-      UpgradeAllApp(getter: DemoGetterAdapter(), devices: registryWithRemote()),
-    );
-    await tester.pumpAndSettle();
+    await pumpUpdatesPage(tester, devices: registryWithRemote());
 
     expect(find.text('7 updates available · 2 devices'), findsOneWidget);
     final lines = find.byKey(AppKeys.summaryDeviceLines);
@@ -347,8 +372,7 @@ void main() {
     tester,
   ) async {
     await phoneTall(tester);
-    await tester.pumpWidget(UpgradeAllApp(getter: DemoGetterAdapter()));
-    await tester.pumpAndSettle();
+    await pumpUpdatesPage(tester);
     expect(find.byKey(AppKeys.summaryDeviceLines), findsNothing);
     expect(find.textContaining('devices'), findsNothing);
     expect(
@@ -357,53 +381,27 @@ void main() {
     );
   });
 
-  testWidgets('Updates list bottom spacer clears the FAB', (tester) async {
+  testWidgets('Updates list bottom spacer has breathing room', (tester) async {
     await compactPhone(tester);
-    await tester.pumpWidget(UpgradeAllApp(getter: DemoGetterAdapter()));
-    await tester.pumpAndSettle();
-    final scrollable = find.byType(Scrollable).first;
+    await pumpUpdatesPage(tester);
+    final scrollable = find.byType(Scrollable).last;
     final spacer = find.byKey(AppKeys.listBottomSpacer, skipOffstage: false);
     await tester.scrollUntilVisible(spacer, 400, scrollable: scrollable);
     await tester.pumpAndSettle();
-
-    // Compact: extended FAB 56 + margin 16 + gap 16 (+ safe area 0 here).
-    expect(tester.getSize(spacer).height, 88);
-    final fab = tester.getRect(find.byKey(AppKeys.openAddPackage));
-    // Spacer bottom == end of list content; it ends at/above the FAB top.
-    expect(tester.getRect(spacer).bottom, lessThanOrEqualTo(fab.top));
+    expect(tester.getSize(spacer).height, greaterThanOrEqualTo(16));
   });
 
-  testWidgets('Library list bottom padding clears the FAB', (tester) async {
+  testWidgets('Library list has clean bottom padding without FAB', (tester) async {
     await compactPhone(tester);
     await tester.pumpWidget(
       UpgradeAllApp(getter: DemoGetterAdapter(), devices: registryWithRemote()),
     );
     await tester.pumpAndSettle();
-    await openShellDestination(tester, AppKeys.openApps);
 
     final list = tester.widget<ListView>(find.byKey(AppKeys.appsList));
-    expect((list.padding! as EdgeInsets).bottom, 88);
-
-    final remote = find.byKey(
-      AppKeys.deviceDivider('pc-1'),
-      skipOffstage: false,
-    );
-    await tester.scrollUntilVisible(
-      remote,
-      300,
-      scrollable: find.descendant(
-        of: find.byKey(AppKeys.appsList),
-        matching: find.byType(Scrollable),
-      ),
-    );
-    // Drag to the very end.
-    await tester.drag(find.byKey(AppKeys.appsList), const Offset(0, -3000));
-    await tester.pumpAndSettle();
-    final fab = tester.getRect(find.byKey(AppKeys.openAddPackage));
-    final lastRowBottom = tester.getRect(find.byKey(AppKeys.appsList)).bottom;
-    expect(lastRowBottom, greaterThan(0));
-    // The remote divider and the last row are fully above the FAB.
-    expect(tester.getRect(remote).bottom, lessThanOrEqualTo(fab.top));
+    expect((list.padding! as EdgeInsets).bottom, greaterThanOrEqualTo(24));
+    expect(find.byKey(AppKeys.openAddPackage), findsNothing);
+    expect(find.byKey(AppKeys.openDiscover), findsWidgets);
   });
 
   CircularProgressIndicator ringOf(WidgetTester tester, String id) =>
@@ -417,13 +415,7 @@ void main() {
   testWidgets('row ring: indeterminate while checking, determinate once '
       'progress is known; no linear bar', (tester) async {
     await phoneTall(tester);
-    await tester.pumpWidget(
-      UpgradeAllApp(
-        getter: DemoGetterAdapter(),
-        grants: grantedNetworkSources(),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await pumpUpdatesPage(tester, grants: grantedNetworkSources());
 
     await tester.tap(find.byKey(AppKeys.updateAll));
     // Initial data request (demo check takes 600 ms): indeterminate ring.

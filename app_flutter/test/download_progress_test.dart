@@ -479,16 +479,10 @@ void main() {
 
         await tester.pumpWidget(UpgradeAllApp(getter: adapter));
         await tester.pump();
-        await tester.tap(
-          find.descendant(
-            of: find.byKey(AppKeys.shellNavigation),
-            matching: find.byKey(AppKeys.openDownloads),
-          ),
-        );
         await tester.pump(const Duration(milliseconds: 200));
 
         expect(find.text('Preparing…'), findsOneWidget);
-        expect(find.byType(ExpressiveCircularProgress), findsOneWidget);
+        expect(find.byType(ExpressiveCircularProgress), findsAtLeastNWidgets(1));
         expect(find.byType(ExpressiveLinearProgress), findsOneWidget);
         expect(tester.takeException(), isNull);
 
@@ -539,12 +533,6 @@ void main() {
 
       await tester.pumpWidget(UpgradeAllApp(getter: adapter));
       await tester.pump();
-      await tester.tap(
-        find.descendant(
-          of: find.byKey(AppKeys.shellNavigation),
-          matching: find.byKey(AppKeys.openDownloads),
-        ),
-      );
       await tester.pump(const Duration(milliseconds: 200));
 
       expect(find.text('68%'), findsOneWidget);

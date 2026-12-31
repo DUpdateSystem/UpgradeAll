@@ -215,7 +215,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get libraryEmpty => '没有匹配的应用';
 
   @override
-  String get libraryEmptyBody => '换个筛选条件，或添加一个应用。';
+  String get libraryEmptyBody => '前往发现应用，从应用商店或代码托管仓库添加要跟踪的应用。';
 
   @override
   String installedVersionLine(String installed, String latest) {
@@ -3467,4 +3467,262 @@ class AppLocalizationsZh extends AppLocalizations {
   String abiMismatchLinux(String arch) {
     return '当前安装的 UpgradeAll 与此设备的架构不一致，getter 无法启动。设备架构：$arch。请下载 UpgradeAll-$arch.AppImage。';
   }
+
+  @override
+  String get discoverAppsAction => '发现应用';
+
+  @override
+  String get sourcesManagementTooltip => '管理源';
+
+  @override
+  String get libraryLastCheckedJustNow => '上次检查：刚刚';
+
+  @override
+  String libraryLastCheckedMinutes(int minutes) {
+    return '上次检查：$minutes 分钟前';
+  }
+
+  @override
+  String libraryLastCheckedHours(int hours) {
+    return '上次检查：$hours 小时前';
+  }
+
+  @override
+  String get libraryLastCheckedNotYet => '尚未检查更新';
+
+  @override
+  String libraryInProgressHeader(int count) {
+    return '进行中 - $count';
+  }
+
+  @override
+  String libraryUpdatesAvailableBanner(int count) {
+    return '$count 个可用更新';
+  }
+
+  @override
+  String libraryUpToDateHeader(int count) {
+    return '已是最新 - $count';
+  }
+
+  @override
+  String libraryAllAppsHeader(int count) {
+    return '应用 - $count';
+  }
+
+  @override
+  String libraryRecentTasksHeader(int count) {
+    return '最近任务 - $count';
+  }
+
+  @override
+  String get librarySortName => '排序：名称';
+
+  @override
+  String get librarySortStatus => '排序：状态';
+
+  @override
+  String get librarySortSource => '排序：源';
+
+  @override
+  String get discoverSearchOrPasteHint =>
+      '搜索应用，或粘贴 GitHub / GitLab / F-Droid 链接';
+
+  @override
+  String get discoverDirectAddTitle => '从粘贴的链接或坐标直接添加';
+
+  @override
+  String get discoverDirectAddAction => '立即添加';
+
+  @override
+  String get discoverScanInstalledApps => '扫描已安装应用';
+
+  @override
+  String get discoverStarredTitle => '星标仓库';
+
+  @override
+  String get discoverStarredEmpty => '暂无星标仓库。';
+
+  @override
+  String get discoverStarredLoadMore => '加载更多';
+
+  @override
+  String get discoverStarredAdded => '已添加';
+
+  @override
+  String get discoverStarredAdd => '添加';
+
+  @override
+  String discoverBindPatTitle(String provider) {
+    return '绑定 $provider 账号（PAT）';
+  }
+
+  @override
+  String get discoverBindPatBody => '绑定只读个人访问令牌（PAT）即可浏览你的星标仓库，并大幅提升 API 频率配额。';
+
+  @override
+  String discoverBindPatRejectedBody(String provider) {
+    return '已保存的令牌被 $provider 拒绝，请重新绑定有效的只读 PAT。';
+  }
+
+  @override
+  String get discoverBindPatButton => '绑定 PAT';
+
+  @override
+  String get discoverChangePatButton => '更换 PAT';
+
+  @override
+  String discoverCreatePatLink(String provider) {
+    return '前往 $provider 创建只读令牌';
+  }
+
+  @override
+  String get discoverPatFieldLabel => '个人访问令牌（PAT）';
+
+  @override
+  String get discoverGitlabHostLabel => 'GitLab 地址（可选）';
+
+  @override
+  String get discoverGitlabHostHint => '例如 https://gitlab.com';
+
+  @override
+  String discoverPatSaved(String provider) {
+    return '$provider 令牌已保存';
+  }
+
+  @override
+  String get tokenScopesCheckButton => '查看权限';
+
+  @override
+  String tokenScopesDialogTitle(String provider) {
+    return '$provider 令牌权限';
+  }
+
+  @override
+  String get tokenScopesInfoTooltip => '查看原始权限 ID';
+
+  @override
+  String get tokenScopesRawIdsHeader => '原始权限 ID';
+
+  @override
+  String get tokenScopesAccountLabel => '账号';
+
+  @override
+  String get tokenScopesTokenNameLabel => '令牌名称';
+
+  @override
+  String get tokenScopesTokenKindLabel => '令牌类型';
+
+  @override
+  String get tokenScopesKindFineGrained => '细粒度 PAT';
+
+  @override
+  String get tokenScopesKindClassic => '经典 PAT';
+
+  @override
+  String get tokenScopesKindGitlab => 'GitLab 个人访问令牌';
+
+  @override
+  String get tokenScopesRateLimitLabel => 'API 配额';
+
+  @override
+  String tokenScopesRateLimitValue(int remaining, int limit) {
+    return '剩余 $remaining / $limit';
+  }
+
+  @override
+  String get tokenScopesExpiresLabel => '过期时间';
+
+  @override
+  String get tokenScopesStatusLabel => '状态';
+
+  @override
+  String get tokenScopesStatusActive => '有效';
+
+  @override
+  String get tokenScopesStatusRevoked => '已吊销';
+
+  @override
+  String get tokenScopesStatusInactive => '未激活';
+
+  @override
+  String get tokenScopesPermissionsHeader => '已授予权限';
+
+  @override
+  String get tokenScopesStarredAccessGranted => '读取星标仓库（已验证）';
+
+  @override
+  String get tokenScopesStarredAccessDenied => '未授予读取星标仓库权限';
+
+  @override
+  String get tokenScopesNoRawIds => '无 OAuth Scope 响应头（细粒度令牌）';
+
+  @override
+  String get scopeDescReadApi => '只读 API 访问';
+
+  @override
+  String get scopeDescApi => '完整 API 读写访问';
+
+  @override
+  String get scopeDescReadUser => '读取账号资料';
+
+  @override
+  String get scopeDescReadRepository => '读取仓库内容';
+
+  @override
+  String get scopeDescReadRegistry => '读取镜像仓库';
+
+  @override
+  String get scopeDescRepo => '公开与私有仓库读写';
+
+  @override
+  String get scopeDescPublicRepo => '公开仓库读写';
+
+  @override
+  String get scopeDescReadOrg => '读取组织信息';
+
+  @override
+  String get scopeDescReadPackages => '读取软件包';
+
+  @override
+  String get scopeDescStarringRead => '读取星标仓库';
+
+  @override
+  String get scopeDescPublicReadOnly => '公开仓库只读';
+
+  @override
+  String get scopeDescOther => '其他权限';
+
+  @override
+  String get sourceGroupAppStores => '应用商店';
+
+  @override
+  String get sourceGroupCodeHosting => '代码托管仓库';
+
+  @override
+  String get copiedToClipboard => '已复制到剪贴板';
+
+  @override
+  String get checkUpdates => '检查更新';
+
+  @override
+  String get taskInstallOpenSettings => '打开设置';
+
+  @override
+  String get libraryEmptyTitle => '暂无已跟踪的应用';
+
+  @override
+  String get unsavedChangesTitle => '有未保存的更改';
+
+  @override
+  String get unsavedChangesBody => '是否在离开前保存更改？';
+
+  @override
+  String get unsavedChangesSaveAndLeave => '保存并退出';
+
+  @override
+  String get unsavedChangesDiscardAndLeave => '不保存退出';
+
+  @override
+  String get unsavedChangesKeepEditing => '继续编辑';
 }

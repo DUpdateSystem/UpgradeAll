@@ -16,6 +16,7 @@ import '../../shared/ui_labels.dart';
 import '../../shared/page_layout.dart';
 import '../../shared/widgets.dart';
 import 'backup_messages.dart';
+import '../../shared/unsaved_changes_guard.dart';
 import '../../shared/window_size.dart';
 
 /// Settings → Data: local backup & restore and WebDAV backup & restore
@@ -49,9 +50,30 @@ class _DataBackupPageState extends State<DataBackupPage> {
     return getter is GetterRpcClient ? GetterBackupService(getter) : null;
   }
 
+  bool get _hasUnsavedChanges =>
+      _loaded &&
+      (_url.text.trim() != _webdav.url.trim() ||
+          _path.text.trim() != _webdav.path.trim() ||
+          _filename.text.trim() != _webdav.filename.trim() ||
+          _username.text.trim() != _webdav.username.trim() ||
+          _password.text.isNotEmpty);
+
+  void _onFormChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void initState() {
     super.initState();
+    for (final c in <TextEditingController>[
+      _url,
+      _path,
+      _filename,
+      _username,
+      _password,
+    ]) {
+      c.addListener(_onFormChanged);
+    }
     _loadWebDav();
   }
 
@@ -708,7 +730,10 @@ class _DataBackupPageState extends State<DataBackupPage> {
   Widget build(BuildContext context) {
     final status = _status;
     final margin = narrowWindow(context) ? 4.0 : 16.0;
-    return Scaffold(
+    return UnsavedChangesGuard(
+      hasUnsavedChanges: _hasUnsavedChanges,
+      onSave: _saveWebDav,
+      child: Scaffold(
       key: AppKeys.dataBackupRoute,
       appBar: PageAppBar(title: Text(_l10n.backupTitle)),
       body: SafeSystemInsets(
@@ -890,6 +915,7 @@ class _DataBackupPageState extends State<DataBackupPage> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

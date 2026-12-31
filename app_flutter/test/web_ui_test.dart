@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:upgradeall/app/app.dart';
+import 'package:upgradeall/app/app_keys.dart';
 import 'package:upgradeall/data/getter_rpc.dart';
 import 'package:upgradeall/data/remote_getter_rpc.dart';
 import 'package:upgradeall/getter_adapter.dart';
@@ -327,22 +328,23 @@ void main() {
       expect(storage.readToken(), 'secret-token');
       expect(storage.readCachedSnapshotJson(), isNotNull);
 
-      // Updates tab shows honest unknown status (not "All up to date")
+      // Unified Library shows honest unknown status and live package from getter
       expect(find.text('Status unknown'), findsWidgets);
-      expect(find.text('2 packages with unknown status'), findsOneWidget);
-
-      // Switch to Library tab and verify the live package from getter is displayed
-      await tester.tap(find.text('Library'));
-      await tester.pumpAndSettle();
       expect(find.text('UpgradeAll'), findsWidgets);
 
-      // Switch to Sources tab and verify the real repository is displayed
-      await tester.tap(find.text('Sources'));
+      // Open Discover -> Sources and verify the real repository is displayed
+      await tester.tap(find.byKey(AppKeys.openDiscover).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppKeys.openSources));
       await tester.pumpAndSettle();
       expect(
         find.text('Official app catalog', skipOffstage: false),
         findsWidgets,
       );
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
 
       // Sign out clears both token and cached package list
       await tester.tap(

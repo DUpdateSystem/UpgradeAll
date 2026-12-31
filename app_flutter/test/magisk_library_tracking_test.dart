@@ -160,12 +160,6 @@ Future<void> _openMagiskFilter(WidgetTester tester, _Host host) async {
     UpgradeAllApp(getter: _AppsGetter(), hostBridge: host),
   );
   await tester.pumpAndSettle();
-  await tester.tap(
-    find.descendant(
-      of: find.byKey(AppKeys.shellNavigation),
-      matching: find.byKey(AppKeys.openApps),
-    ),
-  );
   await tester.pumpAndSettle();
   final chip = find.byKey(AppKeys.libraryFilter('magisk'));
   await tester.drag(

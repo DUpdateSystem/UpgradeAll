@@ -664,4 +664,78 @@ class AppKeys {
   static const backupReplaceConfirm = ValueKey<String>(
     'backup.replace_confirm',
   );
+
+  static const openDiscover = ValueKey<String>('action.open_discover');
+  static const openSources = ValueKey<String>('action.open_sources');
+  static const libraryStatusBar = ValueKey<String>('state.library_status_bar');
+  static const libraryCheckUpdatesButton = ValueKey<String>(
+    'action.library_check_updates',
+  );
+  static const libraryUpdatesSection = ValueKey<String>(
+    'section.library_updates',
+  );
+  static const libraryUpdatesToggle = ValueKey<String>(
+    'action.library_updates_toggle',
+  );
+  static const libraryUpToDateSection = ValueKey<String>(
+    'section.library_up_to_date',
+  );
+  static const libraryUpToDateToggle = ValueKey<String>(
+    'action.library_up_to_date_toggle',
+  );
+  static const inlineTasksSection = ValueKey<String>('section.inline_tasks');
+  static const discoverDirectAddCard = ValueKey<String>(
+    'card.discover_direct_add',
+  );
+  static const discoverStarredSection = ValueKey<String>(
+    'section.discover_starred',
+  );
+  static const discoverBindPatButton = ValueKey<String>(
+    'action.discover_bind_pat',
+  );
+  static const discoverCheckScopesButton = ValueKey<String>(
+    'action.discover_check_scopes',
+  );
+  static ValueKey<String> discoverStarredRow(String fullName) =>
+      ValueKey<String>('row.discover_starred.$fullName');
+  static ValueKey<String> discoverStarredAdd(String fullName) =>
+      ValueKey<String>('action.discover_starred_add.$fullName');
+  static const tokenScopesDialog = ValueKey<String>('dialog.token_scopes');
+  static const tokenScopesInfoButton = ValueKey<String>(
+    'action.token_scopes_info',
+  );
+  static const tokenScopesRawIds = ValueKey<String>('state.token_scopes_raw');
+  static ValueKey<String> sourceGroupSection(String groupId) =>
+      ValueKey<String>('section.source_group.$groupId');
+  static ValueKey<String> discoverSourceGroupChip(String groupId) =>
+      ValueKey<String>('chip.discover_source_group.$groupId');
+  static const unsavedChangesDialog = ValueKey<String>(
+    'dialog.unsaved_changes',
+  );
+  static const unsavedChangesSave = ValueKey<String>(
+    'action.unsaved_changes.save',
+  );
+  static const unsavedChangesDiscard = ValueKey<String>(
+    'action.unsaved_changes.discard',
+  );
+  static const unsavedChangesCancel = ValueKey<String>(
+    'action.unsaved_changes.cancel',
+  );
+  static const sourcesGroupAppStores = ValueKey<String>(
+    'section.sources_group.app_stores',
+  );
+  static const sourcesGroupCodeHosting = ValueKey<String>(
+    'section.sources_group.code_hosting',
+  );
+  static const discoverGroupAppStores = ValueKey<String>(
+    'chip.discover_group.app_stores',
+  );
+  static const discoverGroupCodeHosting = ValueKey<String>(
+    'chip.discover_group.code_hosting',
+  );
+  static const libraryInProgressSection = ValueKey<String>(
+    'section.library_in_progress',
+  );
+  static ValueKey<String> providerCheckScopes(String providerId) =>
+      ValueKey<String>('action.provider_check_scopes.$providerId');
 }

@@ -435,7 +435,7 @@ abstract class AppLocalizations {
   /// No description provided for @libraryEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Try another filter, or add an app.'**
+  /// **'Discover apps from stores or code repositories to track updates.'**
   String get libraryEmptyBody;
 
   /// No description provided for @installedVersionLine.
@@ -6329,6 +6329,468 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This UpgradeAll package does not match this device\'s architecture, so getter cannot start. Device architecture: {arch}. Download the UpgradeAll-{arch}.AppImage.'**
   String abiMismatchLinux(String arch);
+
+  /// No description provided for @discoverAppsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover apps'**
+  String get discoverAppsAction;
+
+  /// No description provided for @sourcesManagementTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage sources'**
+  String get sourcesManagementTooltip;
+
+  /// No description provided for @libraryLastCheckedJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Last checked: just now'**
+  String get libraryLastCheckedJustNow;
+
+  /// No description provided for @libraryLastCheckedMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Last checked: {minutes}m ago'**
+  String libraryLastCheckedMinutes(int minutes);
+
+  /// No description provided for @libraryLastCheckedHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Last checked: {hours}h ago'**
+  String libraryLastCheckedHours(int hours);
+
+  /// No description provided for @libraryLastCheckedNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked yet'**
+  String get libraryLastCheckedNotYet;
+
+  /// No description provided for @libraryInProgressHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress - {count}'**
+  String libraryInProgressHeader(int count);
+
+  /// No description provided for @libraryUpdatesAvailableBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 update available} other{{count} updates available}}'**
+  String libraryUpdatesAvailableBanner(int count);
+
+  /// No description provided for @libraryUpToDateHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date - {count}'**
+  String libraryUpToDateHeader(int count);
+
+  /// No description provided for @libraryAllAppsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps - {count}'**
+  String libraryAllAppsHeader(int count);
+
+  /// No description provided for @libraryRecentTasksHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent tasks - {count}'**
+  String libraryRecentTasksHeader(int count);
+
+  /// No description provided for @librarySortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: Name'**
+  String get librarySortName;
+
+  /// No description provided for @librarySortStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: Status'**
+  String get librarySortStatus;
+
+  /// No description provided for @librarySortSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: Source'**
+  String get librarySortSource;
+
+  /// No description provided for @discoverSearchOrPasteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search apps or paste a GitHub / GitLab / F-Droid URL'**
+  String get discoverSearchOrPasteHint;
+
+  /// No description provided for @discoverDirectAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add from pasted URL or ID'**
+  String get discoverDirectAddTitle;
+
+  /// No description provided for @discoverDirectAddAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add now'**
+  String get discoverDirectAddAction;
+
+  /// No description provided for @discoverScanInstalledApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan installed apps'**
+  String get discoverScanInstalledApps;
+
+  /// No description provided for @discoverStarredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Starred repositories'**
+  String get discoverStarredTitle;
+
+  /// No description provided for @discoverStarredEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No starred repositories found.'**
+  String get discoverStarredEmpty;
+
+  /// No description provided for @discoverStarredLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get discoverStarredLoadMore;
+
+  /// No description provided for @discoverStarredAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get discoverStarredAdded;
+
+  /// No description provided for @discoverStarredAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get discoverStarredAdd;
+
+  /// No description provided for @discoverBindPatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bind {provider} account (PAT)'**
+  String discoverBindPatTitle(String provider);
+
+  /// No description provided for @discoverBindPatBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Bind a read-only Personal Access Token to browse your starred repositories and raise API rate limits.'**
+  String get discoverBindPatBody;
+
+  /// No description provided for @discoverBindPatRejectedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved token was rejected by {provider}. Bind a new read-only Personal Access Token to continue.'**
+  String discoverBindPatRejectedBody(String provider);
+
+  /// No description provided for @discoverBindPatButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Bind PAT'**
+  String get discoverBindPatButton;
+
+  /// No description provided for @discoverChangePatButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Update PAT'**
+  String get discoverChangePatButton;
+
+  /// No description provided for @discoverCreatePatLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Create read-only token on {provider}'**
+  String discoverCreatePatLink(String provider);
+
+  /// No description provided for @discoverPatFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal Access Token'**
+  String get discoverPatFieldLabel;
+
+  /// No description provided for @discoverGitlabHostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'GitLab host (optional)'**
+  String get discoverGitlabHostLabel;
+
+  /// No description provided for @discoverGitlabHostHint.
+  ///
+  /// In en, this message translates to:
+  /// **'https://gitlab.com'**
+  String get discoverGitlabHostHint;
+
+  /// No description provided for @discoverPatSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{provider} token saved'**
+  String discoverPatSaved(String provider);
+
+  /// No description provided for @tokenScopesCheckButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Check scopes'**
+  String get tokenScopesCheckButton;
+
+  /// No description provided for @tokenScopesDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{provider} token permissions'**
+  String tokenScopesDialogTitle(String provider);
+
+  /// No description provided for @tokenScopesInfoTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Show raw scope IDs'**
+  String get tokenScopesInfoTooltip;
+
+  /// No description provided for @tokenScopesRawIdsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw scope IDs'**
+  String get tokenScopesRawIdsHeader;
+
+  /// No description provided for @tokenScopesAccountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get tokenScopesAccountLabel;
+
+  /// No description provided for @tokenScopesTokenNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Token name'**
+  String get tokenScopesTokenNameLabel;
+
+  /// No description provided for @tokenScopesTokenKindLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Token type'**
+  String get tokenScopesTokenKindLabel;
+
+  /// No description provided for @tokenScopesKindFineGrained.
+  ///
+  /// In en, this message translates to:
+  /// **'Fine-grained PAT'**
+  String get tokenScopesKindFineGrained;
+
+  /// No description provided for @tokenScopesKindClassic.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic PAT'**
+  String get tokenScopesKindClassic;
+
+  /// No description provided for @tokenScopesKindGitlab.
+  ///
+  /// In en, this message translates to:
+  /// **'GitLab PAT'**
+  String get tokenScopesKindGitlab;
+
+  /// No description provided for @tokenScopesRateLimitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'API rate limit'**
+  String get tokenScopesRateLimitLabel;
+
+  /// No description provided for @tokenScopesRateLimitValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining} / {limit} remaining'**
+  String tokenScopesRateLimitValue(int remaining, int limit);
+
+  /// No description provided for @tokenScopesExpiresLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires'**
+  String get tokenScopesExpiresLabel;
+
+  /// No description provided for @tokenScopesStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get tokenScopesStatusLabel;
+
+  /// No description provided for @tokenScopesStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get tokenScopesStatusActive;
+
+  /// No description provided for @tokenScopesStatusRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoked'**
+  String get tokenScopesStatusRevoked;
+
+  /// No description provided for @tokenScopesStatusInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get tokenScopesStatusInactive;
+
+  /// No description provided for @tokenScopesPermissionsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get tokenScopesPermissionsHeader;
+
+  /// No description provided for @tokenScopesStarredAccessGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Read starred repositories (verified)'**
+  String get tokenScopesStarredAccessGranted;
+
+  /// No description provided for @tokenScopesStarredAccessDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Starred repositories access not granted'**
+  String get tokenScopesStarredAccessDenied;
+
+  /// No description provided for @tokenScopesNoRawIds.
+  ///
+  /// In en, this message translates to:
+  /// **'No explicit OAuth scope headers (fine-grained token)'**
+  String get tokenScopesNoRawIds;
+
+  /// No description provided for @scopeDescReadApi.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only API access'**
+  String get scopeDescReadApi;
+
+  /// No description provided for @scopeDescApi.
+  ///
+  /// In en, this message translates to:
+  /// **'Full API read/write access'**
+  String get scopeDescApi;
+
+  /// No description provided for @scopeDescReadUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Read user profile'**
+  String get scopeDescReadUser;
+
+  /// No description provided for @scopeDescReadRepository.
+  ///
+  /// In en, this message translates to:
+  /// **'Read repository contents'**
+  String get scopeDescReadRepository;
+
+  /// No description provided for @scopeDescReadRegistry.
+  ///
+  /// In en, this message translates to:
+  /// **'Read container registry'**
+  String get scopeDescReadRegistry;
+
+  /// No description provided for @scopeDescRepo.
+  ///
+  /// In en, this message translates to:
+  /// **'Full control of public and private repositories'**
+  String get scopeDescRepo;
+
+  /// No description provided for @scopeDescPublicRepo.
+  ///
+  /// In en, this message translates to:
+  /// **'Access public repositories'**
+  String get scopeDescPublicRepo;
+
+  /// No description provided for @scopeDescReadOrg.
+  ///
+  /// In en, this message translates to:
+  /// **'Read organization info'**
+  String get scopeDescReadOrg;
+
+  /// No description provided for @scopeDescReadPackages.
+  ///
+  /// In en, this message translates to:
+  /// **'Read packages'**
+  String get scopeDescReadPackages;
+
+  /// No description provided for @scopeDescStarringRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read starred repositories'**
+  String get scopeDescStarringRead;
+
+  /// No description provided for @scopeDescPublicReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only access to public repositories'**
+  String get scopeDescPublicReadOnly;
+
+  /// No description provided for @scopeDescOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other permission'**
+  String get scopeDescOther;
+
+  /// No description provided for @sourceGroupAppStores.
+  ///
+  /// In en, this message translates to:
+  /// **'App stores'**
+  String get sourceGroupAppStores;
+
+  /// No description provided for @sourceGroupCodeHosting.
+  ///
+  /// In en, this message translates to:
+  /// **'Code hosting'**
+  String get sourceGroupCodeHosting;
+
+  /// No description provided for @copiedToClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to clipboard'**
+  String get copiedToClipboard;
+
+  /// No description provided for @checkUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get checkUpdates;
+
+  /// No description provided for @taskInstallOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get taskInstallOpenSettings;
+
+  /// No description provided for @libraryEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No tracked apps yet'**
+  String get libraryEmptyTitle;
+
+  /// No description provided for @unsavedChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get unsavedChangesTitle;
+
+  /// No description provided for @unsavedChangesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to save your changes before leaving?'**
+  String get unsavedChangesBody;
+
+  /// No description provided for @unsavedChangesSaveAndLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & leave'**
+  String get unsavedChangesSaveAndLeave;
+
+  /// No description provided for @unsavedChangesDiscardAndLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard & leave'**
+  String get unsavedChangesDiscardAndLeave;
+
+  /// No description provided for @unsavedChangesKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get unsavedChangesKeepEditing;
 }
 
 class _AppLocalizationsDelegate
