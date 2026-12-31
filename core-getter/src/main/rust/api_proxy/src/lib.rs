@@ -2700,6 +2700,8 @@ mod tests {
                 }],
                 android_apk_install: None,
                 magisk_module_install: None,
+                expected_sha256: None,
+                checksum_url: None,
                 lua_object: PackageVersionLuaObject {
                     object_id: "lua:generic/example".to_owned(),
                     dependency_digest: "sha256:test".to_owned(),
@@ -2757,6 +2759,8 @@ mod tests {
                 }],
                 android_apk_install: None,
                 magisk_module_install: None,
+                expected_sha256: None,
+                checksum_url: None,
                 lua_object: PackageVersionLuaObject {
                     object_id: "lua:generic/example".to_owned(),
                     dependency_digest: "sha256:test".to_owned(),
@@ -2818,6 +2822,8 @@ mod tests {
                 ],
                 android_apk_install: None,
                 magisk_module_install: None,
+                expected_sha256: None,
+                checksum_url: None,
                 lua_object: PackageVersionLuaObject {
                     object_id: "lua:android/org.fdroid.fdroid".to_owned(),
                     dependency_digest: "sha256:test".to_owned(),
@@ -3022,7 +3028,6 @@ return package_version {
     }
 
     #[test]
-    #[test]
     fn json_rpc_routes_backup_export_and_restore() {
         let temp = tempfile::tempdir().unwrap();
         let src = temp.path().join("src");
@@ -3068,6 +3073,7 @@ return package_version {
             .is_file());
     }
 
+    #[test]
     fn json_rpc_handles_permissions_and_error_envelopes() {
         let temp = tempfile::tempdir().unwrap();
         let data_dir = temp.path().join("data");
