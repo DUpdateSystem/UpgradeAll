@@ -1536,6 +1536,37 @@ class AppLocalizationsTh extends AppLocalizations {
   String get autogenGitlabSource => 'โปรเจ็กต์ GitLab';
 
   @override
+  String get autogenCodebergSource => 'โปรเจ็กต์ Codeberg';
+
+  @override
+  String get autogenGiteaSource => 'โปรเจ็กต์ Gitea / Forgejo';
+
+  @override
+  String get autogenGitSource => 'ที่เก็บ Git (แท็ก / .zip)';
+
+  @override
+  String get autogenGitSourceBody =>
+      'ติดตามแท็ก Git ระยะไกลและดาวน์โหลดซอร์สโค้ดเป็นไฟล์เก็บถาวร .zip';
+
+  @override
+  String get autogenGiteaHost => 'โฮสต์ Gitea / Forgejo';
+
+  @override
+  String get autogenGitRemoteUrl => 'URL ของที่เก็บ Git ระยะไกล';
+
+  @override
+  String get autogenGitRemoteUrlHelp =>
+      'รองรับ https://, http://, git://, ssh:// และ git@host:owner/repo.git';
+
+  @override
+  String get autogenGitSourceIdOptional =>
+      'ID แหล่งที่มาสำหรับผูกคีย์ SSH (ไม่บังคับ)';
+
+  @override
+  String get autogenGitIsolatedSshKeys =>
+      'ใช้เฉพาะคีย์ SSH ที่แยกไว้สำหรับแหล่งที่มานี้';
+
+  @override
   String autogenForgeSourceBody(String forge) {
     return 'ติดตามแอป Android ที่เผยแพร่ใน $forge การปล่อยเวอร์ชัน';
   }
@@ -4105,7 +4136,7 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get unusedDependencySubtitle => 'No longer needed by any app';
+  String get unusedDependencySubtitle => 'ไม่มีแอปใดต้องใช้อีกต่อไป';
 
   @override
   String get uninstallAll => 'Uninstall all';
@@ -4121,7 +4152,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String uninstallAllConfirmBody(int count) {
-    return 'This will uninstall $count unused dependencies that are no longer required by any installed app.';
+    return 'การดำเนินการนี้จะถอนการติดตั้งส่วนประกอบที่ไม่ได้ใช้ $count รายการ ซึ่งไม่มีแอปที่ติดตั้งอยู่ต้องใช้อีกต่อไป';
   }
 
   @override
@@ -4131,12 +4162,12 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String uninstallAllDone(int count) {
-    return 'Uninstalled $count unused dependencies';
+    return 'ถอนการติดตั้งส่วนประกอบที่ไม่ได้ใช้แล้ว $count รายการ';
   }
 
   @override
   String keepDependencyDone(String name) {
-    return 'Kept $name as manually installed';
+    return 'เก็บ $name ไว้เป็นรายการที่ติดตั้งด้วยตนเองแล้ว';
   }
 
   @override
@@ -4146,10 +4177,11 @@ class AppLocalizationsTh extends AppLocalizations {
   String get detailRequiredBy => 'Required by';
 
   @override
-  String get autoInstalledDependencyBadge => 'Auto-installed as dependency';
+  String get autoInstalledDependencyBadge =>
+      'ติดตั้งอัตโนมัติเป็นส่วนประกอบที่จำเป็น';
 
   @override
-  String get keepAsManualAction => 'Keep as manually installed';
+  String get keepAsManualAction => 'เก็บไว้เป็นรายการที่ติดตั้งด้วยตนเอง';
 
   @override
   String get dependencyMissing => 'Not installed';

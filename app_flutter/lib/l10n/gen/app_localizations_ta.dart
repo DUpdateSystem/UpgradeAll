@@ -1558,6 +1558,37 @@ class AppLocalizationsTa extends AppLocalizations {
   String get autogenGitlabSource => 'GitLab திட்டம்';
 
   @override
+  String get autogenCodebergSource => 'Codeberg திட்டம்';
+
+  @override
+  String get autogenGiteaSource => 'Gitea / Forgejo திட்டம்';
+
+  @override
+  String get autogenGitSource => 'Git களஞ்சியம் (குறிச்சொற்கள் / .zip)';
+
+  @override
+  String get autogenGitSourceBody =>
+      'தொலைநிலை Git குறிச்சொற்களைக் கண்காணித்து மூலக் குறியீட்டை .zip காப்பகமாகப் பதிவிறக்கவும்';
+
+  @override
+  String get autogenGiteaHost => 'Gitea / Forgejo ஹோஸ்ட்';
+
+  @override
+  String get autogenGitRemoteUrl => 'தொலைநிலை Git URL';
+
+  @override
+  String get autogenGitRemoteUrlHelp =>
+      'https://, http://, git://, ssh:// மற்றும் git@host:owner/repo.git ஆகியவற்றை ஆதரிக்கிறது';
+
+  @override
+  String get autogenGitSourceIdOptional =>
+      'SSH சாவியை இணைப்பதற்கான மூல ஐடி (விருப்பமானது)';
+
+  @override
+  String get autogenGitIsolatedSshKeys =>
+      'இந்த மூலத்திற்குத் தனிமைப்படுத்தப்பட்ட SSH சாவிகளை மட்டும் பயன்படுத்தவும்';
+
+  @override
   String autogenForgeSourceBody(String forge) {
     return 'வெளியிடப்பட்ட ஆண்ட்ராய்டு செயலியை கண்காணிக்கவும் $forge வெளியீடுகள்';
   }
@@ -4194,7 +4225,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get unusedDependencySubtitle => 'No longer needed by any app';
+  String get unusedDependencySubtitle => 'இனி எந்தச் செயலிக்கும் தேவையில்லை';
 
   @override
   String get uninstallAll => 'Uninstall all';
@@ -4210,7 +4241,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String uninstallAllConfirmBody(int count) {
-    return 'This will uninstall $count unused dependencies that are no longer required by any installed app.';
+    return 'நிறுவப்பட்ட எந்தச் செயலிக்கும் இனி தேவையில்லாத $count பயன்படுத்தப்படாத சார்புக் கூறுகள் நீக்கப்படும்.';
   }
 
   @override
@@ -4220,12 +4251,12 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String uninstallAllDone(int count) {
-    return 'Uninstalled $count unused dependencies';
+    return 'பயன்படுத்தப்படாத $count சார்புக் கூறுகள் நீக்கப்பட்டன';
   }
 
   @override
   String keepDependencyDone(String name) {
-    return 'Kept $name as manually installed';
+    return '$name கைமுறையாக நிறுவப்பட்டதாக வைத்திருக்கப்பட்டது';
   }
 
   @override
@@ -4235,10 +4266,11 @@ class AppLocalizationsTa extends AppLocalizations {
   String get detailRequiredBy => 'Required by';
 
   @override
-  String get autoInstalledDependencyBadge => 'Auto-installed as dependency';
+  String get autoInstalledDependencyBadge =>
+      'சார்புக் கூறாகத் தானாக நிறுவப்பட்டது';
 
   @override
-  String get keepAsManualAction => 'Keep as manually installed';
+  String get keepAsManualAction => 'கைமுறையாக நிறுவப்பட்டதாக வைத்திருக்கவும்';
 
   @override
   String get dependencyMissing => 'Not installed';

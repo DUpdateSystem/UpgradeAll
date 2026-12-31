@@ -1543,6 +1543,37 @@ class AppLocalizationsTr extends AppLocalizations {
   String get autogenGitlabSource => 'GitLab projesi';
 
   @override
+  String get autogenCodebergSource => 'Codeberg projesi';
+
+  @override
+  String get autogenGiteaSource => 'Gitea / Forgejo projesi';
+
+  @override
+  String get autogenGitSource => 'Git deposu (etiketler / .zip)';
+
+  @override
+  String get autogenGitSourceBody =>
+      'Uzak Git etiketlerini takip et ve kaynak kodu .zip arşivi olarak indir';
+
+  @override
+  String get autogenGiteaHost => 'Gitea / Forgejo sunucusu';
+
+  @override
+  String get autogenGitRemoteUrl => 'Uzak Git URL\'si';
+
+  @override
+  String get autogenGitRemoteUrlHelp =>
+      'https://, http://, git://, ssh:// ve git@host:owner/repo.git desteklenir';
+
+  @override
+  String get autogenGitSourceIdOptional =>
+      'SSH anahtarı bağlamak için kaynak kimliği (isteğe bağlı)';
+
+  @override
+  String get autogenGitIsolatedSshKeys =>
+      'Bu kaynak için yalnızca yalıtılmış SSH anahtarlarını kullan';
+
+  @override
   String autogenForgeSourceBody(String forge) {
     return '$forge sürümlerinde yayınlanan bir Android uygulamasını takip edin';
   }
@@ -4142,7 +4173,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get unusedDependencySubtitle => 'No longer needed by any app';
+  String get unusedDependencySubtitle =>
+      'Artık hiçbir uygulama tarafından gerekmiyor';
 
   @override
   String get uninstallAll => 'Uninstall all';
@@ -4158,7 +4190,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String uninstallAllConfirmBody(int count) {
-    return 'This will uninstall $count unused dependencies that are no longer required by any installed app.';
+    return 'Bu işlem, yüklü hiçbir uygulamanın artık ihtiyaç duymadığı $count kullanılmayan bağımlılığı kaldıracak.';
   }
 
   @override
@@ -4168,12 +4200,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String uninstallAllDone(int count) {
-    return 'Uninstalled $count unused dependencies';
+    return '$count kullanılmayan bağımlılık kaldırıldı';
   }
 
   @override
   String keepDependencyDone(String name) {
-    return 'Kept $name as manually installed';
+    return '$name elle yüklenmiş olarak korundu';
   }
 
   @override
@@ -4183,10 +4215,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get detailRequiredBy => 'Required by';
 
   @override
-  String get autoInstalledDependencyBadge => 'Auto-installed as dependency';
+  String get autoInstalledDependencyBadge =>
+      'Bağımlılık olarak otomatik yüklendi';
 
   @override
-  String get keepAsManualAction => 'Keep as manually installed';
+  String get keepAsManualAction => 'Elle yüklenmiş olarak koru';
 
   @override
   String get dependencyMissing => 'Not installed';

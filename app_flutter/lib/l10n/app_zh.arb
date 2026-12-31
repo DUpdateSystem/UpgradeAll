@@ -708,6 +708,15 @@
   "autogenSupportedSources": "添加方式",
   "autogenGithubSource": "GitHub 项目",
   "autogenGitlabSource": "GitLab 项目",
+  "autogenCodebergSource": "Codeberg 项目",
+  "autogenGiteaSource": "Gitea / Forgejo 项目",
+  "autogenGitSource": "任意 Git 仓库（Tag / .zip）",
+  "autogenGitSourceBody": "追踪远端 Git Tag 并打包下载 .zip 源码压缩包",
+  "autogenGiteaHost": "Gitea / Forgejo 主机域名",
+  "autogenGitRemoteUrl": "Git 仓库地址",
+  "autogenGitRemoteUrlHelp": "支持 https://、http://、git://、ssh:// 与 git@host:owner/repo.git",
+  "autogenGitSourceIdOptional": "用于 SSH 密钥绑定的源 ID（可选）",
+  "autogenGitIsolatedSshKeys": "仅使用绑定到此源的隔离 SSH 密钥",
   "autogenForgeSourceBody": "追踪在 {forge} 发布的 Android 应用",
   "@autogenForgeSourceBody": {
     "placeholders": {

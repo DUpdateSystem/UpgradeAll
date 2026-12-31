@@ -12,9 +12,11 @@ export 'app/app.dart' show UpgradeAllApp;
 export 'app/app_keys.dart' show AppKeys;
 
 Future<void> main() async {
-  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.linux) {
+  if (!kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.linux ||
+          defaultTargetPlatform == TargetPlatform.windows)) {
     WidgetsFlutterBinding.ensureInitialized();
-    runApp(await linuxApp());
+    runApp(await desktopApp());
     return;
   }
   if (kIsWeb) {

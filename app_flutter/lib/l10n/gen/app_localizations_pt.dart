@@ -1550,6 +1550,37 @@ class AppLocalizationsPt extends AppLocalizations {
   String get autogenGitlabSource => 'Projeto GitLab';
 
   @override
+  String get autogenCodebergSource => 'Projeto Codeberg';
+
+  @override
+  String get autogenGiteaSource => 'Projeto Gitea / Forgejo';
+
+  @override
+  String get autogenGitSource => 'Repositório Git (etiquetas / .zip)';
+
+  @override
+  String get autogenGitSourceBody =>
+      'Acompanhar etiquetas Git remotas e transferir o código-fonte num ficheiro .zip';
+
+  @override
+  String get autogenGiteaHost => 'Host Gitea / Forgejo';
+
+  @override
+  String get autogenGitRemoteUrl => 'URL do repositório Git remoto';
+
+  @override
+  String get autogenGitRemoteUrlHelp =>
+      'Suporta https://, http://, git://, ssh:// e git@host:owner/repo.git';
+
+  @override
+  String get autogenGitSourceIdOptional =>
+      'ID da fonte para associar a chave SSH (opcional)';
+
+  @override
+  String get autogenGitIsolatedSshKeys =>
+      'Utilizar apenas chaves SSH isoladas para esta fonte';
+
+  @override
   String autogenForgeSourceBody(String forge) {
     return 'Acompanhar uma app Android publicada em $forge lançamentos';
   }
@@ -4187,7 +4218,8 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get unusedDependencySubtitle => 'No longer needed by any app';
+  String get unusedDependencySubtitle =>
+      'Já não é necessário para nenhuma aplicação';
 
   @override
   String get uninstallAll => 'Uninstall all';
@@ -4203,7 +4235,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String uninstallAllConfirmBody(int count) {
-    return 'This will uninstall $count unused dependencies that are no longer required by any installed app.';
+    return 'Esta ação irá desinstalar $count dependências não utilizadas de que nenhuma aplicação instalada necessita.';
   }
 
   @override
@@ -4213,12 +4245,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String uninstallAllDone(int count) {
-    return 'Uninstalled $count unused dependencies';
+    return 'Dependências não utilizadas desinstaladas: $count';
   }
 
   @override
   String keepDependencyDone(String name) {
-    return 'Kept $name as manually installed';
+    return '$name mantido como instalado manualmente';
   }
 
   @override
@@ -4228,10 +4260,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get detailRequiredBy => 'Required by';
 
   @override
-  String get autoInstalledDependencyBadge => 'Auto-installed as dependency';
+  String get autoInstalledDependencyBadge =>
+      'Instalado automaticamente como dependência';
 
   @override
-  String get keepAsManualAction => 'Keep as manually installed';
+  String get keepAsManualAction => 'Manter como instalado manualmente';
 
   @override
   String get dependencyMissing => 'Not installed';
@@ -5908,6 +5941,37 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get autogenGitlabSource => 'projeto do GitLab';
+
+  @override
+  String get autogenCodebergSource => 'Projeto do Codeberg';
+
+  @override
+  String get autogenGiteaSource => 'Projeto do Gitea / Forgejo';
+
+  @override
+  String get autogenGitSource => 'Repositório Git (tags / .zip)';
+
+  @override
+  String get autogenGitSourceBody =>
+      'Acompanhar as tags do Git remoto e baixar o código-fonte em um arquivo .zip';
+
+  @override
+  String get autogenGiteaHost => 'Servidor Gitea / Forgejo';
+
+  @override
+  String get autogenGitRemoteUrl => 'URL do repositório Git remoto';
+
+  @override
+  String get autogenGitRemoteUrlHelp =>
+      'Compatível com https://, http://, git://, ssh:// e git@host:owner/repo.git';
+
+  @override
+  String get autogenGitSourceIdOptional =>
+      'ID da fonte para vincular a chave SSH (opcional)';
+
+  @override
+  String get autogenGitIsolatedSshKeys =>
+      'Usar somente chaves SSH isoladas para esta fonte';
 
   @override
   String autogenForgeSourceBody(String forge) {
@@ -8537,7 +8601,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
-  String get unusedDependencySubtitle => 'No longer needed by any app';
+  String get unusedDependencySubtitle => 'Nenhum aplicativo precisa mais disso';
 
   @override
   String get uninstallAll => 'Uninstall all';
@@ -8553,7 +8617,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String uninstallAllConfirmBody(int count) {
-    return 'This will uninstall $count unused dependencies that are no longer required by any installed app.';
+    return 'Isso desinstalará $count dependências não utilizadas que não são mais necessárias para nenhum aplicativo instalado.';
   }
 
   @override
@@ -8563,12 +8627,12 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String uninstallAllDone(int count) {
-    return 'Uninstalled $count unused dependencies';
+    return 'Dependências não utilizadas desinstaladas: $count';
   }
 
   @override
   String keepDependencyDone(String name) {
-    return 'Kept $name as manually installed';
+    return '$name mantido como instalado manualmente';
   }
 
   @override
@@ -8578,10 +8642,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get detailRequiredBy => 'Required by';
 
   @override
-  String get autoInstalledDependencyBadge => 'Auto-installed as dependency';
+  String get autoInstalledDependencyBadge =>
+      'Instalado automaticamente como dependência';
 
   @override
-  String get keepAsManualAction => 'Keep as manually installed';
+  String get keepAsManualAction => 'Manter como instalado manualmente';
 
   @override
   String get dependencyMissing => 'Not installed';

@@ -21,6 +21,18 @@ class AppKeys {
   static const autogenSourceGitlab = ValueKey<String>(
     'action.autogen_source_gitlab',
   );
+  static const autogenSourceCodeberg = ValueKey<String>(
+    'action.autogen_source_codeberg',
+  );
+  static const autogenSourceGitea = ValueKey<String>(
+    'action.autogen_source_gitea',
+  );
+  static const autogenSourceGit = ValueKey<String>(
+    'action.autogen_source_git',
+  );
+  static const autogenGitUrlField = ValueKey<String>(
+    'field.autogen_git_url',
+  );
   static const autogenSourceInstalled = ValueKey<String>(
     'action.autogen_source_installed',
   );
