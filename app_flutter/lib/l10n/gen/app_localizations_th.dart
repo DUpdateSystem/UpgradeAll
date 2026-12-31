@@ -1338,9 +1338,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get discoverSearchHint => 'ค้นหาแอปจากแหล่งของคุณ';
 
   @override
-  String get discoverCategoryCurated => 'คัดสรร';
-
-  @override
   String get discoverCategoryCoolapk => 'CoolApk';
 
   @override

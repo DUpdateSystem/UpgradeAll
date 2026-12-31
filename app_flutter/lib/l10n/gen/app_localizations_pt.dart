@@ -1350,9 +1350,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get discoverSearchHint => 'Pesquisar aplicações nas suas fontes';
 
   @override
-  String get discoverCategoryCurated => 'Seleção';
-
-  @override
   String get discoverCategoryCoolapk => 'CoolApk';
 
   @override
@@ -6017,9 +6014,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get discoverSearchHint => 'Pesquisar aplicativos de suas fontes';
-
-  @override
-  String get discoverCategoryCurated => 'Seleção';
 
   @override
   String get discoverCategoryCoolapk => 'CoolApk';

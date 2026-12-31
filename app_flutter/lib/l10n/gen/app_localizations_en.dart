@@ -1344,9 +1344,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discoverSearchHint => 'Search apps from your sources';
 
   @override
-  String get discoverCategoryCurated => 'Curated';
-
-  @override
   String get discoverCategoryCoolapk => 'CoolApk';
 
   @override

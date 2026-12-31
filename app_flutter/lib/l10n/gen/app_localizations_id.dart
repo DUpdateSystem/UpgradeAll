@@ -1346,9 +1346,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get discoverSearchHint => 'Cari aplikasi dari sumber Anda';
 
   @override
-  String get discoverCategoryCurated => 'Pilihan';
-
-  @override
   String get discoverCategoryCoolapk => 'CoolApk';
 
   @override

@@ -1262,9 +1262,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get discoverSearchHint => '搜索来源中的应用';
 
   @override
-  String get discoverCategoryCurated => '精选';
-
-  @override
   String get discoverCategoryCoolapk => '酷安';
 
   @override
@@ -5498,9 +5495,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get discoverSearchHint => '搜尋來源中的應用程式';
-
-  @override
-  String get discoverCategoryCurated => '精選';
 
   @override
   String get discoverCategoryCoolapk => '酷安';
