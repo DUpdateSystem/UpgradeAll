@@ -1,3 +1,4 @@
+import 'system_packages_rpc.dart';
 import '../getter_adapter.dart' show packagePlatforms;
 import '../native_getter_adapter.dart';
 import 'getter_config_rpc.dart';
@@ -361,6 +362,15 @@ class RepositoryPackageEntry {
     // Built-in curated cross-platform catalog (getter repository curated):
     // generic/github/<owner>/<repo> and generic/<runtime>.
     if (parts.isNotEmpty && parts.first == 'generic') return 'curated';
+    if (parts.length >= 3 &&
+        (parts.first == 'linux' || parts.first == 'freebsd')) {
+      final manager = SystemPackageManager.tryParse(parts[1]);
+      if (manager != null) return manager.id;
+    }
+    if (parts.length >= 2) {
+      final manager = SystemPackageManager.tryParse(parts.first);
+      if (manager != null) return manager.id;
+    }
     if (parts.length >= 2 && parts.first == 'android') {
       return switch (parts[1]) {
         'github' => 'github',
