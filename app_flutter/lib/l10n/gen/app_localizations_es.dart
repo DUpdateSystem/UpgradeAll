@@ -4918,4 +4918,15 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get windowsUpdateVerificationFailed =>
       'La actualización de UpgradeAll descargada no pasó la verificación y no se instaló.';
+
+  @override
+  String get discoverCategoryWindowsApps => 'Aplicaciones de Windows';
+
+  @override
+  String get discoverCategoryMacosApps => 'Aplicaciones de macOS';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Completado con autorización de administrador del sistema ($method).';
+  }
 }

@@ -2712,5 +2712,22 @@
         "type": "String"
       }
     }
+  },
+  "discoverCategoryWindowsApps": "Windows Apps",
+  "discoverCategoryMacosApps": "macOS Apps",
+  "platformPackageEscalatedNotice": "Completed with system administrator authorization ({method}).",
+  "@discoverCategoryWindowsApps": {
+    "description": "Discover category label for locally installed Windows applications"
+  },
+  "@discoverCategoryMacosApps": {
+    "description": "Discover category label for locally installed macOS applications"
+  },
+  "@platformPackageEscalatedNotice": {
+    "description": "Notice shown when a package install or upgrade completed via on-demand privilege escalation",
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
   }
 }

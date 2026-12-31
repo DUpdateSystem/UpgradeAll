@@ -4930,4 +4930,15 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get windowsUpdateVerificationFailed =>
       'La mise à jour d\'UpgradeAll téléchargée a échoué à la vérification et n\'a pas été installée.';
+
+  @override
+  String get discoverCategoryWindowsApps => 'Applications Windows';
+
+  @override
+  String get discoverCategoryMacosApps => 'Applications macOS';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Terminé avec l\'autorisation d\'administrateur système ($method).';
+  }
 }

@@ -1346,5 +1346,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "discoverCategoryWindowsApps": "Windows செயலிகள்",
+  "discoverCategoryMacosApps": "macOS செயலிகள்",
+  "platformPackageEscalatedNotice": "கணினி நிர்வாகி அனுமதியுடன் ({method}) நிறைவடைந்தது."
 }

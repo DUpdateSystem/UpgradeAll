@@ -1346,5 +1346,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "discoverCategoryWindowsApps": "Aplikace Windows",
+  "discoverCategoryMacosApps": "Aplikace macOS",
+  "platformPackageEscalatedNotice": "Dokončeno se systémovým oprávněním správce ({method})."
 }

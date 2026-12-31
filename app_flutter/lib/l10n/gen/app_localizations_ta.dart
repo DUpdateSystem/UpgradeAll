@@ -4918,4 +4918,15 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get windowsUpdateVerificationFailed =>
       'பதிவிறக்கிய UpgradeAll புதுப்பிப்பு சரிபார்ப்பில் தோல்வியடைந்ததால் நிறுவப்படவில்லை.';
+
+  @override
+  String get discoverCategoryWindowsApps => 'Windows செயலிகள்';
+
+  @override
+  String get discoverCategoryMacosApps => 'macOS செயலிகள்';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'கணினி நிர்வாகி அனுமதியுடன் ($method) நிறைவடைந்தது.';
+  }
 }

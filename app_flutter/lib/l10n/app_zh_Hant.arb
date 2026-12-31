@@ -1346,5 +1346,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "discoverCategoryWindowsApps": "Windows 應用程式",
+  "discoverCategoryMacosApps": "macOS 應用程式",
+  "platformPackageEscalatedNotice": "已透過系統管理員授權（{method}）完成操作。"
 }

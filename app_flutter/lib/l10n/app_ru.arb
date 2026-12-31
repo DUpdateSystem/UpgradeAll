@@ -1346,5 +1346,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "discoverCategoryWindowsApps": "Приложения Windows",
+  "discoverCategoryMacosApps": "Приложения macOS",
+  "platformPackageEscalatedNotice": "Выполнено с правами системного администратора ({method})."
 }
