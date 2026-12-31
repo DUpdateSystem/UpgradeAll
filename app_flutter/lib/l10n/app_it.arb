@@ -1038,5 +1038,22 @@
   "readyToInstall": "Pronto per l'installazione",
   "abiMismatchTitle": "Architettura del pacchetto errata",
   "abiMismatchAndroid": "Questo pacchetto UpgradeAll non contiene la libreria getter per l'architettura di questo dispositivo. Architettura del dispositivo: {abi} (supportato: {abis}). Scarica l'APK di UpgradeAll per {abi}, oppure l'APK universale.",
-  "abiMismatchLinux": "Questo pacchetto UpgradeAll non corrisponde all'architettura di questo dispositivo, quindi il getter non può avviarsi. Architettura del dispositivo: {arch}. Scarica l'UpgradeAll-{arch}.AppImage."
+  "abiMismatchLinux": "Questo pacchetto UpgradeAll non corrisponde all'architettura di questo dispositivo, quindi il getter non può avviarsi. Architettura del dispositivo: {arch}. Scarica l'UpgradeAll-{arch}.AppImage.",
+  "sectionUnusedDependencies": "Unused dependencies",
+  "unusedDependenciesCount": "Unused dependencies ({count})",
+  "unusedDependencySubtitle": "No longer needed by any app",
+  "uninstallAll": "Uninstall all",
+  "uninstallAction": "Uninstall",
+  "keepDependencyAction": "Keep",
+  "uninstallAllConfirmTitle": "Uninstall unused dependencies?",
+  "uninstallAllConfirmBody": "This will uninstall {count} unused dependencies that are no longer required by any installed app.",
+  "uninstallDependencyDone": "Uninstalled {name}",
+  "uninstallAllDone": "Uninstalled {count} unused dependencies",
+  "keepDependencyDone": "Kept {name} as manually installed",
+  "detailDependencies": "Dependencies",
+  "detailRequiredBy": "Required by",
+  "autoInstalledDependencyBadge": "Auto-installed as dependency",
+  "keepAsManualAction": "Keep as manually installed",
+  "dependencyMissing": "Not installed",
+  "dependencyConflictTitle": "Version dependency conflict"
 }

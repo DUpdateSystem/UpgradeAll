@@ -6355,6 +6355,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This UpgradeAll package does not match this device\'s architecture, so getter cannot start. Device architecture: {arch}. Download the UpgradeAll-{arch}.AppImage.'**
   String abiMismatchLinux(String arch);
+
+  /// No description provided for @sectionUnusedDependencies.
+  ///
+  /// In en, this message translates to:
+  /// **'Unused dependencies'**
+  String get sectionUnusedDependencies;
+
+  /// No description provided for @unusedDependenciesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Unused dependencies ({count})'**
+  String unusedDependenciesCount(int count);
+
+  /// No description provided for @unusedDependencySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer needed by any app'**
+  String get unusedDependencySubtitle;
+
+  /// No description provided for @uninstallAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Uninstall all'**
+  String get uninstallAll;
+
+  /// No description provided for @uninstallAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Uninstall'**
+  String get uninstallAction;
+
+  /// No description provided for @keepDependencyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get keepDependencyAction;
+
+  /// No description provided for @uninstallAllConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Uninstall unused dependencies?'**
+  String get uninstallAllConfirmTitle;
+
+  /// No description provided for @uninstallAllConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This will uninstall {count} unused dependencies that are no longer required by any installed app.'**
+  String uninstallAllConfirmBody(int count);
+
+  /// No description provided for @uninstallDependencyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Uninstalled {name}'**
+  String uninstallDependencyDone(String name);
+
+  /// No description provided for @uninstallAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Uninstalled {count} unused dependencies'**
+  String uninstallAllDone(int count);
+
+  /// No description provided for @keepDependencyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept {name} as manually installed'**
+  String keepDependencyDone(String name);
+
+  /// No description provided for @detailDependencies.
+  ///
+  /// In en, this message translates to:
+  /// **'Dependencies'**
+  String get detailDependencies;
+
+  /// No description provided for @detailRequiredBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Required by'**
+  String get detailRequiredBy;
+
+  /// No description provided for @autoInstalledDependencyBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-installed as dependency'**
+  String get autoInstalledDependencyBadge;
+
+  /// No description provided for @keepAsManualAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep as manually installed'**
+  String get keepAsManualAction;
+
+  /// No description provided for @dependencyMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not installed'**
+  String get dependencyMissing;
+
+  /// No description provided for @dependencyConflictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Version dependency conflict'**
+  String get dependencyConflictTitle;
 }
 
 class _AppLocalizationsDelegate

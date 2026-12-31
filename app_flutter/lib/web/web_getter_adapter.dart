@@ -54,6 +54,8 @@ const Set<String> _idempotentReadMethods = <String>{
   'repo.packages',
   'permissions.list',
   'package.check_update',
+  'package.dependencies',
+  'package.autoremove_plan',
 };
 
 class WebGetterAdapter
