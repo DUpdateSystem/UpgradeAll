@@ -1178,5 +1178,10 @@
   "autogenGitRemoteUrl": "URL repositori Git jarak jauh",
   "autogenGitRemoteUrlHelp": "Mendukung https://, http://, git://, ssh://, dan git@host:owner/repo.git",
   "autogenGitSourceIdOptional": "ID sumber untuk mengikat kunci SSH (opsional)",
-  "autogenGitIsolatedSshKeys": "Gunakan hanya kunci SSH terisolasi untuk sumber ini"
+  "autogenGitIsolatedSshKeys": "Gunakan hanya kunci SSH terisolasi untuk sumber ini",
+  "sourcesPlatformGroup": "Sumber untuk {platform} ({count})",
+  "sourcesAllPlatforms": "Sumber perangkat lunak",
+  "sourcesOtherPlatformRepositories": "Repositori untuk platform lain",
+  "discoverPlatformFilter": "Filter menurut platform",
+  "discoverAllPlatforms": "Semua platform"
 }

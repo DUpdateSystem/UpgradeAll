@@ -1178,5 +1178,10 @@
   "autogenGitRemoteUrl": "தொலைநிலை Git URL",
   "autogenGitRemoteUrlHelp": "https://, http://, git://, ssh:// மற்றும் git@host:owner/repo.git ஆகியவற்றை ஆதரிக்கிறது",
   "autogenGitSourceIdOptional": "SSH சாவியை இணைப்பதற்கான மூல ஐடி (விருப்பமானது)",
-  "autogenGitIsolatedSshKeys": "இந்த மூலத்திற்குத் தனிமைப்படுத்தப்பட்ட SSH சாவிகளை மட்டும் பயன்படுத்தவும்"
+  "autogenGitIsolatedSshKeys": "இந்த மூலத்திற்குத் தனிமைப்படுத்தப்பட்ட SSH சாவிகளை மட்டும் பயன்படுத்தவும்",
+  "sourcesPlatformGroup": "{platform} மூலங்கள் ({count})",
+  "sourcesAllPlatforms": "மென்பொருள் மூலங்கள்",
+  "sourcesOtherPlatformRepositories": "பிற தளங்களுக்கான களஞ்சியங்கள்",
+  "discoverPlatformFilter": "தளத்தின்படி வடிகட்டு",
+  "discoverAllPlatforms": "அனைத்து தளங்களும்"
 }

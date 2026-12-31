@@ -1178,5 +1178,10 @@
   "autogenGitRemoteUrl": "URL del repositorio Git remoto",
   "autogenGitRemoteUrlHelp": "Compatible con https://, http://, git://, ssh:// y git@host:owner/repo.git",
   "autogenGitSourceIdOptional": "ID de la fuente para vincular la clave SSH (opcional)",
-  "autogenGitIsolatedSshKeys": "Usar solo claves SSH aisladas para esta fuente"
+  "autogenGitIsolatedSshKeys": "Usar solo claves SSH aisladas para esta fuente",
+  "sourcesPlatformGroup": "Fuentes para {platform} ({count})",
+  "sourcesAllPlatforms": "Fuentes de software",
+  "sourcesOtherPlatformRepositories": "Repositorios para otras plataformas",
+  "discoverPlatformFilter": "Filtrar por plataforma",
+  "discoverAllPlatforms": "Todas las plataformas"
 }

@@ -4352,4 +4352,22 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get telegramUnsavedDiscardAndExit => 'Discard and exit';
+
+  @override
+  String sourcesPlatformGroup(String platform, int count) {
+    return '$platform kaynakları ($count)';
+  }
+
+  @override
+  String get sourcesAllPlatforms => 'Yazılım kaynakları';
+
+  @override
+  String get sourcesOtherPlatformRepositories =>
+      'Diğer platformlar için depolar';
+
+  @override
+  String get discoverPlatformFilter => 'Platforma göre filtrele';
+
+  @override
+  String get discoverAllPlatforms => 'Tüm platformlar';
 }
