@@ -734,7 +734,6 @@
   "discoverTitle": "Discover apps",
   "discoverReload": "Reload",
   "discoverSearchHint": "Search apps from your sources",
-  "discoverCategoryCurated": "Curated",
   "discoverCategoryCoolapk": "CoolApk",
   "discoverTrack": "Track",
   "discoverUntrack": "Untrack",
@@ -2534,6 +2533,89 @@
   "@diagDownloadIntegrityFailed": {
     "description": "Shown when a downloaded file fails checksum, size, or format integrity verification."
   },
+  "appimageTitle": "AppImage",
+  "appimageDescription": "Track AppImage files on this computer, see their version, and update them by replacing the file. Updating never needs administrator rights.",
+  "appimageAdd": "Add AppImage…",
+  "appimageFileTypeLabel": "AppImage files",
+  "appimageScan": "Scan again",
+  "appimageFound": "Found on this computer",
+  "appimageScannedFolders": "Scanned folders: {dirs}",
+  "appimageNoFound": "No new AppImage files were found in these folders. Use “Add AppImage…” to pick one anywhere.",
+  "appimageAddFound": "Add",
+  "appimageTracked": "Tracked AppImages",
+  "appimageEmpty": "No AppImages are tracked yet.",
+  "appimageVersion": "Version: {version}",
+  "appimageUnknownVersion": "Unknown",
+  "appimageAdded": "Added {name}.",
+  "appimageBindSource": "Choose source",
+  "appimageBoundTo": "Source: {source}",
+  "appimageUnbound": "No source chosen yet",
+  "appimageSuggested": "Filled in from the update information stored in this AppImage.",
+  "appimageSourceKind": "Source type",
+  "appimageKindGitea": "Codeberg / Gitea / Forgejo",
+  "appimageKindPackage": "Package in an added source",
+  "appimageKindUrl": "Direct download link",
+  "appimageOwner": "Owner",
+  "appimageRepo": "Repository",
+  "appimageApiBaseUrl": "API base URL (optional)",
+  "appimagePackageId": "Package ID",
+  "appimageRepositoryId": "Source ID (optional)",
+  "appimageUrl": "Download link of the .AppImage",
+  "appimageInclude": "File name filter (regular expression, optional)",
+  "appimageSave": "Save",
+  "appimageCancel": "Cancel",
+  "appimageUnbind": "Remove source",
+  "appimageCheck": "Check for updates",
+  "appimageCheckAll": "Check all for updates",
+  "appimageUpdate": "Update",
+  "appimageRemove": "Stop tracking",
+  "appimageUpdateAvailable": "Update available: {version}",
+  "appimageUpToDate": "Up to date",
+  "appimageUpdated": "Updated to {version}.",
+  "appimageNoMatchingAsset": "The source has no .AppImage for this architecture.",
+  "appimageNotWritable": "The folder containing this file is not writable, so it was not replaced.",
+  "@appimageScannedFolders": {
+    "placeholders": {
+      "dirs": {
+        "type": "String"
+      }
+    }
+  },
+  "@appimageVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "@appimageAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@appimageBoundTo": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "@appimageUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "@appimageUpdated": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "appImageInstallTitle": "Install UpgradeAll?",
   "appImageInstallBody": "You're running UpgradeAll straight from the file you downloaded. Install it for your user account? It will be copied to your personal applications folder and added to the app menu, and it can then update itself. The original file stays where it is.",
   "appImageInstallAction": "Install",
@@ -2558,5 +2640,46 @@
         "type": "String"
       }
     }
-  }
+  },
+  "syspkgRefreshMetadata": "Sync metadata",
+  "syspkgRefreshConfirmTitle": "Sync {manager}",
+  "@syspkgRefreshConfirmTitle": {
+    "placeholders": {
+      "manager": {
+        "type": "String"
+      }
+    }
+  },
+  "syspkgRefreshSuccess": "Synced metadata for {manager}.",
+  "@syspkgRefreshSuccess": {
+    "placeholders": {
+      "manager": {
+        "type": "String"
+      }
+    }
+  },
+  "syspkgRefreshSuccessElevated": "Synced metadata for {manager} with authorization through {method}.",
+  "@syspkgRefreshSuccessElevated": {
+    "placeholders": {
+      "manager": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "syspkgRefreshFailed": "Failed to sync metadata for {manager}.",
+  "@syspkgRefreshFailed": {
+    "placeholders": {
+      "manager": {
+        "type": "String"
+      }
+    }
+  },
+  "syspkgScopeInstalled": "Installed",
+  "syspkgScopeAll": "All available",
+  "syspkgSearchAll": "Search all available packages",
+  "syspkgSearchAllPrompt": "Enter a keyword to search all available packages.",
+  "syspkgInstalledBadge": "Installed"
 }

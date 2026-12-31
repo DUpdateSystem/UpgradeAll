@@ -2384,12 +2384,6 @@ abstract class AppLocalizations {
   /// **'Search apps from your sources'**
   String get discoverSearchHint;
 
-  /// No description provided for @discoverCategoryCurated.
-  ///
-  /// In en, this message translates to:
-  /// **'Curated'**
-  String get discoverCategoryCurated;
-
   /// No description provided for @discoverCategoryCoolapk.
   ///
   /// In en, this message translates to:
@@ -7568,6 +7562,252 @@ abstract class AppLocalizations {
   /// **'Downloaded file failed integrity verification and was discarded. Please retry the download.'**
   String get diagDownloadIntegrityFailed;
 
+  /// No description provided for @appimageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AppImage'**
+  String get appimageTitle;
+
+  /// No description provided for @appimageDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Track AppImage files on this computer, see their version, and update them by replacing the file. Updating never needs administrator rights.'**
+  String get appimageDescription;
+
+  /// No description provided for @appimageAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add AppImage…'**
+  String get appimageAdd;
+
+  /// No description provided for @appimageFileTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'AppImage files'**
+  String get appimageFileTypeLabel;
+
+  /// No description provided for @appimageScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan again'**
+  String get appimageScan;
+
+  /// No description provided for @appimageFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Found on this computer'**
+  String get appimageFound;
+
+  /// No description provided for @appimageScannedFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanned folders: {dirs}'**
+  String appimageScannedFolders(String dirs);
+
+  /// No description provided for @appimageNoFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No new AppImage files were found in these folders. Use “Add AppImage…” to pick one anywhere.'**
+  String get appimageNoFound;
+
+  /// No description provided for @appimageAddFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get appimageAddFound;
+
+  /// No description provided for @appimageTracked.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracked AppImages'**
+  String get appimageTracked;
+
+  /// No description provided for @appimageEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No AppImages are tracked yet.'**
+  String get appimageEmpty;
+
+  /// No description provided for @appimageVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version: {version}'**
+  String appimageVersion(String version);
+
+  /// No description provided for @appimageUnknownVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get appimageUnknownVersion;
+
+  /// No description provided for @appimageAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {name}.'**
+  String appimageAdded(String name);
+
+  /// No description provided for @appimageBindSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose source'**
+  String get appimageBindSource;
+
+  /// No description provided for @appimageBoundTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {source}'**
+  String appimageBoundTo(String source);
+
+  /// No description provided for @appimageUnbound.
+  ///
+  /// In en, this message translates to:
+  /// **'No source chosen yet'**
+  String get appimageUnbound;
+
+  /// No description provided for @appimageSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled in from the update information stored in this AppImage.'**
+  String get appimageSuggested;
+
+  /// No description provided for @appimageSourceKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Source type'**
+  String get appimageSourceKind;
+
+  /// No description provided for @appimageKindGitea.
+  ///
+  /// In en, this message translates to:
+  /// **'Codeberg / Gitea / Forgejo'**
+  String get appimageKindGitea;
+
+  /// No description provided for @appimageKindPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'Package in an added source'**
+  String get appimageKindPackage;
+
+  /// No description provided for @appimageKindUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct download link'**
+  String get appimageKindUrl;
+
+  /// No description provided for @appimageOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get appimageOwner;
+
+  /// No description provided for @appimageRepo.
+  ///
+  /// In en, this message translates to:
+  /// **'Repository'**
+  String get appimageRepo;
+
+  /// No description provided for @appimageApiBaseUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'API base URL (optional)'**
+  String get appimageApiBaseUrl;
+
+  /// No description provided for @appimagePackageId.
+  ///
+  /// In en, this message translates to:
+  /// **'Package ID'**
+  String get appimagePackageId;
+
+  /// No description provided for @appimageRepositoryId.
+  ///
+  /// In en, this message translates to:
+  /// **'Source ID (optional)'**
+  String get appimageRepositoryId;
+
+  /// No description provided for @appimageUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Download link of the .AppImage'**
+  String get appimageUrl;
+
+  /// No description provided for @appimageInclude.
+  ///
+  /// In en, this message translates to:
+  /// **'File name filter (regular expression, optional)'**
+  String get appimageInclude;
+
+  /// No description provided for @appimageSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get appimageSave;
+
+  /// No description provided for @appimageCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get appimageCancel;
+
+  /// No description provided for @appimageUnbind.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove source'**
+  String get appimageUnbind;
+
+  /// No description provided for @appimageCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get appimageCheck;
+
+  /// No description provided for @appimageCheckAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Check all for updates'**
+  String get appimageCheckAll;
+
+  /// No description provided for @appimageUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get appimageUpdate;
+
+  /// No description provided for @appimageRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop tracking'**
+  String get appimageRemove;
+
+  /// No description provided for @appimageUpdateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available: {version}'**
+  String appimageUpdateAvailable(String version);
+
+  /// No description provided for @appimageUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get appimageUpToDate;
+
+  /// No description provided for @appimageUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated to {version}.'**
+  String appimageUpdated(String version);
+
+  /// No description provided for @appimageNoMatchingAsset.
+  ///
+  /// In en, this message translates to:
+  /// **'The source has no .AppImage for this architecture.'**
+  String get appimageNoMatchingAsset;
+
+  /// No description provided for @appimageNotWritable.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder containing this file is not writable, so it was not replaced.'**
+  String get appimageNotWritable;
+
   /// No description provided for @appImageInstallTitle.
   ///
   /// In en, this message translates to:
@@ -7675,6 +7915,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The downloaded UpgradeAll update failed verification and was not installed.'**
   String get appImageUpdateVerificationFailed;
+
+  /// No description provided for @syspkgRefreshMetadata.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync metadata'**
+  String get syspkgRefreshMetadata;
+
+  /// No description provided for @syspkgRefreshConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync {manager}'**
+  String syspkgRefreshConfirmTitle(String manager);
+
+  /// No description provided for @syspkgRefreshSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced metadata for {manager}.'**
+  String syspkgRefreshSuccess(String manager);
+
+  /// No description provided for @syspkgRefreshSuccessElevated.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced metadata for {manager} with authorization through {method}.'**
+  String syspkgRefreshSuccessElevated(String manager, String method);
+
+  /// No description provided for @syspkgRefreshFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to sync metadata for {manager}.'**
+  String syspkgRefreshFailed(String manager);
+
+  /// No description provided for @syspkgScopeInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get syspkgScopeInstalled;
+
+  /// No description provided for @syspkgScopeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All available'**
+  String get syspkgScopeAll;
+
+  /// No description provided for @syspkgSearchAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Search all available packages'**
+  String get syspkgSearchAll;
+
+  /// No description provided for @syspkgSearchAllPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a keyword to search all available packages.'**
+  String get syspkgSearchAllPrompt;
+
+  /// No description provided for @syspkgInstalledBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get syspkgInstalledBadge;
 }
 
 class _AppLocalizationsDelegate

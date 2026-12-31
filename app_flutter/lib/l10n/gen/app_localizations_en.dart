@@ -1344,9 +1344,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discoverSearchHint => 'Search apps from your sources';
 
   @override
-  String get discoverCategoryCurated => 'Curated';
-
-  @override
   String get discoverCategoryCoolapk => 'CoolApk';
 
   @override
@@ -4551,6 +4548,147 @@ class AppLocalizationsEn extends AppLocalizations {
       'Downloaded file failed integrity verification and was discarded. Please retry the download.';
 
   @override
+  String get appimageTitle => 'AppImage';
+
+  @override
+  String get appimageDescription =>
+      'Track AppImage files on this computer, see their version, and update them by replacing the file. Updating never needs administrator rights.';
+
+  @override
+  String get appimageAdd => 'Add AppImage…';
+
+  @override
+  String get appimageFileTypeLabel => 'AppImage files';
+
+  @override
+  String get appimageScan => 'Scan again';
+
+  @override
+  String get appimageFound => 'Found on this computer';
+
+  @override
+  String appimageScannedFolders(String dirs) {
+    return 'Scanned folders: $dirs';
+  }
+
+  @override
+  String get appimageNoFound =>
+      'No new AppImage files were found in these folders. Use “Add AppImage…” to pick one anywhere.';
+
+  @override
+  String get appimageAddFound => 'Add';
+
+  @override
+  String get appimageTracked => 'Tracked AppImages';
+
+  @override
+  String get appimageEmpty => 'No AppImages are tracked yet.';
+
+  @override
+  String appimageVersion(String version) {
+    return 'Version: $version';
+  }
+
+  @override
+  String get appimageUnknownVersion => 'Unknown';
+
+  @override
+  String appimageAdded(String name) {
+    return 'Added $name.';
+  }
+
+  @override
+  String get appimageBindSource => 'Choose source';
+
+  @override
+  String appimageBoundTo(String source) {
+    return 'Source: $source';
+  }
+
+  @override
+  String get appimageUnbound => 'No source chosen yet';
+
+  @override
+  String get appimageSuggested =>
+      'Filled in from the update information stored in this AppImage.';
+
+  @override
+  String get appimageSourceKind => 'Source type';
+
+  @override
+  String get appimageKindGitea => 'Codeberg / Gitea / Forgejo';
+
+  @override
+  String get appimageKindPackage => 'Package in an added source';
+
+  @override
+  String get appimageKindUrl => 'Direct download link';
+
+  @override
+  String get appimageOwner => 'Owner';
+
+  @override
+  String get appimageRepo => 'Repository';
+
+  @override
+  String get appimageApiBaseUrl => 'API base URL (optional)';
+
+  @override
+  String get appimagePackageId => 'Package ID';
+
+  @override
+  String get appimageRepositoryId => 'Source ID (optional)';
+
+  @override
+  String get appimageUrl => 'Download link of the .AppImage';
+
+  @override
+  String get appimageInclude =>
+      'File name filter (regular expression, optional)';
+
+  @override
+  String get appimageSave => 'Save';
+
+  @override
+  String get appimageCancel => 'Cancel';
+
+  @override
+  String get appimageUnbind => 'Remove source';
+
+  @override
+  String get appimageCheck => 'Check for updates';
+
+  @override
+  String get appimageCheckAll => 'Check all for updates';
+
+  @override
+  String get appimageUpdate => 'Update';
+
+  @override
+  String get appimageRemove => 'Stop tracking';
+
+  @override
+  String appimageUpdateAvailable(String version) {
+    return 'Update available: $version';
+  }
+
+  @override
+  String get appimageUpToDate => 'Up to date';
+
+  @override
+  String appimageUpdated(String version) {
+    return 'Updated to $version.';
+  }
+
+  @override
+  String get appimageNoMatchingAsset =>
+      'The source has no .AppImage for this architecture.';
+
+  @override
+  String get appimageNotWritable =>
+      'The folder containing this file is not writable, so it was not replaced.';
+
+  @override
   String get appImageInstallTitle => 'Install UpgradeAll?';
 
   @override
@@ -4613,4 +4751,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get appImageUpdateVerificationFailed =>
       'The downloaded UpgradeAll update failed verification and was not installed.';
+
+  @override
+  String get syspkgRefreshMetadata => 'Sync metadata';
+
+  @override
+  String syspkgRefreshConfirmTitle(String manager) {
+    return 'Sync $manager';
+  }
+
+  @override
+  String syspkgRefreshSuccess(String manager) {
+    return 'Synced metadata for $manager.';
+  }
+
+  @override
+  String syspkgRefreshSuccessElevated(String manager, String method) {
+    return 'Synced metadata for $manager with authorization through $method.';
+  }
+
+  @override
+  String syspkgRefreshFailed(String manager) {
+    return 'Failed to sync metadata for $manager.';
+  }
+
+  @override
+  String get syspkgScopeInstalled => 'Installed';
+
+  @override
+  String get syspkgScopeAll => 'All available';
+
+  @override
+  String get syspkgSearchAll => 'Search all available packages';
+
+  @override
+  String get syspkgSearchAllPrompt =>
+      'Enter a keyword to search all available packages.';
+
+  @override
+  String get syspkgInstalledBadge => 'Installed';
 }
