@@ -4910,6 +4910,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get windowsUpdateVerificationFailed =>
       'A atualização do UpgradeAll transferida falhou a verificação e não foi instalada.';
+
+  @override
+  String get selfInstallManagedExternally =>
+      'Gerido por um gestor de pacotes externo; a autoinstalação está desativada';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -9805,4 +9809,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get windowsUpdateVerificationFailed =>
       'A atualização do UpgradeAll baixada falhou na verificação e não foi instalada.';
+
+  @override
+  String get selfInstallManagedExternally =>
+      'Gerenciado por um gerenciador de pacotes externo; a autoinstalação está desativada';
 }

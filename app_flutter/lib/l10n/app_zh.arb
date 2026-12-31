@@ -1846,5 +1846,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "selfInstallManagedExternally": "由外部包管理器管理；已禁用自我安装"
 }

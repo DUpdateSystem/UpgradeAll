@@ -1346,5 +1346,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "selfInstallManagedExternally": "Géré par un gestionnaire de paquets externe ; l’auto-installation est désactivée"
 }

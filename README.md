@@ -62,6 +62,24 @@ Check updates for Android apps, Magisk modules and more!
 - Support Android 5.0 to 12L (Android 12L not tested).
 
 
+## 🖥️ Desktop self-install and package managers
+
+The Linux AppImage and Windows builds track UpgradeAll itself with one unified cross-platform rule and can install or update that copy.
+
+If UpgradeAll was installed by an external package manager (for example a distribution or user package manager), set the environment variable `UPGRADEALL_DISABLE_SELF_INSTALL` to `1`, `true` or `yes` (case-insensitive) before starting it:
+
+```sh
+UPGRADEALL_DISABLE_SELF_INSTALL=1 ./UpgradeAll-x86_64.AppImage
+```
+
+With this variable set:
+
+- UpgradeAll still checks for updates to itself and shows available updates as usual.
+- The startup prompt that offers to install UpgradeAll is not shown.
+- Self-install and self-update (overwrite) buttons are shown disabled, with a tooltip explaining that an external package manager manages this copy. A tracked item counts as UpgradeAll itself when its target path resolves to the running executable or AppImage (symbolic links resolved, case-insensitive on Windows), whatever the entry is named.
+- The install and overwrite code paths refuse to replace the running copy.
+
+
 ## ❓ FAQ
 During use of the application, you may encounter some problems, and this document may help you to solve them: [FAQ](https://github.com/DUpdateSystem/UpgradeAll/wiki/FAQ).
 

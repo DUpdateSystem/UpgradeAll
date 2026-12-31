@@ -9,6 +9,7 @@ import '../app/services.dart';
 import '../data/task_install.dart';
 import '../getter_adapter.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../shared/self_install_policy.dart';
 import '../shared/uninstall_dialog.dart';
 import 'windows_self.dart';
 import 'windows_uninstall_backend.dart';
@@ -25,7 +26,12 @@ UninstallBackend? defaultUninstallBackend() {
 bool shouldPromptWindowsInstall(
   RunningWindowsApp? running, {
   required bool dismissed,
-}) => running != null && !running.isInstalledCopy && !dismissed;
+  bool selfInstallDisabled = false,
+}) =>
+    running != null &&
+    !running.isInstalledCopy &&
+    !dismissed &&
+    !selfInstallDisabled;
 
 enum _InstallChoice { install, notNow, never }
 
@@ -86,6 +92,7 @@ class _WindowsSelfHostState extends State<WindowsSelfHost> {
     if (!shouldPromptWindowsInstall(
       _running,
       dismissed: settings.windowsInstallPromptDismissed,
+      selfInstallDisabled: selfInstallDisabledByEnvironment,
     )) {
       return;
     }
@@ -130,12 +137,22 @@ class _WindowsSelfHostState extends State<WindowsSelfHost> {
   /// it, schedules it to run silently after this process exits, and exits.
   Future<void> _install() async {
     final l10n = AppLocalizations.of(context);
+    if (selfInstallDisabledByEnvironment) {
+      _message(l10n.selfInstallManagedExternally);
+      return;
+    }
     _message(l10n.windowsInstalling);
     try {
       final installer = await downloadLatestWindowsInstaller(
         arch: windowsArchName(),
       );
-      await scheduleSilentInstaller(installer);
+      await scheduleSilentInstaller(
+        installer,
+        executablePath: _running?.executablePath,
+      );
+    } on SelfInstallDisabledException {
+      _message(l10n.selfInstallManagedExternally);
+      return;
     } catch (error) {
       _message(l10n.windowsInstallFailed('$error'));
       return;
@@ -162,6 +179,16 @@ class _WindowsSelfHostState extends State<WindowsSelfHost> {
 
   Future<void> _applyUpdate(RuntimeDownloadedFile downloaded) async {
     final l10n = AppLocalizations.of(context);
+    final running = _running;
+    if (selfInstallDisabledByEnvironment &&
+        (running == null ||
+            isRunningSelfPath(
+              running.executablePath,
+              runningPaths: <String>[running.executablePath],
+            ))) {
+      _message(l10n.selfInstallManagedExternally);
+      return;
+    }
     final verdict = await verifyWindowsInstaller(
       downloaded.localPath,
       expectedSha256: downloaded.sha256,
@@ -171,7 +198,13 @@ class _WindowsSelfHostState extends State<WindowsSelfHost> {
       return;
     }
     try {
-      await scheduleSilentInstaller(downloaded.localPath);
+      await scheduleSilentInstaller(
+        downloaded.localPath,
+        executablePath: _running?.executablePath,
+      );
+    } on SelfInstallDisabledException {
+      _message(l10n.selfInstallManagedExternally);
+      return;
     } catch (error) {
       _message(l10n.windowsInstallFailed('$error'));
       return;

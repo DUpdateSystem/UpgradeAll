@@ -4,11 +4,14 @@ import 'dart:io';
 
 import 'package:xdg_directories/xdg_directories.dart' as xdg;
 
+import '../shared/self_install_policy.dart';
+import '../shared/self_tracking.dart';
+
 /// Desktop application id; also the desktop-file and icon basename.
 const String appImageDesktopId = 'net.xzos.upgradeall';
 
 /// getter package id of the built-in self-tracking entry.
-const String appImageSelfPackageId = 'generic/upgradeall';
+const String appImageSelfPackageId = selfTrackingPackageId;
 
 const String _iconFileName = '$appImageDesktopId.png';
 const String _iconSize = '192x192';
@@ -91,9 +94,9 @@ class RunningAppImage {
   /// True when this process runs the installed copy.
   bool get isInstalledCopy => sameFilePath(path, paths.installedAppImage);
 
-  /// The file self-updates replace: the installed copy when there is one,
-  /// otherwise the running file.
-  String get updateTarget => paths.isInstalled ? paths.installedAppImage : path;
+  /// The file self-updates replace: always the AppImage this process is
+  /// running from (`$APPIMAGE`), never another installed copy elsewhere.
+  String get updateTarget => path;
 }
 
 /// Quotes one argument for a desktop-entry `Exec=`/`TryExec=` value.
@@ -166,6 +169,9 @@ Future<AppImageInstallResult> installRunningAppImage(
   RunningAppImage running, {
   ProcessRunner runProcess = _runProcess,
 }) async {
+  if (selfInstallDisabledByEnvironment) {
+    throw SelfInstallDisabledException(running.path);
+  }
   final paths = running.paths;
   final target = paths.installedAppImage;
   if (!sameFilePath(running.path, target)) {
@@ -297,6 +303,9 @@ Future<AppImageReplaceOutcome> replaceAppImage({
   required String target,
   String? expectedSha256,
 }) async {
+  if (selfOverwriteBlocked(target)) {
+    throw SelfInstallDisabledException(target);
+  }
   final directory = File(target).parent.path;
   if (!await directoryIsWritable(directory)) {
     return AppImageReplaceOutcome.notWritable;

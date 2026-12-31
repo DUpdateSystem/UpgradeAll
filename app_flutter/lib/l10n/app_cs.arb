@@ -1346,5 +1346,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "selfInstallManagedExternally": "Spravováno externím správcem balíčků; samoinstalace je zakázána"
 }

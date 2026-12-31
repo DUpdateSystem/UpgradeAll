@@ -27,6 +27,8 @@ import '../../shared/package_display.dart';
 import '../../shared/package_platform.dart';
 import '../../shared/remediation_card.dart';
 import '../../shared/split_pane.dart';
+import '../../shared/self_install_guard.dart';
+import '../../shared/self_install_policy.dart';
 import '../../shared/ui_labels.dart';
 import '../../shared/update_eligibility.dart';
 import '../../shared/widgets.dart';
@@ -233,6 +235,7 @@ class _LibraryPageState extends State<LibraryPage> {
     AppSummary app,
   ) async {
     try {
+      if (await packageSelfActionBlocked(getter, app.id)) return;
       final result = await getter.checkPackageForUpdate(
         app.id,
         installedVersion: app.installedVersion,
@@ -1257,17 +1260,25 @@ class _LibraryPageState extends State<LibraryPage> {
                 color: scheme.onSurfaceVariant,
               ),
             ),
-      trailing: FilledButton.tonal(
-        onPressed: starting
-            ? null
-            : () => _startUpdates(<AppSummary>[app], eligibility),
-        child: starting
-            ? const SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : Text(l10n.update),
+      trailing: SelfInstallActionGuard(
+        packageId: app.id,
+        getter: _getter,
+        builder: (context, selfDisabled, tooltip) => selfInstallTooltip(
+          disabled: selfDisabled,
+          tooltip: tooltip,
+          child: FilledButton.tonal(
+            onPressed: starting || selfDisabled
+                ? null
+                : () => _startUpdates(<AppSummary>[app], eligibility),
+            child: starting
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(l10n.update),
+          ),
+        ),
       ),
       onTap: () => _openApp(context, app, split: split),
     );

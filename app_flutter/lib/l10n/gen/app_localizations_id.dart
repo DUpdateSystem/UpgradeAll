@@ -4878,4 +4878,8 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get windowsUpdateVerificationFailed =>
       'Pembaruan UpgradeAll yang diunduh gagal diverifikasi dan tidak dipasang.';
+
+  @override
+  String get selfInstallManagedExternally =>
+      'Dikelola oleh pengelola paket eksternal; pemasangan mandiri dinonaktifkan';
 }

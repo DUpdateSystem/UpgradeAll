@@ -4864,4 +4864,8 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get windowsUpdateVerificationFailed =>
       'İndirilen UpgradeAll güncellemesi doğrulamadan geçmedi ve yüklenmedi.';
+
+  @override
+  String get selfInstallManagedExternally =>
+      'Harici bir paket yöneticisi tarafından yönetiliyor; kendi kendine kurulum devre dışı';
 }

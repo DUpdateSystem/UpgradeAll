@@ -1346,5 +1346,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "selfInstallManagedExternally": "由外部套件管理器管理；已停用自我安裝"
 }

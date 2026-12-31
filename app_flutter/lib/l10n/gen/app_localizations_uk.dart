@@ -4948,4 +4948,8 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get windowsUpdateVerificationFailed =>
       'Завантажене оновлення UpgradeAll не пройшло перевірку й не було встановлено.';
+
+  @override
+  String get selfInstallManagedExternally =>
+      'Керується зовнішнім менеджером пакунків; самовстановлення вимкнено';
 }

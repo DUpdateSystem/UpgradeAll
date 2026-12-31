@@ -4427,6 +4427,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get windowsUpdateVerificationFailed => '下载的 UpgradeAll 更新未通过校验，没有安装。';
+
+  @override
+  String get selfInstallManagedExternally => '由外部包管理器管理；已禁用自我安装';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -9033,4 +9036,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get windowsUpdateVerificationFailed =>
       '下載的 UpgradeAll 更新未通過驗證，因此沒有安裝。';
+
+  @override
+  String get selfInstallManagedExternally => '由外部套件管理器管理；已停用自我安裝';
 }

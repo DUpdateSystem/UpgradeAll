@@ -4918,4 +4918,8 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get windowsUpdateVerificationFailed =>
       'La actualización de UpgradeAll descargada no pasó la verificación y no se instaló.';
+
+  @override
+  String get selfInstallManagedExternally =>
+      'Gestionado por un gestor de paquetes externo; la autoinstalación está desactivada';
 }

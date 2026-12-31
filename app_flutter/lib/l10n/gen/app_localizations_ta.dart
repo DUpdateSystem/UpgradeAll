@@ -4918,4 +4918,8 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get windowsUpdateVerificationFailed =>
       'பதிவிறக்கிய UpgradeAll புதுப்பிப்பு சரிபார்ப்பில் தோல்வியடைந்ததால் நிறுவப்படவில்லை.';
+
+  @override
+  String get selfInstallManagedExternally =>
+      'வெளிப்புற தொகுப்பு மேலாளரால் நிர்வகிக்கப்படுகிறது; சுய நிறுவல் முடக்கப்பட்டுள்ளது';
 }

@@ -2712,5 +2712,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "selfInstallManagedExternally": "Managed by an external package manager; self-install is disabled"
 }

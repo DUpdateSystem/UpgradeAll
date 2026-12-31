@@ -1346,5 +1346,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "selfInstallManagedExternally": "Dikelola oleh pengelola paket eksternal; pemasangan mandiri dinonaktifkan"
 }

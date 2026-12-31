@@ -8077,6 +8077,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The downloaded UpgradeAll update failed verification and was not installed.'**
   String get windowsUpdateVerificationFailed;
+
+  /// No description provided for @selfInstallManagedExternally.
+  ///
+  /// In en, this message translates to:
+  /// **'Managed by an external package manager; self-install is disabled'**
+  String get selfInstallManagedExternally;
 }
 
 class _AppLocalizationsDelegate

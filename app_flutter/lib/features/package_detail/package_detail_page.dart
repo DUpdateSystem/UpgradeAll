@@ -23,6 +23,8 @@ import '../../shared/package_display.dart';
 import '../../shared/page_layout.dart';
 import '../../shared/app_diagnostic_tile.dart';
 import '../../shared/permission_required.dart';
+import '../../shared/self_install_guard.dart';
+import '../../shared/self_install_policy.dart';
 import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
@@ -347,6 +349,13 @@ class _PackageDetailViewState extends State<PackageDetailView> {
   Future<void> _downloadPendingAction() async {
     final action = _pendingAction;
     if (action == null || _submittingDownload || _checkingUpdate) return;
+    if (await packageSelfActionBlocked(
+      AppServices.of(context).getter,
+      widget.app.id,
+    )) {
+      return;
+    }
+    if (!mounted) return;
     final l10n = AppLocalizations.of(context);
     final services = AppServices.of(context);
     final getter = services.getter;
@@ -631,13 +640,27 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                 runSpacing: 8,
                 children: <Widget>[
                   if (_pendingAction != null)
-                    FilledButton.icon(
-                      key: AppKeys.downloadPackageUpdate(app.id),
-                      onPressed: _submittingDownload || _checkingUpdate
-                          ? null
-                          : _downloadPendingAction,
-                      icon: narrow ? null : const Icon(Icons.download),
-                      label: Text(l10n.downloadAction),
+                    SelfInstallActionGuard(
+                      packageId: app.id,
+                      getter: AppServices.maybeOf(context)?.getter,
+                      builder: (context, selfDisabled, tooltip) =>
+                          selfInstallTooltip(
+                            disabled: selfDisabled,
+                            tooltip: tooltip,
+                            child: FilledButton.icon(
+                              key: AppKeys.downloadPackageUpdate(app.id),
+                              onPressed:
+                                  _submittingDownload ||
+                                      _checkingUpdate ||
+                                      selfDisabled
+                                  ? null
+                                  : _downloadPendingAction,
+                              icon: narrow
+                                  ? null
+                                  : const Icon(Icons.download),
+                              label: Text(l10n.downloadAction),
+                            ),
+                          ),
                     ),
                   if (_pendingAction != null)
                     OutlinedButton.icon(

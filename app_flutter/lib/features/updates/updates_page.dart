@@ -25,6 +25,7 @@ import '../../shared/package_platform.dart';
 import '../../shared/page_layout.dart';
 import '../../shared/permission_required.dart';
 import '../../shared/abi_mismatch.dart';
+import '../../shared/self_install_policy.dart';
 import '../../shared/ui_labels.dart';
 import '../../shared/update_eligibility.dart';
 import '../../shared/widgets.dart';
@@ -213,6 +214,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
     AppSummary app,
   ) async {
     try {
+      if (await packageSelfActionBlocked(getter, app.id)) return;
       final result = await getter.checkPackageForUpdate(
         app.id,
         installedVersion: app.installedVersion,

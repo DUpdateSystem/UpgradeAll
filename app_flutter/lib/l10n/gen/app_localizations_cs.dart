@@ -4931,4 +4931,8 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get windowsUpdateVerificationFailed =>
       'Stažená aktualizace UpgradeAll neprošla ověřením a nebyla nainstalována.';
+
+  @override
+  String get selfInstallManagedExternally =>
+      'Spravováno externím správcem balíčků; samoinstalace je zakázána';
 }

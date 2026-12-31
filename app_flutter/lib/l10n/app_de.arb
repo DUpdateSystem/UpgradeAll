@@ -1346,5 +1346,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "selfInstallManagedExternally": "Wird von einem externen Paketmanager verwaltet; Selbstinstallation ist deaktiviert"
 }

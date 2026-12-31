@@ -4958,4 +4958,8 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get windowsUpdateVerificationFailed =>
       'Скачанное обновление UpgradeAll не прошло проверку и не было установлено.';
+
+  @override
+  String get selfInstallManagedExternally =>
+      'Управляется внешним менеджером пакетов; самоустановка отключена';
 }

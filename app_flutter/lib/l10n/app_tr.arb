@@ -1346,5 +1346,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "selfInstallManagedExternally": "Harici bir paket yöneticisi tarafından yönetiliyor; kendi kendine kurulum devre dışı"
 }

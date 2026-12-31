@@ -3,12 +3,15 @@ import 'dart:ffi';
 import 'dart:io';
 import 'dart:typed_data';
 
+import '../shared/self_install_policy.dart';
+import '../shared/self_tracking.dart';
+
 /// Windows application id; also the per-user data directory name.
 const String windowsAppId = 'net.xzos.upgradeall';
 
 /// getter package id of the built-in self-tracking entry (shared with the
 /// Linux AppImage self-tracking entry).
-const String windowsSelfPackageId = 'generic/upgradeall';
+const String windowsSelfPackageId = selfTrackingPackageId;
 
 /// Inno Setup AppId; the HKCU uninstall key is `<AppId>_is1`.
 const String windowsInstallerAppId = '{8E9A74B0-2D6F-4D5A-9C3E-7A4B1F2E6D8C}';
@@ -34,12 +37,20 @@ String windowsInstallerAssetName(String arch) => 'UpgradeAll-windows-$arch.exe';
 ///
 /// `/CURRENTUSER` keeps the install per-user, `/RELAUNCH=1` asks the installer
 /// to start UpgradeAll again when it finishes (see tools/upgradeall.iss).
-List<String> windowsSilentInstallerArgs({bool relaunch = true}) => <String>[
+List<String> windowsSilentInstallerArgs({
+  bool relaunch = true,
+  String? installDir,
+}) => <String>[
   '/VERYSILENT',
   '/SUPPRESSMSGBOXES',
   '/CURRENTUSER',
   '/NORESTART',
   if (relaunch) '/RELAUNCH=1',
+  // Inno Setup `/DIR=` overrides both DefaultDirName and the directory a
+  // previous installation recorded, so the installer writes into the
+  // directory the running executable lives in.
+  if (installDir != null && installDir.trim().isNotEmpty)
+    '/DIR=${installDir.trim()}',
 ];
 
 /// Command-line switches for a silent per-user uninstall.
@@ -431,16 +442,40 @@ Future<void> runAfterThisProcessExits(
   ]);
 }
 
+/// Directory of the executable this process is running from.
+String runningWindowsExecutableDir({String? executablePath}) =>
+    windowsDirName(executablePath ?? Platform.resolvedExecutable);
+
 /// Runs the downloaded installer silently for the current user once this
 /// process exits, and asks it to relaunch UpgradeAll.
+///
+/// The installer always targets the directory of the currently running
+/// executable ([executablePath], default `Platform.resolvedExecutable`), so a
+/// copy started from a custom folder updates that folder instead of a
+/// previous or default installation elsewhere.
 Future<void> scheduleSilentInstaller(
   String installerPath, {
+  String? executablePath,
   DetachedStarter? startDetached,
-}) => runAfterThisProcessExits(
-  installerPath,
-  windowsSilentInstallerArgs(),
-  startDetached: startDetached,
-);
+}) {
+  final targetDir = runningWindowsExecutableDir(executablePath: executablePath);
+  // The installer writes into the running executable's directory, so when
+  // that directory is this process's own, the install is a self-install.
+  if (selfInstallDisabledByEnvironment &&
+      (isRunningSelfPath(targetDir) ||
+          sameCanonicalPath(
+            targetDir,
+            runningWindowsExecutableDir(),
+            windows: true,
+          ))) {
+    throw SelfInstallDisabledException(targetDir);
+  }
+  return runAfterThisProcessExits(
+    installerPath,
+    windowsSilentInstallerArgs(installDir: targetDir),
+    startDetached: startDetached,
+  );
+}
 
 /// Runs the registered uninstaller silently once this process exits.
 Future<void> scheduleSilentUninstaller(
