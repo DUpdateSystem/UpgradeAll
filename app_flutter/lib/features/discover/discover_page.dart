@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
@@ -7,7 +9,9 @@ import '../../app/navigation_history.dart';
 import '../../app/services.dart';
 import '../../data/getter_config_rpc.dart';
 import '../../data/getter_rpc.dart';
+import '../../data/appimage_rpc.dart';
 import '../../data/system_packages_rpc.dart';
+import '../sources/appimage_page.dart';
 import '../sources/system_packages_page.dart';
 import '../../data/provider_discover_rpc.dart';
 import '../../data/provider_setup_rpc.dart';
@@ -39,7 +43,6 @@ const List<String> kDiscoverCategoryOrder = <String>[
   'magisk',
   'lsposed',
   'telegram',
-  'curated',
   'apt',
   'apk',
   'rpm',
@@ -66,7 +69,7 @@ String discoverCategoryLabel(String category, AppLocalizations l10n) =>
       'magisk' => 'Magisk',
       'lsposed' => 'LSPosed',
       'telegram' => 'Telegram Channel',
-      'curated' => l10n.discoverCategoryCurated,
+      'nodejs' => 'Node.js',
       _ when SystemPackageManager.tryParse(category) != null =>
         systemPackageManagerLabel(
           SystemPackageManager.tryParse(category)!,
@@ -140,10 +143,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
 
   String get _platformFilter {
     if (_selectedPlatform != null) return _selectedPlatform!;
-    final host = widget.platformResolver != null
-        ? widget.platformResolver!()
-        : resolveHostPlatform();
-    return host ?? 'all';
+    return defaultPlatformFilter(widget.platformResolver);
   }
 
   bool _sourceMatches(String id) => sourceSupportsPlatform(
@@ -894,6 +894,27 @@ class _DiscoverPageState extends State<DiscoverPage> {
                             ),
                             initialManager: SystemPackageManager.tryParse(
                               _category,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                if (_getter is GetterRpcClient &&
+                    !kIsWeb &&
+                    defaultTargetPlatform == TargetPlatform.linux)
+                  ActionChip(
+                    key: const Key('discover_appimages'),
+                    avatar: const Icon(Icons.apps_outlined, size: 18),
+                    label: Text(l10n.appimageTitle),
+                    onPressed: () {
+                      final getter = _getter;
+                      if (getter is! GetterRpcClient) return;
+                      Navigator.of(context).push<void>(
+                        HistoryPageRoute<void>(
+                          builder: (_) => AppImagePage(
+                            client: AppImageRpcClient(
+                              getter as GetterRpcClient,
                             ),
                           ),
                         ),

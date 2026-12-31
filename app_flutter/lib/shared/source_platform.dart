@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/provider_setup_rpc.dart';
 import '../data/repository_catalog.dart';
+import 'host_os_stub.dart' if (dart.library.io) 'host_os_io.dart';
 
 /// Platform tags declared by software sources.
 const List<String> kSourcePlatforms = <String>[
@@ -25,6 +26,7 @@ HostPlatformResolver? debugHostPlatformResolver;
 String? resolveHostPlatform() {
   final override = debugHostPlatformResolver;
   if (override != null) return override();
+  if (isFreeBsdHost()) return 'freebsd';
   return switch (defaultTargetPlatform) {
     TargetPlatform.android => 'android',
     TargetPlatform.macOS => 'macos',
@@ -34,6 +36,10 @@ String? resolveHostPlatform() {
     TargetPlatform.fuchsia => null,
   };
 }
+
+/// Default platform filter: the current host, or 'all' when unknown.
+String defaultPlatformFilter([HostPlatformResolver? resolver]) =>
+    (resolver != null ? resolver() : resolveHostPlatform()) ?? 'all';
 
 String sourcePlatformLabel(String platform) => switch (platform) {
   'android' => 'Android',

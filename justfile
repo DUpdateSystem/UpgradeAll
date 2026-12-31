@@ -53,6 +53,9 @@ build-android-debug-bridge-tests:
 test-flutter-device-bridge device="emulator-5554":
     cd app_flutter && flutter test integration_test/native_bridge_test.dart -d {{ device }}
 
+test-flutter-device-android-tls device="emulator-5580":
+    cd app_flutter && flutter test integration_test/android_tls_verifier_test.dart -d {{ device }}
+
 build-flutter-android-debug:
     cd app_flutter && flutter build apk --debug
     python3 tools/verify_flutter_apk_bridge.py app_flutter/build/app/outputs/flutter-apk/app-debug.apk

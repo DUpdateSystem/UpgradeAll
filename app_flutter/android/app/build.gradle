@@ -107,6 +107,16 @@ android {
             applicationIdSuffix ".debug"
         }
         release {
+            // Pre-Flutter policy (app/build.gradle left "minifyEnabled true" and
+            // "shrinkResources true" commented out): release builds are not
+            // minified, because R8 strips classes that are only reached through
+            // JNI or reflection, such as
+            // org.rustls.platformverifier.CertificateVerifier (every HTTPS
+            // request then failed with "failed to call native verifier: Error"),
+            // and removes most of gplayapi and Shizuku. Flutter's Gradle plugin
+            // turns R8 on for release by default, so disable it explicitly.
+            minifyEnabled = false
+            shrinkResources = false
             if (keystorePropertiesFile.exists()) {
                 signingConfig signingConfigs.release
             } else {
