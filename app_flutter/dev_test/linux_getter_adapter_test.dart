@@ -47,8 +47,9 @@ void main() {
 {"type":"generic","generic":{"id":"example"},"platforms":["android","linux"]}
 ''');
       final script = File('${dir.path}/9999.lua');
-      const header = '''#!/bin/upa-lua v1
-assert(getter.platform == "linux" and not getter.has_bridge("google_play"))
+      final expectedPlatform = Platform.isWindows ? 'windows' : 'linux';
+      final header = '''#!/bin/upa-lua v1
+assert(getter.platform == "$expectedPlatform" and not getter.has_bridge("google_play"))
 ''';
       script.writeAsStringSync(
         '''${header}return package_version { name = "Example" }
@@ -73,7 +74,7 @@ assert(getter.platform == "linux" and not getter.has_bridge("google_play"))
       for (final permission in ['source:google_play', 'bridge:google_play']) {
         await getter.jsonRpc('permissions.grant', {'id': permission});
       }
-      const play =
+      final play =
           '''${header}local result = getter.provider.google_play.update_candidates {package_name="com.example.app"}
 assert(not result.available)
 ''';
