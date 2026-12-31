@@ -503,6 +503,12 @@ Getter 在每次对账结束后计时。提示和到期检查串行处理，均�
 
 这里只注入本机事件，未接入系统网络回调，未模拟实际断网或丢包。失效连接仍须重新认证。
 
+### 4.38 重启后离线查看已保存的清单
+
+在接收端运行 `getter --data-dir <目录> peer inventory <uuid>`。UUID 来自本机 `peer list`。该[命令](../../core-getter/src/main/rust/getter/docs/adr/0006-package-centric-cli-command-contract.md#cached-inventory-for-a-paired-device)和[本机桥](../architecture/adr/0007-flutter-getter-bridge-contract.md#pending-device-addresses)的 `peer_inventory` 共用 Getter 操作。Getter 按当前绑定只读打开已有缓存，校验版本头和清单根。未绑定报错；没有匹配副本返回 `cached_inventory: null`；已知为空返回 `apps: []`；损坏报错，不展示部分结果。旧版仅按 UUID 保存的清单不会被继承。
+
+[Linux 回环用例](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/inventory.rs)中，原端更换一个软件，接收端同步到修订 3 后退订。同步子进程退出，关闭会话、监听并移除原端临时目录，再单独启动接收端 CLI。读到的代次、原采集时间和三个软件均与已验证的副本一致。该入口不拨号、不刷新、不创建清单，也不代表设备在线或允许中继分享。
+
 ## 5. 实施顺序、验收与回退
 
 当前 [Getter TCP 入口][getter-rpc] 处理一行后关闭；[Dart 行客户端][dart] 读首个回复后销毁连接。[Android 旧 JNI 入口][jni] 只在回环地址启动占位监听。现有 [操作分派][ops] 还含配置、文件与权限管理，不能整体开放给节点。原[设备 UI 约定 §5–6][ui]的直接端点模式改为 §4.1 的未配对火种迁移。保留旧 RPC 的本机兼容性，不允许未配对条目继续调用旧远端。
