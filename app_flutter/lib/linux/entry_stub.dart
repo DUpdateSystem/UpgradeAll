@@ -1,4 +1,6 @@
 import '../app/app.dart';
 
-Future<UpgradeAllApp> linuxApp() =>
-    throw UnsupportedError('Linux requires FFI');
+Future<UpgradeAllApp> desktopApp() =>
+    throw UnsupportedError('Desktop runtime requires FFI');
+
+Future<UpgradeAllApp> linuxApp() => desktopApp();

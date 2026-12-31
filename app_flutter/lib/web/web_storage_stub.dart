@@ -18,3 +18,5 @@ class InMemoryWebUiPreferencesStorage implements WebUiPreferencesStorage {
 
 WebUiPreferencesStorage createPlatformWebUiPreferencesStorage() =>
     InMemoryWebUiPreferencesStorage();
+
+String? consumePlatformLocalhostFragmentToken() => null;
