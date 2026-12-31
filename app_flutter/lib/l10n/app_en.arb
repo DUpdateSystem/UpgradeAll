@@ -2402,5 +2402,85 @@
   "telegramUnsavedChangesTitle": "Unsaved Telegram setup changes",
   "telegramUnsavedChangesBody": "You have unsaved input in the Telegram setup form. Leave without saving?",
   "telegramUnsavedKeepEditing": "Keep editing",
-  "telegramUnsavedDiscardAndExit": "Discard and exit"
+  "telegramUnsavedDiscardAndExit": "Discard and exit",
+  "syspkgTitle": "System package managers",
+  "syspkgDescription": "Read installed software directly from local package databases and check for updates without administrator privileges.",
+  "syspkgAllPlatforms": "All platforms",
+  "syspkgDetected": "Detected",
+  "syspkgNotDetected": "Not detected",
+  "syspkgCheckUpdates": "Check for updates",
+  "syspkgSearch": "Search installed packages",
+  "syspkgUpdatesOnly": "Updates only",
+  "syspkgNoManagers": "No package managers detected on this device.",
+  "syspkgEmpty": "No matching packages.",
+  "syspkgInstall": "Install",
+  "syspkgUpgrade": "Upgrade",
+  "syspkgPackageName": "Package name",
+  "syspkgScopeUser": "Current user",
+  "syspkgScopeSystem": "System-wide",
+  "syspkgPermissionNotice": "The operation starts without administrator privileges. If permission is denied, the system will ask for authorization.",
+  "syspkgInstallPackage": "Install {package}",
+  "@syspkgInstallPackage": {
+    "placeholders": {
+      "package": {
+        "type": "String"
+      }
+    }
+  },
+  "syspkgUpgradePackage": "Upgrade {package}",
+  "@syspkgUpgradePackage": {
+    "placeholders": {
+      "package": {
+        "type": "String"
+      }
+    }
+  },
+  "syspkgSuccess": "Completed the operation for {package}.",
+  "@syspkgSuccess": {
+    "placeholders": {
+      "package": {
+        "type": "String"
+      }
+    }
+  },
+  "syspkgSuccessElevated": "Completed the operation for {package} with authorization through {method}.",
+  "@syspkgSuccessElevated": {
+    "placeholders": {
+      "package": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "syspkgFailed": "The operation for {package} failed.",
+  "@syspkgFailed": {
+    "placeholders": {
+      "package": {
+        "type": "String"
+      }
+    }
+  },
+  "syspkgVersionUpdate": "{current} → {latest}",
+  "@syspkgVersionUpdate": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "syspkgInstalledVersion": "Installed: {current}",
+  "@syspkgInstalledVersion": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "syspkgFreeBsdPorts": "FreeBSD Ports",
+  "platformFreeBsd": "FreeBSD"
 }

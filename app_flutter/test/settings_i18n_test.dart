@@ -220,6 +220,9 @@ void main() {
       'taskFailureDetail',
       'percent',
       'progressBytes',
+      'platformFreeBsd',
+      'syspkgFreeBsdPorts',
+      'syspkgVersionUpdate',
       // Format-only templates: placeholders and punctuation.
       'backupWarningItem',
       'backupDateTime',

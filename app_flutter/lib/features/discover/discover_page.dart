@@ -7,6 +7,9 @@ import '../../app/navigation_history.dart';
 import '../../app/services.dart';
 import '../../data/getter_config_rpc.dart';
 import '../../data/getter_rpc.dart';
+import '../../data/system_packages_rpc.dart';
+import '../../shared/package_platform.dart';
+import '../sources/system_packages_page.dart';
 import '../../data/provider_discover_rpc.dart';
 import '../../data/repository_catalog.dart';
 import '../../getter_adapter.dart';
@@ -35,6 +38,19 @@ const List<String> kDiscoverCategoryOrder = <String>[
   'magisk',
   'lsposed',
   'telegram',
+  'apt',
+  'apk',
+  'rpm',
+  'emerge',
+  'pacman',
+  'aur',
+  'xbps',
+  'flatpak',
+  'snap',
+  'nix',
+  'appman',
+  'freebsd_pkg',
+  'freebsd_ports',
 ];
 
 String discoverCategoryLabel(String category, AppLocalizations l10n) =>
@@ -48,6 +64,11 @@ String discoverCategoryLabel(String category, AppLocalizations l10n) =>
       'magisk' => 'Magisk',
       'lsposed' => 'LSPosed',
       'telegram' => 'Telegram Channel',
+      _ when SystemPackageManager.tryParse(category) != null =>
+        systemPackageManagerLabel(
+          SystemPackageManager.tryParse(category)!,
+          l10n,
+        ),
       _ => category,
     };
 
@@ -107,6 +128,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
   String _query = '';
   String? _category;
   SourceGroup? _sourceGroup;
+  String? _platformFilter;
   final Set<String> _busy = <String>{};
   final TextEditingController _search = TextEditingController();
 
@@ -578,6 +600,13 @@ class _DiscoverPageState extends State<DiscoverPage> {
     final filteredCatalog = catalog.packages
         .where((entry) {
           if (_category != null && entry.category != _category) return false;
+          if (_platformFilter != null &&
+              !systemPackagePlatforms(
+                entry.packageId,
+                entry.platforms,
+              ).contains(_platformFilter)) {
+            return false;
+          }
           if (_category == null && _sourceGroup != null && classifySourceGroup(entry.category) != _sourceGroup) return false;
           if (q.isEmpty) return true;
           return entry.displayName.toLowerCase().contains(q) ||
@@ -721,6 +750,64 @@ class _DiscoverPageState extends State<DiscoverPage> {
                     onSelected: (_) =>
                         _selectCategory(_category == cat ? null : cat),
                   ),
+                if (_getter is GetterRpcClient)
+                  ActionChip(
+                    key: const Key('discover_system_packages'),
+                    avatar: const Icon(Icons.inventory_2_outlined, size: 18),
+                    label: Text(l10n.syspkgTitle),
+                    onPressed: () {
+                      final getter = _getter;
+                      if (getter is! GetterRpcClient) return;
+                      Navigator.of(context).push<void>(
+                        HistoryPageRoute<void>(
+                          builder: (_) => SystemPackagesPage(
+                            client: SystemPackagesRpcClient(
+                              getter as GetterRpcClient,
+                            ),
+                            initialManager: SystemPackageManager.tryParse(
+                              _category,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                PopupMenuButton<String>(
+                  key: const Key('discover_platform_filter'),
+                  tooltip: l10n.syspkgAllPlatforms,
+                  initialValue: _platformFilter ?? '',
+                  onSelected: (value) => setState(
+                    () => _platformFilter = value.isEmpty ? null : value,
+                  ),
+                  itemBuilder: (context) => <PopupMenuEntry<String>>[
+                    PopupMenuItem<String>(
+                      value: '',
+                      child: Text(l10n.syspkgAllPlatforms),
+                    ),
+                    for (final platform in kSystemPackagePlatforms)
+                      PopupMenuItem<String>(
+                        value: platform,
+                        child: Text(platformTagLabel(platform, l10n)),
+                      ),
+                  ],
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Flexible(
+                          child: Text(
+                            _platformFilter == null
+                                ? l10n.syspkgAllPlatforms
+                                : platformTagLabel(_platformFilter!, l10n),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const Icon(Icons.arrow_drop_down, size: 18),
+                      ],
+                    ),
+                  ),
+                ),
                 if (_getter.supportsInstalledAutogen)
                   ActionChip(
                     avatar: const Icon(Icons.phone_android, size: 18),
@@ -1140,7 +1227,18 @@ class _DiscoverPageState extends State<DiscoverPage> {
         ],
       ),
       subtitle: Text(
-        '${discoverCategoryLabel(entry.category, l10n)} · ${entry.packageId}',
+        <String>[
+          discoverCategoryLabel(entry.category, l10n),
+          entry.packageId,
+          if (systemPackagePlatforms(
+            entry.packageId,
+            entry.platforms,
+          ).isNotEmpty)
+            platformLabels(
+              systemPackagePlatforms(entry.packageId, entry.platforms),
+              l10n,
+            ),
+        ].join(' · '),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),

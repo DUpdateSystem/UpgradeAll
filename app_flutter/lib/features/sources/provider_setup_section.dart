@@ -10,6 +10,8 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import '../../shared/source_category.dart';
+import '../../shared/package_platform.dart';
+import '../../data/system_packages_rpc.dart';
 import '../../shared/window_size.dart';
 import 'provider_setup_sheet.dart';
 import 'token_scopes_dialog.dart';
@@ -49,6 +51,7 @@ class ProviderSetupSection extends StatefulWidget {
 class ProviderSetupSectionState extends State<ProviderSetupSection>
     with AutomaticKeepAliveClientMixin {
   List<SetupDescriptor> _descriptors = const <SetupDescriptor>[];
+  String? _platformFilter;
   final Map<String, SetupStatus> _statuses = <String, SetupStatus>{};
   final Map<String, String> _selectedModes = <String, String>{};
   final Set<String> _busyProviders = <String>{};
@@ -431,10 +434,15 @@ class ProviderSetupSectionState extends State<ProviderSetupSection>
     BuildContext context,
     AppLocalizations l10n,
   ) {
-    final appStores = _descriptors
+    final visible = _descriptors.where(
+      (d) =>
+          _platformFilter == null ||
+          _sourcePlatforms(d).contains(_platformFilter),
+    );
+    final appStores = visible
         .where((d) => classifySourceGroup(d.providerId) == SourceGroup.appStore)
         .toList(growable: false);
-    final codeHosting = _descriptors
+    final codeHosting = visible
         .where(
           (d) => classifySourceGroup(d.providerId) == SourceGroup.codeHosting,
         )
@@ -443,6 +451,36 @@ class ProviderSetupSectionState extends State<ProviderSetupSection>
       key: AppKeys.providerSetupList,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        if (_descriptors.any(
+          (d) => SystemPackageManager.tryParse(d.providerId) != null,
+        ))
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: DropdownButton<String>(
+                key: const Key('sources_platform_filter'),
+                isExpanded: true,
+                value: _platformFilter ?? '',
+                items: <DropdownMenuItem<String>>[
+                  DropdownMenuItem<String>(
+                    value: '',
+                    child: Text(l10n.syspkgAllPlatforms),
+                  ),
+                  for (final platform in kSystemPackagePlatforms)
+                    DropdownMenuItem<String>(
+                      value: platform,
+                      child: Text(platformTagLabel(platform, l10n)),
+                    ),
+                ],
+                onChanged: (value) => setState(
+                  () => _platformFilter = value == null || value.isEmpty
+                      ? null
+                      : value,
+                ),
+              ),
+            ),
+          ),
         if (appStores.isNotEmpty) ...<Widget>[
           SectionHeader(
             l10n.sourceGroupAppStores,
@@ -779,13 +817,17 @@ class _ProviderSetupRow extends StatelessWidget {
     final pending = pendingPermissions > 0
         ? l10n.setupPermissionsPending(pendingPermissions)
         : null;
+    final manager = SystemPackageManager.tryParse(descriptor.providerId);
+    final platforms = manager == null
+        ? const <String>[]
+        : _sourcePlatforms(descriptor);
     return ListTile(
       key: AppKeys.providerSetupRow(descriptor.providerId),
       leading: narrowWindow(context)
           ? null
           : const Icon(Icons.travel_explore_outlined),
       title: Text(descriptor.displayName),
-      subtitle: badge == null && pending == null
+      subtitle: badge == null && pending == null && platforms.isEmpty
           ? null
           : Padding(
               padding: const EdgeInsets.only(top: 4),
@@ -797,6 +839,8 @@ class _ProviderSetupRow extends StatelessWidget {
                   if (badge != null)
                     StatusBadge(label: badge.$1, tone: badge.$2),
                   if (pending != null) Text(pending),
+                  if (platforms.isNotEmpty)
+                    Text(platformLabels(platforms, l10n)),
                 ],
               ),
             ),
@@ -804,4 +848,10 @@ class _ProviderSetupRow extends StatelessWidget {
       onTap: onTap,
     );
   }
+}
+
+List<String> _sourcePlatforms(SetupDescriptor descriptor) {
+  if (descriptor.platforms.isNotEmpty) return descriptor.platforms;
+  return SystemPackageManager.tryParse(descriptor.providerId)?.platforms ??
+      kSystemPackagePlatforms;
 }

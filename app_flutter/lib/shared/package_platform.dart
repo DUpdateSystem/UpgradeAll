@@ -19,6 +19,7 @@ String platformTagLabel(String tag, AppLocalizations l10n) => switch (tag) {
   'linux' => 'Linux',
   'windows' => 'Windows',
   'macos' => 'macOS',
+  'freebsd' => l10n.platformFreeBsd,
   _ => l10n.platformOther,
 };
 
@@ -30,5 +31,8 @@ int platformTagOrder(String tag) => switch (tag) {
   'cli' => 1,
   'pc' => 2,
   'linux' => 3,
+  'windows' => 4,
+  'macos' => 5,
+  'freebsd' => 6,
   _ => 9,
 };

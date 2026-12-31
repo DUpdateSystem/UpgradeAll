@@ -330,6 +330,7 @@ class SetupDescriptor {
     this.secretRefs = const <String>[],
     this.hostCapabilities = const <String>[],
     this.advancedConfigPath,
+    this.platforms = const <String>[],
   }) : modes = List<SetupModeDescriptor>.unmodifiable(
          <SetupModeDescriptor>[...modes]..sort((a, b) {
            final byPrivacy = a.privacyLevel.sortOrder.compareTo(
@@ -349,6 +350,9 @@ class SetupDescriptor {
   final List<String> secretRefs;
   final List<String> hostCapabilities;
   final String? advancedConfigPath;
+
+  /// Platforms served by this source.
+  final List<String> platforms;
 
   /// Returns the recommended mode if one is flagged, otherwise the first
   /// (most private) mode.
@@ -376,6 +380,7 @@ class SetupDescriptor {
       secretRefs: _optStringList(json['secret_refs']),
       hostCapabilities: _optStringList(json['host_capabilities']),
       advancedConfigPath: _optString(json, 'advanced_config_path'),
+      platforms: _optStringList(json['platforms']),
     );
   }
 
@@ -386,6 +391,7 @@ class SetupDescriptor {
     'secret_refs': secretRefs,
     'host_capabilities': hostCapabilities,
     if (advancedConfigPath != null) 'advanced_config_path': advancedConfigPath,
+    if (platforms.isNotEmpty) 'platforms': platforms,
   };
 }
 

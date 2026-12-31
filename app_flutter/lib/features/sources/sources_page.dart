@@ -25,6 +25,8 @@ import '../credentials/self_hosted_instances_page.dart';
 import '../discover/discover_page.dart';
 import 'permissions_management_page.dart';
 import 'provider_detail_page.dart';
+import 'system_packages_page.dart';
+import '../../data/system_packages_rpc.dart';
 import 'provider_setup_section.dart';
 
 /// Pushes [page] and returns when it is popped.
@@ -257,6 +259,32 @@ class _SourcesPageState extends State<SourcesPage> {
                         ),
                       ],
                     ),
+                    if (getter is GetterRpcClient) ...<Widget>[
+                      const SizedBox(height: 12),
+                      GroupedCard(
+                        children: <Widget>[
+                          ListTile(
+                            key: const Key('sources_system_packages_row'),
+                            leading: narrow
+                                ? null
+                                : const Icon(Icons.inventory_2_outlined),
+                            title: Text(l10n.syspkgTitle),
+                            subtitle: Text(l10n.syspkgDescription),
+                            trailing: narrow
+                                ? null
+                                : const Icon(Icons.chevron_right),
+                            onTap: () => pushSourcesPage(
+                              context,
+                              SystemPackagesPage(
+                                client: SystemPackagesRpcClient(
+                                  getter as GetterRpcClient,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                     SectionHeader(
                       l10n.sourcesRepositories,
                       trailing: configRpcClientFor(getter) == null
