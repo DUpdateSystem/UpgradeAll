@@ -369,3 +369,132 @@ AutogenUrlParseResult? parseAutogenUrl(String raw) {
 
   return null;
 }
+
+
+enum TelegramChannelKind { publicChannel, privateChannelId, inviteLink }
+
+class TelegramChannelUrlResult {
+  const TelegramChannelUrlResult({
+    required this.kind,
+    required this.normalized,
+    required this.displayLabel,
+    this.username,
+    this.channelId,
+    this.inviteHash,
+  });
+
+  final TelegramChannelKind kind;
+  final String normalized;
+  final String displayLabel;
+  final String? username;
+  final int? channelId;
+  final String? inviteHash;
+
+  bool get requiresMtproto => kind != TelegramChannelKind.publicChannel;
+}
+
+const Set<String> _telegramHosts = <String>{
+  't.me',
+  'www.t.me',
+  'telegram.me',
+  'www.telegram.me',
+  'telegram.dog',
+};
+
+bool _isValidTelegramUsername(String value) {
+  if (value.length < 4 || value.length > 64) return false;
+  return RegExp(r'^[a-z0-9_]+$').hasMatch(value);
+}
+
+/// Parses Telegram Channel inputs:
+/// - `@channel`
+/// - `https://t.me/<channel>` / `https://t.me/s/<channel>`
+/// - `https://t.me/c/<id>` / `-100<id>`
+/// - `https://t.me/+<hash>` / `https://t.me/joinchat/<hash>`
+TelegramChannelUrlResult? parseTelegramChannelUrl(String raw) {
+  final trimmed = raw.trim();
+  if (trimmed.isEmpty) return null;
+
+  if (trimmed.startsWith('@')) {
+    final uname = trimmed.substring(1).trim().toLowerCase();
+    if (!_isValidTelegramUsername(uname)) return null;
+    return TelegramChannelUrlResult(
+      kind: TelegramChannelKind.publicChannel,
+      normalized: 'https://t.me/$uname',
+      displayLabel: '@$uname',
+      username: uname,
+    );
+  }
+
+  if (RegExp(r'^-100\d{5,}$').hasMatch(trimmed)) {
+    final id = int.tryParse(trimmed.substring(4));
+    if (id == null || id <= 0) return null;
+    return TelegramChannelUrlResult(
+      kind: TelegramChannelKind.privateChannelId,
+      normalized: 'https://t.me/c/$id',
+      displayLabel: 't.me/c/$id',
+      channelId: id,
+    );
+  }
+
+  var candidate = trimmed;
+  if (!RegExp(r'^[a-zA-Z][a-zA-Z0-9+.-]*://').hasMatch(candidate)) {
+    if (candidate.startsWith('t.me/') ||
+        candidate.startsWith('telegram.me/') ||
+        candidate.startsWith('www.t.me/')) {
+      candidate = 'https://$candidate';
+    } else {
+      return null;
+    }
+  }
+  final uri = Uri.tryParse(candidate);
+  if (uri == null || !_telegramHosts.contains(uri.host.toLowerCase())) {
+    return null;
+  }
+  final segments = uri.pathSegments
+      .map((s) => s.trim())
+      .where((s) => s.isNotEmpty)
+      .toList();
+  if (segments.isEmpty) return null;
+
+  if (segments[0].startsWith('+')) {
+    final hash = segments[0].substring(1);
+    if (hash.isEmpty) return null;
+    return TelegramChannelUrlResult(
+      kind: TelegramChannelKind.inviteLink,
+      normalized: 'https://t.me/+$hash',
+      displayLabel: 't.me/+$hash',
+      inviteHash: hash,
+    );
+  }
+  if (segments[0] == 'joinchat' && segments.length >= 2) {
+    final hash = segments[1];
+    if (hash.isEmpty) return null;
+    return TelegramChannelUrlResult(
+      kind: TelegramChannelKind.inviteLink,
+      normalized: 'https://t.me/joinchat/$hash',
+      displayLabel: 't.me/joinchat/$hash',
+      inviteHash: hash,
+    );
+  }
+  if (segments[0] == 'c' && segments.length >= 2) {
+    final id = int.tryParse(segments[1]);
+    if (id == null || id <= 0) return null;
+    return TelegramChannelUrlResult(
+      kind: TelegramChannelKind.privateChannelId,
+      normalized: 'https://t.me/c/$id',
+      displayLabel: 't.me/c/$id',
+      channelId: id,
+    );
+  }
+  final unameRaw =
+      (segments[0] == 's' && segments.length >= 2) ? segments[1] : segments[0];
+  final uname = unameRaw.toLowerCase();
+  if (!_isValidTelegramUsername(uname)) return null;
+  return TelegramChannelUrlResult(
+    kind: TelegramChannelKind.publicChannel,
+    normalized: 'https://t.me/$uname',
+    displayLabel: '@$uname',
+    username: uname,
+  );
+}

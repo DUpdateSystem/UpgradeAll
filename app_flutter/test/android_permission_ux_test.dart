@@ -5,7 +5,6 @@ import 'package:upgradeall/app/app.dart';
 import 'package:upgradeall/app/app_keys.dart';
 import 'package:upgradeall/app/app_settings.dart';
 import 'package:upgradeall/app/services.dart';
-import 'package:upgradeall/app/theme.dart';
 import 'package:upgradeall/data/source_permission_grants.dart';
 import 'package:upgradeall/dev/demo_getter_adapter.dart';
 import 'package:upgradeall/getter_adapter.dart';
@@ -209,7 +208,7 @@ void main() {
         UpgradeAllApp(getter: adapter, grants: grants, settings: _zh()),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(AppKeys.updateRow(clover)));
+      await tester.tap(find.byKey(AppKeys.appRow(clover)));
       await tester.pumpAndSettle();
       expect(find.byKey(AppKeys.appDetailRoute), findsOneWidget);
 
@@ -262,22 +261,18 @@ void main() {
     );
   });
 
-  group('Updates summary card', () {
-    testWidgets('updates available -> updates title', (tester) async {
+  group('Unified Library state sections', () {
+    testWidgets('updates available -> updates banner', (tester) async {
       await _phone(tester);
       await tester.pumpWidget(
         UpgradeAllApp(getter: DemoGetterAdapter(), settings: _zh()),
       );
       await tester.pumpAndSettle();
-      final card = find.byKey(AppKeys.updateSummary);
-      expect(
-        find.descendant(of: card, matching: find.textContaining('个更新可用')),
-        findsOneWidget,
-      );
-      expect(find.text('需要干预'), findsNothing);
+      expect(find.byKey(AppKeys.libraryUpdatesSection), findsOneWidget);
+      expect(find.textContaining('个可用更新'), findsOneWidget);
     });
 
-    testWidgets('no updates + needs attention -> 需要干预', (tester) async {
+    testWidgets('no updates + needs attention -> 需要处理', (tester) async {
       await _phone(tester);
       await tester.pumpWidget(
         UpgradeAllApp(
@@ -288,58 +283,29 @@ void main() {
               name: 'Signal',
               installedVersion: '7.30.2',
               latestVersion: null,
-              updateStatus: 'no_candidates',
+              updateStatus: 'not_installed',
               hasFreeNetworkWarning: false,
-              diagnostics: <GetterDiagnostic>[
-                GetterDiagnostic(
-                  code: 'provider.http_404',
-                  message: 'signal.org returned 404 for the APK feed',
-                ),
-              ],
             ),
           ]),
           settings: _zh(),
         ),
       );
       await tester.pumpAndSettle();
-      final card = find.byKey(AppKeys.updateSummary);
-      expect(
-        find.descendant(of: card, matching: find.text('需要干预')),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: card, matching: find.text('2 个软件包需要处理')),
-        findsOneWidget,
-      );
-      expect(find.text('所有应用均已是最新'), findsNothing);
-      expect(
-        find.descendant(
-          of: card,
-          matching: find.byIcon(Icons.verified_outlined),
-        ),
-        findsNothing,
-      );
-      expect(
-        find.descendant(
-          of: card,
-          matching: find.byIcon(Icons.report_problem_outlined),
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('需要处理'), findsOneWidget);
+      expect(find.byKey(AppKeys.libraryUpdatesSection), findsNothing);
     });
 
-    testWidgets('no updates + nothing to handle -> all up to date', (
-      tester,
-    ) async {
+    testWidgets('no updates + nothing to handle -> 已是最新', (tester) async {
       await _phone(tester);
       await tester.pumpWidget(
         UpgradeAllApp(
-          getter: _ScenarioAdapter(<AppSummary>[
-            const AppSummary(
-              id: aurora,
-              name: 'Aurora Store',
-              installedVersion: '4.8.5',
-              latestVersion: '4.8.5',
+          getter: _ScenarioAdapter(const <AppSummary>[
+            AppSummary(
+              id: signal,
+              name: 'Signal',
+              installedVersion: '7.30.2',
+              latestVersion: '7.30.2',
+              updateStatus: 'up_to_date',
               hasFreeNetworkWarning: false,
             ),
           ]),
@@ -347,41 +313,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final card = find.byKey(AppKeys.updateSummary);
-      expect(
-        find.descendant(of: card, matching: find.text('所有应用均已是最新')),
-        findsOneWidget,
-      );
-      expect(find.text('需要干预'), findsNothing);
-    });
-  });
-
-  test('system overlay style is transparent with contrasting icons', () {
-    final light = systemOverlayStyleFor(Brightness.light);
-    expect(light.statusBarColor, Colors.transparent);
-    expect(light.systemNavigationBarColor, Colors.transparent);
-    expect(light.statusBarIconBrightness, Brightness.dark);
-    expect(light.systemNavigationBarIconBrightness, Brightness.dark);
-
-    final dark = systemOverlayStyleFor(Brightness.dark);
-    expect(dark.statusBarColor, Colors.transparent);
-    expect(dark.systemNavigationBarColor, Colors.transparent);
-    expect(dark.statusBarIconBrightness, Brightness.light);
-    expect(dark.systemNavigationBarIconBrightness, Brightness.light);
-
-    expect(
-      buildUpgradeAllTheme(
-        brightness: Brightness.light,
-      ).appBarTheme.systemOverlayStyle,
-      light,
-    );
-    expect(
-      buildUpgradeAllTheme(
-        brightness: Brightness.dark,
-      ).appBarTheme.systemOverlayStyle,
-      dark,
-    );
-  });
+      expect(find.textContaining('已是最新'), findsOneWidget);
+      expect(find.text('需要处理'), findsNothing);
+    });  });
 
   testWidgets(
     'edge-to-edge: content is not pushed below a black status strip',

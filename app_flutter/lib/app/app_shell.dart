@@ -1,30 +1,30 @@
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../features/add_package/add_package_page.dart';
 import '../features/discover/discover_page.dart';
 import '../features/library/library_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/sources/sources_page.dart';
-import '../features/tasks/tasks_page.dart';
-import '../features/updates/updates_page.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../shared/split_pane.dart';
 import '../shared/upgradeall_logo.dart';
-import 'app_settings.dart';
 import '../shared/window_size.dart';
 import 'app_keys.dart';
+import 'app_settings.dart';
+import 'navigation_history.dart';
 import 'services.dart';
 
-/// Adaptive top-level scaffold (4 destinations: Updates / Library / Tasks /
-/// Sources — owner decision: keep Tasks as a primary destination).
+/// Simplified adaptive top-level shell:
+/// - Unified main `应用库` (Library) view merging Tasks + Updates + Library.
+/// - Prominent Search / `发现应用` (Discover Apps) entry with `Icons.search`.
+/// - `设置` (Settings) entry, and Sources (`源`) accessible from Discover's
+///   top-right button.
 ///
-/// * narrow or short compact: scrollable destination and action menu.
-/// * other compact (<600dp): NavigationBar + per-page FAB and settings.
-/// * medium (600–839dp): collapsed NavigationRail with FAB and settings.
-/// * expanded (840–1199dp): collapsed rail; list–detail panes inside pages.
-/// * large/extra-large (≥1200dp): labelled sidebar whose brand, Add app,
-///   destinations, settings and sign-out rows share one left edge.
+/// * compact (<600dp): clean top AppBar actions (Search -> Discover, Settings)
+///   with no redundant single-item bottom NavigationBar.
+/// * medium / expanded (600–1199dp): collapsed NavigationRail with Search FAB,
+///   unified Library destination, and Settings.
+/// * large/extra-large (≥1200dp): draggable labelled sidebar with brand,
+///   Search/Discover button, unified Library destination, Settings, and sign-out.
 class AppShell extends StatefulWidget {
   const AppShell({super.key, this.onSignOut});
 
@@ -34,28 +34,42 @@ class AppShell extends StatefulWidget {
     'web-signout-button',
   );
 
-  static void openSettings(BuildContext context) {
-    Navigator.of(
-      context,
-    ).push<void>(MaterialPageRoute<void>(builder: (_) => const SettingsPage()));
-  }
-
-  static void openAddPackage(BuildContext context) {
-    if (!AppServices.of(context).getter.supportsInstalledAutogen) {
-      openDiscoverPage(context);
-      return;
-    }
-    Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(builder: (_) => const AddPackagePage()),
+  static Future<void> openSettings(BuildContext context) {
+    return Navigator.of(context).push<void>(
+      HistoryPageRoute<void>(builder: (_) => const SettingsPage()),
     );
   }
+
+  static Future<void> openDiscover(
+    BuildContext context, {
+    String initialQuery = '',
+    String? initialCategory,
+  }) {
+    return Navigator.of(context).push<void>(
+      HistoryPageRoute<void>(
+        builder: (_) => DiscoverPage(
+          initialQuery: initialQuery,
+          initialCategory: initialCategory,
+        ),
+      ),
+    );
+  }
+
+  static Future<void> openSources(BuildContext context) {
+    return Navigator.of(context).push<void>(
+      HistoryPageRoute<void>(builder: (_) => const SourcesPage()),
+    );
+  }
+
+  /// Legacy alias: opens the unified Discover Apps page.
+  static Future<void> openAddPackage(BuildContext context) =>
+      openDiscover(context);
 
   @override
   State<AppShell> createState() => _AppShellState();
 }
 
 class _AppShellState extends State<AppShell> {
-  /// Live side navigation width and mode while its divider is dragged.
   double? _sidebarDragWidth;
   bool? _sidebarDragCompact;
 
@@ -70,75 +84,39 @@ class _AppShellState extends State<AppShell> {
     final body = KeyedSubtree(
       key: ValueKey<ShellDestination>(shell.current),
       child: switch (shell.current) {
-        ShellDestination.updates => const UpdatesPage(),
-        ShellDestination.library => const LibraryPage(),
-        ShellDestination.tasks => const TasksPage(),
+        ShellDestination.updates ||
+        ShellDestination.library ||
+        ShellDestination.tasks => const LibraryPage(),
         ShellDestination.sources => const SourcesPage(),
       },
     );
-    final visibleKinds = kIsWeb
-        ? const <ShellDestination>[
-            ShellDestination.updates,
-            ShellDestination.library,
-            ShellDestination.sources,
-          ]
-        : ShellDestination.values;
-    final rawSelected = visibleKinds.indexOf(shell.current);
-    final selected = rawSelected < 0 ? 0 : rawSelected;
+    const visibleKinds = <ShellDestination>[ShellDestination.library];
+    const selected = 0;
 
     return ListenableBuilder(
       listenable: tasksStore,
       builder: (context, _) {
-        final destinations = _destinations(
-          l10n,
-          tasksStore.activeCount,
-          visibleKinds,
-        );
+        final destinations = _destinations(l10n, tasksStore.activeCount);
         final menu = usesNavigationMenu(context);
         final short = MediaQuery.sizeOf(context).height < 520;
         final extended = size.usesExtendedRail;
         return Scaffold(
-          bottomNavigationBar: !size.usesNavigationBar
+          bottomNavigationBar: !size.usesNavigationBar || !menu
               ? null
-              : menu
-              ? SafeArea(
-                  // The menu button is not a NavigationBar, so it does not
-                  // inset itself; keep it above the system navigation bar.
+              : SafeArea(
                   top: false,
                   child: TextButton.icon(
                     key: AppKeys.shellNavigation,
-                    onPressed: () =>
-                        _openMenu(context, destinations, visibleKinds, shell),
+                    onPressed: () => _openMenu(context, shell),
                     icon: const Icon(Icons.menu),
                     label: Text(
                       destinations[selected].label,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                )
-              : NavigationBar(
-                  key: AppKeys.shellNavigation,
-                  selectedIndex: selected,
-                  onDestinationSelected: (index) =>
-                      shell.select(visibleKinds[index]),
-                  destinations: <Widget>[
-                    for (final d in destinations)
-                      NavigationDestination(
-                        key: d.key,
-                        icon: d.icon,
-                        selectedIcon: d.selectedIcon,
-                        label: d.label,
-                        tooltip: '',
-                      ),
-                  ],
                 ),
-          // The top inset is left to the pages so their app bars paint behind
-          // the status bar. In menu mode Library, Tasks and Sources have no
-          // app bar, so the shell keeps their content below the status bar.
-          // Side and bottom insets are left to the rail and the pages, so
-          // their surfaces paint behind side navigation bars and cutouts.
           body: SafeArea(
-            top: menu && shell.current != ShellDestination.updates,
+            top: menu,
             left: false,
             right: false,
             bottom: false,
@@ -218,12 +196,12 @@ class _AppShellState extends State<AppShell> {
         leading: Padding(
           padding: const EdgeInsets.only(top: 8, bottom: 12),
           child: FloatingActionButton(
-            key: AppKeys.openAddPackage,
-            heroTag: 'rail-fab',
+            key: AppKeys.openDiscover,
+            heroTag: 'rail-discover-fab',
             elevation: 0,
-            tooltip: l10n.addPackage,
-            onPressed: () => AppShell.openAddPackage(context),
-            child: const Icon(Icons.add),
+            tooltip: l10n.discoverAppsAction,
+            onPressed: () => AppShell.openDiscover(context),
+            child: const Icon(Icons.search),
           ),
         ),
         trailingAtBottom: !short,
@@ -312,63 +290,54 @@ class _AppShellState extends State<AppShell> {
     ];
   }
 
-  void _openMenu(
-    BuildContext context,
-    List<_Destination> destinations,
-    List<ShellDestination> visibleKinds,
-    ShellController shell,
-  ) {
+  void _openMenu(BuildContext context, ShellController shell) {
     final l10n = AppLocalizations.of(context);
     showDialog<void>(
       context: context,
-      // Let the dialog surface reach behind the transparent system bars;
-      // its content is inset instead.
       useSafeArea: false,
-      builder: (dialog) => Dialog.fullscreen(
-        child: SafeArea(
+      builder: (dialogContext) => SafeArea(
+        child: Dialog(
+          insetPadding: const EdgeInsets.all(8),
           child: SingleChildScrollView(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                for (final (i, d) in destinations.indexed)
-                  _NavigationRow(
-                    key: d.key,
-                    icon: visibleKinds[i] == shell.current
-                        ? d.selectedIcon
-                        : d.icon,
-                    label: d.label,
-                    selected: visibleKinds[i] == shell.current,
-                    onTap: () {
-                      Navigator.pop(dialog);
-                      shell.select(visibleKinds[i]);
-                    },
-                  ),
-                const Divider(height: 9),
-                _NavigationRow(
-                  key: AppKeys.openAddPackage,
-                  icon: const Icon(Icons.add),
-                  label: l10n.addPackage,
+                ListTile(
+                  key: AppKeys.openApps,
+                  leading: const Icon(Icons.apps),
+                  title: Text(l10n.navLibrary),
+                  selected: true,
                   onTap: () {
-                    Navigator.pop(dialog);
-                    AppShell.openAddPackage(context);
+                    Navigator.of(dialogContext).pop();
+                    shell.select(ShellDestination.library);
                   },
                 ),
-                _NavigationRow(
-                  key: AppKeys.openSettings,
-                  icon: const Icon(Icons.settings_outlined),
-                  label: l10n.settings,
+                const Divider(height: 1),
+                ListTile(
+                  key: AppKeys.openDiscover,
+                  leading: const Icon(Icons.search),
+                  title: Text(l10n.discoverAppsAction),
                   onTap: () {
-                    Navigator.pop(dialog);
+                    Navigator.of(dialogContext).pop();
+                    AppShell.openDiscover(context);
+                  },
+                ),
+                ListTile(
+                  key: AppKeys.openSettings,
+                  leading: const Icon(Icons.settings_outlined),
+                  title: Text(l10n.settings),
+                  onTap: () {
+                    Navigator.of(dialogContext).pop();
                     AppShell.openSettings(context);
                   },
                 ),
                 if (onSignOut case final signOut?)
-                  _NavigationRow(
+                  ListTile(
                     key: AppShell.webSignOutKey,
-                    icon: const Icon(Icons.logout_outlined),
-                    label: l10n.webSignOutAction,
+                    leading: const Icon(Icons.logout_outlined),
+                    title: Text(l10n.webSignOutAction),
                     onTap: () {
-                      Navigator.pop(dialog);
+                      Navigator.of(dialogContext).pop();
                       signOut();
                     },
                   ),
@@ -379,63 +348,80 @@ class _AppShellState extends State<AppShell> {
       ),
     );
   }
-
-  List<_Destination> _destinations(
-    AppLocalizations l10n,
-    int activeTasks,
-    List<ShellDestination> visibleKinds,
-  ) {
-    Widget badged(IconData icon) => activeTasks > 0
-        ? Badge.count(count: activeTasks, child: Icon(icon))
-        : Icon(icon);
-    return <_Destination>[
-      for (final kind in visibleKinds)
-        switch (kind) {
-          ShellDestination.updates => _Destination(
-            key: AppKeys.openUpdates,
-            icon: const Icon(Icons.update_outlined),
-            selectedIcon: const Icon(Icons.update),
-            label: l10n.navUpdates,
-          ),
-          ShellDestination.library => _Destination(
-            key: AppKeys.openApps,
-            icon: const Icon(Icons.apps_outlined),
-            selectedIcon: const Icon(Icons.apps),
-            label: l10n.navLibrary,
-          ),
-          ShellDestination.tasks => _Destination(
-            key: AppKeys.openDownloads,
-            icon: badged(Icons.download_outlined),
-            selectedIcon: badged(Icons.download),
-            label: l10n.navTasks,
-          ),
-          ShellDestination.sources => _Destination(
-            key: AppKeys.openRepositories,
-            icon: const Icon(Icons.hub_outlined),
-            selectedIcon: const Icon(Icons.hub),
-            label: l10n.navSources,
-          ),
-        },
-    ];
-  }
 }
+
+/// Top-level app-bar actions on compact windows: Discover (search icon),
+/// Settings, and optional Web sign-out. On medium+ windows the side rail/sidebar
+/// already hosts these.
+List<Widget> shellAppBarActions(
+  BuildContext context, {
+  List<Widget> leading = const <Widget>[],
+  bool includeDiscover = true,
+}) {
+  final l10n = AppLocalizations.of(context);
+  final compact = windowSizeClassOf(context).usesNavigationBar;
+  final onSignOut = AppServices.maybeOf(context)?.onSignOut;
+  return <Widget>[
+    ...leading,
+    if (compact && includeDiscover)
+      IconButton(
+        key: AppKeys.openDiscover,
+        tooltip: l10n.discoverAppsAction,
+        icon: const Icon(Icons.search),
+        onPressed: () => AppShell.openDiscover(context),
+      ),
+    if (compact)
+      IconButton(
+        key: AppKeys.openSettings,
+        tooltip: l10n.settings,
+        icon: const Icon(Icons.settings_outlined),
+        onPressed: () => AppShell.openSettings(context),
+      ),
+    if (compact && onSignOut != null)
+      IconButton(
+        key: AppShell.webSignOutKey,
+        tooltip: l10n.webSignOutAction,
+        icon: const Icon(Icons.logout_outlined),
+        onPressed: onSignOut,
+      ),
+  ];
+}
+
+/// Legacy helper kept for compatibility; returns null because Discover now lives
+/// in the top bar (compact) and sidebar/rail (medium+).
+Widget? shellAddFab(BuildContext context, {required String heroTag}) => null;
+
+Widget? shellFab(BuildContext context, {String? heroTag}) => null;
 
 class _Destination {
   const _Destination({
     required this.key,
+    required this.label,
     required this.icon,
     required this.selectedIcon,
-    required this.label,
   });
 
   final Key key;
+  final String label;
   final Widget icon;
   final Widget selectedIcon;
-  final String label;
 }
 
-/// Labelled navigation for large windows: brand, primary action and
-/// destinations at the top, app-level actions at the bottom.
+List<_Destination> _destinations(AppLocalizations l10n, int activeTasks) {
+  Widget libraryIcon(IconData data) => activeTasks > 0
+      ? Badge.count(count: activeTasks, child: Icon(data))
+      : Icon(data);
+  return <_Destination>[
+    _Destination(
+      key: AppKeys.openApps,
+      label: l10n.navLibrary,
+      icon: libraryIcon(Icons.apps_outlined),
+      selectedIcon: libraryIcon(Icons.apps),
+    ),
+  ];
+}
+
+/// Labelled desktop sidebar (or collapsed icon-only rail).
 class _Sidebar extends StatelessWidget {
   const _Sidebar({
     super.key,
@@ -452,8 +438,6 @@ class _Sidebar extends StatelessWidget {
   final ValueChanged<int> onSelected;
   final VoidCallback? onSignOut;
   final double width;
-
-  /// Icon-only rail: labels hidden, tooltips kept.
   final bool compact;
 
   @override
@@ -502,11 +486,11 @@ class _Sidebar extends StatelessWidget {
                             ),
                           ),
                           _NavigationRow(
-                            key: AppKeys.openAddPackage,
-                            icon: const Icon(Icons.add),
-                            label: l10n.addPackage,
+                            key: AppKeys.openDiscover,
+                            icon: const Icon(Icons.search),
+                            label: l10n.discoverAppsAction,
                             prominent: true,
-                            onTap: () => AppShell.openAddPackage(context),
+                            onTap: () => AppShell.openDiscover(context),
                           ),
                           const SizedBox(height: 16),
                           for (final (i, d) in destinations.indexed)
@@ -558,50 +542,6 @@ class _Sidebar extends StatelessWidget {
     AppLocalizations l10n,
     ColorScheme scheme,
   ) {
-    Widget item({
-      required Key key,
-      required Widget icon,
-      required String tooltip,
-      required VoidCallback onTap,
-      bool selected = false,
-      bool prominent = false,
-    }) {
-      final foreground = prominent
-          ? scheme.onPrimaryContainer
-          : selected
-          ? scheme.onSecondaryContainer
-          : scheme.onSurfaceVariant;
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Tooltip(
-          message: tooltip,
-          child: Material(
-            color: prominent
-                ? scheme.primaryContainer
-                : selected
-                ? scheme.secondaryContainer
-                : Colors.transparent,
-            shape: const StadiumBorder(),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              key: key,
-              onTap: onTap,
-              child: SizedBox(
-                width: 56,
-                height: 40,
-                child: Center(
-                  child: IconTheme.merge(
-                    data: IconThemeData(color: foreground, size: 24),
-                    child: icon,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
     return Material(
       color: scheme.surfaceContainerLow,
       child: SafeArea(
@@ -619,45 +559,63 @@ class _Sidebar extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
                       Column(
+                        mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
                           const Padding(
-                            padding: EdgeInsets.only(top: 4, bottom: 12),
+                            padding: EdgeInsets.only(top: 4, bottom: 16),
                             child: UpgradeAllLogo(size: 32),
                           ),
-                          item(
-                            key: AppKeys.openAddPackage,
-                            icon: const Icon(Icons.add),
-                            tooltip: l10n.addPackage,
-                            prominent: true,
-                            onTap: () => AppShell.openAddPackage(context),
+                          Tooltip(
+                            message: l10n.discoverAppsAction,
+                            child: FloatingActionButton(
+                              key: AppKeys.openDiscover,
+                              heroTag: 'compact-sidebar-discover-fab',
+                              elevation: 0,
+                              onPressed: () => AppShell.openDiscover(context),
+                              child: const Icon(Icons.search),
+                            ),
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 16),
                           for (final (i, d) in destinations.indexed)
-                            item(
-                              key: d.key,
-                              icon: i == selectedIndex
-                                  ? d.selectedIcon
-                                  : d.icon,
-                              tooltip: d.label,
-                              selected: i == selectedIndex,
-                              onTap: () => onSelected(i),
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 4),
+                              child: Tooltip(
+                                message: d.label,
+                                child: IconButton(
+                                  key: d.key,
+                                  isSelected: i == selectedIndex,
+                                  style: i == selectedIndex
+                                      ? IconButton.styleFrom(
+                                          backgroundColor:
+                                              scheme.secondaryContainer,
+                                          foregroundColor:
+                                              scheme.onSecondaryContainer,
+                                        )
+                                      : null,
+                                  icon: i == selectedIndex
+                                      ? d.selectedIcon
+                                      : d.icon,
+                                  onPressed: () => onSelected(i),
+                                ),
+                              ),
                             ),
                         ],
                       ),
                       Column(
+                        mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
-                          item(
+                          IconButton(
                             key: AppKeys.openSettings,
-                            icon: const Icon(Icons.settings_outlined),
                             tooltip: l10n.settings,
-                            onTap: () => AppShell.openSettings(context),
+                            icon: const Icon(Icons.settings_outlined),
+                            onPressed: () => AppShell.openSettings(context),
                           ),
                           if (onSignOut case final signOut?)
-                            item(
+                            IconButton(
                               key: AppShell.webSignOutKey,
-                              icon: const Icon(Icons.logout_outlined),
                               tooltip: l10n.webSignOutAction,
-                              onTap: signOut,
+                              icon: const Icon(Icons.logout_outlined),
+                              onPressed: signOut,
                             ),
                         ],
                       ),
@@ -673,9 +631,6 @@ class _Sidebar extends StatelessWidget {
   }
 }
 
-/// One icon + label row, shared by the sidebar and the compact menu so every
-/// entry has the same height, left edge and highlight shape.
-
 class _NavigationRow extends StatelessWidget {
   const _NavigationRow({
     super.key,
@@ -690,39 +645,38 @@ class _NavigationRow extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
   final bool selected;
-
-  /// Filled primary action (Add app).
   final bool prominent;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final foreground = prominent
+    final Color? fill = prominent
+        ? scheme.primaryContainer
+        : selected
+        ? scheme.secondaryContainer
+        : null;
+    final Color foreground = prominent
         ? scheme.onPrimaryContainer
         : selected
         ? scheme.onSecondaryContainer
         : scheme.onSurfaceVariant;
-    return Semantics(
-      button: true,
-      selected: selected,
+    final radius = BorderRadius.circular(prominent ? 16 : 28);
+    return Padding(
+      padding: EdgeInsets.only(bottom: prominent ? 0 : 4),
       child: Material(
-        color: prominent
-            ? scheme.primaryContainer
-            : selected
-            ? scheme.secondaryContainer
-            : Colors.transparent,
-        borderRadius: BorderRadius.circular(prominent ? 16 : 24),
-        clipBehavior: Clip.antiAlias,
+        color: fill ?? Colors.transparent,
+        borderRadius: radius,
         child: InkWell(
+          borderRadius: radius,
           onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
+          child: SizedBox(
+            height: prominent ? 56 : 48,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 children: <Widget>[
-                  IconTheme.merge(
+                  IconTheme(
                     data: IconThemeData(color: foreground, size: 24),
                     child: icon,
                   ),
@@ -734,6 +688,9 @@ class _NavigationRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelLarge?.copyWith(
                         color: foreground,
+                        fontWeight: selected || prominent
+                            ? FontWeight.w600
+                            : FontWeight.w500,
                       ),
                     ),
                   ),
@@ -742,36 +699,6 @@ class _NavigationRow extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
+      ),    );
   }
-}
-
-/// Common top app bar actions for shell pages: settings only on compact
-/// (rail hosts it otherwise).
-List<Widget> shellAppBarActions(BuildContext context, {List<Widget>? leading}) {
-  final compact = usesShellFab(context);
-  return <Widget>[
-    ...?leading,
-    if (compact)
-      IconButton(
-        key: AppKeys.openSettings,
-        tooltip: AppLocalizations.of(context).settings,
-        icon: const Icon(Icons.settings_outlined),
-        onPressed: () => AppShell.openSettings(context),
-      ),
-    const SizedBox(width: 4),
-  ];
-}
-
-/// FAB for compact layouts (the rail hosts it otherwise).
-Widget? shellFab(BuildContext context) {
-  if (!usesShellFab(context)) return null;
-  final l10n = AppLocalizations.of(context);
-  return FloatingActionButton.extended(
-    key: AppKeys.openAddPackage,
-    onPressed: () => AppShell.openAddPackage(context),
-    icon: const Icon(Icons.add),
-    label: Text(l10n.addPackage),
-  );
 }

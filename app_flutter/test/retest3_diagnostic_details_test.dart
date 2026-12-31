@@ -123,22 +123,11 @@ void main() {
       expect(appProblemDiagnostics(app), isEmpty);
       await pump(tester, <AppSummary>[app]);
       expect(find.text(en.sectionAttention), findsNothing);
-      final summary = find.byKey(AppKeys.updateSummary);
-      expect(
-        find.descendant(
-          of: summary,
-          matching: find.text(en.updatesAvailable(0)),
-        ),
-        findsNothing,
-      );
-      expect(
-        find.descendant(of: summary, matching: find.text('Not checked yet')),
-        findsOneWidget,
-      );
+      expect(find.byKey(AppKeys.libraryUpdatesSection), findsNothing);
 
       unawaited(
         PackageDetailPage.open(
-          tester.element(find.byKey(AppKeys.updatesList)),
+          tester.element(find.byKey(AppKeys.appsList)),
           app,
         ),
       );
@@ -191,7 +180,7 @@ void main() {
 
       unawaited(
         PackageDetailPage.open(
-          tester.element(find.byKey(AppKeys.updatesList)),
+          tester.element(find.byKey(AppKeys.appsList)),
           app,
         ),
       );
@@ -216,7 +205,7 @@ void main() {
     await pump(tester, <AppSummary>[app], chinese: true);
     unawaited(
       PackageDetailPage.open(
-        tester.element(find.byKey(AppKeys.updatesList)),
+        tester.element(find.byKey(AppKeys.appsList)),
         app,
       ),
     );
