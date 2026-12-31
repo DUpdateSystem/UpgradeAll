@@ -53,6 +53,7 @@
 - [x] On local network recovery, check subscribed inventories on surviving authenticated streams. Recover a missed change with the timer off, reuse verified blocks and coalesce pending work. No redial, new publication or upstream refresh.
 - [x] Read the last complete bound inventory offline through Getter CLI and the local bridge after the host exits. Preserve origin, capture time and the distinction between unknown, empty and unreadable. Never dial or inherit an old binding's copy.
 - [x] Display the local copy from UPA's paired device list without suggesting the device is online.
+- [x] Start from two unpaired profiles in the isolated host. Pair through ordinary CLI add and a local bridge decision. Let the accepting device subscribe on that same stream, then reopen the first copy offline without an address or a subscription.
 - [ ] Default add starts real pairing. On failure to reach the peer, report the error and offer `--force` without saving. Retry known offline peers every 30 seconds while active. Use heartbeats on existing sessions, separate from reconciliation.
 - [ ] On a later peer connection, start pairing automatically and prompt for confirmation. Connect UPA scanning and the CLI review to the product transport. Do not trust an address or UUID.
 - [ ] Measure UI latency, traffic, recovery and stale data under real packet loss, separately and combined with delay and throttling.
