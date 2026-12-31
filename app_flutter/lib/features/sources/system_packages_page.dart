@@ -632,11 +632,7 @@ class _SystemPackagesPageState extends State<SystemPackagesPage> {
                   key: Key('syspkg_install_result_$id'),
                   onPressed: _busy
                       ? null
-                      : () => _run(
-                          p.manager,
-                          p.upgradeTarget,
-                          upgrade: false,
-                        ),
+                      : () => _run(p.manager, p.upgradeTarget, upgrade: false),
                   child: Text(l10n.syspkgInstall),
                 );
               } else if (_searchScope == _SearchScope.all) {
