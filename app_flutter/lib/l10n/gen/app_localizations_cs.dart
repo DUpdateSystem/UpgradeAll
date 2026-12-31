@@ -1362,6 +1362,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get discoverSearchHint => 'Hledat aplikace ze svých zdrojů';
 
   @override
+  String get discoverCategoryCurated => 'Doporučené';
+
+  @override
   String get discoverCategoryCoolapk => 'CoolApk';
 
   @override
@@ -4525,6 +4528,104 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get platformFreeBsd => 'FreeBSD';
+
+  @override
+  String get remoteHostsTitle => 'Vzdálení hostitelé';
+
+  @override
+  String get remoteHostsSubtitle =>
+      'Kontrola aktualizací, závislosti, stahování a instalace na jiných počítačích přes SSH';
+
+  @override
+  String get remoteHostAdd => 'Přidat vzdáleného hostitele';
+
+  @override
+  String get remoteHostEdit => 'Upravit vzdáleného hostitele';
+
+  @override
+  String get remoteHostDelete => 'Odstranit vzdáleného hostitele';
+
+  @override
+  String get remoteHostsEmpty => 'Zatím žádní vzdálení hostitelé';
+
+  @override
+  String get remoteHostLabel => 'Název';
+
+  @override
+  String get remoteHostAddress => 'Hostitel';
+
+  @override
+  String get remoteHostPort => 'Port';
+
+  @override
+  String get remoteHostUser => 'Uživatelské jméno';
+
+  @override
+  String get remoteHostCredential => 'Klíč SSH';
+
+  @override
+  String get remoteHostCredentialDefault => 'Výchozí klíče SSH a agent';
+
+  @override
+  String get remoteShellCommand => 'Vlastní příkaz vzdáleného shellu';
+
+  @override
+  String get remoteShellCommandHint =>
+      'Volitelné. Jakýkoli příkaz, který něco spustí na vzdáleném hostiteli, například: tailscale ssh user@host';
+
+  @override
+  String get remoteHostCacheDir => 'Vzdálený adresář mezipaměti';
+
+  @override
+  String get remoteHostCacheDirHint =>
+      'Volitelné. Nechte prázdné pro použití adresáře mezipaměti vzdáleného systému';
+
+  @override
+  String get remoteHostDataDir => 'Vzdálený datový adresář getteru';
+
+  @override
+  String get remoteOperation => 'Operace';
+
+  @override
+  String get remoteOpCheck => 'Zkontrolovat aktualizace';
+
+  @override
+  String get remoteOpDeps => 'Zobrazit závislosti';
+
+  @override
+  String get remoteOpDepclean => 'Odstranit nepoužívané závislosti';
+
+  @override
+  String get remoteOpDownload => 'Stáhnout';
+
+  @override
+  String get remoteOpInstall => 'Nainstalovat nebo aktualizovat';
+
+  @override
+  String get remotePackageId => 'ID balíčku';
+
+  @override
+  String get remoteCustomArgs => 'Vlastní argumenty getteru';
+
+  @override
+  String get remoteCustomArgsHint =>
+      'Volitelné. Nahradí operaci, například: app check category/package';
+
+  @override
+  String get remoteEphemeral =>
+      'Poté odstranit dočasný getter ze vzdáleného hostitele';
+
+  @override
+  String get remoteRun => 'Spustit na vzdáleném hostiteli';
+
+  @override
+  String get remoteResult => 'Výsledek';
+
+  @override
+  String get remoteSave => 'Uložit';
+
+  @override
+  String get remoteCancel => 'Zrušit';
 
   @override
   String get appimageTitle => 'AppImage';

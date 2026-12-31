@@ -1350,6 +1350,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get discoverSearchHint => 'Cerca app dalle tue fonti';
 
   @override
+  String get discoverCategoryCurated => 'Selezione';
+
+  @override
   String get discoverCategoryCoolapk => 'CoolApk';
 
   @override
@@ -4498,6 +4501,104 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get platformFreeBsd => 'FreeBSD';
+
+  @override
+  String get remoteHostsTitle => 'Host remoti';
+
+  @override
+  String get remoteHostsSubtitle =>
+      'Controlla aggiornamenti ed esegui dipendenze, download e installazioni su altri computer tramite SSH';
+
+  @override
+  String get remoteHostAdd => 'Aggiungi host remoto';
+
+  @override
+  String get remoteHostEdit => 'Modifica host remoto';
+
+  @override
+  String get remoteHostDelete => 'Elimina host remoto';
+
+  @override
+  String get remoteHostsEmpty => 'Nessun host remoto';
+
+  @override
+  String get remoteHostLabel => 'Nome';
+
+  @override
+  String get remoteHostAddress => 'Host';
+
+  @override
+  String get remoteHostPort => 'Porta';
+
+  @override
+  String get remoteHostUser => 'Nome utente';
+
+  @override
+  String get remoteHostCredential => 'Chiave SSH';
+
+  @override
+  String get remoteHostCredentialDefault => 'Chiavi SSH e agente predefiniti';
+
+  @override
+  String get remoteShellCommand => 'Comando shell remoto personalizzato';
+
+  @override
+  String get remoteShellCommandHint =>
+      'Facoltativo. Qualsiasi comando che esegue qualcosa sull\'host remoto, ad esempio: tailscale ssh user@host';
+
+  @override
+  String get remoteHostCacheDir => 'Cartella cache remota';
+
+  @override
+  String get remoteHostCacheDirHint =>
+      'Facoltativo. Lascia vuoto per usare la cartella cache del sistema remoto';
+
+  @override
+  String get remoteHostDataDir => 'Cartella dati getter remota';
+
+  @override
+  String get remoteOperation => 'Operazione';
+
+  @override
+  String get remoteOpCheck => 'Controlla aggiornamenti';
+
+  @override
+  String get remoteOpDeps => 'Mostra dipendenze';
+
+  @override
+  String get remoteOpDepclean => 'Rimuovi dipendenze inutilizzate';
+
+  @override
+  String get remoteOpDownload => 'Scarica';
+
+  @override
+  String get remoteOpInstall => 'Installa o aggiorna';
+
+  @override
+  String get remotePackageId => 'ID pacchetto';
+
+  @override
+  String get remoteCustomArgs => 'Argomenti getter personalizzati';
+
+  @override
+  String get remoteCustomArgsHint =>
+      'Facoltativo. Sostituisce l\'operazione, ad esempio: app check category/package';
+
+  @override
+  String get remoteEphemeral =>
+      'Rimuovi poi il getter temporaneo dall\'host remoto';
+
+  @override
+  String get remoteRun => 'Esegui sull\'host remoto';
+
+  @override
+  String get remoteResult => 'Risultato';
+
+  @override
+  String get remoteSave => 'Salva';
+
+  @override
+  String get remoteCancel => 'Annulla';
 
   @override
   String get appimageTitle => 'AppImage';
