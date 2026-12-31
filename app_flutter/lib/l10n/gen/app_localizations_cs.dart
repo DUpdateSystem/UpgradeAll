@@ -4415,4 +4415,22 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get telegramUnsavedDiscardAndExit => 'Discard and exit';
+
+  @override
+  String sourcesPlatformGroup(String platform, int count) {
+    return 'Zdroje pro $platform ($count)';
+  }
+
+  @override
+  String get sourcesAllPlatforms => 'Softwarové zdroje';
+
+  @override
+  String get sourcesOtherPlatformRepositories =>
+      'Repozitáře pro jiné platformy';
+
+  @override
+  String get discoverPlatformFilter => 'Filtrovat podle platformy';
+
+  @override
+  String get discoverAllPlatforms => 'Všechny platformy';
 }

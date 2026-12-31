@@ -1177,5 +1177,10 @@
   "autogenGitRemoteUrl": "URL ของที่เก็บ Git ระยะไกล",
   "autogenGitRemoteUrlHelp": "รองรับ https://, http://, git://, ssh:// และ git@host:owner/repo.git",
   "autogenGitSourceIdOptional": "ID แหล่งที่มาสำหรับผูกคีย์ SSH (ไม่บังคับ)",
-  "autogenGitIsolatedSshKeys": "ใช้เฉพาะคีย์ SSH ที่แยกไว้สำหรับแหล่งที่มานี้"
+  "autogenGitIsolatedSshKeys": "ใช้เฉพาะคีย์ SSH ที่แยกไว้สำหรับแหล่งที่มานี้",
+  "sourcesPlatformGroup": "แหล่งซอฟต์แวร์สำหรับ {platform} ({count})",
+  "sourcesAllPlatforms": "แหล่งซอฟต์แวร์",
+  "sourcesOtherPlatformRepositories": "คลังซอฟต์แวร์สำหรับแพลตฟอร์มอื่น",
+  "discoverPlatformFilter": "กรองตามแพลตฟอร์ม",
+  "discoverAllPlatforms": "ทุกแพลตฟอร์ม"
 }

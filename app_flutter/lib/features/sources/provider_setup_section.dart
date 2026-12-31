@@ -10,6 +10,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import '../../shared/source_category.dart';
+import '../../shared/source_platform.dart';
 import '../../shared/window_size.dart';
 import 'provider_setup_sheet.dart';
 import 'token_scopes_dialog.dart';
@@ -28,6 +29,7 @@ class ProviderSetupSection extends StatefulWidget {
     this.compact = false,
     this.onlyProviderId,
     this.onOpenProvider,
+    this.platformResolver,
   });
 
   final ProviderSetupRpcClient client;
@@ -41,6 +43,9 @@ class ProviderSetupSection extends StatefulWidget {
   final String? onlyProviderId;
 
   final ValueChanged<SetupDescriptor>? onOpenProvider;
+
+  /// Overrides detection of the running platform.
+  final HostPlatformResolver? platformResolver;
 
   @override
   State<ProviderSetupSection> createState() => ProviderSetupSectionState();
@@ -427,64 +432,134 @@ class ProviderSetupSectionState extends State<ProviderSetupSection>
     );
   }
 
+  Widget _providerRow(SetupDescriptor descriptor) => _ProviderSetupRow(
+    descriptor: descriptor,
+    status: _statuses[descriptor.providerId],
+    pendingPermissions: _pendingPermissionCount(descriptor.providerId),
+    onTap: widget.onOpenProvider == null
+        ? null
+        : () => widget.onOpenProvider!(descriptor),
+  );
+
   Widget _buildCategorizedCompactList(
     BuildContext context,
     AppLocalizations l10n,
   ) {
-    final appStores = _descriptors
+    final current = widget.platformResolver != null
+        ? widget.platformResolver!()
+        : resolveHostPlatform();
+    final compatible = _descriptors
+        .where((d) => sourceSupportsPlatform(sourcePlatformsOf(d), current))
+        .toList(growable: false);
+    final appStores = compatible
         .where((d) => classifySourceGroup(d.providerId) == SourceGroup.appStore)
         .toList(growable: false);
-    final codeHosting = _descriptors
+    final codeHosting = compatible
         .where(
           (d) => classifySourceGroup(d.providerId) == SourceGroup.codeHosting,
         )
         .toList(growable: false);
+
+    // Group incompatible sources by their platform set so that a source
+    // serving several other platforms is shown only once.
+    final others = <String, List<SetupDescriptor>>{};
+    final otherPlatforms = <String, List<String>>{};
+    final order = <String>[
+      ...kSourcePlatforms,
+      for (final d in _descriptors) ...sourcePlatformsOf(d),
+    ];
+    final incompatible =
+        _descriptors
+            .where(
+              (d) => !sourceSupportsPlatform(sourcePlatformsOf(d), current),
+            )
+            .toList()
+          ..sort((a, b) {
+            final pa = sourcePlatformsOf(a);
+            final pb = sourcePlatformsOf(b);
+            final ca = order.indexOf(pa.first);
+            final cb = order.indexOf(pb.first);
+            return ca.compareTo(cb);
+          });
+    for (final d in incompatible) {
+      final platforms = sourcePlatformsOf(d);
+      final key = platforms.join('_');
+      otherPlatforms[key] = platforms;
+      others.putIfAbsent(key, () => <SetupDescriptor>[]).add(d);
+    }
+
+    final currentContent = <Widget>[
+      if (appStores.isNotEmpty) ...<Widget>[
+        SectionHeader(
+          l10n.sourceGroupAppStores,
+          key: AppKeys.sourcesGroupAppStores,
+        ),
+        GroupedCard(
+          children: <Widget>[
+            for (final descriptor in appStores) _providerRow(descriptor),
+          ],
+        ),
+      ],
+      if (codeHosting.isNotEmpty) ...<Widget>[
+        SectionHeader(
+          l10n.sourceGroupCodeHosting,
+          key: AppKeys.sourcesGroupCodeHosting,
+        ),
+        GroupedCard(
+          children: <Widget>[
+            for (final descriptor in codeHosting) _providerRow(descriptor),
+          ],
+        ),
+      ],
+    ];
+
     return Column(
       key: AppKeys.providerSetupList,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (appStores.isNotEmpty) ...<Widget>[
-          SectionHeader(
-            l10n.sourceGroupAppStores,
-            key: AppKeys.sourcesGroupAppStores,
-          ),
-          GroupedCard(
+        if (currentContent.isNotEmpty)
+          ExpansionTile(
+            key: ValueKey<String>('sources.platform.current.$current'),
+            initiallyExpanded: true,
+            shape: const Border(),
+            collapsedShape: const Border(),
+            title: Text(
+              current == null
+                  ? l10n.sourcesAllPlatforms
+                  : l10n.sourcesPlatformGroup(
+                      sourcePlatformLabel(current),
+                      compatible.length,
+                    ),
+            ),
             children: <Widget>[
-              for (final descriptor in appStores)
-                _ProviderSetupRow(
-                  descriptor: descriptor,
-                  status: _statuses[descriptor.providerId],
-                  pendingPermissions: _pendingPermissionCount(
-                    descriptor.providerId,
-                  ),
-                  onTap: widget.onOpenProvider == null
-                      ? null
-                      : () => widget.onOpenProvider!(descriptor),
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: currentContent,
+              ),
             ],
           ),
-        ],
-        if (codeHosting.isNotEmpty) ...<Widget>[
-          SectionHeader(
-            l10n.sourceGroupCodeHosting,
-            key: AppKeys.sourcesGroupCodeHosting,
-          ),
-          GroupedCard(
+        for (final entry in others.entries)
+          ExpansionTile(
+            key: ValueKey<String>('sources.platform.other.${entry.key}'),
+            initiallyExpanded: false,
+            shape: const Border(),
+            collapsedShape: const Border(),
+            title: Text(
+              l10n.sourcesPlatformGroup(
+                otherPlatforms[entry.key]!.map(sourcePlatformLabel).join(' / '),
+                entry.value.length,
+              ),
+            ),
             children: <Widget>[
-              for (final descriptor in codeHosting)
-                _ProviderSetupRow(
-                  descriptor: descriptor,
-                  status: _statuses[descriptor.providerId],
-                  pendingPermissions: _pendingPermissionCount(
-                    descriptor.providerId,
-                  ),
-                  onTap: widget.onOpenProvider == null
-                      ? null
-                      : () => widget.onOpenProvider!(descriptor),
-                ),
+              GroupedCard(
+                children: <Widget>[
+                  for (final descriptor in entry.value)
+                    _providerRow(descriptor),
+                ],
+              ),
+              const SizedBox(height: 8),
             ],
           ),
-        ],
       ],
     );
   }
@@ -572,6 +647,7 @@ class _ProviderSetupCard extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 4,
                 children: <Widget>[
+                  SourcePlatformTags(platforms: sourcePlatformsOf(descriptor)),
                   if (statusBadge != null)
                     StatusBadge(label: statusBadge.$1, tone: statusBadge.$2),
                   if (privacy != null)
@@ -785,21 +861,19 @@ class _ProviderSetupRow extends StatelessWidget {
           ? null
           : const Icon(Icons.travel_explore_outlined),
       title: Text(descriptor.displayName),
-      subtitle: badge == null && pending == null
-          ? null
-          : Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: <Widget>[
-                  if (badge != null)
-                    StatusBadge(label: badge.$1, tone: badge.$2),
-                  if (pending != null) Text(pending),
-                ],
-              ),
-            ),
+      subtitle: Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: <Widget>[
+            SourcePlatformTags(platforms: sourcePlatformsOf(descriptor)),
+            if (badge != null) StatusBadge(label: badge.$1, tone: badge.$2),
+            if (pending != null) Text(pending),
+          ],
+        ),
+      ),
       trailing: narrowWindow(context) ? null : const Icon(Icons.chevron_right),
       onTap: onTap,
     );

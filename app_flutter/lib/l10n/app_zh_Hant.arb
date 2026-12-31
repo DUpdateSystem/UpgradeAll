@@ -1177,5 +1177,10 @@
   "autogenGitRemoteUrl": "Git 倉庫位址",
   "autogenGitRemoteUrlHelp": "支援 https://、http://、git://、ssh:// 與 git@host:owner/repo.git",
   "autogenGitSourceIdOptional": "用於綁定 SSH 金鑰的來源 ID（可選）",
-  "autogenGitIsolatedSshKeys": "此來源僅使用綁定的隔離 SSH 金鑰"
+  "autogenGitIsolatedSshKeys": "此來源僅使用綁定的隔離 SSH 金鑰",
+  "sourcesPlatformGroup": "{platform} 軟體來源（{count}）",
+  "sourcesAllPlatforms": "軟體來源",
+  "sourcesOtherPlatformRepositories": "其他平台的儲存庫",
+  "discoverPlatformFilter": "依平台篩選",
+  "discoverAllPlatforms": "所有平台"
 }

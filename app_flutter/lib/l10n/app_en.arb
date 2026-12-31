@@ -2402,5 +2402,20 @@
   "telegramUnsavedChangesTitle": "Unsaved Telegram setup changes",
   "telegramUnsavedChangesBody": "You have unsaved input in the Telegram setup form. Leave without saving?",
   "telegramUnsavedKeepEditing": "Keep editing",
-  "telegramUnsavedDiscardAndExit": "Discard and exit"
+  "telegramUnsavedDiscardAndExit": "Discard and exit",
+  "sourcesPlatformGroup": "{platform} sources ({count})",
+  "sourcesAllPlatforms": "Software sources",
+  "sourcesOtherPlatformRepositories": "Repositories for other platforms",
+  "discoverPlatformFilter": "Filter by platform",
+  "discoverAllPlatforms": "All platforms",
+  "@sourcesPlatformGroup": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
