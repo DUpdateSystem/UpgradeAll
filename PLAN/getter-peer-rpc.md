@@ -49,6 +49,7 @@
 - [x] Enable periodic inventory checks on a live stream after a missed hint. Share local interval reloads across the profile. Recover on the accepting end after a settings repair. Never overlap transfers, replay missed rounds, redial or refresh upstream sources.
 - [x] Read and change a paired peer's inventory subscription from the CLI and UPA through the same local Getter operation, including offline without an address. Reject stale choices. Never dial, change grants or erase a copy. Verify the next check uses the saved choice.
 - [x] On an already authenticated stream with periodic checks off, notice a new local subscription without a publication hint. Check once per new subscription in either direction, not on each settings reload.
+- [x] Let UPA read and save the local inventory interval in seconds. Zero disables only periodic checks. Cancel never writes. Reject invalid input and unconfirmed replies. No Dart timer or connection.
 - [ ] Default add starts real pairing. On failure to reach the peer, report the error and offer `--force` without saving. Retry known offline peers every 30 seconds while active. Use heartbeats on existing sessions, separate from reconciliation.
 - [ ] On a later peer connection, start pairing automatically and prompt for confirmation. Connect UPA scanning and the CLI review to the product transport. Do not trust an address or UUID.
 - [ ] Measure UI latency, traffic, recovery and stale data under real packet loss, separately and combined with delay and throttling.
