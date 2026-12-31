@@ -232,7 +232,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryEmpty => 'No apps match';
 
   @override
-  String get libraryEmptyBody => 'Try another filter, or add an app.';
+  String get libraryEmptyBody =>
+      'Discover apps from stores or code repositories to track updates.';
 
   @override
   String installedVersionLine(String installed, String latest) {
@@ -3846,6 +3847,276 @@ class AppLocalizationsEn extends AppLocalizations {
   String abiMismatchLinux(String arch) {
     return 'This UpgradeAll package does not match this device\'s architecture, so getter cannot start. Device architecture: $arch. Download the UpgradeAll-$arch.AppImage.';
   }
+
+  @override
+  String get discoverAppsAction => 'Discover apps';
+
+  @override
+  String get sourcesManagementTooltip => 'Manage sources';
+
+  @override
+  String get libraryLastCheckedJustNow => 'Last checked: just now';
+
+  @override
+  String libraryLastCheckedMinutes(int minutes) {
+    return 'Last checked: ${minutes}m ago';
+  }
+
+  @override
+  String libraryLastCheckedHours(int hours) {
+    return 'Last checked: ${hours}h ago';
+  }
+
+  @override
+  String get libraryLastCheckedNotYet => 'Not checked yet';
+
+  @override
+  String libraryInProgressHeader(int count) {
+    return 'In progress - $count';
+  }
+
+  @override
+  String libraryUpdatesAvailableBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count updates available',
+      one: '1 update available',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryUpToDateHeader(int count) {
+    return 'Up to date - $count';
+  }
+
+  @override
+  String libraryAllAppsHeader(int count) {
+    return 'Apps - $count';
+  }
+
+  @override
+  String libraryRecentTasksHeader(int count) {
+    return 'Recent tasks - $count';
+  }
+
+  @override
+  String get librarySortName => 'Sort: Name';
+
+  @override
+  String get librarySortStatus => 'Sort: Status';
+
+  @override
+  String get librarySortSource => 'Sort: Source';
+
+  @override
+  String get discoverSearchOrPasteHint =>
+      'Search apps or paste a GitHub / GitLab / F-Droid URL';
+
+  @override
+  String get discoverDirectAddTitle => 'Add from pasted URL or ID';
+
+  @override
+  String get discoverDirectAddAction => 'Add now';
+
+  @override
+  String get discoverScanInstalledApps => 'Scan installed apps';
+
+  @override
+  String get discoverStarredTitle => 'Starred repositories';
+
+  @override
+  String get discoverStarredEmpty => 'No starred repositories found.';
+
+  @override
+  String get discoverStarredLoadMore => 'Load more';
+
+  @override
+  String get discoverStarredAdded => 'Added';
+
+  @override
+  String get discoverStarredAdd => 'Add';
+
+  @override
+  String discoverBindPatTitle(String provider) {
+    return 'Bind $provider account (PAT)';
+  }
+
+  @override
+  String get discoverBindPatBody =>
+      'Bind a read-only Personal Access Token to browse your starred repositories and raise API rate limits.';
+
+  @override
+  String discoverBindPatRejectedBody(String provider) {
+    return 'The saved token was rejected by $provider. Bind a new read-only Personal Access Token to continue.';
+  }
+
+  @override
+  String get discoverBindPatButton => 'Bind PAT';
+
+  @override
+  String get discoverChangePatButton => 'Update PAT';
+
+  @override
+  String discoverCreatePatLink(String provider) {
+    return 'Create read-only token on $provider';
+  }
+
+  @override
+  String get discoverPatFieldLabel => 'Personal Access Token';
+
+  @override
+  String get discoverGitlabHostLabel => 'GitLab host (optional)';
+
+  @override
+  String get discoverGitlabHostHint => 'https://gitlab.com';
+
+  @override
+  String discoverPatSaved(String provider) {
+    return '$provider token saved';
+  }
+
+  @override
+  String get tokenScopesCheckButton => 'Check scopes';
+
+  @override
+  String tokenScopesDialogTitle(String provider) {
+    return '$provider token permissions';
+  }
+
+  @override
+  String get tokenScopesInfoTooltip => 'Show raw scope IDs';
+
+  @override
+  String get tokenScopesRawIdsHeader => 'Raw scope IDs';
+
+  @override
+  String get tokenScopesAccountLabel => 'Account';
+
+  @override
+  String get tokenScopesTokenNameLabel => 'Token name';
+
+  @override
+  String get tokenScopesTokenKindLabel => 'Token type';
+
+  @override
+  String get tokenScopesKindFineGrained => 'Fine-grained PAT';
+
+  @override
+  String get tokenScopesKindClassic => 'Classic PAT';
+
+  @override
+  String get tokenScopesKindGitlab => 'GitLab PAT';
+
+  @override
+  String get tokenScopesRateLimitLabel => 'API rate limit';
+
+  @override
+  String tokenScopesRateLimitValue(int remaining, int limit) {
+    return '$remaining / $limit remaining';
+  }
+
+  @override
+  String get tokenScopesExpiresLabel => 'Expires';
+
+  @override
+  String get tokenScopesStatusLabel => 'Status';
+
+  @override
+  String get tokenScopesStatusActive => 'Active';
+
+  @override
+  String get tokenScopesStatusRevoked => 'Revoked';
+
+  @override
+  String get tokenScopesStatusInactive => 'Inactive';
+
+  @override
+  String get tokenScopesPermissionsHeader => 'Permissions';
+
+  @override
+  String get tokenScopesStarredAccessGranted =>
+      'Read starred repositories (verified)';
+
+  @override
+  String get tokenScopesStarredAccessDenied =>
+      'Starred repositories access not granted';
+
+  @override
+  String get tokenScopesNoRawIds =>
+      'No explicit OAuth scope headers (fine-grained token)';
+
+  @override
+  String get scopeDescReadApi => 'Read-only API access';
+
+  @override
+  String get scopeDescApi => 'Full API read/write access';
+
+  @override
+  String get scopeDescReadUser => 'Read user profile';
+
+  @override
+  String get scopeDescReadRepository => 'Read repository contents';
+
+  @override
+  String get scopeDescReadRegistry => 'Read container registry';
+
+  @override
+  String get scopeDescRepo => 'Full control of public and private repositories';
+
+  @override
+  String get scopeDescPublicRepo => 'Access public repositories';
+
+  @override
+  String get scopeDescReadOrg => 'Read organization info';
+
+  @override
+  String get scopeDescReadPackages => 'Read packages';
+
+  @override
+  String get scopeDescStarringRead => 'Read starred repositories';
+
+  @override
+  String get scopeDescPublicReadOnly =>
+      'Read-only access to public repositories';
+
+  @override
+  String get scopeDescOther => 'Other permission';
+
+  @override
+  String get sourceGroupAppStores => 'App stores';
+
+  @override
+  String get sourceGroupCodeHosting => 'Code hosting';
+
+  @override
+  String get copiedToClipboard => 'Copied to clipboard';
+
+  @override
+  String get checkUpdates => 'Check for updates';
+
+  @override
+  String get taskInstallOpenSettings => 'Open settings';
+
+  @override
+  String get libraryEmptyTitle => 'No tracked apps yet';
+
+  @override
+  String get unsavedChangesTitle => 'Unsaved changes';
+
+  @override
+  String get unsavedChangesBody =>
+      'Do you want to save your changes before leaving?';
+
+  @override
+  String get unsavedChangesSaveAndLeave => 'Save & leave';
+
+  @override
+  String get unsavedChangesDiscardAndLeave => 'Discard & leave';
+
+  @override
+  String get unsavedChangesKeepEditing => 'Keep editing';
 
   @override
   String get sectionUnusedDependencies => 'Unused dependencies';

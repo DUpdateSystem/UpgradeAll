@@ -140,7 +140,7 @@ void main() {
     // Idle: upright and no animation running.
     expect(_turns(tester, _refreshLogo) % 1.0, 0);
     expect(tester.binding.transientCallbackCount, 0);
-    expect(find.byKey(AppKeys.homeRoute), findsOneWidget);
+    expect(find.byKey(AppKeys.appsRoute), findsOneWidget);
   });
 
   testWidgets('tapping refresh spins the logo until the refresh finishes', (

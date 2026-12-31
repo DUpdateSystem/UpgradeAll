@@ -140,24 +140,12 @@ void main() {
     expect(find.byType(RefreshIndicator), findsOneWidget);
     final before = getter.loads;
     await tester.fling(
-      find.byType(CustomScrollView).first,
-      const Offset(0, 400),
-      1000,
-    );
-    await tester.pumpAndSettle();
-    expect(getter.loads, greaterThan(before));
-
-    await tester.tap(find.text('Library').last);
-    await tester.pumpAndSettle();
-    expect(find.byType(RefreshIndicator), findsOneWidget);
-    final beforeLibrary = getter.loads;
-    await tester.fling(
       find.byKey(AppKeys.appsList),
       const Offset(0, 400),
       1000,
     );
     await tester.pumpAndSettle();
-    expect(getter.loads, greaterThan(beforeLibrary));
+    expect(getter.loads, greaterThan(before));
   });
 }
 

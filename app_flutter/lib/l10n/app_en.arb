@@ -122,7 +122,7 @@
   "localDevice": "This device",
   "remoteDeviceOffline": "Offline",
   "libraryEmpty": "No apps match",
-  "libraryEmptyBody": "Try another filter, or add an app.",
+  "libraryEmptyBody": "Discover apps from stores or code repositories to track updates.",
   "installedVersionLine": "{installed} installed • {latest} available",
   "@installedVersionLine": {
     "placeholders": {
@@ -2121,6 +2121,177 @@
       }
     }
   },
+  "discoverAppsAction": "Discover apps",
+  "sourcesManagementTooltip": "Manage sources",
+  "libraryLastCheckedJustNow": "Last checked: just now",
+  "libraryLastCheckedMinutes": "Last checked: {minutes}m ago",
+  "@libraryLastCheckedMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryLastCheckedHours": "Last checked: {hours}h ago",
+  "@libraryLastCheckedHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryLastCheckedNotYet": "Not checked yet",
+  "libraryInProgressHeader": "In progress - {count}",
+  "@libraryInProgressHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryUpdatesAvailableBanner": "{count, plural, =1{1 update available} other{{count} updates available}}",
+  "@libraryUpdatesAvailableBanner": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryUpToDateHeader": "Up to date - {count}",
+  "@libraryUpToDateHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryAllAppsHeader": "Apps - {count}",
+  "@libraryAllAppsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryRecentTasksHeader": "Recent tasks - {count}",
+  "@libraryRecentTasksHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "librarySortName": "Sort: Name",
+  "librarySortStatus": "Sort: Status",
+  "librarySortSource": "Sort: Source",
+  "discoverSearchOrPasteHint": "Search apps or paste a GitHub / GitLab / F-Droid URL",
+  "discoverDirectAddTitle": "Add from pasted URL or ID",
+  "discoverDirectAddAction": "Add now",
+  "discoverScanInstalledApps": "Scan installed apps",
+  "discoverStarredTitle": "Starred repositories",
+  "discoverStarredEmpty": "No starred repositories found.",
+  "discoverStarredLoadMore": "Load more",
+  "discoverStarredAdded": "Added",
+  "discoverStarredAdd": "Add",
+  "discoverBindPatTitle": "Bind {provider} account (PAT)",
+  "@discoverBindPatTitle": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverBindPatBody": "Bind a read-only Personal Access Token to browse your starred repositories and raise API rate limits.",
+  "discoverBindPatRejectedBody": "The saved token was rejected by {provider}. Bind a new read-only Personal Access Token to continue.",
+  "@discoverBindPatRejectedBody": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverBindPatButton": "Bind PAT",
+  "discoverChangePatButton": "Update PAT",
+  "discoverCreatePatLink": "Create read-only token on {provider}",
+  "@discoverCreatePatLink": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverPatFieldLabel": "Personal Access Token",
+  "discoverGitlabHostLabel": "GitLab host (optional)",
+  "discoverGitlabHostHint": "https://gitlab.com",
+  "discoverPatSaved": "{provider} token saved",
+  "@discoverPatSaved": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenScopesCheckButton": "Check scopes",
+  "tokenScopesDialogTitle": "{provider} token permissions",
+  "@tokenScopesDialogTitle": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenScopesInfoTooltip": "Show raw scope IDs",
+  "tokenScopesRawIdsHeader": "Raw scope IDs",
+  "tokenScopesAccountLabel": "Account",
+  "tokenScopesTokenNameLabel": "Token name",
+  "tokenScopesTokenKindLabel": "Token type",
+  "tokenScopesKindFineGrained": "Fine-grained PAT",
+  "tokenScopesKindClassic": "Classic PAT",
+  "tokenScopesKindGitlab": "GitLab PAT",
+  "tokenScopesRateLimitLabel": "API rate limit",
+  "tokenScopesRateLimitValue": "{remaining} / {limit} remaining",
+  "@tokenScopesRateLimitValue": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "tokenScopesExpiresLabel": "Expires",
+  "tokenScopesStatusLabel": "Status",
+  "tokenScopesStatusActive": "Active",
+  "tokenScopesStatusRevoked": "Revoked",
+  "tokenScopesStatusInactive": "Inactive",
+  "tokenScopesPermissionsHeader": "Permissions",
+  "tokenScopesStarredAccessGranted": "Read starred repositories (verified)",
+  "tokenScopesStarredAccessDenied": "Starred repositories access not granted",
+  "tokenScopesNoRawIds": "No explicit OAuth scope headers (fine-grained token)",
+  "scopeDescReadApi": "Read-only API access",
+  "scopeDescApi": "Full API read/write access",
+  "scopeDescReadUser": "Read user profile",
+  "scopeDescReadRepository": "Read repository contents",
+  "scopeDescReadRegistry": "Read container registry",
+  "scopeDescRepo": "Full control of public and private repositories",
+  "scopeDescPublicRepo": "Access public repositories",
+  "scopeDescReadOrg": "Read organization info",
+  "scopeDescReadPackages": "Read packages",
+  "scopeDescStarringRead": "Read starred repositories",
+  "scopeDescPublicReadOnly": "Read-only access to public repositories",
+  "scopeDescOther": "Other permission",
+  "sourceGroupAppStores": "App stores",
+  "sourceGroupCodeHosting": "Code hosting",
+  "copiedToClipboard": "Copied to clipboard",
+  "checkUpdates": "Check for updates",
+  "taskInstallOpenSettings": "Open settings",
+  "libraryEmptyTitle": "No tracked apps yet",
+  "unsavedChangesTitle": "Unsaved changes",
+  "unsavedChangesBody": "Do you want to save your changes before leaving?",
+  "unsavedChangesSaveAndLeave": "Save & leave",
+  "unsavedChangesDiscardAndLeave": "Discard & leave",
+  "unsavedChangesKeepEditing": "Keep editing",
   "sectionUnusedDependencies": "Unused dependencies",
   "unusedDependenciesCount": "Unused dependencies ({count})",
   "@unusedDependenciesCount": {

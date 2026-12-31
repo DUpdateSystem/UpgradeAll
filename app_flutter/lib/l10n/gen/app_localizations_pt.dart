@@ -3904,6 +3904,278 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get discoverAppsAction => 'Descobrir aplicações';
+
+  @override
+  String get sourcesManagementTooltip => 'Gerir fontes';
+
+  @override
+  String get libraryLastCheckedJustNow => 'Última verificação: agora mesmo';
+
+  @override
+  String libraryLastCheckedMinutes(int minutes) {
+    return 'Última verificação: há $minutes min';
+  }
+
+  @override
+  String libraryLastCheckedHours(int hours) {
+    return 'Última verificação: há $hours h';
+  }
+
+  @override
+  String get libraryLastCheckedNotYet => 'Ainda não verificado';
+
+  @override
+  String libraryInProgressHeader(int count) {
+    return 'Em curso - $count';
+  }
+
+  @override
+  String libraryUpdatesAvailableBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count atualizações disponíveis',
+      one: '1 atualização disponível',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryUpToDateHeader(int count) {
+    return 'Atualizadas - $count';
+  }
+
+  @override
+  String libraryAllAppsHeader(int count) {
+    return 'Aplicações - $count';
+  }
+
+  @override
+  String libraryRecentTasksHeader(int count) {
+    return 'Tarefas recentes - $count';
+  }
+
+  @override
+  String get librarySortName => 'Ordenar: Nome';
+
+  @override
+  String get librarySortStatus => 'Ordenar: Estado';
+
+  @override
+  String get librarySortSource => 'Ordenar: Fonte';
+
+  @override
+  String get discoverSearchOrPasteHint =>
+      'Pesquisar apps ou colar um URL do GitHub / GitLab / F-Droid';
+
+  @override
+  String get discoverDirectAddTitle => 'Adicionar a partir de URL ou ID colado';
+
+  @override
+  String get discoverDirectAddAction => 'Adicionar agora';
+
+  @override
+  String get discoverScanInstalledApps => 'Analisar aplicações instaladas';
+
+  @override
+  String get discoverStarredTitle => 'Repositórios com estrela';
+
+  @override
+  String get discoverStarredEmpty =>
+      'Nenhum repositório com estrela encontrado.';
+
+  @override
+  String get discoverStarredLoadMore => 'Carregar mais';
+
+  @override
+  String get discoverStarredAdded => 'Adicionado';
+
+  @override
+  String get discoverStarredAdd => 'Adicionar';
+
+  @override
+  String discoverBindPatTitle(String provider) {
+    return 'Associar conta $provider (PAT)';
+  }
+
+  @override
+  String get discoverBindPatBody =>
+      'Associe um token de acesso pessoal só de leitura para explorar repositórios com estrela e aumentar os limites da API.';
+
+  @override
+  String discoverBindPatRejectedBody(String provider) {
+    return 'O token guardado foi rejeitado por $provider. Associe um novo PAT só de leitura.';
+  }
+
+  @override
+  String get discoverBindPatButton => 'Associar PAT';
+
+  @override
+  String get discoverChangePatButton => 'Atualizar PAT';
+
+  @override
+  String discoverCreatePatLink(String provider) {
+    return 'Criar token só de leitura em $provider';
+  }
+
+  @override
+  String get discoverPatFieldLabel => 'Token de acesso pessoal (PAT)';
+
+  @override
+  String get discoverGitlabHostLabel => 'Servidor GitLab (opcional)';
+
+  @override
+  String get discoverGitlabHostHint => 'https://gitlab.com';
+
+  @override
+  String discoverPatSaved(String provider) {
+    return 'Token de $provider guardado';
+  }
+
+  @override
+  String get tokenScopesCheckButton => 'Ver permissões';
+
+  @override
+  String tokenScopesDialogTitle(String provider) {
+    return 'Permissões do token $provider';
+  }
+
+  @override
+  String get tokenScopesInfoTooltip => 'Mostrar IDs de âmbito brutos';
+
+  @override
+  String get tokenScopesRawIdsHeader => 'IDs de âmbito brutos';
+
+  @override
+  String get tokenScopesAccountLabel => 'Conta';
+
+  @override
+  String get tokenScopesTokenNameLabel => 'Nome do token';
+
+  @override
+  String get tokenScopesTokenKindLabel => 'Tipo de token';
+
+  @override
+  String get tokenScopesKindFineGrained => 'PAT granular';
+
+  @override
+  String get tokenScopesKindClassic => 'PAT clássico';
+
+  @override
+  String get tokenScopesKindGitlab => 'PAT GitLab';
+
+  @override
+  String get tokenScopesRateLimitLabel => 'Limite da API';
+
+  @override
+  String tokenScopesRateLimitValue(int remaining, int limit) {
+    return '$remaining / $limit restantes';
+  }
+
+  @override
+  String get tokenScopesExpiresLabel => 'Expira em';
+
+  @override
+  String get tokenScopesStatusLabel => 'Estado';
+
+  @override
+  String get tokenScopesStatusActive => 'Ativo';
+
+  @override
+  String get tokenScopesStatusRevoked => 'Revogado';
+
+  @override
+  String get tokenScopesStatusInactive => 'Inativo';
+
+  @override
+  String get tokenScopesPermissionsHeader => 'Permissões';
+
+  @override
+  String get tokenScopesStarredAccessGranted =>
+      'Ler repositórios com estrela (verificado)';
+
+  @override
+  String get tokenScopesStarredAccessDenied =>
+      'Acesso a repositórios com estrela não concedido';
+
+  @override
+  String get tokenScopesNoRawIds =>
+      'Sem cabeçalhos OAuth Scope explícitos (token granular)';
+
+  @override
+  String get scopeDescReadApi => 'Acesso à API só de leitura';
+
+  @override
+  String get scopeDescApi => 'Acesso completo de leitura/escrita à API';
+
+  @override
+  String get scopeDescReadUser => 'Ler perfil do utilizador';
+
+  @override
+  String get scopeDescReadRepository => 'Ler conteúdo do repositório';
+
+  @override
+  String get scopeDescReadRegistry => 'Ler registo de contentores';
+
+  @override
+  String get scopeDescRepo =>
+      'Controlo total de repositórios públicos e privados';
+
+  @override
+  String get scopeDescPublicRepo => 'Acesso a repositórios públicos';
+
+  @override
+  String get scopeDescReadOrg => 'Ler informações da organização';
+
+  @override
+  String get scopeDescReadPackages => 'Ler pacotes';
+
+  @override
+  String get scopeDescStarringRead => 'Ler repositórios com estrela';
+
+  @override
+  String get scopeDescPublicReadOnly =>
+      'Acesso só de leitura a repositórios públicos';
+
+  @override
+  String get scopeDescOther => 'Outra permissão';
+
+  @override
+  String get sourceGroupAppStores => 'Lojas de aplicações';
+
+  @override
+  String get sourceGroupCodeHosting => 'Alojamento de código';
+
+  @override
+  String get copiedToClipboard => 'Copiado para a área de transferência';
+
+  @override
+  String get checkUpdates => 'Procurar atualizações';
+
+  @override
+  String get taskInstallOpenSettings => 'Abrir definições';
+
+  @override
+  String get libraryEmptyTitle => 'Ainda sem aplicações seguidas';
+
+  @override
+  String get unsavedChangesTitle => 'Alterações não guardadas';
+
+  @override
+  String get unsavedChangesBody =>
+      'Pretende guardar as alterações antes de sair?';
+
+  @override
+  String get unsavedChangesSaveAndLeave => 'Guardar e sair';
+
+  @override
+  String get unsavedChangesDiscardAndLeave => 'Descartar e sair';
+
+  @override
+  String get unsavedChangesKeepEditing => 'Continuar a editar';
+
+  @override
   String get sectionUnusedDependencies => 'Unused dependencies';
 
   @override
@@ -7978,6 +8250,277 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String abiMismatchLinux(String arch) {
     return 'Este pacote UpgradeAll não corresponde à arquitetura deste dispositivo, então o getter não pode iniciar. Arquitetura do dispositivo: $arch. Baixe o UpgradeAll-$arch.AppImage.';
   }
+
+  @override
+  String get discoverAppsAction => 'Descobrir apps';
+
+  @override
+  String get sourcesManagementTooltip => 'Gerenciar fontes';
+
+  @override
+  String get libraryLastCheckedJustNow => 'Última verificação: agora mesmo';
+
+  @override
+  String libraryLastCheckedMinutes(int minutes) {
+    return 'Última verificação: há $minutes min';
+  }
+
+  @override
+  String libraryLastCheckedHours(int hours) {
+    return 'Última verificação: há $hours h';
+  }
+
+  @override
+  String get libraryLastCheckedNotYet => 'Ainda não verificado';
+
+  @override
+  String libraryInProgressHeader(int count) {
+    return 'Em andamento - $count';
+  }
+
+  @override
+  String libraryUpdatesAvailableBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count atualizações disponíveis',
+      one: '1 atualização disponível',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryUpToDateHeader(int count) {
+    return 'Atualizados - $count';
+  }
+
+  @override
+  String libraryAllAppsHeader(int count) {
+    return 'Apps - $count';
+  }
+
+  @override
+  String libraryRecentTasksHeader(int count) {
+    return 'Tarefas recentes - $count';
+  }
+
+  @override
+  String get librarySortName => 'Ordenar: Nome';
+
+  @override
+  String get librarySortStatus => 'Ordenar: Status';
+
+  @override
+  String get librarySortSource => 'Ordenar: Fonte';
+
+  @override
+  String get discoverSearchOrPasteHint =>
+      'Pesquisar apps ou colar uma URL do GitHub / GitLab / F-Droid';
+
+  @override
+  String get discoverDirectAddTitle => 'Adicionar de URL ou ID colado';
+
+  @override
+  String get discoverDirectAddAction => 'Adicionar agora';
+
+  @override
+  String get discoverScanInstalledApps => 'Verificar apps instalados';
+
+  @override
+  String get discoverStarredTitle => 'Repositórios favoritos';
+
+  @override
+  String get discoverStarredEmpty => 'Nenhum repositório favorito encontrado.';
+
+  @override
+  String get discoverStarredLoadMore => 'Carregar mais';
+
+  @override
+  String get discoverStarredAdded => 'Adicionado';
+
+  @override
+  String get discoverStarredAdd => 'Adicionar';
+
+  @override
+  String discoverBindPatTitle(String provider) {
+    return 'Vincular conta $provider (PAT)';
+  }
+
+  @override
+  String get discoverBindPatBody =>
+      'Vincule um token de acesso pessoal somente leitura para navegar nos favoritos e aumentar os limites da API.';
+
+  @override
+  String discoverBindPatRejectedBody(String provider) {
+    return 'O token salvo foi rejeitado por $provider. Vincule um novo PAT somente leitura.';
+  }
+
+  @override
+  String get discoverBindPatButton => 'Vincular PAT';
+
+  @override
+  String get discoverChangePatButton => 'Atualizar PAT';
+
+  @override
+  String discoverCreatePatLink(String provider) {
+    return 'Criar token somente leitura em $provider';
+  }
+
+  @override
+  String get discoverPatFieldLabel => 'Token de acesso pessoal (PAT)';
+
+  @override
+  String get discoverGitlabHostLabel => 'Host do GitLab (opcional)';
+
+  @override
+  String get discoverGitlabHostHint => 'https://gitlab.com';
+
+  @override
+  String discoverPatSaved(String provider) {
+    return 'Token de $provider salvo';
+  }
+
+  @override
+  String get tokenScopesCheckButton => 'Ver permissões';
+
+  @override
+  String tokenScopesDialogTitle(String provider) {
+    return 'Permissões do token $provider';
+  }
+
+  @override
+  String get tokenScopesInfoTooltip => 'Mostrar IDs de escopo brutos';
+
+  @override
+  String get tokenScopesRawIdsHeader => 'IDs de escopo brutos';
+
+  @override
+  String get tokenScopesAccountLabel => 'Conta';
+
+  @override
+  String get tokenScopesTokenNameLabel => 'Nome do token';
+
+  @override
+  String get tokenScopesTokenKindLabel => 'Tipo de token';
+
+  @override
+  String get tokenScopesKindFineGrained => 'PAT granular';
+
+  @override
+  String get tokenScopesKindClassic => 'PAT clássico';
+
+  @override
+  String get tokenScopesKindGitlab => 'PAT do GitLab';
+
+  @override
+  String get tokenScopesRateLimitLabel => 'Limite da API';
+
+  @override
+  String tokenScopesRateLimitValue(int remaining, int limit) {
+    return '$remaining / $limit restantes';
+  }
+
+  @override
+  String get tokenScopesExpiresLabel => 'Expira em';
+
+  @override
+  String get tokenScopesStatusLabel => 'Status';
+
+  @override
+  String get tokenScopesStatusActive => 'Ativo';
+
+  @override
+  String get tokenScopesStatusRevoked => 'Revogado';
+
+  @override
+  String get tokenScopesStatusInactive => 'Inativo';
+
+  @override
+  String get tokenScopesPermissionsHeader => 'Permissões';
+
+  @override
+  String get tokenScopesStarredAccessGranted =>
+      'Ler repositórios favoritos (verificado)';
+
+  @override
+  String get tokenScopesStarredAccessDenied =>
+      'Acesso aos repositórios favoritos não concedido';
+
+  @override
+  String get tokenScopesNoRawIds =>
+      'Sem cabeçalhos OAuth Scope explícitos (token granular)';
+
+  @override
+  String get scopeDescReadApi => 'Acesso somente leitura à API';
+
+  @override
+  String get scopeDescApi => 'Acesso completo de leitura/gravação à API';
+
+  @override
+  String get scopeDescReadUser => 'Ler perfil do usuário';
+
+  @override
+  String get scopeDescReadRepository => 'Ler conteúdo do repositório';
+
+  @override
+  String get scopeDescReadRegistry => 'Ler registro de contêineres';
+
+  @override
+  String get scopeDescRepo =>
+      'Controle total de repositórios públicos e privados';
+
+  @override
+  String get scopeDescPublicRepo => 'Acesso a repositórios públicos';
+
+  @override
+  String get scopeDescReadOrg => 'Ler informações da organização';
+
+  @override
+  String get scopeDescReadPackages => 'Ler pacotes';
+
+  @override
+  String get scopeDescStarringRead => 'Ler repositórios favoritos';
+
+  @override
+  String get scopeDescPublicReadOnly =>
+      'Acesso somente leitura a repositórios públicos';
+
+  @override
+  String get scopeDescOther => 'Outra permissão';
+
+  @override
+  String get sourceGroupAppStores => 'Lojas de apps';
+
+  @override
+  String get sourceGroupCodeHosting => 'Hospedagem de código';
+
+  @override
+  String get copiedToClipboard => 'Copiado para a área de transferência';
+
+  @override
+  String get checkUpdates => 'Verificar atualizações';
+
+  @override
+  String get taskInstallOpenSettings => 'Abrir configurações';
+
+  @override
+  String get libraryEmptyTitle => 'Nenhum app acompanhado ainda';
+
+  @override
+  String get unsavedChangesTitle => 'Alterações não salvas';
+
+  @override
+  String get unsavedChangesBody =>
+      'Deseja salvar suas alterações antes de sair?';
+
+  @override
+  String get unsavedChangesSaveAndLeave => 'Salvar e sair';
+
+  @override
+  String get unsavedChangesDiscardAndLeave => 'Descartar e sair';
+
+  @override
+  String get unsavedChangesKeepEditing => 'Continuar editando';
 
   @override
   String get sectionUnusedDependencies => 'Unused dependencies';

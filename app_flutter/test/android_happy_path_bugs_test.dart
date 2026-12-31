@@ -184,12 +184,10 @@ void main() {
     (tester) async {
       await tester.pumpWidget(UpgradeAllApp(getter: _UnsyncedAutogenGetter()));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(AppKeys.openAddPackage));
+      await tester.tap(find.byKey(AppKeys.openDiscover).first);
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Scan installed apps'));
       await tester.tap(find.text('Scan installed apps'));
-      await tester.pumpAndSettle();
-      // The autogen hub (#577) lists installed-app scanning as its own source.
-      await tester.tap(find.byKey(AppKeys.autogenSourceInstalled));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(AppKeys.previewInstalledAutogen));
       await tester.pumpAndSettle();
@@ -213,15 +211,20 @@ void main() {
 
     await tester.pumpWidget(const UpgradeAllApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(AppKeys.openAddPackage));
+    await tester.tap(find.byKey(AppKeys.openDiscover).first);
     await tester.pumpAndSettle();
     await tester.enterText(
-      find.byKey(AppKeys.addPackageInput),
+      find.byKey(AppKeys.discoverSearch),
       'https://github.com/DUpdateSystem/UpgradeAll',
     );
     await tester.pumpAndSettle();
-    expect(find.byKey(AppKeys.addPackageDetected), findsOneWidget);
-    await tester.tap(find.text('Continue'));
+    expect(find.byKey(AppKeys.discoverDirectAddCard), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(AppKeys.discoverDirectAddCard),
+        matching: find.byType(FilledButton),
+      ),
+    );
     await tester.pumpAndSettle();
 
     // The autogen hub (#577) opens the GitHub forge page with the prefill.

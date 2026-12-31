@@ -350,6 +350,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
                         )
                       : RefreshLogoIcon(
                           busy: snap.connectionState != ConnectionState.done,
+                          registerLaunchTarget: false,
                         ),
                   onPressed: kIsWeb
                       ? (_webChecking ? null : () => _checkAllOnWeb(apps))

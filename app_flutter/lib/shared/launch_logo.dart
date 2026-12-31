@@ -177,7 +177,7 @@ class _LaunchLogoHostState extends State<LaunchLogoHost>
       // button) is not mounted, so reveal the app as soon as it is shown.
       final updatesMounted = findDescendant(
         context,
-        (w) => w.key == AppKeys.homeRoute,
+        (w) => w.key == AppKeys.homeRoute || w.key == AppKeys.appsRoute,
       );
       if (!updatesMounted) _launch.finish();
       return;
@@ -327,9 +327,14 @@ class _InitialLoadReporterState extends State<InitialLoadReporter> {
 /// The Updates page refresh button icon: the UpgradeAll logo, spinning while
 /// a refresh is in progress.
 class RefreshLogoIcon extends StatefulWidget {
-  const RefreshLogoIcon({super.key, required this.busy});
+  const RefreshLogoIcon({
+    super.key,
+    required this.busy,
+    this.registerLaunchTarget = true,
+  });
 
   final bool busy;
+  final bool registerLaunchTarget;
 
   @override
   State<RefreshLogoIcon> createState() => _RefreshLogoIconState();
@@ -357,7 +362,7 @@ class _RefreshLogoIconState extends State<RefreshLogoIcon> {
   Widget build(BuildContext context) {
     final hidden = _launch?.hidesRefreshLogo ?? false;
     return SizedBox.square(
-      key: _launch?.refreshTargetKey,
+      key: widget.registerLaunchTarget ? _launch?.refreshTargetKey : null,
       dimension: 24,
       child: Opacity(
         opacity: hidden ? 0 : 1,

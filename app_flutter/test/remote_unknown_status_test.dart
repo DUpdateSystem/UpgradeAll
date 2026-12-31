@@ -7,9 +7,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:upgradeall/app/app.dart';
 import 'package:upgradeall/app/app_keys.dart';
 import 'package:upgradeall/app/app_settings.dart';
+import 'package:upgradeall/app/services.dart';
 import 'package:upgradeall/data/proposed_getter_api.dart';
 import 'package:upgradeall/data/remote_getter_rpc.dart';
 import 'package:upgradeall/dev/demo_getter_adapter.dart';
+import 'package:upgradeall/features/updates/updates_page.dart';
 import 'package:upgradeall/getter_adapter.dart';
 import 'package:upgradeall/l10n/gen/app_localizations.dart';
 import 'package:upgradeall/shared/device_segments.dart';
@@ -148,11 +150,22 @@ void main() {
     addTearDown(tester.view.reset);
     final settings = AppSettings()
       ..setLocaleOverride(Locale(chinese ? 'zh' : 'en'));
+    final nav = GlobalKey<NavigatorState>();
     await tester.pumpWidget(
       UpgradeAllApp(
         getter: devices.local.getter,
         devices: devices,
         settings: settings,
+        navigatorKey: nav,
+      ),
+    );
+    await tester.pumpAndSettle();
+    final shell = ShellScope.read(
+      tester.element(find.byKey(AppKeys.appsRoute)),
+    );
+    nav.currentState!.push(
+      MaterialPageRoute<void>(
+        builder: (_) => ShellScope(controller: shell, child: const UpdatesPage()),
       ),
     );
     await tester.pumpAndSettle();

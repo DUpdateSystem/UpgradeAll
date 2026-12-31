@@ -378,18 +378,20 @@ void main() {
       tester.view.physicalSize = const Size(900, 2000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(UpgradeAllApp(getter: DemoGetterAdapter()));
+      final grants = SourcePermissionGrantStore();
+      await tester.pumpWidget(
+        UpgradeAllApp(getter: DemoGetterAdapter(), grants: grants),
+      );
       await tester.pumpAndSettle();
 
-      await tapVisible(tester, find.byKey(AppKeys.authorizeAndUpdate));
+      await tapVisible(tester, find.byKey(AppKeys.updateAll));
       expect(find.text('Grant these permissions?'), findsOneWidget);
       expect(find.text('F-Droid'), findsWidgets);
       expect(find.text('READ_CONTACTS'), findsOneWidget);
       await tester.tap(find.byKey(AppKeys.confirmGrant));
       await pumpFrames(tester, 800);
 
-      expect(find.byKey(AppKeys.rowStatus(messages)), findsOneWidget);
-      expect(find.byKey(AppKeys.rowStatus(fdroid)), findsOneWidget);
+      expect(grants.isSourceGranted(sourceId: 'fdroid', id: SourcePermissionIds.network), isTrue);
       await pumpFrames(tester, 8000);
     },
   );

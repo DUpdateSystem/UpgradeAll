@@ -73,8 +73,8 @@ void main() {
       expect(tester.takeException(), isNull);
       final window = tester.getRect(find.byType(Navigator));
       expect(window, safe);
-      expect(find.byKey(AppKeys.cancelSelection).hitTestable(), findsOneWidget);
-      expect(find.text('1 selected'), findsOneWidget);
+      expect(find.byKey(AppKeys.appsRoute), findsOneWidget);
+      expect(find.text('F-Droid'), findsWidgets);
     }
 
     await tester.pumpWidget(
@@ -86,8 +86,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await _tap(tester, AppKeys.selectPackages);
-    await _tap(tester, AppKeys.rowCheckbox('android/app/org.fdroid.fdroid'));
+    await tester.tap(find.byKey(AppKeys.appRow('android/app/org.fdroid.fdroid')));
+    await tester.pumpAndSettle();
     await fold(
       const DisplayFeature(
         bounds: Rect.fromLTRB(500, 0, 520, 760),
@@ -105,7 +105,6 @@ void main() {
       const Rect.fromLTRB(0, 0, 1100, 420),
     );
     await fold(null, const Rect.fromLTRB(0, 0, 1100, 760));
-    await _tap(tester, AppKeys.cancelSelection);
   });
 
   testWidgets('Android reports round shape on resize, not on square phones', (
@@ -272,14 +271,19 @@ void main() {
           await _tap(tester, key);
         }
 
-        await _tap(tester, AppKeys.refreshUpdates);
-        await menu(AppKeys.openApps);
         await _tap(tester, AppKeys.appRow(_id));
         await _tap(tester, AppKeys.checkPackageUpdate(_id));
         await _tap(tester, AppKeys.downloadPackageUpdate(_id));
-        expect(find.byKey(AppKeys.downloadsRoute), findsOneWidget);
+        expect(find.byKey(AppKeys.appsRoute), findsOneWidget);
         await _tap(tester, AppKeys.taskAction('task-1', 'cancel'));
-        await menu(AppKeys.openRepositories);
+        await menu(AppKeys.openDiscover);
+        await tester.enterText(
+          find.byKey(AppKeys.discoverSearch),
+          'github.com/example/app',
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(AppKeys.discoverDirectAddCard), findsOneWidget);
+        await _tap(tester, AppKeys.openSources);
         await _tap(tester, AppKeys.sourcesDevicesRow);
         await _tap(tester, AppKeys.addDevice);
         expect(find.byKey(AppKeys.deviceNameField), findsOneWidget);
@@ -290,6 +294,10 @@ void main() {
           await tester.binding.handlePopRoute();
           await tester.pumpAndSettle();
         }
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
         await menu(AppKeys.openSettings);
         await _tap(tester, AppKeys.dynamicColorSwitch);
         expect(settings.useDynamicColor, isFalse);
@@ -304,13 +312,6 @@ void main() {
         await tester.pumpAndSettle();
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
-        await menu(AppKeys.openAddPackage);
-        await tester.enterText(
-          find.byKey(AppKeys.addPackageInput),
-          'github.com/example/app',
-        );
-        await tester.pumpAndSettle();
-        expect(find.byKey(AppKeys.addPackageDetected), findsOneWidget);
       },
     );
   }
@@ -345,7 +346,7 @@ void main() {
               ? findsOneWidget
               : findsNothing,
         );
-        expect(find.byKey(AppKeys.shellNavigation), findsOneWidget);
+        expect(find.byKey(AppKeys.shellNavigation), size.width >= 600 ? findsOneWidget : findsNothing);
         expect(
           find.byKey(AppKeys.appsList),
           size.width >= 840 ? findsOneWidget : findsNothing,

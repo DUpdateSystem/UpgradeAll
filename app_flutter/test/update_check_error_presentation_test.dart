@@ -194,7 +194,7 @@ void main() {
 
       unawaited(
         PackageDetailPage.open(
-          tester.element(find.byKey(AppKeys.updatesList)),
+          tester.element(find.byKey(AppKeys.appsList)),
           clover,
         ),
       );

@@ -1,31 +1,37 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
+import '../../app/app_shell.dart';
+import '../../data/proposed_getter_api.dart';
+import '../../app/navigation_history.dart';
 import '../../app/services.dart';
 import '../../data/getter_config_rpc.dart';
 import '../../data/getter_rpc.dart';
+import '../../data/provider_discover_rpc.dart';
 import '../../data/repository_catalog.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
-import '../../shared/horizontal_chip_bar.dart';
-import '../../shared/package_platform.dart';
-import '../../shared/user_facing_error.dart';
-import '../../shared/ui_labels.dart';
+import '../../shared/source_category.dart';
 import '../../shared/page_layout.dart';
-import '../../shared/window_size.dart';
+import '../../shared/ui_labels.dart';
+import '../../shared/user_facing_error.dart';
 import '../../shared/widgets.dart';
-import '../autogen/autogen_skipped_tile.dart';
-import '../config/config_widgets.dart';
+import '../../shared/window_size.dart';
+import '../add_package/add_package_page.dart';
+import '../autogen/autogen_url_parser.dart';
+import '../autogen/forge_autogen_page.dart';
+import '../autogen/installed_autogen_scan_page.dart';
 import '../package_detail/package_detail_page.dart';
+import '../sources/token_scopes_dialog.dart';
 
 /// Fixed chip order; chips for other categories found in repositories follow.
 const List<String> kDiscoverCategoryOrder = <String>[
   'github',
+  'gitlab',
+  'fdroid',
   'google_play',
   'coolapk',
-  'fdroid',
   'izzyondroid',
-  'gitlab',
   'magisk',
   'lsposed',
   'telegram',
@@ -45,14 +51,14 @@ String discoverCategoryLabel(String category, AppLocalizations l10n) =>
       _ => category,
     };
 
-/// Opens the Discover / Browse packages screen.
+/// Opens the Discover Apps screen with Back/Forward history support.
 Future<void> openDiscoverPage(
   BuildContext context, {
   String initialQuery = '',
   String? initialCategory,
 }) {
   return Navigator.of(context).push<void>(
-    MaterialPageRoute<void>(
+    HistoryPageRoute<void>(
       builder: (_) => DiscoverPage(
         initialQuery: initialQuery,
         initialCategory: initialCategory,
@@ -61,13 +67,17 @@ Future<void> openDiscoverPage(
   );
 }
 
-/// Discover / Browse packages (legacy `DiscoverActivity`): lists packages in
-/// configured repositories, with live search, provider chips, one-tap
-/// Track / Untrack against `world`, and the official Lua repository preset.
+/// Unified Discover Apps page:
+/// - Top-right button opens the Sources (`源`) management page.
+/// - Search across configured stores OR paste a direct GitHub/GitLab/F-Droid URL.
+/// - Sources act as app stores / discovery channels.
+/// - GitHub & GitLab support PAT binding, localized "查看权限" (Check scopes),
+///   and browsing/one-tap adding the user's Starred Repositories (`星标仓库`).
 class DiscoverPage extends StatefulWidget {
   const DiscoverPage({
     super.key,
     this.catalogSource,
+    this.discoverClient,
     this.initialQuery = '',
     this.initialCategory,
   });
@@ -78,13 +88,16 @@ class DiscoverPage extends StatefulWidget {
   /// Test override for the repository package listing.
   final RepositoryCatalogSource? catalogSource;
 
+  /// Test override for `provider.discover.*` RPC calls.
+  final ProviderDiscoverRpcClient? discoverClient;
+
   @override
   State<DiscoverPage> createState() => _DiscoverPageState();
 }
 
 class _DiscoverPageState extends State<DiscoverPage> {
   RepositoryCatalog? _catalog;
-  Map<String, String?> _tracked = {};
+  Map<String, String?> _tracked = <String, String?>{};
   OfficialRepositoryStatus? _official;
   bool _loading = true;
   bool _started = false;
@@ -93,8 +106,18 @@ class _DiscoverPageState extends State<DiscoverPage> {
   String? _syncError;
   String _query = '';
   String? _category;
+  SourceGroup? _sourceGroup;
   final Set<String> _busy = <String>{};
   final TextEditingController _search = TextEditingController();
+
+  // GitHub / GitLab PAT starred repositories state
+  final Map<String, StarredReposResult> _starredByProvider =
+      <String, StarredReposResult>{};
+  final Map<String, List<StarredRepoItem>> _starredItemsByProvider =
+      <String, List<StarredRepoItem>>{};
+  final Map<String, String> _starredErrorByProvider = <String, String>{};
+  final Set<String> _loadingStarred = <String>{};
+  String? _gitlabHost;
 
   @override
   void didChangeDependencies() {
@@ -105,6 +128,9 @@ class _DiscoverPageState extends State<DiscoverPage> {
       _search.text = widget.initialQuery;
       _category = widget.initialCategory;
       _load();
+      if (_category == 'github' || _category == 'gitlab') {
+        _loadStarred(_category!);
+      }
     }
   }
 
@@ -116,25 +142,32 @@ class _DiscoverPageState extends State<DiscoverPage> {
 
   GetterAdapter get _getter => AppServices.of(context).getter;
 
-  GetterConfigRpcClient? get _config => configRpcClientFor(_getter);
+  GetterConfigRpcClient? get _config => _getter is GetterRpcClient ? GetterConfigRpcClient(_getter as GetterRpcClient) : null;
+
+  ProviderDiscoverRpcClient? get _discoverClient =>
+      widget.discoverClient ?? providerDiscoverRpcClientFor(_getter);
 
   Future<void> _load() async {
     setState(() {
       _loading = true;
       _error = null;
     });
-    final getter = _getter;
-    final source = widget.catalogSource ?? repositoryCatalogSourceFor(getter);
-    final config = configRpcClientFor(getter);
     try {
-      RepositoryCatalog? catalog;
-      if (source != null) {
-        catalog = await source.listRepositoryPackages();
-      }
-      var tracked = <String, String?>{};
-      if (getter is GetterRpcClient) {
+      final config = _config;
+      final source =
+          widget.catalogSource ??
+          repositoryCatalogSourceFor(_getter);
+      final catalog = source == null
+          ? const RepositoryCatalog(
+              repositories: <RepositoryCatalogRepository>[],
+              packages: <RepositoryPackageEntry>[],
+            )
+          : await source.listRepositoryPackages();
+      Map<String, String?> tracked = <String, String?>{};
+      if (config != null) {
         try {
-          tracked = await listTrackedRepositories(getter as GetterRpcClient);
+          final rpc = _getter is GetterRpcClient ? _getter as GetterRpcClient : null;
+          tracked = rpc == null ? <String, String?>{} : await listTrackedRepositories(rpc);
         } catch (_) {
           tracked = <String, String?>{};
         }
@@ -163,6 +196,73 @@ class _DiscoverPageState extends State<DiscoverPage> {
     }
   }
 
+  Future<void> _loadStarred(String providerId, {bool loadMore = false}) async {
+    final client = _discoverClient;
+    if (client == null) return;
+    if (_loadingStarred.contains(providerId)) return;
+    final prev = _starredByProvider[providerId];
+    final nextPage = loadMore && prev != null ? prev.page + 1 : 1;
+    setState(() {
+      _loadingStarred.add(providerId);
+      _starredErrorByProvider.remove(providerId);
+    });
+    try {
+      final result = await client.listStarred(
+        providerId: providerId,
+        page: nextPage,
+        perPage: 30,
+        host: providerId == 'gitlab' ? _gitlabHost : null,
+      );
+      if (!mounted) return;
+      setState(() {
+        _starredByProvider[providerId] = result;
+        if (loadMore && result.isOk) {
+          final existing =
+              _starredItemsByProvider[providerId] ?? const <StarredRepoItem>[];
+          final seen = <String>{for (final e in existing) e.fullName};
+          _starredItemsByProvider[providerId] = <StarredRepoItem>[
+            ...existing,
+            for (final item in result.items)
+              if (seen.add(item.fullName)) item,
+          ];
+        } else {
+          _starredItemsByProvider[providerId] = result.items;
+        }
+        _loadingStarred.remove(providerId);
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _starredErrorByProvider[providerId] = userFacingDetail(
+          AppLocalizations.of(context),
+          '$error',
+        );
+        _loadingStarred.remove(providerId);
+      });
+    }
+  }
+
+  Future<void> _bindPat(String providerId) async {
+    final res = await showBindPatDialog(
+      context,
+      providerId: providerId,
+      initialHost: providerId == 'gitlab' ? _gitlabHost : null,
+    );
+    if (res == null || !res.saved || !mounted) return;
+    if (providerId == 'gitlab' && res.host != null) {
+      _gitlabHost = res.host;
+    }
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          l10n.discoverPatSaved(discoverCategoryLabel(providerId, l10n)),
+        ),
+      ),
+    );
+    await _loadStarred(providerId);
+  }
+
   Future<void> _addOfficial() async {
     final config = _config;
     if (config == null) return;
@@ -172,17 +272,10 @@ class _DiscoverPageState extends State<DiscoverPage> {
       _syncError = null;
     });
     String? syncError;
-    String? alias;
-    var reportedSynced = false;
     try {
       final result = await OfficialRepositoryPreset(config).addAndSync();
       if (!mounted) return;
-      alias = result.alias;
       final problems = result.sync.repoResults.where(_syncEntryFailed).toList();
-      final matched = result.sync.repoResults
-          .where((r) => r.repo == result.alias)
-          .toList();
-      reportedSynced = matched.any((r) => r.status == RepoSyncStatus.synced);
       if (problems.isNotEmpty) {
         final problem = problems.first;
         final detail =
@@ -193,59 +286,25 @@ class _DiscoverPageState extends State<DiscoverPage> {
               ? l10n.discoverSyncFailedUnknown
               : describeRawErrorText(detail, l10n),
         );
-      } else if (!reportedSynced) {
-        // No explicit failure, but this repository was not reported synced.
-        // Confirmed against the catalog after reload below.
-        syncError = null;
       }
       final message =
-          syncError ??
-          (result.alreadyConfigured
-              ? l10n.discoverOfficialSynced(result.alias)
-              : l10n.discoverOfficialAdded(result.alias));
-      if (syncError != null) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(syncError)));
-        ShellScope.maybeRead(context)?.reloadSnapshot();
-      } else if (reportedSynced) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(message)));
+          syncError ?? l10n.discoverOfficialAdded(result.alias);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
+      await _load();
+      if (mounted) {
+        setState(() => _syncError = syncError);
       }
     } catch (error) {
       if (!mounted) return;
-      syncError = describeUserFacingError(error, l10n);
+      final detail = describeRawErrorText('$error', l10n);
+      setState(() => _syncError = detail);
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(syncError)));
+      ).showSnackBar(SnackBar(content: Text(detail)));
     } finally {
       if (mounted) setState(() => _addingOfficial = false);
-    }
-    if (mounted) {
-      ShellScope.maybeRead(context)?.reloadSnapshot();
-      await _load();
-    }
-    if (!mounted) return;
-    if (syncError == null && alias != null && !reportedSynced) {
-      final repos =
-          _catalog?.repositories ?? const <RepositoryCatalogRepository>[];
-      RepositoryCatalogRepository? target;
-      for (final repo in repos) {
-        if (repo.id == alias) target = repo;
-      }
-      if (target == null || !target.synced) {
-        syncError = l10n.discoverSyncFailedBanner(
-          alias,
-          l10n.discoverSyncFailedUnknown,
-        );
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(syncError)));
-      }
-    }
-    if (syncError != null && mounted) {
-      setState(() => _syncError = syncError);
     }
   }
 
@@ -303,6 +362,94 @@ class _DiscoverPageState extends State<DiscoverPage> {
     }
   }
 
+  bool _isStarredTracked(StarredRepoItem item) {
+    final lowerFull = item.fullName.toLowerCase();
+    final lowerCoord = item.coordinate.toLowerCase();
+    for (final id in _tracked.keys) {
+      final lid = id.toLowerCase();
+      if (lid == lowerCoord || lid.endsWith('/$lowerFull') || lid == lowerFull) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  RepositoryPackageEntry? _matchingCatalogEntry(StarredRepoItem item) {
+    final packages = _catalog?.packages ?? const <RepositoryPackageEntry>[];
+    final lowerFull = item.fullName.toLowerCase();
+    for (final pkg in packages) {
+      if (pkg.packageId.toLowerCase().contains(lowerFull)) {
+        return pkg;
+      }
+    }
+    return null;
+  }
+
+  Future<void> _addStarredRepo(String providerId, StarredRepoItem item) async {
+    final matched = _matchingCatalogEntry(item);
+    if (matched != null && !_tracked.containsKey(matched.packageId)) {
+      await _toggleTrack(matched);
+      return;
+    }
+    if (!mounted) return;
+    await Navigator.of(context).push<void>(
+      HistoryPageRoute<void>(
+        builder: (_) => ForgeAutogenPage(
+          getter: _getter,
+          forge: providerId == 'gitlab'
+              ? AutogenForge.gitlab
+              : AutogenForge.github,
+          initialOwner: item.owner,
+          initialRepository: item.repo,
+          initialHost: providerId == 'gitlab' ? _gitlabHost : null,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    await _load();
+  }
+
+  Future<void> _handleDirectAdd(PackageInputResolution resolution) async {
+    if (resolution.providerId == 'github') {
+      final gh = githubOwnerRepoFromResolution(resolution);
+      await Navigator.of(context).push<void>(
+        HistoryPageRoute<void>(
+          builder: (_) => ForgeAutogenPage(
+            getter: _getter,
+            forge: AutogenForge.github,
+            initialOwner: gh?.$1 ?? '',
+            initialRepository: gh?.$2 ?? '',
+          ),
+        ),
+      );
+      if (mounted) await _load();
+      return;
+    }
+    if (resolution.providerId == 'gitlab') {
+      final parsed = parseAutogenUrl(_query);
+      await Navigator.of(context).push<void>(
+        HistoryPageRoute<void>(
+          builder: (_) => ForgeAutogenPage(
+            getter: _getter,
+            forge: AutogenForge.gitlab,
+            initialOwner: parsed?.owner ?? '',
+            initialRepository: parsed?.repository ?? '',
+            initialHost: parsed?.host,
+          ),
+        ),
+      );
+      if (mounted) await _load();
+      return;
+    }
+    final pkgId = resolution.packageId;
+    if (pkgId != null && _config != null) {
+      await trackPackageInWorld(_config!, pkgId);
+      if (!mounted) return;
+      ShellScope.maybeRead(context)?.reloadSnapshot();
+      await _load();
+    }
+  }
+
   Future<void> _openDetail(RepositoryPackageEntry entry) async {
     AppSummary? known;
     final shell = ShellScope.of(context);
@@ -336,7 +483,11 @@ class _DiscoverPageState extends State<DiscoverPage> {
   }
 
   List<String> _categories(List<RepositoryPackageEntry> packages) {
-    final present = packages.map((p) => p.category).toSet();
+    final present = <String>{
+      'github',
+      'gitlab',
+      for (final p in packages) p.category,
+    };
     final known = kDiscoverCategoryOrder.toSet();
     return <String>[
       for (final c in kDiscoverCategoryOrder)
@@ -345,19 +496,48 @@ class _DiscoverPageState extends State<DiscoverPage> {
     ];
   }
 
+  void _selectCategory(String? category) {
+    setState(() => _category = category);
+    if (category == 'github' || category == 'gitlab') {
+      if (!_starredByProvider.containsKey(category)) {
+        _loadStarred(category!);
+      }
+    }
+  }
+
+  String _formatStars(int stars) {
+    if (stars >= 1000) {
+      return '${(stars / 1000).toStringAsFixed(1)}k';
+    }
+    return '$stars';
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       key: AppKeys.discoverRoute,
       appBar: PageAppBar(
-        title: Text(l10n.discoverTitle),
+        title: Text(l10n.discoverAppsAction),
         actions: <Widget>[
           IconButton(
             key: AppKeys.discoverReload,
             tooltip: l10n.discoverReload,
             icon: const Icon(Icons.refresh),
-            onPressed: _loading ? null : _load,
+            onPressed: _loading
+                ? null
+                : () {
+                    _load();
+                    if (_category == 'github' || _category == 'gitlab') {
+                      _loadStarred(_category!);
+                    }
+                  },
+          ),
+          IconButton(
+            key: AppKeys.openSources,
+            tooltip: l10n.sourcesManagementTooltip,
+            icon: const Icon(Icons.source_outlined),
+            onPressed: () => AppShell.openSources(context),
           ),
         ],
       ),
@@ -367,6 +547,9 @@ class _DiscoverPageState extends State<DiscoverPage> {
 
   Widget _buildBody(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
     if (_loading && _catalog == null && _error == null) {
       return const StateView.loading();
     }
@@ -381,443 +564,658 @@ class _DiscoverPageState extends State<DiscoverPage> {
         ),
       );
     }
-    final catalog = _catalog;
-    final packages = catalog?.packages ?? const <RepositoryPackageEntry>[];
-    final repositories =
-        catalog?.repositories ?? const <RepositoryCatalogRepository>[];
-    final invalid =
-        catalog?.invalidPackages ?? const <RepositoryInvalidPackage>[];
-    final visible = packages
-        .where(
-          (p) =>
-              p.matches(_query) &&
-              (_category == null || p.category == _category),
-        )
-        .toList(growable: false);
-    final official = _official;
-    final officialConfigured = official?.configured ?? false;
 
-    final sources = _SourcesSection(
-      repositories: repositories,
-      invalid: invalid,
-      officialAlias: officialConfigured ? official?.alias ?? '' : null,
-      busy: _addingOfficial,
-      onSyncOfficial: _config == null ? null : _addOfficial,
-    );
-    // Healthy sources are background information; anything the user may need
-    // to act on goes above the apps.
-    final sourcesFirst =
-        packages.isEmpty ||
-        invalid.isNotEmpty ||
-        repositories.any(
-          (r) => r.error != null || r.branchMismatch || !r.synced,
+    final catalog =
+        _catalog ??
+        const RepositoryCatalog(
+          repositories: <RepositoryCatalogRepository>[],
+          packages: <RepositoryPackageEntry>[],
         );
+    final categories = _categories(catalog.packages);
+    final q = _query.trim().toLowerCase();
+    final directResolution = guessPackageInput(_query);
 
-    final notices = <Widget>[
-      if (_syncError != null)
-        NoticeCard(
-          key: AppKeys.discoverSyncError,
-          tone: StatusTone.error,
-          icon: Icons.error_outline,
-          title: _syncError!,
-        ),
-      if (!officialConfigured)
-        NoticeCard(
-          key: AppKeys.discoverOfficialCard,
-          tone: StatusTone.primary,
-          icon: Icons.cloud_download_outlined,
-          title: l10n.discoverOfficialTitle,
-          body: l10n.discoverOfficialBody,
-          action: _config == null
-              ? null
-              : FilledButton.icon(
-                  key: AppKeys.discoverOfficialAdd,
-                  onPressed: _addingOfficial ? null : _addOfficial,
-                  icon: _addingOfficial
-                      ? const _ButtonSpinner()
-                      : const Icon(Icons.add),
-                  label: Text(l10n.discoverOfficialAdd),
-                ),
-        ),
-    ];
+    final filteredCatalog = catalog.packages
+        .where((entry) {
+          if (_category != null && entry.category != _category) return false;
+          if (_category == null && _sourceGroup != null && classifySourceGroup(entry.category) != _sourceGroup) return false;
+          if (q.isEmpty) return true;
+          return entry.displayName.toLowerCase().contains(q) ||
+              entry.packageId.toLowerCase().contains(q) ||
+              entry.repositoryId.toLowerCase().contains(q);
+        })
+        .toList(growable: false);
 
     return ReadableWidth(
-      child: Column(
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: 32),
         children: <Widget>[
-          if (packages.isNotEmpty) ..._searchHeader(context, packages),
-          Expanded(
-            child: CustomScrollView(
-              key: AppKeys.discoverList,
-              slivers: <Widget>[
-                SliverList.list(
-                  children: <Widget>[
-                    for (final notice in notices)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: notice,
+          // Search or paste URL bar
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: TextField(
+              key: AppKeys.discoverSearch,
+              controller: _search,
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
+                hintText: l10n.discoverSearchOrPasteHint,
+                suffixIcon: _query.isEmpty
+                    ? null
+                    : IconButton(
+                        icon: const Icon(Icons.clear),
+                        onPressed: () {
+                          _search.clear();
+                          setState(() => _query = '');
+                        },
                       ),
-                    if (sourcesFirst) sources,
-                    if (packages.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                        child: Text(
-                          l10n.discoverResultCount(
-                            visible.length,
-                            packages.length,
+              ),
+              onChanged: (value) => setState(() => _query = value),
+            ),
+          ),
+
+          // Direct URL / coordinate add card when pasted
+          if (directResolution != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Card(
+                key: AppKeys.discoverDirectAddCard,
+                color: scheme.primaryContainer,
+                elevation: 0,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Row(
+                        children: <Widget>[
+                          Icon(
+                            Icons.link,
+                            size: 18,
+                            color: scheme.onPrimaryContainer,
                           ),
-                          key: AppKeys.discoverResultCount,
-                          style: Theme.of(context).textTheme.labelMedium
-                              ?.copyWith(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              directResolution.providerName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                color: scheme.onPrimaryContainer,
                               ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        directResolution.packageId ?? _query.trim(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onPrimaryContainer,
                         ),
                       ),
-                    if (catalog == null)
-                      StateView(
-                        key: AppKeys.discoverUnavailable,
-                        icon: Icons.travel_explore,
-                        title: l10n.discoverUnavailableTitle,
-                        body: l10n.discoverUnavailableBody,
-                      )
-                    else if (packages.isEmpty)
-                      StateView(
-                        key: AppKeys.discoverEmpty,
-                        icon: Icons.inventory_2_outlined,
-                        title: l10n.discoverEmptyTitle,
-                        body: officialConfigured
-                            ? l10n.discoverEmptyConfiguredBody
-                            : l10n.discoverEmptyBody,
-                      )
-                    else if (visible.isEmpty)
-                      StateView(
-                        key: AppKeys.discoverNoMatches,
-                        icon: Icons.search_off,
-                        title: l10n.discoverNoMatches,
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: FilledButton(
+                          onPressed: () => _handleDirectAdd(directResolution),
+                          child: Text(l10n.discoverDirectAddAction),
+                        ),
                       ),
-                  ],
+                    ],
+                  ),
                 ),
-                SliverList.builder(
-                  itemCount: visible.length,
-                  itemBuilder: (context, index) {
-                    final entry = visible[index];
-                    final selected = _tracked[entry.packageId];
-                    final here =
-                        selected == null || selected == entry.repositoryId;
-                    final tracked =
-                        here && _tracked.containsKey(entry.packageId);
-                    return GroupedListItem(
-                      first: index == 0,
-                      last: index == visible.length - 1,
-                      dividerIndent: 72,
-                      child: _DiscoverPackageTile(
-                        entry: entry,
-                        tracked: tracked,
-                        busy: _busy.contains(entry.packageId),
-                        canEdit: here && _config != null,
-                        onToggle: () => _toggleTrack(entry),
-                        onOpen: tracked ? () => _openDetail(entry) : null,
-                      ),
-                    );
+              ),
+            ),
+
+          // Source / Store chips
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 6,
+                  children: <Widget>[
+                FilterChip(
+                  key: AppKeys.discoverFilter('all'),
+                  selected: _category == null && _sourceGroup == null,
+                  label: Text(l10n.filterAll),
+                  onSelected: (_) {
+                    setState(() => _sourceGroup = null);
+                    _selectCategory(null);
                   },
                 ),
-                if (!sourcesFirst) SliverToBoxAdapter(child: sources),
-                const SliverToBoxAdapter(child: SizedBox(height: 32)),
+                FilterChip(
+                  key: AppKeys.discoverGroupAppStores,
+                  selected: _category == null && _sourceGroup == SourceGroup.appStore,
+                  label: Text(l10n.sourceGroupAppStores),
+                  onSelected: (_) {
+                    setState(() {
+                      _sourceGroup = _sourceGroup == SourceGroup.appStore
+                          ? null
+                          : SourceGroup.appStore;
+                    });
+                    _selectCategory(null);
+                  },
+                ),
+                FilterChip(
+                  key: AppKeys.discoverGroupCodeHosting,
+                  selected: _category == null && _sourceGroup == SourceGroup.codeHosting,
+                  label: Text(l10n.sourceGroupCodeHosting),
+                  onSelected: (_) {
+                    setState(() {
+                      _sourceGroup = _sourceGroup == SourceGroup.codeHosting
+                          ? null
+                          : SourceGroup.codeHosting;
+                    });
+                    _selectCategory(null);
+                  },
+                ),
+                for (final cat in categories.where(
+                  (c) => _sourceGroup == null || classifySourceGroup(c) == _sourceGroup,
+                ))
+                  FilterChip(
+                    key: AppKeys.discoverFilter(cat),
+                    selected: _category == cat,
+                    label: Text(discoverCategoryLabel(cat, l10n)),
+                    onSelected: (_) =>
+                        _selectCategory(_category == cat ? null : cat),
+                  ),
+                if (_getter.supportsInstalledAutogen)
+                  ActionChip(
+                    avatar: const Icon(Icons.phone_android, size: 18),
+                    label: Text(l10n.discoverScanInstalledApps),
+                    onPressed: () {
+                      Navigator.of(context).push<void>(
+                        HistoryPageRoute<void>(
+                          builder: (_) => InstalledAutogenScanPage(getter: _getter),
+                        ),
+                      );
+                    },
+                  ),
               ],
             ),
           ),
+
+          if (_syncError != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Card(
+                key: AppKeys.discoverSyncError,
+                color: scheme.errorContainer,
+                elevation: 0,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Text(
+                    _syncError!,
+                    style: TextStyle(color: scheme.onErrorContainer),
+                  ),
+                ),
+              ),
+            ),
+
+          // Official Lua repository preset card
+          if (_official != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Card(
+                key: AppKeys.discoverOfficialCard,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              l10n.discoverOfficialTitle,
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              l10n.discoverOfficialBody,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      if (_official!.configured)
+                        Chip(
+                          key: AppKeys.discoverOfficialConfigured,
+                          avatar: Icon(
+                            Icons.check_circle_outline,
+                            size: 16,
+                            color: scheme.primary,
+                          ),
+                          label: Text(l10n.discoverTrackedBadge),
+                        )
+                      else
+                        FilledButton.tonal(
+                          key: AppKeys.discoverOfficialAdd,
+                          onPressed: _addingOfficial ? null : _addOfficial,
+                          child: _addingOfficial
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Text(l10n.discoverOfficialAdd),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+          if (catalog.repositories.isNotEmpty || catalog.invalidPackages.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: _RepositoryStatusCard(
+                repositories: catalog.repositories,
+                invalid: catalog.invalidPackages,
+              ),
+            ),
+
+          // GitHub / GitLab PAT Account & Starred Repositories section
+          if (_category == 'github' || _category == 'gitlab')
+            _buildStarredSection(context, _category!),
+
+          // Repository catalog packages
+          if (filteredCatalog.isNotEmpty) ...<Widget>[
+            for (final entry in filteredCatalog)
+              _buildCatalogTile(context, entry),
+          ] else if (_category != 'github' && _category != 'gitlab') ...<Widget>[
+            Padding(
+              padding: const EdgeInsets.all(32),
+              child: StateView(
+                key: AppKeys.discoverEmpty,
+                icon: Icons.travel_explore_outlined,
+                title: l10n.libraryEmpty,
+                body: l10n.discoverOfficialBody,
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
 
-  List<Widget> _searchHeader(
-    BuildContext context,
-    List<RepositoryPackageEntry> packages,
-  ) {
+  Widget _buildStarredSection(BuildContext context, String providerId) {
     final l10n = AppLocalizations.of(context);
-    return <Widget>[
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-        child: SearchBar(
-          key: AppKeys.discoverSearch,
-          controller: _search,
-          hintText: l10n.discoverSearchHint,
-          leading: const Icon(Icons.search),
-          elevation: const WidgetStatePropertyAll<double>(0),
-          trailing: <Widget>[
-            if (_query.isNotEmpty)
-              IconButton(
-                tooltip: MaterialLocalizations.of(context).clearButtonTooltip,
-                icon: const Icon(Icons.clear),
-                onPressed: () => setState(() {
-                  _search.clear();
-                  _query = '';
-                }),
-              ),
-          ],
-          onChanged: (value) => setState(() => _query = value),
-        ),
-      ),
-      HorizontalScrollStrip.row(
-        height: 48,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: FilterChip(
-              key: AppKeys.discoverFilter('all'),
-              label: Text(l10n.filterAll),
-              selected: _category == null,
-              showCheckmark: false,
-              onSelected: (_) => setState(() => _category = null),
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final providerName = discoverCategoryLabel(providerId, l10n);
+    final loading = _loadingStarred.contains(providerId);
+    final result = _starredByProvider[providerId];
+    final items = _starredItemsByProvider[providerId] ?? const <StarredRepoItem>[];
+    final error = _starredErrorByProvider[providerId];
+
+    if (loading && result == null) {
+      return const Padding(
+        key: AppKeys.discoverStarredSection,
+        padding: EdgeInsets.symmetric(vertical: 24),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (error != null) {
+      return Padding(
+        key: AppKeys.discoverStarredSection,
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(error, style: TextStyle(color: scheme.error)),
+                const SizedBox(height: 8),
+                FilledButton.tonal(
+                  onPressed: () => _loadStarred(providerId),
+                  child: Text(l10n.retry),
+                ),
+              ],
             ),
           ),
-          for (final c in _categories(packages))
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: FilterChip(
-                key: AppKeys.discoverFilter(c),
-                label: Text(discoverCategoryLabel(c, l10n)),
-                selected: _category == c,
-                showCheckmark: false,
-                onSelected: (selected) =>
-                    setState(() => _category = selected ? c : null),
+        ),
+      );
+    }
+
+    if (result == null || result.needsAuth) {
+      final rejected =
+          result?.authReason == 'unauthorized' ||
+          result?.authReason == 'forbidden';
+      return Padding(
+        key: AppKeys.discoverStarredSection,
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+        child: Card(
+          color: scheme.surfaceContainerHigh,
+          elevation: 0,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Icon(Icons.star_outline, color: scheme.primary),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        l10n.discoverBindPatTitle(providerName),
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  rejected
+                      ? l10n.discoverBindPatRejectedBody(providerName)
+                      : l10n.discoverBindPatBody,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: rejected ? scheme.error : scheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  key: AppKeys.discoverBindPatButton,
+                  onPressed: () => _bindPat(providerId),
+                  icon: const Icon(Icons.key_outlined, size: 18),
+                  label: Text(l10n.discoverBindPatButton),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final q = _query.trim().toLowerCase();
+    final visibleItems = q.isEmpty
+        ? items
+        : items
+              .where(
+                (i) =>
+                    i.fullName.toLowerCase().contains(q) ||
+                    (i.description?.toLowerCase().contains(q) ?? false),
+              )
+              .toList(growable: false);
+
+    return Column(
+      key: AppKeys.discoverStarredSection,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            alignment: WrapAlignment.spaceBetween,
+            children: <Widget>[
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Icon(Icons.star, size: 18, color: scheme.primary),
+                  const SizedBox(width: 6),
+                  Text(
+                    '$providerName · ${l10n.discoverStarredTitle}',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+              Wrap(
+                spacing: 8,
+                children: <Widget>[
+                  OutlinedButton.icon(
+                    key: AppKeys.discoverCheckScopesButton,
+                    onPressed: () => showTokenScopesDialog(
+                      context,
+                      providerId: providerId,
+                      host: providerId == 'gitlab' ? _gitlabHost : null,
+                      clientOverride: widget.discoverClient,
+                    ),
+                    icon: const Icon(Icons.verified_user_outlined, size: 16),
+                    label: Text(l10n.tokenScopesCheckButton),
+                  ),
+                  TextButton(
+                    onPressed: () => _bindPat(providerId),
+                    child: Text(l10n.discoverChangePatButton),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        if (visibleItems.isEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: Text(
+              l10n.discoverStarredEmpty,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
               ),
             ),
+          )
+        else
+          for (final item in visibleItems)
+            _buildStarredTile(context, providerId, item),
+        if (result.hasMore)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            child: Center(
+              child: OutlinedButton(
+                onPressed: loading
+                    ? null
+                    : () => _loadStarred(providerId, loadMore: true),
+                child: loading
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(l10n.discoverStarredLoadMore),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildStarredTile(
+    BuildContext context,
+    String providerId,
+    StarredRepoItem item,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final added = _isStarredTracked(item);
+
+    return ListTile(
+      key: AppKeys.discoverStarredRow(item.fullName),
+      title: Row(
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              item.fullName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          if (item.isPrivate) ...<Widget>[
+            const SizedBox(width: 4),
+            Icon(Icons.lock_outline, size: 14, color: scheme.onSurfaceVariant),
+          ],
         ],
       ),
-    ];
-  }
-}
-
-class _ButtonSpinner extends StatelessWidget {
-  const _ButtonSpinner();
-
-  @override
-  Widget build(BuildContext context) => const SizedBox(
-    width: 16,
-    height: 16,
-    child: CircularProgressIndicator(strokeWidth: 2),
-  );
-}
-
-class _DiscoverPackageTile extends StatelessWidget {
-  const _DiscoverPackageTile({
-    required this.entry,
-    required this.tracked,
-    required this.busy,
-    required this.canEdit,
-    required this.onToggle,
-    required this.onOpen,
-  });
-
-  final RepositoryPackageEntry entry;
-  final bool tracked;
-  final bool busy;
-  final bool canEdit;
-  final VoidCallback onToggle;
-  final VoidCallback? onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    // Tells apart apps that share a name.
-    final shortId = entry.packageId.split('/').last;
-    return ListTile(
-      key: AppKeys.discoverRow(entry.repositoryId, entry.packageId),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      leading: narrowWindow(context)
-          ? null
-          : PackageAvatar(name: entry.displayName),
-      title: Text(entry.displayName),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(
-            <String>[
-              discoverCategoryLabel(entry.category, l10n),
-              autogenRepositoryLabel(entry.repositoryId, l10n),
-              for (final tag in entry.platforms) platformTagLabel(tag, l10n),
-            ].join(' · '),
-          ),
-          if (shortId != entry.displayName)
-            Text(shortId, style: Theme.of(context).textTheme.bodySmall),
-          if (tracked)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: StatusBadge(
-                key: AppKeys.discoverTrackedBadge(entry.packageId),
-                label: l10n.discoverTrackedBadge,
-                tone: StatusTone.primary,
+          if (item.description != null && item.description!.isNotEmpty)
+            Text(
+              item.description!,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
               ),
             ),
+          const SizedBox(height: 2),
+          Wrap(
+            spacing: 10,
+            children: <Widget>[
+              Text(
+                '★ ${_formatStars(item.stars)}',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+              if (item.language != null)
+                Text(
+                  item.language!,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+            ],
+          ),
         ],
       ),
-      trailing: busy
-          ? const SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
+      trailing: added
+          ? FilledButton.tonal(
+              key: AppKeys.discoverStarredAdd(item.fullName),
+              onPressed: null,
+              child: Text(l10n.discoverStarredAdded),
             )
-          : tracked
+          : FilledButton.tonal(
+              key: AppKeys.discoverStarredAdd(item.fullName),
+              onPressed: () => _addStarredRepo(providerId, item),
+              child: Text(l10n.discoverStarredAdd),
+            ),
+    );
+  }
+
+  Widget _buildCatalogTile(
+    BuildContext context,
+    RepositoryPackageEntry entry,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final trackedRepo = _tracked[entry.packageId];
+    final isTrackedHere =
+        _tracked.containsKey(entry.packageId) &&
+        (trackedRepo == null || trackedRepo == entry.repositoryId);
+    final busy = _busy.contains(entry.packageId);
+
+    return ListTile(
+      key: AppKeys.discoverRow(entry.repositoryId, entry.packageId),
+      title: Row(
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              entry.displayName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          if (isTrackedHere) ...<Widget>[
+            const SizedBox(width: 8),
+            Chip(
+              key: AppKeys.discoverTrackedBadge(entry.packageId),
+              visualDensity: VisualDensity.compact,
+              label: Text(l10n.discoverTrackedBadge),
+            ),
+          ],
+        ],
+      ),
+      subtitle: Text(
+        '${discoverCategoryLabel(entry.category, l10n)} · ${entry.packageId}',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      trailing: _config == null
+          ? null
+          : isTrackedHere
           ? OutlinedButton(
               key: AppKeys.discoverTrackToggle(entry.packageId),
-              onPressed: canEdit ? onToggle : null,
-              child: Text(l10n.discoverUntrack),
+              onPressed: busy ? null : () => _toggleTrack(entry),
+              child: Text(l10n.discoverStarredAdded),
             )
           : FilledButton.tonal(
               key: AppKeys.discoverTrackToggle(entry.packageId),
-              onPressed: canEdit ? onToggle : null,
-              child: Text(l10n.discoverTrack),
+              onPressed: busy ? null : () => _toggleTrack(entry),
+              child: Text(l10n.discoverStarredAdd),
             ),
-      onTap: onOpen,
+      onTap: () => _openDetail(entry),
     );
   }
 }
 
-/// Where the listed apps come from: one row per source, plus entries that
-/// could not be read.
-class _SourcesSection extends StatelessWidget {
-  const _SourcesSection({
+class _RepositoryStatusCard extends StatelessWidget {
+  const _RepositoryStatusCard({
     required this.repositories,
     required this.invalid,
-    required this.officialAlias,
-    required this.busy,
-    required this.onSyncOfficial,
   });
 
   final List<RepositoryCatalogRepository> repositories;
   final List<RepositoryInvalidPackage> invalid;
 
-  /// Alias of the configured official source, or null when it is not set up.
-  final String? officialAlias;
-  final bool busy;
-  final VoidCallback? onSyncOfficial;
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final alias = officialAlias;
-    final officialListed = repositories.any((r) => r.id == alias);
-    if (repositories.isEmpty && invalid.isEmpty && alias == null) {
-      return const SizedBox.shrink();
-    }
+    final scheme = Theme.of(context).colorScheme;
     return Column(
       key: AppKeys.discoverRepoStatus,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SectionHeader(l10n.navSources),
         GroupedCard(
           children: <Widget>[
-            if (alias != null && !officialListed)
-              ListTile(
-                key: AppKeys.discoverOfficialCard,
-                leading: const Icon(Icons.folder_outlined),
-                title: Text(l10n.discoverOfficialTitle),
-                subtitle: Text(
-                  key: AppKeys.discoverOfficialConfigured,
-                  l10n.discoverOfficialConfigured,
-                ),
-                trailing: _syncButton(l10n),
-              ),
             for (final repo in repositories)
-              _repositoryRow(context, repo, official: repo.id == alias),
-            if (invalid.isNotEmpty) _invalidRow(context),
+              ListTile(
+                key: AppKeys.discoverRepoStatusRow(repo.id),
+                leading: Icon(
+                  repo.error != null
+                      ? Icons.error_outline
+                      : repo.synced
+                      ? Icons.folder_outlined
+                      : Icons.cloud_off_outlined,
+                  color: repo.error != null ? scheme.error : null,
+                ),
+                title: Text(repo.id),
+                subtitle: Text(
+                  <String>[
+                    if ((repo.checkedOutBranch ?? repo.syncGitBranch) != null)
+                      'branch ${repo.checkedOutBranch ?? repo.syncGitBranch}',
+                    if (!repo.synced) 'not synced',
+                    if (repo.error != null)
+                      describeRawErrorText(repo.error!, l10n),
+                  ].join(' · '),
+                ),
+              ),
+            if (invalid.isNotEmpty)
+              ListTile(
+                key: AppKeys.discoverInvalidPackages,
+                leading: Icon(Icons.warning_amber_rounded, color: scheme.error),
+                title: Text(l10n.discoverInvalidPackages(invalid.length)),
+                subtitle: Text(
+                  invalid.map((e) => e.path).join(', '),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
           ],
         ),
-      ],
-    );
-  }
-
-  Widget _syncButton(AppLocalizations l10n) => TextButton.icon(
-    key: AppKeys.discoverOfficialAdd,
-    onPressed: busy ? null : onSyncOfficial,
-    icon: busy ? const _ButtonSpinner() : const Icon(Icons.sync),
-    label: Text(l10n.discoverOfficialSync),
-  );
-
-  Widget _repositoryRow(
-    BuildContext context,
-    RepositoryCatalogRepository repo, {
-    required bool official,
-  }) {
-    final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final branch = repo.checkedOutBranch ?? repo.syncGitBranch;
-    return ListTile(
-      key: AppKeys.discoverRepoStatusRow(repo.id),
-      leading: Icon(
-        repo.error != null
-            ? Icons.error_outline
-            : repo.synced
-            ? Icons.folder_outlined
-            : Icons.cloud_off_outlined,
-        color: repo.error != null ? scheme.error : null,
-      ),
-      title: Text(
-        official
-            ? l10n.discoverOfficialTitle
-            : autogenRepositoryLabel(repo.id, l10n),
-        key: official ? AppKeys.discoverOfficialConfigured : null,
-      ),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            <String>[
-              repo.synced
-                  ? l10n.discoverRepoSynced
-                  : l10n.discoverRepoNotSynced,
-              if (branch != null) l10n.discoverRepoBranch(branch),
-              l10n.discoverRepoPackageCount(repo.packageCount),
-            ].join(' · '),
-          ),
-          if (repo.branchMismatch)
-            Text(
-              l10n.discoverRepoBranchMismatch(
-                repo.checkedOutBranch!,
-                repo.syncGitBranch!,
-              ),
-              style: TextStyle(color: scheme.error),
-            ),
-          if (repo.error != null)
-            Text(
-              describeRawErrorText(repo.error!, l10n),
-              style: TextStyle(color: scheme.error),
-            ),
-        ],
-      ),
-      trailing: official && onSyncOfficial != null ? _syncButton(l10n) : null,
-    );
-  }
-
-  Widget _invalidRow(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return ExpansionTile(
-      key: AppKeys.discoverInvalidPackages,
-      leading: Icon(
-        Icons.warning_amber_outlined,
-        color: theme.colorScheme.error,
-      ),
-      title: Text(l10n.discoverInvalidPackages(invalid.length)),
-      shape: const Border(),
-      childrenPadding: const EdgeInsets.fromLTRB(56, 0, 16, 12),
-      expandedCrossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(l10n.discoverInvalidReason),
-        for (final item in invalid)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(
-              item.packageId ?? item.path,
-              style: theme.textTheme.bodySmall?.copyWith(
-                fontFamily: 'monospace',
-              ),
-            ),
-          ),
       ],
     );
   }
