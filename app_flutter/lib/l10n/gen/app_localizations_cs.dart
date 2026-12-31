@@ -4871,4 +4871,46 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get syspkgInstalledBadge => 'Nainstalováno';
+
+  @override
+  String get settingsGetterDaemon => 'Služba getter na pozadí';
+
+  @override
+  String get getterDaemonAutoStart => 'Automaticky spouštět getter';
+
+  @override
+  String get getterDaemonAutoStartBody =>
+      'Automaticky spustí službu getter na pozadí, když neběží. Jde o vlastní nastavení getteru daemon.auto_start.';
+
+  @override
+  String get webuiPort => 'Port webového rozhraní';
+
+  @override
+  String get webuiPortBody =>
+      'Port používaný spouštěčem webového rozhraní UpgradeAll. Výchozí: 6262.';
+
+  @override
+  String get webuiPortInvalid => 'Zadejte port od 1 do 65535.';
+
+  @override
+  String get webuiPortUseDefault => 'Použít výchozí';
+
+  @override
+  String get getterDaemonNotRunning => 'Služba getter na pozadí neběží';
+
+  @override
+  String get getterDaemonNotRunningBody =>
+      'Automatické spouštění je vypnuté a žádný daemon getteru neběží.';
+
+  @override
+  String get getterDaemonStartOnce => 'Spustit jednou';
+
+  @override
+  String get getterDaemonStartHint =>
+      'Můžete také sami spustit getter daemon nebo jej nechat běžet pomocí správce služeb, jako je systemd nebo launchd.';
+
+  @override
+  String getterDaemonStartFailed(String error) {
+    return 'Službu getter na pozadí se nepodařilo spustit: $error';
+  }
 }

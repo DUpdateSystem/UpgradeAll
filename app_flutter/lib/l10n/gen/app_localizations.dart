@@ -7975,6 +7975,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Installed'**
   String get syspkgInstalledBadge;
+
+  /// No description provided for @settingsGetterDaemon.
+  ///
+  /// In en, this message translates to:
+  /// **'getter background service'**
+  String get settingsGetterDaemon;
+
+  /// No description provided for @getterDaemonAutoStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically start getter'**
+  String get getterDaemonAutoStart;
+
+  /// No description provided for @getterDaemonAutoStartBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the getter background service automatically when it is not running. This is getter\'s own daemon.auto_start setting.'**
+  String get getterDaemonAutoStartBody;
+
+  /// No description provided for @webuiPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Web UI port'**
+  String get webuiPort;
+
+  /// No description provided for @webuiPortBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Port used by the UpgradeAll Web UI launcher. Default: 6262.'**
+  String get webuiPortBody;
+
+  /// No description provided for @webuiPortInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a port from 1 to 65535.'**
+  String get webuiPortInvalid;
+
+  /// No description provided for @webuiPortUseDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Use default'**
+  String get webuiPortUseDefault;
+
+  /// No description provided for @getterDaemonNotRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'getter background service is not running'**
+  String get getterDaemonNotRunning;
+
+  /// No description provided for @getterDaemonNotRunningBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic start is turned off, and no getter daemon is running.'**
+  String get getterDaemonNotRunningBody;
+
+  /// No description provided for @getterDaemonStartOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Start once'**
+  String get getterDaemonStartOnce;
+
+  /// No description provided for @getterDaemonStartHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can also run getter daemon yourself, or let a service manager such as systemd or launchd keep it running.'**
+  String get getterDaemonStartHint;
+
+  /// No description provided for @getterDaemonStartFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t start the getter background service: {error}'**
+  String getterDaemonStartFailed(String error);
 }
 
 class _AppLocalizationsDelegate

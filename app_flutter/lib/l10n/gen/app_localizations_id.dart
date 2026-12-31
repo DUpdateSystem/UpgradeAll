@@ -4818,4 +4818,47 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get syspkgInstalledBadge => 'Terpasang';
+
+  @override
+  String get settingsGetterDaemon => 'Layanan latar belakang getter';
+
+  @override
+  String get getterDaemonAutoStart => 'Mulai getter secara otomatis';
+
+  @override
+  String get getterDaemonAutoStartBody =>
+      'Memulai layanan latar belakang getter secara otomatis saat tidak berjalan. Ini adalah setelan daemon.auto_start milik getter sendiri.';
+
+  @override
+  String get webuiPort => 'Port UI Web';
+
+  @override
+  String get webuiPortBody =>
+      'Port yang digunakan peluncur UI Web UpgradeAll. Default: 6262.';
+
+  @override
+  String get webuiPortInvalid => 'Masukkan port dari 1 hingga 65535.';
+
+  @override
+  String get webuiPortUseDefault => 'Gunakan default';
+
+  @override
+  String get getterDaemonNotRunning =>
+      'Layanan latar belakang getter tidak berjalan';
+
+  @override
+  String get getterDaemonNotRunningBody =>
+      'Mulai otomatis dimatikan, dan tidak ada daemon getter yang berjalan.';
+
+  @override
+  String get getterDaemonStartOnce => 'Mulai sekali';
+
+  @override
+  String get getterDaemonStartHint =>
+      'Anda juga dapat menjalankan getter daemon sendiri, atau membiarkan pengelola layanan seperti systemd atau launchd tetap menjalankannya.';
+
+  @override
+  String getterDaemonStartFailed(String error) {
+    return 'Tidak dapat memulai layanan latar belakang getter: $error';
+  }
 }

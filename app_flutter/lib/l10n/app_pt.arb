@@ -1315,5 +1315,17 @@
   "syspkgScopeAll": "Todos disponíveis",
   "syspkgSearchAll": "Pesquisar todos os pacotes disponíveis",
   "syspkgSearchAllPrompt": "Introduza uma palavra-chave para pesquisar todos os pacotes disponíveis.",
-  "syspkgInstalledBadge": "Instalado"
+  "syspkgInstalledBadge": "Instalado",
+  "settingsGetterDaemon": "Serviço em segundo plano do getter",
+  "getterDaemonAutoStart": "Iniciar o getter automaticamente",
+  "getterDaemonAutoStartBody": "Inicia automaticamente o serviço em segundo plano do getter quando não está em execução. É a própria definição daemon.auto_start do getter.",
+  "webuiPort": "Porta da interface web",
+  "webuiPortBody": "Porta usada pelo iniciador da interface web do UpgradeAll. Predefinição: 6262.",
+  "webuiPortInvalid": "Introduza uma porta entre 1 e 65535.",
+  "webuiPortUseDefault": "Usar predefinição",
+  "getterDaemonNotRunning": "O serviço em segundo plano do getter não está em execução",
+  "getterDaemonNotRunningBody": "O início automático está desativado e não há nenhum daemon do getter em execução.",
+  "getterDaemonStartOnce": "Iniciar uma vez",
+  "getterDaemonStartHint": "Também pode executar getter daemon manualmente ou deixar um gestor de serviços como o systemd ou o launchd mantê-lo em execução.",
+  "getterDaemonStartFailed": "Não foi possível iniciar o serviço em segundo plano do getter: {error}"
 }

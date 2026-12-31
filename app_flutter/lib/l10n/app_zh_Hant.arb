@@ -1315,5 +1315,17 @@
   "syspkgScopeAll": "全部可用",
   "syspkgSearchAll": "搜尋所有可用套件",
   "syspkgSearchAllPrompt": "輸入關鍵字以搜尋所有可用套件。",
-  "syspkgInstalledBadge": "已安裝"
+  "syspkgInstalledBadge": "已安裝",
+  "settingsGetterDaemon": "getter 背景服務",
+  "getterDaemonAutoStart": "自動啟動 getter",
+  "getterDaemonAutoStartBody": "getter 背景服務未執行時自動啟動它。此開關就是 getter 自己的 daemon.auto_start 設定。",
+  "webuiPort": "Web UI 連接埠",
+  "webuiPortBody": "UpgradeAll Web UI 啟動器使用的連接埠，預設 6262。",
+  "webuiPortInvalid": "請輸入 1 到 65535 之間的連接埠。",
+  "webuiPortUseDefault": "使用預設值",
+  "getterDaemonNotRunning": "getter 背景服務未執行",
+  "getterDaemonNotRunningBody": "已關閉自動啟動，而且目前沒有 getter daemon 在執行。",
+  "getterDaemonStartOnce": "啟動一次",
+  "getterDaemonStartHint": "你也可以自行執行 getter daemon，或交給 systemd、launchd 等服務管理器管理。",
+  "getterDaemonStartFailed": "無法啟動 getter 背景服務：{error}"
 }

@@ -4804,4 +4804,47 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get syspkgInstalledBadge => 'Yüklü';
+
+  @override
+  String get settingsGetterDaemon => 'getter arka plan hizmeti';
+
+  @override
+  String get getterDaemonAutoStart => 'getter\'ı otomatik başlat';
+
+  @override
+  String get getterDaemonAutoStartBody =>
+      'getter arka plan hizmeti çalışmıyorsa otomatik olarak başlatır. Bu, getter\'ın kendi daemon.auto_start ayarıdır.';
+
+  @override
+  String get webuiPort => 'Web arayüzü bağlantı noktası';
+
+  @override
+  String get webuiPortBody =>
+      'UpgradeAll Web arayüzü başlatıcısının kullandığı bağlantı noktası. Varsayılan: 6262.';
+
+  @override
+  String get webuiPortInvalid =>
+      '1 ile 65535 arasında bir bağlantı noktası girin.';
+
+  @override
+  String get webuiPortUseDefault => 'Varsayılanı kullan';
+
+  @override
+  String get getterDaemonNotRunning => 'getter arka plan hizmeti çalışmıyor';
+
+  @override
+  String get getterDaemonNotRunningBody =>
+      'Otomatik başlatma kapalı ve çalışan bir getter daemon yok.';
+
+  @override
+  String get getterDaemonStartOnce => 'Bir kez başlat';
+
+  @override
+  String get getterDaemonStartHint =>
+      'getter daemon\'ı kendiniz de çalıştırabilir veya systemd ya da launchd gibi bir hizmet yöneticisinin çalışır tutmasını sağlayabilirsiniz.';
+
+  @override
+  String getterDaemonStartFailed(String error) {
+    return 'getter arka plan hizmeti başlatılamadı: $error';
+  }
 }

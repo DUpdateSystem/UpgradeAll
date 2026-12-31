@@ -326,6 +326,41 @@ jobs:
           echo '{"type":"generic","generic":{"id":"probe"}}' > "$data/repo/local/generic/probe/metadata.jsonc"
           printf '%s\n' '#!/bin/upa-lua v1' 'error("recoverable package error")' > "$data/repo/local/generic/probe/9999.lua"
           smoke
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build Flutter Web UI for the Web UI package
+        run: node tools/package_web_ui.mjs
+      - name: Package Linux Web UI (tar.xz, xz -9e)
+        run: |
+          set -euo pipefail
+          WEBUI_SKIP_BUILD=0 tools/package-webui.sh linux ${{ matrix.arch }}
+          tar -tJf dist/UpgradeAll-webui-linux-${{ matrix.arch }}.tar.xz
+          (cd dist && sha256sum -c UpgradeAll-webui-linux-${{ matrix.arch }}.tar.xz.sha256)
+      - name: Smoke test Linux Web UI package
+        shell: bash
+        run: |
+          set -euo pipefail
+          arch='${{ matrix.arch }}'
+          work="$RUNNER_TEMP/webui-smoke-$arch"
+          rm -rf "$work" && mkdir -p "$work"
+          tar -xJf "dist/UpgradeAll-webui-linux-$arch.tar.xz" -C "$work"
+          dir="$work/UpgradeAll-webui-linux-$arch"
+          test -x "$dir/upgradeall-webui"
+          test -x "$dir/getter-cli"
+          test -s "$dir/web/index.html"
+          port=$((20000 + RANDOM % 20000))
+          (cd "$dir" && ./upgradeall-webui --data-dir "$work/data" --port "$port" --no-open > "$work/webui.log" 2>&1 &)
+          ok=0
+          for i in $(seq 1 60); do
+            if curl -fsS --max-time 2 "http://127.0.0.1:$port/" -o "$work/index.html" && grep -q '<title>UpgradeAll</title>' "$work/index.html"; then ok=1; break; fi
+            sleep 1
+          done
+          cat "$work/webui.log"
+          pkill -f "$dir/upgradeall-webui" || true
+          pkill -f 'getter-cli --data-dir' || true
+          test "$ok" = 1
+          test -S "$work/data/upgradeall.sock" || test -f "$work/data/upgradeall.lock"
       - name: Check tracking, Lua and download through the packaged bridge
         working-directory: app_flutter
         run: |
@@ -337,6 +372,7 @@ jobs:
           path: |
             dist/UpgradeAll-${{ matrix.arch }}.AppImage
             dist/UpgradeAll-${{ matrix.arch }}.AppImage.zsync
+            dist/UpgradeAll-webui-linux-${{ matrix.arch }}.tar.xz
           if-no-files-found: error
 
   windows:
@@ -408,6 +444,40 @@ jobs:
       - name: Package Windows installer (.exe)
         shell: pwsh
         run: pwsh -NoProfile -File tools/package-windows.ps1 -Arch ${{ matrix.arch }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build Flutter Web UI for the Web UI package
+        run: node tools/package_web_ui.mjs
+      - name: Package Windows Web UI (zip, maximum compression)
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools/package-webui.sh windows ${{ matrix.arch }}
+          (cd dist && sha256sum -c UpgradeAll-webui-windows-${{ matrix.arch }}.zip.sha256)
+      - name: Smoke test Windows Web UI package
+        shell: bash
+        run: |
+          set -euo pipefail
+          arch='${{ matrix.arch }}'
+          work="$RUNNER_TEMP/webui-smoke-$arch"
+          rm -rf "$work" && mkdir -p "$work"
+          python -m zipfile -e "dist/UpgradeAll-webui-windows-$arch.zip" "$work"
+          dir="$work/UpgradeAll-webui-windows-$arch"
+          test -s "$dir/upgradeall-webui.exe"
+          test -s "$dir/getter-cli.exe"
+          test -s "$dir/web/index.html"
+          port=$((20000 + RANDOM % 20000))
+          (cd "$dir" && ./upgradeall-webui.exe --data-dir "$work/data" --port "$port" --no-open > "$work/webui.log" 2>&1 &)
+          ok=0
+          for i in $(seq 1 60); do
+            if curl -fsS --max-time 2 "http://127.0.0.1:$port/" -o "$work/index.html" && grep -q '<title>UpgradeAll</title>' "$work/index.html"; then ok=1; break; fi
+            sleep 1
+          done
+          cat "$work/webui.log"
+          taskkill //F //IM upgradeall-webui.exe || true
+          taskkill //F //IM getter-cli.exe || true
+          test "$ok" = 1
       - name: Smoke test Windows installer and packaged FFI bridge
         shell: pwsh
         run: |
@@ -444,6 +514,7 @@ jobs:
           name: UpgradeAll-windows-${{ matrix.arch }}
           path: |
             dist/UpgradeAll-windows-${{ matrix.arch }}.exe
+            dist/UpgradeAll-webui-windows-${{ matrix.arch }}.zip
           if-no-files-found: error
 
   macos:
@@ -508,7 +579,15 @@ jobs:
       - name: Cross-package macOS application bundle on Linux
         env:
           MACOS_ARCH: ${{ matrix.arch }}
+          MACOS_BUILD_WEBUI: '1'
         run: tools/package-macos.sh
+      - name: Package macOS Web UI (tar.xz, xz -9e)
+        shell: bash
+        run: |
+          set -euo pipefail
+          WEBUI_SKIP_BUILD=1 tools/package-webui.sh macos ${{ matrix.arch }}
+          tar -tJf dist/UpgradeAll-webui-macos-${{ matrix.arch }}.tar.xz
+          (cd dist && sha256sum -c UpgradeAll-webui-macos-${{ matrix.arch }}.tar.xz.sha256)
       - name: Verify macOS disk image structure and Mach-O binary
         shell: bash
         run: |
@@ -534,11 +613,76 @@ jobs:
           name: UpgradeAll-macos-${{ matrix.arch }}
           path: |
             dist/UpgradeAll-macos-${{ matrix.arch }}.dmg
+            dist/UpgradeAll-webui-macos-${{ matrix.arch }}.tar.xz
+          if-no-files-found: error
+
+  webui-freebsd:
+    name: webui freebsd (${{ matrix.arch }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+          - arch: aarch64
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Install packaging dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y file xz-utils
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.4
+          channel: stable
+          cache: true
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.arch }}-unknown-freebsd
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: '0.15.2'
+      - name: Install pinned cargo-zigbuild
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive=cargo-zigbuild-x86_64-unknown-linux-gnu.tar.xz
+          curl -fsSLo "$RUNNER_TEMP/$archive" "https://github.com/rust-cross/cargo-zigbuild/releases/download/v0.25.1/$archive"
+          echo "58b40e7992d49d967f0f024577d608524ef10dc125ea6edc5aa9ab5828c80ecd  $RUNNER_TEMP/$archive" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/cargo-zigbuild"
+          tar -xJf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/cargo-zigbuild"
+          mkdir -p "$HOME/.cargo/bin"
+          install -m 0755 "$(find "$RUNNER_TEMP/cargo-zigbuild" -type f -name cargo-zigbuild | head -n 1)" "$HOME/.cargo/bin/cargo-zigbuild"
+          cargo-zigbuild --version
+      - name: Build Flutter Web UI
+        run: node tools/package_web_ui.mjs
+      - name: Cross-package FreeBSD Web UI (tar.xz, xz -9e)
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools/package-webui.sh freebsd ${{ matrix.arch }}
+          tar -tJf dist/UpgradeAll-webui-freebsd-${{ matrix.arch }}.tar.xz
+          (cd dist && sha256sum -c UpgradeAll-webui-freebsd-${{ matrix.arch }}.tar.xz.sha256)
+          mkdir -p "$RUNNER_TEMP/fbsd"
+          tar -xJf dist/UpgradeAll-webui-freebsd-${{ matrix.arch }}.tar.xz -C "$RUNNER_TEMP/fbsd"
+          file "$RUNNER_TEMP/fbsd/UpgradeAll-webui-freebsd-${{ matrix.arch }}/upgradeall-webui" "$RUNNER_TEMP/fbsd/UpgradeAll-webui-freebsd-${{ matrix.arch }}/getter-cli"
+          file "$RUNNER_TEMP/fbsd/UpgradeAll-webui-freebsd-${{ matrix.arch }}/upgradeall-webui" | grep -q 'FreeBSD'
+          test -s "$RUNNER_TEMP/fbsd/UpgradeAll-webui-freebsd-${{ matrix.arch }}/web/index.html"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: UpgradeAll-webui-freebsd-${{ matrix.arch }}
+          path: |
+            dist/UpgradeAll-webui-freebsd-${{ matrix.arch }}.tar.xz
           if-no-files-found: error
 
   distribute-telegram:
     name: Distribute Release to Telegram
-    needs: [build, appimage, windows, macos]
+    needs: [build, appimage, windows, macos, webui-freebsd]
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
     runs-on: ubuntu-latest
     steps:
@@ -583,6 +727,16 @@ jobs:
         with:
           name: UpgradeAll-macos-x86_64
           path: dist
+      - name: Download FreeBSD x86_64 Web UI
+        uses: actions/download-artifact@v6
+        with:
+          name: UpgradeAll-webui-freebsd-x86_64
+          path: dist
+      - name: Download FreeBSD aarch64 Web UI
+        uses: actions/download-artifact@v6
+        with:
+          name: UpgradeAll-webui-freebsd-aarch64
+          path: dist
       - name: Verify downloaded release artifacts
         shell: bash
         env:
@@ -612,15 +766,31 @@ jobs:
             UpgradeAll-x86_64.AppImage.zsync
             UpgradeAll-aarch64.AppImage.zsync
           )
-          for file in "${files_primary[@]}" "${files_desktop[@]}"; do
+          # Group 3: Web UI packages (Linux x86_64/aarch64, Windows x86_64/arm64,
+          # macOS arm64/x86_64, FreeBSD x86_64/aarch64) = 8 files (<= 10).
+          files_webui=(
+            UpgradeAll-webui-linux-x86_64.tar.xz
+            UpgradeAll-webui-linux-aarch64.tar.xz
+            UpgradeAll-webui-windows-x86_64.zip
+            UpgradeAll-webui-windows-arm64.zip
+            UpgradeAll-webui-macos-arm64.tar.xz
+            UpgradeAll-webui-macos-x86_64.tar.xz
+            UpgradeAll-webui-freebsd-x86_64.tar.xz
+            UpgradeAll-webui-freebsd-aarch64.tar.xz
+          )
+          for file in "${files_primary[@]}" "${files_desktop[@]}" "${files_webui[@]}"; do
             if [[ ! -s "$file" ]]; then
               echo "::error::Missing or empty release artifact: dist/$file"
               exit 1
             fi
           done
-          sha256sum -- "${files_primary[@]}" "${files_desktop[@]}" > SHA256SUMS
+          sha256sum -- "${files_primary[@]}" "${files_desktop[@]}" "${files_webui[@]}" > SHA256SUMS
           sha256sum -c SHA256SUMS
           files_primary+=(SHA256SUMS)
+          list_webui=""
+          for file in "${files_webui[@]}"; do
+            list_webui+="/github/workspace/dist/$file"$'\n'
+          done
           list_primary=""
           for file in "${files_primary[@]}"; do
             if [[ ! -s "$file" ]]; then
@@ -637,13 +807,16 @@ jobs:
             fi
             list_desktop+="/github/workspace/dist/$file"$'\n'
           done
-          ls -lh "${files_primary[@]}" "${files_desktop[@]}"
+          ls -lh "${files_primary[@]}" "${files_desktop[@]}" "${files_webui[@]}"
           {
             echo 'TELEGRAM_FILES<<EOF'
             printf '%s' "$list_primary"
             echo 'EOF'
             echo 'TELEGRAM_DESKTOP_FILES<<EOF'
             printf '%s' "$list_desktop"
+            echo 'EOF'
+            echo 'TELEGRAM_WEBUI_FILES<<EOF'
+            printf '%s' "$list_webui"
             echo 'EOF'
           } >> "$GITHUB_ENV"
       - name: Generate Commit Message
@@ -665,6 +838,9 @@ jobs:
             echo 'TELEGRAM_DESKTOP_MESSAGE<<TELEGRAM_DESKTOP_MESSAGE_EOF'
             printf 'Windows installers (x86_64 and arm64 .exe) and macOS disk images (arm64 and x86_64 .dmg), together with Linux AppImage .zsync files (x86_64 and aarch64), for commit %s\n' "$VERSION"
             echo 'TELEGRAM_DESKTOP_MESSAGE_EOF'
+            echo 'TELEGRAM_WEBUI_MESSAGE<<TELEGRAM_WEBUI_MESSAGE_EOF'
+            printf 'UpgradeAll Web UI packages (Linux x86_64/aarch64, Windows x86_64/arm64, macOS arm64/x86_64, FreeBSD x86_64/aarch64) for commit %s. SHA256SUMS contains the checksums for all release files\n' "$VERSION"
+            echo 'TELEGRAM_WEBUI_MESSAGE_EOF'
           } >> "$GITHUB_ENV"
       - name: Send Android and Linux artifacts to Telegram
         id: telegram
@@ -691,6 +867,19 @@ jobs:
           message: ${{ env.TELEGRAM_DESKTOP_MESSAGE }}
           files: ${{ env.TELEGRAM_DESKTOP_FILES }}
           reply-to: ${{ steps.telegram.outcome == 'success' && steps.telegram.outputs.last_album_message_id || '' }}
+      - name: Send Web UI packages to Telegram
+        id: telegram-webui
+        continue-on-error: true
+        uses: xz-dev/TelegramFileUploader@v1.4.0
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        with:
+          to-who: ${{ secrets.TELEGRAM_TO }}
+          message: ${{ env.TELEGRAM_WEBUI_MESSAGE }}
+          files: ${{ env.TELEGRAM_WEBUI_FILES }}
+          reply-to: ${{ steps.telegram.outcome == 'success' && steps.telegram.outputs.last_album_message_id || '' }}
       - name: Report Telegram distribution result
         shell: bash
         env:
@@ -698,9 +887,11 @@ jobs:
           MESSAGE_URLS: ${{ steps.telegram.outputs.message_urls }}
           DESKTOP_OUTCOME: ${{ steps.telegram-desktop.outcome }}
           DESKTOP_MESSAGE_URLS: ${{ steps.telegram-desktop.outputs.message_urls }}
+          WEBUI_OUTCOME: ${{ steps.telegram-webui.outcome }}
+          WEBUI_MESSAGE_URLS: ${{ steps.telegram-webui.outputs.message_urls }}
         run: |
           set -euo pipefail
-          if [[ "$OUTCOME" != success || -z "$MESSAGE_URLS" || "$DESKTOP_OUTCOME" != success || -z "$DESKTOP_MESSAGE_URLS" ]]; then
+          if [[ "$OUTCOME" != success || -z "$MESSAGE_URLS" || "$DESKTOP_OUTCOME" != success || -z "$DESKTOP_MESSAGE_URLS" || "$WEBUI_OUTCOME" != success || -z "$WEBUI_MESSAGE_URLS" ]]; then
             echo '::error::Telegram distribution did not complete successfully'
             exit 1
           fi
@@ -710,4 +901,6 @@ jobs:
             for url in "${urls[@]}"; do echo "- $url"; done
             IFS=',' read -ra durls <<< "$DESKTOP_MESSAGE_URLS"
             for url in "${durls[@]}"; do echo "- $url"; done
+            IFS=',' read -ra wurls <<< "$WEBUI_MESSAGE_URLS"
+            for url in "${wurls[@]}"; do echo "- $url"; done
           } >> "$GITHUB_STEP_SUMMARY"

@@ -4888,4 +4888,46 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get syspkgInstalledBadge => 'Встановлено';
+
+  @override
+  String get settingsGetterDaemon => 'Фонова служба getter';
+
+  @override
+  String get getterDaemonAutoStart => 'Автоматично запускати getter';
+
+  @override
+  String get getterDaemonAutoStartBody =>
+      'Автоматично запускає фонову службу getter, якщо вона не запущена. Це власне налаштування getter daemon.auto_start.';
+
+  @override
+  String get webuiPort => 'Порт вебінтерфейсу';
+
+  @override
+  String get webuiPortBody =>
+      'Порт, який використовує засіб запуску вебінтерфейсу UpgradeAll. Типово: 6262.';
+
+  @override
+  String get webuiPortInvalid => 'Введіть порт від 1 до 65535.';
+
+  @override
+  String get webuiPortUseDefault => 'Типовий';
+
+  @override
+  String get getterDaemonNotRunning => 'Фонова служба getter не запущена';
+
+  @override
+  String get getterDaemonNotRunningBody =>
+      'Автозапуск вимкнено, і демон getter не запущений.';
+
+  @override
+  String get getterDaemonStartOnce => 'Запустити один раз';
+
+  @override
+  String get getterDaemonStartHint =>
+      'Ви також можете запустити getter daemon самостійно або доручити це менеджеру служб, як-от systemd чи launchd.';
+
+  @override
+  String getterDaemonStartFailed(String error) {
+    return 'Не вдалося запустити фонову службу getter: $error';
+  }
 }

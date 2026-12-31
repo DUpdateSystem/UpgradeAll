@@ -4763,4 +4763,47 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get syspkgInstalledBadge => 'ติดตั้งแล้ว';
+
+  @override
+  String get settingsGetterDaemon => 'บริการเบื้องหลังของ getter';
+
+  @override
+  String get getterDaemonAutoStart => 'เริ่ม getter โดยอัตโนมัติ';
+
+  @override
+  String get getterDaemonAutoStartBody =>
+      'เริ่มบริการเบื้องหลังของ getter โดยอัตโนมัติเมื่อไม่ได้ทำงานอยู่ นี่คือการตั้งค่า daemon.auto_start ของ getter เอง';
+
+  @override
+  String get webuiPort => 'พอร์ต Web UI';
+
+  @override
+  String get webuiPortBody =>
+      'พอร์ตที่ตัวเปิด Web UI ของ UpgradeAll ใช้ ค่าเริ่มต้น: 6262';
+
+  @override
+  String get webuiPortInvalid => 'ป้อนพอร์ตตั้งแต่ 1 ถึง 65535';
+
+  @override
+  String get webuiPortUseDefault => 'ใช้ค่าเริ่มต้น';
+
+  @override
+  String get getterDaemonNotRunning =>
+      'บริการเบื้องหลังของ getter ไม่ได้ทำงานอยู่';
+
+  @override
+  String get getterDaemonNotRunningBody =>
+      'การเริ่มอัตโนมัติถูกปิดอยู่ และไม่มี getter daemon ทำงานอยู่';
+
+  @override
+  String get getterDaemonStartOnce => 'เริ่มหนึ่งครั้ง';
+
+  @override
+  String get getterDaemonStartHint =>
+      'คุณยังสามารถเรียกใช้ getter daemon เอง หรือให้ตัวจัดการบริการ เช่น systemd หรือ launchd ดูแลให้ทำงานต่อได้';
+
+  @override
+  String getterDaemonStartFailed(String error) {
+    return 'ไม่สามารถเริ่มบริการเบื้องหลังของ getter: $error';
+  }
 }

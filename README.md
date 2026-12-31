@@ -62,6 +62,28 @@ Check updates for Android apps, Magisk modules and more!
 - Support Android 5.0 to 12L (Android 12L not tested).
 
 
+## 🖥️ Desktop and Web UI
+
+On Linux and Windows, the desktop app does not open the getter data directory itself. It connects to the per-device **getter daemon**, which owns the data and handles every client (the desktop app, the Web UI and the `getter` CLI). The desktop packages ship `getter-cli` next to the app so the daemon can be started.
+
+- **Automatically start getter** (Settings, on by default) is getter's own `daemon.auto_start` setting, stored in `etc/getter/daemon.conf` in the getter data directory. The same value can be read and changed with `getter config get daemon.auto_start` and `getter config set daemon.auto_start false`.
+- When automatic start is off and no daemon is running, the app shows **getter background service is not running** with a **Start once** button. You can also run `getter daemon` yourself, or keep it running with a service manager such as systemd or launchd. A daemon started this way stays in the foreground and stops on SIGTERM or Ctrl-C.
+- **Web UI port** (Settings, default 6262) is saved as `webui_port` in `etc/upgradeall/webui.conf` and used by the Web UI launcher.
+
+### Web UI packages
+
+Release builds include standalone Web UI packages: `UpgradeAll-webui-linux-x86_64.tar.xz`, `UpgradeAll-webui-linux-aarch64.tar.xz`, `UpgradeAll-webui-windows-x86_64.zip`, `UpgradeAll-webui-windows-arm64.zip`, `UpgradeAll-webui-macos-arm64.tar.xz`, `UpgradeAll-webui-macos-x86_64.tar.xz`, `UpgradeAll-webui-freebsd-x86_64.tar.xz` and `UpgradeAll-webui-freebsd-aarch64.tar.xz`. Each archive contains `upgradeall-webui`, `getter-cli` and the `web/` files.
+
+```sh
+tar -xJf UpgradeAll-webui-linux-x86_64.tar.xz   # Windows: unzip the .zip
+cd UpgradeAll-webui-linux-x86_64
+./upgradeall-webui
+```
+
+`upgradeall-webui` serves the Web UI on `http://127.0.0.1:6262` with a one-time token and opens it in your browser. It connects to the getter daemon, starting one with the bundled `getter-cli` when needed and allowed. The port is chosen in this order: `--port <port>`, the `UPA_WEBUI_PORT` environment variable, the saved `webui_port`, then 6262. Other options: `--web-dir <dir>`, `--data-dir <dir>`, `--no-open`, `--bind <ip>` and `--expose`.
+
+To build a package locally, run `tools/package-webui.sh <linux|windows|macos|freebsd> <x86_64|aarch64>`. macOS and FreeBSD can be cross-built on Linux with `cargo-zigbuild` and Zig.
+
 ## ❓ FAQ
 During use of the application, you may encounter some problems, and this document may help you to solve them: [FAQ](https://github.com/DUpdateSystem/UpgradeAll/wiki/FAQ).
 

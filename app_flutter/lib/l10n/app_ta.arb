@@ -1315,5 +1315,17 @@
   "syspkgScopeAll": "அனைத்தும்",
   "syspkgSearchAll": "கிடைக்கும் அனைத்து தொகுப்புகளையும் தேடு",
   "syspkgSearchAllPrompt": "கிடைக்கும் அனைத்து தொகுப்புகளையும் தேட ஒரு சொல்லை உள்ளிடவும்.",
-  "syspkgInstalledBadge": "நிறுவப்பட்டது"
+  "syspkgInstalledBadge": "நிறுவப்பட்டது",
+  "settingsGetterDaemon": "getter பின்னணி சேவை",
+  "getterDaemonAutoStart": "getter ஐ தானாகத் தொடங்கு",
+  "getterDaemonAutoStartBody": "getter பின்னணி சேவை இயங்காதபோது அதைத் தானாகத் தொடங்கும். இது getter இன் சொந்த daemon.auto_start அமைப்பு.",
+  "webuiPort": "Web UI போர்ட்",
+  "webuiPortBody": "UpgradeAll Web UI தொடக்கி பயன்படுத்தும் போர்ட். இயல்புநிலை: 6262.",
+  "webuiPortInvalid": "1 முதல் 65535 வரையிலான போர்ட்டை உள்ளிடவும்.",
+  "webuiPortUseDefault": "இயல்புநிலையைப் பயன்படுத்து",
+  "getterDaemonNotRunning": "getter பின்னணி சேவை இயங்கவில்லை",
+  "getterDaemonNotRunningBody": "தானியங்கு தொடக்கம் முடக்கப்பட்டுள்ளது, மேலும் எந்த getter daemon உம் இயங்கவில்லை.",
+  "getterDaemonStartOnce": "ஒருமுறை தொடங்கு",
+  "getterDaemonStartHint": "நீங்களே getter daemon ஐ இயக்கலாம், அல்லது systemd அல்லது launchd போன்ற சேவை மேலாளரிடம் அதை இயங்க விடலாம்.",
+  "getterDaemonStartFailed": "getter பின்னணி சேவையைத் தொடங்க முடியவில்லை: {error}"
 }

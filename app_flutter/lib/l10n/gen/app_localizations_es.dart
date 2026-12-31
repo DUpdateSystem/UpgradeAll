@@ -4858,4 +4858,47 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get syspkgInstalledBadge => 'Instalado';
+
+  @override
+  String get settingsGetterDaemon => 'Servicio en segundo plano de getter';
+
+  @override
+  String get getterDaemonAutoStart => 'Iniciar getter automáticamente';
+
+  @override
+  String get getterDaemonAutoStartBody =>
+      'Inicia automáticamente el servicio en segundo plano de getter cuando no está en ejecución. Es el propio ajuste daemon.auto_start de getter.';
+
+  @override
+  String get webuiPort => 'Puerto de la interfaz web';
+
+  @override
+  String get webuiPortBody =>
+      'Puerto que usa el lanzador de la interfaz web de UpgradeAll. Predeterminado: 6262.';
+
+  @override
+  String get webuiPortInvalid => 'Introduce un puerto entre 1 y 65535.';
+
+  @override
+  String get webuiPortUseDefault => 'Usar predeterminado';
+
+  @override
+  String get getterDaemonNotRunning =>
+      'El servicio en segundo plano de getter no está en ejecución';
+
+  @override
+  String get getterDaemonNotRunningBody =>
+      'El inicio automático está desactivado y no hay ningún daemon de getter en ejecución.';
+
+  @override
+  String get getterDaemonStartOnce => 'Iniciar una vez';
+
+  @override
+  String get getterDaemonStartHint =>
+      'También puedes ejecutar getter daemon tú mismo o dejar que un gestor de servicios como systemd o launchd lo mantenga en ejecución.';
+
+  @override
+  String getterDaemonStartFailed(String error) {
+    return 'No se pudo iniciar el servicio en segundo plano de getter: $error';
+  }
 }

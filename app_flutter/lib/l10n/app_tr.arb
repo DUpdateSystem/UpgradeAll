@@ -1315,5 +1315,17 @@
   "syspkgScopeAll": "Tüm paketler",
   "syspkgSearchAll": "Kullanılabilir tüm paketlerde ara",
   "syspkgSearchAllPrompt": "Kullanılabilir tüm paketlerde aramak için bir anahtar sözcük girin.",
-  "syspkgInstalledBadge": "Yüklü"
+  "syspkgInstalledBadge": "Yüklü",
+  "settingsGetterDaemon": "getter arka plan hizmeti",
+  "getterDaemonAutoStart": "getter'ı otomatik başlat",
+  "getterDaemonAutoStartBody": "getter arka plan hizmeti çalışmıyorsa otomatik olarak başlatır. Bu, getter'ın kendi daemon.auto_start ayarıdır.",
+  "webuiPort": "Web arayüzü bağlantı noktası",
+  "webuiPortBody": "UpgradeAll Web arayüzü başlatıcısının kullandığı bağlantı noktası. Varsayılan: 6262.",
+  "webuiPortInvalid": "1 ile 65535 arasında bir bağlantı noktası girin.",
+  "webuiPortUseDefault": "Varsayılanı kullan",
+  "getterDaemonNotRunning": "getter arka plan hizmeti çalışmıyor",
+  "getterDaemonNotRunningBody": "Otomatik başlatma kapalı ve çalışan bir getter daemon yok.",
+  "getterDaemonStartOnce": "Bir kez başlat",
+  "getterDaemonStartHint": "getter daemon'ı kendiniz de çalıştırabilir veya systemd ya da launchd gibi bir hizmet yöneticisinin çalışır tutmasını sağlayabilirsiniz.",
+  "getterDaemonStartFailed": "getter arka plan hizmeti başlatılamadı: {error}"
 }

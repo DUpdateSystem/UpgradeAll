@@ -1,8 +1,5 @@
 use super::*;
 use std::ffi::{c_char, CStr, CString};
-use upgradeall_platform_adapter::{
-    InstalledInventory, InstalledInventoryScanResult, InstalledInventoryScanStats,
-};
 
 /// # Safety
 /// Each non-null argument must point to a NUL-terminated UTF-8 string valid
@@ -56,65 +53,46 @@ fn invalid(method: &str, message: &str) -> String {
     }
 }
 
+/// Desktop UI calls are executed by the per-device getter daemon. This process
+/// never opens the data directory itself.
 fn dispatch(data_dir: &str, method: &str, args_json: &str) -> String {
-    let Ok(Value::Object(mut args)) = serde_json::from_str(args_json) else {
+    let Ok(Value::Object(args)) = serde_json::from_str(args_json) else {
         return invalid(method, "arguments must be a JSON object");
     };
     if args.contains_key("data_dir") {
         return invalid(method, "data_dir is host-owned");
     }
-    if method == "jsonRpc" {
-        return match args.get("request").and_then(Value::as_str) {
-            Some(request) => json_rpc_at(Path::new(data_dir), request),
-            None => invalid(method, "request must be a JSON-RPC string"),
-        };
-    }
-    if method == "applyGithubAutogen" {
-        let Some(Value::String(preview)) = args.remove("preview_json") else {
-            return invalid(method, "preview_json is required");
-        };
-        let Ok(preview) = serde_json::from_str(&preview) else {
-            return invalid(method, "invalid preview_json");
-        };
-        args.insert("preview".into(), preview);
-    }
-    args.insert("data_dir".into(), json!(data_dir));
-    let request = Value::Object(args).to_string();
-    let (command, result) = match method {
-        "startup" => (
-            "startup",
-            startup_operation_with_scanner(&request, |_| {
-                Ok(InstalledInventoryScanResult {
-                    inventory: InstalledInventory::new(vec![]),
-                    stats: InstalledInventoryScanStats {
-                        total_seen: 0,
-                        returned: 0,
-                        filtered_system: 0,
-                        filtered_self: 0,
-                    },
-                    diagnostics: vec![],
-                })
-            }),
-        ),
-        "readOperation" => ("read operation", read_operation(request)),
-        "runtimeOperation" => ("runtime operation", runtime_operation(request)),
-        "drainRuntimeNotifications" => {
-            ("runtime notifications drain", drain_runtime_notifications())
+    let dir = Path::new(data_dir);
+    getter_rpc::local_ipc::hold_session(dir, "native");
+    let request = json!({
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "core.bridge",
+        "params": {"method": method, "args": Value::Object(args)},
+    })
+    .to_string();
+    match getter_rpc::local_ipc::request_blocking(dir, &request, "native") {
+        Ok(response) => {
+            let parsed: Value = serde_json::from_str(&response).unwrap_or(Value::Null);
+            match parsed.get("result").and_then(Value::as_str) {
+                Some(envelope) => envelope.to_owned(),
+                None => daemon_unavailable(method, &response),
+            }
         }
-        "previewGithubAutogen" => ("autogen github preview", preview_github_autogen(&request)),
-        "applyGithubAutogen" => ("autogen github apply", apply_github_autogen(&request)),
-        _ => {
-            return error_envelope(
-                method,
-                "bridge.unavailable",
-                "Getter method unavailable on Linux",
-                None,
-            )
-        }
+        Err(error) => daemon_unavailable(method, &error),
+    }
+}
+
+fn daemon_unavailable(method: &str, detail: &str) -> String {
+    let code = if detail.contains("daemon.auto_start is false") {
+        "daemon.not_running"
+    } else {
+        "daemon.unavailable"
     };
-    match result {
-        Ok(data) => success_envelope(command, data),
-        Err(error) => operation_error_envelope(command, error),
+    if method == "jsonRpc" {
+        json_rpc_error_envelope(-32000, detail)
+    } else {
+        error_envelope(method, code, "getter daemon is not available", Some(detail.to_owned()))
     }
 }
 
@@ -178,7 +156,7 @@ pub(super) mod tests {
             response,
             json!({"ok":true,"command":"runtime operation","warnings":[],"data":{"tasks":[]}})
         );
-        assert!(GETTER_RUNTIME.get().is_some());
+        // The runtime lives in the getter daemon, not in this process.
     }
 
     #[test]

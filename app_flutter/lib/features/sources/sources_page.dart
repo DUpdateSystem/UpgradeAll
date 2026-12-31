@@ -29,6 +29,7 @@ import 'provider_detail_page.dart';
 import 'system_packages_page.dart';
 import '../../data/system_packages_rpc.dart';
 import 'provider_setup_section.dart';
+import '../../linux/getter_daemon_ui.dart';
 
 /// Pushes [page] and returns when it is popped.
 Future<void> pushSourcesPage(BuildContext context, Widget page) {
@@ -115,6 +116,9 @@ class _SourcesPageState extends State<SourcesPage> {
               return const StateView.loading();
             }
             if (snapshot.hasError) {
+              if (isGetterDaemonNotRunning(snapshot.error)) {
+                return const GetterDaemonNotRunningView();
+              }
               return StateView(
                 icon: Icons.cloud_off,
                 title: l10n.getterUnavailable,

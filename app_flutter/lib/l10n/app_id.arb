@@ -1315,5 +1315,17 @@
   "syspkgScopeAll": "Semua tersedia",
   "syspkgSearchAll": "Cari semua paket yang tersedia",
   "syspkgSearchAllPrompt": "Masukkan kata kunci untuk mencari semua paket yang tersedia.",
-  "syspkgInstalledBadge": "Terpasang"
+  "syspkgInstalledBadge": "Terpasang",
+  "settingsGetterDaemon": "Layanan latar belakang getter",
+  "getterDaemonAutoStart": "Mulai getter secara otomatis",
+  "getterDaemonAutoStartBody": "Memulai layanan latar belakang getter secara otomatis saat tidak berjalan. Ini adalah setelan daemon.auto_start milik getter sendiri.",
+  "webuiPort": "Port UI Web",
+  "webuiPortBody": "Port yang digunakan peluncur UI Web UpgradeAll. Default: 6262.",
+  "webuiPortInvalid": "Masukkan port dari 1 hingga 65535.",
+  "webuiPortUseDefault": "Gunakan default",
+  "getterDaemonNotRunning": "Layanan latar belakang getter tidak berjalan",
+  "getterDaemonNotRunningBody": "Mulai otomatis dimatikan, dan tidak ada daemon getter yang berjalan.",
+  "getterDaemonStartOnce": "Mulai sekali",
+  "getterDaemonStartHint": "Anda juga dapat menjalankan getter daemon sendiri, atau membiarkan pengelola layanan seperti systemd atau launchd tetap menjalankannya.",
+  "getterDaemonStartFailed": "Tidak dapat memulai layanan latar belakang getter: {error}"
 }

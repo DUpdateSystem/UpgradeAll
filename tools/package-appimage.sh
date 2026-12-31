@@ -35,7 +35,7 @@ esac
 bundle=$root/app_flutter/build/linux/$flutter_arch/release/bundle
 image=UpgradeAll-$arch.AppImage
 
-if [[ ! -x $bundle/upgradeall || ! -s $bundle/lib/libapi_proxy.so ||
+if [[ ! -x $bundle/upgradeall || ! -x $bundle/getter-cli || ! -s $bundle/lib/libapi_proxy.so ||
       ! -s $bundle/lib/libflutter_linux_gtk.so || ! -s $bundle/lib/libapp.so ||
       ! -s $bundle/data/icudtl.dat || ! -d $bundle/data/flutter_assets ]]; then
   echo "Missing or incomplete Flutter Linux release bundle: $bundle" >&2
