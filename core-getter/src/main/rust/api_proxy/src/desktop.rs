@@ -92,7 +92,12 @@ fn daemon_unavailable(method: &str, detail: &str) -> String {
     if method == "jsonRpc" {
         json_rpc_error_envelope(-32000, detail)
     } else {
-        error_envelope(method, code, "getter daemon is not available", Some(detail.to_owned()))
+        error_envelope(
+            method,
+            code,
+            "getter daemon is not available",
+            Some(detail.to_owned()),
+        )
     }
 }
 
@@ -100,7 +105,93 @@ fn daemon_unavailable(method: &str, detail: &str) -> String {
 pub(super) mod tests {
     use super::*;
 
+    // The Android release build runs these host tests without building the
+    // desktop CLI. Reuse this test executable as an isolated daemon process
+    // unless the caller explicitly supplies a getter core executable.
+    const TEST_DAEMON_DIR: &str = "UPA_TEST_DAEMON_DIR";
+
+    #[test]
+    #[ignore = "subprocess used by the desktop bridge tests"]
+    fn desktop_daemon_process() {
+        let Some(dir) = std::env::var_os(TEST_DAEMON_DIR) else {
+            return;
+        };
+        std::thread::spawn(|| {
+            let mut input = std::io::stdin().lock();
+            let _ = std::io::copy(&mut input, &mut std::io::sink());
+            std::process::exit(0);
+        });
+        let runtime = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(2)
+            .enable_all()
+            .build()
+            .unwrap();
+        runtime
+            .block_on(getter_rpc::local_ipc::run_core(
+                PathBuf::from(dir),
+                "native",
+                false,
+            ))
+            .expect("test getter daemon failed");
+    }
+
+    fn ensure_test_daemon(dir: &Path) {
+        static DAEMONS: OnceLock<Mutex<BTreeMap<PathBuf, std::process::Child>>> = OnceLock::new();
+        if !dir.is_absolute() {
+            return;
+        }
+        if std::env::var_os("GETTER_CORE_BIN")
+            .map(PathBuf::from)
+            .is_some_and(|path| path.is_file())
+        {
+            return;
+        }
+        let mut daemons = DAEMONS
+            .get_or_init(|| Mutex::new(BTreeMap::new()))
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        if daemons.contains_key(dir) {
+            return;
+        }
+        let child = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "desktop::tests::desktop_daemon_process",
+                "--ignored",
+                "--nocapture",
+            ])
+            .env(TEST_DAEMON_DIR, dir)
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::inherit())
+            .spawn()
+            .expect("start test getter daemon");
+        let child = daemons.entry(dir.to_path_buf()).or_insert(child);
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+        loop {
+            if runtime
+                .block_on(getter_rpc::local_ipc::connect(dir))
+                .is_ok()
+            {
+                break;
+            }
+            if let Some(status) = child.try_wait().unwrap() {
+                panic!("test getter daemon exited before startup: {status}");
+            }
+            assert!(
+                std::time::Instant::now() < deadline,
+                "timed out starting test getter daemon"
+            );
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+    }
+
     pub(crate) fn call(dir: &Path, method: &str, args: Value) -> Value {
+        ensure_test_daemon(dir);
         let dir = CString::new(dir.to_str().unwrap()).unwrap();
         let method = CString::new(method).unwrap();
         let args = CString::new(args.to_string()).unwrap();
