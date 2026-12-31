@@ -24,10 +24,20 @@ class UpgradeAllLogo extends StatelessWidget {
 
   final double size;
 
-  /// Clockwise rotation in turns (1.0 == 360 degrees).
+  /// Clockwise rotation of the refresh glyph in turns (1.0 == 360 degrees).
+  /// The background tiles and the check mark remain stationary.
   final double turns;
 
   final String? semanticLabel;
+
+  /// The stationary background tiles.
+  static const backgroundKey = ValueKey<String>('upgradeall_logo_background');
+
+  /// The refresh ring and arrow, which rotate when [turns] changes.
+  static const refreshGlyphKey = ValueKey<String>('upgradeall_logo_refresh');
+
+  /// The stationary center check mark.
+  static const checkKey = ValueKey<String>('upgradeall_logo_check');
 
   @override
   Widget build(BuildContext context) {
@@ -35,14 +45,42 @@ class UpgradeAllLogo extends StatelessWidget {
     final ring = theme.brightness == Brightness.dark
         ? theme.colorScheme.onSurface
         : const Color(0xFF000000);
-    Widget logo = CustomPaint(
-      size: Size.square(size),
-      painter: _UpgradeAllLogoPainter(ring: ring),
+    Widget logo = SizedBox.square(
+      dimension: size,
+      child: Stack(
+        fit: StackFit.expand,
+        clipBehavior: Clip.none,
+        children: <Widget>[
+          CustomPaint(
+            key: backgroundKey,
+            size: Size.square(size),
+            painter: _UpgradeAllLogoPainter(
+              ring: ring,
+              layer: _LogoLayer.background,
+            ),
+          ),
+          Transform.rotate(
+            key: refreshGlyphKey,
+            angle: (turns % 1.0) * 2 * math.pi,
+            child: CustomPaint(
+              size: Size.square(size),
+              painter: _UpgradeAllLogoPainter(
+                ring: ring,
+                layer: _LogoLayer.refresh,
+              ),
+            ),
+          ),
+          CustomPaint(
+            key: checkKey,
+            size: Size.square(size),
+            painter: _UpgradeAllLogoPainter(
+              ring: ring,
+              layer: _LogoLayer.check,
+            ),
+          ),
+        ],
+      ),
     );
-    if (turns % 1.0 != 0) {
-      logo = Transform.rotate(angle: turns * 2 * math.pi, child: logo);
-    }
-    logo = SizedBox.square(dimension: size, child: logo);
     if (semanticLabel != null) {
       logo = Semantics(label: semanticLabel, image: true, child: logo);
     }
@@ -50,10 +88,13 @@ class UpgradeAllLogo extends StatelessWidget {
   }
 }
 
+enum _LogoLayer { background, refresh, check }
+
 class _UpgradeAllLogoPainter extends CustomPainter {
-  const _UpgradeAllLogoPainter({required this.ring});
+  const _UpgradeAllLogoPainter({required this.ring, required this.layer});
 
   final Color ring;
+  final _LogoLayer layer;
 
   static const double _art = 200;
 
@@ -109,21 +150,25 @@ class _UpgradeAllLogoPainter extends CustomPainter {
       (size.height - _art * scale) / 2,
     );
     canvas.scale(scale);
-    final tilePaint = Paint()
-      ..color = const Color(0xFFE6E6E6).withValues(alpha: 0.35 * tileOpacity);
-    for (final tile in _tiles) {
-      canvas.drawRRect(tile, tilePaint);
+    switch (layer) {
+      case _LogoLayer.background:
+        final tilePaint = Paint()
+          ..color = const Color(0xFFE6E6E6).withValues(alpha: 0.35 * tileOpacity);
+        for (final tile in _tiles) {
+          canvas.drawRRect(tile, tilePaint);
+        }
+      case _LogoLayer.refresh:
+        canvas.drawPath(_ring, Paint()..color = ring);
+        canvas.drawPath(_ringHead, Paint()..color = kUpgradeAllLogoGreen);
+      case _LogoLayer.check:
+        canvas.drawPath(_check, Paint()..color = kUpgradeAllLogoGreen);
     }
-    canvas.drawPath(_ring, Paint()..color = ring);
-    final green = Paint()..color = kUpgradeAllLogoGreen;
-    canvas.drawPath(_ringHead, green);
-    canvas.drawPath(_check, green);
     canvas.restore();
   }
 
   @override
   bool shouldRepaint(_UpgradeAllLogoPainter oldDelegate) =>
-      oldDelegate.ring != ring;
+      oldDelegate.ring != ring || oldDelegate.layer != layer;
 }
 
 /// Minimal SVG path parser supporting the commands used by the official logo

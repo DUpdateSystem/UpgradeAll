@@ -454,6 +454,12 @@ void main() {
       await tester.scrollUntilVisible(
         find.byKey(AppKeys.appRow('android/org.fdroid.fdroid')),
         200,
+        scrollable: find
+            .descendant(
+              of: find.byKey(AppKeys.appsList),
+              matching: find.byType(Scrollable),
+            )
+            .first,
       );
       expect(
         find.byKey(AppKeys.appRow('android/org.fdroid.fdroid')),
