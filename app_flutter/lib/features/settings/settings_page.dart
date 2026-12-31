@@ -20,6 +20,7 @@ import 'data_backup_page.dart';
 import 'installation_settings_section.dart';
 import 'logs_page.dart';
 import 'node_id_dialog.dart';
+import 'peer_reconcile_dialog.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -132,7 +133,7 @@ class SettingsPage extends StatelessWidget {
               ),
               BackgroundSettingsSection(hostBridge: services.hostBridge),
               const DevicesSection(),
-              if (services.getter case final LocalGetterRpcClient local)
+              if (services.getter case final LocalGetterRpcClient local) ...[
                 ListTile(
                   key: AppKeys.pairingDefaults,
                   leading: narrow
@@ -145,6 +146,17 @@ class SettingsPage extends StatelessWidget {
                     builder: (_) => PairingPermissionsDialog(getter: local),
                   ),
                 ),
+                ListTile(
+                  key: AppKeys.peerReconcile,
+                  leading: narrow ? null : const Icon(Icons.timer_outlined),
+                  title: Text(l10n.peerReconcileTitle),
+                  subtitle: Text(l10n.peerReconcileHint),
+                  onTap: () => showDialog<void>(
+                    context: context,
+                    builder: (_) => PeerReconcileDialog(getter: local),
+                  ),
+                ),
+              ],
               InstallationSettingsSection(hostBridge: services.hostBridge),
               SectionHeader(l10n.settingsConfiguration),
               ListTile(

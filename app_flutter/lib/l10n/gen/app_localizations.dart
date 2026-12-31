@@ -1110,6 +1110,42 @@ abstract class AppLocalizations {
   /// **'Could not confirm the change. Reopen device permissions to check the current settings.'**
   String get devicePermissionsSaveError;
 
+  /// No description provided for @peerReconcileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory check interval'**
+  String get peerReconcileTitle;
+
+  /// No description provided for @peerReconcileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check subscribed inventories on connected devices. This setting does not start a connection.'**
+  String get peerReconcileHint;
+
+  /// No description provided for @peerReconcileSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Interval in seconds'**
+  String get peerReconcileSeconds;
+
+  /// No description provided for @peerReconcileOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 0 to turn off periodic checks. Checks on connection and change notifications stay enabled.'**
+  String get peerReconcileOff;
+
+  /// No description provided for @peerReconcileInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number from 0 to 4294967295.'**
+  String get peerReconcileInvalid;
+
+  /// No description provided for @peerReconcileError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm the interval. Reopen this setting to check the saved value.'**
+  String get peerReconcileError;
+
   /// No description provided for @pairingDefaults.
   ///
   /// In en, this message translates to:

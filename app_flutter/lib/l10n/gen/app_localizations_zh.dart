@@ -572,6 +572,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get devicePermissionsSaveError => '无法确认更改是否生效。请重新打开设备权限，核对当前设置。';
 
   @override
+  String get peerReconcileTitle => '清单对账间隔';
+
+  @override
+  String get peerReconcileHint => '定时核对已连接设备的订阅清单。此设置不会主动连接设备。';
+
+  @override
+  String get peerReconcileSeconds => '间隔（秒）';
+
+  @override
+  String get peerReconcileOff => '输入 0 关闭定时对账。设备上线或收到变更提示时仍会核对清单。';
+
+  @override
+  String get peerReconcileInvalid => '请输入 0 到 4294967295 之间的整数。';
+
+  @override
+  String get peerReconcileError => '无法确认对账间隔。请重新打开此设置，核对已保存的值。';
+
+  @override
   String get pairingDefaults => '默认配对权限';
 
   @override

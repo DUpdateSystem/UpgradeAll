@@ -807,6 +807,182 @@ void main() {
       return rpc;
     }
 
+    final interval = find.byKey(AppKeys.peerReconcile);
+    final seconds = find.byKey(AppKeys.peerReconcileSeconds);
+    final saveInterval = find.byKey(AppKeys.peerReconcileSave);
+    const readInterval = {'action': 'peer_reconcile'};
+
+    testWidgets('edit the local inventory interval or disable it with zero', (
+      tester,
+    ) async {
+      final rpc = await settings(tester, [
+        {'seconds': 0},
+        {'seconds': 120},
+        {'seconds': 120},
+        {'seconds': 120},
+        {'seconds': 0},
+      ]);
+      expect(rpc.calls.single, {'action': 'peer_list'});
+      await tapAndSettle(tester, interval);
+      expect(tester.widget<TextField>(seconds).controller!.text, '0');
+      // A pending tap must not save the previous frame's value after the text changes.
+      final pending = tester.widget<FilledButton>(saveInterval).onPressed!;
+      await tester.enterText(seconds, '-1');
+      pending();
+      expect(rpc.calls.last, readInterval);
+      for (final invalid in ['', '-1', '1.5', '0x10', '4294967296']) {
+        await tester.enterText(seconds, invalid);
+        await tester.pump();
+        expect(tester.widget<FilledButton>(saveInterval).onPressed, isNull);
+      }
+      await tester.enterText(seconds, '120');
+      await tester.pump();
+      final save = tester.widget<FilledButton>(saveInterval).onPressed!;
+      save();
+      save();
+      await tester.pumpAndSettle();
+      expect(seconds, findsNothing);
+      await tapAndSettle(tester, interval);
+      expect(tester.widget<TextField>(seconds).controller!.text, '120');
+      await tester.enterText(seconds, '60');
+      await tapAndSettle(tester, find.text('Cancel'));
+      await tapAndSettle(tester, interval);
+      await tester.enterText(seconds, '0');
+      await tester.pump();
+      await tapAndSettle(tester, saveInterval);
+      expect(seconds, findsNothing);
+      expect(rpc.calls, [
+        {'action': 'peer_list'},
+        readInterval,
+        {'action': 'set_peer_reconcile', 'seconds': 120},
+        readInterval,
+        readInterval,
+        {'action': 'set_peer_reconcile', 'seconds': 0},
+      ]);
+    });
+
+    testWidgets(
+      'interval input keeps focus when the keyboard shrinks the dialog',
+      (tester) async {
+        final rpc = await settings(tester, [
+          {'seconds': 0},
+          {'seconds': 120},
+        ]);
+        await tapAndSettle(tester, interval);
+        tester.view.physicalSize = const Size(360, 600);
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsOneWidget);
+        await tester.showKeyboard(seconds);
+        tester.testTextInput.enterText('12');
+        await tester.pump();
+        tester.view.viewInsets = const FakeViewPadding(bottom: 250);
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(
+          tester
+              .widget<EditableText>(find.byType(EditableText))
+              .focusNode
+              .hasFocus,
+          isTrue,
+        );
+        expect(tester.widget<TextField>(seconds).controller!.text, '12');
+        tester.testTextInput.enterText('120');
+        await tester.pump();
+        await tester.ensureVisible(saveInterval);
+        await tester.pumpAndSettle();
+        await tapAndSettle(tester, saveInterval);
+        expect(rpc.calls.last, {
+          'action': 'set_peer_reconcile',
+          'seconds': 120,
+        });
+        expect(find.byKey(AppKeys.settingsRoute), findsOneWidget);
+      },
+    );
+
+    testWidgets('only the first interval action in a frame takes effect', (
+      tester,
+    ) async {
+      final rpc = await settings(tester, [
+        {'seconds': 0},
+        {'seconds': 120},
+        {'seconds': 120},
+      ]);
+      for (final saveFirst in [true, false]) {
+        await tapAndSettle(tester, interval);
+        await tester.enterText(seconds, saveFirst ? '120' : '0');
+        await tester.pump();
+        final save = tester.widget<FilledButton>(saveInterval).onPressed!;
+        final cancel = tester
+            .widget<TextButton>(find.widgetWithText(TextButton, 'Cancel'))
+            .onPressed!;
+        if (saveFirst) {
+          save();
+          cancel();
+        } else {
+          cancel();
+          save();
+        }
+        await tester.pumpAndSettle();
+        expect(seconds, findsNothing);
+        expect(find.byKey(AppKeys.settingsRoute), findsOneWidget);
+      }
+      expect(rpc.calls, [
+        {'action': 'peer_list'},
+        readInterval,
+        {'action': 'set_peer_reconcile', 'seconds': 120},
+        readInterval,
+      ]);
+    });
+
+    testWidgets('a failed or malformed interval is not a saved setting', (
+      tester,
+    ) async {
+      const error = GetterRpcException(code: -32603, message: 'storage');
+      final badReads = [
+        error,
+        {'seconds': -1},
+        {'seconds': '10'},
+        {'seconds': 4294967296},
+      ];
+      final badWrites = [
+        error,
+        {'seconds': 0},
+        {'seconds': 120.0},
+      ];
+      final rpc = await settings(tester, [
+        ...badReads,
+        for (final reply in badWrites) ...[
+          {'seconds': 4294967295},
+          reply,
+        ],
+      ]);
+      for (var i = 0; i < badReads.length + badWrites.length; i++) {
+        await tapAndSettle(tester, interval);
+        expect(rpc.calls.last, readInterval);
+        if (i >= badReads.length) {
+          expect(
+            tester.widget<TextField>(seconds).controller!.text,
+            '4294967295',
+          );
+          await tester.enterText(seconds, '120');
+          await tester.pump();
+          tester.view.physicalSize = const Size(480, 480);
+          await tester.pumpAndSettle();
+          await tapAndSettle(tester, saveInterval);
+          expect(rpc.calls.last, {
+            'action': 'set_peer_reconcile',
+            'seconds': 120,
+          });
+        }
+        expect(find.textContaining('Reopen').hitTestable(), findsOneWidget);
+        expect(saveInterval, findsNothing);
+        await tapAndSettle(tester, find.text('Cancel'));
+        tester.view.physicalSize = const Size(480, 2800);
+        await tester.pumpAndSettle();
+      }
+      expect(rpc.calls, hasLength(1 + badReads.length + 2 * badWrites.length));
+    });
+
     final subscription = find.byKey(AppKeys.deviceSubscription(_backupId));
     final unsubscribed = {
       'peer_id': _backupId,

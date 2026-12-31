@@ -595,6 +595,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not confirm the change. Reopen device permissions to check the current settings.';
 
   @override
+  String get peerReconcileTitle => 'Inventory check interval';
+
+  @override
+  String get peerReconcileHint =>
+      'Check subscribed inventories on connected devices. This setting does not start a connection.';
+
+  @override
+  String get peerReconcileSeconds => 'Interval in seconds';
+
+  @override
+  String get peerReconcileOff =>
+      'Enter 0 to turn off periodic checks. Checks on connection and change notifications stay enabled.';
+
+  @override
+  String get peerReconcileInvalid =>
+      'Enter a whole number from 0 to 4294967295.';
+
+  @override
+  String get peerReconcileError =>
+      'Could not confirm the interval. Reopen this setting to check the saved value.';
+
+  @override
   String get pairingDefaults => 'Default pairing permissions';
 
   @override
