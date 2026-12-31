@@ -1368,6 +1368,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get discoverSearchHint => 'Шукати додатки з ваших джерел';
 
   @override
+  String get discoverCategoryCurated => 'Добірка';
+
+  @override
   String get discoverCategoryCoolapk => 'CoolApk';
 
   @override

@@ -1358,6 +1358,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Rechercher des applications à partir de vos sources';
 
   @override
+  String get discoverCategoryCurated => 'Sélection';
+
+  @override
   String get discoverCategoryCoolapk => 'CoolApk';
 
   @override

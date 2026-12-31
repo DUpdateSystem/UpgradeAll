@@ -1371,6 +1371,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get discoverSearchHint => 'Искать приложения из ваших источников';
 
   @override
+  String get discoverCategoryCurated => 'Подборка';
+
+  @override
   String get discoverCategoryCoolapk => 'CoolApk';
 
   @override

@@ -1348,6 +1348,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get discoverSearchHint => 'Apps aus Ihren Quellen suchen';
 
   @override
+  String get discoverCategoryCurated => 'Empfohlen';
+
+  @override
   String get discoverCategoryCoolapk => 'CoolApk';
 
   @override

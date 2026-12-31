@@ -2384,6 +2384,12 @@ abstract class AppLocalizations {
   /// **'Search apps from your sources'**
   String get discoverSearchHint;
 
+  /// No description provided for @discoverCategoryCurated.
+  ///
+  /// In en, this message translates to:
+  /// **'Curated'**
+  String get discoverCategoryCurated;
+
   /// No description provided for @discoverCategoryCoolapk.
   ///
   /// In en, this message translates to:
