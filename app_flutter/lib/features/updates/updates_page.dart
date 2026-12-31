@@ -32,6 +32,7 @@ import '../../shared/window_size.dart';
 import '../onboarding/fresh_install_setup_page.dart';
 import '../discover/discover_page.dart';
 import '../onboarding/migration_page.dart';
+import '../dependencies/unused_dependencies_section.dart';
 import '../package_detail/package_detail_page.dart';
 import '../sources/permission_grant_sheet.dart';
 import 'update_selection.dart';
@@ -669,6 +670,10 @@ class _UpdatesPageState extends State<UpdatesPage> {
                                   segments,
                                   eligibility,
                                   tasksStore,
+                                ),
+                                UnusedDependenciesSection(
+                                  onChanged: () =>
+                                      ShellScope.read(context).reloadSnapshot(),
                                 ),
                                 ..._section(
                                   l10n.needsPermissions,

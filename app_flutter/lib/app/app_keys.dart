@@ -217,6 +217,35 @@ class AppKeys {
   static const shellNavigation = ValueKey<String>('shell.navigation');
   static const openUpdates = ValueKey<String>('action.open_updates');
   static const openAddPackage = ValueKey<String>('action.open_add_package');
+
+  // --- Dependencies & autoremove ---
+  static const unusedDependenciesSection = ValueKey<String>(
+    'section.unused_dependencies',
+  );
+  static const unusedDependenciesUninstallAll = ValueKey<String>(
+    'action.unused_dependencies_uninstall_all',
+  );
+  static const uninstallAllConfirmDialog = ValueKey<String>(
+    'dialog.uninstall_all_confirm',
+  );
+  static const confirmUninstallAll = ValueKey<String>(
+    'action.confirm_uninstall_all',
+  );
+  static ValueKey<String> unusedDependencyRow(String packageId) =>
+      ValueKey<String>('unused_dependency.row.$packageId');
+  static ValueKey<String> keepUnusedDependency(String packageId) =>
+      ValueKey<String>('action.keep_unused_dependency.$packageId');
+  static ValueKey<String> uninstallUnusedDependency(String packageId) =>
+      ValueKey<String>('action.uninstall_unused_dependency.$packageId');
+  static const detailDependenciesSection = ValueKey<String>(
+    'section.detail_dependencies',
+  );
+  static const detailAutoInstalledBanner = ValueKey<String>(
+    'banner.detail_auto_installed',
+  );
+  static const detailKeepAsManual = ValueKey<String>(
+    'action.detail_keep_as_manual',
+  );
   static const addPackageRoute = ValueKey<String>('route.add_package');
   static const addPackageInput = ValueKey<String>('input.add_package');
   static const addPackageDetected = ValueKey<String>(

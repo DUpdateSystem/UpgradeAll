@@ -26,6 +26,7 @@ import '../../shared/permission_required.dart';
 import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
+import '../dependencies/package_dependencies_section.dart';
 import 'tracking_options.dart';
 
 /// Full-screen package detail (compact / medium windows).
@@ -1016,6 +1017,14 @@ class _InsightSections extends StatelessWidget {
                       ),
                     ),
               ],
+            ),
+            PackageDependenciesSection(
+              app: app,
+              onWorldChanged: () {
+                try {
+                  ShellScope.read(context).reloadSnapshot();
+                } catch (_) {}
+              },
             ),
             if (data.releases.isNotEmpty) ...<Widget>[
               SectionHeader(l10n.detailVersions),

@@ -1115,5 +1115,22 @@
   "unsavedChangesBody": "要在離開前儲存你的變更嗎？",
   "unsavedChangesSaveAndLeave": "儲存並離開",
   "unsavedChangesDiscardAndLeave": "不儲存離開",
-  "unsavedChangesKeepEditing": "繼續編輯"
+  "unsavedChangesKeepEditing": "繼續編輯",
+  "sectionUnusedDependencies": "閒置相依套件",
+  "unusedDependenciesCount": "閒置相依套件 ({count})",
+  "unusedDependencySubtitle": "已無其他應用程式相依",
+  "uninstallAll": "一鍵解除安裝",
+  "uninstallAction": "解除安裝",
+  "keepDependencyAction": "保留",
+  "uninstallAllConfirmTitle": "確認一鍵解除安裝閒置相依套件？",
+  "uninstallAllConfirmBody": "將解除安裝 {count} 個已無其他應用程式相依的閒置相依套件。",
+  "uninstallDependencyDone": "已解除安裝 {name}",
+  "uninstallAllDone": "已解除安裝 {count} 個閒置相依套件",
+  "keepDependencyDone": "已保留 {name} 為手動安裝",
+  "detailDependencies": "相依項目",
+  "detailRequiredBy": "被以下應用程式相依",
+  "autoInstalledDependencyBadge": "作為相依項目自動安裝",
+  "keepAsManualAction": "保留為手動安裝",
+  "dependencyMissing": "未安裝",
+  "dependencyConflictTitle": "版本相依衝突"
 }

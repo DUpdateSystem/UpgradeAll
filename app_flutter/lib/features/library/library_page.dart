@@ -34,6 +34,7 @@ import '../../shared/window_size.dart';
 import '../../web/web_update_checks.dart';
 import '../onboarding/fresh_install_setup_page.dart';
 import '../onboarding/migration_page.dart';
+import '../dependencies/unused_dependencies_section.dart';
 import '../package_detail/package_detail_page.dart';
 import '../sources/permission_grant_sheet.dart';
 import '../tasks/inline_tasks_section.dart';
@@ -850,6 +851,12 @@ class _LibraryPageState extends State<LibraryPage> {
               onTap: _openFreshInstallSetup,
               tone: StatusTone.tertiary,
             ),
+          ),
+
+        // Unused dependencies
+        if (!isFiltering)
+          UnusedDependenciesSection(
+            onChanged: () => ShellScope.read(context).reloadSnapshot(),
           ),
 
         // Needs attention (permission required / check errors)
