@@ -2826,6 +2826,41 @@ return package_version {
     }
 
     #[test]
+    fn native_subscription_edits_only_local_interest_without_an_address() {
+        use getter::operations::local_settings::{grants::PeerSession, local_node_id};
+        use serde_json::json;
+        let temp = tempfile::tempdir().unwrap();
+        let dir = temp.path();
+        let id = "6b7f65f1-d448-44dc-9d14-648efc275752";
+        let call = |params: Value| {
+            let input = json!({"jsonrpc":"2.0","id":1,"method":"local.settings","params":params});
+            serde_json::from_str::<Value>(&json_rpc(dir.to_str().unwrap(), &input.to_string()))
+                .unwrap()
+        };
+        let read = || call(json!({"action":"peer_subscription", "peer_id":id}));
+        assert_eq!(read()["error"]["code"], -32602);
+        let peer = PeerSession::from_transport(
+            dir,
+            &local_node_id(dir).unwrap().to_string(),
+            [1; 32],
+            id,
+            [2; 32],
+        )
+        .unwrap();
+        peer.commit_confirmed(vec![]).unwrap();
+        let grant = peer.granted_permissions().unwrap();
+        for enabled in [true, false] {
+            let current = read()["result"].take();
+            assert_eq!(current["inventory"], !enabled);
+            let result = call(json!({"action":"set_peer_subscription", "peer_id":id,
+                "base_hash":current["base_hash"], "inventory":enabled}));
+            assert_eq!(result["result"]["inventory"], enabled);
+            assert_eq!(result["result"], read()["result"]);
+            assert_eq!(peer.granted_permissions().unwrap(), grant);
+        }
+    }
+
+    #[test]
     fn native_peer_reconcile_interval_shares_the_local_profile() {
         use getter::operations::local_settings::{execute, Request};
         let temp = tempfile::tempdir().unwrap();

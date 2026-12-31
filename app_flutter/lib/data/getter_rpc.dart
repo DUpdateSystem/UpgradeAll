@@ -38,6 +38,27 @@ abstract interface class LocalGetterRpcClient implements GetterRpcClient {}
 
 final _fingerprint = RegExp(r'^[0-9a-f]{64}$');
 
+class PeerSubscription {
+  PeerSubscription.fromJson(String expectedPeer, Map<String, Object?> data)
+    : peerId = data['peer_id'] as String,
+      peerFingerprint = data['peer_fingerprint'] as String,
+      baseHash = data['base_hash'] as String,
+      inventory = data['inventory'] as bool {
+    if (peerId != expectedPeer ||
+        !_uuid.hasMatch(peerId) ||
+        !_fingerprint.hasMatch(peerFingerprint) ||
+        baseHash.isEmpty) {
+      throw const FormatException('Invalid inventory subscription');
+    }
+  }
+
+  static final _uuid = RegExp(r'^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$');
+  final String peerId;
+  final String peerFingerprint;
+  final String baseHash;
+  final bool inventory;
+}
+
 /// The local grant for an existing pairing, not a live connection or a preset.
 class PeerGrant {
   PeerGrant.fromJson(String expectedPeer, Map<String, Object?> data)

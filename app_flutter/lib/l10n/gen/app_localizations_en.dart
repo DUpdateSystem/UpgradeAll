@@ -561,6 +561,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addDevice => 'Add device';
 
   @override
+  String get deviceSubscription => 'Inventory subscription';
+
+  @override
+  String get deviceSubscriptionHint =>
+      'Subscribe on this device to request the paired device’s inventory. The other device must allow access separately. Unsubscribing keeps any copy already here.';
+
+  @override
+  String get deviceSubscribed => 'Subscribed';
+
+  @override
+  String get deviceNotSubscribed => 'Not subscribed';
+
+  @override
+  String get deviceSubscribe => 'Subscribe';
+
+  @override
+  String get deviceUnsubscribe => 'Unsubscribe';
+
+  @override
+  String get deviceSubscriptionError =>
+      'Could not confirm the subscription status. Reopen the subscription to check it.';
+
+  @override
   String get devicePermissions => 'Device permissions';
 
   @override

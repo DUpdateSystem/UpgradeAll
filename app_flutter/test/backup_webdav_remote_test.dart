@@ -807,6 +807,126 @@ void main() {
       return rpc;
     }
 
+    final subscription = find.byKey(AppKeys.deviceSubscription(_backupId));
+    final unsubscribed = {
+      'peer_id': _backupId,
+      'peer_fingerprint': fingerprint,
+      'base_hash': 'first',
+      'inventory': false,
+    };
+    final subscribed = {
+      ...unsubscribed,
+      'base_hash': 'second',
+      'inventory': true,
+    };
+    const readSubscription = {
+      'action': 'peer_subscription',
+      'peer_id': _backupId,
+    };
+
+    testWidgets('only a paired device can subscribe, even without an address', (
+      tester,
+    ) async {
+      final rpc = await settings(tester, [
+        unsubscribed,
+        subscribed,
+        subscribed,
+        subscribed,
+        {...unsubscribed, 'base_hash': 'third'},
+      ]);
+      expect(find.text('Inventory subscription'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(AppKeys.deviceRow('paired-$_backupId')),
+          matching: subscription,
+        ),
+        findsOneWidget,
+      );
+      expect(rpc.calls.single, {'action': 'peer_list'});
+      await tapAndSettle(tester, subscription);
+      expect(find.text('Not subscribed'), findsOneWidget);
+      expect(find.text(fingerprint), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text(_backupId),
+        ),
+        findsOneWidget,
+      );
+      final confirm = tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Subscribe'))
+          .onPressed!;
+      confirm();
+      confirm();
+      await tester.pumpAndSettle();
+      await tapAndSettle(tester, subscription);
+      expect(find.text('Subscribed'), findsOneWidget);
+      await tapAndSettle(tester, find.text('Cancel'));
+      await tapAndSettle(tester, subscription);
+      await tapAndSettle(tester, find.text('Unsubscribe'));
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(rpc.calls, [
+        {'action': 'peer_list'},
+        readSubscription,
+        {
+          'action': 'set_peer_subscription',
+          'peer_id': _backupId,
+          'base_hash': 'first',
+          'inventory': true,
+        },
+        readSubscription,
+        readSubscription,
+        {
+          'action': 'set_peer_subscription',
+          'peer_id': _backupId,
+          'base_hash': 'second',
+          'inventory': false,
+        },
+      ]);
+    });
+
+    testWidgets(
+      'invalid reads and stale or unconfirmed subscriptions require reopening',
+      (tester) async {
+        final badReads = [
+          {...unsubscribed, 'peer_id': _localId},
+          {...unsubscribed, 'peer_fingerprint': 'zz' * 32},
+          {...unsubscribed, 'base_hash': ''},
+          {...unsubscribed, 'inventory': 'false'},
+        ];
+        final badWrites = [
+          const GetterRpcException(code: -32602, message: 'stale'),
+          {...subscribed, 'peer_id': _localId},
+          {...subscribed, 'peer_fingerprint': 'ab' * 32},
+          {...subscribed, 'inventory': false},
+          {...subscribed, 'base_hash': 'first'},
+        ];
+        final rpc = await settings(tester, [
+          ...badReads,
+          for (final reply in badWrites) ...[unsubscribed, reply],
+        ]);
+        for (var i = 0; i < badReads.length + badWrites.length; i++) {
+          await tapAndSettle(tester, subscription);
+          expect(rpc.calls.last, readSubscription);
+          if (i >= badReads.length) {
+            tester.view.physicalSize = const Size(480, 480);
+            await tester.pumpAndSettle();
+            await tapAndSettle(tester, find.text('Subscribe'));
+            expect(rpc.calls.last['action'], 'set_peer_subscription');
+          }
+          expect(find.textContaining('Reopen').hitTestable(), findsOneWidget);
+          expect(find.text('Subscribe'), findsNothing);
+          await tapAndSettle(tester, find.text('Cancel'));
+          tester.view.physicalSize = const Size(480, 2800);
+          await tester.pumpAndSettle();
+        }
+        expect(
+          rpc.calls,
+          hasLength(1 + badReads.length + 2 * badWrites.length),
+        );
+      },
+    );
+
     testWidgets('revoke all access without an address or a change to presets', (
       tester,
     ) async {

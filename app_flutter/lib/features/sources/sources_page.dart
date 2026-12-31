@@ -9,6 +9,7 @@ import '../../data/source_permission_grants.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/device_segments.dart';
+import '../../shared/inventory_subscription.dart';
 import '../../shared/package_display.dart';
 import '../../shared/pairing_permissions.dart';
 import '../../shared/widgets.dart';
@@ -552,7 +553,7 @@ class DevicesSection extends StatelessWidget {
                             if ((device.id, registry.local.getter) case (
                               final String id,
                               final LocalGetterRpcClient getter,
-                            ))
+                            )) ...[
                               TextButton(
                                 key: AppKeys.devicePermissions(id),
                                 onPressed: registry.busy
@@ -567,6 +568,21 @@ class DevicesSection extends StatelessWidget {
                                       ),
                                 child: Text(l10n.devicePermissions),
                               ),
+                              TextButton(
+                                key: AppKeys.deviceSubscription(id),
+                                onPressed: registry.busy
+                                    ? null
+                                    : () => showDialog<void>(
+                                        context: context,
+                                        builder: (_) =>
+                                            InventorySubscriptionDialog(
+                                              getter: getter,
+                                              peerId: id,
+                                            ),
+                                      ),
+                                child: Text(l10n.deviceSubscription),
+                              ),
+                            ],
                             for (final seed in device.addresses) ...[
                               if (seed.name != device.name &&
                                   seed.name != seed.address)

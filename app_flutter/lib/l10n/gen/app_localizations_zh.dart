@@ -541,6 +541,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get addDevice => '添加设备';
 
   @override
+  String get deviceSubscription => '清单订阅';
+
+  @override
+  String get deviceSubscriptionHint =>
+      '在本机订阅对方的清单。对方仍需单独授权，本机才能读取清单。退订后保留本机已有的副本。';
+
+  @override
+  String get deviceSubscribed => '已订阅';
+
+  @override
+  String get deviceNotSubscribed => '未订阅';
+
+  @override
+  String get deviceSubscribe => '订阅';
+
+  @override
+  String get deviceUnsubscribe => '退订';
+
+  @override
+  String get deviceSubscriptionError => '无法确认订阅状态。请重新打开清单订阅，核对当前设置。';
+
+  @override
   String get devicePermissions => '设备权限';
 
   @override

@@ -1050,6 +1050,48 @@ abstract class AppLocalizations {
   /// **'Add device'**
   String get addDevice;
 
+  /// No description provided for @deviceSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory subscription'**
+  String get deviceSubscription;
+
+  /// No description provided for @deviceSubscriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe on this device to request the paired device’s inventory. The other device must allow access separately. Unsubscribing keeps any copy already here.'**
+  String get deviceSubscriptionHint;
+
+  /// No description provided for @deviceSubscribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribed'**
+  String get deviceSubscribed;
+
+  /// No description provided for @deviceNotSubscribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not subscribed'**
+  String get deviceNotSubscribed;
+
+  /// No description provided for @deviceSubscribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe'**
+  String get deviceSubscribe;
+
+  /// No description provided for @deviceUnsubscribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsubscribe'**
+  String get deviceUnsubscribe;
+
+  /// No description provided for @deviceSubscriptionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm the subscription status. Reopen the subscription to check it.'**
+  String get deviceSubscriptionError;
+
   /// No description provided for @devicePermissions.
   ///
   /// In en, this message translates to:
