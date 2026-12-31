@@ -2704,6 +2704,8 @@ mod tests {
                     object_id: "lua:generic/example".to_owned(),
                     dependency_digest: "sha256:test".to_owned(),
                 },
+                expected_sha256: None,
+                checksum_url: None,
             },
         );
         let action_id = action["action_id"].as_str().expect("action id");
@@ -2761,6 +2763,8 @@ mod tests {
                     object_id: "lua:generic/example".to_owned(),
                     dependency_digest: "sha256:test".to_owned(),
                 },
+                expected_sha256: None,
+                checksum_url: None,
             },
         );
         let action_id = action["action_id"].as_str().expect("action id");
@@ -2822,6 +2826,8 @@ mod tests {
                     object_id: "lua:android/org.fdroid.fdroid".to_owned(),
                     dependency_digest: "sha256:test".to_owned(),
                 },
+                expected_sha256: None,
+                checksum_url: None,
             },
         );
         let action_id = action["action_id"].as_str().expect("action id");

@@ -4413,4 +4413,102 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get telegramUnsavedDiscardAndExit => 'Ignorer et quitter';
+
+  @override
+  String get remoteHostsTitle => 'Hôtes distants';
+
+  @override
+  String get remoteHostsSubtitle =>
+      'Lancer des vérifications de mise à jour, les dépendances, les téléchargements et les installations sur d\'autres machines via SSH';
+
+  @override
+  String get remoteHostAdd => 'Ajouter un hôte distant';
+
+  @override
+  String get remoteHostEdit => 'Modifier l\'hôte distant';
+
+  @override
+  String get remoteHostDelete => 'Supprimer l\'hôte distant';
+
+  @override
+  String get remoteHostsEmpty => 'Aucun hôte distant pour le moment';
+
+  @override
+  String get remoteHostLabel => 'Nom';
+
+  @override
+  String get remoteHostAddress => 'Hôte';
+
+  @override
+  String get remoteHostPort => 'Port';
+
+  @override
+  String get remoteHostUser => 'Nom d\'utilisateur';
+
+  @override
+  String get remoteHostCredential => 'Clé SSH';
+
+  @override
+  String get remoteHostCredentialDefault => 'Clés SSH et agent par défaut';
+
+  @override
+  String get remoteShellCommand => 'Commande shell distante personnalisée';
+
+  @override
+  String get remoteShellCommandHint =>
+      'Facultatif. Toute commande qui exécute quelque chose sur l\'hôte distant, par exemple : tailscale ssh user@host';
+
+  @override
+  String get remoteHostCacheDir => 'Dossier de cache distant';
+
+  @override
+  String get remoteHostCacheDirHint =>
+      'Facultatif. Laissez vide pour utiliser le dossier de cache du système distant';
+
+  @override
+  String get remoteHostDataDir => 'Dossier de données getter distant';
+
+  @override
+  String get remoteOperation => 'Opération';
+
+  @override
+  String get remoteOpCheck => 'Vérifier les mises à jour';
+
+  @override
+  String get remoteOpDeps => 'Afficher les dépendances';
+
+  @override
+  String get remoteOpDepclean => 'Nettoyer les dépendances inutilisées';
+
+  @override
+  String get remoteOpDownload => 'Télécharger';
+
+  @override
+  String get remoteOpInstall => 'Installer ou mettre à jour';
+
+  @override
+  String get remotePackageId => 'ID du paquet';
+
+  @override
+  String get remoteCustomArgs => 'Arguments getter personnalisés';
+
+  @override
+  String get remoteCustomArgsHint =>
+      'Facultatif. Remplace l\'opération, par exemple : app check category/package';
+
+  @override
+  String get remoteEphemeral =>
+      'Supprimer ensuite le getter temporaire de l\'hôte distant';
+
+  @override
+  String get remoteRun => 'Exécuter sur l\'hôte distant';
+
+  @override
+  String get remoteResult => 'Résultat';
+
+  @override
+  String get remoteSave => 'Enregistrer';
+
+  @override
+  String get remoteCancel => 'Annuler';
 }

@@ -4433,4 +4433,102 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get telegramUnsavedDiscardAndExit => 'Discard and exit';
+
+  @override
+  String get remoteHostsTitle => 'Віддалені хости';
+
+  @override
+  String get remoteHostsSubtitle =>
+      'Перевірка оновлень, залежності, завантаження та встановлення на інших машинах через SSH';
+
+  @override
+  String get remoteHostAdd => 'Додати віддалений хост';
+
+  @override
+  String get remoteHostEdit => 'Змінити віддалений хост';
+
+  @override
+  String get remoteHostDelete => 'Видалити віддалений хост';
+
+  @override
+  String get remoteHostsEmpty => 'Віддалених хостів ще немає';
+
+  @override
+  String get remoteHostLabel => 'Назва';
+
+  @override
+  String get remoteHostAddress => 'Хост';
+
+  @override
+  String get remoteHostPort => 'Порт';
+
+  @override
+  String get remoteHostUser => 'Ім\'я користувача';
+
+  @override
+  String get remoteHostCredential => 'Ключ SSH';
+
+  @override
+  String get remoteHostCredentialDefault => 'Типові ключі SSH та агент';
+
+  @override
+  String get remoteShellCommand => 'Власна команда віддаленої оболонки';
+
+  @override
+  String get remoteShellCommandHint =>
+      'Необов\'язково. Будь-яка команда, що виконує щось на віддаленому хості, наприклад: tailscale ssh user@host';
+
+  @override
+  String get remoteHostCacheDir => 'Віддалений каталог кешу';
+
+  @override
+  String get remoteHostCacheDirHint =>
+      'Необов\'язково. Залиште порожнім, щоб використати каталог кешу віддаленої системи';
+
+  @override
+  String get remoteHostDataDir => 'Віддалений каталог даних getter';
+
+  @override
+  String get remoteOperation => 'Операція';
+
+  @override
+  String get remoteOpCheck => 'Перевірити оновлення';
+
+  @override
+  String get remoteOpDeps => 'Показати залежності';
+
+  @override
+  String get remoteOpDepclean => 'Прибрати невикористовувані залежності';
+
+  @override
+  String get remoteOpDownload => 'Завантажити';
+
+  @override
+  String get remoteOpInstall => 'Встановити або оновити';
+
+  @override
+  String get remotePackageId => 'ID пакета';
+
+  @override
+  String get remoteCustomArgs => 'Власні аргументи getter';
+
+  @override
+  String get remoteCustomArgsHint =>
+      'Необов\'язково. Замінює операцію, наприклад: app check category/package';
+
+  @override
+  String get remoteEphemeral =>
+      'Після виконання видалити тимчасовий getter з віддаленого хоста';
+
+  @override
+  String get remoteRun => 'Виконати на віддаленому хості';
+
+  @override
+  String get remoteResult => 'Результат';
+
+  @override
+  String get remoteSave => 'Зберегти';
+
+  @override
+  String get remoteCancel => 'Скасувати';
 }

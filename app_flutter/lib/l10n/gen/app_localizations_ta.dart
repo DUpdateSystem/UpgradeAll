@@ -4401,4 +4401,103 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get telegramUnsavedDiscardAndExit => 'Discard and exit';
+
+  @override
+  String get remoteHostsTitle => 'தொலை ஹோஸ்ட்கள்';
+
+  @override
+  String get remoteHostsSubtitle =>
+      'SSH வழியாக மற்ற கணினிகளில் புதுப்பிப்புச் சரிபார்ப்பு, சார்புகள், பதிவிறக்கம், நிறுவல் கட்டளைகளை இயக்கு';
+
+  @override
+  String get remoteHostAdd => 'தொலை ஹோஸ்ட்டைச் சேர்';
+
+  @override
+  String get remoteHostEdit => 'தொலை ஹோஸ்ட்டைத் திருத்து';
+
+  @override
+  String get remoteHostDelete => 'தொலை ஹோஸ்ட்டை நீக்கு';
+
+  @override
+  String get remoteHostsEmpty => 'இன்னும் தொலை ஹோஸ்ட்கள் இல்லை';
+
+  @override
+  String get remoteHostLabel => 'பெயர்';
+
+  @override
+  String get remoteHostAddress => 'ஹோஸ்ட்';
+
+  @override
+  String get remoteHostPort => 'போர்ட்';
+
+  @override
+  String get remoteHostUser => 'பயனர்பெயர்';
+
+  @override
+  String get remoteHostCredential => 'SSH திறவுகோல்';
+
+  @override
+  String get remoteHostCredentialDefault =>
+      'இயல்புநிலை SSH திறவுகோல்களும் முகவரும்';
+
+  @override
+  String get remoteShellCommand => 'தனிப்பயன் தொலை ஷெல் கட்டளை';
+
+  @override
+  String get remoteShellCommandHint =>
+      'விருப்பத்தேர்வு. தொலை ஹோஸ்ட்டில் ஏதேனும் இயக்கும் எந்தக் கட்டளையும், எடுத்துக்காட்டு: tailscale ssh user@host';
+
+  @override
+  String get remoteHostCacheDir => 'தொலை தற்காலிக சேமிப்பு அடைவு';
+
+  @override
+  String get remoteHostCacheDirHint =>
+      'விருப்பத்தேர்வு. தொலை கணினியின் தற்காலிக சேமிப்பு அடைவைப் பயன்படுத்த காலியாக விடு';
+
+  @override
+  String get remoteHostDataDir => 'தொலை getter தரவு அடைவு';
+
+  @override
+  String get remoteOperation => 'செயல்';
+
+  @override
+  String get remoteOpCheck => 'புதுப்பிப்புகளைச் சரிபார்';
+
+  @override
+  String get remoteOpDeps => 'சார்புகளைக் காட்டு';
+
+  @override
+  String get remoteOpDepclean => 'பயன்படுத்தாத சார்புகளை நீக்கு';
+
+  @override
+  String get remoteOpDownload => 'பதிவிறக்கு';
+
+  @override
+  String get remoteOpInstall => 'நிறுவு அல்லது மேம்படுத்து';
+
+  @override
+  String get remotePackageId => 'தொகுப்பு ID';
+
+  @override
+  String get remoteCustomArgs => 'தனிப்பயன் getter அளபுருக்கள்';
+
+  @override
+  String get remoteCustomArgsHint =>
+      'விருப்பத்தேர்வு. தேர்ந்தெடுத்த செயலுக்குப் பதிலாகப் பயன்படும், எடுத்துக்காட்டு: app check category/package';
+
+  @override
+  String get remoteEphemeral =>
+      'முடிந்ததும் தொலை ஹோஸ்ட்டிலிருந்து தற்காலிக getter-ஐ நீக்கு';
+
+  @override
+  String get remoteRun => 'தொலை ஹோஸ்ட்டில் இயக்கு';
+
+  @override
+  String get remoteResult => 'முடிவு';
+
+  @override
+  String get remoteSave => 'சேமி';
+
+  @override
+  String get remoteCancel => 'ரத்து';
 }

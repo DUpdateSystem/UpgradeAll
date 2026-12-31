@@ -7189,6 +7189,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Discard and exit'**
   String get telegramUnsavedDiscardAndExit;
+
+  /// No description provided for @remoteHostsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote hosts'**
+  String get remoteHostsTitle;
+
+  /// No description provided for @remoteHostsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Run update checks, dependency, download and install commands on other machines over SSH'**
+  String get remoteHostsSubtitle;
+
+  /// No description provided for @remoteHostAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add remote host'**
+  String get remoteHostAdd;
+
+  /// No description provided for @remoteHostEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit remote host'**
+  String get remoteHostEdit;
+
+  /// No description provided for @remoteHostDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete remote host'**
+  String get remoteHostDelete;
+
+  /// No description provided for @remoteHostsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No remote hosts yet'**
+  String get remoteHostsEmpty;
+
+  /// No description provided for @remoteHostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get remoteHostLabel;
+
+  /// No description provided for @remoteHostAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Host'**
+  String get remoteHostAddress;
+
+  /// No description provided for @remoteHostPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Port'**
+  String get remoteHostPort;
+
+  /// No description provided for @remoteHostUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get remoteHostUser;
+
+  /// No description provided for @remoteHostCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH key'**
+  String get remoteHostCredential;
+
+  /// No description provided for @remoteHostCredentialDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default SSH keys and agent'**
+  String get remoteHostCredentialDefault;
+
+  /// No description provided for @remoteShellCommand.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom remote shell command'**
+  String get remoteShellCommand;
+
+  /// No description provided for @remoteShellCommandHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Any command that runs something on the remote host, for example: tailscale ssh user@host'**
+  String get remoteShellCommandHint;
+
+  /// No description provided for @remoteHostCacheDir.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote cache directory'**
+  String get remoteHostCacheDir;
+
+  /// No description provided for @remoteHostCacheDirHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Leave empty to use the remote system\'s cache directory'**
+  String get remoteHostCacheDirHint;
+
+  /// No description provided for @remoteHostDataDir.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote getter data directory'**
+  String get remoteHostDataDir;
+
+  /// No description provided for @remoteOperation.
+  ///
+  /// In en, this message translates to:
+  /// **'Operation'**
+  String get remoteOperation;
+
+  /// No description provided for @remoteOpCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check updates'**
+  String get remoteOpCheck;
+
+  /// No description provided for @remoteOpDeps.
+  ///
+  /// In en, this message translates to:
+  /// **'Show dependencies'**
+  String get remoteOpDeps;
+
+  /// No description provided for @remoteOpDepclean.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean unused dependencies'**
+  String get remoteOpDepclean;
+
+  /// No description provided for @remoteOpDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get remoteOpDownload;
+
+  /// No description provided for @remoteOpInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install or upgrade'**
+  String get remoteOpInstall;
+
+  /// No description provided for @remotePackageId.
+  ///
+  /// In en, this message translates to:
+  /// **'Package ID'**
+  String get remotePackageId;
+
+  /// No description provided for @remoteCustomArgs.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom getter arguments'**
+  String get remoteCustomArgs;
+
+  /// No description provided for @remoteCustomArgsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Overrides the operation, for example: app check category/package'**
+  String get remoteCustomArgsHint;
+
+  /// No description provided for @remoteEphemeral.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the temporary getter from the remote host afterwards'**
+  String get remoteEphemeral;
+
+  /// No description provided for @remoteRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run on remote host'**
+  String get remoteRun;
+
+  /// No description provided for @remoteResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get remoteResult;
+
+  /// No description provided for @remoteSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get remoteSave;
+
+  /// No description provided for @remoteCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get remoteCancel;
 }
 
 class _AppLocalizationsDelegate
