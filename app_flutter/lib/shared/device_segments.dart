@@ -19,6 +19,7 @@ import '../data/remote_getter_rpc.dart';
 import '../data/proposed_getter_api.dart';
 import '../getter_adapter.dart';
 import 'package_platform.dart';
+import '../data/system_packages_rpc.dart';
 
 const String kLocalDeviceId = 'local';
 
@@ -204,9 +205,25 @@ class SegmentContext {
       packageDevice[app.id] ??
       devices.firstWhere((d) => d.local, orElse: () => devices.first).id;
 
-  List<String> platformsOf(AppSummary app) => app.platforms.isNotEmpty
-      ? app.platforms
-      : [platformTagOf(app.id, explicit: facts[app.id]?.platform)];
+  List<String> platformsOf(AppSummary app) {
+    if (app.platforms.isNotEmpty) return app.platforms;
+    final explicit = facts[app.id]?.platform;
+    if (explicit != null && explicit.isNotEmpty) {
+      return [platformTagOf(app.id, explicit: explicit)];
+    }
+    final parts = app.id.toLowerCase().split('/');
+    final direct = parts.length >= 2
+        ? SystemPackageManager.tryParse(parts.first)
+        : null;
+    final nested =
+        parts.length >= 3 &&
+            (parts.first == 'linux' || parts.first == 'freebsd')
+        ? SystemPackageManager.tryParse(parts[1])
+        : null;
+    final manager = direct ?? nested;
+    if (manager != null) return manager.platforms;
+    return [platformTagOf(app.id)];
+  }
 
   DeviceSummary device(String id) => devices.firstWhere(
     (d) => d.id == id,

@@ -4405,6 +4405,98 @@ class AppLocalizationsDe extends AppLocalizations {
   String get discoverAllPlatforms => 'Alle Plattformen';
 
   @override
+  String get syspkgTitle => 'System-Paketverwaltungen';
+
+  @override
+  String get syspkgDescription =>
+      'Liest installierte Software direkt aus lokalen Paketdatenbanken und sucht ohne Administratorrechte nach Updates.';
+
+  @override
+  String get syspkgAllPlatforms => 'Alle Plattformen';
+
+  @override
+  String get syspkgDetected => 'Erkannt';
+
+  @override
+  String get syspkgNotDetected => 'Nicht erkannt';
+
+  @override
+  String get syspkgCheckUpdates => 'Nach Updates suchen';
+
+  @override
+  String get syspkgSearch => 'Installierte Pakete suchen';
+
+  @override
+  String get syspkgUpdatesOnly => 'Nur Updates';
+
+  @override
+  String get syspkgNoManagers =>
+      'Auf diesem Gerät wurde keine Paketverwaltung erkannt.';
+
+  @override
+  String get syspkgEmpty => 'Keine passenden Pakete.';
+
+  @override
+  String get syspkgInstall => 'Installieren';
+
+  @override
+  String get syspkgUpgrade => 'Aktualisieren';
+
+  @override
+  String get syspkgPackageName => 'Paketname';
+
+  @override
+  String get syspkgScopeUser => 'Aktueller Benutzer';
+
+  @override
+  String get syspkgScopeSystem => 'Systemweit';
+
+  @override
+  String get syspkgPermissionNotice =>
+      'Der Vorgang startet ohne Administratorrechte. Wird der Zugriff verweigert, fordert das System eine Berechtigung an.';
+
+  @override
+  String syspkgInstallPackage(String package) {
+    return '$package installieren';
+  }
+
+  @override
+  String syspkgUpgradePackage(String package) {
+    return '$package aktualisieren';
+  }
+
+  @override
+  String syspkgSuccess(String package) {
+    return 'Vorgang für $package abgeschlossen.';
+  }
+
+  @override
+  String syspkgSuccessElevated(String package, String method) {
+    return 'Vorgang für $package mit Berechtigung über $method abgeschlossen.';
+  }
+
+  @override
+  String syspkgFailed(String package) {
+    return 'Vorgang für $package fehlgeschlagen.';
+  }
+
+  @override
+  String syspkgVersionUpdate(String current, String latest) {
+    return '$current → $latest';
+  }
+
+  @override
+  String syspkgInstalledVersion(String current) {
+    return 'Installiert: $current';
+  }
+
+  @override
+  String get syspkgFreeBsdPorts => 'FreeBSD-Ports';
+
+  @override
+  String get platformFreeBsd => 'FreeBSD';
+
+  @override
   String get diagDownloadIntegrityFailed =>
       'Die heruntergeladene Datei hat die Integritätsprüfung nicht bestanden und wurde verworfen. Bitte erneut herunterladen.';
 }

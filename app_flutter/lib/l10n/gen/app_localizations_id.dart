@@ -4382,6 +4382,98 @@ class AppLocalizationsId extends AppLocalizations {
   String get discoverAllPlatforms => 'Semua platform';
 
   @override
+  String get syspkgTitle => 'Pengelola paket sistem';
+
+  @override
+  String get syspkgDescription =>
+      'Membaca perangkat lunak terinstal langsung dari basis data paket lokal dan memeriksa pembaruan tanpa hak administrator.';
+
+  @override
+  String get syspkgAllPlatforms => 'Semua platform';
+
+  @override
+  String get syspkgDetected => 'Terdeteksi';
+
+  @override
+  String get syspkgNotDetected => 'Tidak terdeteksi';
+
+  @override
+  String get syspkgCheckUpdates => 'Periksa pembaruan';
+
+  @override
+  String get syspkgSearch => 'Cari paket terinstal';
+
+  @override
+  String get syspkgUpdatesOnly => 'Hanya pembaruan';
+
+  @override
+  String get syspkgNoManagers =>
+      'Tidak ada pengelola paket yang terdeteksi di perangkat ini.';
+
+  @override
+  String get syspkgEmpty => 'Tidak ada paket yang cocok.';
+
+  @override
+  String get syspkgInstall => 'Instal';
+
+  @override
+  String get syspkgUpgrade => 'Perbarui';
+
+  @override
+  String get syspkgPackageName => 'Nama paket';
+
+  @override
+  String get syspkgScopeUser => 'Pengguna saat ini';
+
+  @override
+  String get syspkgScopeSystem => 'Seluruh sistem';
+
+  @override
+  String get syspkgPermissionNotice =>
+      'Operasi dimulai tanpa hak administrator. Jika izin ditolak, sistem akan meminta otorisasi.';
+
+  @override
+  String syspkgInstallPackage(String package) {
+    return 'Instal $package';
+  }
+
+  @override
+  String syspkgUpgradePackage(String package) {
+    return 'Perbarui $package';
+  }
+
+  @override
+  String syspkgSuccess(String package) {
+    return 'Operasi untuk $package selesai.';
+  }
+
+  @override
+  String syspkgSuccessElevated(String package, String method) {
+    return 'Operasi untuk $package selesai dengan otorisasi melalui $method.';
+  }
+
+  @override
+  String syspkgFailed(String package) {
+    return 'Operasi untuk $package gagal.';
+  }
+
+  @override
+  String syspkgVersionUpdate(String current, String latest) {
+    return '$current → $latest';
+  }
+
+  @override
+  String syspkgInstalledVersion(String current) {
+    return 'Terinstal: $current';
+  }
+
+  @override
+  String get syspkgFreeBsdPorts => 'Ports FreeBSD';
+
+  @override
+  String get platformFreeBsd => 'FreeBSD';
+
+  @override
   String get diagDownloadIntegrityFailed =>
       'File yang diunduh gagal verifikasi integritas dan telah dihapus. Silakan coba unduh lagi.';
 }

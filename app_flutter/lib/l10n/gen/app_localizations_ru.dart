@@ -4463,6 +4463,98 @@ class AppLocalizationsRu extends AppLocalizations {
   String get discoverAllPlatforms => 'Все платформы';
 
   @override
+  String get syspkgTitle => 'Системные менеджеры пакетов';
+
+  @override
+  String get syspkgDescription =>
+      'Считывает установленное ПО напрямую из локальных баз пакетов и проверяет обновления без прав администратора.';
+
+  @override
+  String get syspkgAllPlatforms => 'Все платформы';
+
+  @override
+  String get syspkgDetected => 'Обнаружен';
+
+  @override
+  String get syspkgNotDetected => 'Не обнаружен';
+
+  @override
+  String get syspkgCheckUpdates => 'Проверить обновления';
+
+  @override
+  String get syspkgSearch => 'Поиск установленных пакетов';
+
+  @override
+  String get syspkgUpdatesOnly => 'Только обновления';
+
+  @override
+  String get syspkgNoManagers =>
+      'На этом устройстве не обнаружены менеджеры пакетов.';
+
+  @override
+  String get syspkgEmpty => 'Нет подходящих пакетов.';
+
+  @override
+  String get syspkgInstall => 'Установить';
+
+  @override
+  String get syspkgUpgrade => 'Обновить';
+
+  @override
+  String get syspkgPackageName => 'Имя пакета';
+
+  @override
+  String get syspkgScopeUser => 'Текущий пользователь';
+
+  @override
+  String get syspkgScopeSystem => 'Вся система';
+
+  @override
+  String get syspkgPermissionNotice =>
+      'Операция начинается без прав администратора. Если доступ запрещён, система запросит авторизацию.';
+
+  @override
+  String syspkgInstallPackage(String package) {
+    return 'Установить $package';
+  }
+
+  @override
+  String syspkgUpgradePackage(String package) {
+    return 'Обновить $package';
+  }
+
+  @override
+  String syspkgSuccess(String package) {
+    return 'Операция для $package завершена.';
+  }
+
+  @override
+  String syspkgSuccessElevated(String package, String method) {
+    return 'Операция для $package завершена с авторизацией через $method.';
+  }
+
+  @override
+  String syspkgFailed(String package) {
+    return 'Не удалось выполнить операцию для $package.';
+  }
+
+  @override
+  String syspkgVersionUpdate(String current, String latest) {
+    return '$current → $latest';
+  }
+
+  @override
+  String syspkgInstalledVersion(String current) {
+    return 'Установлено: $current';
+  }
+
+  @override
+  String get syspkgFreeBsdPorts => 'Порты FreeBSD';
+
+  @override
+  String get platformFreeBsd => 'FreeBSD';
+
+  @override
   String get diagDownloadIntegrityFailed =>
       'Загруженный файл не прошёл проверку целостности и был удалён. Повторите загрузку.';
 }

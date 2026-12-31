@@ -4369,6 +4369,97 @@ class AppLocalizationsTr extends AppLocalizations {
   String get discoverAllPlatforms => 'Tüm platformlar';
 
   @override
+  String get syspkgTitle => 'Sistem paket yöneticileri';
+
+  @override
+  String get syspkgDescription =>
+      'Yüklü yazılımları doğrudan yerel paket veritabanlarından okur ve yönetici ayrıcalıkları olmadan güncellemeleri denetler.';
+
+  @override
+  String get syspkgAllPlatforms => 'Tüm platformlar';
+
+  @override
+  String get syspkgDetected => 'Algılandı';
+
+  @override
+  String get syspkgNotDetected => 'Algılanmadı';
+
+  @override
+  String get syspkgCheckUpdates => 'Güncellemeleri denetle';
+
+  @override
+  String get syspkgSearch => 'Yüklü paketlerde ara';
+
+  @override
+  String get syspkgUpdatesOnly => 'Yalnızca güncellemeler';
+
+  @override
+  String get syspkgNoManagers => 'Bu cihazda paket yöneticisi algılanmadı.';
+
+  @override
+  String get syspkgEmpty => 'Eşleşen paket yok.';
+
+  @override
+  String get syspkgInstall => 'Yükle';
+
+  @override
+  String get syspkgUpgrade => 'Yükselt';
+
+  @override
+  String get syspkgPackageName => 'Paket adı';
+
+  @override
+  String get syspkgScopeUser => 'Geçerli kullanıcı';
+
+  @override
+  String get syspkgScopeSystem => 'Sistem geneli';
+
+  @override
+  String get syspkgPermissionNotice =>
+      'İşlem yönetici ayrıcalıkları olmadan başlar. İzin reddedilirse sistem yetkilendirme ister.';
+
+  @override
+  String syspkgInstallPackage(String package) {
+    return '$package paketini yükle';
+  }
+
+  @override
+  String syspkgUpgradePackage(String package) {
+    return '$package paketini yükselt';
+  }
+
+  @override
+  String syspkgSuccess(String package) {
+    return '$package için işlem tamamlandı.';
+  }
+
+  @override
+  String syspkgSuccessElevated(String package, String method) {
+    return '$package için işlem $method yetkilendirmesiyle tamamlandı.';
+  }
+
+  @override
+  String syspkgFailed(String package) {
+    return '$package için işlem başarısız oldu.';
+  }
+
+  @override
+  String syspkgVersionUpdate(String current, String latest) {
+    return '$current → $latest';
+  }
+
+  @override
+  String syspkgInstalledVersion(String current) {
+    return 'Yüklü: $current';
+  }
+
+  @override
+  String get syspkgFreeBsdPorts => 'FreeBSD Ports';
+
+  @override
+  String get platformFreeBsd => 'FreeBSD';
+
+  @override
   String get diagDownloadIntegrityFailed =>
       'İndirilen dosya bütünlük doğrulamasından geçemedi ve silindi. Lütfen indirmeyi yeniden deneyin.';
 }

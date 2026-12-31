@@ -4421,6 +4421,98 @@ class AppLocalizationsTa extends AppLocalizations {
   String get discoverAllPlatforms => 'அனைத்து தளங்களும்';
 
   @override
+  String get syspkgTitle => 'கணினி தொகுப்பு மேலாளர்கள்';
+
+  @override
+  String get syspkgDescription =>
+      'நிறுவப்பட்ட மென்பொருளை உள்ளூர் தொகுப்பு தரவுத்தளங்களிலிருந்து நேரடியாகப் படித்து, நிர்வாகி அனுமதியின்றி புதுப்பிப்புகளைச் சரிபார்க்கிறது.';
+
+  @override
+  String get syspkgAllPlatforms => 'அனைத்து இயங்குதளங்களும்';
+
+  @override
+  String get syspkgDetected => 'கண்டறியப்பட்டது';
+
+  @override
+  String get syspkgNotDetected => 'கண்டறியப்படவில்லை';
+
+  @override
+  String get syspkgCheckUpdates => 'புதுப்பிப்புகளைச் சரிபார்';
+
+  @override
+  String get syspkgSearch => 'நிறுவப்பட்ட தொகுப்புகளைத் தேடு';
+
+  @override
+  String get syspkgUpdatesOnly => 'புதுப்பிப்புகள் மட்டும்';
+
+  @override
+  String get syspkgNoManagers =>
+      'இந்தச் சாதனத்தில் தொகுப்பு மேலாளர்கள் எதுவும் கண்டறியப்படவில்லை.';
+
+  @override
+  String get syspkgEmpty => 'பொருந்தும் தொகுப்புகள் இல்லை.';
+
+  @override
+  String get syspkgInstall => 'நிறுவு';
+
+  @override
+  String get syspkgUpgrade => 'மேம்படுத்து';
+
+  @override
+  String get syspkgPackageName => 'தொகுப்பின் பெயர்';
+
+  @override
+  String get syspkgScopeUser => 'தற்போதைய பயனர்';
+
+  @override
+  String get syspkgScopeSystem => 'கணினி முழுவதும்';
+
+  @override
+  String get syspkgPermissionNotice =>
+      'நிர்வாகி அனுமதியின்றி செயல்பாடு தொடங்கும். அனுமதி மறுக்கப்பட்டால், கணினி அனுமதியைக் கேட்கும்.';
+
+  @override
+  String syspkgInstallPackage(String package) {
+    return '$package நிறுவு';
+  }
+
+  @override
+  String syspkgUpgradePackage(String package) {
+    return '$package மேம்படுத்து';
+  }
+
+  @override
+  String syspkgSuccess(String package) {
+    return '$package செயல்பாடு முடிந்தது.';
+  }
+
+  @override
+  String syspkgSuccessElevated(String package, String method) {
+    return '$method மூலம் அனுமதி பெற்று $package செயல்பாடு முடிந்தது.';
+  }
+
+  @override
+  String syspkgFailed(String package) {
+    return '$package செயல்பாடு தோல்வியடைந்தது.';
+  }
+
+  @override
+  String syspkgVersionUpdate(String current, String latest) {
+    return '$current → $latest';
+  }
+
+  @override
+  String syspkgInstalledVersion(String current) {
+    return 'நிறுவப்பட்டது: $current';
+  }
+
+  @override
+  String get syspkgFreeBsdPorts => 'FreeBSD போர்ட்கள்';
+
+  @override
+  String get platformFreeBsd => 'FreeBSD';
+
+  @override
   String get diagDownloadIntegrityFailed =>
       'பதிவிறக்கப்பட்ட கோப்பு ஒருமைப்பாட்டுச் சரிபார்ப்பில் தோல்வியடைந்து நீக்கப்பட்டது. மீண்டும் பதிவிறக்கவும்.';
 }
