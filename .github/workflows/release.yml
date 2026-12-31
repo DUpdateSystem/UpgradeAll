@@ -388,6 +388,16 @@ jobs:
           if (-not $iscc) {
             choco install -y innosetup --no-progress
           }
+      - name: Build getter bridge (api_proxy.dll) with visible Cargo output
+        shell: pwsh
+        env:
+          UPA_RUST_TARGET: ${{ matrix.rust_target }}
+        run: |
+          $arch = if ('${{ matrix.rust_target }}' -like 'aarch64-*') { 'arm64' } else { 'x64' }
+          $env:VSCMD_ARG_TGT_ARCH = $arch
+          cargo build --locked --release --target '${{ matrix.rust_target }}' --manifest-path core-getter/src/main/rust/api_proxy/Cargo.toml --target-dir "app_flutter/build/windows/$(if ('${{ matrix.arch }}' -eq 'arm64') { 'arm64' } else { 'x64' })/cargo"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem -Recurse -Filter api_proxy.dll app_flutter/build/windows | Select-Object FullName, Length | Format-List Name, Length
       - name: Build Windows release bundle
         working-directory: app_flutter
         env:

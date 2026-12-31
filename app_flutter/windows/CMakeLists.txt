@@ -63,8 +63,17 @@ elseif(CMAKE_GENERATOR_PLATFORM MATCHES "ARM64|arm64" OR CMAKE_SYSTEM_PROCESSOR 
 else()
   set(PROXY_RUST_TARGET "x86_64-pc-windows-msvc")
 endif()
+# LuaJIT's msvcbuild.bat only selects the ARM64 VM when VSCMD_ARG_TGT_ARCH is
+# "arm64". Plain shells and CMake builds do not run vcvars, so set it from the
+# Rust target instead of inheriting whatever the parent process had.
+if(PROXY_RUST_TARGET MATCHES "^aarch64-")
+  set(PROXY_VSCMD_ARCH arm64)
+else()
+  set(PROXY_VSCMD_ARCH x64)
+endif()
 add_custom_target(getter_bridge
-  COMMAND "${CARGO}" build --locked --target "${PROXY_RUST_TARGET}" --target-dir "${PROXY_TARGET}" $<$<NOT:$<CONFIG:Debug>>:--release>
+  COMMAND "${CMAKE_COMMAND}" -E env "VSCMD_ARG_TGT_ARCH=${PROXY_VSCMD_ARCH}"
+    "${CARGO}" build --locked --target "${PROXY_RUST_TARGET}" --target-dir "${PROXY_TARGET}" $<$<NOT:$<CONFIG:Debug>>:--release>
   WORKING_DIRECTORY "${PROXY_DIR}"
   VERBATIM)
 add_dependencies(${BINARY_NAME} getter_bridge)
