@@ -908,6 +908,15 @@
   "autogenSupportedSources": "Add from",
   "autogenGithubSource": "GitHub project",
   "autogenGitlabSource": "GitLab project",
+  "autogenCodebergSource": "Codeberg project",
+  "autogenGiteaSource": "Gitea / Forgejo project",
+  "autogenGitSource": "Git repository (Tags / .zip)",
+  "autogenGitSourceBody": "Track remote Git tags and download a .zip source archive",
+  "autogenGiteaHost": "Gitea / Forgejo host",
+  "autogenGitRemoteUrl": "Git remote URL",
+  "autogenGitRemoteUrlHelp": "Supports https://, http://, git://, ssh://, and git@host:owner/repo.git",
+  "autogenGitSourceIdOptional": "Source ID for SSH key binding (optional)",
+  "autogenGitIsolatedSshKeys": "Use isolated SSH keys only for this source",
   "autogenForgeSourceBody": "Track an Android app published in {forge} releases",
   "@autogenForgeSourceBody": {
     "placeholders": {

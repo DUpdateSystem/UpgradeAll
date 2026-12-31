@@ -1435,6 +1435,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autogenGitlabSource => 'GitLab 项目';
 
   @override
+  String get autogenCodebergSource => 'Codeberg 项目';
+
+  @override
+  String get autogenGiteaSource => 'Gitea / Forgejo 项目';
+
+  @override
+  String get autogenGitSource => '任意 Git 仓库（Tag / .zip）';
+
+  @override
+  String get autogenGitSourceBody => '追踪远端 Git Tag 并打包下载 .zip 源码压缩包';
+
+  @override
+  String get autogenGiteaHost => 'Gitea / Forgejo 主机域名';
+
+  @override
+  String get autogenGitRemoteUrl => 'Git 仓库地址';
+
+  @override
+  String get autogenGitRemoteUrlHelp =>
+      '支持 https://、http://、git://、ssh:// 与 git@host:owner/repo.git';
+
+  @override
+  String get autogenGitSourceIdOptional => '用于 SSH 密钥绑定的源 ID（可选）';
+
+  @override
+  String get autogenGitIsolatedSshKeys => '仅使用绑定到此源的隔离 SSH 密钥';
+
+  @override
   String autogenForgeSourceBody(String forge) {
     return '追踪在 $forge 发布的 Android 应用';
   }
@@ -5406,6 +5434,34 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get autogenGitlabSource => 'GitLab 專案';
+
+  @override
+  String get autogenCodebergSource => 'Codeberg 專案';
+
+  @override
+  String get autogenGiteaSource => 'Gitea / Forgejo 專案';
+
+  @override
+  String get autogenGitSource => '任意 Git 倉庫（Tag / .zip）';
+
+  @override
+  String get autogenGitSourceBody => '追蹤遠端 Git Tag 並下載 .zip 原始碼壓縮檔';
+
+  @override
+  String get autogenGiteaHost => 'Gitea / Forgejo 主機網域';
+
+  @override
+  String get autogenGitRemoteUrl => 'Git 倉庫位址';
+
+  @override
+  String get autogenGitRemoteUrlHelp =>
+      '支援 https://、http://、git://、ssh:// 與 git@host:owner/repo.git';
+
+  @override
+  String get autogenGitSourceIdOptional => '用於綁定 SSH 金鑰的來源 ID（可選）';
+
+  @override
+  String get autogenGitIsolatedSshKeys => '此來源僅使用綁定的隔離 SSH 金鑰';
 
   @override
   String autogenForgeSourceBody(String forge) {
