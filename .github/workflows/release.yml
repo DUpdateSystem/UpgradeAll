@@ -196,6 +196,7 @@ jobs:
           check_release_apk "$RELEASE_APK_ARM64" arm64-v8a
           check_release_apk "$RELEASE_APK_ARMV7" armeabi-v7a
           check_release_apk "$RELEASE_APK_X86_64" x86_64
+          python3 tools/verify_android_release_tls.py "$RELEASE_APK" "$RELEASE_APK_ARM64" "$RELEASE_APK_ARMV7" "$RELEASE_APK_X86_64"
           python3 tools/verify_apk_native_packaging.py "$DEBUG_APK" "$RELEASE_APK" "$RELEASE_APK_ARM64" "$RELEASE_APK_ARMV7" "$RELEASE_APK_X86_64"
           for apk in "$RELEASE_APK" "$RELEASE_APK_ARM64" "$RELEASE_APK_ARMV7" "$RELEASE_APK_X86_64"; do
             apksigner verify --print-certs "$apk" | sed "s|^|$(basename "$apk"): |"

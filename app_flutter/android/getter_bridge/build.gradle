@@ -58,7 +58,8 @@ androidRust {
 
     module("api_proxy") { moduleConfig ->
         moduleConfig.path = file("../../../core-getter/src/main/rust/api_proxy")
-        moduleConfig.targets = ["x86_64", "arm", "arm64"]
+        moduleConfig.targets = findProperty("upaIntegrationTestX86") == "true"
+                ? ["x86_64"] : ["x86_64", "arm", "arm64"]
 
         moduleConfig.buildType("debug") {
             it.profile = "dev"
