@@ -1177,5 +1177,10 @@
   "autogenGitRemoteUrl": "URL віддаленого репозиторію Git",
   "autogenGitRemoteUrlHelp": "Підтримуються https://, http://, git://, ssh:// та git@host:owner/repo.git",
   "autogenGitSourceIdOptional": "ID джерела для прив’язування ключа SSH (необов’язково)",
-  "autogenGitIsolatedSshKeys": "Використовувати для цього джерела лише ізольовані ключі SSH"
+  "autogenGitIsolatedSshKeys": "Використовувати для цього джерела лише ізольовані ключі SSH",
+  "sourcesPlatformGroup": "Джерела для {platform} ({count})",
+  "sourcesAllPlatforms": "Джерела програм",
+  "sourcesOtherPlatformRepositories": "Репозиторії для інших платформ",
+  "discoverPlatformFilter": "Фільтрувати за платформою",
+  "discoverAllPlatforms": "Усі платформи"
 }
