@@ -3854,4 +3854,66 @@ class AppLocalizationsTh extends AppLocalizations {
   String abiMismatchLinux(String arch) {
     return 'แพ็กเกจ UpgradeAll นี้ไม่ตรงกับสถาปัตยกรรมของอุปกรณ์นี้ ดังนั้น getter จึงไม่สามารถเริ่มได้. สถาปัตยกรรมของอุปกรณ์: $arch. ดาวน์โหลด UpgradeAll-$arch.AppImage.';
   }
+
+  @override
+  String get sectionUnusedDependencies => 'Unused dependencies';
+
+  @override
+  String unusedDependenciesCount(int count) {
+    return 'Unused dependencies ($count)';
+  }
+
+  @override
+  String get unusedDependencySubtitle => 'ไม่มีแอปใดต้องใช้อีกต่อไป';
+
+  @override
+  String get uninstallAll => 'Uninstall all';
+
+  @override
+  String get uninstallAction => 'Uninstall';
+
+  @override
+  String get keepDependencyAction => 'Keep';
+
+  @override
+  String get uninstallAllConfirmTitle => 'Uninstall unused dependencies?';
+
+  @override
+  String uninstallAllConfirmBody(int count) {
+    return 'การดำเนินการนี้จะถอนการติดตั้งส่วนประกอบที่ไม่ได้ใช้ $count รายการ ซึ่งไม่มีแอปที่ติดตั้งอยู่ต้องใช้อีกต่อไป';
+  }
+
+  @override
+  String uninstallDependencyDone(String name) {
+    return 'Uninstalled $name';
+  }
+
+  @override
+  String uninstallAllDone(int count) {
+    return 'ถอนการติดตั้งส่วนประกอบที่ไม่ได้ใช้แล้ว $count รายการ';
+  }
+
+  @override
+  String keepDependencyDone(String name) {
+    return 'เก็บ $name ไว้เป็นรายการที่ติดตั้งด้วยตนเองแล้ว';
+  }
+
+  @override
+  String get detailDependencies => 'Dependencies';
+
+  @override
+  String get detailRequiredBy => 'Required by';
+
+  @override
+  String get autoInstalledDependencyBadge =>
+      'ติดตั้งอัตโนมัติเป็นส่วนประกอบที่จำเป็น';
+
+  @override
+  String get keepAsManualAction => 'เก็บไว้เป็นรายการที่ติดตั้งด้วยตนเอง';
+
+  @override
+  String get dependencyMissing => 'Not installed';
+
+  @override
+  String get dependencyConflictTitle => 'Version dependency conflict';
 }

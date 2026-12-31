@@ -3877,4 +3877,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String abiMismatchLinux(String arch) {
     return 'This UpgradeAll package does not match this device\'s architecture, so getter cannot start. Device architecture: $arch. Download the UpgradeAll-$arch.AppImage.';
   }
+
+  @override
+  String get sectionUnusedDependencies => 'Unused dependencies';
+
+  @override
+  String unusedDependenciesCount(int count) {
+    return 'Unused dependencies ($count)';
+  }
+
+  @override
+  String get unusedDependencySubtitle => 'No longer needed by any app';
+
+  @override
+  String get uninstallAll => 'Uninstall all';
+
+  @override
+  String get uninstallAction => 'Uninstall';
+
+  @override
+  String get keepDependencyAction => 'Keep';
+
+  @override
+  String get uninstallAllConfirmTitle => 'Uninstall unused dependencies?';
+
+  @override
+  String uninstallAllConfirmBody(int count) {
+    return 'This will uninstall $count unused dependencies that are no longer required by any installed app.';
+  }
+
+  @override
+  String uninstallDependencyDone(String name) {
+    return 'Uninstalled $name';
+  }
+
+  @override
+  String uninstallAllDone(int count) {
+    return 'Uninstalled $count unused dependencies';
+  }
+
+  @override
+  String keepDependencyDone(String name) {
+    return 'Kept $name as manually installed';
+  }
+
+  @override
+  String get detailDependencies => 'Dependencies';
+
+  @override
+  String get detailRequiredBy => 'Required by';
+
+  @override
+  String get autoInstalledDependencyBadge => 'Auto-installed as dependency';
+
+  @override
+  String get keepAsManualAction => 'Keep as manually installed';
+
+  @override
+  String get dependencyMissing => 'Not installed';
+
+  @override
+  String get dependencyConflictTitle => 'Version dependency conflict';
 }

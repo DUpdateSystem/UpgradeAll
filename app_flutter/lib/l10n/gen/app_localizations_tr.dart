@@ -3889,4 +3889,67 @@ class AppLocalizationsTr extends AppLocalizations {
   String abiMismatchLinux(String arch) {
     return 'Bu UpgradeAll paketi bu cihazın mimarisiyle eşleşmiyor, bu nedenle getter başlatılamıyor. Cihaz mimarisi: $arch. UpgradeAll-$arch.AppImage\'ı indirin.';
   }
+
+  @override
+  String get sectionUnusedDependencies => 'Unused dependencies';
+
+  @override
+  String unusedDependenciesCount(int count) {
+    return 'Unused dependencies ($count)';
+  }
+
+  @override
+  String get unusedDependencySubtitle =>
+      'Artık hiçbir uygulama tarafından gerekmiyor';
+
+  @override
+  String get uninstallAll => 'Uninstall all';
+
+  @override
+  String get uninstallAction => 'Uninstall';
+
+  @override
+  String get keepDependencyAction => 'Keep';
+
+  @override
+  String get uninstallAllConfirmTitle => 'Uninstall unused dependencies?';
+
+  @override
+  String uninstallAllConfirmBody(int count) {
+    return 'Bu işlem, yüklü hiçbir uygulamanın artık ihtiyaç duymadığı $count kullanılmayan bağımlılığı kaldıracak.';
+  }
+
+  @override
+  String uninstallDependencyDone(String name) {
+    return 'Uninstalled $name';
+  }
+
+  @override
+  String uninstallAllDone(int count) {
+    return '$count kullanılmayan bağımlılık kaldırıldı';
+  }
+
+  @override
+  String keepDependencyDone(String name) {
+    return '$name elle yüklenmiş olarak korundu';
+  }
+
+  @override
+  String get detailDependencies => 'Dependencies';
+
+  @override
+  String get detailRequiredBy => 'Required by';
+
+  @override
+  String get autoInstalledDependencyBadge =>
+      'Bağımlılık olarak otomatik yüklendi';
+
+  @override
+  String get keepAsManualAction => 'Elle yüklenmiş olarak koru';
+
+  @override
+  String get dependencyMissing => 'Not installed';
+
+  @override
+  String get dependencyConflictTitle => 'Version dependency conflict';
 }

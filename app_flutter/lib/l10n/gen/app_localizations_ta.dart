@@ -3941,4 +3941,66 @@ class AppLocalizationsTa extends AppLocalizations {
   String abiMismatchLinux(String arch) {
     return 'இந்த UpgradeAll தொகுப்பு இந்தச் சாதனத்தின் கட்டமைப்புடன் பொருந்தவில்லை, எனவே getter தொடங்க முடியாது. சாதனக் கட்டமைப்பு: $arch. UpgradeAll-$arch.AppImage ஐப் பதிவிறக்கவும்.';
   }
+
+  @override
+  String get sectionUnusedDependencies => 'Unused dependencies';
+
+  @override
+  String unusedDependenciesCount(int count) {
+    return 'Unused dependencies ($count)';
+  }
+
+  @override
+  String get unusedDependencySubtitle => 'இனி எந்தச் செயலிக்கும் தேவையில்லை';
+
+  @override
+  String get uninstallAll => 'Uninstall all';
+
+  @override
+  String get uninstallAction => 'Uninstall';
+
+  @override
+  String get keepDependencyAction => 'Keep';
+
+  @override
+  String get uninstallAllConfirmTitle => 'Uninstall unused dependencies?';
+
+  @override
+  String uninstallAllConfirmBody(int count) {
+    return 'நிறுவப்பட்ட எந்தச் செயலிக்கும் இனி தேவையில்லாத $count பயன்படுத்தப்படாத சார்புக் கூறுகள் நீக்கப்படும்.';
+  }
+
+  @override
+  String uninstallDependencyDone(String name) {
+    return 'Uninstalled $name';
+  }
+
+  @override
+  String uninstallAllDone(int count) {
+    return 'பயன்படுத்தப்படாத $count சார்புக் கூறுகள் நீக்கப்பட்டன';
+  }
+
+  @override
+  String keepDependencyDone(String name) {
+    return '$name கைமுறையாக நிறுவப்பட்டதாக வைத்திருக்கப்பட்டது';
+  }
+
+  @override
+  String get detailDependencies => 'Dependencies';
+
+  @override
+  String get detailRequiredBy => 'Required by';
+
+  @override
+  String get autoInstalledDependencyBadge =>
+      'சார்புக் கூறாகத் தானாக நிறுவப்பட்டது';
+
+  @override
+  String get keepAsManualAction => 'கைமுறையாக நிறுவப்பட்டதாக வைத்திருக்கவும்';
+
+  @override
+  String get dependencyMissing => 'Not installed';
+
+  @override
+  String get dependencyConflictTitle => 'Version dependency conflict';
 }
