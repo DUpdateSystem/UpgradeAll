@@ -5,6 +5,7 @@ import '../features/library/library_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/sources/sources_page.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../linux/appimage_self_platform.dart';
 import '../shared/split_pane.dart';
 import '../shared/upgradeall_logo.dart';
 import '../shared/window_size.dart';
@@ -93,7 +94,8 @@ class _AppShellState extends State<AppShell> {
     const visibleKinds = <ShellDestination>[ShellDestination.library];
     const selected = 0;
 
-    return ListenableBuilder(
+    return AppImageSelfHost(
+      child: ListenableBuilder(
       listenable: tasksStore,
       builder: (context, _) {
         final destinations = _destinations(l10n, tasksStore.activeCount);
@@ -139,6 +141,7 @@ class _AppShellState extends State<AppShell> {
           ),
         );
       },
+      ),
     );
   }
 
