@@ -53,16 +53,14 @@ class _SourceRemediationCardState extends State<SourceRemediationCard> {
       await Clipboard.setData(ClipboardData(text: link.url));
       if (!mounted) return;
       final locale = Localizations.maybeLocaleOf(context);
-      final isZh = locale?.languageCode == 'zh';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            isZh
-                ? '已复制链接（${link.host}），请在浏览器中打开。'
-                : 'Copied link (${link.host}). Open it in your browser.',
-          ),
-        ),
-      );
+      final copied = LocalizedText.tryParse(<String, String>{
+        'en-US': 'Copied link (${link.host}). Open it in your browser.',
+        'zh-Hans': '已复制链接（${link.host}），请在浏览器中打开。',
+        'zh-Hant': '已複製連結（${link.host}），請在瀏覽器中開啟。',
+      });
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(copied?.resolve(locale) ?? '')));
     }
   }
 
@@ -202,24 +200,27 @@ class _SourceRemediationCardState extends State<SourceRemediationCard> {
     final locale = Localizations.maybeLocaleOf(context);
     final rem = widget.remediation;
 
-    final (Color containerColor, Color onContainerColor, IconData icon) =
-        switch (rem.severity) {
-          RemediationSeverity.error => (
-            scheme.errorContainer,
-            scheme.onErrorContainer,
-            Icons.error_outline,
-          ),
-          RemediationSeverity.warning => (
-            scheme.secondaryContainer,
-            scheme.onSecondaryContainer,
-            Icons.warning_amber_rounded,
-          ),
-          RemediationSeverity.info => (
-            scheme.surfaceContainerHigh,
-            scheme.onSurface,
-            Icons.info_outline,
-          ),
-        };
+    final (
+      Color containerColor,
+      Color onContainerColor,
+      IconData icon,
+    ) = switch (rem.severity) {
+      RemediationSeverity.error => (
+        scheme.errorContainer,
+        scheme.onErrorContainer,
+        Icons.error_outline,
+      ),
+      RemediationSeverity.warning => (
+        scheme.secondaryContainer,
+        scheme.onSecondaryContainer,
+        Icons.warning_amber_rounded,
+      ),
+      RemediationSeverity.info => (
+        scheme.surfaceContainerHigh,
+        scheme.onSurface,
+        Icons.info_outline,
+      ),
+    };
 
     return Card(
       key: ValueKey<String>('remediation.card.${rem.code}'),
@@ -261,7 +262,9 @@ class _SourceRemediationCardState extends State<SourceRemediationCard> {
                       key: ValueKey<String>('remediation.link.${link.host}'),
                       onPressed: _busy ? null : () => _openLink(link),
                       icon: const Icon(Icons.open_in_new, size: 16),
-                      label: Text('${link.label.resolve(locale)} (${link.host})'),
+                      label: Text(
+                        '${link.label.resolve(locale)} (${link.host})',
+                      ),
                     ),
                 ],
               ),
@@ -272,7 +275,8 @@ class _SourceRemediationCardState extends State<SourceRemediationCard> {
                 spacing: 8,
                 runSpacing: 8,
                 children: <Widget>[
-                  for (final action in rem.actions) _buildActionButton(action, locale),
+                  for (final action in rem.actions)
+                    _buildActionButton(action, locale),
                 ],
               ),
             ],
@@ -295,9 +299,13 @@ class _SourceRemediationCardState extends State<SourceRemediationCard> {
         ? null
         : switch (action) {
             ConfigureSecretAction a =>
-              widget.onSaveSecret == null ? null : () => _handleConfigureSecret(a),
+              widget.onSaveSecret == null
+                  ? null
+                  : () => _handleConfigureSecret(a),
             ConfigureOptionAction a =>
-              widget.onSaveOption == null ? null : () => _handleConfigureOption(a),
+              widget.onSaveOption == null
+                  ? null
+                  : () => _handleConfigureOption(a),
             GrantPermissionAction a =>
               widget.onGrantPermission == null
                   ? null
@@ -306,11 +314,18 @@ class _SourceRemediationCardState extends State<SourceRemediationCard> {
               widget.onRetry == null ? null : _handleRetry,
           };
     final key = switch (action) {
-      ConfigureSecretAction a => ValueKey<String>('remediation.action.secret.${a.key}'),
-      ConfigureOptionAction a => ValueKey<String>('remediation.action.option.${a.key}'),
-      GrantPermissionAction a =>
-        ValueKey<String>('remediation.action.permission.${a.permissionId}'),
-      RetryRemediationAction() => const ValueKey<String>('remediation.action.retry'),
+      ConfigureSecretAction a => ValueKey<String>(
+        'remediation.action.secret.${a.key}',
+      ),
+      ConfigureOptionAction a => ValueKey<String>(
+        'remediation.action.option.${a.key}',
+      ),
+      GrantPermissionAction a => ValueKey<String>(
+        'remediation.action.permission.${a.permissionId}',
+      ),
+      RetryRemediationAction() => const ValueKey<String>(
+        'remediation.action.retry',
+      ),
     };
     if (action.primary) {
       return FilledButton.icon(
@@ -400,7 +415,9 @@ class _SecretInputDialogState extends State<_SecretInputDialog> {
               suffixIcon: IconButton(
                 onPressed: () => setState(() => _obscure = !_obscure),
                 icon: Icon(
-                  _obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                  _obscure
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
                 ),
               ),
             ),
