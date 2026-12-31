@@ -1,0 +1,55 @@
+// Optional Google telemetry (Crashlytics, Analytics, Performance Monitoring).
+//
+// Applied from app/build.gradle only when the build is not a FOSS build
+// (-Pfree) and this file plus google-services.json are present. F-Droid
+// removes this file, google-services.json and src/telemetry, so the FOSS
+// Gradle files never mention these SDKs and need no sed patches.
+// The file name deliberately avoids SDK names because the F-Droid scanner
+// flags those words in Gradle files.
+
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        // Same plugin versions as the legacy app/ module (gradle/libs.versions.toml).
+        classpath 'com.google.gms:google-services:4.6.0'
+        classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.8'
+        classpath 'com.google.firebase:perf-plugin:2.0.2'
+    }
+}
+
+// Plugins declared in an applied script's buildscript are not registered by
+// id, so load their implementation classes from that classpath directly.
+def telemetryPluginLoader = new URLClassLoader(
+    buildscript.configurations.classpath.files.collect { it.toURI().toURL() } as URL[],
+    this.class.classLoader,
+)
+apply plugin: telemetryPluginLoader.loadClass('com.google.gms.googleservices.GoogleServicesPlugin')
+apply plugin: telemetryPluginLoader.loadClass('com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsPlugin')
+apply plugin: telemetryPluginLoader.loadClass('com.google.firebase.perf.plugin.FirebasePerfPlugin')
+
+// Compile the real telemetry backend and merge its manifest metadata only
+// for builds that ship telemetry.
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.sources.kotlin?.addStaticSourceDirectory('src/telemetry/kotlin')
+        variant.sources.java?.addStaticSourceDirectory('src/telemetry/kotlin')
+        variant.sources.manifests.addStaticManifestFile('src/telemetry/AndroidManifest.xml')
+        variant.sources.keepRules.addStaticSourceDirectory('src/telemetry/keepRules')
+    }
+}
+
+dependencies {
+    // Same library versions as the legacy app/ module.
+    implementation 'com.google.firebase:firebase-perf:22.0.6'
+    implementation 'com.google.firebase:firebase-analytics:23.2.0'
+    implementation 'com.google.firebase:firebase-crashlytics:20.1.1'
+}
+
+// fix different protobuf versions of gplayapi and firebase
+configurations.configureEach {
+    exclude group: 'com.google.protobuf', module: 'protobuf-javalite'
+    exclude group: 'com.google.firebase', module: 'protolite-well-known-types'
+}

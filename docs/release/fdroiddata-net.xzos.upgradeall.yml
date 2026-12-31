@@ -17,10 +17,10 @@
 # - :getter_bridge compiles core-getter/src/main/java/net/xzos/upgradeall/getter/platform and
 #   builds the Rust cdylib core-getter/src/main/rust/api_proxy through the
 #   io.github.MatrixDev.android-rust plugin for targets x86_64, arm, arm64.
-# - app_flutter has only a linux/ desktop directory besides android/ (removed below).
+# - app_flutter desktop/web directories are removed below.
 # - getter is the git submodule core-getter/src/main/rust/getter (needs submodules: true).
 # - api_proxy/Cargo.lock is committed; api_proxy/.cargo/config.toml only sets 16 KB page flags.
-# - No ABI splits are configured; `flutter build apk --release` yields one universal APK at
+# - FOSS (-Pfree) builds disable ABI splits; `flutter build apk --release -Pfree=true` yields one universal APK at
 #   app_flutter/build/app/outputs/flutter-apk/app-release.apk (relative to repo root).
 # - Release signing only happens when app_flutter/android/key.properties exists; F-Droid builds
 #   without it and signs the unsigned/debug-signed output with its own key.
@@ -44,6 +44,21 @@ Builds:
       - rustup@1.27.1
     rm:
       - app_flutter/linux
+      - app_flutter/windows
+      - app_flutter/web
+      # Optional telemetry (removed so the FOSS tree has no proprietary SDKs).
+      - app_flutter/android/app/telemetry.gradle
+      - app_flutter/android/app/google-services.json
+      - app_flutter/android/app/src/telemetry
+      - app/google-services.json
+      # Legacy (pre-Flutter) Android project; its Gradle files still declare Firebase.
+      - app
+      - build.gradle
+      - settings.gradle
+      - gradle
+      # Test fixtures (F-Droid index JARs) that are not shipped in the APK.
+      - core-getter/src/main/rust/getter/crates/getter-operations/tests/fixtures/fdroid-official-index.jar
+      - core-getter/src/main/rust/getter/crates/getter-operations/tests/fixtures/wrong-cert-index.jar
     ndk: 29.0.14206865
     prebuild:
       # Flutter SDK from the srclib; local.properties lives in app_flutter/android (parent of subdir).
@@ -68,9 +83,15 @@ Builds:
       - popd
       - export CARGO_NET_OFFLINE=true
       - cd ../..
-      - $$flutter$$/bin/flutter build apk --release
+      # -Pfree=true selects the FOSS build (no telemetry SDKs).
+      - $$flutter$$/bin/flutter build apk --release -Pfree=true
       - cd android/app
     output: ../../build/app/outputs/flutter-apk/app-release.apk
+    scanignore:
+      # Maven repository hosting the open-source rustls-platform-verifier Android library.
+      - app_flutter/android/build.gradle
+      # Path dependency locked by core-getter/src/main/rust/api_proxy/Cargo.lock.
+      - core-getter/src/main/rust/platform_adapter/Cargo.toml
     scandelete:
       - core-getter/src/main/rust/vendor
 
