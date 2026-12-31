@@ -3073,6 +3073,7 @@ return package_version {
             .is_file());
     }
 
+    #[test]
     fn json_rpc_handles_permissions_and_error_envelopes() {
         let temp = tempfile::tempdir().unwrap();
         let data_dir = temp.path().join("data");

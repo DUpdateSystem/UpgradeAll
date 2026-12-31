@@ -1344,6 +1344,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discoverSearchHint => 'Search apps from your sources';
 
   @override
+  String get discoverCategoryCurated => 'Curated';
+
+  @override
   String get discoverCategoryCoolapk => 'CoolApk';
 
   @override
@@ -4444,6 +4447,104 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get platformFreeBsd => 'FreeBSD';
+
+  @override
+  String get remoteHostsTitle => 'Remote hosts';
+
+  @override
+  String get remoteHostsSubtitle =>
+      'Run update checks, dependency, download and install commands on other machines over SSH';
+
+  @override
+  String get remoteHostAdd => 'Add remote host';
+
+  @override
+  String get remoteHostEdit => 'Edit remote host';
+
+  @override
+  String get remoteHostDelete => 'Delete remote host';
+
+  @override
+  String get remoteHostsEmpty => 'No remote hosts yet';
+
+  @override
+  String get remoteHostLabel => 'Name';
+
+  @override
+  String get remoteHostAddress => 'Host';
+
+  @override
+  String get remoteHostPort => 'Port';
+
+  @override
+  String get remoteHostUser => 'Username';
+
+  @override
+  String get remoteHostCredential => 'SSH key';
+
+  @override
+  String get remoteHostCredentialDefault => 'Default SSH keys and agent';
+
+  @override
+  String get remoteShellCommand => 'Custom remote shell command';
+
+  @override
+  String get remoteShellCommandHint =>
+      'Optional. Any command that runs something on the remote host, for example: tailscale ssh user@host';
+
+  @override
+  String get remoteHostCacheDir => 'Remote cache directory';
+
+  @override
+  String get remoteHostCacheDirHint =>
+      'Optional. Leave empty to use the remote system\'s cache directory';
+
+  @override
+  String get remoteHostDataDir => 'Remote getter data directory';
+
+  @override
+  String get remoteOperation => 'Operation';
+
+  @override
+  String get remoteOpCheck => 'Check updates';
+
+  @override
+  String get remoteOpDeps => 'Show dependencies';
+
+  @override
+  String get remoteOpDepclean => 'Clean unused dependencies';
+
+  @override
+  String get remoteOpDownload => 'Download';
+
+  @override
+  String get remoteOpInstall => 'Install or upgrade';
+
+  @override
+  String get remotePackageId => 'Package ID';
+
+  @override
+  String get remoteCustomArgs => 'Custom getter arguments';
+
+  @override
+  String get remoteCustomArgsHint =>
+      'Optional. Overrides the operation, for example: app check category/package';
+
+  @override
+  String get remoteEphemeral =>
+      'Remove the temporary getter from the remote host afterwards';
+
+  @override
+  String get remoteRun => 'Run on remote host';
+
+  @override
+  String get remoteResult => 'Result';
+
+  @override
+  String get remoteSave => 'Save';
+
+  @override
+  String get remoteCancel => 'Cancel';
 
   @override
   String get diagDownloadIntegrityFailed =>

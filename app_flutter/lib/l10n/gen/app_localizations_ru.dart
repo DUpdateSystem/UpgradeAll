@@ -1371,6 +1371,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get discoverSearchHint => 'Искать приложения из ваших источников';
 
   @override
+  String get discoverCategoryCurated => 'Подборка';
+
+  @override
   String get discoverCategoryCoolapk => 'CoolApk';
 
   @override
@@ -4553,6 +4556,104 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get platformFreeBsd => 'FreeBSD';
+
+  @override
+  String get remoteHostsTitle => 'Удалённые хосты';
+
+  @override
+  String get remoteHostsSubtitle =>
+      'Проверка обновлений, зависимости, загрузка и установка на других машинах по SSH';
+
+  @override
+  String get remoteHostAdd => 'Добавить удалённый хост';
+
+  @override
+  String get remoteHostEdit => 'Изменить удалённый хост';
+
+  @override
+  String get remoteHostDelete => 'Удалить удалённый хост';
+
+  @override
+  String get remoteHostsEmpty => 'Удалённых хостов пока нет';
+
+  @override
+  String get remoteHostLabel => 'Название';
+
+  @override
+  String get remoteHostAddress => 'Хост';
+
+  @override
+  String get remoteHostPort => 'Порт';
+
+  @override
+  String get remoteHostUser => 'Имя пользователя';
+
+  @override
+  String get remoteHostCredential => 'Ключ SSH';
+
+  @override
+  String get remoteHostCredentialDefault => 'Ключи SSH и агент по умолчанию';
+
+  @override
+  String get remoteShellCommand => 'Своя команда удалённой оболочки';
+
+  @override
+  String get remoteShellCommandHint =>
+      'Необязательно. Любая команда, выполняющая что-либо на удалённом хосте, например: tailscale ssh user@host';
+
+  @override
+  String get remoteHostCacheDir => 'Удалённый каталог кэша';
+
+  @override
+  String get remoteHostCacheDirHint =>
+      'Необязательно. Оставьте пустым, чтобы использовать каталог кэша удалённой системы';
+
+  @override
+  String get remoteHostDataDir => 'Удалённый каталог данных getter';
+
+  @override
+  String get remoteOperation => 'Операция';
+
+  @override
+  String get remoteOpCheck => 'Проверить обновления';
+
+  @override
+  String get remoteOpDeps => 'Показать зависимости';
+
+  @override
+  String get remoteOpDepclean => 'Удалить неиспользуемые зависимости';
+
+  @override
+  String get remoteOpDownload => 'Загрузить';
+
+  @override
+  String get remoteOpInstall => 'Установить или обновить';
+
+  @override
+  String get remotePackageId => 'ID пакета';
+
+  @override
+  String get remoteCustomArgs => 'Свои аргументы getter';
+
+  @override
+  String get remoteCustomArgsHint =>
+      'Необязательно. Заменяет операцию, например: app check category/package';
+
+  @override
+  String get remoteEphemeral =>
+      'После выполнения удалить временный getter с удалённого хоста';
+
+  @override
+  String get remoteRun => 'Выполнить на удалённом хосте';
+
+  @override
+  String get remoteResult => 'Результат';
+
+  @override
+  String get remoteSave => 'Сохранить';
+
+  @override
+  String get remoteCancel => 'Отмена';
 
   @override
   String get diagDownloadIntegrityFailed =>

@@ -1345,6 +1345,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get discoverSearchHint => 'Kaynaklarınızdan uygulama ara';
 
   @override
+  String get discoverCategoryCurated => 'Seçtiklerimiz';
+
+  @override
   String get discoverCategoryCoolapk => 'CoolApk';
 
   @override
@@ -4458,6 +4461,105 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get platformFreeBsd => 'FreeBSD';
+
+  @override
+  String get remoteHostsTitle => 'Uzak makineler';
+
+  @override
+  String get remoteHostsSubtitle =>
+      'SSH üzerinden diğer makinelerde güncelleme denetimi, bağımlılık, indirme ve kurulum komutlarını çalıştırın';
+
+  @override
+  String get remoteHostAdd => 'Uzak makine ekle';
+
+  @override
+  String get remoteHostEdit => 'Uzak makineyi düzenle';
+
+  @override
+  String get remoteHostDelete => 'Uzak makineyi sil';
+
+  @override
+  String get remoteHostsEmpty => 'Henüz uzak makine yok';
+
+  @override
+  String get remoteHostLabel => 'Ad';
+
+  @override
+  String get remoteHostAddress => 'Makine';
+
+  @override
+  String get remoteHostPort => 'Bağlantı noktası';
+
+  @override
+  String get remoteHostUser => 'Kullanıcı adı';
+
+  @override
+  String get remoteHostCredential => 'SSH anahtarı';
+
+  @override
+  String get remoteHostCredentialDefault =>
+      'Varsayılan SSH anahtarları ve aracısı';
+
+  @override
+  String get remoteShellCommand => 'Özel uzak kabuk komutu';
+
+  @override
+  String get remoteShellCommandHint =>
+      'İsteğe bağlı. Uzak makinede bir şey çalıştıran herhangi bir komut, örneğin: tailscale ssh user@host';
+
+  @override
+  String get remoteHostCacheDir => 'Uzak önbellek dizini';
+
+  @override
+  String get remoteHostCacheDirHint =>
+      'İsteğe bağlı. Uzak sistemin önbellek dizinini kullanmak için boş bırakın';
+
+  @override
+  String get remoteHostDataDir => 'Uzak getter veri dizini';
+
+  @override
+  String get remoteOperation => 'İşlem';
+
+  @override
+  String get remoteOpCheck => 'Güncellemeleri denetle';
+
+  @override
+  String get remoteOpDeps => 'Bağımlılıkları göster';
+
+  @override
+  String get remoteOpDepclean => 'Kullanılmayan bağımlılıkları temizle';
+
+  @override
+  String get remoteOpDownload => 'İndir';
+
+  @override
+  String get remoteOpInstall => 'Kur veya yükselt';
+
+  @override
+  String get remotePackageId => 'Paket kimliği';
+
+  @override
+  String get remoteCustomArgs => 'Özel getter bağımsız değişkenleri';
+
+  @override
+  String get remoteCustomArgsHint =>
+      'İsteğe bağlı. İşlemin yerine geçer, örneğin: app check category/package';
+
+  @override
+  String get remoteEphemeral =>
+      'İşlemden sonra geçici getter\'ı uzak makineden kaldır';
+
+  @override
+  String get remoteRun => 'Uzak makinede çalıştır';
+
+  @override
+  String get remoteResult => 'Sonuç';
+
+  @override
+  String get remoteSave => 'Kaydet';
+
+  @override
+  String get remoteCancel => 'İptal';
 
   @override
   String get diagDownloadIntegrityFailed =>
