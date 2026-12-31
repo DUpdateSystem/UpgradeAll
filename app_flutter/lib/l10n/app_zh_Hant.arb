@@ -1168,5 +1168,10 @@
   "telegramUnsavedChangesTitle": "Telegram 設定尚未儲存",
   "telegramUnsavedChangesBody": "表單中仍有未儲存的內容，確定要放棄並離開嗎？",
   "telegramUnsavedKeepEditing": "繼續編輯",
-  "telegramUnsavedDiscardAndExit": "放棄並離開"
+  "telegramUnsavedDiscardAndExit": "放棄並離開",
+  "sourcesPlatformGroup": "{platform} 軟體來源（{count}）",
+  "sourcesAllPlatforms": "軟體來源",
+  "sourcesOtherPlatformRepositories": "其他平台的儲存庫",
+  "discoverPlatformFilter": "依平台篩選",
+  "discoverAllPlatforms": "所有平台"
 }
