@@ -4615,6 +4615,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get remoteCancel => 'ரத்து';
 
   @override
+  String get diagDownloadIntegrityFailed =>
+      'பதிவிறக்கப்பட்ட கோப்பு ஒருமைப்பாட்டுச் சரிபார்ப்பில் தோல்வியடைந்து நீக்கப்பட்டது. மீண்டும் பதிவிறக்கவும்.';
+
+  @override
   String get appImageInstallTitle => 'UpgradeAll ஐ நிறுவவா?';
 
   @override

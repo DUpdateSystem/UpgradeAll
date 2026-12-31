@@ -200,6 +200,7 @@ const String openWithoutPlanConfirmationCode =
 
 /// True when [code] means the downloaded file failed a checksum or package check.
 bool isRejectedArtifactCode(String? code) => switch (code) {
+  'download.integrity_failed' ||
   'artifact.sha256_mismatch' ||
   'installer.task_artifact_mismatch' ||
   'package_name_mismatch' => true,

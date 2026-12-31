@@ -1240,6 +1240,7 @@
   "remoteResult": "Resultado",
   "remoteSave": "Guardar",
   "remoteCancel": "Cancelar",
+  "diagDownloadIntegrityFailed": "O ficheiro transferido falhou a verificação de integridade e foi descartado. Tente transferir novamente.",
   "appImageInstallTitle": "Instalar o UpgradeAll?",
   "appImageInstallBody": "Está a executar o UpgradeAll diretamente a partir do ficheiro transferido. Instalá-lo para a sua conta de utilizador? Será copiado para a sua pasta pessoal de aplicações e adicionado ao menu de aplicações, e depois poderá atualizar-se sozinho. O ficheiro original fica onde está.",
   "appImageInstallAction": "Instalar",
@@ -1258,5 +1259,11 @@
   "appImageUpdatedRestart": "O UpgradeAll foi atualizado. Reinicie-o para usar a nova versão.",
   "appImageUpdateNotWritable": "Está disponível uma nova versão do UpgradeAll, mas a pasta onde se encontra não permite escrita, por isso não foi substituído.",
   "appImageUpdateVerificationFailed": "A atualização do UpgradeAll transferida falhou a verificação e não foi instalada.",
-  "@appImageInstallFailed": {"placeholders": {"error": {"type": "String"}}}
+  "@appImageInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

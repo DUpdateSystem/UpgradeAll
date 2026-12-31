@@ -1240,6 +1240,7 @@
   "remoteResult": "ผลลัพธ์",
   "remoteSave": "บันทึก",
   "remoteCancel": "ยกเลิก",
+  "diagDownloadIntegrityFailed": "ไฟล์ที่ดาวน์โหลดไม่ผ่านการตรวจสอบความสมบูรณ์และถูกลบออกแล้ว โปรดลองดาวน์โหลดอีกครั้ง",
   "appImageInstallTitle": "ติดตั้ง UpgradeAll หรือไม่",
   "appImageInstallBody": "คุณกำลังเรียกใช้ UpgradeAll จากไฟล์ที่ดาวน์โหลดมาโดยตรง ต้องการติดตั้งสำหรับบัญชีผู้ใช้ของคุณหรือไม่ ไฟล์จะถูกคัดลอกไปยังโฟลเดอร์แอปส่วนตัวของคุณและเพิ่มลงในเมนูแอป จากนั้นจะอัปเดตตัวเองได้ ไฟล์ต้นฉบับจะยังอยู่ที่เดิม",
   "appImageInstallAction": "ติดตั้ง",
@@ -1258,5 +1259,11 @@
   "appImageUpdatedRestart": "อัปเดต UpgradeAll แล้ว เริ่มใหม่เพื่อใช้เวอร์ชันใหม่",
   "appImageUpdateNotWritable": "มี UpgradeAll เวอร์ชันใหม่ แต่โฟลเดอร์ที่เก็บไฟล์เขียนไม่ได้ จึงไม่ได้แทนที่",
   "appImageUpdateVerificationFailed": "อัปเดต UpgradeAll ที่ดาวน์โหลดไม่ผ่านการตรวจสอบ จึงไม่ได้ติดตั้ง",
-  "@appImageInstallFailed": {"placeholders": {"error": {"type": "String"}}}
+  "@appImageInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

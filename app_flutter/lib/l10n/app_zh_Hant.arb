@@ -1240,6 +1240,7 @@
   "remoteResult": "結果",
   "remoteSave": "儲存",
   "remoteCancel": "取消",
+  "diagDownloadIntegrityFailed": "下載的檔案未通過完整性校驗，已自動清理。請重新下載。",
   "appImageInstallTitle": "要安裝 UpgradeAll 嗎？",
   "appImageInstallBody": "你正在直接執行下載的 UpgradeAll 檔案。要為目前的使用者安裝它嗎？它會被複製到你的個人應用程式目錄並加入應用程式選單，之後還能自行更新。原本的檔案會留在原處。",
   "appImageInstallAction": "安裝",
@@ -1258,5 +1259,11 @@
   "appImageUpdatedRestart": "UpgradeAll 已更新，重新啟動後即可使用新版本。",
   "appImageUpdateNotWritable": "UpgradeAll 有新版本，但所在資料夾無法寫入，因此沒有取代。",
   "appImageUpdateVerificationFailed": "下載的 UpgradeAll 更新未通過驗證，因此沒有安裝。",
-  "@appImageInstallFailed": {"placeholders": {"error": {"type": "String"}}}
+  "@appImageInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

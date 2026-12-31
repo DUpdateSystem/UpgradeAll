@@ -1240,6 +1240,7 @@
   "remoteResult": "Resultado",
   "remoteSave": "Salvar",
   "remoteCancel": "Cancelar",
+  "diagDownloadIntegrityFailed": "O arquivo baixado falhou na verificação de integridade e foi descartado. Tente baixar novamente.",
   "appImageInstallTitle": "Instalar o UpgradeAll?",
   "appImageInstallBody": "Você está executando o UpgradeAll diretamente do arquivo baixado. Instalá-lo para sua conta de usuário? Ele será copiado para sua pasta pessoal de aplicativos e adicionado ao menu de aplicativos, e depois poderá se atualizar sozinho. O arquivo original continua onde está.",
   "appImageInstallAction": "Instalar",
@@ -1258,5 +1259,11 @@
   "appImageUpdatedRestart": "O UpgradeAll foi atualizado. Reinicie-o para usar a nova versão.",
   "appImageUpdateNotWritable": "Há uma nova versão do UpgradeAll, mas a pasta onde ele está não permite gravação, então ele não foi substituído.",
   "appImageUpdateVerificationFailed": "A atualização do UpgradeAll baixada falhou na verificação e não foi instalada.",
-  "@appImageInstallFailed": {"placeholders": {"error": {"type": "String"}}}
+  "@appImageInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

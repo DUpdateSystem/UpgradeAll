@@ -1240,6 +1240,7 @@
   "remoteResult": "Sonuç",
   "remoteSave": "Kaydet",
   "remoteCancel": "İptal",
+  "diagDownloadIntegrityFailed": "İndirilen dosya bütünlük doğrulamasından geçemedi ve silindi. Lütfen indirmeyi yeniden deneyin.",
   "appImageInstallTitle": "UpgradeAll kurulsun mu?",
   "appImageInstallBody": "UpgradeAll'u doğrudan indirdiğiniz dosyadan çalıştırıyorsunuz. Kullanıcı hesabınız için kurulsun mu? Kişisel uygulamalar klasörünüze kopyalanır, uygulama menüsüne eklenir ve ardından kendini güncelleyebilir. Özgün dosya yerinde kalır.",
   "appImageInstallAction": "Kur",
@@ -1258,5 +1259,11 @@
   "appImageUpdatedRestart": "UpgradeAll güncellendi. Yeni sürümü kullanmak için yeniden başlatın.",
   "appImageUpdateNotWritable": "UpgradeAll'un yeni bir sürümü var, ancak bulunduğu klasöre yazılamadığı için değiştirilmedi.",
   "appImageUpdateVerificationFailed": "İndirilen UpgradeAll güncellemesi doğrulamadan geçemedi ve kurulmadı.",
-  "@appImageInstallFailed": {"placeholders": {"error": {"type": "String"}}}
+  "@appImageInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

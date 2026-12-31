@@ -1240,6 +1240,7 @@
   "remoteResult": "முடிவு",
   "remoteSave": "சேமி",
   "remoteCancel": "ரத்து",
+  "diagDownloadIntegrityFailed": "பதிவிறக்கப்பட்ட கோப்பு ஒருமைப்பாட்டுச் சரிபார்ப்பில் தோல்வியடைந்து நீக்கப்பட்டது. மீண்டும் பதிவிறக்கவும்.",
   "appImageInstallTitle": "UpgradeAll ஐ நிறுவவா?",
   "appImageInstallBody": "நீங்கள் பதிவிறக்கிய கோப்பிலிருந்தே UpgradeAll இயங்குகிறது. உங்கள் பயனர் கணக்கிற்கு இதை நிறுவவா? இது உங்கள் தனிப்பட்ட செயலி கோப்புறையில் நகலெடுக்கப்பட்டு செயலி பட்டியில் சேர்க்கப்படும், பின்னர் தன்னைத்தானே புதுப்பித்துக்கொள்ளும். அசல் கோப்பு இருந்த இடத்திலேயே இருக்கும்.",
   "appImageInstallAction": "நிறுவு",
@@ -1258,5 +1259,11 @@
   "appImageUpdatedRestart": "UpgradeAll புதுப்பிக்கப்பட்டது. புதிய பதிப்பைப் பயன்படுத்த அதை மீண்டும் தொடங்கவும்.",
   "appImageUpdateNotWritable": "UpgradeAll இன் புதிய பதிப்பு உள்ளது, ஆனால் அது உள்ள கோப்புறையில் எழுத முடியாததால் அது மாற்றப்படவில்லை.",
   "appImageUpdateVerificationFailed": "பதிவிறக்கிய UpgradeAll புதுப்பிப்பு சரிபார்ப்பில் தோல்வியடைந்ததால் நிறுவப்படவில்லை.",
-  "@appImageInstallFailed": {"placeholders": {"error": {"type": "String"}}}
+  "@appImageInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

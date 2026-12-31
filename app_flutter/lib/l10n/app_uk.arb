@@ -1240,6 +1240,7 @@
   "remoteResult": "Результат",
   "remoteSave": "Зберегти",
   "remoteCancel": "Скасувати",
+  "diagDownloadIntegrityFailed": "Завантажений файл не пройшов перевірку цілісності й був видалений. Спробуйте завантажити ще раз.",
   "appImageInstallTitle": "Встановити UpgradeAll?",
   "appImageInstallBody": "UpgradeAll запущено прямо із завантаженого файлу. Встановити його для вашого облікового запису? Його буде скопійовано до вашої особистої теки програм і додано до меню програм, а потім він зможе оновлювати себе сам. Початковий файл залишиться на місці.",
   "appImageInstallAction": "Встановити",
@@ -1258,5 +1259,11 @@
   "appImageUpdatedRestart": "UpgradeAll оновлено. Перезапустіть його, щоб скористатися новою версією.",
   "appImageUpdateNotWritable": "Доступна нова версія UpgradeAll, але тека, де він міститься, недоступна для запису, тому його не замінено.",
   "appImageUpdateVerificationFailed": "Завантажене оновлення UpgradeAll не пройшло перевірку і не було встановлено.",
-  "@appImageInstallFailed": {"placeholders": {"error": {"type": "String"}}}
+  "@appImageInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

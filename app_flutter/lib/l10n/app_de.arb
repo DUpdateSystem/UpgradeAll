@@ -1240,6 +1240,7 @@
   "remoteResult": "Ergebnis",
   "remoteSave": "Speichern",
   "remoteCancel": "Abbrechen",
+  "diagDownloadIntegrityFailed": "Die heruntergeladene Datei hat die Integritätsprüfung nicht bestanden und wurde verworfen. Bitte erneut herunterladen.",
   "appImageInstallTitle": "UpgradeAll installieren?",
   "appImageInstallBody": "UpgradeAll läuft direkt aus der heruntergeladenen Datei. Für Ihr Benutzerkonto installieren? Es wird in Ihren persönlichen Anwendungsordner kopiert, zum Anwendungsmenü hinzugefügt und kann sich dann selbst aktualisieren. Die ursprüngliche Datei bleibt, wo sie ist.",
   "appImageInstallAction": "Installieren",
@@ -1258,5 +1259,11 @@
   "appImageUpdatedRestart": "UpgradeAll wurde aktualisiert. Starten Sie es neu, um die neue Version zu verwenden.",
   "appImageUpdateNotWritable": "Eine neue Version von UpgradeAll ist verfügbar, aber der Ordner, in dem es liegt, ist nicht beschreibbar, daher wurde es nicht ersetzt.",
   "appImageUpdateVerificationFailed": "Das heruntergeladene UpgradeAll-Update hat die Überprüfung nicht bestanden und wurde nicht installiert.",
-  "@appImageInstallFailed": {"placeholders": {"error": {"type": "String"}}}
+  "@appImageInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

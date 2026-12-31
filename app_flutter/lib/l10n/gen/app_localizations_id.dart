@@ -4575,6 +4575,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get remoteCancel => 'Batal';
 
   @override
+  String get diagDownloadIntegrityFailed =>
+      'File yang diunduh gagal verifikasi integritas dan telah dihapus. Silakan coba unduh lagi.';
+
+  @override
   String get appImageInstallTitle => 'Instal UpgradeAll?';
 
   @override

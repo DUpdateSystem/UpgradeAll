@@ -1240,6 +1240,7 @@
   "remoteResult": "Résultat",
   "remoteSave": "Enregistrer",
   "remoteCancel": "Annuler",
+  "diagDownloadIntegrityFailed": "Le fichier téléchargé a échoué à la vérification d’intégrité et a été supprimé. Veuillez relancer le téléchargement.",
   "appImageInstallTitle": "Installer UpgradeAll ?",
   "appImageInstallBody": "Vous exécutez UpgradeAll directement depuis le fichier téléchargé. L'installer pour votre compte utilisateur ? Il sera copié dans votre dossier personnel d'applications, ajouté au menu des applications et pourra ensuite se mettre à jour lui-même. Le fichier d'origine reste où il est.",
   "appImageInstallAction": "Installer",
@@ -1258,5 +1259,11 @@
   "appImageUpdatedRestart": "UpgradeAll a été mis à jour. Redémarrez-le pour utiliser la nouvelle version.",
   "appImageUpdateNotWritable": "Une nouvelle version d'UpgradeAll est disponible, mais le dossier qui la contient n'est pas accessible en écriture, elle n'a donc pas été remplacée.",
   "appImageUpdateVerificationFailed": "La mise à jour d'UpgradeAll téléchargée a échoué à la vérification et n'a pas été installée.",
-  "@appImageInstallFailed": {"placeholders": {"error": {"type": "String"}}}
+  "@appImageInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

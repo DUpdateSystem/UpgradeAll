@@ -4607,6 +4607,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get remoteCancel => 'Cancelar';
 
   @override
+  String get diagDownloadIntegrityFailed =>
+      'O ficheiro transferido falhou a verificação de integridade e foi descartado. Tente transferir novamente.';
+
+  @override
   String get appImageInstallTitle => 'Instalar o UpgradeAll?';
 
   @override
@@ -9259,6 +9263,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get remoteCancel => 'Cancelar';
+
+  @override
+  String get diagDownloadIntegrityFailed =>
+      'O arquivo baixado falhou na verificação de integridade e foi descartado. Tente baixar novamente.';
 
   @override
   String get appImageInstallTitle => 'Instalar o UpgradeAll?';
