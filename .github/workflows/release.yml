@@ -334,7 +334,6 @@ jobs:
           name: UpgradeAll-${{ matrix.arch }}
           path: |
             dist/UpgradeAll-${{ matrix.arch }}.AppImage
-            dist/UpgradeAll-${{ matrix.arch }}.AppImage.sha256
           if-no-files-found: error
 
   windows:
@@ -442,7 +441,6 @@ jobs:
           name: UpgradeAll-windows-${{ matrix.arch }}
           path: |
             dist/UpgradeAll-windows-${{ matrix.arch }}.exe
-            dist/UpgradeAll-windows-${{ matrix.arch }}.exe.sha256
           if-no-files-found: error
 
   macos:
@@ -533,7 +531,6 @@ jobs:
           name: UpgradeAll-macos-${{ matrix.arch }}
           path: |
             dist/UpgradeAll-macos-${{ matrix.arch }}.dmg
-            dist/UpgradeAll-macos-${{ matrix.arch }}.dmg.sha256
           if-no-files-found: error
 
   distribute-telegram:
@@ -593,29 +590,32 @@ jobs:
           : "$RELEASE_APK" "$DEBUG_APK"
           cd dist
           RELEASE_PREFIX="${RELEASE_APK%-universal.apk}"
-          # Group 1: 4 release APKs + 2 Linux AppImages + 2 checksums + debug APK = 9 files (<= 10).
+          # Group 1: 4 release APKs + 2 Linux AppImages + debug APK + SHA256SUMS = 8 files (<= 10).
           files_primary=(
             "$RELEASE_PREFIX-arm64-v8a.apk"
             "$RELEASE_PREFIX-armeabi-v7a.apk"
             "$RELEASE_PREFIX-x86_64.apk"
             "$RELEASE_APK"
             UpgradeAll-x86_64.AppImage
-            UpgradeAll-x86_64.AppImage.sha256
             UpgradeAll-aarch64.AppImage
-            UpgradeAll-aarch64.AppImage.sha256
             "$DEBUG_APK"
           )
-          # Group 2: Windows x86_64/arm64 installers + macOS arm64/x86_64 bundles + checksums = 8 files (<= 10).
+          # Group 2: Windows x86_64/arm64 installers + macOS arm64/x86_64 bundles = 4 files (<= 10).
           files_desktop=(
             UpgradeAll-windows-x86_64.exe
-            UpgradeAll-windows-x86_64.exe.sha256
             UpgradeAll-windows-arm64.exe
-            UpgradeAll-windows-arm64.exe.sha256
             UpgradeAll-macos-arm64.dmg
-            UpgradeAll-macos-arm64.dmg.sha256
             UpgradeAll-macos-x86_64.dmg
-            UpgradeAll-macos-x86_64.dmg.sha256
           )
+          for file in "${files_primary[@]}" "${files_desktop[@]}"; do
+            if [[ ! -s "$file" ]]; then
+              echo "::error::Missing or empty release artifact: dist/$file"
+              exit 1
+            fi
+          done
+          sha256sum -- "${files_primary[@]}" "${files_desktop[@]}" > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          files_primary+=(SHA256SUMS)
           list_primary=""
           for file in "${files_primary[@]}"; do
             if [[ ! -s "$file" ]]; then
@@ -632,13 +632,6 @@ jobs:
             fi
             list_desktop+="/github/workspace/dist/$file"$'\n'
           done
-          sha256sum -c \
-            UpgradeAll-x86_64.AppImage.sha256 \
-            UpgradeAll-aarch64.AppImage.sha256 \
-            UpgradeAll-windows-x86_64.exe.sha256 \
-            UpgradeAll-windows-arm64.exe.sha256 \
-            UpgradeAll-macos-arm64.dmg.sha256 \
-            UpgradeAll-macos-x86_64.dmg.sha256
           ls -lh "${files_primary[@]}" "${files_desktop[@]}"
           {
             echo 'TELEGRAM_FILES<<EOF'
@@ -662,7 +655,7 @@ jobs:
             printf '%s%s%s\n' '```' "$COMMIT_MESSAGE" '```'
             printf 'by %s%s%s\n' '`' "$AUTHOR_NAME" '`'
             printf 'See commit detail [Here](%s)\n' "$COMMIT_URL"
-            printf 'Flutter snapshot APKs (release arm64-v8a, armeabi-v7a, x86_64 and universal, plus debug) and Linux AppImages (x86_64 and aarch64) are attached\n'
+            printf 'Flutter snapshot APKs (release arm64-v8a, armeabi-v7a, x86_64 and universal, plus debug) and Linux AppImages (x86_64 and aarch64) are attached. SHA256SUMS contains the checksums for all release files\n'
             echo 'TELEGRAM_MESSAGE_EOF'
             echo 'TELEGRAM_DESKTOP_MESSAGE<<TELEGRAM_DESKTOP_MESSAGE_EOF'
             printf 'Windows installers (x86_64 and arm64 .exe) and macOS disk images (arm64 and x86_64 .dmg) for commit %s\n' "$VERSION"
@@ -671,7 +664,7 @@ jobs:
       - name: Send Android and Linux artifacts to Telegram
         id: telegram
         continue-on-error: true
-        uses: xz-dev/TelegramFileUploader@v1.3.0
+        uses: xz-dev/TelegramFileUploader@v1.4.0
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           API_ID: ${{ secrets.TELEGRAM_API_ID }}
@@ -683,7 +676,7 @@ jobs:
       - name: Send Windows and macOS artifacts to Telegram
         id: telegram-desktop
         continue-on-error: true
-        uses: xz-dev/TelegramFileUploader@v1.3.0
+        uses: xz-dev/TelegramFileUploader@v1.4.0
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           API_ID: ${{ secrets.TELEGRAM_API_ID }}
@@ -692,7 +685,7 @@ jobs:
           to-who: ${{ secrets.TELEGRAM_TO }}
           message: ${{ env.TELEGRAM_DESKTOP_MESSAGE }}
           files: ${{ env.TELEGRAM_DESKTOP_FILES }}
-          reply-to: ${{ steps.telegram.outcome == 'success' && steps.telegram.outputs.message_id || '' }}
+          reply-to: ${{ steps.telegram.outcome == 'success' && steps.telegram.outputs.last_album_message_id || '' }}
       - name: Report Telegram distribution result
         shell: bash
         env:
