@@ -453,7 +453,7 @@ Getter 持身份锁首次创建密钥，并在本机节点状态中另存公钥�
 
 [保存队列](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/fleet.rs)实测：首次拒连后，由原调度器重试，认证后自动存入已知空清单。断线重连且内容未变只请求一次头，退订后再次重连零清单请求，每条连接心跳正常。反向场景中，被拨一端也能在原流上读取拨号方准备好的清单。
 
-[Linux 子进程](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/inventory.rs)重开双方配置并使用原钥。B 拨 A，A 未订阅时不请求。B 尚未采集时只返回未知，不触发 `startup`。内容未变仅取头，替换一个软件只补摘要表和一个块。各场景通过新连接验证，不代表上线后本机才完成采集时会自动通知原流。订阅入口仅供可信 Rust 宿主使用，尚未接入 CLI/UPA、产品监听、定时对账或缓存回收。
+[Linux 子进程](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/inventory.rs)重开双方配置并使用原钥。B 拨 A，A 未订阅时不请求。B 尚未采集时只返回未知，不触发 `startup`。内容未变仅取头，替换一个软件只补摘要表和一个块。各场景通过新连接验证，不代表上线后本机才完成采集时会自动通知原流。订阅入口仅供可信 Rust 宿主使用，尚未接入 CLI/UPA、产品监听或缓存回收。定时对账见 §4.33。
 
 ### 4.32 已连接时原端发布清单（受控宿主）
 
@@ -463,7 +463,15 @@ Getter 持身份锁首次创建密钥，并在本机节点状态中另存公钥�
 
 读头不代表已经存入该版本。实测修订 2 的最后一块尚未返回时，原端发布修订 3。接收端复查头看到 3，放弃修订 2，继续使用完整的修订 1。原端随后仍发出修订 3 的提示，接收端在同一流自动补到 3。测试未额外注入提示或手动刷新。
 
-[保存队列回环](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/fleet.rs)验证先未知、再已知空、最后增加一个软件。三次提示到达时首块还在传输，完成后只多核对一次版本头。撤销缓存权、退订后均未再取头，心跳正常。[Linux 新进程](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/inventory.rs)在同一条反向连接上从未知恢复到已缓存版本，只需再读头。该机制只观察当前运行实例的本机采集，不监视其他进程的文件写入，不启用产品监听或定时对账。
+[保存队列回环](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/fleet.rs)验证先未知、再已知空、最后增加一个软件。三次提示到达时首块还在传输，完成后只多核对一次版本头。撤销缓存权、退订后均未再取头，心跳正常。[Linux 新进程](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/inventory.rs)在同一条反向连接上从未知恢复到已缓存版本，只需再读头。该提示只跟随当前运行实例的本机采集，不监视其他进程写入的发布记录，也不启用产品监听。
+
+### 4.33 定时补齐错过的清单变更（受控宿主）
+
+[Getter CLI](../../core-getter/src/main/rust/getter/docs/adr/0006-package-centric-cli-command-contract.md#peer-inventory-interval) 的 `config peer-reconcile --seconds 120` 设置本机清单对账间隔，省略参数可读取。默认 `0` 关闭定时，不停用上线核对和发布提示。CLI 和[本机桥](../architecture/adr/0007-flutter-getter-bridge-contract.md#pending-device-addresses)共用设置，不启动联网或后台服务。
+
+Getter 在每次对账结束后计时。提示和到期检查串行处理，均需核对当前订阅。空闲连接按配置目录共享间隔设置，每 30 秒重读一次，包括定时关闭时。发现设置变化后按新值重新计时。到期时再检查一次，避免按已关闭的设置取数。读取失败时报告错误、暂停定时，设置恢复后重新计时。设置重读不依赖拨号队列或心跳。此处尚未接入 Flutter 设置页。
+
+[回环用例](../../core-getter/src/main/rust/getter/tests/peer-session/README.md#periodic-inventory-checks-host-only)省略应用层提示，不模拟网络丢包。漏提示后才用另一 CLI 进程开启定时。虚拟时间经过 30 秒只加载设置，再过 120 秒复用旧块，仅取摘要表和一个新块。改为 240 秒后原期限不取数，跨过十个新周期只核对一次版本头。退订不取数，关闭定时后提示仍生效。被拨端没有拨号队列，配置损坏后也能在修复后恢复对账。全程保留原认证流，不触发重拨、原端采集或上游刷新。
 
 ## 5. 实施顺序、验收与回退
 

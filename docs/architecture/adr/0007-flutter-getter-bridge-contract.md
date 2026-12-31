@@ -109,6 +109,8 @@ Only `LocalGetterRpcClient` can request these additional `local.settings` action
 
 | `params.action` | Other fields | Behavior |
 | --- | --- | --- |
+| `peer_reconcile` | none | Read the [local peer inventory interval](../../../core-getter/src/main/rust/getter/docs/adr/0006-package-centric-cli-command-contract.md#peer-inventory-interval) as `{seconds}`. Zero is the default |
+| `set_peer_reconcile` | `seconds` (unsigned 32-bit integer) | Save and return `{seconds}`. Zero disables the timer, not hint handling. Never start a session |
 | `pairing_permissions` | Optional `permissions` array for one preview | Return `available` and preselected `permissions` without writing |
 | `set_pairing_permissions` | Required `permissions` array | Replace only the local preset and return the same shape |
 | `peer_permissions` | `peer_id` | Read this device's grant for an already paired UUID, even without a connection or a manual address |
