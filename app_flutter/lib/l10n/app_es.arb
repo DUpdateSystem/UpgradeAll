@@ -1240,6 +1240,7 @@
   "remoteResult": "Resultado",
   "remoteSave": "Guardar",
   "remoteCancel": "Cancelar",
+  "diagDownloadIntegrityFailed": "El archivo descargado no superó la verificación de integridad y se descartó. Vuelve a intentar la descarga.",
   "syspkgRefreshMetadata": "Sincronizar fuentes",
   "syspkgRefreshConfirmTitle": "Sincronizar {manager}",
   "syspkgRefreshSuccess": "Se sincronizaron los metadatos de {manager}.",

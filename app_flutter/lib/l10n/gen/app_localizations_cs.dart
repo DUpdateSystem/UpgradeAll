@@ -4628,6 +4628,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get remoteCancel => 'Zrušit';
 
   @override
+  String get diagDownloadIntegrityFailed =>
+      'Stažený soubor neprošel ověřením integrity a byl odstraněn. Zkuste stahování zopakovat.';
+
+  @override
   String get syspkgRefreshMetadata => 'Obnovit zdroje';
 
   @override

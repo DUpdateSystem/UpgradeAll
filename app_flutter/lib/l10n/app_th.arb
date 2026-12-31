@@ -1240,6 +1240,7 @@
   "remoteResult": "ผลลัพธ์",
   "remoteSave": "บันทึก",
   "remoteCancel": "ยกเลิก",
+  "diagDownloadIntegrityFailed": "ไฟล์ที่ดาวน์โหลดไม่ผ่านการตรวจสอบความสมบูรณ์และถูกลบออกแล้ว โปรดลองดาวน์โหลดอีกครั้ง",
   "syspkgRefreshMetadata": "รีเฟรชแหล่งแพ็กเกจ",
   "syspkgRefreshConfirmTitle": "รีเฟรช {manager}",
   "syspkgRefreshSuccess": "ซิงค์ข้อมูลแพ็กเกจของ {manager} แล้ว",

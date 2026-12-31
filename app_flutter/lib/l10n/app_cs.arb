@@ -1240,6 +1240,7 @@
   "remoteResult": "Výsledek",
   "remoteSave": "Uložit",
   "remoteCancel": "Zrušit",
+  "diagDownloadIntegrityFailed": "Stažený soubor neprošel ověřením integrity a byl odstraněn. Zkuste stahování zopakovat.",
   "syspkgRefreshMetadata": "Obnovit zdroje",
   "syspkgRefreshConfirmTitle": "Obnovit {manager}",
   "syspkgRefreshSuccess": "Metadata pro {manager} byla obnovena.",

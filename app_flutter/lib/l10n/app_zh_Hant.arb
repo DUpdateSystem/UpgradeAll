@@ -1240,6 +1240,7 @@
   "remoteResult": "結果",
   "remoteSave": "儲存",
   "remoteCancel": "取消",
+  "diagDownloadIntegrityFailed": "下載的檔案未通過完整性校驗，已自動清理。請重新下載。",
   "syspkgRefreshMetadata": "重新整理來源",
   "syspkgRefreshConfirmTitle": "重新整理 {manager}",
   "syspkgRefreshSuccess": "已重新整理 {manager} 的套件來源。",

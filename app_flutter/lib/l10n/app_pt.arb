@@ -1240,6 +1240,7 @@
   "remoteResult": "Resultado",
   "remoteSave": "Guardar",
   "remoteCancel": "Cancelar",
+  "diagDownloadIntegrityFailed": "O ficheiro transferido falhou a verificação de integridade e foi descartado. Tente transferir novamente.",
   "syspkgRefreshMetadata": "Sincronizar fontes",
   "syspkgRefreshConfirmTitle": "Sincronizar {manager}",
   "syspkgRefreshSuccess": "Metadados de {manager} sincronizados.",

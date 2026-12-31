@@ -1240,6 +1240,7 @@
   "remoteResult": "Resultado",
   "remoteSave": "Salvar",
   "remoteCancel": "Cancelar",
+  "diagDownloadIntegrityFailed": "O arquivo baixado falhou na verificação de integridade e foi descartado. Tente baixar novamente.",
   "syspkgRefreshMetadata": "Atualizar fontes",
   "syspkgRefreshConfirmTitle": "Atualizar {manager}",
   "syspkgRefreshSuccess": "Metadados de {manager} atualizados.",

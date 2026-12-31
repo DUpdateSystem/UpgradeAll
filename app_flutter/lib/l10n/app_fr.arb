@@ -1240,6 +1240,7 @@
   "remoteResult": "Résultat",
   "remoteSave": "Enregistrer",
   "remoteCancel": "Annuler",
+  "diagDownloadIntegrityFailed": "Le fichier téléchargé a échoué à la vérification d’intégrité et a été supprimé. Veuillez relancer le téléchargement.",
   "syspkgRefreshMetadata": "Actualiser les dépôts",
   "syspkgRefreshConfirmTitle": "Actualiser {manager}",
   "syspkgRefreshSuccess": "Les métadonnées de {manager} ont été actualisées.",

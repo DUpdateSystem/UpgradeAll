@@ -4656,6 +4656,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get remoteCancel => 'Отмена';
 
   @override
+  String get diagDownloadIntegrityFailed =>
+      'Загруженный файл не прошёл проверку целостности и был удалён. Повторите загрузку.';
+
+  @override
   String get syspkgRefreshMetadata => 'Обновить индексы';
 
   @override

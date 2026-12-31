@@ -1240,6 +1240,7 @@
   "remoteResult": "Hasil",
   "remoteSave": "Simpan",
   "remoteCancel": "Batal",
+  "diagDownloadIntegrityFailed": "File yang diunduh gagal verifikasi integritas dan telah dihapus. Silakan coba unduh lagi.",
   "syspkgRefreshMetadata": "Segarkan sumber",
   "syspkgRefreshConfirmTitle": "Segarkan {manager}",
   "syspkgRefreshSuccess": "Metadata untuk {manager} telah disegarkan.",

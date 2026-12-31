@@ -1240,6 +1240,7 @@
   "remoteResult": "Результат",
   "remoteSave": "Сохранить",
   "remoteCancel": "Отмена",
+  "diagDownloadIntegrityFailed": "Загруженный файл не прошёл проверку целостности и был удалён. Повторите загрузку.",
   "syspkgRefreshMetadata": "Обновить индексы",
   "syspkgRefreshConfirmTitle": "Обновить {manager}",
   "syspkgRefreshSuccess": "Метаданные для {manager} обновлены.",

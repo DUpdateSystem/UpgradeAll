@@ -7562,6 +7562,12 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get remoteCancel;
 
+  /// Shown when a downloaded file fails checksum, size, or format integrity verification.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded file failed integrity verification and was discarded. Please retry the download.'**
+  String get diagDownloadIntegrityFailed;
+
   /// No description provided for @syspkgRefreshMetadata.
   ///
   /// In en, this message translates to:

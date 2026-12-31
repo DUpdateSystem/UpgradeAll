@@ -1240,6 +1240,7 @@
   "remoteResult": "Результат",
   "remoteSave": "Зберегти",
   "remoteCancel": "Скасувати",
+  "diagDownloadIntegrityFailed": "Завантажений файл не пройшов перевірку цілісності й був видалений. Спробуйте завантажити ще раз.",
   "syspkgRefreshMetadata": "Оновити джерела",
   "syspkgRefreshConfirmTitle": "Оновити {manager}",
   "syspkgRefreshSuccess": "Метадані для {manager} оновлено.",

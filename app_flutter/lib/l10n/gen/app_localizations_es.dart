@@ -4616,6 +4616,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get remoteCancel => 'Cancelar';
 
   @override
+  String get diagDownloadIntegrityFailed =>
+      'El archivo descargado no superó la verificación de integridad y se descartó. Vuelve a intentar la descarga.';
+
+  @override
   String get syspkgRefreshMetadata => 'Sincronizar fuentes';
 
   @override
