@@ -4433,4 +4433,96 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get discoverAllPlatforms => 'Všechny platformy';
+
+  @override
+  String get syspkgTitle => 'Systémoví správci balíčků';
+
+  @override
+  String get syspkgDescription =>
+      'Načítá nainstalovaný software přímo z místních databází balíčků a kontroluje aktualizace bez oprávnění správce.';
+
+  @override
+  String get syspkgAllPlatforms => 'Všechny platformy';
+
+  @override
+  String get syspkgDetected => 'Zjištěno';
+
+  @override
+  String get syspkgNotDetected => 'Nezjištěno';
+
+  @override
+  String get syspkgCheckUpdates => 'Zkontrolovat aktualizace';
+
+  @override
+  String get syspkgSearch => 'Hledat nainstalované balíčky';
+
+  @override
+  String get syspkgUpdatesOnly => 'Pouze aktualizace';
+
+  @override
+  String get syspkgNoManagers =>
+      'V tomto zařízení nebyli zjištěni žádní správci balíčků.';
+
+  @override
+  String get syspkgEmpty => 'Žádné odpovídající balíčky.';
+
+  @override
+  String get syspkgInstall => 'Instalovat';
+
+  @override
+  String get syspkgUpgrade => 'Aktualizovat';
+
+  @override
+  String get syspkgPackageName => 'Název balíčku';
+
+  @override
+  String get syspkgScopeUser => 'Aktuální uživatel';
+
+  @override
+  String get syspkgScopeSystem => 'Celý systém';
+
+  @override
+  String get syspkgPermissionNotice =>
+      'Operace se spustí bez oprávnění správce. Pokud bude přístup odepřen, systém požádá o autorizaci.';
+
+  @override
+  String syspkgInstallPackage(String package) {
+    return 'Instalovat $package';
+  }
+
+  @override
+  String syspkgUpgradePackage(String package) {
+    return 'Aktualizovat $package';
+  }
+
+  @override
+  String syspkgSuccess(String package) {
+    return 'Operace pro $package byla dokončena.';
+  }
+
+  @override
+  String syspkgSuccessElevated(String package, String method) {
+    return 'Operace pro $package byla dokončena s autorizací přes $method.';
+  }
+
+  @override
+  String syspkgFailed(String package) {
+    return 'Operace pro $package se nezdařila.';
+  }
+
+  @override
+  String syspkgVersionUpdate(String current, String latest) {
+    return '$current → $latest';
+  }
+
+  @override
+  String syspkgInstalledVersion(String current) {
+    return 'Nainstalováno: $current';
+  }
+
+  @override
+  String get syspkgFreeBsdPorts => 'Porty FreeBSD';
+
+  @override
+  String get platformFreeBsd => 'FreeBSD';
 }

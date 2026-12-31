@@ -13,7 +13,8 @@ import 'package:upgradeall/getter_adapter.dart';
 import 'package:upgradeall/shared/source_platform.dart';
 
 const _sources = <String, List<String>>{
-  'github': <String>['android', 'linux', 'windows', 'macos'],
+  'github': <String>['android', 'linux', 'windows', 'macos', 'freebsd'],
+  'freebsd_pkg': <String>['freebsd'],
   'fdroid': <String>['android'],
   'custom_linux': <String>['linux'],
   'custom_windows': <String>['windows'],
@@ -26,6 +27,7 @@ const _specific = <String, String>{
   'linux': 'custom_linux',
   'windows': 'custom_windows',
   'macos': 'custom_macos',
+  'freebsd': 'freebsd_pkg',
 };
 
 const _packages = <RepositoryPackageEntry>[
@@ -33,7 +35,7 @@ const _packages = <RepositoryPackageEntry>[
     repositoryId: 'local',
     packageId: 'generic/cross',
     displayName: 'Cross-platform app',
-    platforms: <String>['android', 'linux', 'windows', 'macos'],
+    platforms: <String>['android', 'linux', 'windows', 'macos', 'freebsd'],
   ),
   RepositoryPackageEntry(
     repositoryId: 'local',
@@ -54,6 +56,11 @@ const _packages = <RepositoryPackageEntry>[
     repositoryId: 'local',
     packageId: 'custom_macos/example',
     displayName: 'macOS app',
+  ),
+  RepositoryPackageEntry(
+    repositoryId: 'local',
+    packageId: 'freebsd_pkg/example',
+    displayName: 'FreeBSD app',
   ),
 ];
 
@@ -145,6 +152,7 @@ const _names = <String, String>{
   'linux': 'Linux app',
   'windows': 'Windows app',
   'macos': 'macOS app',
+  'freebsd': 'FreeBSD app',
 };
 
 void _expectDiscover(String selected) {

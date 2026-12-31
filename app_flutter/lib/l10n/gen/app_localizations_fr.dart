@@ -4431,4 +4431,96 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get discoverAllPlatforms => 'Toutes les plateformes';
+
+  @override
+  String get syspkgTitle => 'Gestionnaires de paquets système';
+
+  @override
+  String get syspkgDescription =>
+      'Lit les logiciels installés directement dans les bases de données locales et recherche des mises à jour sans droits d’administrateur.';
+
+  @override
+  String get syspkgAllPlatforms => 'Toutes les plateformes';
+
+  @override
+  String get syspkgDetected => 'Détecté';
+
+  @override
+  String get syspkgNotDetected => 'Non détecté';
+
+  @override
+  String get syspkgCheckUpdates => 'Rechercher des mises à jour';
+
+  @override
+  String get syspkgSearch => 'Rechercher des paquets installés';
+
+  @override
+  String get syspkgUpdatesOnly => 'Mises à jour uniquement';
+
+  @override
+  String get syspkgNoManagers =>
+      'Aucun gestionnaire de paquets détecté sur cet appareil.';
+
+  @override
+  String get syspkgEmpty => 'Aucun paquet correspondant.';
+
+  @override
+  String get syspkgInstall => 'Installer';
+
+  @override
+  String get syspkgUpgrade => 'Mettre à jour';
+
+  @override
+  String get syspkgPackageName => 'Nom du paquet';
+
+  @override
+  String get syspkgScopeUser => 'Utilisateur actuel';
+
+  @override
+  String get syspkgScopeSystem => 'Tout le système';
+
+  @override
+  String get syspkgPermissionNotice =>
+      'L’opération commence sans droits d’administrateur. Si l’accès est refusé, le système demandera une autorisation.';
+
+  @override
+  String syspkgInstallPackage(String package) {
+    return 'Installer $package';
+  }
+
+  @override
+  String syspkgUpgradePackage(String package) {
+    return 'Mettre à jour $package';
+  }
+
+  @override
+  String syspkgSuccess(String package) {
+    return 'Opération terminée pour $package.';
+  }
+
+  @override
+  String syspkgSuccessElevated(String package, String method) {
+    return 'Opération terminée pour $package avec une autorisation via $method.';
+  }
+
+  @override
+  String syspkgFailed(String package) {
+    return 'Échec de l’opération pour $package.';
+  }
+
+  @override
+  String syspkgVersionUpdate(String current, String latest) {
+    return '$current → $latest';
+  }
+
+  @override
+  String syspkgInstalledVersion(String current) {
+    return 'Installé : $current';
+  }
+
+  @override
+  String get syspkgFreeBsdPorts => 'Ports FreeBSD';
+
+  @override
+  String get platformFreeBsd => 'FreeBSD';
 }

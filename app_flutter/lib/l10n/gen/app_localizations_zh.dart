@@ -3949,6 +3949,95 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get discoverAllPlatforms => '所有平台';
+
+  @override
+  String get syspkgTitle => '系统包管理器';
+
+  @override
+  String get syspkgDescription => '直接从本地软件包数据库读取已安装的软件，无需管理员权限即可检查更新。';
+
+  @override
+  String get syspkgAllPlatforms => '所有平台';
+
+  @override
+  String get syspkgDetected => '已检测到';
+
+  @override
+  String get syspkgNotDetected => '未检测到';
+
+  @override
+  String get syspkgCheckUpdates => '检查更新';
+
+  @override
+  String get syspkgSearch => '搜索已安装的软件包';
+
+  @override
+  String get syspkgUpdatesOnly => '仅显示更新';
+
+  @override
+  String get syspkgNoManagers => '此设备上未检测到包管理器。';
+
+  @override
+  String get syspkgEmpty => '没有匹配的软件包。';
+
+  @override
+  String get syspkgInstall => '安装';
+
+  @override
+  String get syspkgUpgrade => '升级';
+
+  @override
+  String get syspkgPackageName => '软件包名称';
+
+  @override
+  String get syspkgScopeUser => '当前用户';
+
+  @override
+  String get syspkgScopeSystem => '系统范围';
+
+  @override
+  String get syspkgPermissionNotice => '操作将先以普通权限执行。如果权限不足，系统会请求授权。';
+
+  @override
+  String syspkgInstallPackage(String package) {
+    return '安装 $package';
+  }
+
+  @override
+  String syspkgUpgradePackage(String package) {
+    return '升级 $package';
+  }
+
+  @override
+  String syspkgSuccess(String package) {
+    return '已完成 $package 的操作。';
+  }
+
+  @override
+  String syspkgSuccessElevated(String package, String method) {
+    return '已通过 $method 授权完成 $package 的操作。';
+  }
+
+  @override
+  String syspkgFailed(String package) {
+    return '$package 操作失败。';
+  }
+
+  @override
+  String syspkgVersionUpdate(String current, String latest) {
+    return '$current → $latest';
+  }
+
+  @override
+  String syspkgInstalledVersion(String current) {
+    return '已安装：$current';
+  }
+
+  @override
+  String get syspkgFreeBsdPorts => 'FreeBSD Ports';
+
+  @override
+  String get platformFreeBsd => 'FreeBSD';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -8075,4 +8164,93 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get discoverAllPlatforms => '所有平台';
+
+  @override
+  String get syspkgTitle => '系統套件管理程式';
+
+  @override
+  String get syspkgDescription => '直接從本機套件資料庫讀取已安裝的軟體，無須管理員權限即可檢查更新。';
+
+  @override
+  String get syspkgAllPlatforms => '所有平台';
+
+  @override
+  String get syspkgDetected => '已偵測到';
+
+  @override
+  String get syspkgNotDetected => '未偵測到';
+
+  @override
+  String get syspkgCheckUpdates => '檢查更新';
+
+  @override
+  String get syspkgSearch => '搜尋已安裝的套件';
+
+  @override
+  String get syspkgUpdatesOnly => '僅顯示更新';
+
+  @override
+  String get syspkgNoManagers => '此裝置上未偵測到套件管理程式。';
+
+  @override
+  String get syspkgEmpty => '沒有相符的套件。';
+
+  @override
+  String get syspkgInstall => '安裝';
+
+  @override
+  String get syspkgUpgrade => '升級';
+
+  @override
+  String get syspkgPackageName => '套件名稱';
+
+  @override
+  String get syspkgScopeUser => '目前使用者';
+
+  @override
+  String get syspkgScopeSystem => '系統範圍';
+
+  @override
+  String get syspkgPermissionNotice => '操作會先以一般權限執行。如果權限不足，系統會要求授權。';
+
+  @override
+  String syspkgInstallPackage(String package) {
+    return '安裝 $package';
+  }
+
+  @override
+  String syspkgUpgradePackage(String package) {
+    return '升級 $package';
+  }
+
+  @override
+  String syspkgSuccess(String package) {
+    return '已完成 $package 的操作。';
+  }
+
+  @override
+  String syspkgSuccessElevated(String package, String method) {
+    return '已透過 $method 授權完成 $package 的操作。';
+  }
+
+  @override
+  String syspkgFailed(String package) {
+    return '$package 操作失敗。';
+  }
+
+  @override
+  String syspkgVersionUpdate(String current, String latest) {
+    return '$current → $latest';
+  }
+
+  @override
+  String syspkgInstalledVersion(String current) {
+    return '已安裝：$current';
+  }
+
+  @override
+  String get syspkgFreeBsdPorts => 'FreeBSD Ports';
+
+  @override
+  String get platformFreeBsd => 'FreeBSD';
 }

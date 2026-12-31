@@ -4,6 +4,10 @@ import '../../app/app_keys.dart';
 import '../../app/services.dart';
 import '../../data/getter_rpc.dart';
 import '../../data/provider_setup_rpc.dart';
+import '../../data/system_packages_rpc.dart';
+import '../../l10n/gen/app_localizations.dart';
+import '../../shared/package_platform.dart';
+import 'system_packages_page.dart';
 import '../../data/telegram_auth_rpc.dart';
 import 'telegram_channel_setup_card.dart';
 import '../../shared/page_layout.dart';
@@ -45,6 +49,39 @@ class ProviderDetailPage extends StatelessWidget {
                         AppServices.of(context).getter as GetterRpcClient,
                       ),
                     ),
+                  if (SystemPackageManager.tryParse(descriptor.providerId)
+                      case final SystemPackageManager manager)
+                    if (AppServices.of(context).getter
+                        case final GetterRpcClient rpc)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                        child: Card(
+                          child: ListTile(
+                            key: const Key('provider_system_packages'),
+                            leading: const Icon(Icons.inventory_2_outlined),
+                            title: Text(
+                              AppLocalizations.of(context).syspkgTitle,
+                            ),
+                            subtitle: Text(
+                              platformLabels(
+                                descriptor.platforms.isNotEmpty
+                                    ? descriptor.platforms
+                                    : manager.platforms,
+                                AppLocalizations.of(context),
+                              ),
+                            ),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => Navigator.of(context).push<void>(
+                              MaterialPageRoute<void>(
+                                builder: (_) => SystemPackagesPage(
+                                  client: SystemPackagesRpcClient(rpc),
+                                  initialManager: manager,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                   ProviderSetupSection(
                     client: client,
                     onlyProviderId: descriptor.providerId,
