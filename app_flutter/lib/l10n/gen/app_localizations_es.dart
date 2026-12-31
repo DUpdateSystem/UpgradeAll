@@ -4858,4 +4858,64 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get syspkgInstalledBadge => 'Instalado';
+
+  @override
+  String get uninstallSelf => 'Desinstalar UpgradeAll';
+
+  @override
+  String get uninstallSelfSubtitle => 'Quita UpgradeAll de este dispositivo';
+
+  @override
+  String get uninstallSelfTitle => '¿Desinstalar UpgradeAll?';
+
+  @override
+  String get uninstallSelfBody =>
+      'Se quitará UpgradeAll, junto con sus accesos directos del menú Inicio y del escritorio. Tus datos se conservan a menos que elijas borrarlos.';
+
+  @override
+  String get uninstallSelfDeleteData => 'Borrar también mis datos';
+
+  @override
+  String get uninstallSelfKeepDataHint =>
+      'Ajustes, aplicaciones seguidas y archivos descargados';
+
+  @override
+  String get uninstallSelfAction => 'Desinstalar';
+
+  @override
+  String uninstallSelfFailed(String error) {
+    return 'No se pudo desinstalar UpgradeAll: $error';
+  }
+
+  @override
+  String get windowsInstallTitle => '¿Instalar UpgradeAll?';
+
+  @override
+  String get windowsInstallBody =>
+      'Estás ejecutando UpgradeAll fuera de su ubicación de instalación. ¿Instalarlo para tu cuenta de usuario? Se instalará en tu carpeta personal de programas y se añadirá al menú Inicio, y después podrá actualizarse solo. No se necesitan permisos de administrador.';
+
+  @override
+  String get windowsInstallAction => 'Instalar';
+
+  @override
+  String get windowsInstallNotNow => 'Ahora no';
+
+  @override
+  String get windowsInstallDontAskAgain => 'No volver a preguntar';
+
+  @override
+  String get windowsInstalling => 'Descargando el instalador de UpgradeAll…';
+
+  @override
+  String windowsInstallFailed(String error) {
+    return 'No se pudo instalar UpgradeAll: $error';
+  }
+
+  @override
+  String get windowsUpdatingRestart =>
+      'UpgradeAll se cerrará ahora e instalará la actualización. Se abrirá de nuevo cuando termine.';
+
+  @override
+  String get windowsUpdateVerificationFailed =>
+      'La actualización de UpgradeAll descargada no pasó la verificación y no se instaló.';
 }

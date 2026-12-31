@@ -1315,5 +1315,36 @@
   "syspkgScopeAll": "Semua tersedia",
   "syspkgSearchAll": "Cari semua paket yang tersedia",
   "syspkgSearchAllPrompt": "Masukkan kata kunci untuk mencari semua paket yang tersedia.",
-  "syspkgInstalledBadge": "Terpasang"
+  "syspkgInstalledBadge": "Terpasang",
+  "uninstallSelf": "Copot pemasangan UpgradeAll",
+  "uninstallSelfSubtitle": "Menghapus UpgradeAll dari perangkat ini",
+  "uninstallSelfTitle": "Copot pemasangan UpgradeAll?",
+  "uninstallSelfBody": "UpgradeAll akan dihapus, beserta pintasannya di menu Mulai dan desktop. Data Anda tetap disimpan kecuali Anda memilih untuk menghapusnya.",
+  "uninstallSelfDeleteData": "Hapus juga data saya",
+  "uninstallSelfKeepDataHint": "Pengaturan, aplikasi yang dipantau, dan file yang diunduh",
+  "uninstallSelfAction": "Copot pemasangan",
+  "uninstallSelfFailed": "Tidak dapat mencopot pemasangan UpgradeAll: {error}",
+  "windowsInstallTitle": "Pasang UpgradeAll?",
+  "windowsInstallBody": "Anda menjalankan UpgradeAll dari luar lokasi pemasangannya. Pasang untuk akun pengguna Anda? Aplikasi akan dipasang di folder program pribadi Anda dan ditambahkan ke menu Mulai, lalu dapat memperbarui dirinya sendiri. Tidak perlu hak administrator.",
+  "windowsInstallAction": "Pasang",
+  "windowsInstallNotNow": "Nanti saja",
+  "windowsInstallDontAskAgain": "Jangan tanya lagi",
+  "windowsInstalling": "Mengunduh penginstal UpgradeAll…",
+  "windowsInstallFailed": "Tidak dapat memasang UpgradeAll: {error}",
+  "windowsUpdatingRestart": "UpgradeAll akan ditutup dan memasang pembaruan. Aplikasi akan terbuka lagi setelah pembaruan selesai.",
+  "windowsUpdateVerificationFailed": "Pembaruan UpgradeAll yang diunduh gagal diverifikasi dan tidak dipasang.",
+  "@uninstallSelfFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@windowsInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

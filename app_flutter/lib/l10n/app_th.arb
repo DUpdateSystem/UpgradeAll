@@ -1315,5 +1315,36 @@
   "syspkgScopeAll": "ทั้งหมดที่มี",
   "syspkgSearchAll": "ค้นหาแพ็กเกจทั้งหมดที่มี",
   "syspkgSearchAllPrompt": "ป้อนคำค้นเพื่อค้นหาแพ็กเกจทั้งหมดที่มี",
-  "syspkgInstalledBadge": "ติดตั้งแล้ว"
+  "syspkgInstalledBadge": "ติดตั้งแล้ว",
+  "uninstallSelf": "ถอนการติดตั้ง UpgradeAll",
+  "uninstallSelfSubtitle": "ลบ UpgradeAll ออกจากอุปกรณ์นี้",
+  "uninstallSelfTitle": "ถอนการติดตั้ง UpgradeAll หรือไม่",
+  "uninstallSelfBody": "UpgradeAll จะถูกลบออก พร้อมกับทางลัดในเมนูเริ่มและบนเดสก์ท็อป ข้อมูลของคุณจะยังอยู่ เว้นแต่คุณเลือกที่จะลบ",
+  "uninstallSelfDeleteData": "ลบข้อมูลของฉันด้วย",
+  "uninstallSelfKeepDataHint": "การตั้งค่า แอปที่ติดตาม และไฟล์ที่ดาวน์โหลด",
+  "uninstallSelfAction": "ถอนการติดตั้ง",
+  "uninstallSelfFailed": "ถอนการติดตั้ง UpgradeAll ไม่สำเร็จ: {error}",
+  "windowsInstallTitle": "ติดตั้ง UpgradeAll หรือไม่",
+  "windowsInstallBody": "คุณกำลังเรียกใช้ UpgradeAll จากนอกตำแหน่งที่ติดตั้งไว้ ต้องการติดตั้งสำหรับบัญชีผู้ใช้ของคุณหรือไม่ แอปจะถูกติดตั้งในโฟลเดอร์โปรแกรมส่วนตัวของคุณและเพิ่มลงในเมนูเริ่ม จากนั้นจะอัปเดตตัวเองได้ โดยไม่ต้องใช้สิทธิ์ผู้ดูแลระบบ",
+  "windowsInstallAction": "ติดตั้ง",
+  "windowsInstallNotNow": "ไม่ใช่ตอนนี้",
+  "windowsInstallDontAskAgain": "ไม่ต้องถามอีก",
+  "windowsInstalling": "กำลังดาวน์โหลดตัวติดตั้ง UpgradeAll…",
+  "windowsInstallFailed": "ติดตั้ง UpgradeAll ไม่สำเร็จ: {error}",
+  "windowsUpdatingRestart": "UpgradeAll จะปิดและติดตั้งการอัปเดต จากนั้นจะเปิดอีกครั้งเมื่ออัปเดตเสร็จ",
+  "windowsUpdateVerificationFailed": "การอัปเดต UpgradeAll ที่ดาวน์โหลดไม่ผ่านการตรวจสอบ จึงไม่ได้ติดตั้ง",
+  "@uninstallSelfFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@windowsInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

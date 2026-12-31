@@ -24,6 +24,9 @@ class AppSettings extends ChangeNotifier {
   /// Linux AppImage: the user chose "Don't ask again" on the install prompt.
   bool appImageInstallPromptDismissed = false;
 
+  /// Windows: the user chose "Don't ask again" on the install prompt.
+  bool windowsInstallPromptDismissed = false;
+
   Future<Map<String, Object?>?> readAppearance() =>
       _channel.invokeMapMethod<String, Object?>('read');
 
@@ -52,6 +55,8 @@ class AppSettings extends ChangeNotifier {
     libraryListWidth = _paneWidth(values['libraryListWidth']);
     appImageInstallPromptDismissed =
         values['appImageInstallPromptDismissed'] == true;
+    windowsInstallPromptDismissed =
+        values['windowsInstallPromptDismissed'] == true;
     _restored = true;
     if (hasListeners) notifyListeners();
   }
@@ -101,6 +106,13 @@ class AppSettings extends ChangeNotifier {
     if (appImageInstallPromptDismissed) return;
     appImageInstallPromptDismissed = true;
     unawaited(_save('appImageInstallPromptDismissed', true));
+    notifyListeners();
+  }
+
+  void dismissWindowsInstallPrompt() {
+    if (windowsInstallPromptDismissed) return;
+    windowsInstallPromptDismissed = true;
+    unawaited(_save('windowsInstallPromptDismissed', true));
     notifyListeners();
   }
 

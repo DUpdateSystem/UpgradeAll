@@ -1815,5 +1815,36 @@
   "syspkgScopeAll": "全部可用",
   "syspkgSearchAll": "搜索所有可用软件包",
   "syspkgSearchAllPrompt": "输入关键词以搜索所有可用软件包。",
-  "syspkgInstalledBadge": "已安装"
+  "syspkgInstalledBadge": "已安装",
+  "uninstallSelf": "卸载 UpgradeAll",
+  "uninstallSelfSubtitle": "从这台设备上移除 UpgradeAll",
+  "uninstallSelfTitle": "要卸载 UpgradeAll 吗？",
+  "uninstallSelfBody": "UpgradeAll 及其开始菜单和桌面快捷方式将被移除。除非你选择删除，否则你的数据会保留。",
+  "uninstallSelfDeleteData": "同时删除我的数据",
+  "uninstallSelfKeepDataHint": "包括设置、跟踪的应用和已下载的文件",
+  "uninstallSelfAction": "卸载",
+  "uninstallSelfFailed": "无法卸载 UpgradeAll：{error}",
+  "windowsInstallTitle": "要安装 UpgradeAll 吗？",
+  "windowsInstallBody": "你正在从安装位置以外的地方运行 UpgradeAll。要为当前用户安装它吗？它会安装到你的个人程序文件夹并加入开始菜单，之后还可以自行更新。不需要管理员权限。",
+  "windowsInstallAction": "安装",
+  "windowsInstallNotNow": "暂不安装",
+  "windowsInstallDontAskAgain": "不再询问",
+  "windowsInstalling": "正在下载 UpgradeAll 安装程序…",
+  "windowsInstallFailed": "无法安装 UpgradeAll：{error}",
+  "windowsUpdatingRestart": "UpgradeAll 即将关闭并安装更新，更新完成后会重新打开。",
+  "windowsUpdateVerificationFailed": "下载的 UpgradeAll 更新未通过校验，没有安装。",
+  "@uninstallSelfFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@windowsInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }
