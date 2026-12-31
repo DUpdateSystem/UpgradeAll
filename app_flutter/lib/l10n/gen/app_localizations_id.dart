@@ -4820,6 +4820,66 @@ class AppLocalizationsId extends AppLocalizations {
   String get syspkgInstalledBadge => 'Terpasang';
 
   @override
+  String get uninstallSelf => 'Copot pemasangan UpgradeAll';
+
+  @override
+  String get uninstallSelfSubtitle => 'Menghapus UpgradeAll dari perangkat ini';
+
+  @override
+  String get uninstallSelfTitle => 'Copot pemasangan UpgradeAll?';
+
+  @override
+  String get uninstallSelfBody =>
+      'UpgradeAll akan dihapus, beserta pintasannya di menu Mulai dan desktop. Data Anda tetap disimpan kecuali Anda memilih untuk menghapusnya.';
+
+  @override
+  String get uninstallSelfDeleteData => 'Hapus juga data saya';
+
+  @override
+  String get uninstallSelfKeepDataHint =>
+      'Pengaturan, aplikasi yang dipantau, dan file yang diunduh';
+
+  @override
+  String get uninstallSelfAction => 'Copot pemasangan';
+
+  @override
+  String uninstallSelfFailed(String error) {
+    return 'Tidak dapat mencopot pemasangan UpgradeAll: $error';
+  }
+
+  @override
+  String get windowsInstallTitle => 'Pasang UpgradeAll?';
+
+  @override
+  String get windowsInstallBody =>
+      'Anda menjalankan UpgradeAll dari luar lokasi pemasangannya. Pasang untuk akun pengguna Anda? Aplikasi akan dipasang di folder program pribadi Anda dan ditambahkan ke menu Mulai, lalu dapat memperbarui dirinya sendiri. Tidak perlu hak administrator.';
+
+  @override
+  String get windowsInstallAction => 'Pasang';
+
+  @override
+  String get windowsInstallNotNow => 'Nanti saja';
+
+  @override
+  String get windowsInstallDontAskAgain => 'Jangan tanya lagi';
+
+  @override
+  String get windowsInstalling => 'Mengunduh penginstal UpgradeAll…';
+
+  @override
+  String windowsInstallFailed(String error) {
+    return 'Tidak dapat memasang UpgradeAll: $error';
+  }
+
+  @override
+  String get windowsUpdatingRestart =>
+      'UpgradeAll akan ditutup dan memasang pembaruan. Aplikasi akan terbuka lagi setelah pembaruan selesai.';
+
+  @override
+  String get windowsUpdateVerificationFailed =>
+      'Pembaruan UpgradeAll yang diunduh gagal diverifikasi dan tidak dipasang.';
+
+  @override
   String get discoverCategoryWindowsApps => 'Aplikasi Windows';
 
   @override

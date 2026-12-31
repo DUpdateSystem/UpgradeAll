@@ -11,6 +11,8 @@ import '../app/app_settings.dart';
 import '../getter_adapter.dart';
 import '../native_getter_adapter.dart';
 import '../shared/abi_mismatch.dart';
+import '../windows/windows_self.dart';
+import '../windows/windows_self_tracking.dart';
 import 'appimage_self.dart';
 import 'appimage_self_tracking.dart';
 
@@ -58,10 +60,12 @@ class LinuxGetterAdapter extends NativeGetterAdapter {
   LinuxGetterAdapter({
     String? directory,
     String? libraryPath,
+    bool? trackWindowsSelf,
     RunningAppImage? Function()? runningAppImage,
     Future<String?> Function()? buildVersion,
   }) : _directory = directory ?? _defaultDesktopGetterDirectory(),
        _libraryPath = libraryPath ?? _defaultDesktopLibraryPath(),
+       _trackWindowsSelf = trackWindowsSelf ?? Platform.isWindows,
        _runningAppImage = runningAppImage ?? RunningAppImage.detect,
        _buildVersion = buildVersion ?? readBuildVersion;
 
@@ -71,8 +75,11 @@ class LinuxGetterAdapter extends NativeGetterAdapter {
   final Future<String?> Function() _buildVersion;
   bool _selfTrackingReady = false;
 
-  /// On Linux AppImage builds, keeps UpgradeAll itself tracked as a built-in
-  /// app and reports the build version as its installed version.
+  final bool _trackWindowsSelf;
+  bool _windowsSelfTrackingReady = false;
+
+  /// On Linux AppImage and Windows builds, keeps UpgradeAll itself tracked as
+  /// a built-in app and reports the build version as its installed version.
   @override
   Future<GetterSnapshot> loadSnapshot() async {
     final running = _runningAppImage();
@@ -90,7 +97,31 @@ class LinuxGetterAdapter extends NativeGetterAdapter {
         // Self-tracking is best effort; the rest of the library still loads.
       }
     }
+    final selfTrack = _trackWindowsSelf;
+    if (selfTrack && !_windowsSelfTrackingReady) {
+      try {
+        // Make sure getter has created its data directory first.
+        await super.loadSnapshot();
+        await ensureWindowsSelfTrackingPackage(
+          getterDirectory: _directory,
+          rpc: this,
+          arch: windowsArchName(),
+        );
+        _windowsSelfTrackingReady = true;
+      } catch (_) {
+        // Self-tracking is best effort; the rest of the library still loads.
+      }
+    }
     final snapshot = await super.loadSnapshot();
+    if (selfTrack) {
+      final version = await readWindowsBuildVersion();
+      if (version == null) return snapshot;
+      return applyWindowsSelfTrackingToSnapshot(
+        snapshot,
+        getter: this,
+        version: version,
+      );
+    }
     if (running == null) return snapshot;
     final version = await _buildVersion();
     if (version == null) return snapshot;

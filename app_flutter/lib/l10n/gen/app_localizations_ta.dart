@@ -4859,6 +4859,67 @@ class AppLocalizationsTa extends AppLocalizations {
   String get syspkgInstalledBadge => 'நிறுவப்பட்டது';
 
   @override
+  String get uninstallSelf => 'UpgradeAll-ஐ நிறுவல் நீக்கு';
+
+  @override
+  String get uninstallSelfSubtitle =>
+      'இந்தச் சாதனத்திலிருந்து UpgradeAll-ஐ நீக்கும்';
+
+  @override
+  String get uninstallSelfTitle => 'UpgradeAll-ஐ நிறுவல் நீக்கவா?';
+
+  @override
+  String get uninstallSelfBody =>
+      'UpgradeAll, அதன் தொடக்க மெனு மற்றும் டெஸ்க்டாப் குறுக்குவழிகளுடன் நீக்கப்படும். நீக்கத் தேர்ந்தெடுக்காதவரை உங்கள் தரவு வைத்திருக்கப்படும்.';
+
+  @override
+  String get uninstallSelfDeleteData => 'எனது தரவையும் நீக்கு';
+
+  @override
+  String get uninstallSelfKeepDataHint =>
+      'அமைப்புகள், கண்காணிக்கப்படும் செயலிகள் மற்றும் பதிவிறக்கிய கோப்புகள்';
+
+  @override
+  String get uninstallSelfAction => 'நிறுவல் நீக்கு';
+
+  @override
+  String uninstallSelfFailed(String error) {
+    return 'UpgradeAll-ஐ நிறுவல் நீக்க முடியவில்லை: $error';
+  }
+
+  @override
+  String get windowsInstallTitle => 'UpgradeAll-ஐ நிறுவவா?';
+
+  @override
+  String get windowsInstallBody =>
+      'UpgradeAll அதன் நிறுவல் இடத்திற்கு வெளியே இயங்குகிறது. உங்கள் பயனர் கணக்கிற்கு நிறுவவா? இது உங்கள் தனிப்பட்ட நிரல் கோப்புறையில் நிறுவப்பட்டு தொடக்க மெனுவில் சேர்க்கப்படும், பின்னர் தன்னைத்தானே புதுப்பித்துக்கொள்ளும். நிர்வாகி அனுமதிகள் தேவையில்லை.';
+
+  @override
+  String get windowsInstallAction => 'நிறுவு';
+
+  @override
+  String get windowsInstallNotNow => 'இப்போது வேண்டாம்';
+
+  @override
+  String get windowsInstallDontAskAgain => 'மீண்டும் கேட்காதே';
+
+  @override
+  String get windowsInstalling => 'UpgradeAll நிறுவியைப் பதிவிறக்குகிறது…';
+
+  @override
+  String windowsInstallFailed(String error) {
+    return 'UpgradeAll-ஐ நிறுவ முடியவில்லை: $error';
+  }
+
+  @override
+  String get windowsUpdatingRestart =>
+      'UpgradeAll இப்போது மூடப்பட்டு புதுப்பிப்பை நிறுவும். புதுப்பிப்பு முடிந்ததும் மீண்டும் திறக்கும்.';
+
+  @override
+  String get windowsUpdateVerificationFailed =>
+      'பதிவிறக்கிய UpgradeAll புதுப்பிப்பு சரிபார்ப்பில் தோல்வியடைந்ததால் நிறுவப்படவில்லை.';
+
+  @override
   String get discoverCategoryWindowsApps => 'Windows செயலிகள்';
 
   @override

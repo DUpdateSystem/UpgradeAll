@@ -4852,6 +4852,66 @@ class AppLocalizationsPt extends AppLocalizations {
   String get syspkgInstalledBadge => 'Instalado';
 
   @override
+  String get uninstallSelf => 'Desinstalar o UpgradeAll';
+
+  @override
+  String get uninstallSelfSubtitle => 'Remove o UpgradeAll deste dispositivo';
+
+  @override
+  String get uninstallSelfTitle => 'Desinstalar o UpgradeAll?';
+
+  @override
+  String get uninstallSelfBody =>
+      'O UpgradeAll será removido, juntamente com os seus atalhos do menu Iniciar e do ambiente de trabalho. Os seus dados são mantidos, a menos que opte por eliminá-los.';
+
+  @override
+  String get uninstallSelfDeleteData => 'Eliminar também os meus dados';
+
+  @override
+  String get uninstallSelfKeepDataHint =>
+      'Definições, aplicações monitorizadas e ficheiros transferidos';
+
+  @override
+  String get uninstallSelfAction => 'Desinstalar';
+
+  @override
+  String uninstallSelfFailed(String error) {
+    return 'Não foi possível desinstalar o UpgradeAll: $error';
+  }
+
+  @override
+  String get windowsInstallTitle => 'Instalar o UpgradeAll?';
+
+  @override
+  String get windowsInstallBody =>
+      'Está a executar o UpgradeAll fora do local onde foi instalado. Instalá-lo para a sua conta de utilizador? Será instalado na sua pasta de programas pessoal e adicionado ao menu Iniciar, e depois poderá atualizar-se sozinho. Não são necessários direitos de administrador.';
+
+  @override
+  String get windowsInstallAction => 'Instalar';
+
+  @override
+  String get windowsInstallNotNow => 'Agora não';
+
+  @override
+  String get windowsInstallDontAskAgain => 'Não perguntar novamente';
+
+  @override
+  String get windowsInstalling => 'A transferir o instalador do UpgradeAll…';
+
+  @override
+  String windowsInstallFailed(String error) {
+    return 'Não foi possível instalar o UpgradeAll: $error';
+  }
+
+  @override
+  String get windowsUpdatingRestart =>
+      'O UpgradeAll vai fechar e instalar a atualização. Voltará a abrir quando a atualização terminar.';
+
+  @override
+  String get windowsUpdateVerificationFailed =>
+      'A atualização do UpgradeAll transferida falhou a verificação e não foi instalada.';
+
+  @override
   String get discoverCategoryWindowsApps => 'Aplicações Windows';
 
   @override
@@ -9696,6 +9756,66 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get syspkgInstalledBadge => 'Instalado';
+
+  @override
+  String get uninstallSelf => 'Desinstalar o UpgradeAll';
+
+  @override
+  String get uninstallSelfSubtitle => 'Remove o UpgradeAll deste dispositivo';
+
+  @override
+  String get uninstallSelfTitle => 'Desinstalar o UpgradeAll?';
+
+  @override
+  String get uninstallSelfBody =>
+      'O UpgradeAll será removido, junto com seus atalhos do menu Iniciar e da área de trabalho. Seus dados serão mantidos, a menos que você escolha excluí-los.';
+
+  @override
+  String get uninstallSelfDeleteData => 'Excluir também meus dados';
+
+  @override
+  String get uninstallSelfKeepDataHint =>
+      'Configurações, apps monitorados e arquivos baixados';
+
+  @override
+  String get uninstallSelfAction => 'Desinstalar';
+
+  @override
+  String uninstallSelfFailed(String error) {
+    return 'Não foi possível desinstalar o UpgradeAll: $error';
+  }
+
+  @override
+  String get windowsInstallTitle => 'Instalar o UpgradeAll?';
+
+  @override
+  String get windowsInstallBody =>
+      'Você está executando o UpgradeAll fora do local onde ele foi instalado. Instalar para sua conta de usuário? Ele será instalado na sua pasta pessoal de programas e adicionado ao menu Iniciar, e depois poderá se atualizar sozinho. Não são necessários direitos de administrador.';
+
+  @override
+  String get windowsInstallAction => 'Instalar';
+
+  @override
+  String get windowsInstallNotNow => 'Agora não';
+
+  @override
+  String get windowsInstallDontAskAgain => 'Não perguntar novamente';
+
+  @override
+  String get windowsInstalling => 'Baixando o instalador do UpgradeAll…';
+
+  @override
+  String windowsInstallFailed(String error) {
+    return 'Não foi possível instalar o UpgradeAll: $error';
+  }
+
+  @override
+  String get windowsUpdatingRestart =>
+      'O UpgradeAll será fechado e instalará a atualização. Ele abrirá de novo quando a atualização terminar.';
+
+  @override
+  String get windowsUpdateVerificationFailed =>
+      'A atualização do UpgradeAll baixada falhou na verificação e não foi instalada.';
 
   @override
   String get discoverCategoryWindowsApps => 'Aplicativos Windows';

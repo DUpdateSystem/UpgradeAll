@@ -1316,6 +1316,37 @@
   "syspkgSearchAll": "Alle verfügbaren Pakete durchsuchen",
   "syspkgSearchAllPrompt": "Geben Sie ein Stichwort ein, um alle verfügbaren Pakete zu durchsuchen.",
   "syspkgInstalledBadge": "Installiert",
+  "uninstallSelf": "UpgradeAll deinstallieren",
+  "uninstallSelfSubtitle": "Entfernt UpgradeAll von diesem Gerät",
+  "uninstallSelfTitle": "UpgradeAll deinstallieren?",
+  "uninstallSelfBody": "UpgradeAll wird zusammen mit den Startmenü- und Desktop-Verknüpfungen entfernt. Ihre Daten bleiben erhalten, sofern Sie sie nicht löschen lassen.",
+  "uninstallSelfDeleteData": "Auch meine Daten löschen",
+  "uninstallSelfKeepDataHint": "Einstellungen, beobachtete Apps und heruntergeladene Dateien",
+  "uninstallSelfAction": "Deinstallieren",
+  "uninstallSelfFailed": "UpgradeAll konnte nicht deinstalliert werden: {error}",
+  "windowsInstallTitle": "UpgradeAll installieren?",
+  "windowsInstallBody": "UpgradeAll läuft außerhalb des Installationsorts. Für Ihr Benutzerkonto installieren? Es wird in Ihrem persönlichen Programmordner installiert, zum Startmenü hinzugefügt und kann sich dann selbst aktualisieren. Administratorrechte sind nicht erforderlich.",
+  "windowsInstallAction": "Installieren",
+  "windowsInstallNotNow": "Jetzt nicht",
+  "windowsInstallDontAskAgain": "Nicht mehr fragen",
+  "windowsInstalling": "Das UpgradeAll-Installationsprogramm wird heruntergeladen …",
+  "windowsInstallFailed": "UpgradeAll konnte nicht installiert werden: {error}",
+  "windowsUpdatingRestart": "UpgradeAll wird jetzt geschlossen und das Update installiert. Danach wird es wieder geöffnet.",
+  "windowsUpdateVerificationFailed": "Das heruntergeladene UpgradeAll-Update hat die Überprüfung nicht bestanden und wurde nicht installiert.",
+  "@uninstallSelfFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@windowsInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "discoverCategoryWindowsApps": "Windows-Apps",
   "discoverCategoryMacosApps": "macOS-Apps",
   "platformPackageEscalatedNotice": "Mit Systemadministrator-Berechtigung ({method}) abgeschlossen."

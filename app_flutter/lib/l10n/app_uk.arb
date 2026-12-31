@@ -1316,6 +1316,37 @@
   "syspkgSearchAll": "Пошук серед усіх доступних пакунків",
   "syspkgSearchAllPrompt": "Введіть ключове слово для пошуку серед усіх доступних пакунків.",
   "syspkgInstalledBadge": "Встановлено",
+  "uninstallSelf": "Видалити UpgradeAll",
+  "uninstallSelfSubtitle": "Видаляє UpgradeAll із цього пристрою",
+  "uninstallSelfTitle": "Видалити UpgradeAll?",
+  "uninstallSelfBody": "UpgradeAll буде видалено разом із ярликами в меню «Пуск» і на робочому столі. Ваші дані збережуться, якщо ви не вирішите їх видалити.",
+  "uninstallSelfDeleteData": "Також видалити мої дані",
+  "uninstallSelfKeepDataHint": "Налаштування, відстежувані застосунки та завантажені файли",
+  "uninstallSelfAction": "Видалити",
+  "uninstallSelfFailed": "Не вдалося видалити UpgradeAll: {error}",
+  "windowsInstallTitle": "Установити UpgradeAll?",
+  "windowsInstallBody": "UpgradeAll запущено не з папки, куди його було встановлено. Установити його для вашого облікового запису? Його буде встановлено у вашу особисту папку програм і додано до меню «Пуск», після чого він зможе оновлюватися сам. Права адміністратора не потрібні.",
+  "windowsInstallAction": "Установити",
+  "windowsInstallNotNow": "Не зараз",
+  "windowsInstallDontAskAgain": "Більше не питати",
+  "windowsInstalling": "Завантаження інсталятора UpgradeAll…",
+  "windowsInstallFailed": "Не вдалося встановити UpgradeAll: {error}",
+  "windowsUpdatingRestart": "UpgradeAll зараз закриється та встановить оновлення. Після завершення оновлення він відкриється знову.",
+  "windowsUpdateVerificationFailed": "Завантажене оновлення UpgradeAll не пройшло перевірку й не було встановлено.",
+  "@uninstallSelfFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@windowsInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "discoverCategoryWindowsApps": "Програми Windows",
   "discoverCategoryMacosApps": "Програми macOS",
   "platformPackageEscalatedNotice": "Виконано з правами системного адміністратора ({method})."

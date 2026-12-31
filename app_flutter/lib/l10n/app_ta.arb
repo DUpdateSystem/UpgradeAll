@@ -1316,6 +1316,37 @@
   "syspkgSearchAll": "கிடைக்கும் அனைத்து தொகுப்புகளையும் தேடு",
   "syspkgSearchAllPrompt": "கிடைக்கும் அனைத்து தொகுப்புகளையும் தேட ஒரு சொல்லை உள்ளிடவும்.",
   "syspkgInstalledBadge": "நிறுவப்பட்டது",
+  "uninstallSelf": "UpgradeAll-ஐ நிறுவல் நீக்கு",
+  "uninstallSelfSubtitle": "இந்தச் சாதனத்திலிருந்து UpgradeAll-ஐ நீக்கும்",
+  "uninstallSelfTitle": "UpgradeAll-ஐ நிறுவல் நீக்கவா?",
+  "uninstallSelfBody": "UpgradeAll, அதன் தொடக்க மெனு மற்றும் டெஸ்க்டாப் குறுக்குவழிகளுடன் நீக்கப்படும். நீக்கத் தேர்ந்தெடுக்காதவரை உங்கள் தரவு வைத்திருக்கப்படும்.",
+  "uninstallSelfDeleteData": "எனது தரவையும் நீக்கு",
+  "uninstallSelfKeepDataHint": "அமைப்புகள், கண்காணிக்கப்படும் செயலிகள் மற்றும் பதிவிறக்கிய கோப்புகள்",
+  "uninstallSelfAction": "நிறுவல் நீக்கு",
+  "uninstallSelfFailed": "UpgradeAll-ஐ நிறுவல் நீக்க முடியவில்லை: {error}",
+  "windowsInstallTitle": "UpgradeAll-ஐ நிறுவவா?",
+  "windowsInstallBody": "UpgradeAll அதன் நிறுவல் இடத்திற்கு வெளியே இயங்குகிறது. உங்கள் பயனர் கணக்கிற்கு நிறுவவா? இது உங்கள் தனிப்பட்ட நிரல் கோப்புறையில் நிறுவப்பட்டு தொடக்க மெனுவில் சேர்க்கப்படும், பின்னர் தன்னைத்தானே புதுப்பித்துக்கொள்ளும். நிர்வாகி அனுமதிகள் தேவையில்லை.",
+  "windowsInstallAction": "நிறுவு",
+  "windowsInstallNotNow": "இப்போது வேண்டாம்",
+  "windowsInstallDontAskAgain": "மீண்டும் கேட்காதே",
+  "windowsInstalling": "UpgradeAll நிறுவியைப் பதிவிறக்குகிறது…",
+  "windowsInstallFailed": "UpgradeAll-ஐ நிறுவ முடியவில்லை: {error}",
+  "windowsUpdatingRestart": "UpgradeAll இப்போது மூடப்பட்டு புதுப்பிப்பை நிறுவும். புதுப்பிப்பு முடிந்ததும் மீண்டும் திறக்கும்.",
+  "windowsUpdateVerificationFailed": "பதிவிறக்கிய UpgradeAll புதுப்பிப்பு சரிபார்ப்பில் தோல்வியடைந்ததால் நிறுவப்படவில்லை.",
+  "@uninstallSelfFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@windowsInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "discoverCategoryWindowsApps": "Windows செயலிகள்",
   "discoverCategoryMacosApps": "macOS செயலிகள்",
   "platformPackageEscalatedNotice": "கணினி நிர்வாகி அனுமதியுடன் ({method}) நிறைவடைந்தது."

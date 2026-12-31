@@ -4846,6 +4846,68 @@ class AppLocalizationsIt extends AppLocalizations {
   String get syspkgInstalledBadge => 'Installato';
 
   @override
+  String get uninstallSelf => 'Disinstalla UpgradeAll';
+
+  @override
+  String get uninstallSelfSubtitle =>
+      'Rimuove UpgradeAll da questo dispositivo';
+
+  @override
+  String get uninstallSelfTitle => 'Disinstallare UpgradeAll?';
+
+  @override
+  String get uninstallSelfBody =>
+      'UpgradeAll verrà rimosso, insieme ai collegamenti nel menu Start e sul desktop. I tuoi dati vengono conservati, a meno che tu non scelga di eliminarli.';
+
+  @override
+  String get uninstallSelfDeleteData => 'Elimina anche i miei dati';
+
+  @override
+  String get uninstallSelfKeepDataHint =>
+      'Impostazioni, app monitorate e file scaricati';
+
+  @override
+  String get uninstallSelfAction => 'Disinstalla';
+
+  @override
+  String uninstallSelfFailed(String error) {
+    return 'Impossibile disinstallare UpgradeAll: $error';
+  }
+
+  @override
+  String get windowsInstallTitle => 'Installare UpgradeAll?';
+
+  @override
+  String get windowsInstallBody =>
+      'Stai eseguendo UpgradeAll da una posizione diversa da quella di installazione. Installarlo per il tuo account utente? Verrà installato nella tua cartella programmi personale e aggiunto al menu Start, e potrà poi aggiornarsi da solo. Non servono diritti di amministratore.';
+
+  @override
+  String get windowsInstallAction => 'Installa';
+
+  @override
+  String get windowsInstallNotNow => 'Non ora';
+
+  @override
+  String get windowsInstallDontAskAgain => 'Non chiedere più';
+
+  @override
+  String get windowsInstalling =>
+      'Download del programma di installazione di UpgradeAll…';
+
+  @override
+  String windowsInstallFailed(String error) {
+    return 'Impossibile installare UpgradeAll: $error';
+  }
+
+  @override
+  String get windowsUpdatingRestart =>
+      'UpgradeAll verrà chiuso e installerà l\'aggiornamento. Si riaprirà al termine dell\'aggiornamento.';
+
+  @override
+  String get windowsUpdateVerificationFailed =>
+      'L\'aggiornamento di UpgradeAll scaricato non ha superato la verifica e non è stato installato.';
+
+  @override
   String get discoverCategoryWindowsApps => 'App Windows';
 
   @override
