@@ -60,7 +60,7 @@ enum ShellDestination { updates, library, tasks, sources }
 class ShellController extends ChangeNotifier {
   ShellController(
     GetterAdapter localGetter, {
-    ShellDestination initial = ShellDestination.updates,
+    ShellDestination initial = ShellDestination.library,
     this.focusPackageId,
     DeviceRegistry? devices,
   }) : _current = initial,
@@ -88,6 +88,14 @@ class ShellController extends ChangeNotifier {
 
   Future<GetterSnapshot>? _snapshot;
   GetterSnapshot? _lastGoodSnapshot;
+  DateTime? _lastCheckedAt;
+
+  DateTime? get lastCheckedAt => _lastCheckedAt;
+
+  void markCheckedNow() {
+    _lastCheckedAt = DateTime.now();
+    notifyListeners();
+  }
   final Map<String, Future<GetterSnapshot>> _endpointSnapshots =
       <String, Future<GetterSnapshot>>{};
   Future<SegmentContext>? _segmentContext;
@@ -127,6 +135,7 @@ class ShellController extends ChangeNotifier {
       _endpointSnapshots[endpoints.first.device.id] = future;
       final snap = await future;
       _lastGoodSnapshot = snap;
+      _lastCheckedAt = DateTime.now();
       return snap;
     }
     for (final e in endpoints) {
@@ -145,6 +154,7 @@ class ShellController extends ChangeNotifier {
       diagnostics: first.diagnostics,
     );
     _lastGoodSnapshot = merged;
+    _lastCheckedAt = DateTime.now();
     return merged;
   }
 

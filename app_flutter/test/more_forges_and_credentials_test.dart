@@ -424,14 +424,15 @@ void main() {
         // Trigger Back -> 3-choice confirmation dialog appears
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
-        expect(find.text('Save & exit'), findsOneWidget);
-        expect(find.text('Discard & exit'), findsOneWidget);
+        expect(find.text('Save & leave'), findsOneWidget);
+        expect(find.text('Discard & leave'), findsOneWidget);
+        expect(find.text('Keep editing'), findsOneWidget);
         expect(find.text('Unsaved changes'), findsOneWidget);
 
         // Press Esc / Back a second time while dialog is open -> closes ONLY dialog, stays on editor
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);
         await tester.pumpAndSettle();
-        expect(find.text('Save & exit'), findsNothing);
+        expect(find.text('Save & leave'), findsNothing);
         expect(find.text('Add credential'), findsOneWidget);
         expect(client.lastUpsertedCredential, isNull);
       },

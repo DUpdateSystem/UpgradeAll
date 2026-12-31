@@ -113,11 +113,8 @@ void main() {
 
       final appBar = tester.getRect(find.byType(AppBar).first);
       expect(appBar.top, 0, reason: 'app bar starts at the top edge');
-      final navBar = tester.getRect(find.byType(NavigationBar));
-      expect(navBar.bottom, 892, reason: 'NavigationBar reaches the bottom');
-      // Destinations stay above the 3-button bar.
-      final destination = tester.getRect(find.byKey(AppKeys.openUpdates));
-      expect(destination.bottom, lessThanOrEqualTo(892 - 48));
+      // Compact screens have no bottom NavigationBar; the Scaffold reaches the bottom.
+      expect(find.byType(NavigationBar), findsNothing);
 
       final image = await tester.runAsync(
         () => _capture(tester, 'updates-${brightness.name}'),
@@ -127,7 +124,7 @@ void main() {
       expect(top, belowStatus, reason: 'status bar area matches the app bar');
       final bottom = await tester.runAsync(() => _pixel(image!, 4, 888));
       final aboveNav = await tester.runAsync(() => _pixel(image!, 4, 892 - 52));
-      expect(bottom, aboveNav, reason: 'system nav area matches NavigationBar');
+      expect(bottom, aboveNav, reason: 'system nav area matches Scaffold background');
       expect(top!.a, 1);
     });
   }
@@ -142,7 +139,7 @@ void main() {
     await tester.pumpAndSettle();
     final before = await tester.runAsync(() => _capture(tester, 'updates-top'));
     final beforeTop = await tester.runAsync(() => _pixel(before!, 206, 4));
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+    await tester.drag(find.byKey(AppKeys.appsList), const Offset(0, -400));
     await tester.pumpAndSettle();
     final image = await tester.runAsync(
       () => _capture(tester, 'updates-scrolled'),

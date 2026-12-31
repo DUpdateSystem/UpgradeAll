@@ -68,7 +68,7 @@ void main() {
       const Size(1440, 900),
       UpgradeAllApp(
         getter: DemoGetterAdapter(),
-        initialDestination: ShellDestination.sources,
+        initialDestination: ShellDestination.library,
         onSignOut: () => signedOut = true,
       ),
     );
@@ -77,11 +77,8 @@ void main() {
     Finder icon(Key row) =>
         find.descendant(of: find.byKey(row), matching: find.byType(Icon)).first;
     final rows = <Key>[
-      AppKeys.openAddPackage,
-      AppKeys.openUpdates,
+      AppKeys.openDiscover,
       AppKeys.openApps,
-      AppKeys.openDownloads,
-      AppKeys.openRepositories,
       AppKeys.openSettings,
       AppShell.webSignOutKey,
     ];
@@ -89,21 +86,15 @@ void main() {
       for (final row in rows) tester.getTopLeft(icon(row)).dx,
     };
     expect(edges, hasLength(1), reason: 'every row starts on the same edge');
-    for (final label in <String>['Add app', 'Settings', 'Sign out']) {
+    for (final label in <String>['Discover apps', 'Settings', 'Sign out']) {
       expect(
         find.descendant(of: sidebar, matching: find.text(label)),
         findsOneWidget,
       );
     }
 
-    // The page title starts where the content column starts.
-    final title = find.descendant(
-      of: find.byType(AppBar),
-      matching: find.text('Sources'),
-    );
-    final section = find.text('Permissions & devices');
-    expect(section, findsOneWidget);
-    expect(tester.getTopLeft(title).dx, tester.getTopLeft(section).dx);
+    // The unified Library home route renders cleanly beside the sidebar.
+    expect(find.byKey(AppKeys.appsRoute), findsOneWidget);
 
     await tester.tap(find.byKey(AppShell.webSignOutKey));
     expect(signedOut, isTrue);
@@ -116,8 +107,6 @@ void main() {
       const Size(412, 915),
       UpgradeAllApp(getter: _CheckAdapter()),
     );
-    await tester.tap(find.byKey(AppKeys.openApps));
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(AppKeys.appRow(_clover)));
     await tester.pumpAndSettle();
     expect(find.text('Clover').hitTestable(), findsOneWidget);

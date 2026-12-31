@@ -2,7 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
 import '../../app/services.dart';
+import '../../data/getter_rpc.dart';
 import '../../data/provider_setup_rpc.dart';
+import '../../data/telegram_auth_rpc.dart';
+import 'telegram_channel_setup_card.dart';
 import '../../shared/page_layout.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
@@ -32,9 +35,21 @@ class ProviderDetailPage extends StatelessWidget {
             padding: const EdgeInsets.only(top: 12, bottom: 32),
             child: ListenableBuilder(
               listenable: grants,
-              builder: (context, _) => ProviderSetupSection(
-                client: client,
-                onlyProviderId: descriptor.providerId,
+              builder: (context, _) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  if (descriptor.providerId == 'telegram' &&
+                      AppServices.of(context).getter is GetterRpcClient)
+                    TelegramChannelSetupCard(
+                      authClient: TelegramAuthRpcClient(
+                        AppServices.of(context).getter as GetterRpcClient,
+                      ),
+                    ),
+                  ProviderSetupSection(
+                    client: client,
+                    onlyProviderId: descriptor.providerId,
+                  ),
+                ],
               ),
             ),
           ),

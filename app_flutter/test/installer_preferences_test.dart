@@ -252,12 +252,6 @@ class _Getter extends FakeGetterAdapter implements RuntimeOperationInvoker {
 }
 
 Future<void> _openTasks(WidgetTester tester) async {
-  await tester.tap(
-    find.descendant(
-      of: find.byKey(AppKeys.shellNavigation),
-      matching: find.byKey(AppKeys.openDownloads),
-    ),
-  );
   await tester.pumpAndSettle();
 }
 

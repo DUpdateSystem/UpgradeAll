@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/credentials_rpc.dart';
+import '../../app/services.dart';
+import '../../data/getter_rpc.dart';
+import '../../data/telegram_auth_rpc.dart';
+import '../sources/telegram_channel_setup_card.dart';
 import '../../shared/credential_scopes.dart';
 import '../../shared/external_url_opener.dart';
 import '../../shared/page_layout.dart';
@@ -214,6 +218,33 @@ class _CredentialsPageState extends State<CredentialsPage> {
                 ),
               );
               if (mounted) await _load();
+            },
+          ),
+          IconButton(
+            key: const Key('credentials_telegram_mtproto_button'),
+            tooltip: isZh ? 'Telegram MTProto 登录（推荐）' : 'Telegram MTProto login (Recommended)',
+            icon: const Icon(Icons.send_outlined),
+            onPressed: () {
+              Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (_) => Scaffold(
+                    appBar: AppBar(
+                      title: Text(
+                        isZh
+                            ? 'Telegram MTProto 登录（推荐）'
+                            : 'Telegram MTProto (Recommended)',
+                      ),
+                    ),
+                    body: SingleChildScrollView(
+                      child: TelegramChannelSetupCard(
+                        authClient: TelegramAuthRpcClient(
+                          AppServices.of(context).getter as GetterRpcClient,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
             },
           ),
         ],

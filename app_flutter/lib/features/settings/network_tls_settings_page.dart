@@ -7,6 +7,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../shared/page_layout.dart';
 import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
+import '../../shared/unsaved_changes_guard.dart';
 import '../../shared/window_size.dart';
 
 /// Settings → Server, network & TLS.
@@ -46,9 +47,29 @@ class _NetworkTlsSettingsPageState extends State<NetworkTlsSettingsPage> {
   final TextEditingController _bindController = TextEditingController();
   final TextEditingController _tokenController = TextEditingController();
 
+  bool get _hasUnsavedServerChanges =>
+      !_loading &&
+      _server.available &&
+      (_expose != _server.expose ||
+          _allowlistEnabled != _server.allowlistEnabled ||
+          _bindController.text.trim() != _server.bind.trim() ||
+          _tokenController.text.isNotEmpty ||
+          _clearToken);
+
+  void _onServerTextChanged() {
+    if (mounted) setState(() {});
+  }
+
+  Future<bool> _saveServerForGuard() async {
+    await _saveServer();
+    return !_statusIsError;
+  }
+
   @override
   void initState() {
     super.initState();
+    _bindController.addListener(_onServerTextChanged);
+    _tokenController.addListener(_onServerTextChanged);
     _client = ServerTlsRpcClient(widget.rpc);
     _load();
   }
@@ -313,7 +334,10 @@ class _NetworkTlsSettingsPageState extends State<NetworkTlsSettingsPage> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
-    return Scaffold(
+    return UnsavedChangesGuard(
+      hasUnsavedChanges: _hasUnsavedServerChanges,
+      onSave: _saveServerForGuard,
+      child: Scaffold(
       key: AppKeys.networkTlsRoute,
       appBar: PageAppBar(title: Text(l10n.networkTlsTitle)),
       body: SafeSystemInsets(
@@ -671,6 +695,7 @@ class _NetworkTlsSettingsPageState extends State<NetworkTlsSettingsPage> {
                 ),
               ),
       ),
+    ),
     );
   }
 }

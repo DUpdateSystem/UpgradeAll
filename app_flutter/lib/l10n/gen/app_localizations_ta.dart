@@ -3912,6 +3912,277 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String get discoverAppsAction => 'செயலிகளைக் கண்டறி';
+
+  @override
+  String get sourcesManagementTooltip => 'மூலங்களை நிர்வகி';
+
+  @override
+  String get libraryLastCheckedJustNow => 'கடைசி சோதனை: இப்போது';
+
+  @override
+  String libraryLastCheckedMinutes(int minutes) {
+    return 'கடைசி சோதனை: $minutes நிமிடங்களுக்கு முன்';
+  }
+
+  @override
+  String libraryLastCheckedHours(int hours) {
+    return 'கடைசி சோதனை: $hours மணி நேரத்திற்கு முன்';
+  }
+
+  @override
+  String get libraryLastCheckedNotYet => 'இன்னும் சோதிக்கப்படவில்லை';
+
+  @override
+  String libraryInProgressHeader(int count) {
+    return 'செயலில் - $count';
+  }
+
+  @override
+  String libraryUpdatesAvailableBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count புதுப்பிப்புகள் உள்ளன',
+      one: '1 புதுப்பிப்பு உள்ளது',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryUpToDateHeader(int count) {
+    return 'புதுப்பித்தது - $count';
+  }
+
+  @override
+  String libraryAllAppsHeader(int count) {
+    return 'செயலிகள் - $count';
+  }
+
+  @override
+  String libraryRecentTasksHeader(int count) {
+    return 'சமீபத்திய பணிகள் - $count';
+  }
+
+  @override
+  String get librarySortName => 'வரிசை: பெயர்';
+
+  @override
+  String get librarySortStatus => 'வரிசை: நிலை';
+
+  @override
+  String get librarySortSource => 'வரிசை: மூலம்';
+
+  @override
+  String get discoverSearchOrPasteHint =>
+      'செயலிகளைத் தேடு அல்லது GitHub / GitLab / F-Droid இணைப்பை ஒட்டு';
+
+  @override
+  String get discoverDirectAddTitle =>
+      'ஒட்டிய இணைப்பு அல்லது ID-இலிருந்து சேர்';
+
+  @override
+  String get discoverDirectAddAction => 'இப்போது சேர்';
+
+  @override
+  String get discoverScanInstalledApps => 'நிறுவிய செயலிகளை ஸ்கேன் செய்';
+
+  @override
+  String get discoverStarredTitle => 'நட்சத்திரமிட்ட களஞ்சியங்கள்';
+
+  @override
+  String get discoverStarredEmpty =>
+      'நட்சத்திரமிட்ட களஞ்சியங்கள் எதுவும் இல்லை.';
+
+  @override
+  String get discoverStarredLoadMore => 'மேலும் ஏற்று';
+
+  @override
+  String get discoverStarredAdded => 'சேர்க்கப்பட்டது';
+
+  @override
+  String get discoverStarredAdd => 'சேர்';
+
+  @override
+  String discoverBindPatTitle(String provider) {
+    return '$provider கணக்கை இணை (PAT)';
+  }
+
+  @override
+  String get discoverBindPatBody =>
+      'நட்சத்திரமிட்ட களஞ்சியங்களைப் பார்க்கவும் API வரம்பை உயர்த்தவும் படிக்க-மட்டும் PAT இணைக்கவும்.';
+
+  @override
+  String discoverBindPatRejectedBody(String provider) {
+    return 'சேமித்த டோக்கன் $provider-ஆல் நிராகரிக்கப்பட்டது. புதிய படிக்க-மட்டும் PAT இணைக்கவும்.';
+  }
+
+  @override
+  String get discoverBindPatButton => 'PAT இணை';
+
+  @override
+  String get discoverChangePatButton => 'PAT மாற்று';
+
+  @override
+  String discoverCreatePatLink(String provider) {
+    return '$provider-இல் படிக்க-மட்டும் டோக்கன் உருவாக்கு';
+  }
+
+  @override
+  String get discoverPatFieldLabel => 'தனிப்பட்ட அணுகல் டோக்கன் (PAT)';
+
+  @override
+  String get discoverGitlabHostLabel => 'GitLab முகவரி (விருப்பத்தேர்வு)';
+
+  @override
+  String get discoverGitlabHostHint => 'https://gitlab.com';
+
+  @override
+  String discoverPatSaved(String provider) {
+    return '$provider டோக்கன் சேமிக்கப்பட்டது';
+  }
+
+  @override
+  String get tokenScopesCheckButton => 'அனுமதிகளைப் பார்';
+
+  @override
+  String tokenScopesDialogTitle(String provider) {
+    return '$provider டோக்கன் அனுமதிகள்';
+  }
+
+  @override
+  String get tokenScopesInfoTooltip => 'மூல அனுமதி ID-களைக் காட்டு';
+
+  @override
+  String get tokenScopesRawIdsHeader => 'மூல அனுமதி ID-கள்';
+
+  @override
+  String get tokenScopesAccountLabel => 'கணக்கு';
+
+  @override
+  String get tokenScopesTokenNameLabel => 'டோக்கன் பெயர்';
+
+  @override
+  String get tokenScopesTokenKindLabel => 'டோக்கன் வகை';
+
+  @override
+  String get tokenScopesKindFineGrained => 'நுண்ணிய PAT';
+
+  @override
+  String get tokenScopesKindClassic => 'பாரம்பரிய PAT';
+
+  @override
+  String get tokenScopesKindGitlab => 'GitLab PAT';
+
+  @override
+  String get tokenScopesRateLimitLabel => 'API வரம்பு';
+
+  @override
+  String tokenScopesRateLimitValue(int remaining, int limit) {
+    return '$remaining / $limit மீதமுள்ளது';
+  }
+
+  @override
+  String get tokenScopesExpiresLabel => 'காலாவதி';
+
+  @override
+  String get tokenScopesStatusLabel => 'நிலை';
+
+  @override
+  String get tokenScopesStatusActive => 'செயலில்';
+
+  @override
+  String get tokenScopesStatusRevoked => 'ரத்து செய்யப்பட்டது';
+
+  @override
+  String get tokenScopesStatusInactive => 'செயலற்றது';
+
+  @override
+  String get tokenScopesPermissionsHeader => 'அனுமதிகள்';
+
+  @override
+  String get tokenScopesStarredAccessGranted =>
+      'நட்சத்திரமிட்ட களஞ்சியங்களைப் படிக்கலாம் (சரிபார்க்கப்பட்டது)';
+
+  @override
+  String get tokenScopesStarredAccessDenied =>
+      'நட்சத்திரமிட்ட களஞ்சிய அணுகல் வழங்கப்படவில்லை';
+
+  @override
+  String get tokenScopesNoRawIds =>
+      'வெளிப்படையான OAuth Scope தலைப்புகள் இல்லை (நுண்ணிய டோக்கன்)';
+
+  @override
+  String get scopeDescReadApi => 'படிக்க-மட்டும் API அணுகல்';
+
+  @override
+  String get scopeDescApi => 'முழு API படிப்பு/எழுத்து அணுகல்';
+
+  @override
+  String get scopeDescReadUser => 'பயனர் விவரத்தைப் படி';
+
+  @override
+  String get scopeDescReadRepository => 'களஞ்சிய உள்ளடக்கத்தைப் படி';
+
+  @override
+  String get scopeDescReadRegistry => 'கன்டெய்னர் பதிவேட்டைப் படி';
+
+  @override
+  String get scopeDescRepo => 'பொது மற்றும் தனிப்பட்ட களஞ்சிய முழு கட்டுப்பாடு';
+
+  @override
+  String get scopeDescPublicRepo => 'பொது களஞ்சிய அணுகல்';
+
+  @override
+  String get scopeDescReadOrg => 'நிறுவன தகவலைப் படி';
+
+  @override
+  String get scopeDescReadPackages => 'தொகுப்புகளைப் படி';
+
+  @override
+  String get scopeDescStarringRead => 'நட்சத்திரமிட்ட களஞ்சியங்களைப் படி';
+
+  @override
+  String get scopeDescPublicReadOnly =>
+      'பொது களஞ்சியங்களுக்கு படிக்க-மட்டும் அணுகல்';
+
+  @override
+  String get scopeDescOther => 'பிற அனுமதி';
+
+  @override
+  String get sourceGroupAppStores => 'செயலி அங்காடிகள்';
+
+  @override
+  String get sourceGroupCodeHosting => 'குறியீடு ஹோஸ்டிங்';
+
+  @override
+  String get copiedToClipboard => 'கிளிப்போர்டில் நகலெடுக்கப்பட்டது';
+
+  @override
+  String get checkUpdates => 'புதுப்பிப்புகளைச் சரிபார்';
+
+  @override
+  String get taskInstallOpenSettings => 'அமைப்புகளைத் திற';
+
+  @override
+  String get libraryEmptyTitle => 'கண்காணிக்கப்படும் செயலிகள் இல்லை';
+
+  @override
+  String get unsavedChangesTitle => 'சேமிக்காத மாற்றங்கள்';
+
+  @override
+  String get unsavedChangesBody => 'வெளியேறும் முன் மாற்றங்களைச் சேமிக்கவா?';
+
+  @override
+  String get unsavedChangesSaveAndLeave => 'சேமித்து வெளியேறு';
+
+  @override
+  String get unsavedChangesDiscardAndLeave => 'சேமிக்காமல் வெளியேறு';
+
+  @override
+  String get unsavedChangesKeepEditing => 'தொடர்ந்து திருத்து';
+
+  @override
   String get sectionUnusedDependencies => 'Unused dependencies';
 
   @override
@@ -3971,6 +4242,133 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get dependencyConflictTitle => 'Version dependency conflict';
+
+  @override
+  String get telegramSourceTitle => 'Telegram சேனல் மூலம்';
+
+  @override
+  String get telegramSourceSubtitle =>
+      'Subscribe to public or joined private Telegram channels as software sources.';
+
+  @override
+  String get telegramModeMtprotoRecommended =>
+      'MTProto பயன்முறை (பரிந்துரைக்கப்படுகிறது)';
+
+  @override
+  String get telegramModeAnonymousPublic => 'அநாமதேய பொது பயன்முறை';
+
+  @override
+  String get telegramAnonymousModeDescription =>
+      'Scrapes public https://t.me/s/<channel> without login. Supports update tracking, opening posts in Telegram, and extracting direct external download links. Direct Telegram attachment downloads and private channels require MTProto mode (Recommended).';
+
+  @override
+  String get telegramApiGuideTitle => 'How to get your own api_id & api_hash';
+
+  @override
+  String get telegramApiGuideSteps =>
+      'UpgradeAll never bundles shared API credentials.\n1. Open https://my.telegram.org/apps and sign in with your Telegram phone number.\n2. Click \"API development tools\" and create an app (any title/short name, platform: Other/Desktop).\n3. Copy App api_id and App api_hash and paste them below (stored locally in encrypted credentials, never shared).';
+
+  @override
+  String get telegramApiGuideOpenPortal => 'Open my.telegram.org/apps';
+
+  @override
+  String get telegramApiIdLabel => 'App api_id';
+
+  @override
+  String get telegramApiHashLabel => 'App api_hash';
+
+  @override
+  String get telegramPhoneLabel =>
+      'Telegram phone number (international format)';
+
+  @override
+  String get telegramSendCodeButton => 'Send login code';
+
+  @override
+  String get telegramLoginCodeLabel => 'Telegram login code';
+
+  @override
+  String get telegramVerifyCodeButton => 'Verify login code';
+
+  @override
+  String get telegramTwoFactorPasswordLabel => '2FA cloud password';
+
+  @override
+  String get telegramVerifyPasswordButton => 'Verify 2FA password';
+
+  @override
+  String get telegramSignOutButton => 'வெளியேறு';
+
+  @override
+  String get telegramMtprotoAuthorizedStatus =>
+      'MTProto signed in (direct resumable downloads enabled)';
+
+  @override
+  String get telegramLoginCodeSent =>
+      'Login code sent to your Telegram app. Enter it below.';
+
+  @override
+  String get telegramTwoFactorRequired =>
+      'Two-step verification enabled. Enter your 2FA cloud password.';
+
+  @override
+  String get telegramMtprotoSignedIn => 'Telegram MTProto sign-in succeeded.';
+
+  @override
+  String get telegramMtprotoSignedOut => 'Signed out of Telegram MTProto.';
+
+  @override
+  String get telegramValidationApiIdRequired =>
+      'Enter a valid positive integer App api_id from https://my.telegram.org/apps.';
+
+  @override
+  String get telegramValidationApiHashRequired =>
+      'Enter your App api_hash from https://my.telegram.org/apps.';
+
+  @override
+  String get telegramValidationPhoneRequired =>
+      'Enter your Telegram phone number in international format (e.g. +8613800138000).';
+
+  @override
+  String get telegramValidationCodeRequired =>
+      'Enter the login code sent to your Telegram app.';
+
+  @override
+  String get telegramValidationPasswordRequired =>
+      'Enter your Telegram 2FA cloud password.';
+
+  @override
+  String get telegramChannelInputLabel =>
+      'Telegram Channel (@channel, t.me/<channel>, t.me/c/<id>)';
+
+  @override
+  String get telegramFileRegexLabel => 'Filename regex (optional)';
+
+  @override
+  String get telegramVersionRegexLabel => 'Version regex (optional)';
+
+  @override
+  String telegramDetectedPublicChannel(String channel) {
+    return 'Detected public channel: $channel';
+  }
+
+  @override
+  String telegramDetectedPrivateChannel(String channel) {
+    return 'Detected private channel ($channel) — requires MTProto mode (Recommended)';
+  }
+
+  @override
+  String get telegramUnsavedChangesTitle => 'Unsaved Telegram setup changes';
+
+  @override
+  String get telegramUnsavedChangesBody =>
+      'You have unsaved input in the Telegram setup form. Leave without saving?';
+
+  @override
+  String get telegramUnsavedKeepEditing => 'Keep editing';
+
+  @override
+  String get telegramUnsavedDiscardAndExit => 'Discard and exit';
 
   @override
   String get diagDownloadIntegrityFailed =>

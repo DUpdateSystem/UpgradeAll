@@ -348,12 +348,7 @@ class _ErrorPrepareGateway implements TaskInstallGateway {
 }
 
 Future<void> _openTasks(WidgetTester tester) async {
-  await tester.tap(
-    find.descendant(
-      of: find.byKey(AppKeys.shellNavigation),
-      matching: find.byKey(AppKeys.openDownloads),
-    ),
-  );
+  // Tasks are now inline at the top of the unified Library home screen.
   await tester.pumpAndSettle();
 }
 

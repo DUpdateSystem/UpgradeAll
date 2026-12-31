@@ -3926,6 +3926,277 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get discoverAppsAction => 'Objevit aplikace';
+
+  @override
+  String get sourcesManagementTooltip => 'Spravovat zdroje';
+
+  @override
+  String get libraryLastCheckedJustNow => 'Naposledy zkontrolováno: právě teď';
+
+  @override
+  String libraryLastCheckedMinutes(int minutes) {
+    return 'Naposledy zkontrolováno: před $minutes min';
+  }
+
+  @override
+  String libraryLastCheckedHours(int hours) {
+    return 'Naposledy zkontrolováno: před $hours h';
+  }
+
+  @override
+  String get libraryLastCheckedNotYet => 'Zatím nezkontrolováno';
+
+  @override
+  String libraryInProgressHeader(int count) {
+    return 'Probíhá - $count';
+  }
+
+  @override
+  String libraryUpdatesAvailableBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dostupných $count aktualizací',
+      one: 'Dostupná 1 aktualizace',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryUpToDateHeader(int count) {
+    return 'Aktuální - $count';
+  }
+
+  @override
+  String libraryAllAppsHeader(int count) {
+    return 'Aplikace - $count';
+  }
+
+  @override
+  String libraryRecentTasksHeader(int count) {
+    return 'Nedávné úlohy - $count';
+  }
+
+  @override
+  String get librarySortName => 'Řazení: Název';
+
+  @override
+  String get librarySortStatus => 'Řazení: Stav';
+
+  @override
+  String get librarySortSource => 'Řazení: Zdroj';
+
+  @override
+  String get discoverSearchOrPasteHint =>
+      'Hledat aplikace nebo vložit URL GitHub / GitLab / F-Droid';
+
+  @override
+  String get discoverDirectAddTitle => 'Přidat z vložené URL nebo ID';
+
+  @override
+  String get discoverDirectAddAction => 'Přidat nyní';
+
+  @override
+  String get discoverScanInstalledApps => 'Prohledat nainstalované aplikace';
+
+  @override
+  String get discoverStarredTitle => 'Oblíbené repozitáře';
+
+  @override
+  String get discoverStarredEmpty =>
+      'Nebyly nalezeny žádné oblíbené repozitáře.';
+
+  @override
+  String get discoverStarredLoadMore => 'Načíst další';
+
+  @override
+  String get discoverStarredAdded => 'Přidáno';
+
+  @override
+  String get discoverStarredAdd => 'Přidat';
+
+  @override
+  String discoverBindPatTitle(String provider) {
+    return 'Propojit účet $provider (PAT)';
+  }
+
+  @override
+  String get discoverBindPatBody =>
+      'Propojte osobní token jen pro čtení pro procházení oblíbených repozitářů a vyšší limity API.';
+
+  @override
+  String discoverBindPatRejectedBody(String provider) {
+    return 'Uložený token byl službou $provider zamítnut. Propojte prosím nový PAT jen pro čtení.';
+  }
+
+  @override
+  String get discoverBindPatButton => 'Propojit PAT';
+
+  @override
+  String get discoverChangePatButton => 'Aktualizovat PAT';
+
+  @override
+  String discoverCreatePatLink(String provider) {
+    return 'Vytvořit token jen pro čtení na $provider';
+  }
+
+  @override
+  String get discoverPatFieldLabel => 'Osobní přístupový token (PAT)';
+
+  @override
+  String get discoverGitlabHostLabel => 'Server GitLab (volitelné)';
+
+  @override
+  String get discoverGitlabHostHint => 'https://gitlab.com';
+
+  @override
+  String discoverPatSaved(String provider) {
+    return 'Token pro $provider uložen';
+  }
+
+  @override
+  String get tokenScopesCheckButton => 'Zkontrolovat oprávnění';
+
+  @override
+  String tokenScopesDialogTitle(String provider) {
+    return 'Oprávnění tokenu $provider';
+  }
+
+  @override
+  String get tokenScopesInfoTooltip => 'Zobrazit surová ID rozsahů';
+
+  @override
+  String get tokenScopesRawIdsHeader => 'Surová ID rozsahů';
+
+  @override
+  String get tokenScopesAccountLabel => 'Účet';
+
+  @override
+  String get tokenScopesTokenNameLabel => 'Název tokenu';
+
+  @override
+  String get tokenScopesTokenKindLabel => 'Typ tokenu';
+
+  @override
+  String get tokenScopesKindFineGrained => 'Podrobný PAT';
+
+  @override
+  String get tokenScopesKindClassic => 'Klasický PAT';
+
+  @override
+  String get tokenScopesKindGitlab => 'GitLab PAT';
+
+  @override
+  String get tokenScopesRateLimitLabel => 'Limit API';
+
+  @override
+  String tokenScopesRateLimitValue(int remaining, int limit) {
+    return 'Zbývá $remaining / $limit';
+  }
+
+  @override
+  String get tokenScopesExpiresLabel => 'Vyprší';
+
+  @override
+  String get tokenScopesStatusLabel => 'Stav';
+
+  @override
+  String get tokenScopesStatusActive => 'Aktivní';
+
+  @override
+  String get tokenScopesStatusRevoked => 'Odvolaný';
+
+  @override
+  String get tokenScopesStatusInactive => 'Neaktivní';
+
+  @override
+  String get tokenScopesPermissionsHeader => 'Oprávnění';
+
+  @override
+  String get tokenScopesStarredAccessGranted =>
+      'Čtení oblíbených repozitářů (ověřeno)';
+
+  @override
+  String get tokenScopesStarredAccessDenied =>
+      'Přístup k oblíbeným repozitářům není udělen';
+
+  @override
+  String get tokenScopesNoRawIds =>
+      'Žádné explicitní hlavičky OAuth Scope (podrobný token)';
+
+  @override
+  String get scopeDescReadApi => 'Přístup k API jen pro čtení';
+
+  @override
+  String get scopeDescApi => 'Plný přístup k API (čtení/zápis)';
+
+  @override
+  String get scopeDescReadUser => 'Číst profil uživatele';
+
+  @override
+  String get scopeDescReadRepository => 'Číst obsah repozitáře';
+
+  @override
+  String get scopeDescReadRegistry => 'Číst registr kontejnerů';
+
+  @override
+  String get scopeDescRepo =>
+      'Plná kontrola nad veřejnými i soukromými repozitáři';
+
+  @override
+  String get scopeDescPublicRepo => 'Přístup k veřejným repozitářům';
+
+  @override
+  String get scopeDescReadOrg => 'Číst informace o organizaci';
+
+  @override
+  String get scopeDescReadPackages => 'Číst balíčky';
+
+  @override
+  String get scopeDescStarringRead => 'Číst oblíbené repozitáře';
+
+  @override
+  String get scopeDescPublicReadOnly =>
+      'Přístup jen pro čtení k veřejným repozitářům';
+
+  @override
+  String get scopeDescOther => 'Jiné oprávnění';
+
+  @override
+  String get sourceGroupAppStores => 'Obchody s aplikacemi';
+
+  @override
+  String get sourceGroupCodeHosting => 'Hosting kódu';
+
+  @override
+  String get copiedToClipboard => 'Zkopírováno do schránky';
+
+  @override
+  String get checkUpdates => 'Zkontrolovat aktualizace';
+
+  @override
+  String get taskInstallOpenSettings => 'Otevřít nastavení';
+
+  @override
+  String get libraryEmptyTitle => 'Zatím žádné sledované aplikace';
+
+  @override
+  String get unsavedChangesTitle => 'Neuložené změny';
+
+  @override
+  String get unsavedChangesBody => 'Chcete své změny před odchodem uložit?';
+
+  @override
+  String get unsavedChangesSaveAndLeave => 'Uložit a odejít';
+
+  @override
+  String get unsavedChangesDiscardAndLeave => 'Zahodit a odejít';
+
+  @override
+  String get unsavedChangesKeepEditing => 'Pokračovat v úpravách';
+
+  @override
   String get sectionUnusedDependencies => 'Unused dependencies';
 
   @override
@@ -3985,6 +4256,132 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get dependencyConflictTitle => 'Version dependency conflict';
+
+  @override
+  String get telegramSourceTitle => 'Zdroj kanálu Telegram';
+
+  @override
+  String get telegramSourceSubtitle =>
+      'Subscribe to public or joined private Telegram channels as software sources.';
+
+  @override
+  String get telegramModeMtprotoRecommended => 'Režim MTProto (Doporučeno)';
+
+  @override
+  String get telegramModeAnonymousPublic => 'Anonymní veřejný režim';
+
+  @override
+  String get telegramAnonymousModeDescription =>
+      'Scrapes public https://t.me/s/<channel> without login. Supports update tracking, opening posts in Telegram, and extracting direct external download links. Direct Telegram attachment downloads and private channels require MTProto mode (Recommended).';
+
+  @override
+  String get telegramApiGuideTitle => 'How to get your own api_id & api_hash';
+
+  @override
+  String get telegramApiGuideSteps =>
+      'UpgradeAll never bundles shared API credentials.\n1. Open https://my.telegram.org/apps and sign in with your Telegram phone number.\n2. Click \"API development tools\" and create an app (any title/short name, platform: Other/Desktop).\n3. Copy App api_id and App api_hash and paste them below (stored locally in encrypted credentials, never shared).';
+
+  @override
+  String get telegramApiGuideOpenPortal => 'Open my.telegram.org/apps';
+
+  @override
+  String get telegramApiIdLabel => 'App api_id';
+
+  @override
+  String get telegramApiHashLabel => 'App api_hash';
+
+  @override
+  String get telegramPhoneLabel =>
+      'Telegram phone number (international format)';
+
+  @override
+  String get telegramSendCodeButton => 'Send login code';
+
+  @override
+  String get telegramLoginCodeLabel => 'Telegram login code';
+
+  @override
+  String get telegramVerifyCodeButton => 'Verify login code';
+
+  @override
+  String get telegramTwoFactorPasswordLabel => '2FA cloud password';
+
+  @override
+  String get telegramVerifyPasswordButton => 'Verify 2FA password';
+
+  @override
+  String get telegramSignOutButton => 'Odhlásit se';
+
+  @override
+  String get telegramMtprotoAuthorizedStatus =>
+      'MTProto signed in (direct resumable downloads enabled)';
+
+  @override
+  String get telegramLoginCodeSent =>
+      'Login code sent to your Telegram app. Enter it below.';
+
+  @override
+  String get telegramTwoFactorRequired =>
+      'Two-step verification enabled. Enter your 2FA cloud password.';
+
+  @override
+  String get telegramMtprotoSignedIn => 'Telegram MTProto sign-in succeeded.';
+
+  @override
+  String get telegramMtprotoSignedOut => 'Signed out of Telegram MTProto.';
+
+  @override
+  String get telegramValidationApiIdRequired =>
+      'Enter a valid positive integer App api_id from https://my.telegram.org/apps.';
+
+  @override
+  String get telegramValidationApiHashRequired =>
+      'Enter your App api_hash from https://my.telegram.org/apps.';
+
+  @override
+  String get telegramValidationPhoneRequired =>
+      'Enter your Telegram phone number in international format (e.g. +8613800138000).';
+
+  @override
+  String get telegramValidationCodeRequired =>
+      'Enter the login code sent to your Telegram app.';
+
+  @override
+  String get telegramValidationPasswordRequired =>
+      'Enter your Telegram 2FA cloud password.';
+
+  @override
+  String get telegramChannelInputLabel =>
+      'Telegram Channel (@channel, t.me/<channel>, t.me/c/<id>)';
+
+  @override
+  String get telegramFileRegexLabel => 'Filename regex (optional)';
+
+  @override
+  String get telegramVersionRegexLabel => 'Version regex (optional)';
+
+  @override
+  String telegramDetectedPublicChannel(String channel) {
+    return 'Detected public channel: $channel';
+  }
+
+  @override
+  String telegramDetectedPrivateChannel(String channel) {
+    return 'Detected private channel ($channel) — requires MTProto mode (Recommended)';
+  }
+
+  @override
+  String get telegramUnsavedChangesTitle => 'Unsaved Telegram setup changes';
+
+  @override
+  String get telegramUnsavedChangesBody =>
+      'You have unsaved input in the Telegram setup form. Leave without saving?';
+
+  @override
+  String get telegramUnsavedKeepEditing => 'Keep editing';
+
+  @override
+  String get telegramUnsavedDiscardAndExit => 'Discard and exit';
 
   @override
   String get diagDownloadIntegrityFailed =>
