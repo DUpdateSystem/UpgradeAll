@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3910,4 +3911,65 @@ class AppLocalizationsTa extends AppLocalizations {
   String abiMismatchLinux(String arch) {
     return 'இந்த UpgradeAll தொகுப்பு இந்தச் சாதனத்தின் கட்டமைப்புடன் பொருந்தவில்லை, எனவே getter தொடங்க முடியாது. சாதனக் கட்டமைப்பு: $arch. UpgradeAll-$arch.AppImage ஐப் பதிவிறக்கவும்.';
   }
+
+  @override
+  String get sectionUnusedDependencies => 'Unused dependencies';
+
+  @override
+  String unusedDependenciesCount(int count) {
+    return 'Unused dependencies ($count)';
+  }
+
+  @override
+  String get unusedDependencySubtitle => 'No longer needed by any app';
+
+  @override
+  String get uninstallAll => 'Uninstall all';
+
+  @override
+  String get uninstallAction => 'Uninstall';
+
+  @override
+  String get keepDependencyAction => 'Keep';
+
+  @override
+  String get uninstallAllConfirmTitle => 'Uninstall unused dependencies?';
+
+  @override
+  String uninstallAllConfirmBody(int count) {
+    return 'This will uninstall $count unused dependencies that are no longer required by any installed app.';
+  }
+
+  @override
+  String uninstallDependencyDone(String name) {
+    return 'Uninstalled $name';
+  }
+
+  @override
+  String uninstallAllDone(int count) {
+    return 'Uninstalled $count unused dependencies';
+  }
+
+  @override
+  String keepDependencyDone(String name) {
+    return 'Kept $name as manually installed';
+  }
+
+  @override
+  String get detailDependencies => 'Dependencies';
+
+  @override
+  String get detailRequiredBy => 'Required by';
+
+  @override
+  String get autoInstalledDependencyBadge => 'Auto-installed as dependency';
+
+  @override
+  String get keepAsManualAction => 'Keep as manually installed';
+
+  @override
+  String get dependencyMissing => 'Not installed';
+
+  @override
+  String get dependencyConflictTitle => 'Version dependency conflict';
 }

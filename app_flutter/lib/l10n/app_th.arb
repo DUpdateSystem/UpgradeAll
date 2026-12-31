@@ -1038,5 +1038,22 @@
   "readyToInstall": "พร้อมติดตั้ง",
   "abiMismatchTitle": "สถาปัตยกรรมของแพ็กเกจผิดพลาด",
   "abiMismatchAndroid": "แพ็กเกจ UpgradeAll นี้ไม่มีไลบรารี getter สำหรับสถาปัตยกรรมของอุปกรณ์นี้. สถาปัตยกรรมของอุปกรณ์: {abi} (รองรับ: {abis}). ดาวน์โหลดไฟล์ APK ของ UpgradeAll สำหรับ {abi}, หรือไฟล์ APK สากล.",
-  "abiMismatchLinux": "แพ็กเกจ UpgradeAll นี้ไม่ตรงกับสถาปัตยกรรมของอุปกรณ์นี้ ดังนั้น getter จึงไม่สามารถเริ่มได้. สถาปัตยกรรมของอุปกรณ์: {arch}. ดาวน์โหลด UpgradeAll-{arch}.AppImage."
+  "abiMismatchLinux": "แพ็กเกจ UpgradeAll นี้ไม่ตรงกับสถาปัตยกรรมของอุปกรณ์นี้ ดังนั้น getter จึงไม่สามารถเริ่มได้. สถาปัตยกรรมของอุปกรณ์: {arch}. ดาวน์โหลด UpgradeAll-{arch}.AppImage.",
+  "sectionUnusedDependencies": "Unused dependencies",
+  "unusedDependenciesCount": "Unused dependencies ({count})",
+  "unusedDependencySubtitle": "No longer needed by any app",
+  "uninstallAll": "Uninstall all",
+  "uninstallAction": "Uninstall",
+  "keepDependencyAction": "Keep",
+  "uninstallAllConfirmTitle": "Uninstall unused dependencies?",
+  "uninstallAllConfirmBody": "This will uninstall {count} unused dependencies that are no longer required by any installed app.",
+  "uninstallDependencyDone": "Uninstalled {name}",
+  "uninstallAllDone": "Uninstalled {count} unused dependencies",
+  "keepDependencyDone": "Kept {name} as manually installed",
+  "detailDependencies": "Dependencies",
+  "detailRequiredBy": "Required by",
+  "autoInstalledDependencyBadge": "Auto-installed as dependency",
+  "keepAsManualAction": "Keep as manually installed",
+  "dependencyMissing": "Not installed",
+  "dependencyConflictTitle": "Version dependency conflict"
 }
