@@ -109,6 +109,7 @@ class SystemPackage {
     this.origin,
     this.scope = 'system',
     this.updateAvailable = false,
+    this.installed = true,
   });
 
   final SystemPackageManager manager;
@@ -119,6 +120,7 @@ class SystemPackage {
   final String? origin;
   final String scope;
   final bool updateAvailable;
+  final bool installed;
 
   String get upgradeTarget =>
       manager == SystemPackageManager.freebsdPorts &&
@@ -141,6 +143,7 @@ class SystemPackage {
     origin: json['origin'] as String?,
     scope: json['install_scope'] == 'user' ? 'user' : 'system',
     updateAvailable: json['update_available'] == true,
+    installed: json['installed'] != false,
   );
 }
 
@@ -245,6 +248,43 @@ class SystemPackagesRpcClient {
     return <String>[
       command['program'] as String,
       ..._list(command['args']).cast<String>(),
+    ];
+  }
+
+  Future<List<String>> planRefresh(SystemPackageManager manager) async {
+    final result = await _rpc.jsonRpcMap(
+      'syspkg.plan_command',
+      <String, Object?>{'manager': manager.id, 'action': 'refresh'},
+    );
+    final command = _map(result['command']);
+    return <String>[
+      command['program'] as String,
+      ..._list(command['args']).cast<String>(),
+    ];
+  }
+
+  Future<SystemPackageResult> refresh(SystemPackageManager manager) async {
+    final result = await _rpc.jsonRpcMap('syspkg.refresh', <String, Object?>{
+      'manager': manager.id,
+    });
+    return SystemPackageResult.fromJson(result);
+  }
+
+  Future<List<SystemPackage>> search(
+    SystemPackageManager manager,
+    String query, {
+    int limit = 100,
+  }) async {
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return const <SystemPackage>[];
+    final result = await _rpc.jsonRpcMap('syspkg.search', <String, Object?>{
+      'manager': manager.id,
+      'query': trimmed,
+      'limit': limit,
+    });
+    return <SystemPackage>[
+      for (final item in _list(result['packages']))
+        SystemPackage.fromJson(_map(item)),
     ];
   }
 

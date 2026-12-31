@@ -1358,9 +1358,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Rechercher des applications à partir de vos sources';
 
   @override
-  String get discoverCategoryCurated => 'Sélection';
-
-  @override
   String get discoverCategoryCoolapk => 'CoolApk';
 
   @override
@@ -4630,6 +4627,147 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le fichier téléchargé a échoué à la vérification d’intégrité et a été supprimé. Veuillez relancer le téléchargement.';
 
   @override
+  String get appimageTitle => 'AppImage';
+
+  @override
+  String get appimageDescription =>
+      'Suivez les fichiers AppImage de cet ordinateur, consultez leur version et mettez-les à jour en remplaçant le fichier. Aucun droit administrateur n’est nécessaire.';
+
+  @override
+  String get appimageAdd => 'Ajouter une AppImage…';
+
+  @override
+  String get appimageFileTypeLabel => 'Fichiers AppImage';
+
+  @override
+  String get appimageScan => 'Rechercher à nouveau';
+
+  @override
+  String get appimageFound => 'Trouvées sur cet ordinateur';
+
+  @override
+  String appimageScannedFolders(String dirs) {
+    return 'Dossiers analysés : $dirs';
+  }
+
+  @override
+  String get appimageNoFound =>
+      'Aucun nouveau fichier AppImage trouvé dans ces dossiers. Utilisez « Ajouter une AppImage… » pour en choisir un ailleurs.';
+
+  @override
+  String get appimageAddFound => 'Ajouter';
+
+  @override
+  String get appimageTracked => 'AppImages suivies';
+
+  @override
+  String get appimageEmpty => 'Aucune AppImage suivie pour le moment.';
+
+  @override
+  String appimageVersion(String version) {
+    return 'Version : $version';
+  }
+
+  @override
+  String get appimageUnknownVersion => 'Inconnue';
+
+  @override
+  String appimageAdded(String name) {
+    return '$name ajoutée.';
+  }
+
+  @override
+  String get appimageBindSource => 'Choisir la source';
+
+  @override
+  String appimageBoundTo(String source) {
+    return 'Source : $source';
+  }
+
+  @override
+  String get appimageUnbound => 'Aucune source choisie';
+
+  @override
+  String get appimageSuggested =>
+      'Rempli à partir des informations de mise à jour contenues dans cette AppImage.';
+
+  @override
+  String get appimageSourceKind => 'Type de source';
+
+  @override
+  String get appimageKindGitea => 'Codeberg / Gitea / Forgejo';
+
+  @override
+  String get appimageKindPackage => 'Paquet d’une source ajoutée';
+
+  @override
+  String get appimageKindUrl => 'Lien de téléchargement direct';
+
+  @override
+  String get appimageOwner => 'Propriétaire';
+
+  @override
+  String get appimageRepo => 'Dépôt';
+
+  @override
+  String get appimageApiBaseUrl => 'URL de base de l’API (facultatif)';
+
+  @override
+  String get appimagePackageId => 'ID du paquet';
+
+  @override
+  String get appimageRepositoryId => 'ID de la source (facultatif)';
+
+  @override
+  String get appimageUrl => 'Lien de téléchargement du .AppImage';
+
+  @override
+  String get appimageInclude =>
+      'Filtre de nom de fichier (expression régulière, facultatif)';
+
+  @override
+  String get appimageSave => 'Enregistrer';
+
+  @override
+  String get appimageCancel => 'Annuler';
+
+  @override
+  String get appimageUnbind => 'Retirer la source';
+
+  @override
+  String get appimageCheck => 'Rechercher des mises à jour';
+
+  @override
+  String get appimageCheckAll => 'Tout vérifier';
+
+  @override
+  String get appimageUpdate => 'Mettre à jour';
+
+  @override
+  String get appimageRemove => 'Ne plus suivre';
+
+  @override
+  String appimageUpdateAvailable(String version) {
+    return 'Mise à jour disponible : $version';
+  }
+
+  @override
+  String get appimageUpToDate => 'À jour';
+
+  @override
+  String appimageUpdated(String version) {
+    return 'Mise à jour vers $version.';
+  }
+
+  @override
+  String get appimageNoMatchingAsset =>
+      'La source ne contient aucun .AppImage pour cette architecture.';
+
+  @override
+  String get appimageNotWritable =>
+      'Le dossier de ce fichier n’est pas accessible en écriture, il n’a donc pas été remplacé.';
+
+  @override
   String get appImageInstallTitle => 'Installer UpgradeAll ?';
 
   @override
@@ -4692,6 +4830,45 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get appImageUpdateVerificationFailed =>
       'La mise à jour d\'UpgradeAll téléchargée a échoué à la vérification et n\'a pas été installée.';
+
+  @override
+  String get syspkgRefreshMetadata => 'Actualiser les dépôts';
+
+  @override
+  String syspkgRefreshConfirmTitle(String manager) {
+    return 'Actualiser $manager';
+  }
+
+  @override
+  String syspkgRefreshSuccess(String manager) {
+    return 'Les métadonnées de $manager ont été actualisées.';
+  }
+
+  @override
+  String syspkgRefreshSuccessElevated(String manager, String method) {
+    return 'Les métadonnées de $manager ont été actualisées avec autorisation via $method.';
+  }
+
+  @override
+  String syspkgRefreshFailed(String manager) {
+    return 'Échec de l\'actualisation des métadonnées de $manager.';
+  }
+
+  @override
+  String get syspkgScopeInstalled => 'Installés';
+
+  @override
+  String get syspkgScopeAll => 'Tous disponibles';
+
+  @override
+  String get syspkgSearchAll => 'Rechercher tous les paquets disponibles';
+
+  @override
+  String get syspkgSearchAllPrompt =>
+      'Saisissez un mot-clé pour rechercher tous les paquets disponibles.';
+
+  @override
+  String get syspkgInstalledBadge => 'Installé';
 
   @override
   String get uninstallSelf => 'Désinstaller UpgradeAll';

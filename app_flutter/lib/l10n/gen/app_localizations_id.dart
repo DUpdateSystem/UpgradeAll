@@ -1346,9 +1346,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get discoverSearchHint => 'Cari aplikasi dari sumber Anda';
 
   @override
-  String get discoverCategoryCurated => 'Pilihan';
-
-  @override
   String get discoverCategoryCoolapk => 'CoolApk';
 
   @override
@@ -4579,6 +4576,147 @@ class AppLocalizationsId extends AppLocalizations {
       'File yang diunduh gagal verifikasi integritas dan telah dihapus. Silakan coba unduh lagi.';
 
   @override
+  String get appimageTitle => 'AppImage';
+
+  @override
+  String get appimageDescription =>
+      'Pantau berkas AppImage di komputer ini, lihat versinya, dan perbarui dengan mengganti berkasnya. Tidak perlu hak administrator.';
+
+  @override
+  String get appimageAdd => 'Tambah AppImage…';
+
+  @override
+  String get appimageFileTypeLabel => 'Berkas AppImage';
+
+  @override
+  String get appimageScan => 'Pindai lagi';
+
+  @override
+  String get appimageFound => 'Ditemukan di komputer ini';
+
+  @override
+  String appimageScannedFolders(String dirs) {
+    return 'Folder yang dipindai: $dirs';
+  }
+
+  @override
+  String get appimageNoFound =>
+      'Tidak ada berkas AppImage baru di folder ini. Gunakan “Tambah AppImage…” untuk memilih berkas di mana saja.';
+
+  @override
+  String get appimageAddFound => 'Tambah';
+
+  @override
+  String get appimageTracked => 'AppImage yang dipantau';
+
+  @override
+  String get appimageEmpty => 'Belum ada AppImage yang dipantau.';
+
+  @override
+  String appimageVersion(String version) {
+    return 'Versi: $version';
+  }
+
+  @override
+  String get appimageUnknownVersion => 'Tidak diketahui';
+
+  @override
+  String appimageAdded(String name) {
+    return '$name ditambahkan.';
+  }
+
+  @override
+  String get appimageBindSource => 'Pilih sumber';
+
+  @override
+  String appimageBoundTo(String source) {
+    return 'Sumber: $source';
+  }
+
+  @override
+  String get appimageUnbound => 'Belum ada sumber yang dipilih';
+
+  @override
+  String get appimageSuggested =>
+      'Diisi dari informasi pembaruan yang tersimpan di AppImage ini.';
+
+  @override
+  String get appimageSourceKind => 'Jenis sumber';
+
+  @override
+  String get appimageKindGitea => 'Codeberg / Gitea / Forgejo';
+
+  @override
+  String get appimageKindPackage => 'Paket di sumber yang ditambahkan';
+
+  @override
+  String get appimageKindUrl => 'Tautan unduhan langsung';
+
+  @override
+  String get appimageOwner => 'Pemilik';
+
+  @override
+  String get appimageRepo => 'Repositori';
+
+  @override
+  String get appimageApiBaseUrl => 'URL dasar API (opsional)';
+
+  @override
+  String get appimagePackageId => 'ID paket';
+
+  @override
+  String get appimageRepositoryId => 'ID sumber (opsional)';
+
+  @override
+  String get appimageUrl => 'Tautan unduhan .AppImage';
+
+  @override
+  String get appimageInclude =>
+      'Filter nama berkas (ekspresi reguler, opsional)';
+
+  @override
+  String get appimageSave => 'Simpan';
+
+  @override
+  String get appimageCancel => 'Batal';
+
+  @override
+  String get appimageUnbind => 'Hapus sumber';
+
+  @override
+  String get appimageCheck => 'Periksa pembaruan';
+
+  @override
+  String get appimageCheckAll => 'Periksa semua pembaruan';
+
+  @override
+  String get appimageUpdate => 'Perbarui';
+
+  @override
+  String get appimageRemove => 'Berhenti memantau';
+
+  @override
+  String appimageUpdateAvailable(String version) {
+    return 'Pembaruan tersedia: $version';
+  }
+
+  @override
+  String get appimageUpToDate => 'Sudah terbaru';
+
+  @override
+  String appimageUpdated(String version) {
+    return 'Diperbarui ke $version.';
+  }
+
+  @override
+  String get appimageNoMatchingAsset =>
+      'Sumber tidak memiliki .AppImage untuk arsitektur ini.';
+
+  @override
+  String get appimageNotWritable =>
+      'Folder berkas ini tidak dapat ditulis, jadi berkas tidak diganti.';
+
+  @override
   String get appImageInstallTitle => 'Instal UpgradeAll?';
 
   @override
@@ -4641,6 +4779,45 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get appImageUpdateVerificationFailed =>
       'Pembaruan UpgradeAll yang diunduh gagal diverifikasi dan tidak dipasang.';
+
+  @override
+  String get syspkgRefreshMetadata => 'Segarkan sumber';
+
+  @override
+  String syspkgRefreshConfirmTitle(String manager) {
+    return 'Segarkan $manager';
+  }
+
+  @override
+  String syspkgRefreshSuccess(String manager) {
+    return 'Metadata untuk $manager telah disegarkan.';
+  }
+
+  @override
+  String syspkgRefreshSuccessElevated(String manager, String method) {
+    return 'Metadata untuk $manager telah disegarkan dengan otorisasi melalui $method.';
+  }
+
+  @override
+  String syspkgRefreshFailed(String manager) {
+    return 'Gagal menyegarkan metadata untuk $manager.';
+  }
+
+  @override
+  String get syspkgScopeInstalled => 'Terpasang';
+
+  @override
+  String get syspkgScopeAll => 'Semua tersedia';
+
+  @override
+  String get syspkgSearchAll => 'Cari semua paket yang tersedia';
+
+  @override
+  String get syspkgSearchAllPrompt =>
+      'Masukkan kata kunci untuk mencari semua paket yang tersedia.';
+
+  @override
+  String get syspkgInstalledBadge => 'Terpasang';
 
   @override
   String get uninstallSelf => 'Copot pemasangan UpgradeAll';
