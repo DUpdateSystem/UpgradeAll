@@ -4564,4 +4564,67 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get diagDownloadIntegrityFailed =>
       'İndirilen dosya bütünlük doğrulamasından geçemedi ve silindi. Lütfen indirmeyi yeniden deneyin.';
+
+  @override
+  String get appImageInstallTitle => 'UpgradeAll kurulsun mu?';
+
+  @override
+  String get appImageInstallBody =>
+      'UpgradeAll\'u doğrudan indirdiğiniz dosyadan çalıştırıyorsunuz. Kullanıcı hesabınız için kurulsun mu? Kişisel uygulamalar klasörünüze kopyalanır, uygulama menüsüne eklenir ve ardından kendini güncelleyebilir. Özgün dosya yerinde kalır.';
+
+  @override
+  String get appImageInstallAction => 'Kur';
+
+  @override
+  String get appImageInstallNotNow => 'Şimdi değil';
+
+  @override
+  String get appImageInstallDontAskAgain => 'Bir daha sorma';
+
+  @override
+  String get appImageInstalledTitle => 'UpgradeAll kuruldu';
+
+  @override
+  String get appImageInstalledBody =>
+      'UpgradeAll kişisel uygulamalar klasörünüze kopyalandı ve uygulama menüsüne eklendi. Kurulu kopya şimdi açılsın mı?';
+
+  @override
+  String get appImageInstalledLaunch => 'Kurulu kopyayı aç';
+
+  @override
+  String get appImageInstalledLater => 'Şimdi değil';
+
+  @override
+  String appImageInstallFailed(String error) {
+    return 'UpgradeAll kurulamadı: $error';
+  }
+
+  @override
+  String get appImageUninstall => 'Kurulu kopyayı kaldır';
+
+  @override
+  String get appImageUninstallSubtitle =>
+      'Kurulu AppImage\'ı, uygulama menüsü girdisini ve simgesini kaldırır';
+
+  @override
+  String get appImageUninstallBody =>
+      'Bu işlem kurulu AppImage\'ı, uygulama menüsü girdisini ve simgesini kaldırır. Başlangıçta indirdiğiniz dosya silinmez.';
+
+  @override
+  String get appImageUninstallAction => 'Kaldır';
+
+  @override
+  String get appImageUninstalled => 'UpgradeAll\'un kurulu kopyası kaldırıldı';
+
+  @override
+  String get appImageUpdatedRestart =>
+      'UpgradeAll güncellendi. Yeni sürümü kullanmak için yeniden başlatın.';
+
+  @override
+  String get appImageUpdateNotWritable =>
+      'UpgradeAll\'un yeni bir sürümü var, ancak bulunduğu klasöre yazılamadığı için değiştirilmedi.';
+
+  @override
+  String get appImageUpdateVerificationFailed =>
+      'İndirilen UpgradeAll güncellemesi doğrulamadan geçemedi ve kurulmadı.';
 }

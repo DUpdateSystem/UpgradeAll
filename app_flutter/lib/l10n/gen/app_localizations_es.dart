@@ -4618,4 +4618,67 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get diagDownloadIntegrityFailed =>
       'El archivo descargado no superó la verificación de integridad y se descartó. Vuelve a intentar la descarga.';
+
+  @override
+  String get appImageInstallTitle => '¿Instalar UpgradeAll?';
+
+  @override
+  String get appImageInstallBody =>
+      'Estás ejecutando UpgradeAll directamente desde el archivo descargado. ¿Quieres instalarlo para tu cuenta de usuario? Se copiará a tu carpeta personal de aplicaciones, se añadirá al menú de aplicaciones y podrá actualizarse solo. El archivo original se queda donde está.';
+
+  @override
+  String get appImageInstallAction => 'Instalar';
+
+  @override
+  String get appImageInstallNotNow => 'Ahora no';
+
+  @override
+  String get appImageInstallDontAskAgain => 'No volver a preguntar';
+
+  @override
+  String get appImageInstalledTitle => 'UpgradeAll está instalado';
+
+  @override
+  String get appImageInstalledBody =>
+      'UpgradeAll se copió a tu carpeta personal de aplicaciones y se añadió al menú de aplicaciones. ¿Abrir ahora la copia instalada?';
+
+  @override
+  String get appImageInstalledLaunch => 'Abrir la copia instalada';
+
+  @override
+  String get appImageInstalledLater => 'Ahora no';
+
+  @override
+  String appImageInstallFailed(String error) {
+    return 'No se pudo instalar UpgradeAll: $error';
+  }
+
+  @override
+  String get appImageUninstall => 'Quitar la copia instalada';
+
+  @override
+  String get appImageUninstallSubtitle =>
+      'Quita el AppImage instalado, su entrada del menú de aplicaciones y su icono';
+
+  @override
+  String get appImageUninstallBody =>
+      'Esto quita el AppImage instalado, su entrada del menú de aplicaciones y su icono. El archivo que descargaste originalmente no se borra.';
+
+  @override
+  String get appImageUninstallAction => 'Quitar';
+
+  @override
+  String get appImageUninstalled => 'Se quitó la copia instalada de UpgradeAll';
+
+  @override
+  String get appImageUpdatedRestart =>
+      'UpgradeAll se actualizó. Reinícialo para usar la nueva versión.';
+
+  @override
+  String get appImageUpdateNotWritable =>
+      'Hay una nueva versión de UpgradeAll, pero la carpeta donde está no permite escritura, así que no se reemplazó.';
+
+  @override
+  String get appImageUpdateVerificationFailed =>
+      'La actualización de UpgradeAll descargada no pasó la verificación y no se instaló.';
 }

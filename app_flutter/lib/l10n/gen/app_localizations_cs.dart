@@ -4630,4 +4630,68 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get diagDownloadIntegrityFailed =>
       'Stažený soubor neprošel ověřením integrity a byl odstraněn. Zkuste stahování zopakovat.';
+
+  @override
+  String get appImageInstallTitle => 'Nainstalovat UpgradeAll?';
+
+  @override
+  String get appImageInstallBody =>
+      'UpgradeAll běží přímo ze staženého souboru. Chcete ho nainstalovat pro svůj uživatelský účet? Zkopíruje se do vaší osobní složky aplikací, přidá se do nabídky aplikací a bude se moci sám aktualizovat. Původní soubor zůstane na svém místě.';
+
+  @override
+  String get appImageInstallAction => 'Nainstalovat';
+
+  @override
+  String get appImageInstallNotNow => 'Teď ne';
+
+  @override
+  String get appImageInstallDontAskAgain => 'Znovu se neptat';
+
+  @override
+  String get appImageInstalledTitle => 'UpgradeAll je nainstalován';
+
+  @override
+  String get appImageInstalledBody =>
+      'UpgradeAll byl zkopírován do vaší osobní složky aplikací a přidán do nabídky aplikací. Otevřít nyní nainstalovanou kopii?';
+
+  @override
+  String get appImageInstalledLaunch => 'Otevřít nainstalovanou kopii';
+
+  @override
+  String get appImageInstalledLater => 'Teď ne';
+
+  @override
+  String appImageInstallFailed(String error) {
+    return 'UpgradeAll se nepodařilo nainstalovat: $error';
+  }
+
+  @override
+  String get appImageUninstall => 'Odebrat nainstalovanou kopii';
+
+  @override
+  String get appImageUninstallSubtitle =>
+      'Odebere nainstalovaný AppImage, jeho položku v nabídce aplikací a ikonu';
+
+  @override
+  String get appImageUninstallBody =>
+      'Odebere nainstalovaný AppImage, jeho položku v nabídce aplikací a ikonu. Původně stažený soubor se nesmaže.';
+
+  @override
+  String get appImageUninstallAction => 'Odebrat';
+
+  @override
+  String get appImageUninstalled =>
+      'Nainstalovaná kopie UpgradeAll byla odebrána';
+
+  @override
+  String get appImageUpdatedRestart =>
+      'UpgradeAll byl aktualizován. Novou verzi použijete po restartu.';
+
+  @override
+  String get appImageUpdateNotWritable =>
+      'Je dostupná nová verze UpgradeAll, ale složka, ve které se nachází, není zapisovatelná, takže nebyla nahrazena.';
+
+  @override
+  String get appImageUpdateVerificationFailed =>
+      'Stažená aktualizace UpgradeAll neprošla ověřením a nebyla nainstalována.';
 }

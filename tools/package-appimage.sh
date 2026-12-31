@@ -87,7 +87,13 @@ EOF
 chmod +x "$appdir/AppRun"
 cp "$root/tools/$id.desktop" "$appdir/"
 cp "$root/app_flutter/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" "$appdir/$id.png"
-ARCH=$arch "$tool" --appimage-extract-and-run --runtime-file "$runtime" "$appdir" "$work/$image"
-mv "$work/$image" "$root/dist/"
+# Embed update information so AppImageUpdate and Gear Lever can update the
+# AppImage from the matching .zsync file published with each release.
+# zsyncmake writes the .zsync file into the current directory.
+(cd "$work" && ARCH=$arch "$tool" --appimage-extract-and-run --runtime-file "$runtime" \
+  -u "gh-releases-zsync|DUpdateSystem|UpgradeAll|latest|$image.zsync" \
+  "$appdir" "$image")
+mv "$work/$image" "$work/$image.zsync" "$root/dist/"
 cd "$root/dist"
 sha256sum "$image" > "$image.sha256"
+test -s "$image.zsync" || { echo "Missing $image.zsync" >&2; exit 1; }
