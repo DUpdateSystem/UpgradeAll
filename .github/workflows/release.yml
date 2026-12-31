@@ -363,8 +363,17 @@ jobs:
           test -S "$work/data/upgradeall.sock" || test -f "$work/data/upgradeall.lock"
       - name: Check tracking, Lua and download through the packaged bridge
         working-directory: app_flutter
+        shell: bash
+        env:
+          UPA_BRIDGE: ${{ github.workspace }}/dist/squashfs-root/lib/libapi_proxy.so
         run: |
-          UPA_BRIDGE="$GITHUB_WORKSPACE/dist/squashfs-root/lib/libapi_proxy.so" \
+          set -euo pipefail
+          core="$GITHUB_WORKSPACE/dist/squashfs-root/getter-cli"
+          test -x "$core"
+          # Verify discovery relative to the directly loaded packaged library.
+          env -u GETTER_CORE_BIN flutter test --no-pub dev_test/linux_getter_adapter_test.dart
+          # Also run explicitly against the core from the same extracted AppImage.
+          GETTER_CORE_BIN="$core" \
             flutter test --no-pub dev_test/linux_getter_adapter_test.dart
       - uses: actions/upload-artifact@v7
         with:
@@ -522,6 +531,11 @@ jobs:
           Push-Location app_flutter
           try {
             $env:UPA_BRIDGE = $installedDll
+            $installedCore = Join-Path $installDir "getter-cli.exe"
+            if (-not (Test-Path $installedCore -PathType Leaf)) {
+                throw "Installed bundle missing getter-cli.exe in $installDir"
+            }
+            $env:GETTER_CORE_BIN = $installedCore
             flutter test --no-pub dev_test/linux_getter_adapter_test.dart
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             flutter test --no-pub test/windows_self_test.dart

@@ -112,9 +112,43 @@ void writeWebuiPort(int? port, [String? dataDir]) {
   _writeConf(path, values);
 }
 
+final List<String> _loadedGetterBridgeLibraries = <String>[];
+
+/// Remembers a desktop bridge library so daemon controls can find its core.
+void rememberGetterBridgeLibrary(String libraryPath) {
+  if (libraryPath.isEmpty) return;
+  final absolute = File(libraryPath).absolute.path;
+  _loadedGetterBridgeLibraries.remove(absolute);
+  _loadedGetterBridgeLibraries.insert(0, absolute);
+}
+
+/// Finds a core packaged beside a bridge library, such as an extracted AppImage.
+String? findGetterCliNearLibrary(String libraryPath) {
+  if (libraryPath.isEmpty) return null;
+  final names = Platform.isWindows
+      ? const <String>['upa.exe', 'getter-cli.exe', 'getter.exe']
+      : const <String>['upa', 'getter-cli', 'getter'];
+  final dir = File(libraryPath).absolute.parent;
+  final parent = dir.parent;
+  final dirs = <String>[
+    dir.path,
+    parent.path,
+    _join(parent.path, <String>['bin']),
+  ];
+  for (final entry in dirs) {
+    for (final name in names) {
+      final candidate = File(_join(entry, <String>[name]));
+      if (candidate.statSync().type == FileSystemEntityType.file) {
+        return candidate.path;
+      }
+    }
+  }
+  return null;
+}
+
 /// Locates the bundled `getter-cli` the same way getter's client library
 /// does: `GETTER_CORE_BIN`, next to the app executable (or up to three parent
-/// directories), then `PATH`.
+/// directories), relative to the loaded bridge library, then `PATH`.
 String? findGetterCli() {
   final names = Platform.isWindows
       ? const <String>['upa.exe', 'getter-cli.exe', 'getter.exe']
@@ -132,6 +166,21 @@ String? findGetterCli() {
     final parent = dir.parent;
     if (parent.path == dir.path) break;
     dir = parent;
+  }
+  final exeDir = File(Platform.resolvedExecutable).parent.path;
+  final bridge = Platform.environment['UPA_BRIDGE'];
+  final libraries = <String>{
+    ..._loadedGetterBridgeLibraries,
+    if (bridge != null && bridge.isNotEmpty) bridge,
+    if (Platform.isWindows) ...[
+      _join(exeDir, <String>['api_proxy.dll']),
+      _join(exeDir, <String>['lib', 'api_proxy.dll']),
+    ] else
+      _join(exeDir, <String>['lib', 'libapi_proxy.so']),
+  };
+  for (final library in libraries) {
+    final candidate = findGetterCliNearLibrary(library);
+    if (candidate != null) return candidate;
   }
   final path = Platform.environment['PATH'];
   if (path != null) {
