@@ -4438,6 +4438,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get discoverRemovePatButton => '移除 PAT';
+
+  @override
+  String get discoverCategoryWindowsApps => 'Windows 应用';
+
+  @override
+  String get discoverCategoryMacosApps => 'macOS 应用';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return '已通过系统管理员授权（$method）完成操作。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -9055,4 +9066,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get discoverRemovePatButton => '移除 PAT';
+
+  @override
+  String get discoverCategoryWindowsApps => 'Windows 應用程式';
+
+  @override
+  String get discoverCategoryMacosApps => 'macOS 應用程式';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return '已透過系統管理員授權（$method）完成操作。';
+  }
 }

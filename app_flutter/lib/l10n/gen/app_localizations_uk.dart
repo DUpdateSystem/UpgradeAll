@@ -4959,4 +4959,15 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get discoverRemovePatButton => 'Видалити PAT';
+
+  @override
+  String get discoverCategoryWindowsApps => 'Програми Windows';
+
+  @override
+  String get discoverCategoryMacosApps => 'Програми macOS';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Виконано з правами системного адміністратора ($method).';
+  }
 }

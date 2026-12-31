@@ -4917,4 +4917,15 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get discoverRemovePatButton => 'Rimuovi PAT';
+
+  @override
+  String get discoverCategoryWindowsApps => 'App Windows';
+
+  @override
+  String get discoverCategoryMacosApps => 'App macOS';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Completato con autorizzazione di amministratore di sistema ($method).';
+  }
 }

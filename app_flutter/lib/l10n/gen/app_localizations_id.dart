@@ -4889,4 +4889,15 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get discoverRemovePatButton => 'Hapus PAT';
+
+  @override
+  String get discoverCategoryWindowsApps => 'Aplikasi Windows';
+
+  @override
+  String get discoverCategoryMacosApps => 'Aplikasi macOS';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Selesai dengan otorisasi administrator sistem ($method).';
+  }
 }

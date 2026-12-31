@@ -1349,5 +1349,8 @@
   },
   "discoverStoreEmpty": "Questo store non contiene ancora app.",
   "discoverPatSet": "Il PAT di {provider} è impostato",
-  "discoverRemovePatButton": "Rimuovi PAT"
+  "discoverRemovePatButton": "Rimuovi PAT",
+  "discoverCategoryWindowsApps": "App Windows",
+  "discoverCategoryMacosApps": "App macOS",
+  "platformPackageEscalatedNotice": "Completato con autorizzazione di amministratore di sistema ({method})."
 }

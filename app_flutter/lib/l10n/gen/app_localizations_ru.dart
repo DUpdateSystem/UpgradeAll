@@ -4969,4 +4969,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get discoverRemovePatButton => 'Удалить PAT';
+
+  @override
+  String get discoverCategoryWindowsApps => 'Приложения Windows';
+
+  @override
+  String get discoverCategoryMacosApps => 'Приложения macOS';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Выполнено с правами системного администратора ($method).';
+  }
 }

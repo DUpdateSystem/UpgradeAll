@@ -1349,5 +1349,8 @@
   },
   "discoverStoreEmpty": "這個商店裡還沒有應用程式。",
   "discoverPatSet": "已設定 {provider} PAT",
-  "discoverRemovePatButton": "移除 PAT"
+  "discoverRemovePatButton": "移除 PAT",
+  "discoverCategoryWindowsApps": "Windows 應用程式",
+  "discoverCategoryMacosApps": "macOS 應用程式",
+  "platformPackageEscalatedNotice": "已透過系統管理員授權（{method}）完成操作。"
 }

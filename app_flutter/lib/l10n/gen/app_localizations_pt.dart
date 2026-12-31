@@ -4921,6 +4921,17 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get discoverRemovePatButton => 'Remover PAT';
+
+  @override
+  String get discoverCategoryWindowsApps => 'Aplicações Windows';
+
+  @override
+  String get discoverCategoryMacosApps => 'Aplicações macOS';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Concluído com autorização de administrador do sistema ($method).';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -9827,4 +9838,15 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get discoverRemovePatButton => 'Remover PAT';
+
+  @override
+  String get discoverCategoryWindowsApps => 'Aplicativos Windows';
+
+  @override
+  String get discoverCategoryMacosApps => 'Aplicativos macOS';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Concluído com autorização de administrador do sistema ($method).';
+  }
 }

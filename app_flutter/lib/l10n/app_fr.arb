@@ -1349,5 +1349,8 @@
   },
   "discoverStoreEmpty": "Cette boutique ne contient pas encore d’applications.",
   "discoverPatSet": "Le PAT {provider} est configuré",
-  "discoverRemovePatButton": "Supprimer le PAT"
+  "discoverRemovePatButton": "Supprimer le PAT",
+  "discoverCategoryWindowsApps": "Applications Windows",
+  "discoverCategoryMacosApps": "Applications macOS",
+  "platformPackageEscalatedNotice": "Terminé avec l'autorisation d'administrateur système ({method})."
 }

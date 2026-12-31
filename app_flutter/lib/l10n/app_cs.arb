@@ -1349,5 +1349,8 @@
   },
   "discoverStoreEmpty": "V tomto obchodě zatím nejsou žádné aplikace.",
   "discoverPatSet": "PAT pro {provider} je nastaven",
-  "discoverRemovePatButton": "Odebrat PAT"
+  "discoverRemovePatButton": "Odebrat PAT",
+  "discoverCategoryWindowsApps": "Aplikace Windows",
+  "discoverCategoryMacosApps": "Aplikace macOS",
+  "platformPackageEscalatedNotice": "Dokončeno se systémovým oprávněním správce ({method})."
 }
