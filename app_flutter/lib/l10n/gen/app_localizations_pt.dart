@@ -3902,6 +3902,132 @@ class AppLocalizationsPt extends AppLocalizations {
   String abiMismatchLinux(String arch) {
     return 'Este pacote UpgradeAll não corresponde à arquitetura deste dispositivo, por isso o getter não pode iniciar. Arquitetura do dispositivo: $arch. Faça o download do UpgradeAll-$arch.AppImage.';
   }
+
+  @override
+  String get telegramSourceTitle => 'Fonte de canal do Telegram';
+
+  @override
+  String get telegramSourceSubtitle =>
+      'Subscribe to public or joined private Telegram channels as software sources.';
+
+  @override
+  String get telegramModeMtprotoRecommended => 'Modo MTProto (Recomendado)';
+
+  @override
+  String get telegramModeAnonymousPublic => 'Modo público anônimo';
+
+  @override
+  String get telegramAnonymousModeDescription =>
+      'Scrapes public https://t.me/s/<channel> without login. Supports update tracking, opening posts in Telegram, and extracting direct external download links. Direct Telegram attachment downloads and private channels require MTProto mode (Recommended).';
+
+  @override
+  String get telegramApiGuideTitle => 'How to get your own api_id & api_hash';
+
+  @override
+  String get telegramApiGuideSteps =>
+      'UpgradeAll never bundles shared API credentials.\n1. Open https://my.telegram.org/apps and sign in with your Telegram phone number.\n2. Click \"API development tools\" and create an app (any title/short name, platform: Other/Desktop).\n3. Copy App api_id and App api_hash and paste them below (stored locally in encrypted credentials, never shared).';
+
+  @override
+  String get telegramApiGuideOpenPortal => 'Open my.telegram.org/apps';
+
+  @override
+  String get telegramApiIdLabel => 'App api_id';
+
+  @override
+  String get telegramApiHashLabel => 'App api_hash';
+
+  @override
+  String get telegramPhoneLabel =>
+      'Telegram phone number (international format)';
+
+  @override
+  String get telegramSendCodeButton => 'Send login code';
+
+  @override
+  String get telegramLoginCodeLabel => 'Telegram login code';
+
+  @override
+  String get telegramVerifyCodeButton => 'Verify login code';
+
+  @override
+  String get telegramTwoFactorPasswordLabel => '2FA cloud password';
+
+  @override
+  String get telegramVerifyPasswordButton => 'Verify 2FA password';
+
+  @override
+  String get telegramSignOutButton => 'Sair';
+
+  @override
+  String get telegramMtprotoAuthorizedStatus =>
+      'MTProto signed in (direct resumable downloads enabled)';
+
+  @override
+  String get telegramLoginCodeSent =>
+      'Login code sent to your Telegram app. Enter it below.';
+
+  @override
+  String get telegramTwoFactorRequired =>
+      'Two-step verification enabled. Enter your 2FA cloud password.';
+
+  @override
+  String get telegramMtprotoSignedIn => 'Telegram MTProto sign-in succeeded.';
+
+  @override
+  String get telegramMtprotoSignedOut => 'Signed out of Telegram MTProto.';
+
+  @override
+  String get telegramValidationApiIdRequired =>
+      'Enter a valid positive integer App api_id from https://my.telegram.org/apps.';
+
+  @override
+  String get telegramValidationApiHashRequired =>
+      'Enter your App api_hash from https://my.telegram.org/apps.';
+
+  @override
+  String get telegramValidationPhoneRequired =>
+      'Enter your Telegram phone number in international format (e.g. +8613800138000).';
+
+  @override
+  String get telegramValidationCodeRequired =>
+      'Enter the login code sent to your Telegram app.';
+
+  @override
+  String get telegramValidationPasswordRequired =>
+      'Enter your Telegram 2FA cloud password.';
+
+  @override
+  String get telegramChannelInputLabel =>
+      'Telegram Channel (@channel, t.me/<channel>, t.me/c/<id>)';
+
+  @override
+  String get telegramFileRegexLabel => 'Filename regex (optional)';
+
+  @override
+  String get telegramVersionRegexLabel => 'Version regex (optional)';
+
+  @override
+  String telegramDetectedPublicChannel(String channel) {
+    return 'Detected public channel: $channel';
+  }
+
+  @override
+  String telegramDetectedPrivateChannel(String channel) {
+    return 'Detected private channel ($channel) — requires MTProto mode (Recommended)';
+  }
+
+  @override
+  String get telegramUnsavedChangesTitle => 'Unsaved Telegram setup changes';
+
+  @override
+  String get telegramUnsavedChangesBody =>
+      'You have unsaved input in the Telegram setup form. Leave without saving?';
+
+  @override
+  String get telegramUnsavedKeepEditing => 'Keep editing';
+
+  @override
+  String get telegramUnsavedDiscardAndExit => 'Discard and exit';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -7791,4 +7917,130 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String abiMismatchLinux(String arch) {
     return 'Este pacote UpgradeAll não corresponde à arquitetura deste dispositivo, então o getter não pode iniciar. Arquitetura do dispositivo: $arch. Baixe o UpgradeAll-$arch.AppImage.';
   }
+
+  @override
+  String get telegramSourceTitle => 'Fonte de canal do Telegram';
+
+  @override
+  String get telegramSourceSubtitle =>
+      'Subscribe to public or joined private Telegram channels as software sources.';
+
+  @override
+  String get telegramModeMtprotoRecommended => 'Modo MTProto (Recomendado)';
+
+  @override
+  String get telegramModeAnonymousPublic => 'Modo público anônimo';
+
+  @override
+  String get telegramAnonymousModeDescription =>
+      'Scrapes public https://t.me/s/<channel> without login. Supports update tracking, opening posts in Telegram, and extracting direct external download links. Direct Telegram attachment downloads and private channels require MTProto mode (Recommended).';
+
+  @override
+  String get telegramApiGuideTitle => 'How to get your own api_id & api_hash';
+
+  @override
+  String get telegramApiGuideSteps =>
+      'UpgradeAll never bundles shared API credentials.\n1. Open https://my.telegram.org/apps and sign in with your Telegram phone number.\n2. Click \"API development tools\" and create an app (any title/short name, platform: Other/Desktop).\n3. Copy App api_id and App api_hash and paste them below (stored locally in encrypted credentials, never shared).';
+
+  @override
+  String get telegramApiGuideOpenPortal => 'Open my.telegram.org/apps';
+
+  @override
+  String get telegramApiIdLabel => 'App api_id';
+
+  @override
+  String get telegramApiHashLabel => 'App api_hash';
+
+  @override
+  String get telegramPhoneLabel =>
+      'Telegram phone number (international format)';
+
+  @override
+  String get telegramSendCodeButton => 'Send login code';
+
+  @override
+  String get telegramLoginCodeLabel => 'Telegram login code';
+
+  @override
+  String get telegramVerifyCodeButton => 'Verify login code';
+
+  @override
+  String get telegramTwoFactorPasswordLabel => '2FA cloud password';
+
+  @override
+  String get telegramVerifyPasswordButton => 'Verify 2FA password';
+
+  @override
+  String get telegramSignOutButton => 'Sair';
+
+  @override
+  String get telegramMtprotoAuthorizedStatus =>
+      'MTProto signed in (direct resumable downloads enabled)';
+
+  @override
+  String get telegramLoginCodeSent =>
+      'Login code sent to your Telegram app. Enter it below.';
+
+  @override
+  String get telegramTwoFactorRequired =>
+      'Two-step verification enabled. Enter your 2FA cloud password.';
+
+  @override
+  String get telegramMtprotoSignedIn => 'Telegram MTProto sign-in succeeded.';
+
+  @override
+  String get telegramMtprotoSignedOut => 'Signed out of Telegram MTProto.';
+
+  @override
+  String get telegramValidationApiIdRequired =>
+      'Enter a valid positive integer App api_id from https://my.telegram.org/apps.';
+
+  @override
+  String get telegramValidationApiHashRequired =>
+      'Enter your App api_hash from https://my.telegram.org/apps.';
+
+  @override
+  String get telegramValidationPhoneRequired =>
+      'Enter your Telegram phone number in international format (e.g. +8613800138000).';
+
+  @override
+  String get telegramValidationCodeRequired =>
+      'Enter the login code sent to your Telegram app.';
+
+  @override
+  String get telegramValidationPasswordRequired =>
+      'Enter your Telegram 2FA cloud password.';
+
+  @override
+  String get telegramChannelInputLabel =>
+      'Telegram Channel (@channel, t.me/<channel>, t.me/c/<id>)';
+
+  @override
+  String get telegramFileRegexLabel => 'Filename regex (optional)';
+
+  @override
+  String get telegramVersionRegexLabel => 'Version regex (optional)';
+
+  @override
+  String telegramDetectedPublicChannel(String channel) {
+    return 'Detected public channel: $channel';
+  }
+
+  @override
+  String telegramDetectedPrivateChannel(String channel) {
+    return 'Detected private channel ($channel) — requires MTProto mode (Recommended)';
+  }
+
+  @override
+  String get telegramUnsavedChangesTitle => 'Unsaved Telegram setup changes';
+
+  @override
+  String get telegramUnsavedChangesBody =>
+      'You have unsaved input in the Telegram setup form. Leave without saving?';
+
+  @override
+  String get telegramUnsavedKeepEditing => 'Keep editing';
+
+  @override
+  String get telegramUnsavedDiscardAndExit => 'Discard and exit';
 }

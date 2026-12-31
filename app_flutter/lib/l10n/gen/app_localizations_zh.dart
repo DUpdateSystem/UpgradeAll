@@ -3467,6 +3467,124 @@ class AppLocalizationsZh extends AppLocalizations {
   String abiMismatchLinux(String arch) {
     return '当前安装的 UpgradeAll 与此设备的架构不一致，getter 无法启动。设备架构：$arch。请下载 UpgradeAll-$arch.AppImage。';
   }
+
+  @override
+  String get telegramSourceTitle => 'Telegram 频道软件源';
+
+  @override
+  String get telegramSourceSubtitle => '将公开或已加入的私有 Telegram 频道订阅为软件源。';
+
+  @override
+  String get telegramModeMtprotoRecommended => 'MTProto 模式（推荐）';
+
+  @override
+  String get telegramModeAnonymousPublic => '免登录公开模式';
+
+  @override
+  String get telegramAnonymousModeDescription =>
+      '无需登录即可抓取公开频道 https://t.me/s/<channel>，支持更新追踪、一键跳转原消息及提取正文外链直下。频道附件直下与私有频道请使用 MTProto 模式（推荐）。';
+
+  @override
+  String get telegramApiGuideTitle => '如何自行申请个人 api_id 和 api_hash';
+
+  @override
+  String get telegramApiGuideSteps =>
+      'UpgradeAll 绝不内置共享 API 凭证，避免连带封号风险。\n1. 打开 https://my.telegram.org/apps 并使用你的 Telegram 手机号登录。\n2. 点击「API development tools」创建一个应用（标题与简称任意，平台选 Other/Desktop）。\n3. 复制 App api_id 和 App api_hash 并粘贴到下方（仅保存在本地加密凭证库，不会共享）。';
+
+  @override
+  String get telegramApiGuideOpenPortal => '前往 my.telegram.org/apps 申请';
+
+  @override
+  String get telegramApiIdLabel => '应用 api_id（纯数字）';
+
+  @override
+  String get telegramApiHashLabel => '应用 api_hash';
+
+  @override
+  String get telegramPhoneLabel => 'Telegram 手机号（含国际区号）';
+
+  @override
+  String get telegramSendCodeButton => '发送登录验证码';
+
+  @override
+  String get telegramLoginCodeLabel => 'Telegram 登录验证码';
+
+  @override
+  String get telegramVerifyCodeButton => '验证登录码';
+
+  @override
+  String get telegramTwoFactorPasswordLabel => '两步验证云密码（2FA）';
+
+  @override
+  String get telegramVerifyPasswordButton => '验证两步密码';
+
+  @override
+  String get telegramSignOutButton => '退出登录';
+
+  @override
+  String get telegramMtprotoAuthorizedStatus => 'MTProto 已登录（支持大文件直下与断点续传）';
+
+  @override
+  String get telegramLoginCodeSent => '验证码已发送至你的 Telegram 客户端，请在下方输入。';
+
+  @override
+  String get telegramTwoFactorRequired => '账号已开启两步验证，请输入云密码。';
+
+  @override
+  String get telegramMtprotoSignedIn => 'Telegram MTProto 登录成功。';
+
+  @override
+  String get telegramMtprotoSignedOut => '已退出 Telegram MTProto 登录。';
+
+  @override
+  String get telegramValidationApiIdRequired =>
+      '请填写从 https://my.telegram.org/apps 申请的正整数 App api_id。';
+
+  @override
+  String get telegramValidationApiHashRequired =>
+      '请填写从 https://my.telegram.org/apps 申请的 App api_hash。';
+
+  @override
+  String get telegramValidationPhoneRequired =>
+      '请填写带国际区号的 Telegram 手机号（如 +8613800138000）。';
+
+  @override
+  String get telegramValidationCodeRequired => '请输入 Telegram 收到的登录验证码。';
+
+  @override
+  String get telegramValidationPasswordRequired => '请输入 Telegram 两步验证云密码。';
+
+  @override
+  String get telegramChannelInputLabel =>
+      'Telegram 频道（@channel、t.me/<channel>、t.me/c/<id>）';
+
+  @override
+  String get telegramFileRegexLabel => '文件名正则（可选）';
+
+  @override
+  String get telegramVersionRegexLabel => '版本号提取正则（可选）';
+
+  @override
+  String telegramDetectedPublicChannel(String channel) {
+    return '已识别公开频道：$channel';
+  }
+
+  @override
+  String telegramDetectedPrivateChannel(String channel) {
+    return '已识别私有频道（$channel）——需要 MTProto 模式（推荐）';
+  }
+
+  @override
+  String get telegramUnsavedChangesTitle => 'Telegram 配置尚未保存';
+
+  @override
+  String get telegramUnsavedChangesBody => '表单中还有未保存的输入内容，确定不保存直接退出吗？';
+
+  @override
+  String get telegramUnsavedKeepEditing => '继续编辑';
+
+  @override
+  String get telegramUnsavedDiscardAndExit => '不保存退出';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -7105,4 +7223,122 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String abiMismatchLinux(String arch) {
     return '目前安裝的 UpgradeAll 與此裝置的架構不一致，getter 無法啟動。裝置架構：$arch。請下載 UpgradeAll-$arch.AppImage。';
   }
+
+  @override
+  String get telegramSourceTitle => 'Telegram 頻道軟體源';
+
+  @override
+  String get telegramSourceSubtitle => '將公開或已加入的私有 Telegram 頻道訂閱為軟體源。';
+
+  @override
+  String get telegramModeMtprotoRecommended => 'MTProto 模式（推薦）';
+
+  @override
+  String get telegramModeAnonymousPublic => '免登入公開模式';
+
+  @override
+  String get telegramAnonymousModeDescription =>
+      '免登入即可抓取公開頻道 https://t.me/s/<channel>，支援更新追蹤、一鍵開啟原訊息及提取外鏈直下。頻道附件直下與私有頻道請使用 MTProto 模式（推薦）。';
+
+  @override
+  String get telegramApiGuideTitle => '如何自行申請個人 api_id 與 api_hash';
+
+  @override
+  String get telegramApiGuideSteps =>
+      'UpgradeAll 絕不內建共用 API 憑證。\n1. 開啟 https://my.telegram.org/apps 並使用你的 Telegram 手機號碼登入。\n2. 點擊「API development tools」建立應用程式（名稱任意，平台選 Other/Desktop）。\n3. 複製 App api_id 與 App api_hash 並貼到下方（僅儲存於本機加密憑證庫，絕不共用）。';
+
+  @override
+  String get telegramApiGuideOpenPortal => '前往 my.telegram.org/apps 申請';
+
+  @override
+  String get telegramApiIdLabel => '應用程式 api_id（純數字）';
+
+  @override
+  String get telegramApiHashLabel => '應用程式 api_hash';
+
+  @override
+  String get telegramPhoneLabel => 'Telegram 手機號碼（含國碼）';
+
+  @override
+  String get telegramSendCodeButton => '傳送登入驗證碼';
+
+  @override
+  String get telegramLoginCodeLabel => 'Telegram 登入驗證碼';
+
+  @override
+  String get telegramVerifyCodeButton => '驗證登入碼';
+
+  @override
+  String get telegramTwoFactorPasswordLabel => '兩步驟驗證密碼（2FA）';
+
+  @override
+  String get telegramVerifyPasswordButton => '驗證兩步驟密碼';
+
+  @override
+  String get telegramSignOutButton => '登出';
+
+  @override
+  String get telegramMtprotoAuthorizedStatus => 'MTProto 已登入（支援大檔直下與斷點續傳）';
+
+  @override
+  String get telegramLoginCodeSent => '驗證碼已傳送至你的 Telegram 應用程式，請於下方輸入。';
+
+  @override
+  String get telegramTwoFactorRequired => '帳號已啟用兩步驟驗證，請輸入雲端密碼。';
+
+  @override
+  String get telegramMtprotoSignedIn => 'Telegram MTProto 登入成功。';
+
+  @override
+  String get telegramMtprotoSignedOut => '已登出 Telegram MTProto。';
+
+  @override
+  String get telegramValidationApiIdRequired =>
+      '請填寫於 https://my.telegram.org/apps 申請的正整數 App api_id。';
+
+  @override
+  String get telegramValidationApiHashRequired =>
+      '請填寫於 https://my.telegram.org/apps 申請的 App api_hash。';
+
+  @override
+  String get telegramValidationPhoneRequired =>
+      '請填寫含國碼的 Telegram 手機號碼（如 +886912345678）。';
+
+  @override
+  String get telegramValidationCodeRequired => '請輸入 Telegram 收到的登入驗證碼。';
+
+  @override
+  String get telegramValidationPasswordRequired => '請輸入 Telegram 兩步驟驗證密碼。';
+
+  @override
+  String get telegramChannelInputLabel =>
+      'Telegram 頻道（@channel、t.me/<channel>、t.me/c/<id>）';
+
+  @override
+  String get telegramFileRegexLabel => '檔名正規表達式（選填）';
+
+  @override
+  String get telegramVersionRegexLabel => '版本號擷取正規表達式（選填）';
+
+  @override
+  String telegramDetectedPublicChannel(String channel) {
+    return '已識別公開頻道：$channel';
+  }
+
+  @override
+  String telegramDetectedPrivateChannel(String channel) {
+    return '已識別私有頻道（$channel）——需要 MTProto 模式（推薦）';
+  }
+
+  @override
+  String get telegramUnsavedChangesTitle => 'Telegram 設定尚未儲存';
+
+  @override
+  String get telegramUnsavedChangesBody => '表單中仍有未儲存的內容，確定要放棄並離開嗎？';
+
+  @override
+  String get telegramUnsavedKeepEditing => '繼續編輯';
+
+  @override
+  String get telegramUnsavedDiscardAndExit => '放棄並離開';
 }

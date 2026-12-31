@@ -6355,6 +6355,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This UpgradeAll package does not match this device\'s architecture, so getter cannot start. Device architecture: {arch}. Download the UpgradeAll-{arch}.AppImage.'**
   String abiMismatchLinux(String arch);
+
+  /// No description provided for @telegramSourceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram Channel source'**
+  String get telegramSourceTitle;
+
+  /// No description provided for @telegramSourceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe to public or joined private Telegram channels as software sources.'**
+  String get telegramSourceSubtitle;
+
+  /// No description provided for @telegramModeMtprotoRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'MTProto mode (Recommended)'**
+  String get telegramModeMtprotoRecommended;
+
+  /// No description provided for @telegramModeAnonymousPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous public mode'**
+  String get telegramModeAnonymousPublic;
+
+  /// No description provided for @telegramAnonymousModeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Scrapes public https://t.me/s/<channel> without login. Supports update tracking, opening posts in Telegram, and extracting direct external download links. Direct Telegram attachment downloads and private channels require MTProto mode (Recommended).'**
+  String get telegramAnonymousModeDescription;
+
+  /// No description provided for @telegramApiGuideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How to get your own api_id & api_hash'**
+  String get telegramApiGuideTitle;
+
+  /// No description provided for @telegramApiGuideSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'UpgradeAll never bundles shared API credentials.\n1. Open https://my.telegram.org/apps and sign in with your Telegram phone number.\n2. Click \"API development tools\" and create an app (any title/short name, platform: Other/Desktop).\n3. Copy App api_id and App api_hash and paste them below (stored locally in encrypted credentials, never shared).'**
+  String get telegramApiGuideSteps;
+
+  /// No description provided for @telegramApiGuideOpenPortal.
+  ///
+  /// In en, this message translates to:
+  /// **'Open my.telegram.org/apps'**
+  String get telegramApiGuideOpenPortal;
+
+  /// No description provided for @telegramApiIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'App api_id'**
+  String get telegramApiIdLabel;
+
+  /// No description provided for @telegramApiHashLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'App api_hash'**
+  String get telegramApiHashLabel;
+
+  /// No description provided for @telegramPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram phone number (international format)'**
+  String get telegramPhoneLabel;
+
+  /// No description provided for @telegramSendCodeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send login code'**
+  String get telegramSendCodeButton;
+
+  /// No description provided for @telegramLoginCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram login code'**
+  String get telegramLoginCodeLabel;
+
+  /// No description provided for @telegramVerifyCodeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify login code'**
+  String get telegramVerifyCodeButton;
+
+  /// No description provided for @telegramTwoFactorPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'2FA cloud password'**
+  String get telegramTwoFactorPasswordLabel;
+
+  /// No description provided for @telegramVerifyPasswordButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify 2FA password'**
+  String get telegramVerifyPasswordButton;
+
+  /// No description provided for @telegramSignOutButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get telegramSignOutButton;
+
+  /// No description provided for @telegramMtprotoAuthorizedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'MTProto signed in (direct resumable downloads enabled)'**
+  String get telegramMtprotoAuthorizedStatus;
+
+  /// No description provided for @telegramLoginCodeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Login code sent to your Telegram app. Enter it below.'**
+  String get telegramLoginCodeSent;
+
+  /// No description provided for @telegramTwoFactorRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-step verification enabled. Enter your 2FA cloud password.'**
+  String get telegramTwoFactorRequired;
+
+  /// No description provided for @telegramMtprotoSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram MTProto sign-in succeeded.'**
+  String get telegramMtprotoSignedIn;
+
+  /// No description provided for @telegramMtprotoSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out of Telegram MTProto.'**
+  String get telegramMtprotoSignedOut;
+
+  /// No description provided for @telegramValidationApiIdRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid positive integer App api_id from https://my.telegram.org/apps.'**
+  String get telegramValidationApiIdRequired;
+
+  /// No description provided for @telegramValidationApiHashRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your App api_hash from https://my.telegram.org/apps.'**
+  String get telegramValidationApiHashRequired;
+
+  /// No description provided for @telegramValidationPhoneRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your Telegram phone number in international format (e.g. +8613800138000).'**
+  String get telegramValidationPhoneRequired;
+
+  /// No description provided for @telegramValidationCodeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the login code sent to your Telegram app.'**
+  String get telegramValidationCodeRequired;
+
+  /// No description provided for @telegramValidationPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your Telegram 2FA cloud password.'**
+  String get telegramValidationPasswordRequired;
+
+  /// No description provided for @telegramChannelInputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram Channel (@channel, t.me/<channel>, t.me/c/<id>)'**
+  String get telegramChannelInputLabel;
+
+  /// No description provided for @telegramFileRegexLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Filename regex (optional)'**
+  String get telegramFileRegexLabel;
+
+  /// No description provided for @telegramVersionRegexLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Version regex (optional)'**
+  String get telegramVersionRegexLabel;
+
+  /// No description provided for @telegramDetectedPublicChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected public channel: {channel}'**
+  String telegramDetectedPublicChannel(String channel);
+
+  /// No description provided for @telegramDetectedPrivateChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected private channel ({channel}) — requires MTProto mode (Recommended)'**
+  String telegramDetectedPrivateChannel(String channel);
+
+  /// No description provided for @telegramUnsavedChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved Telegram setup changes'**
+  String get telegramUnsavedChangesTitle;
+
+  /// No description provided for @telegramUnsavedChangesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have unsaved input in the Telegram setup form. Leave without saving?'**
+  String get telegramUnsavedChangesBody;
+
+  /// No description provided for @telegramUnsavedKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get telegramUnsavedKeepEditing;
+
+  /// No description provided for @telegramUnsavedDiscardAndExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard and exit'**
+  String get telegramUnsavedDiscardAndExit;
 }
 
 class _AppLocalizationsDelegate
