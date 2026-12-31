@@ -7,6 +7,7 @@ import '../../data/getter_rpc.dart';
 import '../../data/remote_getter_rpc.dart';
 import '../../app/app_shell.dart';
 import '../../app/services.dart';
+import '../../data/credentials_rpc.dart';
 import '../../data/provider_setup_rpc.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -19,6 +20,8 @@ import '../../shared/window_size.dart';
 import '../autogen/installed_autogen_page.dart';
 import '../config/config_widgets.dart';
 import '../config/repo_sync_sheet.dart';
+import '../credentials/credentials_page.dart';
+import '../credentials/self_hosted_instances_page.dart';
 import '../discover/discover_page.dart';
 import 'permissions_management_page.dart';
 import 'provider_detail_page.dart';
@@ -83,6 +86,7 @@ class _SourcesPageState extends State<SourcesPage> {
     final grants = AppServices.of(context).grants;
     final narrow = narrowWindow(context);
     final setupClient = providerSetupRpcClientFor(getter);
+    final credentialsClient = credentialsRpcClientFor(getter);
     return Scaffold(
       key: AppKeys.repositoriesRoute,
       appBar: usesNavigationMenu(context)
@@ -130,6 +134,68 @@ class _SourcesPageState extends State<SourcesPage> {
                     SectionHeader(l10n.sourcesAccess),
                     GroupedCard(
                       children: <Widget>[
+                        if (credentialsClient != null) ...<Widget>[
+                          ListTile(
+                            key: const Key('sources_credentials_row'),
+                            leading: narrow
+                                ? null
+                                : const Icon(Icons.key_outlined),
+                            title: Text(
+                              Localizations.localeOf(
+                                        context,
+                                      ).languageCode.toLowerCase() ==
+                                      'zh'
+                                  ? '登录凭证'
+                                  : 'Credentials',
+                            ),
+                            subtitle: Text(
+                              Localizations.localeOf(
+                                        context,
+                                      ).languageCode.toLowerCase() ==
+                                      'zh'
+                                  ? '统一管理 PAT、账号密码与 SSH 密钥'
+                                  : 'Manage PATs, passwords, and SSH keys',
+                            ),
+                            trailing: narrow
+                                ? null
+                                : const Icon(Icons.chevron_right),
+                            onTap: () => pushSourcesPage(
+                              context,
+                              CredentialsPage(client: credentialsClient),
+                            ),
+                          ),
+                          ListTile(
+                            key: const Key('sources_self_hosted_row'),
+                            leading: narrow
+                                ? null
+                                : const Icon(Icons.dns_outlined),
+                            title: Text(
+                              Localizations.localeOf(
+                                        context,
+                                      ).languageCode.toLowerCase() ==
+                                      'zh'
+                                  ? '自托管节点'
+                                  : 'Self-hosted instances',
+                            ),
+                            subtitle: Text(
+                              Localizations.localeOf(
+                                        context,
+                                      ).languageCode.toLowerCase() ==
+                                      'zh'
+                                  ? 'GitLab / Gitea / Forgejo / Savane / Azure DevOps Server'
+                                  : 'GitLab / Gitea / Forgejo / Savane / Azure DevOps Server',
+                            ),
+                            trailing: narrow
+                                ? null
+                                : const Icon(Icons.chevron_right),
+                            onTap: () => pushSourcesPage(
+                              context,
+                              SelfHostedInstancesPage(
+                                client: credentialsClient,
+                              ),
+                            ),
+                          ),
+                        ],
                         FutureBuilder<void>(
                           future: _catalog,
                           builder: (context, _) => ListenableBuilder(
