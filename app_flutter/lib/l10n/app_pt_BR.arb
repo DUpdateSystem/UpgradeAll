@@ -1240,6 +1240,7 @@
   "remoteResult": "Resultado",
   "remoteSave": "Salvar",
   "remoteCancel": "Cancelar",
+  "diagDownloadIntegrityFailed": "O arquivo baixado falhou na verificação de integridade e foi descartado. Tente baixar novamente.",
   "appimageTitle": "AppImage",
   "appimageDescription": "Acompanhe os arquivos AppImage neste computador, veja a versão e atualize-os substituindo o arquivo. Não são necessárias permissões de administrador.",
   "appimageAdd": "Adicionar AppImage…",

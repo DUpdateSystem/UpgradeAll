@@ -1740,6 +1740,7 @@
   "remoteResult": "结果",
   "remoteSave": "保存",
   "remoteCancel": "取消",
+  "diagDownloadIntegrityFailed": "下载的文件未通过完整性校验，已自动清理。请重新下载。",
   "appimageTitle": "AppImage 应用",
   "appimageDescription": "追踪这台电脑上的 AppImage 文件，查看它们的版本，并通过替换文件来更新。更新不需要管理员权限。",
   "appimageAdd": "添加 AppImage…",

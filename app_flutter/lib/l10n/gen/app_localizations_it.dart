@@ -4601,6 +4601,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get remoteCancel => 'Annulla';
 
   @override
+  String get diagDownloadIntegrityFailed =>
+      'Il file scaricato non ha superato la verifica di integrità ed è stato eliminato. Riprova a scaricarlo.';
+
+  @override
   String get appimageTitle => 'AppImage';
 
   @override

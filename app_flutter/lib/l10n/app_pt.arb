@@ -1240,6 +1240,7 @@
   "remoteResult": "Resultado",
   "remoteSave": "Guardar",
   "remoteCancel": "Cancelar",
+  "diagDownloadIntegrityFailed": "O ficheiro transferido falhou a verificação de integridade e foi descartado. Tente transferir novamente.",
   "appimageTitle": "AppImage",
   "appimageDescription": "Acompanhe os ficheiros AppImage neste computador, veja a versão e atualize-os substituindo o ficheiro. Não são necessárias permissões de administrador.",
   "appimageAdd": "Adicionar AppImage…",

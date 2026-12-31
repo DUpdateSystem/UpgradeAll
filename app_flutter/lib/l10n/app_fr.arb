@@ -1240,6 +1240,7 @@
   "remoteResult": "Résultat",
   "remoteSave": "Enregistrer",
   "remoteCancel": "Annuler",
+  "diagDownloadIntegrityFailed": "Le fichier téléchargé a échoué à la vérification d’intégrité et a été supprimé. Veuillez relancer le téléchargement.",
   "appimageTitle": "AppImage",
   "appimageDescription": "Suivez les fichiers AppImage de cet ordinateur, consultez leur version et mettez-les à jour en remplaçant le fichier. Aucun droit administrateur n’est nécessaire.",
   "appimageAdd": "Ajouter une AppImage…",

@@ -1240,6 +1240,7 @@
   "remoteResult": "Výsledek",
   "remoteSave": "Uložit",
   "remoteCancel": "Zrušit",
+  "diagDownloadIntegrityFailed": "Stažený soubor neprošel ověřením integrity a byl odstraněn. Zkuste stahování zopakovat.",
   "appimageTitle": "AppImage",
   "appimageDescription": "Sledujte soubory AppImage v tomto počítači, zobrazte jejich verzi a aktualizujte je nahrazením souboru. Nejsou potřeba práva správce.",
   "appimageAdd": "Přidat AppImage…",

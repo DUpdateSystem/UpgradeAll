@@ -1240,6 +1240,7 @@
   "remoteResult": "結果",
   "remoteSave": "儲存",
   "remoteCancel": "取消",
+  "diagDownloadIntegrityFailed": "下載的檔案未通過完整性校驗，已自動清理。請重新下載。",
   "appimageTitle": "AppImage 應用",
   "appimageDescription": "追蹤這台電腦上的 AppImage 檔案，查看它們的版本，並透過取代檔案來更新。更新不需要管理員權限。",
   "appimageAdd": "新增 AppImage…",

@@ -1240,6 +1240,7 @@
   "remoteResult": "Risultato",
   "remoteSave": "Salva",
   "remoteCancel": "Annulla",
+  "diagDownloadIntegrityFailed": "Il file scaricato non ha superato la verifica di integrità ed è stato eliminato. Riprova a scaricarlo.",
   "appimageTitle": "AppImage",
   "appimageDescription": "Tieni traccia dei file AppImage su questo computer, vedi la loro versione e aggiornali sostituendo il file. Non servono diritti di amministratore.",
   "appimageAdd": "Aggiungi AppImage…",

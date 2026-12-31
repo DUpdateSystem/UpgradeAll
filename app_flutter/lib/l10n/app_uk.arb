@@ -1240,6 +1240,7 @@
   "remoteResult": "Результат",
   "remoteSave": "Зберегти",
   "remoteCancel": "Скасувати",
+  "diagDownloadIntegrityFailed": "Завантажений файл не пройшов перевірку цілісності й був видалений. Спробуйте завантажити ще раз.",
   "appimageTitle": "AppImage",
   "appimageDescription": "Відстежуйте файли AppImage на цьому комп’ютері, переглядайте їхню версію та оновлюйте їх заміною файлу. Права адміністратора не потрібні.",
   "appimageAdd": "Додати AppImage…",

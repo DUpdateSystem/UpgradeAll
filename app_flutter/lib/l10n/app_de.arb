@@ -1240,6 +1240,7 @@
   "remoteResult": "Ergebnis",
   "remoteSave": "Speichern",
   "remoteCancel": "Abbrechen",
+  "diagDownloadIntegrityFailed": "Die heruntergeladene Datei hat die Integritätsprüfung nicht bestanden und wurde verworfen. Bitte erneut herunterladen.",
   "appimageTitle": "AppImage",
   "appimageDescription": "AppImage-Dateien auf diesem Computer verfolgen, ihre Version sehen und sie durch Ersetzen der Datei aktualisieren. Dafür sind keine Administratorrechte nötig.",
   "appimageAdd": "AppImage hinzufügen…",
