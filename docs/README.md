@@ -16,6 +16,7 @@ The rewrite should be validated on current stable toolchains, not old local SDKs
 - The legacy root Gradle catalog (still used by `:core-getter`) follows `master`: AGP `9.5.3`, Kotlin `2.5.0`.
 - Android product APK `minSdkVersion` follows the active stable Flutter SDK's `flutter.minSdkVersion`.
 - Linux x86_64 desktop AppImage (`.github/workflows/release.yml`, `tools/package-appimage.sh`): built on Debian 12 (Bookworm, glibc 2.36 / GLib 2.74) with `libgcc_s.so.1` linked first in `app_flutter/linux/CMakeLists.txt` to prevent GTK + LuaJIT exception-unwinding crashes. Runtime data lives under `$XDG_DATA_HOME/net.xzos.upgradeall/getter` and appearance preferences under `$XDG_CONFIG_HOME/net.xzos.upgradeall/appearance.json`.
+- macOS arm64 and x86_64 disk images (`.github/workflows/release.yml`, `tools/package-macos.sh`): cross-built entirely on Linux as LZMA-compressed UDIF `ULMO` images (`UpgradeAll-macos-<arch>.dmg`). The HFS+ volume contains `UpgradeAll.app` and an `Applications` symlink to `/Applications`. Install the pinned image builder with `tools/install-macos-dmg-tools.sh`; `tools/verify_macos_dmg.py` checks and extracts the resulting image on Linux.
 
 Start here:
 
