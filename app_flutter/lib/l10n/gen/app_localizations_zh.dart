@@ -4038,6 +4038,143 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get platformFreeBsd => 'FreeBSD';
+
+  @override
+  String get appimageTitle => 'AppImage 应用';
+
+  @override
+  String get appimageDescription =>
+      '追踪这台电脑上的 AppImage 文件，查看它们的版本，并通过替换文件来更新。更新不需要管理员权限。';
+
+  @override
+  String get appimageAdd => '添加 AppImage…';
+
+  @override
+  String get appimageFileTypeLabel => 'AppImage 文件';
+
+  @override
+  String get appimageScan => '重新扫描';
+
+  @override
+  String get appimageFound => '在这台电脑上找到的';
+
+  @override
+  String appimageScannedFolders(String dirs) {
+    return '已扫描的文件夹：$dirs';
+  }
+
+  @override
+  String get appimageNoFound =>
+      '这些文件夹里没有找到新的 AppImage 文件。可以用“添加 AppImage…”从任意位置选择。';
+
+  @override
+  String get appimageAddFound => '添加';
+
+  @override
+  String get appimageTracked => '已追踪的 AppImage';
+
+  @override
+  String get appimageEmpty => '还没有追踪任何 AppImage。';
+
+  @override
+  String appimageVersion(String version) {
+    return '版本：$version';
+  }
+
+  @override
+  String get appimageUnknownVersion => '未知';
+
+  @override
+  String appimageAdded(String name) {
+    return '已添加 $name。';
+  }
+
+  @override
+  String get appimageBindSource => '选择来源';
+
+  @override
+  String appimageBoundTo(String source) {
+    return '来源：$source';
+  }
+
+  @override
+  String get appimageUnbound => '尚未选择来源';
+
+  @override
+  String get appimageSuggested => '已根据这个 AppImage 内置的更新信息自动填写。';
+
+  @override
+  String get appimageSourceKind => '来源类型';
+
+  @override
+  String get appimageKindGitea => 'Codeberg / Gitea / Forgejo 代码托管';
+
+  @override
+  String get appimageKindPackage => '已添加来源中的软件包';
+
+  @override
+  String get appimageKindUrl => '直接下载链接';
+
+  @override
+  String get appimageOwner => '所有者';
+
+  @override
+  String get appimageRepo => '仓库';
+
+  @override
+  String get appimageApiBaseUrl => 'API 基础地址（可选）';
+
+  @override
+  String get appimagePackageId => '软件包 ID';
+
+  @override
+  String get appimageRepositoryId => '来源 ID（可选）';
+
+  @override
+  String get appimageUrl => '.AppImage 的下载链接';
+
+  @override
+  String get appimageInclude => '文件名过滤（正则表达式，可选）';
+
+  @override
+  String get appimageSave => '保存';
+
+  @override
+  String get appimageCancel => '取消';
+
+  @override
+  String get appimageUnbind => '移除来源';
+
+  @override
+  String get appimageCheck => '检查更新';
+
+  @override
+  String get appimageCheckAll => '检查全部更新';
+
+  @override
+  String get appimageUpdate => '更新';
+
+  @override
+  String get appimageRemove => '停止追踪';
+
+  @override
+  String appimageUpdateAvailable(String version) {
+    return '有可用更新：$version';
+  }
+
+  @override
+  String get appimageUpToDate => '已是最新';
+
+  @override
+  String appimageUpdated(String version) {
+    return '已更新到 $version。';
+  }
+
+  @override
+  String get appimageNoMatchingAsset => '来源中没有适用于此架构的 .AppImage。';
+
+  @override
+  String get appimageNotWritable => '该文件所在的文件夹不可写，因此没有替换。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -8253,4 +8390,141 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get platformFreeBsd => 'FreeBSD';
+
+  @override
+  String get appimageTitle => 'AppImage 應用';
+
+  @override
+  String get appimageDescription =>
+      '追蹤這台電腦上的 AppImage 檔案，查看它們的版本，並透過取代檔案來更新。更新不需要管理員權限。';
+
+  @override
+  String get appimageAdd => '新增 AppImage…';
+
+  @override
+  String get appimageFileTypeLabel => 'AppImage 檔案';
+
+  @override
+  String get appimageScan => '重新掃描';
+
+  @override
+  String get appimageFound => '在這台電腦上找到的';
+
+  @override
+  String appimageScannedFolders(String dirs) {
+    return '已掃描的資料夾：$dirs';
+  }
+
+  @override
+  String get appimageNoFound =>
+      '這些資料夾裡沒有找到新的 AppImage 檔案。可以用「新增 AppImage…」從任意位置選擇。';
+
+  @override
+  String get appimageAddFound => '新增';
+
+  @override
+  String get appimageTracked => '已追蹤的 AppImage';
+
+  @override
+  String get appimageEmpty => '尚未追蹤任何 AppImage。';
+
+  @override
+  String appimageVersion(String version) {
+    return '版本：$version';
+  }
+
+  @override
+  String get appimageUnknownVersion => '未知';
+
+  @override
+  String appimageAdded(String name) {
+    return '已新增 $name。';
+  }
+
+  @override
+  String get appimageBindSource => '選擇來源';
+
+  @override
+  String appimageBoundTo(String source) {
+    return '來源：$source';
+  }
+
+  @override
+  String get appimageUnbound => '尚未選擇來源';
+
+  @override
+  String get appimageSuggested => '已根據這個 AppImage 內建的更新資訊自動填寫。';
+
+  @override
+  String get appimageSourceKind => '來源類型';
+
+  @override
+  String get appimageKindGitea => 'Codeberg / Gitea / Forgejo 程式碼託管';
+
+  @override
+  String get appimageKindPackage => '已新增來源中的軟體包';
+
+  @override
+  String get appimageKindUrl => '直接下載連結';
+
+  @override
+  String get appimageOwner => '擁有者';
+
+  @override
+  String get appimageRepo => '儲存庫';
+
+  @override
+  String get appimageApiBaseUrl => 'API 基礎網址（選填）';
+
+  @override
+  String get appimagePackageId => '軟體包 ID';
+
+  @override
+  String get appimageRepositoryId => '來源 ID（選填）';
+
+  @override
+  String get appimageUrl => '.AppImage 的下載連結';
+
+  @override
+  String get appimageInclude => '檔名篩選（正規表示式，選填）';
+
+  @override
+  String get appimageSave => '儲存';
+
+  @override
+  String get appimageCancel => '取消';
+
+  @override
+  String get appimageUnbind => '移除來源';
+
+  @override
+  String get appimageCheck => '檢查更新';
+
+  @override
+  String get appimageCheckAll => '檢查全部更新';
+
+  @override
+  String get appimageUpdate => '更新';
+
+  @override
+  String get appimageRemove => '停止追蹤';
+
+  @override
+  String appimageUpdateAvailable(String version) {
+    return '有可用更新：$version';
+  }
+
+  @override
+  String get appimageUpToDate => '已是最新';
+
+  @override
+  String appimageUpdated(String version) {
+    return '已更新到 $version。';
+  }
+
+  @override
+  String get appimageNoMatchingAsset => '來源中沒有適用於此架構的 .AppImage。';
+
+  @override
+  String get appimageNotWritable => '該檔案所在的資料夾無法寫入，因此沒有取代。';
 }

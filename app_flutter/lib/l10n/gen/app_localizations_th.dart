@@ -4420,4 +4420,144 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get platformFreeBsd => 'FreeBSD';
+
+  @override
+  String get appimageTitle => 'AppImage';
+
+  @override
+  String get appimageDescription =>
+      'ติดตามไฟล์ AppImage บนคอมพิวเตอร์เครื่องนี้ ดูเวอร์ชัน และอัปเดตโดยแทนที่ไฟล์ โดยไม่ต้องใช้สิทธิ์ผู้ดูแลระบบ';
+
+  @override
+  String get appimageAdd => 'เพิ่ม AppImage…';
+
+  @override
+  String get appimageFileTypeLabel => 'ไฟล์ AppImage';
+
+  @override
+  String get appimageScan => 'สแกนอีกครั้ง';
+
+  @override
+  String get appimageFound => 'พบในคอมพิวเตอร์เครื่องนี้';
+
+  @override
+  String appimageScannedFolders(String dirs) {
+    return 'โฟลเดอร์ที่สแกน: $dirs';
+  }
+
+  @override
+  String get appimageNoFound =>
+      'ไม่พบไฟล์ AppImage ใหม่ในโฟลเดอร์เหล่านี้ ใช้ “เพิ่ม AppImage…” เพื่อเลือกไฟล์จากที่ใดก็ได้';
+
+  @override
+  String get appimageAddFound => 'เพิ่ม';
+
+  @override
+  String get appimageTracked => 'AppImage ที่ติดตาม';
+
+  @override
+  String get appimageEmpty => 'ยังไม่มี AppImage ที่ติดตาม';
+
+  @override
+  String appimageVersion(String version) {
+    return 'เวอร์ชัน: $version';
+  }
+
+  @override
+  String get appimageUnknownVersion => 'ไม่ทราบ';
+
+  @override
+  String appimageAdded(String name) {
+    return 'เพิ่ม $name แล้ว';
+  }
+
+  @override
+  String get appimageBindSource => 'เลือกแหล่งที่มา';
+
+  @override
+  String appimageBoundTo(String source) {
+    return 'แหล่งที่มา: $source';
+  }
+
+  @override
+  String get appimageUnbound => 'ยังไม่ได้เลือกแหล่งที่มา';
+
+  @override
+  String get appimageSuggested =>
+      'กรอกจากข้อมูลอัปเดตที่เก็บไว้ใน AppImage นี้';
+
+  @override
+  String get appimageSourceKind => 'ประเภทแหล่งที่มา';
+
+  @override
+  String get appimageKindGitea => 'Codeberg / Gitea / Forgejo';
+
+  @override
+  String get appimageKindPackage => 'แพ็กเกจในแหล่งที่มาที่เพิ่มไว้';
+
+  @override
+  String get appimageKindUrl => 'ลิงก์ดาวน์โหลดโดยตรง';
+
+  @override
+  String get appimageOwner => 'เจ้าของ';
+
+  @override
+  String get appimageRepo => 'คลังเก็บ';
+
+  @override
+  String get appimageApiBaseUrl => 'URL หลักของ API (ไม่บังคับ)';
+
+  @override
+  String get appimagePackageId => 'รหัสแพ็กเกจ';
+
+  @override
+  String get appimageRepositoryId => 'รหัสแหล่งที่มา (ไม่บังคับ)';
+
+  @override
+  String get appimageUrl => 'ลิงก์ดาวน์โหลดของ .AppImage';
+
+  @override
+  String get appimageInclude => 'ตัวกรองชื่อไฟล์ (นิพจน์ทั่วไป ไม่บังคับ)';
+
+  @override
+  String get appimageSave => 'บันทึก';
+
+  @override
+  String get appimageCancel => 'ยกเลิก';
+
+  @override
+  String get appimageUnbind => 'นำแหล่งที่มาออก';
+
+  @override
+  String get appimageCheck => 'ตรวจสอบอัปเดต';
+
+  @override
+  String get appimageCheckAll => 'ตรวจสอบอัปเดตทั้งหมด';
+
+  @override
+  String get appimageUpdate => 'อัปเดต';
+
+  @override
+  String get appimageRemove => 'หยุดติดตาม';
+
+  @override
+  String appimageUpdateAvailable(String version) {
+    return 'มีอัปเดต: $version';
+  }
+
+  @override
+  String get appimageUpToDate => 'เป็นเวอร์ชันล่าสุดแล้ว';
+
+  @override
+  String appimageUpdated(String version) {
+    return 'อัปเดตเป็น $version แล้ว';
+  }
+
+  @override
+  String get appimageNoMatchingAsset =>
+      'แหล่งที่มาไม่มี .AppImage สำหรับสถาปัตยกรรมนี้';
+
+  @override
+  String get appimageNotWritable =>
+      'โฟลเดอร์ที่เก็บไฟล์นี้เขียนไม่ได้ จึงไม่ได้แทนที่ไฟล์';
 }
