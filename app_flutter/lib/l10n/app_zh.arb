@@ -1252,7 +1252,7 @@
   "permissionBannerGranted": "已允许联网",
   "permissionBannerManage": "点按以管理权限",
   "errorGeneric": "出了点问题，请重试。",
-  "errorRepositoryNotSynced": "仓库 {repo} 还没有同步。请先在“发现软件包”中同步，然后再试。",
+  "errorRepositoryNotSynced": "仓库 {repo} 还没有同步。请先在“发现应用”中同步，然后再试。",
   "@errorRepositoryNotSynced": {
     "placeholders": {
       "repo": {
@@ -1260,7 +1260,7 @@
       }
     }
   },
-  "errorRepositoryNotSyncedUnknown": "有仓库还没有同步。请先在“发现软件包”中同步，然后再试。",
+  "errorRepositoryNotSyncedUnknown": "有仓库还没有同步。请先在“发现应用”中同步，然后再试。",
   "errorRepoSyncGitUnavailable": "无法下载仓库，因为此设备上没有可用的 Git。",
   "errorNetworkFailed": "无法连接网络。请检查网络后重试。",
   "errorGithubRateLimited": "已触发 GitHub 访问频率限制。请在“来源”中配置 GitHub 令牌或稍后再试。",

@@ -101,7 +101,7 @@ Preference migration is separate from the Room completion stamp.
 | `install_apk_api` | Map `System`, `Root` and `Shizuku` to `system`, `root` and `shizuku`. This selects a method, not a permission grant. |
 | `auto_delete_file` | Apply only to staged files after a successful install. |
 | `auto_install` | Do not migrate. Installation requires a user action. |
-| `locale_custom`, `language_locale_code` | If custom language is enabled, map English and Chinese to `en` and `zh` (for example, `zh-CN` or `zh_CN` → `zh`). Otherwise follow the system, including for unsupported languages. |
+| `locale_custom`, `language_locale_code` | If custom language is enabled, map any supported legacy language code to its canonical code: `en`, `zh`/`zh-CN` → `zh`, `zh-TW`/`zh-HK`/`zh-MO` → `zh_Hant`, `cs`, `de`, `es`, `fr`, `in`/`id` → `id`, `it`, `pt`, `pt-BR` → `pt_BR`, `ru`, `ta`, `th`, `tr` and `uk`. Otherwise follow the system, including for unsupported languages. |
 | `webdav_url`, `webdav_path`, `webdav_username` | Accept only a valid URL without user info, query or fragment, a compatible path and the matching account details. Skip the group if a new password exists or the URL or username conflicts. Never import `webdav_password`. Users must re-enter the password if none is configured. |
 
 For example, `auto_start_update=false` with `background_sync_time=1` means no

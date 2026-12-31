@@ -16,6 +16,8 @@ library;
 
 import 'dart:convert';
 
+import '../l10n/app_locales.dart';
+
 import 'getter_config_rpc.dart';
 import 'getter_rpc.dart';
 
@@ -91,8 +93,7 @@ Map<String, Object?> sanitizeBackupAppPreferences(Object? raw) {
     out['use_dynamic_color'] = dynamicColor;
   }
   final locale = raw['locale'];
-  if (locale is String &&
-      (locale == 'system' || locale == 'en' || locale == 'zh')) {
+  if (locale is String && isSupportedLocalePreferenceCode(locale)) {
     out['locale'] = locale;
   }
   for (final key in const <String>['sidebar_width', 'library_list_width']) {

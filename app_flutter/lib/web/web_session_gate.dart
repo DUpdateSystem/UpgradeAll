@@ -5,6 +5,7 @@ import '../app/app.dart';
 import '../app/theme.dart';
 import '../data/getter_rpc.dart';
 import '../data/remote_getter_rpc.dart';
+import '../l10n/app_locales.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../shared/ui_labels.dart';
 import '../shared/upgradeall_logo.dart';
@@ -191,6 +192,7 @@ class _WebSessionGateState extends State<WebSessionGate> {
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
+      localeListResolutionCallback: resolveAppLocale,
       home: _WebSignInPage(
         serverLabel:
             _endpoint.httpUri?.origin ?? '${_endpoint.host}:${_endpoint.port}',

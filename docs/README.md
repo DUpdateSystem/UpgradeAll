@@ -38,7 +38,8 @@ Start here:
 17. `lua-api/` — practical Lua package authoring docs, including offline `repo validate` diagnostics.
 18. `migration/legacy-room-mapping.md` — old data mapping rules.
 19. `app/flutter-ui-feature-parity-and-testing.md` — Flutter feature parity and BDD/TDD test boundary.
-20. `implementation/coding-agent-handoff.md` — coding-agent / pi-agent handoff instructions.
+20. `app/translations.md` — Weblate setup for the Flutter UI translations and the supported languages.
+21. `implementation/coding-agent-handoff.md` — coding-agent / pi-agent handoff instructions.
 
 Canonical architecture ADRs live in `docs/architecture/adr/*`. Getter-owned ADRs (0001, 0004, 0005, 0006, 0010–0013, and the mapping half of 0003) moved to [`DUpdateSystem/getter` `docs/adr/`](https://github.com/DUpdateSystem/getter/blob/master/docs/adr/README.md); `docs/architecture/adr/` keeps stubs that link there. The older refactor-phase ADRs are archived under `docs/adr/archive/*` (see `docs/adr/README.md`).
 
