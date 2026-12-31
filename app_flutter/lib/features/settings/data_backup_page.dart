@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/app_locales.dart';
 import '../../l10n/gen/app_localizations.dart';
 
 import '../../app/app_keys.dart';
@@ -292,7 +293,7 @@ class _DataBackupPageState extends State<DataBackupPage> {
     if (settings != null) {
       prefs['theme_mode'] = settings.themeMode.name;
       prefs['use_dynamic_color'] = settings.useDynamicColor;
-      prefs['locale'] = settings.localeOverride?.languageCode ?? 'system';
+      prefs['locale'] = encodeLocalePreference(settings.localeOverride);
       if (settings.sidebarWidth case final width?) {
         prefs['sidebar_width'] = width;
       }
@@ -344,11 +345,7 @@ class _DataBackupPageState extends State<DataBackupPage> {
       }
       final locale = safe['locale'];
       if (locale is String) {
-        settings.setLocaleOverride(switch (locale) {
-          'en' => const Locale('en'),
-          'zh' => const Locale('zh'),
-          _ => null,
-        });
+        settings.setLocaleOverride(parseLocalePreference(locale));
         applied = true;
       }
     }

@@ -8,6 +8,7 @@ import '../../app/services.dart';
 import '../../data/host_bridge_client.dart';
 import '../../data/task_install.dart';
 import '../../getter_adapter.dart';
+import '../../l10n/app_locales.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/page_layout.dart';
 import '../../shared/widgets.dart';
@@ -148,9 +149,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final locale = settings.localeOverride;
     final localeLabel = locale == null
         ? l10n.languageSystem
-        : locale.languageCode == 'zh'
-        ? '简体中文'
-        : 'English';
+        : nativeLocaleLabel(locale);
     final installation = _installation;
 
     void push(Widget page) => _push(page);
@@ -238,8 +237,8 @@ class _SettingsPageState extends State<SettingsPage> {
                             children: <Widget>[
                               for (final (value, label) in <(String, String)>[
                                 ('system', l10n.languageSystem),
-                                ('en', 'English'),
-                                ('zh', '简体中文'),
+                                for (final option in kAppSupportedLocales)
+                                  (option.code, option.nativeLabel),
                               ])
                                 SimpleDialogOption(
                                   onPressed: () =>
@@ -251,7 +250,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         );
                         if (choice == null) return;
                         settings.setLocaleOverride(
-                          choice == 'system' ? null : Locale(choice),
+                          parseLocalePreference(choice),
                         );
                       },
                     ),

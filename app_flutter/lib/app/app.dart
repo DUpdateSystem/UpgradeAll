@@ -7,6 +7,7 @@ import '../data/host_bridge_client.dart';
 import '../data/source_permission_grants.dart';
 import '../features/onboarding/migration_page.dart';
 import '../getter_adapter.dart';
+import '../l10n/app_locales.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../legacy_migration_platform.dart';
 import '../shared/device_segments.dart';
@@ -225,6 +226,7 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
                       ...GlobalMaterialLocalizations.delegates,
                     ],
                     supportedLocales: AppLocalizations.supportedLocales,
+                    localeListResolutionCallback: resolveAppLocale,
                     home: _starting
                         ? MigrationPage(
                             getter: widget.getter,

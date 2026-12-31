@@ -102,11 +102,7 @@ Currently, the following sources are officially supported:
 
 
 ## 🌐 Language Support
-- Simplified Chinese
-- Traditional Chinese
-- English
-- Brazilian Portuguese
-- German
+The Flutter app is available in English, Simplified Chinese, Traditional Chinese, Czech, German, Spanish, French, Indonesian, Italian, Portuguese, Brazilian Portuguese, Russian, Tamil, Thai, Turkish and Ukrainian. You can pick a language in Settings.
 
 If you are familier with multiple languages, please help us introduce the App to the whole world!
 ### ℹ️ How to translate UpgradeAll into your language?
