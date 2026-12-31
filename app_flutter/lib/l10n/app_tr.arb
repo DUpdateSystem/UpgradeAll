@@ -1315,5 +1315,36 @@
   "syspkgScopeAll": "Tüm paketler",
   "syspkgSearchAll": "Kullanılabilir tüm paketlerde ara",
   "syspkgSearchAllPrompt": "Kullanılabilir tüm paketlerde aramak için bir anahtar sözcük girin.",
-  "syspkgInstalledBadge": "Yüklü"
+  "syspkgInstalledBadge": "Yüklü",
+  "uninstallSelf": "UpgradeAll'ı kaldır",
+  "uninstallSelfSubtitle": "UpgradeAll'ı bu cihazdan kaldırır",
+  "uninstallSelfTitle": "UpgradeAll kaldırılsın mı?",
+  "uninstallSelfBody": "UpgradeAll, Başlat menüsü ve masaüstü kısayollarıyla birlikte kaldırılacak. Silmeyi seçmediğiniz sürece verileriniz korunur.",
+  "uninstallSelfDeleteData": "Verilerimi de sil",
+  "uninstallSelfKeepDataHint": "Ayarlar, takip edilen uygulamalar ve indirilen dosyalar",
+  "uninstallSelfAction": "Kaldır",
+  "uninstallSelfFailed": "UpgradeAll kaldırılamadı: {error}",
+  "windowsInstallTitle": "UpgradeAll yüklensin mi?",
+  "windowsInstallBody": "UpgradeAll'ı yüklü olduğu konumun dışından çalıştırıyorsunuz. Kullanıcı hesabınız için yüklensin mi? Kişisel programlar klasörünüze yüklenir, Başlat menüsüne eklenir ve ardından kendini güncelleyebilir. Yönetici hakları gerekmez.",
+  "windowsInstallAction": "Yükle",
+  "windowsInstallNotNow": "Şimdi değil",
+  "windowsInstallDontAskAgain": "Bir daha sorma",
+  "windowsInstalling": "UpgradeAll yükleyicisi indiriliyor…",
+  "windowsInstallFailed": "UpgradeAll yüklenemedi: {error}",
+  "windowsUpdatingRestart": "UpgradeAll şimdi kapanacak ve güncellemeyi yükleyecek. Güncelleme bitince yeniden açılacak.",
+  "windowsUpdateVerificationFailed": "İndirilen UpgradeAll güncellemesi doğrulamadan geçmedi ve yüklenmedi.",
+  "@uninstallSelfFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@windowsInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

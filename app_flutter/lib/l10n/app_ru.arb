@@ -1315,5 +1315,36 @@
   "syspkgScopeAll": "Все доступные",
   "syspkgSearchAll": "Поиск среди всех доступных пакетов",
   "syspkgSearchAllPrompt": "Введите ключевое слово для поиска среди всех доступных пакетов.",
-  "syspkgInstalledBadge": "Установлено"
+  "syspkgInstalledBadge": "Установлено",
+  "uninstallSelf": "Удалить UpgradeAll",
+  "uninstallSelfSubtitle": "Удаляет UpgradeAll с этого устройства",
+  "uninstallSelfTitle": "Удалить UpgradeAll?",
+  "uninstallSelfBody": "UpgradeAll будет удалён вместе с ярлыками в меню «Пуск» и на рабочем столе. Ваши данные сохранятся, если вы не решите их удалить.",
+  "uninstallSelfDeleteData": "Также удалить мои данные",
+  "uninstallSelfKeepDataHint": "Настройки, отслеживаемые приложения и скачанные файлы",
+  "uninstallSelfAction": "Удалить",
+  "uninstallSelfFailed": "Не удалось удалить UpgradeAll: {error}",
+  "windowsInstallTitle": "Установить UpgradeAll?",
+  "windowsInstallBody": "UpgradeAll запущен не из папки, в которую он был установлен. Установить его для вашей учётной записи? Он будет установлен в вашу личную папку программ и добавлен в меню «Пуск», после чего сможет обновляться сам. Права администратора не нужны.",
+  "windowsInstallAction": "Установить",
+  "windowsInstallNotNow": "Не сейчас",
+  "windowsInstallDontAskAgain": "Больше не спрашивать",
+  "windowsInstalling": "Скачивание установщика UpgradeAll…",
+  "windowsInstallFailed": "Не удалось установить UpgradeAll: {error}",
+  "windowsUpdatingRestart": "UpgradeAll сейчас закроется и установит обновление. После завершения обновления он откроется снова.",
+  "windowsUpdateVerificationFailed": "Скачанное обновление UpgradeAll не прошло проверку и не было установлено.",
+  "@uninstallSelfFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@windowsInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

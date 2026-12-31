@@ -1315,5 +1315,36 @@
   "syspkgScopeAll": "Todos disponibles",
   "syspkgSearchAll": "Buscar todos los paquetes disponibles",
   "syspkgSearchAllPrompt": "Introduce una palabra clave para buscar todos los paquetes disponibles.",
-  "syspkgInstalledBadge": "Instalado"
+  "syspkgInstalledBadge": "Instalado",
+  "uninstallSelf": "Desinstalar UpgradeAll",
+  "uninstallSelfSubtitle": "Quita UpgradeAll de este dispositivo",
+  "uninstallSelfTitle": "¿Desinstalar UpgradeAll?",
+  "uninstallSelfBody": "Se quitará UpgradeAll, junto con sus accesos directos del menú Inicio y del escritorio. Tus datos se conservan a menos que elijas borrarlos.",
+  "uninstallSelfDeleteData": "Borrar también mis datos",
+  "uninstallSelfKeepDataHint": "Ajustes, aplicaciones seguidas y archivos descargados",
+  "uninstallSelfAction": "Desinstalar",
+  "uninstallSelfFailed": "No se pudo desinstalar UpgradeAll: {error}",
+  "windowsInstallTitle": "¿Instalar UpgradeAll?",
+  "windowsInstallBody": "Estás ejecutando UpgradeAll fuera de su ubicación de instalación. ¿Instalarlo para tu cuenta de usuario? Se instalará en tu carpeta personal de programas y se añadirá al menú Inicio, y después podrá actualizarse solo. No se necesitan permisos de administrador.",
+  "windowsInstallAction": "Instalar",
+  "windowsInstallNotNow": "Ahora no",
+  "windowsInstallDontAskAgain": "No volver a preguntar",
+  "windowsInstalling": "Descargando el instalador de UpgradeAll…",
+  "windowsInstallFailed": "No se pudo instalar UpgradeAll: {error}",
+  "windowsUpdatingRestart": "UpgradeAll se cerrará ahora e instalará la actualización. Se abrirá de nuevo cuando termine.",
+  "windowsUpdateVerificationFailed": "La actualización de UpgradeAll descargada no pasó la verificación y no se instaló.",
+  "@uninstallSelfFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@windowsInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

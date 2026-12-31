@@ -1315,5 +1315,36 @@
   "syspkgScopeAll": "Všechny dostupné",
   "syspkgSearchAll": "Hledat všechny dostupné balíčky",
   "syspkgSearchAllPrompt": "Zadejte klíčové slovo pro vyhledání dostupných balíčků.",
-  "syspkgInstalledBadge": "Nainstalováno"
+  "syspkgInstalledBadge": "Nainstalováno",
+  "uninstallSelf": "Odinstalovat UpgradeAll",
+  "uninstallSelfSubtitle": "Odebere UpgradeAll z tohoto zařízení",
+  "uninstallSelfTitle": "Odinstalovat UpgradeAll?",
+  "uninstallSelfBody": "UpgradeAll bude odebrán spolu se zástupci v nabídce Start a na ploše. Vaše data zůstanou zachována, pokud je nevyberete ke smazání.",
+  "uninstallSelfDeleteData": "Smazat také moje data",
+  "uninstallSelfKeepDataHint": "Nastavení, sledované aplikace a stažené soubory",
+  "uninstallSelfAction": "Odinstalovat",
+  "uninstallSelfFailed": "UpgradeAll se nepodařilo odinstalovat: {error}",
+  "windowsInstallTitle": "Nainstalovat UpgradeAll?",
+  "windowsInstallBody": "UpgradeAll běží mimo umístění, kam byl nainstalován. Nainstalovat ho pro váš uživatelský účet? Bude nainstalován do vaší osobní složky programů, přidán do nabídky Start a poté se bude moci sám aktualizovat. Nejsou potřeba oprávnění správce.",
+  "windowsInstallAction": "Nainstalovat",
+  "windowsInstallNotNow": "Teď ne",
+  "windowsInstallDontAskAgain": "Už se neptat",
+  "windowsInstalling": "Stahuje se instalační program UpgradeAll…",
+  "windowsInstallFailed": "UpgradeAll se nepodařilo nainstalovat: {error}",
+  "windowsUpdatingRestart": "UpgradeAll se nyní zavře a nainstaluje aktualizaci. Po dokončení se znovu otevře.",
+  "windowsUpdateVerificationFailed": "Stažená aktualizace UpgradeAll neprošla ověřením a nebyla nainstalována.",
+  "@uninstallSelfFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@windowsInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

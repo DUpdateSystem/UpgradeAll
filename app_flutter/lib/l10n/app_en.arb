@@ -2681,5 +2681,36 @@
   "syspkgScopeAll": "All available",
   "syspkgSearchAll": "Search all available packages",
   "syspkgSearchAllPrompt": "Enter a keyword to search all available packages.",
-  "syspkgInstalledBadge": "Installed"
+  "syspkgInstalledBadge": "Installed",
+  "uninstallSelf": "Uninstall UpgradeAll",
+  "uninstallSelfSubtitle": "Removes UpgradeAll from this device",
+  "uninstallSelfTitle": "Uninstall UpgradeAll?",
+  "uninstallSelfBody": "UpgradeAll will be removed, along with its Start menu and desktop shortcuts. Your data is kept unless you choose to delete it.",
+  "uninstallSelfDeleteData": "Also delete my data",
+  "uninstallSelfKeepDataHint": "Settings, tracked apps and downloaded files",
+  "uninstallSelfAction": "Uninstall",
+  "uninstallSelfFailed": "Couldn't uninstall UpgradeAll: {error}",
+  "windowsInstallTitle": "Install UpgradeAll?",
+  "windowsInstallBody": "You're running UpgradeAll from outside its installed location. Install it for your user account? It will be installed in your personal programs folder and added to the Start menu, and it can then update itself. No administrator rights are needed.",
+  "windowsInstallAction": "Install",
+  "windowsInstallNotNow": "Not now",
+  "windowsInstallDontAskAgain": "Don't ask again",
+  "windowsInstalling": "Downloading the UpgradeAll installer…",
+  "windowsInstallFailed": "Couldn't install UpgradeAll: {error}",
+  "windowsUpdatingRestart": "UpgradeAll will now close and install the update. It opens again when the update is finished.",
+  "windowsUpdateVerificationFailed": "The downloaded UpgradeAll update failed verification and was not installed.",
+  "@uninstallSelfFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@windowsInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }
