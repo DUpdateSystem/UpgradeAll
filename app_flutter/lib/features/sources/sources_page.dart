@@ -13,6 +13,7 @@ import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/device_segments.dart';
 import '../../shared/package_display.dart';
+import '../../shared/source_platform.dart';
 import '../../shared/page_layout.dart';
 import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
@@ -40,7 +41,9 @@ Future<void> pushSourcesPage(BuildContext context, Widget page) {
 /// Progressive disclosure: the overview is a compact grouped list. Provider
 /// setup, permissions and devices each open their own secondary page.
 class SourcesPage extends StatefulWidget {
-  const SourcesPage({super.key});
+  const SourcesPage({super.key, this.platformResolver});
+
+  final HostPlatformResolver? platformResolver;
 
   @override
   State<SourcesPage> createState() => _SourcesPageState();
@@ -57,6 +60,10 @@ class _SourcesPageState extends State<SourcesPage> {
     final services = AppServices.of(context);
     _catalog ??= services.grants.ensureCatalog(services.getter);
   }
+
+  String? _hostPlatform() => widget.platformResolver != null
+      ? widget.platformResolver!()
+      : resolveHostPlatform();
 
   Future<void> _openProvider(
     ProviderSetupRpcClient client,
@@ -127,6 +134,7 @@ class _SourcesPageState extends State<SourcesPage> {
                           key: _providersKey,
                           client: setupClient,
                           compact: true,
+                          platformResolver: widget.platformResolver,
                           onOpenProvider: (descriptor) =>
                               _openProvider(setupClient, descriptor),
                         ),
@@ -281,12 +289,48 @@ class _SourcesPageState extends State<SourcesPage> {
                       dividerIndent: 72,
                       children: <Widget>[
                         for (final (i, repository) in repositories.indexed)
-                          _RepositoryTile(
-                            position: i + 1,
-                            repository: repository,
-                          ),
+                          if (sourceSupportsPlatform(
+                            platformsForSourceId(repository.id),
+                            _hostPlatform(),
+                          ))
+                            _RepositoryTile(
+                              position: i + 1,
+                              repository: repository,
+                            ),
                       ],
                     ),
+                    if (repositories.any(
+                      (r) => !sourceSupportsPlatform(
+                        platformsForSourceId(r.id),
+                        _hostPlatform(),
+                      ),
+                    ))
+                      ExpansionTile(
+                        key: const ValueKey<String>(
+                          'sources.repositories.other',
+                        ),
+                        initiallyExpanded: false,
+                        shape: const Border(),
+                        collapsedShape: const Border(),
+                        title: Text(l10n.sourcesOtherPlatformRepositories),
+                        children: <Widget>[
+                          GroupedCard(
+                            dividerIndent: 72,
+                            children: <Widget>[
+                              for (final (i, repository)
+                                  in repositories.indexed)
+                                if (!sourceSupportsPlatform(
+                                  platformsForSourceId(repository.id),
+                                  _hostPlatform(),
+                                ))
+                                  _RepositoryTile(
+                                    position: i + 1,
+                                    repository: repository,
+                                  ),
+                            ],
+                          ),
+                        ],
+                      ),
                     const SizedBox(height: 20),
                     GroupedCard(
                       children: <Widget>[
@@ -303,20 +347,20 @@ class _SourcesPageState extends State<SourcesPage> {
                         ),
                         if (AppServices.of(context).hostBridge != null)
                           ListTile(
-                          key: AppKeys.openInstalledAutogen,
-                          leading: narrow
-                              ? null
-                              : const Icon(Icons.auto_fix_high),
-                          title: Text(l10n.sourcesGenerate),
-                          subtitle: Text(l10n.sourcesGenerateBody),
-                          trailing: narrow
-                              ? null
-                              : const Icon(Icons.chevron_right),
-                          onTap: () => pushSourcesPage(
-                            context,
-                            InstalledAutogenPage(getter: getter),
+                            key: AppKeys.openInstalledAutogen,
+                            leading: narrow
+                                ? null
+                                : const Icon(Icons.auto_fix_high),
+                            title: Text(l10n.sourcesGenerate),
+                            subtitle: Text(l10n.sourcesGenerateBody),
+                            trailing: narrow
+                                ? null
+                                : const Icon(Icons.chevron_right),
+                            onTap: () => pushSourcesPage(
+                              context,
+                              InstalledAutogenPage(getter: getter),
+                            ),
                           ),
-                        ),
                       ],
                     ),
                   ],
@@ -354,7 +398,18 @@ class _RepositoryTile extends StatelessWidget {
               child: Text('$position'),
             ),
       title: Text(name == l10n.repositoryOther ? repository.id : name),
-      subtitle: narrow ? priority : null,
+      subtitle: Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: <Widget>[
+            if (narrow) priority,
+            SourcePlatformTags(platforms: platformsForSourceId(repository.id)),
+          ],
+        ),
+      ),
       trailing: narrow ? null : priority,
     );
   }

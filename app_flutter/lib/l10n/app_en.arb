@@ -2403,6 +2403,21 @@
   "telegramUnsavedChangesBody": "You have unsaved input in the Telegram setup form. Leave without saving?",
   "telegramUnsavedKeepEditing": "Keep editing",
   "telegramUnsavedDiscardAndExit": "Discard and exit",
+  "sourcesPlatformGroup": "{platform} sources ({count})",
+  "sourcesAllPlatforms": "Software sources",
+  "sourcesOtherPlatformRepositories": "Repositories for other platforms",
+  "discoverPlatformFilter": "Filter by platform",
+  "discoverAllPlatforms": "All platforms",
+  "@sourcesPlatformGroup": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "remoteHostsTitle": "Remote hosts",
   "remoteHostsSubtitle": "Run update checks, dependency, download and install commands on other machines over SSH",
   "remoteHostAdd": "Add remote host",
