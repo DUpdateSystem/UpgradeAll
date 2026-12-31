@@ -18,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app/app.dart';
 import 'app/app_keys.dart';
 import 'app/app_settings.dart';
+import 'l10n/app_locales.dart';
 import 'app/services.dart';
 import 'data/proposed_getter_api.dart';
 import 'dev/demo_getter_adapter.dart';
@@ -95,7 +96,7 @@ Future<void> main() async {
   final settings = AppSettings()
     ..themeMode = _theme == 'dark' ? ThemeMode.dark : ThemeMode.light
     ..useDynamicColor = false
-    ..localeOverride = _locale.isEmpty ? null : Locale(_locale);
+    ..localeOverride = parseLocalePreference(_locale);
   final navigatorKey = GlobalKey<NavigatorState>();
   final boundaryKey = GlobalKey();
 
