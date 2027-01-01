@@ -4469,6 +4469,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get windowsUpdateVerificationFailed => '下载的 UpgradeAll 更新未通过校验，没有安装。';
 
   @override
+  String get discoverStoreEmpty => '这个商店里还没有应用。';
+
+  @override
+  String discoverPatSet(String provider) {
+    return '已设置 $provider PAT';
+  }
+
+  @override
+  String get discoverRemovePatButton => '移除 PAT';
+
+  @override
   String get discoverCategoryWindowsApps => 'Windows 应用';
 
   @override
@@ -9159,6 +9170,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get windowsUpdateVerificationFailed =>
       '下載的 UpgradeAll 更新未通過驗證，因此沒有安裝。';
+
+  @override
+  String get discoverStoreEmpty => '這個商店裡還沒有應用程式。';
+
+  @override
+  String discoverPatSet(String provider) {
+    return '已設定 $provider PAT';
+  }
+
+  @override
+  String get discoverRemovePatButton => '移除 PAT';
 
   @override
   String get discoverCategoryWindowsApps => 'Windows 應用程式';

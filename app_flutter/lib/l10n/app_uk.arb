@@ -1359,6 +1359,9 @@
       }
     }
   },
+  "discoverStoreEmpty": "У цьому магазині поки немає застосунків.",
+  "discoverPatSet": "PAT для {provider} налаштовано",
+  "discoverRemovePatButton": "Видалити PAT",
   "discoverCategoryWindowsApps": "Програми Windows",
   "discoverCategoryMacosApps": "Програми macOS",
   "platformPackageEscalatedNotice": "Виконано з правами системного адміністратора ({method}).",

@@ -5002,6 +5002,17 @@ class AppLocalizationsRu extends AppLocalizations {
       'Скачанное обновление UpgradeAll не прошло проверку и не было установлено.';
 
   @override
+  String get discoverStoreEmpty => 'В этом магазине пока нет приложений.';
+
+  @override
+  String discoverPatSet(String provider) {
+    return 'PAT для $provider задан';
+  }
+
+  @override
+  String get discoverRemovePatButton => 'Удалить PAT';
+
+  @override
   String get discoverCategoryWindowsApps => 'Приложения Windows';
 
   @override

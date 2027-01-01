@@ -4962,6 +4962,17 @@ class AppLocalizationsTa extends AppLocalizations {
       'பதிவிறக்கிய UpgradeAll புதுப்பிப்பு சரிபார்ப்பில் தோல்வியடைந்ததால் நிறுவப்படவில்லை.';
 
   @override
+  String get discoverStoreEmpty => 'இந்த ஸ்டோரில் இன்னும் செயலிகள் இல்லை.';
+
+  @override
+  String discoverPatSet(String provider) {
+    return '$provider PAT அமைக்கப்பட்டுள்ளது';
+  }
+
+  @override
+  String get discoverRemovePatButton => 'PAT-ஐ நீக்கு';
+
+  @override
   String get discoverCategoryWindowsApps => 'Windows செயலிகள்';
 
   @override

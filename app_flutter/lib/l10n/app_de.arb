@@ -1359,6 +1359,9 @@
       }
     }
   },
+  "discoverStoreEmpty": "In diesem Store gibt es noch keine Apps.",
+  "discoverPatSet": "PAT für {provider} ist eingerichtet",
+  "discoverRemovePatButton": "PAT entfernen",
   "discoverCategoryWindowsApps": "Windows-Apps",
   "discoverCategoryMacosApps": "macOS-Apps",
   "platformPackageEscalatedNotice": "Mit Systemadministrator-Berechtigung ({method}) abgeschlossen.",

@@ -4909,6 +4909,17 @@ class AppLocalizationsTr extends AppLocalizations {
       'İndirilen UpgradeAll güncellemesi doğrulamadan geçmedi ve yüklenmedi.';
 
   @override
+  String get discoverStoreEmpty => 'Bu mağazada henüz uygulama yok.';
+
+  @override
+  String discoverPatSet(String provider) {
+    return '$provider PAT ayarlandı';
+  }
+
+  @override
+  String get discoverRemovePatButton => 'PAT\'yi kaldır';
+
+  @override
   String get discoverCategoryWindowsApps => 'Windows Uygulamaları';
 
   @override

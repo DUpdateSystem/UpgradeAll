@@ -1359,6 +1359,9 @@
       }
     }
   },
+  "discoverStoreEmpty": "В этом магазине пока нет приложений.",
+  "discoverPatSet": "PAT для {provider} задан",
+  "discoverRemovePatButton": "Удалить PAT",
   "discoverCategoryWindowsApps": "Приложения Windows",
   "discoverCategoryMacosApps": "Приложения macOS",
   "platformPackageEscalatedNotice": "Выполнено с правами системного администратора ({method}).",

@@ -4975,6 +4975,18 @@ class AppLocalizationsCs extends AppLocalizations {
       'Stažená aktualizace UpgradeAll neprošla ověřením a nebyla nainstalována.';
 
   @override
+  String get discoverStoreEmpty =>
+      'V tomto obchodě zatím nejsou žádné aplikace.';
+
+  @override
+  String discoverPatSet(String provider) {
+    return 'PAT pro $provider je nastaven';
+  }
+
+  @override
+  String get discoverRemovePatButton => 'Odebrat PAT';
+
+  @override
   String get discoverCategoryWindowsApps => 'Aplikace Windows';
 
   @override

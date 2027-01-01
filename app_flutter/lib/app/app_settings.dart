@@ -6,6 +6,16 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_locales.dart';
 
 /// Injected settings stay in memory unless the production shell calls restore.
+/// Prefix of appearance keys holding Discover list orders.
+const String kDiscoverOrderPrefix = 'discoverOrder.';
+
+/// Discover lists whose order the user can change.
+const List<String> kDiscoverOrderLists = <String>[
+  'groups',
+  'appStores',
+  'codeHosting',
+];
+
 class AppSettings extends ChangeNotifier {
   static const _channel = MethodChannel('net.xzos.upgradeall/appearance');
   bool _restored = false;
@@ -26,6 +36,10 @@ class AppSettings extends ChangeNotifier {
 
   /// Windows: the user chose "Don't ask again" on the install prompt.
   bool windowsInstallPromptDismissed = false;
+
+  /// Saved Discover orders, keyed by list id (`groups`, `appStores`,
+  /// `codeHosting`). Stored as comma-separated ids.
+  final Map<String, List<String>> discoverOrders = <String, List<String>>{};
 
   Future<Map<String, Object?>?> readAppearance() =>
       _channel.invokeMapMethod<String, Object?>('read');
@@ -57,6 +71,17 @@ class AppSettings extends ChangeNotifier {
         values['appImageInstallPromptDismissed'] == true;
     windowsInstallPromptDismissed =
         values['windowsInstallPromptDismissed'] == true;
+    discoverOrders.clear();
+    for (final list in kDiscoverOrderLists) {
+      final raw = values['$kDiscoverOrderPrefix$list'];
+      if (raw is String && raw.trim().isNotEmpty) {
+        discoverOrders[list] = raw
+            .split(',')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+      }
+    }
     _restored = true;
     if (hasListeners) notifyListeners();
   }
@@ -70,6 +95,16 @@ class AppSettings extends ChangeNotifier {
     };
     if (parsed == null || !parsed.isFinite || parsed <= 0) return null;
     return parsed;
+  }
+
+  /// Saved order of one Discover list, or null if the user never reordered it.
+  List<String>? discoverOrder(String list) => discoverOrders[list];
+
+  /// Remembers the user's order for one Discover list.
+  void setDiscoverOrder(String list, List<String> order) {
+    discoverOrders[list] = List<String>.of(order);
+    unawaited(_save('$kDiscoverOrderPrefix$list', order.join(',')));
+    notifyListeners();
   }
 
   /// Remembers the side navigation width (null restores the default).

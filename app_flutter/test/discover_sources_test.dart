@@ -374,6 +374,33 @@ Widget _discoverApp(_Getter getter) {
   );
 }
 
+Future<void> _expandAllStores(WidgetTester tester) async {
+  for (final id in <String>[
+    'official',
+    'fdroid',
+    'coolapk',
+    'magisk',
+    'github',
+    'gitlab',
+  ]) {
+    final store = find.byKey(AppKeys.discoverStoreRow(id));
+    final forge = find.byKey(AppKeys.discoverForgeRow(id));
+    final row = store.evaluate().isNotEmpty ? store : forge;
+    if (row.evaluate().isEmpty) continue;
+    final collapsed = find.descendant(
+      of: row,
+      matching: find.byIcon(Icons.expand_more),
+    );
+    if (collapsed.evaluate().isEmpty) continue;
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: row, matching: find.byType(ListTile)).first,
+    );
+    await tester.pumpAndSettle();
+  }
+}
+
 Future<void> _openDiscover(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.scrollUntilVisible(
@@ -463,7 +490,13 @@ void main() {
     await _openDiscover(tester);
 
     expect(find.byKey(AppKeys.discoverRoute), findsOneWidget);
-    expect(find.byKey(AppKeys.discoverOfficialCard), findsOneWidget);
+    expect(find.byKey(AppKeys.discoverStoreRow('official')), findsOneWidget);
+    // Stores are collapsed until tapped.
+    expect(
+      find.byKey(AppKeys.discoverRow('upgradeall-official', _termux)),
+      findsNothing,
+    );
+    await _expandAllStores(tester);
     for (final p in _packages) {
       expect(
         find.byKey(AppKeys.discoverRow(p.repositoryId, p.packageId)),
@@ -486,21 +519,12 @@ void main() {
     await tester.enterText(find.byKey(AppKeys.discoverSearch), '');
     await tester.pumpAndSettle();
 
-    // Category chip.
-    await tester.ensureVisible(find.byKey(AppKeys.discoverFilter('magisk')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(AppKeys.discoverFilter('magisk')));
-    await tester.pumpAndSettle();
-    expect(
-      find.byKey(AppKeys.discoverRow('upgradeall-official', _magisk)),
-      findsOneWidget,
-    );
+    // Clearing the search collapses stores again.
     expect(
       find.byKey(AppKeys.discoverRow('upgradeall-official', _termux)),
       findsNothing,
     );
-    await tester.tap(find.byKey(AppKeys.discoverFilter('all')));
-    await tester.pumpAndSettle();
+    await _expandAllStores(tester);
 
     // Track NewPipe through atom.add on world.
     await tester.tap(find.byKey(AppKeys.discoverTrackToggle(_newpipe)));
@@ -539,6 +563,7 @@ void main() {
       );
       await tester.pumpWidget(_discoverApp(getter));
       await _openDiscover(tester);
+      await _expandAllStores(tester);
       final row = find.byKey(AppKeys.discoverRow('overlay', _termux));
       await tester.tap(
         find.descendant(
@@ -594,7 +619,7 @@ void main() {
     final getter = _Getter(backend, _Catalog(const <RepositoryPackageEntry>[]));
     await tester.pumpWidget(_discoverApp(getter));
     await _openDiscover(tester);
-    expect(find.byKey(AppKeys.discoverEmpty), findsOneWidget);
+    expect(find.byKey(AppKeys.discoverStoreRow('official')), findsOneWidget);
 
     await tester.tap(find.byKey(AppKeys.discoverOfficialAdd));
     await tester.pumpAndSettle();
@@ -1032,6 +1057,7 @@ void main() {
       ),
       findsOneWidget,
     );
+    await _expandAllStores(tester);
     expect(
       find.byKey(AppKeys.discoverRow('upgradeall-official', _termux)),
       findsOneWidget,
@@ -1065,6 +1091,7 @@ void main() {
       await tester.tap(find.byKey(AppKeys.discoverOfficialAdd));
       await tester.pumpAndSettle();
       expect(backend.methods(), contains('repo.sync'));
+      await _expandAllStores(tester);
       const labels = <String, String>{
         'generic/github/Niko1221/Strata': 'GitHub',
         'generic/github/earendil-works/pi': 'GitHub',

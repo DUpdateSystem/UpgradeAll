@@ -10,7 +10,9 @@ import '../../app/navigation_history.dart';
 import '../../app/runtime_tasks_store.dart';
 import '../../app/services.dart';
 import '../../data/data_host_client.dart';
+import '../../data/getter_rpc.dart';
 import '../../data/proposed_getter_api.dart';
+import '../../data/system_packages_rpc.dart';
 import '../../data/provider_setup_rpc.dart';
 import '../../data/host_bridge_client.dart';
 import '../../data/source_remediation.dart';
@@ -36,6 +38,7 @@ import '../onboarding/fresh_install_setup_page.dart';
 import '../onboarding/migration_page.dart';
 import '../dependencies/unused_dependencies_section.dart';
 import '../package_detail/package_detail_page.dart';
+import '../sources/system_packages_page.dart';
 import '../sources/permission_grant_sheet.dart';
 import '../tasks/inline_tasks_section.dart';
 import '../../linux/getter_daemon_ui.dart';
@@ -855,6 +858,33 @@ class _LibraryPageState extends State<LibraryPage> {
               remediation: rem,
               onSaveSecret: _saveRemediationSecret,
               onRetry: () => _checkForUpdates(apps),
+            ),
+          ),
+
+        if (_getter case final GetterRpcClient rpc)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(0, 4, 0, 4),
+            child: GroupedCard(
+              children: <Widget>[
+                ListTile(
+                  key: AppKeys.librarySystemPackages,
+                  leading: const Icon(Icons.inventory_2_outlined),
+                  title: Text(l10n.syspkgTitle),
+                  subtitle: Text(
+                    l10n.syspkgDescription,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push<void>(
+                    HistoryPageRoute<void>(
+                      builder: (_) => SystemPackagesPage(
+                        client: SystemPackagesRpcClient(rpc),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
 

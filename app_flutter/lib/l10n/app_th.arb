@@ -1359,6 +1359,9 @@
       }
     }
   },
+  "discoverStoreEmpty": "ร้านนี้ยังไม่มีแอป",
+  "discoverPatSet": "ตั้งค่า PAT ของ {provider} แล้ว",
+  "discoverRemovePatButton": "ลบ PAT",
   "discoverCategoryWindowsApps": "แอป Windows",
   "discoverCategoryMacosApps": "แอป macOS",
   "platformPackageEscalatedNotice": "เสร็จสิ้นด้วยการอนุญาตจากผู้ดูแลระบบ ({method})",

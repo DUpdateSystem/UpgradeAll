@@ -1359,6 +1359,9 @@
       }
     }
   },
+  "discoverStoreEmpty": "இந்த ஸ்டோரில் இன்னும் செயலிகள் இல்லை.",
+  "discoverPatSet": "{provider} PAT அமைக்கப்பட்டுள்ளது",
+  "discoverRemovePatButton": "PAT-ஐ நீக்கு",
   "discoverCategoryWindowsApps": "Windows செயலிகள்",
   "discoverCategoryMacosApps": "macOS செயலிகள்",
   "platformPackageEscalatedNotice": "கணினி நிர்வாகி அனுமதியுடன் ({method}) நிறைவடைந்தது.",

@@ -4923,6 +4923,17 @@ class AppLocalizationsId extends AppLocalizations {
       'Pembaruan UpgradeAll yang diunduh gagal diverifikasi dan tidak dipasang.';
 
   @override
+  String get discoverStoreEmpty => 'Belum ada aplikasi di toko ini.';
+
+  @override
+  String discoverPatSet(String provider) {
+    return 'PAT $provider sudah diatur';
+  }
+
+  @override
+  String get discoverRemovePatButton => 'Hapus PAT';
+
+  @override
   String get discoverCategoryWindowsApps => 'Aplikasi Windows';
 
   @override

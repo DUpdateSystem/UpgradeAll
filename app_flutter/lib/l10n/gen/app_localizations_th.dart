@@ -4868,6 +4868,17 @@ class AppLocalizationsTh extends AppLocalizations {
       'การอัปเดต UpgradeAll ที่ดาวน์โหลดไม่ผ่านการตรวจสอบ จึงไม่ได้ติดตั้ง';
 
   @override
+  String get discoverStoreEmpty => 'ร้านนี้ยังไม่มีแอป';
+
+  @override
+  String discoverPatSet(String provider) {
+    return 'ตั้งค่า PAT ของ $provider แล้ว';
+  }
+
+  @override
+  String get discoverRemovePatButton => 'ลบ PAT';
+
+  @override
   String get discoverCategoryWindowsApps => 'แอป Windows';
 
   @override

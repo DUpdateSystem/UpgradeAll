@@ -4992,6 +4992,17 @@ class AppLocalizationsUk extends AppLocalizations {
       'Завантажене оновлення UpgradeAll не пройшло перевірку й не було встановлено.';
 
   @override
+  String get discoverStoreEmpty => 'У цьому магазині поки немає застосунків.';
+
+  @override
+  String discoverPatSet(String provider) {
+    return 'PAT для $provider налаштовано';
+  }
+
+  @override
+  String get discoverRemovePatButton => 'Видалити PAT';
+
+  @override
   String get discoverCategoryWindowsApps => 'Програми Windows';
 
   @override

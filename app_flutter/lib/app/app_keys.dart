@@ -27,12 +27,8 @@ class AppKeys {
   static const autogenSourceGitea = ValueKey<String>(
     'action.autogen_source_gitea',
   );
-  static const autogenSourceGit = ValueKey<String>(
-    'action.autogen_source_git',
-  );
-  static const autogenGitUrlField = ValueKey<String>(
-    'field.autogen_git_url',
-  );
+  static const autogenSourceGit = ValueKey<String>('action.autogen_source_git');
+  static const autogenGitUrlField = ValueKey<String>('field.autogen_git_url');
   static const autogenSourceInstalled = ValueKey<String>(
     'action.autogen_source_installed',
   );
@@ -562,11 +558,30 @@ class AppKeys {
       ValueKey<String>('state.logs_entry.$id');
   static ValueKey<String> logsEntryFields(int id) =>
       ValueKey<String>('state.logs_entry_fields.$id');
+  static ValueKey<String> discoverStoreRow(String id) =>
+      ValueKey<String>('row.discover_store.$id');
+  static ValueKey<String> discoverForgeRow(String id) =>
+      ValueKey<String>('row.discover_forge.$id');
+  static ValueKey<String> discoverGroupHeader(String id) =>
+      ValueKey<String>('header.discover_group.$id');
+  static ValueKey<String> discoverPatPanel(String id) =>
+      ValueKey<String>('panel.discover_pat.$id');
+  static ValueKey<String> discoverBindPatFor(String id) =>
+      ValueKey<String>('action.discover_bind_pat.$id');
+  static ValueKey<String> discoverChangePatFor(String id) =>
+      ValueKey<String>('action.discover_change_pat.$id');
+  static ValueKey<String> discoverRemovePatFor(String id) =>
+      ValueKey<String>('action.discover_remove_pat.$id');
+  static ValueKey<String> discoverCheckScopesFor(String id) =>
+      ValueKey<String>('action.discover_check_scopes.$id');
+  static const librarySystemPackages = ValueKey<String>(
+    'action.library_system_packages',
+  );
+
   static const discoverRoute = ValueKey<String>('route.discover');
   static const discoverReload = ValueKey<String>('action.discover_reload');
   static const discoverSearch = ValueKey<String>('input.discover_search');
   static const discoverList = ValueKey<String>('state.discover_list');
-  static const discoverEmpty = ValueKey<String>('state.discover_empty');
   static const discoverUnavailable = ValueKey<String>(
     'state.discover_unavailable',
   );
@@ -574,9 +589,6 @@ class AppKeys {
     'state.discover_no_matches',
   );
   static const discoverResultCount = ValueKey<String>('state.discover_count');
-  static const discoverOfficialCard = ValueKey<String>(
-    'card.discover_official',
-  );
   static const discoverOfficialAdd = ValueKey<String>(
     'action.discover_official_add',
   );
@@ -730,12 +742,6 @@ class AppKeys {
   );
   static const discoverStarredSection = ValueKey<String>(
     'section.discover_starred',
-  );
-  static const discoverBindPatButton = ValueKey<String>(
-    'action.discover_bind_pat',
-  );
-  static const discoverCheckScopesButton = ValueKey<String>(
-    'action.discover_check_scopes',
   );
   static ValueKey<String> discoverStarredRow(String fullName) =>
       ValueKey<String>('row.discover_starred.$fullName');

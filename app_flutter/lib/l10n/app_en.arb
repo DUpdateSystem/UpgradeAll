@@ -2732,6 +2732,16 @@
       }
     }
   },
+  "discoverStoreEmpty": "No apps in this store yet.",
+  "discoverPatSet": "{provider} PAT is set",
+  "@discoverPatSet": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverRemovePatButton": "Remove PAT",
   "discoverCategoryWindowsApps": "Windows Apps",
   "discoverCategoryMacosApps": "macOS Apps",
   "platformPackageEscalatedNotice": "Completed with system administrator authorization ({method}).",

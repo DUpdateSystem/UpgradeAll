@@ -4955,6 +4955,17 @@ class AppLocalizationsPt extends AppLocalizations {
       'A atualização do UpgradeAll transferida falhou a verificação e não foi instalada.';
 
   @override
+  String get discoverStoreEmpty => 'Esta loja ainda não tem aplicações.';
+
+  @override
+  String discoverPatSet(String provider) {
+    return 'O PAT do $provider está definido';
+  }
+
+  @override
+  String get discoverRemovePatButton => 'Remover PAT';
+
+  @override
   String get discoverCategoryWindowsApps => 'Aplicações Windows';
 
   @override
@@ -9940,6 +9951,17 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get windowsUpdateVerificationFailed =>
       'A atualização do UpgradeAll baixada falhou na verificação e não foi instalada.';
+
+  @override
+  String get discoverStoreEmpty => 'Esta loja ainda não tem aplicativos.';
+
+  @override
+  String discoverPatSet(String provider) {
+    return 'O PAT do $provider está definido';
+  }
+
+  @override
+  String get discoverRemovePatButton => 'Remover PAT';
 
   @override
   String get discoverCategoryWindowsApps => 'Aplicativos Windows';

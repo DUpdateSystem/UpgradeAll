@@ -5,6 +5,7 @@ import 'package:upgradeall/app/app.dart';
 import 'package:upgradeall/app/app_keys.dart';
 import 'package:upgradeall/app/services.dart';
 import 'package:upgradeall/data/getter_rpc.dart';
+import 'package:upgradeall/data/platform_packages_rpc.dart';
 import 'package:upgradeall/data/provider_setup_rpc.dart';
 import 'package:upgradeall/data/repository_catalog.dart';
 import 'package:upgradeall/features/discover/discover_page.dart';
@@ -155,7 +156,22 @@ const _names = <String, String>{
   'freebsd': 'FreeBSD app',
 };
 
-void _expectDiscover(String selected) {
+Future<void> _expectDiscover(WidgetTester tester, String selected) async {
+  // Stores are collapsed by default; open each visible store row to see apps.
+  for (final id in <String>{'generic', ..._specific.values}) {
+    final row = find.byKey(AppKeys.discoverStoreRow(id));
+    if (row.evaluate().isEmpty) continue;
+    final tile = find
+        .descendant(of: row, matching: find.byType(ListTile))
+        .first;
+    final expanded = find.descendant(
+      of: row,
+      matching: find.byIcon(Icons.expand_less),
+    );
+    if (expanded.evaluate().isEmpty) {
+      await _tap(tester, tile);
+    }
+  }
   expect(find.text('Cross-platform app'), findsOneWidget);
   for (final entry in _names.entries) {
     final visible = selected == 'all' || selected == entry.key;
@@ -165,7 +181,7 @@ void _expectDiscover(String selected) {
       reason: '$selected: ${entry.value}',
     );
     expect(
-      find.byKey(AppKeys.discoverFilter(_specific[entry.key]!)),
+      find.byKey(AppKeys.discoverStoreRow(_specific[entry.key]!)),
       visible ? findsOneWidget : findsNothing,
       reason: '$selected: source ${entry.key}',
     );
@@ -230,13 +246,30 @@ void main() {
       'scoop': 'windows',
       'chocolatey': 'windows',
       'microsoft_store': 'windows',
-      'homebrew': 'macos',
       'mac_app_store': 'macos',
     };
     expected.forEach((id, platform) {
       expect(fallbackSourcePlatforms(id), <String>[platform], reason: id);
     });
   });
+
+  test(
+    'fallback platforms match Windows and macOS platform package sources',
+    () {
+      for (final provider in PlatformPackageProvider.values) {
+        expect(
+          fallbackSourcePlatforms(provider.wire),
+          unorderedEquals(provider.platforms),
+          reason: provider.wire,
+        );
+      }
+      expect(fallbackSourcePlatforms('homebrew'), <String>['linux', 'macos']);
+      expect(fallbackSourcePlatforms('brew'), <String>['linux', 'macos']);
+      expect(fallbackSourcePlatforms('windows_apps'), <String>['windows']);
+      expect(fallbackSourcePlatforms('msys2'), <String>['windows']);
+      expect(fallbackSourcePlatforms('macos_apps'), <String>['macos']);
+    },
+  );
 
   test('host platform detection follows Flutter target platform', () {
     const targets = <TargetPlatform, String>{
@@ -364,7 +397,7 @@ void main() {
         final width =
             tester.view.physicalSize.width / tester.view.devicePixelRatio;
         expect(tester.getCenter(button).dx, greaterThan(width * 0.7));
-        _expectDiscover(platform);
+        await _expectDiscover(tester, platform);
 
         for (final selected in <String>['all', ..._specific.keys]) {
           await _tap(tester, button);
@@ -377,7 +410,7 @@ void main() {
             findsOneWidget,
           );
           await _tap(tester, option);
-          _expectDiscover(selected);
+          await _expectDiscover(tester, selected);
         }
 
         await _tap(tester, button);
@@ -430,6 +463,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Android app'), findsNothing);
+    await _tap(tester, find.byKey(AppKeys.discoverStoreRow('generic')));
     expect(find.text('Cross-platform app'), findsOneWidget);
   });
 }

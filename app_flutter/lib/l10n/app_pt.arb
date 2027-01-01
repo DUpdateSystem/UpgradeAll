@@ -1359,6 +1359,9 @@
       }
     }
   },
+  "discoverStoreEmpty": "Esta loja ainda não tem aplicações.",
+  "discoverPatSet": "O PAT do {provider} está definido",
+  "discoverRemovePatButton": "Remover PAT",
   "discoverCategoryWindowsApps": "Aplicações Windows",
   "discoverCategoryMacosApps": "Aplicações macOS",
   "platformPackageEscalatedNotice": "Concluído com autorização de administrador do sistema ({method}).",

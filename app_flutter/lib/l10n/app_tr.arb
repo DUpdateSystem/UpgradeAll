@@ -1359,6 +1359,9 @@
       }
     }
   },
+  "discoverStoreEmpty": "Bu mağazada henüz uygulama yok.",
+  "discoverPatSet": "{provider} PAT ayarlandı",
+  "discoverRemovePatButton": "PAT'yi kaldır",
   "discoverCategoryWindowsApps": "Windows Uygulamaları",
   "discoverCategoryMacosApps": "macOS Uygulamaları",
   "platformPackageEscalatedNotice": "Sistem yöneticisi yetkisiyle ({method}) tamamlandı.",

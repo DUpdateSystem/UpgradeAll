@@ -129,6 +129,9 @@ internal object AppPreferences {
         // Dragged pane widths; 0 means "use the default".
         "sidebarWidth", "libraryListWidth" ->
             value is Number && value.toDouble().let { it.isFinite() && it >= 0.0 && it <= 10000.0 }
+        // Discover list orders: comma-separated source ids.
+        "discoverOrder.groups", "discoverOrder.appStores", "discoverOrder.codeHosting" ->
+            value is String && value.length <= 4000
         else -> false
     }
 }

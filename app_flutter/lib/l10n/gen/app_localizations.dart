@@ -8150,6 +8150,24 @@ abstract class AppLocalizations {
   /// **'The downloaded UpgradeAll update failed verification and was not installed.'**
   String get windowsUpdateVerificationFailed;
 
+  /// No description provided for @discoverStoreEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No apps in this store yet.'**
+  String get discoverStoreEmpty;
+
+  /// No description provided for @discoverPatSet.
+  ///
+  /// In en, this message translates to:
+  /// **'{provider} PAT is set'**
+  String discoverPatSet(String provider);
+
+  /// No description provided for @discoverRemovePatButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove PAT'**
+  String get discoverRemovePatButton;
+
   /// Discover category label for locally installed Windows applications
   ///
   /// In en, this message translates to:

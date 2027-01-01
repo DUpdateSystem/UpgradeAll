@@ -4946,6 +4946,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das heruntergeladene UpgradeAll-Update hat die Überprüfung nicht bestanden und wurde nicht installiert.';
 
   @override
+  String get discoverStoreEmpty => 'In diesem Store gibt es noch keine Apps.';
+
+  @override
+  String discoverPatSet(String provider) {
+    return 'PAT für $provider ist eingerichtet';
+  }
+
+  @override
+  String get discoverRemovePatButton => 'PAT entfernen';
+
+  @override
   String get discoverCategoryWindowsApps => 'Windows-Apps';
 
   @override

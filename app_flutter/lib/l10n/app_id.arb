@@ -1359,6 +1359,9 @@
       }
     }
   },
+  "discoverStoreEmpty": "Belum ada aplikasi di toko ini.",
+  "discoverPatSet": "PAT {provider} sudah diatur",
+  "discoverRemovePatButton": "Hapus PAT",
   "discoverCategoryWindowsApps": "Aplikasi Windows",
   "discoverCategoryMacosApps": "Aplikasi macOS",
   "platformPackageEscalatedNotice": "Selesai dengan otorisasi administrator sistem ({method}).",

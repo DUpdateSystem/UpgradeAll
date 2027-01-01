@@ -891,6 +891,15 @@ class ProviderSetupRpcClient {
     return result['stored'] == true;
   }
 
+  /// Deletes one stored provider secret, such as a saved PAT.
+  Future<bool> deleteSecret(String providerId, String secretRef) async {
+    final result = await _rpc.jsonRpcMap(
+      'provider.setup.delete_secret',
+      <String, Object?>{'provider_id': providerId, 'secret_ref': secretRef},
+    );
+    return result['deleted'] == true;
+  }
+
   /// Clears stored secrets, cancels sessions, and runs optional reset hook.
   Future<SetupResetResult> reset(String providerId) async {
     final result = await _rpc.jsonRpcMap(

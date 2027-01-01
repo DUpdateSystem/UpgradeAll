@@ -4895,6 +4895,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'The downloaded UpgradeAll update failed verification and was not installed.';
 
   @override
+  String get discoverStoreEmpty => 'No apps in this store yet.';
+
+  @override
+  String discoverPatSet(String provider) {
+    return '$provider PAT is set';
+  }
+
+  @override
+  String get discoverRemovePatButton => 'Remove PAT';
+
+  @override
   String get discoverCategoryWindowsApps => 'Windows Apps';
 
   @override

@@ -1859,6 +1859,9 @@
       }
     }
   },
+  "discoverStoreEmpty": "这个商店里还没有应用。",
+  "discoverPatSet": "已设置 {provider} PAT",
+  "discoverRemovePatButton": "移除 PAT",
   "discoverCategoryWindowsApps": "Windows 应用",
   "discoverCategoryMacosApps": "macOS 应用",
   "platformPackageEscalatedNotice": "已通过系统管理员授权（{method}）完成操作。",

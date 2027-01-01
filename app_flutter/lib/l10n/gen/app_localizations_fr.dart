@@ -4975,6 +4975,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'La mise à jour d\'UpgradeAll téléchargée a échoué à la vérification et n\'a pas été installée.';
 
   @override
+  String get discoverStoreEmpty =>
+      'Cette boutique ne contient pas encore d’applications.';
+
+  @override
+  String discoverPatSet(String provider) {
+    return 'Le PAT $provider est configuré';
+  }
+
+  @override
+  String get discoverRemovePatButton => 'Supprimer le PAT';
+
+  @override
   String get discoverCategoryWindowsApps => 'Applications Windows';
 
   @override

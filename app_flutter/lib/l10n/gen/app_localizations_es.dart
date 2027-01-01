@@ -4963,6 +4963,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'La actualización de UpgradeAll descargada no pasó la verificación y no se instaló.';
 
   @override
+  String get discoverStoreEmpty => 'Esta tienda aún no tiene aplicaciones.';
+
+  @override
+  String discoverPatSet(String provider) {
+    return 'El PAT de $provider está configurado';
+  }
+
+  @override
+  String get discoverRemovePatButton => 'Quitar PAT';
+
+  @override
   String get discoverCategoryWindowsApps => 'Aplicaciones de Windows';
 
   @override
