@@ -153,12 +153,16 @@ access but keeps the pairing. Cancel makes no change. Do not initiate contact or
 If the save fails or the reply does not match, disable submission and ask the user to reopen the editor.
 Never replay the selection with a new `base_hash`.
 
+**Android review:** **Scan QR code** opens the bundled offline scanner only on request. If camera
+access is unavailable, compare both fingerprints manually. A match checks the other device’s public
+fingerprint only. Check this device’s fingerprint on the other device, then confirm the selected
+permissions. A mismatch is a warning, not an invitation to pair. The CLI displays its own fingerprint
+as a QR code and both fingerprints as text. It never scans.
+
 **Planned, after secure sessions are enabled:** Add starts pairing. If the device is offline,
 show an error and offer **Save for later** without saving automatically.
 While Getter runs, it retries known offline nodes every 30 seconds. When a pending node becomes
-reachable, start pairing automatically and ask for confirmation. UPA will support scanning a QR code or
-comparing key fingerprints. The host-only Getter CLI review already displays both fingerprints and a QR
-code for its own public key fingerprint. The CLI never scans. A scan cannot confirm pairing for either side.
+reachable, start pairing automatically and ask for confirmation.
 Neither contact nor a matching UUID grants permission. See the [peer plan](../../docs/implementation/getter-peer-rpc-plan.md#41-一条连接两端都能请求) for implementation gates.
 
 ## 6. Getter API needs (proposed, app side)

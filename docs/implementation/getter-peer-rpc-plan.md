@@ -601,6 +601,12 @@ A 再退订，关闭运行时并移除 B 的临时配置。A 的本机接口与�
 
 [本机界面](../../app_flutter/lib/shared/incoming_pairing_host.dart)复用指纹与权限核对弹窗。明确取消只交回核对编号。替换、过期、其他客户已领取或核心断开时，只撤下对应弹窗，不代作决定。已确认则重新读取本机登记表，未确认不自动重发。[界面和本机套接字用例](../../app_flutter/test/incoming_pairing_test.dart)覆盖空闲显示、取消、期限、重连和迟交。另以临时双端 TLS 内存流、真实本机 IPC、Flutter 控件与原生 FFI 验证确认后收到授权。未启用发行版节点联网，未操作手机。
 
+### 4.52 Android 按需离线扫码
+
+[核对弹窗](../../app_flutter/lib/shared/pairing_permissions.dart)只在 Android 本机有待确认身份时提供扫码。点击后由[内置 ZXing 扫码器](../../app_flutter/android/app/src/main/kotlin/net/xzos/upgradeall/PairingScanner.kt)按需请求相机权限，不使用 Google 服务。只比对本次对端的公开 SHA-256 指纹。不匹配时显示警告；相机不可用、拒绝或取消仍可手动核对。每次扫码清空先前的核对勾选。匹配后仍须核对本机指纹并明确确认权限。扫码不写入 Getter。
+
+[控件用例](../../app_flutter/test/incoming_pairing_test.dart)模拟平台回复，覆盖匹配、错码、拒绝、撤回和迟到。JVM 用合成二维码验证解码与过滤，离线 Gradle 核验 Debug 编译、清单和定向单测。未在设备上验证相机、系统权限或 Activity 生命周期。此处不启用产品网络。
+
 ## 5. 实施顺序、验收与回退
 
 当前 [Getter TCP 入口][getter-rpc] 处理一行后关闭；[Dart 行客户端][dart] 读首个回复后销毁连接。[Android 旧 JNI 入口][jni] 只在回环地址启动占位监听。现有 [操作分派][ops] 还含配置、文件与权限管理，不能整体开放给节点。原[设备 UI 约定 §5–6][ui]的直接端点模式改为 §4.1 的未配对火种迁移。保留旧 RPC 的本机兼容性，不允许未配对条目继续调用旧远端。

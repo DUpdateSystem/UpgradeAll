@@ -59,7 +59,9 @@
 - [x] Share a bounded Getter owner between the short CLI runner and the native local dispatcher. With Rust-injected transports, verify CLI disconnect and authenticated reopen, and keep a pending stream across two bridge calls until confirmation or shutdown. Shipped startup still supplies no transport.
 - [x] Give the native bridge process ownership of an injected Getter host. Repeat initialization without replacing a pending contact, stop both streams and reject the old decision after restart. Activity and background initialization supply no peer transport.
 - [x] Share desktop node settings with the CLI over the existing per-profile Getter daemon. Keep Android embedded, isolate generic and Web RPC, and use the v2 backup engine with separate ID and permission choices.
-- [ ] Move the controlled Linux authentication transport into Getter for both local callers, without activating product networking.
+- [x] Move the controlled Linux authentication transport into Getter for both local callers, without activating product networking.
+- [x] Present incoming reviews on the idle Linux shell. On Android, let the user scan the peer fingerprint offline or compare manually. Neither a scan nor a permission preset approves a review.
+- [ ] Protect the embedded signing identity with a separate Android Keystore key. Permit active reconnects after first unlock, even with the screen locked. Never replace a missing or damaged identity automatically.
 - [ ] Default add starts real pairing. On failure to reach the peer, report the error and offer `--force` without saving. Retry known offline peers every 30 seconds while active. Use heartbeats on existing sessions, separate from reconciliation.
 - [ ] On a later peer connection, start pairing automatically and prompt for confirmation. Connect UPA scanning and the CLI review to the product transport. Do not trust an address or UUID.
 - [ ] Measure UI latency, traffic, recovery and stale data under real packet loss, separately and combined with delay and throttling.
