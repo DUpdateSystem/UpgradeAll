@@ -585,6 +585,12 @@ A 再退订，关闭运行时并移除 B 的临时配置。A 的本机接口与�
 
 [进程测试](../../core-getter/src/main/rust/getter/crates/getter-cli/tests/terminal_pairing.rs)使用 Linux 伪终端和真实 CLI 子进程，核对取消、第二行超时、释放后再次确认、输出分离和 IPC 中断。宿主注入的是合成配对证据；实际 TLS 另见 §4.46。没有启用产品节点监听或自动拨号。
 
+### 4.49 被连接端独立核对（Linux 受控流）
+
+受信 Rust 启动方在移交核心前取得 [Incoming](../../core-getter/src/main/rust/getter/crates/getter-rpc/src/pairing/host.rs) 句柄。它接收已有连接，不开启监听。入站和拨出共用本机名额、核对窗口和停止逻辑。收到提示不等于批准，只有本机回复才能提交本机授权。入站来源端口仅用于显示，不能用来回拨。
+
+[双端测试](../../core-getter/src/main/rust/getter/crates/getter-cli/tests/terminal_pairing.rs)用两份独立核心和注入的 TLS 内存流。发起端为真实 CLI 伪终端，被连接端由 Rust 调用方取提示、经本机 `core.bridge` 回复。首次拒绝不写授权，再次核对后发起端仅授予 `inventory`，被连接端授予空集。原钥重连免提示，关闭后旧句柄不可用。未接入 Flutter 自动弹窗、手机扫码或发行版监听。
+
 ## 5. 实施顺序、验收与回退
 
 当前 [Getter TCP 入口][getter-rpc] 处理一行后关闭；[Dart 行客户端][dart] 读首个回复后销毁连接。[Android 旧 JNI 入口][jni] 只在回环地址启动占位监听。现有 [操作分派][ops] 还含配置、文件与权限管理，不能整体开放给节点。原[设备 UI 约定 §5–6][ui]的直接端点模式改为 §4.1 的未配对火种迁移。保留旧 RPC 的本机兼容性，不允许未配对条目继续调用旧远端。
