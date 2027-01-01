@@ -567,7 +567,7 @@ A 再退订，关闭运行时并移除 B 的临时配置。A 的本机接口与�
 
 ### 4.46 Linux 共用认证传输（受控注入）
 
-短命令和桌面核心都使用 [Getter 的 Linux 认证入口](../../core-getter/src/main/rust/getter/crates/getter-rpc/src/pairing/linux.rs)。调用方交出已连接的流。Getter 从本机配置目录读取密钥，在 15 秒内完成 TLS、UUID 和绑定状态核对。首次配对从 TLS 完成时起限 60 秒，双方在原流各自确认。配对帧只接受单个 JSON 对象，不接受位置数组。入站来源端口不作回拨地址。
+短命令和桌面核心都使用 [Getter 的 Linux 认证入口](../../core-getter/src/main/rust/getter/crates/getter-rpc/src/pairing/transport.rs)。调用方交出已连接的流。Getter 从本机配置目录读取密钥，在 15 秒内完成 TLS、UUID 和绑定状态核对。首次配对从 TLS 完成时起限 60 秒，双方在原流各自确认。配对帧只接受单个 JSON 对象，不接受位置数组。入站来源端口不作回拨地址。
 
 [短命令](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/linux.rs)使用受控回环与脚本输入。[桌面用例](../../core-getter/src/main/rust/getter/crates/getter-rpc/tests/linux_pairing.rs)使用真实本机 IPC 和注入的内存流。两次 `core.bridge` 调用分别发起和确认配对。普通请求不能发起配对，重复决定无效。最后一个本机客户断开后，核心按原空闲策略退出，在释放配置锁前回收节点流。
 
@@ -606,6 +606,12 @@ A 再退订，关闭运行时并移除 B 的临时配置。A 的本机接口与�
 [核对弹窗](../../app_flutter/lib/shared/pairing_permissions.dart)只在 Android 本机有待确认身份时提供扫码。点击后由[内置 ZXing 扫码器](../../app_flutter/android/app/src/main/kotlin/net/xzos/upgradeall/PairingScanner.kt)按需请求相机权限，不使用 Google 服务。只比对本次对端的公开 SHA-256 指纹。不匹配时显示警告；相机不可用、拒绝或取消仍可手动核对。每次扫码清空先前的核对勾选。匹配后仍须核对本机指纹并明确确认权限。扫码不写入 Getter。
 
 [控件用例](../../app_flutter/test/incoming_pairing_test.dart)模拟平台回复，覆盖匹配、错码、拒绝、撤回和迟到。JVM 用合成二维码验证解码与过滤，离线 Gradle 核验 Debug 编译、清单和定向单测。未在设备上验证相机、系统权限或 Activity 生命周期。此处不启用产品网络。
+
+### 4.53 Android 独立身份保护和活跃期重认证（受控宿主）
+
+[嵌入宿主](../../core-getter/src/main/rust/api_proxy/src/peer.rs)使用 Getter 共用双向 TLS 和身份锁。Android 通过独立 Keystore 别名保护 ML-DSA-65 私钥。`var/lib/getter/peer` 只保存密文与公钥指纹等本机状态，不在备份或迁移范围。首用必须没有原身份记录和别名；损坏、缺失、权限或读写错误均拒绝，不删旧记录，不创建替代身份。若包括别名在内的所有痕迹均已清除，本机无法区分首次安装。恢复 UUID 不恢复配对。已有授权簿但 `node-id` 丢失时，普通读取、备份、重新握手都拒绝，不自动生成 UUID 或覆盖原授权簿。只有明确编辑或恢复 ID 才可修复。
+
+首次解锁前不能使用身份。此后即使锁屏，运行中的 Getter 也可用原钥重认证；不保证系统保活。首次配对仍需两端明确核对和授权，不新增服务。[跨进程测试](../../core-getter/src/main/rust/getter/crates/getter-rpc/tests/protected_pairing.rs)使用临时测试密钥、模拟解锁状态和 TLS 内存流，验证重新握手及进程重开后授权不变、停止后旧句柄不可用。JVM 用例用软件密钥验证加解密和读取出错不换钥。未验证 Android 系统锁屏、硬件支持、实际备份恢复或设备联网；默认 JNI 初始化仍不注入节点宿主。
 
 ## 5. 实施顺序、验收与回退
 

@@ -61,7 +61,8 @@
 - [x] Share desktop node settings with the CLI over the existing per-profile Getter daemon. Keep Android embedded, isolate generic and Web RPC, and use the v2 backup engine with separate ID and permission choices.
 - [x] Move the controlled Linux authentication transport into Getter for both local callers, without activating product networking.
 - [x] Present incoming reviews on the idle Linux shell. On Android, let the user scan the peer fingerprint offline or compare manually. Neither a scan nor a permission preset approves a review.
-- [ ] Protect the embedded signing identity with a separate Android Keystore key. Permit active reconnects after first unlock, even with the screen locked. Never replace a missing or damaged identity automatically.
+- [x] Protect the embedded signing identity with a separate Android Keystore key. Permit active reconnects after first unlock, even with the screen locked. Never replace a missing or damaged identity automatically.
+- [ ] Verify camera permission, scan cancellation, Keystore, screen lock and backup behavior on authorized devices. Simulated unlock and JVM encryption tests do not cover Android system behavior.
 - [ ] Default add starts real pairing. On failure to reach the peer, report the error and offer `--force` without saving. Retry known offline peers every 30 seconds while active. Use heartbeats on existing sessions, separate from reconciliation.
 - [ ] On a later peer connection, start pairing automatically and prompt for confirmation. Connect UPA scanning and the CLI review to the product transport. Do not trust an address or UUID.
 - [ ] Measure UI latency, traffic, recovery and stale data under real packet loss, separately and combined with delay and throttling.
