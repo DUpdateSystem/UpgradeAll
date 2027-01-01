@@ -314,7 +314,7 @@
   "pairingVerified": "I checked both fingerprints on the other device.",
   "pairingInventory": "Read this device’s app list",
   "pairingCache": "Cache shared data",
-  "pairingForward": "Forward shared data",
+  "pairingForward": "Forward (compatibility only, not required for routing)",
   "pairingControl": "Request remote actions",
   "pairingContinue": "Confirm pairing",
   "pairingLoadError": "Could not load pairing permissions.",

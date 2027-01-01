@@ -195,7 +195,7 @@
   "pairingVerified": "已在另一台设备上核对两个指纹",
   "pairingInventory": "读取本机软件清单",
   "pairingCache": "缓存共享数据",
-  "pairingForward": "转发共享数据",
+  "pairingForward": "转发（仅为兼容保留，数据桥无需此权限）",
   "pairingControl": "请求远程控制",
   "pairingContinue": "确认配对",
   "pairingLoadError": "无法读取配对权限。",

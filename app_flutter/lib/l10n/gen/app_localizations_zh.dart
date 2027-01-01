@@ -647,7 +647,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pairingCache => '缓存共享数据';
 
   @override
-  String get pairingForward => '转发共享数据';
+  String get pairingForward => '转发（仅为兼容保留，数据桥无需此权限）';
 
   @override
   String get pairingControl => '请求远程控制';

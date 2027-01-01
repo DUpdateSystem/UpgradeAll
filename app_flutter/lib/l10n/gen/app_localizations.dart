@@ -1251,7 +1251,7 @@ abstract class AppLocalizations {
   /// No description provided for @pairingForward.
   ///
   /// In en, this message translates to:
-  /// **'Forward shared data'**
+  /// **'Forward (compatibility only, not required for routing)'**
   String get pairingForward;
 
   /// No description provided for @pairingControl.

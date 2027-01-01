@@ -678,7 +678,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pairingCache => 'Cache shared data';
 
   @override
-  String get pairingForward => 'Forward shared data';
+  String get pairingForward =>
+      'Forward (compatibility only, not required for routing)';
 
   @override
   String get pairingControl => 'Request remote actions';
