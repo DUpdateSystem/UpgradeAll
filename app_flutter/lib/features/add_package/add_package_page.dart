@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
 import '../../app/services.dart';
+import '../../data/credentials_rpc.dart';
+import '../../data/perforce_rpc.dart';
 import '../../data/proposed_getter_api.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/page_layout.dart';
@@ -11,6 +13,7 @@ import '../../shared/window_size.dart';
 import '../autogen/installed_autogen_page.dart';
 import '../discover/discover_page.dart';
 import '../onboarding/migration_page.dart';
+import '../perforce/perforce_add_package_page.dart';
 
 /// Local, getter-independent guess so the field reacts while typing.
 /// The authoritative answer must come from getter (`package.resolve_input`).
@@ -116,6 +119,21 @@ class _AddPackagePageState extends State<AddPackagePage> {
   void _continueDetected() {
     final detected = githubOwnerRepoFromResolution(_resolution);
     _openAutogen(githubOwner: detected?.$1, githubRepo: detected?.$2);
+  }
+
+  void _openPerforce() {
+    final getter = AppServices.of(context).getter;
+    final creds = credentialsRpcClientFor(getter);
+    final p4 = perforceRpcClientFor(getter);
+    if (creds == null || p4 == null) return;
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => PerforceAddPackagePage(
+          credentialsClient: creds,
+          perforceClient: p4,
+        ),
+      ),
+    );
   }
 
   void _openMigration() {
@@ -239,6 +257,16 @@ class _AddPackagePageState extends State<AddPackagePage> {
                           )
                         : _openAutogen,
                   ),
+                  if (!kIsWeb &&
+                      perforceRpcClientFor(AppServices.of(context).getter) !=
+                          null)
+                    _OtherWay(
+                      key: const Key('add_package_perforce'),
+                      icon: Icons.dns_outlined,
+                      title: l10n.addFromPerforce,
+                      body: l10n.addFromPerforceBody,
+                      onTap: _openPerforce,
+                    ),
                   if (!kIsWeb)
                     _OtherWay(
                       icon: Icons.move_down,

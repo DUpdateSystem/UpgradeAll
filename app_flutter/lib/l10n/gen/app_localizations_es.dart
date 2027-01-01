@@ -5025,4 +5025,141 @@ class AppLocalizationsEs extends AppLocalizations {
   String clearCacheFailed(String error) {
     return 'No se pudo borrar la caché: $error';
   }
+
+  @override
+  String get addFromPerforce => 'Add from Perforce';
+
+  @override
+  String get addFromPerforceBody =>
+      'Track depot files, changelists, or labels via p4 CLI or Swarm';
+
+  @override
+  String get perforceP4PortLabel => 'Server address (P4PORT)';
+
+  @override
+  String get perforceP4PortHint => 'e.g. ssl:perforce.company.com:1666';
+
+  @override
+  String get perforceUsernameLabel => 'Perforce username (optional)';
+
+  @override
+  String get perforceUnicodeServerLabel => 'Unicode server (UTF-8)';
+
+  @override
+  String get perforceUnicodeServerSubtitle =>
+      'Set P4CHARSET=utf8 when connecting to a Unicode-enabled server';
+
+  @override
+  String get perforceClientLabel => 'Workspace / client name (optional)';
+
+  @override
+  String get perforceSslFingerprintLabel => 'SSL fingerprint (optional)';
+
+  @override
+  String get perforceSwarmUrlLabel => 'P4 Code Review (Swarm) URL (optional)';
+
+  @override
+  String get perforceSwarmUrlHint => 'e.g. https://swarm.company.com';
+
+  @override
+  String get perforceP4PathLabel => 'Custom p4 CLI path (optional)';
+
+  @override
+  String get perforceAuthNote =>
+      'On desktop, existing \'p4 login\' tickets are reused automatically. To save a password or ticket (or use Swarm on Android), bind a credential to this instance in Credentials.';
+
+  @override
+  String get perforceTestConnection => 'Test connection';
+
+  @override
+  String get perforceTestingConnection => 'Testing...';
+
+  @override
+  String get perforceManageCredentials => 'Manage credentials';
+
+  @override
+  String get perforceNeedPortOrSwarm =>
+      'Enter at least a P4PORT server address or a Swarm URL.';
+
+  @override
+  String get perforceInstanceLabel => 'Perforce instance';
+
+  @override
+  String get perforceNoInstancesTitle => 'No Perforce instances configured';
+
+  @override
+  String get perforceNoInstancesBody =>
+      'Add a Perforce server or Swarm URL first, then return here to track a depot file, changelist, or label.';
+
+  @override
+  String get perforceConfigureInstance => 'Configure instance';
+
+  @override
+  String get perforcePackageNameLabel => 'Package display name (optional)';
+
+  @override
+  String get perforceTrackModeLabel => 'Tracking mode';
+
+  @override
+  String get perforceModeFile => 'Single file (revision)';
+
+  @override
+  String get perforceModeChanges => 'Directory / stream (changelists)';
+
+  @override
+  String get perforceModeLabels => 'Labels (releases)';
+
+  @override
+  String get perforceDepotPathLabel => 'Depot path';
+
+  @override
+  String get perforceDepotPathHintFile => 'e.g. //depot/main/tools/app.exe';
+
+  @override
+  String get perforceDepotPathHintDir => 'e.g. //depot/main/...';
+
+  @override
+  String get perforceVersionFileLabel => 'Version file path (optional)';
+
+  @override
+  String get perforceVersionFileHint => 'e.g. //depot/main/VERSION';
+
+  @override
+  String get perforceArtifactPathLabel =>
+      'Artifact path to download (optional)';
+
+  @override
+  String get perforceLabelPatternLabel => 'Label pattern';
+
+  @override
+  String get perforceLabelPatternHint => 'e.g. release-*';
+
+  @override
+  String get perforceArchiveZipLabel => 'Download directory as ZIP archive';
+
+  @override
+  String get perforceTransportLabel => 'Transport';
+
+  @override
+  String get perforceTransportAuto => 'Auto (p4 CLI, fallback to Swarm)';
+
+  @override
+  String get perforceTransportCli => 'p4 CLI';
+
+  @override
+  String get perforceTransportSwarm => 'Swarm HTTP API';
+
+  @override
+  String get perforcePreviewButton => 'Preview candidates';
+
+  @override
+  String get perforceSaveButton => 'Save & track package';
+
+  @override
+  String get perforceNoCandidates => 'No matching candidates found.';
+
+  @override
+  String perforceSavedMessage(String packageId) {
+    return 'Saved Perforce package $packageId';
+  }
 }

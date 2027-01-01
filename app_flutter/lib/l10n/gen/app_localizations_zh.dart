@@ -4527,6 +4527,140 @@ class AppLocalizationsZh extends AppLocalizations {
   String clearCacheFailed(String error) {
     return '无法清除缓存：$error';
   }
+
+  @override
+  String get addFromPerforce => '从 Perforce 添加';
+
+  @override
+  String get addFromPerforceBody => '通过 p4 CLI 或 Swarm 追踪仓库文件、变更列表或标签';
+
+  @override
+  String get perforceP4PortLabel => '服务器地址 (P4PORT)';
+
+  @override
+  String get perforceP4PortHint => '例如：ssl:perforce.company.com:1666';
+
+  @override
+  String get perforceUsernameLabel => 'Perforce 用户名（可选）';
+
+  @override
+  String get perforceUnicodeServerLabel => 'Unicode 服务器 (UTF-8)';
+
+  @override
+  String get perforceUnicodeServerSubtitle =>
+      '连接启用 Unicode 的服务器时设置 P4CHARSET=utf8';
+
+  @override
+  String get perforceClientLabel => '工作区 / Client 名称（可选）';
+
+  @override
+  String get perforceSslFingerprintLabel => 'SSL 指纹（可选）';
+
+  @override
+  String get perforceSwarmUrlLabel => 'P4 Code Review (Swarm) 地址（可选）';
+
+  @override
+  String get perforceSwarmUrlHint => '例如：https://swarm.company.com';
+
+  @override
+  String get perforceP4PathLabel => '自定义 p4 CLI 路径（可选）';
+
+  @override
+  String get perforceAuthNote =>
+      '桌面端会自动复用本机已有的 p4 login 票据。如需保存密码或票据（或在 Android 上使用 Swarm），请在凭据管理中为该节点绑定凭据。';
+
+  @override
+  String get perforceTestConnection => '测试连接';
+
+  @override
+  String get perforceTestingConnection => '测试中…';
+
+  @override
+  String get perforceManageCredentials => '管理凭据';
+
+  @override
+  String get perforceNeedPortOrSwarm => '请至少填写 P4PORT 服务器地址或 Swarm 地址。';
+
+  @override
+  String get perforceInstanceLabel => 'Perforce 节点';
+
+  @override
+  String get perforceNoInstancesTitle => '尚未配置 Perforce 节点';
+
+  @override
+  String get perforceNoInstancesBody =>
+      '请先添加 Perforce 服务器或 Swarm 地址，再回来追踪仓库文件、变更列表或标签。';
+
+  @override
+  String get perforceConfigureInstance => '配置节点';
+
+  @override
+  String get perforcePackageNameLabel => '软件包显示名称（可选）';
+
+  @override
+  String get perforceTrackModeLabel => '追踪方式';
+
+  @override
+  String get perforceModeFile => '单文件（按修订版本）';
+
+  @override
+  String get perforceModeChanges => '目录 / Stream（按变更列表）';
+
+  @override
+  String get perforceModeLabels => '标签（按 Label 发布）';
+
+  @override
+  String get perforceDepotPathLabel => '仓库路径 (Depot path)';
+
+  @override
+  String get perforceDepotPathHintFile => '例如：//depot/main/tools/app.exe';
+
+  @override
+  String get perforceDepotPathHintDir => '例如：//depot/main/...';
+
+  @override
+  String get perforceVersionFileLabel => '版本号文件路径（可选）';
+
+  @override
+  String get perforceVersionFileHint => '例如：//depot/main/VERSION';
+
+  @override
+  String get perforceArtifactPathLabel => '要下载的产物路径（可选）';
+
+  @override
+  String get perforceLabelPatternLabel => '标签匹配模式';
+
+  @override
+  String get perforceLabelPatternHint => '例如：release-*';
+
+  @override
+  String get perforceArchiveZipLabel => '将目录打包为 ZIP 下载';
+
+  @override
+  String get perforceTransportLabel => '传输方式';
+
+  @override
+  String get perforceTransportAuto => '自动（优先 p4 CLI，回退到 Swarm）';
+
+  @override
+  String get perforceTransportCli => 'p4 命令行';
+
+  @override
+  String get perforceTransportSwarm => 'Swarm 接口 (HTTP)';
+
+  @override
+  String get perforcePreviewButton => '预览版本';
+
+  @override
+  String get perforceSaveButton => '保存并追踪';
+
+  @override
+  String get perforceNoCandidates => '未找到匹配的版本。';
+
+  @override
+  String perforceSavedMessage(String packageId) {
+    return '已保存 Perforce 软件包 $packageId';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -9232,5 +9366,139 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String clearCacheFailed(String error) {
     return '無法清除快取：$error';
+  }
+
+  @override
+  String get addFromPerforce => '從 Perforce 新增';
+
+  @override
+  String get addFromPerforceBody => '透過 p4 CLI 或 Swarm 追蹤倉庫檔案、變更清單或標籤';
+
+  @override
+  String get perforceP4PortLabel => '伺服器位址 (P4PORT)';
+
+  @override
+  String get perforceP4PortHint => '例如：ssl:perforce.company.com:1666';
+
+  @override
+  String get perforceUsernameLabel => 'Perforce 使用者名稱（可選）';
+
+  @override
+  String get perforceUnicodeServerLabel => 'Unicode 伺服器 (UTF-8)';
+
+  @override
+  String get perforceUnicodeServerSubtitle =>
+      '連線啟用 Unicode 的伺服器時設定 P4CHARSET=utf8';
+
+  @override
+  String get perforceClientLabel => '工作區 / Client 名稱（可選）';
+
+  @override
+  String get perforceSslFingerprintLabel => 'SSL 指紋（可選）';
+
+  @override
+  String get perforceSwarmUrlLabel => 'P4 Code Review (Swarm) 位址（可選）';
+
+  @override
+  String get perforceSwarmUrlHint => '例如：https://swarm.company.com';
+
+  @override
+  String get perforceP4PathLabel => '自訂 p4 CLI 路徑（可選）';
+
+  @override
+  String get perforceAuthNote =>
+      '桌面端會自動重複使用本機已有的 p4 login 票據。如需儲存密碼或票據（或在 Android 上使用 Swarm），請在憑證管理中為該節點綁定憑證。';
+
+  @override
+  String get perforceTestConnection => '測試連線';
+
+  @override
+  String get perforceTestingConnection => '測試中…';
+
+  @override
+  String get perforceManageCredentials => '管理憑證';
+
+  @override
+  String get perforceNeedPortOrSwarm => '請至少填寫 P4PORT 伺服器位址或 Swarm 位址。';
+
+  @override
+  String get perforceInstanceLabel => 'Perforce 節點';
+
+  @override
+  String get perforceNoInstancesTitle => '尚未設定 Perforce 節點';
+
+  @override
+  String get perforceNoInstancesBody =>
+      '請先新增 Perforce 伺服器或 Swarm 位址，再回來追蹤倉庫檔案、變更清單或標籤。';
+
+  @override
+  String get perforceConfigureInstance => '設定節點';
+
+  @override
+  String get perforcePackageNameLabel => '軟體套件顯示名稱（可選）';
+
+  @override
+  String get perforceTrackModeLabel => '追蹤方式';
+
+  @override
+  String get perforceModeFile => '單一檔案（依修訂版本）';
+
+  @override
+  String get perforceModeChanges => '目錄 / Stream（依變更清單）';
+
+  @override
+  String get perforceModeLabels => '標籤（依 Label 發佈）';
+
+  @override
+  String get perforceDepotPathLabel => '倉庫路徑 (Depot path)';
+
+  @override
+  String get perforceDepotPathHintFile => '例如：//depot/main/tools/app.exe';
+
+  @override
+  String get perforceDepotPathHintDir => '例如：//depot/main/...';
+
+  @override
+  String get perforceVersionFileLabel => '版本號檔案路徑（可選）';
+
+  @override
+  String get perforceVersionFileHint => '例如：//depot/main/VERSION';
+
+  @override
+  String get perforceArtifactPathLabel => '要下載的產物路徑（可選）';
+
+  @override
+  String get perforceLabelPatternLabel => '標籤比對模式';
+
+  @override
+  String get perforceLabelPatternHint => '例如：release-*';
+
+  @override
+  String get perforceArchiveZipLabel => '將目錄打包為 ZIP 下載';
+
+  @override
+  String get perforceTransportLabel => '傳輸方式';
+
+  @override
+  String get perforceTransportAuto => '自動（優先 p4 CLI，回退至 Swarm）';
+
+  @override
+  String get perforceTransportCli => 'p4 命令列';
+
+  @override
+  String get perforceTransportSwarm => 'Swarm 介面 (HTTP)';
+
+  @override
+  String get perforcePreviewButton => '預覽版本';
+
+  @override
+  String get perforceSaveButton => '儲存並追蹤';
+
+  @override
+  String get perforceNoCandidates => '找不到符合的版本。';
+
+  @override
+  String perforceSavedMessage(String packageId) {
+    return '已儲存 Perforce 軟體套件 $packageId';
   }
 }

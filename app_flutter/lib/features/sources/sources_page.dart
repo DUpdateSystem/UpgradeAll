@@ -196,8 +196,8 @@ class _SourcesPageState extends State<SourcesPage> {
                                         context,
                                       ).languageCode.toLowerCase() ==
                                       'zh'
-                                  ? 'GitLab / Gitea / Forgejo / Savane / Azure DevOps Server'
-                                  : 'GitLab / Gitea / Forgejo / Savane / Azure DevOps Server',
+                                  ? 'GitLab / Gitea / Forgejo / Savane / Azure DevOps / Perforce'
+                                  : 'GitLab / Gitea / Forgejo / Savane / Azure DevOps / Perforce',
                             ),
                             trailing: narrow
                                 ? null
