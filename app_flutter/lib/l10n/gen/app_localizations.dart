@@ -8263,6 +8263,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not update the diagnostics and crash reports setting'**
   String get settingsTelemetrySaveFailed;
+
+  /// No description provided for @addFromPerforce.
+  ///
+  /// In en, this message translates to:
+  /// **'Add from Perforce'**
+  String get addFromPerforce;
+
+  /// No description provided for @addFromPerforceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Track depot files, changelists, or labels via p4 CLI or Swarm'**
+  String get addFromPerforceBody;
+
+  /// No description provided for @perforceP4PortLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Server address (P4PORT)'**
+  String get perforceP4PortLabel;
+
+  /// No description provided for @perforceP4PortHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. ssl:perforce.company.com:1666'**
+  String get perforceP4PortHint;
+
+  /// No description provided for @perforceUsernameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Perforce username (optional)'**
+  String get perforceUsernameLabel;
+
+  /// No description provided for @perforceUnicodeServerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unicode server (UTF-8)'**
+  String get perforceUnicodeServerLabel;
+
+  /// No description provided for @perforceUnicodeServerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set P4CHARSET=utf8 when connecting to a Unicode-enabled server'**
+  String get perforceUnicodeServerSubtitle;
+
+  /// No description provided for @perforceClientLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace / client name (optional)'**
+  String get perforceClientLabel;
+
+  /// No description provided for @perforceSslFingerprintLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'SSL fingerprint (optional)'**
+  String get perforceSslFingerprintLabel;
+
+  /// No description provided for @perforceSwarmUrlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'P4 Code Review (Swarm) URL (optional)'**
+  String get perforceSwarmUrlLabel;
+
+  /// No description provided for @perforceSwarmUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. https://swarm.company.com'**
+  String get perforceSwarmUrlHint;
+
+  /// No description provided for @perforceP4PathLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom p4 CLI path (optional)'**
+  String get perforceP4PathLabel;
+
+  /// No description provided for @perforceAuthNote.
+  ///
+  /// In en, this message translates to:
+  /// **'On desktop, existing \'p4 login\' tickets are reused automatically. To save a password or ticket (or use Swarm on Android), bind a credential to this instance in Credentials.'**
+  String get perforceAuthNote;
+
+  /// No description provided for @perforceTestConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Test connection'**
+  String get perforceTestConnection;
+
+  /// No description provided for @perforceTestingConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Testing...'**
+  String get perforceTestingConnection;
+
+  /// No description provided for @perforceManageCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage credentials'**
+  String get perforceManageCredentials;
+
+  /// No description provided for @perforceNeedPortOrSwarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least a P4PORT server address or a Swarm URL.'**
+  String get perforceNeedPortOrSwarm;
+
+  /// No description provided for @perforceInstanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Perforce instance'**
+  String get perforceInstanceLabel;
+
+  /// No description provided for @perforceNoInstancesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Perforce instances configured'**
+  String get perforceNoInstancesTitle;
+
+  /// No description provided for @perforceNoInstancesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a Perforce server or Swarm URL first, then return here to track a depot file, changelist, or label.'**
+  String get perforceNoInstancesBody;
+
+  /// No description provided for @perforceConfigureInstance.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure instance'**
+  String get perforceConfigureInstance;
+
+  /// No description provided for @perforcePackageNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Package display name (optional)'**
+  String get perforcePackageNameLabel;
+
+  /// No description provided for @perforceTrackModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracking mode'**
+  String get perforceTrackModeLabel;
+
+  /// No description provided for @perforceModeFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Single file (revision)'**
+  String get perforceModeFile;
+
+  /// No description provided for @perforceModeChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Directory / stream (changelists)'**
+  String get perforceModeChanges;
+
+  /// No description provided for @perforceModeLabels.
+  ///
+  /// In en, this message translates to:
+  /// **'Labels (releases)'**
+  String get perforceModeLabels;
+
+  /// No description provided for @perforceDepotPathLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Depot path'**
+  String get perforceDepotPathLabel;
+
+  /// No description provided for @perforceDepotPathHintFile.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. //depot/main/tools/app.exe'**
+  String get perforceDepotPathHintFile;
+
+  /// No description provided for @perforceDepotPathHintDir.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. //depot/main/...'**
+  String get perforceDepotPathHintDir;
+
+  /// No description provided for @perforceVersionFileLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Version file path (optional)'**
+  String get perforceVersionFileLabel;
+
+  /// No description provided for @perforceVersionFileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. //depot/main/VERSION'**
+  String get perforceVersionFileHint;
+
+  /// No description provided for @perforceArtifactPathLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Artifact path to download (optional)'**
+  String get perforceArtifactPathLabel;
+
+  /// No description provided for @perforceLabelPatternLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Label pattern'**
+  String get perforceLabelPatternLabel;
+
+  /// No description provided for @perforceLabelPatternHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. release-*'**
+  String get perforceLabelPatternHint;
+
+  /// No description provided for @perforceArchiveZipLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Download directory as ZIP archive'**
+  String get perforceArchiveZipLabel;
+
+  /// No description provided for @perforceTransportLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get perforceTransportLabel;
+
+  /// No description provided for @perforceTransportAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto (p4 CLI, fallback to Swarm)'**
+  String get perforceTransportAuto;
+
+  /// No description provided for @perforceTransportCli.
+  ///
+  /// In en, this message translates to:
+  /// **'p4 CLI'**
+  String get perforceTransportCli;
+
+  /// No description provided for @perforceTransportSwarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Swarm HTTP API'**
+  String get perforceTransportSwarm;
+
+  /// No description provided for @perforcePreviewButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview candidates'**
+  String get perforcePreviewButton;
+
+  /// No description provided for @perforceSaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & track package'**
+  String get perforceSaveButton;
+
+  /// No description provided for @perforceNoCandidates.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching candidates found.'**
+  String get perforceNoCandidates;
+
+  /// No description provided for @perforceSavedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved Perforce package {packageId}'**
+  String perforceSavedMessage(String packageId);
 }
 
 class _AppLocalizationsDelegate

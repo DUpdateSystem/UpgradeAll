@@ -28,6 +28,13 @@ class ProviderInstanceModel {
     required this.baseUrl,
     required this.builtin,
     required this.category,
+    this.p4port,
+    this.swarmUrl,
+    this.username,
+    this.unicodeServer,
+    this.client,
+    this.sslFingerprint,
+    this.p4Path,
   });
 
   final String id;
@@ -36,6 +43,13 @@ class ProviderInstanceModel {
   final String baseUrl;
   final bool builtin;
   final String category;
+  final String? p4port;
+  final String? swarmUrl;
+  final String? username;
+  final bool? unicodeServer;
+  final String? client;
+  final String? sslFingerprint;
+  final String? p4Path;
 
   factory ProviderInstanceModel.fromJson(Map<String, Object?> json) {
     return ProviderInstanceModel(
@@ -45,6 +59,15 @@ class ProviderInstanceModel {
       baseUrl: _reqStr(json, 'base_url'),
       builtin: json['builtin'] == true,
       category: _optStr(json, 'category') ?? 'code_hosting',
+      p4port: _optStr(json, 'p4port'),
+      swarmUrl: _optStr(json, 'swarm_url'),
+      username: _optStr(json, 'username'),
+      unicodeServer: json['unicode_server'] is bool
+          ? json['unicode_server']! as bool
+          : null,
+      client: _optStr(json, 'client'),
+      sslFingerprint: _optStr(json, 'ssl_fingerprint'),
+      p4Path: _optStr(json, 'p4_path'),
     );
   }
 }
@@ -188,6 +211,8 @@ class CredentialsRpcClient {
 
   final GetterRpcClient _rpc;
 
+  GetterRpcClient get rpc => _rpc;
+
   Future<List<ProviderInstanceModel>> listInstances({
     String? providerId,
   }) async {
@@ -221,6 +246,45 @@ class CredentialsRpcClient {
         'label': label,
         'base_url': baseUrl,
         if (slug != null && slug.trim().isNotEmpty) 'slug': slug.trim(),
+      },
+    );
+    final raw = result['instance'];
+    if (raw is! Map) {
+      throw const FormatException('Missing instance object in RPC response');
+    }
+    return ProviderInstanceModel.fromJson(Map<String, Object?>.from(raw));
+  }
+
+  Future<ProviderInstanceModel> addPerforceInstance({
+    required String label,
+    String? slug,
+    String? p4port,
+    String? swarmUrl,
+    String? username,
+    bool? unicodeServer,
+    String? client,
+    String? sslFingerprint,
+    String? p4Path,
+  }) async {
+    final result = await _rpc.jsonRpcMap(
+      'provider.instances.add',
+      <String, Object?>{
+        'provider_id': 'perforce',
+        'label': label,
+        if (slug != null && slug.trim().isNotEmpty) 'slug': slug.trim(),
+        if (p4port != null && p4port.trim().isNotEmpty)
+          'p4port': p4port.trim(),
+        if (swarmUrl != null && swarmUrl.trim().isNotEmpty)
+          'swarm_url': swarmUrl.trim(),
+        if (username != null && username.trim().isNotEmpty)
+          'username': username.trim(),
+        'unicode_server': ?unicodeServer,
+        if (client != null && client.trim().isNotEmpty)
+          'client': client.trim(),
+        if (sslFingerprint != null && sslFingerprint.trim().isNotEmpty)
+          'ssl_fingerprint': sslFingerprint.trim(),
+        if (p4Path != null && p4Path.trim().isNotEmpty)
+          'p4_path': p4Path.trim(),
       },
     );
     final raw = result['instance'];
