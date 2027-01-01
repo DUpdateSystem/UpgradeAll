@@ -678,6 +678,21 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pairingPeerFingerprint => 'Diğer cihaz · SHA-256';
 
   @override
+  String get pairingScan => 'QR kodunu tara';
+
+  @override
+  String get pairingScanMatch =>
+      'Diğer cihazın parmak izi eşleşiyor. Kendi parmak izinizi de diğer cihazda kontrol edin.';
+
+  @override
+  String get pairingScanMismatch =>
+      'Kod diğer cihazın parmak iziyle eşleşmiyor. Parmak izleri farklıysa eşleştirmeyin.';
+
+  @override
+  String get pairingScanUnavailable =>
+      'Tarama sonucu yok. Elle kontrol edin veya tekrar deneyin.';
+
+  @override
   String get pairingVerified =>
       'Diğer cihazda her iki parmak izini de kontrol ettim.';
 

@@ -674,6 +674,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pairingPeerFingerprint => 'Other device · SHA-256';
 
   @override
+  String get pairingScan => 'Scan QR code';
+
+  @override
+  String get pairingScanMatch =>
+      'Peer fingerprint matches. Check your fingerprint on the other device too.';
+
+  @override
+  String get pairingScanMismatch =>
+      'This code does not match the other device’s fingerprint. Do not pair if the fingerprints differ.';
+
+  @override
+  String get pairingScanUnavailable =>
+      'No scan result. Check manually or try again.';
+
+  @override
   String get pairingVerified =>
       'I checked both fingerprints on the other device.';
 

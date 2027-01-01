@@ -682,6 +682,21 @@ class AppLocalizationsTa extends AppLocalizations {
   String get pairingPeerFingerprint => 'மற்ற சாதனம் · SHA-256';
 
   @override
+  String get pairingScan => 'QR குறியீட்டை ஸ்கேன் செய்';
+
+  @override
+  String get pairingScanMatch =>
+      'மற்ற சாதனத்தின் கைரேகை பொருந்துகிறது. அந்தச் சாதனத்தில் உங்கள் கைரேகையையும் சரிபார்க்கவும்.';
+
+  @override
+  String get pairingScanMismatch =>
+      'மற்ற சாதனத்தின் கைரேகையுடன் குறியீடு பொருந்தவில்லை. கைரேகைகள் வேறுபட்டால் இணைக்க வேண்டாம்.';
+
+  @override
+  String get pairingScanUnavailable =>
+      'முடிவு இல்லை. கைமுறையாகச் சரிபார்க்கவும் அல்லது மீண்டும் முயலவும்.';
+
+  @override
   String get pairingVerified =>
       'மற்ற சாதனத்தில் இரு கைரேகைகளையும் சரிபார்த்தேன்.';
 

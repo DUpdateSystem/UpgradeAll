@@ -680,6 +680,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pairingPeerFingerprint => 'Anderes Gerät · SHA-256';
 
   @override
+  String get pairingScan => 'QR-Code scannen';
+
+  @override
+  String get pairingScanMatch =>
+      'Der Fingerabdruck stimmt überein. Prüfe auch deinen Fingerabdruck auf dem anderen Gerät.';
+
+  @override
+  String get pairingScanMismatch =>
+      'Der Code passt nicht zum Fingerabdruck des anderen Geräts. Bei unterschiedlichen Fingerabdrücken nicht koppeln.';
+
+  @override
+  String get pairingScanUnavailable =>
+      'Kein Scanergebnis. Manuell prüfen oder erneut versuchen.';
+
+  @override
   String get pairingVerified =>
       'Ich habe beide Fingerabdrücke auf dem anderen Gerät geprüft.';
 

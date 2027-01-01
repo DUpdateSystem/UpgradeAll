@@ -632,6 +632,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pairingPeerFingerprint => '对方指纹 · SHA-256';
 
   @override
+  String get pairingScan => '扫描二维码';
+
+  @override
+  String get pairingScanMatch => '对方指纹一致。请在另一台设备上核对本机指纹。';
+
+  @override
+  String get pairingScanMismatch => '二维码与对方指纹不符。如果指纹不同，请勿配对。';
+
+  @override
+  String get pairingScanUnavailable => '未获取扫码结果。请手动核对或重试。';
+
+  @override
   String get pairingVerified => '已在另一台设备上核对两个指纹';
 
   @override
@@ -5395,6 +5407,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get pairingPeerFingerprint => '對方指紋 · SHA-256';
+
+  @override
+  String get pairingScan => '掃描 QR 碼';
+
+  @override
+  String get pairingScanMatch => '對方指紋相符。請在另一台裝置上核對本機指紋。';
+
+  @override
+  String get pairingScanMismatch => '此碼與對方指紋不符。如果指紋不同，請勿配對。';
+
+  @override
+  String get pairingScanUnavailable => '未取得掃描結果。請手動核對或重試。';
 
   @override
   String get pairingVerified => '我已在另一台裝置上核對兩組指紋。';

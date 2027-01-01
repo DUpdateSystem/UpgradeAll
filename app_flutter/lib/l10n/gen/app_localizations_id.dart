@@ -675,6 +675,21 @@ class AppLocalizationsId extends AppLocalizations {
   String get pairingPeerFingerprint => 'Perangkat lain · SHA-256';
 
   @override
+  String get pairingScan => 'Pindai kode QR';
+
+  @override
+  String get pairingScanMatch =>
+      'Sidik jari perangkat lain cocok. Periksa juga sidik jari Anda di perangkat tersebut.';
+
+  @override
+  String get pairingScanMismatch =>
+      'Kode tidak cocok dengan sidik jari perangkat lain. Jangan pasangkan jika sidik jari berbeda.';
+
+  @override
+  String get pairingScanUnavailable =>
+      'Tidak ada hasil pemindaian. Periksa secara manual atau coba lagi.';
+
+  @override
   String get pairingVerified =>
       'Saya sudah memeriksa kedua sidik jari di perangkat lain.';
 

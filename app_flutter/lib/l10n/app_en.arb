@@ -309,6 +309,13 @@
   "pairingSelectionHint": "Compare both fingerprints with the other device. Select what the other device may do on this one.",
   "pairingLocalFingerprint": "This device · SHA-256",
   "pairingPeerFingerprint": "Other device · SHA-256",
+  "pairingScan": "Scan QR code",
+  "@pairingScan": {
+    "description": "Button that opens the offline scanner for the other device's public fingerprint. Scanning does not confirm pairing."
+  },
+  "pairingScanMatch": "Peer fingerprint matches. Check your fingerprint on the other device too.",
+  "pairingScanMismatch": "This code does not match the other device’s fingerprint. Do not pair if the fingerprints differ.",
+  "pairingScanUnavailable": "No scan result. Check manually or try again.",
   "pairingVerified": "I checked both fingerprints on the other device.",
   "pairingInventory": "Read this device’s app list",
   "pairingCache": "Cache shared data",

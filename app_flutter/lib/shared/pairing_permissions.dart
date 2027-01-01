@@ -1,4 +1,6 @@
-import 'package:flutter/foundation.dart' show setEquals;
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, kIsWeb, setEquals;
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/app_keys.dart';
@@ -25,7 +27,11 @@ class PairingPermissionsDialog extends StatefulWidget {
       _PairingPermissionsDialogState();
 }
 
+enum _Scan { pending, match, mismatch, unavailable }
+
 class _PairingPermissionsDialogState extends State<PairingPermissionsDialog> {
+  static const _camera = MethodChannel('net.xzos.upgradeall/pairing_scan');
+  _Scan? _scan;
   final _errorKey = GlobalKey();
   PeerGrant? _grant;
   List<String>? _available;
@@ -35,7 +41,8 @@ class _PairingPermissionsDialogState extends State<PairingPermissionsDialog> {
   bool _verified = false;
 
   // Never replay a stale selection against a newly loaded grant.
-  bool get _locked => _saving || (_failed && widget.peerId != null);
+  bool get _locked =>
+      _saving || _scan == _Scan.pending || (_failed && widget.peerId != null);
   bool get _canSubmit =>
       _available != null && !_locked && (widget.prompt == null || _verified);
 
@@ -49,6 +56,39 @@ class _PairingPermissionsDialogState extends State<PairingPermissionsDialog> {
       _available = prompt.available;
       _selected.addAll(prompt.permissions);
     }
+  }
+
+  Future<void> _scanPeer() async {
+    final prompt = widget.prompt!;
+    if (_locked) return;
+    setState(() {
+      _verified = false;
+      _scan = _Scan.pending;
+    });
+    String? value;
+    try {
+      value = await _camera.invokeMethod<String>('scan', prompt.id);
+    } on PlatformException {
+      // Camera access is optional.
+    } on MissingPluginException {
+      // Older Android hosts still support manual review.
+    }
+    if (!mounted || !identical(widget.prompt, prompt)) return;
+    setState(() {
+      _scan = value == null
+          ? _Scan.unavailable
+          : value == prompt.peerFingerprint
+          ? _Scan.match
+          : _Scan.mismatch;
+    });
+  }
+
+  @override
+  void dispose() {
+    if (_scan == _Scan.pending) {
+      _camera.invokeMethod<void>('cancel', widget.prompt!.id).ignore();
+    }
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -165,12 +205,29 @@ class _PairingPermissionsDialogState extends State<PairingPermissionsDialog> {
                 const SizedBox(height: 8),
                 Text(l10n.pairingPeerFingerprint),
                 SelectableText(prompt.peerFingerprint),
+                if (!kIsWeb &&
+                    defaultTargetPlatform == TargetPlatform.android) ...[
+                  OutlinedButton.icon(
+                    onPressed: _locked ? null : _scanPeer,
+                    icon: const Icon(Icons.qr_code_scanner),
+                    label: Text(l10n.pairingScan),
+                  ),
+                  if (_scan != null && _scan != _Scan.pending)
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(switch (_scan!) {
+                        _Scan.match => l10n.pairingScanMatch,
+                        _Scan.mismatch => l10n.pairingScanMismatch,
+                        _ => l10n.pairingScanUnavailable,
+                      }),
+                    ),
+                ],
                 CheckboxListTile(
                   key: AppKeys.pairingVerified,
                   contentPadding: EdgeInsets.zero,
                   title: Text(l10n.pairingVerified),
                   value: _verified,
-                  onChanged: _saving
+                  onChanged: _locked
                       ? null
                       : (value) => setState(() => _verified = value == true),
                 ),

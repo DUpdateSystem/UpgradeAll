@@ -687,6 +687,21 @@ class AppLocalizationsUk extends AppLocalizations {
   String get pairingPeerFingerprint => 'Інший пристрій · SHA-256';
 
   @override
+  String get pairingScan => 'Сканувати QR-код';
+
+  @override
+  String get pairingScanMatch =>
+      'Відбиток іншого пристрою збігається. Звірте на ньому й свій відбиток.';
+
+  @override
+  String get pairingScanMismatch =>
+      'Код не збігається з відбитком іншого пристрою. Якщо відбитки різні, не створюйте пару.';
+
+  @override
+  String get pairingScanUnavailable =>
+      'Немає результату. Звірте відбитки вручну або повторіть спробу.';
+
+  @override
   String get pairingVerified =>
       'Підтверджую, що обидва відбитки звірено на іншому пристрої.';
 

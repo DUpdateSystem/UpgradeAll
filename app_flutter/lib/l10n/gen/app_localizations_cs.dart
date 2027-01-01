@@ -686,6 +686,21 @@ class AppLocalizationsCs extends AppLocalizations {
   String get pairingPeerFingerprint => 'Druhé zařízení · SHA-256';
 
   @override
+  String get pairingScan => 'Naskenovat QR kód';
+
+  @override
+  String get pairingScanMatch =>
+      'Otisk druhého zařízení souhlasí. Na druhém zařízení ověřte také svůj otisk.';
+
+  @override
+  String get pairingScanMismatch =>
+      'Kód neodpovídá otisku druhého zařízení. Pokud se otisky liší, zařízení nepárujte.';
+
+  @override
+  String get pairingScanUnavailable =>
+      'Skenování bez výsledku. Ověřte otisky ručně nebo to zkuste znovu.';
+
+  @override
   String get pairingVerified =>
       'Potvrzuji kontrolu obou otisků na druhém zařízení.';
 

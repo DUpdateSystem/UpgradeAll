@@ -681,6 +681,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pairingPeerFingerprint => 'Outro dispositivo · SHA-256';
 
   @override
+  String get pairingScan => 'Ler código QR';
+
+  @override
+  String get pairingScanMatch =>
+      'A impressão digital do outro dispositivo corresponde. Verifique também a sua nesse dispositivo.';
+
+  @override
+  String get pairingScanMismatch =>
+      'O código não corresponde à impressão digital do outro dispositivo. Se as impressões forem diferentes, não emparelhe.';
+
+  @override
+  String get pairingScanUnavailable =>
+      'Sem resultado. Verifique manualmente ou tente novamente.';
+
+  @override
   String get pairingVerified =>
       'Verifiquei ambas as impressões digitais no outro dispositivo.';
 
@@ -5951,6 +5966,21 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get pairingPeerFingerprint => 'Outro dispositivo · SHA-256';
+
+  @override
+  String get pairingScan => 'Escanear código QR';
+
+  @override
+  String get pairingScanMatch =>
+      'A impressão digital do outro dispositivo confere. Confira também a sua nesse dispositivo.';
+
+  @override
+  String get pairingScanMismatch =>
+      'O código não corresponde à impressão digital do outro dispositivo. Se as impressões forem diferentes, não faça o pareamento.';
+
+  @override
+  String get pairingScanUnavailable =>
+      'Sem resultado. Confira manualmente ou tente de novo.';
 
   @override
   String get pairingVerified =>

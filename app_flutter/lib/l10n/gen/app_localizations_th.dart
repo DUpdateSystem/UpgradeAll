@@ -671,6 +671,21 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pairingPeerFingerprint => 'อีกเครื่อง · SHA-256';
 
   @override
+  String get pairingScan => 'สแกนคิวอาร์โค้ด';
+
+  @override
+  String get pairingScanMatch =>
+      'ลายนิ้วมือดิจิทัลของอีกเครื่องตรงกัน โปรดตรวจสอบของคุณบนอีกเครื่องด้วย';
+
+  @override
+  String get pairingScanMismatch =>
+      'รหัสไม่ตรงกับลายนิ้วมือดิจิทัลของอีกเครื่อง หากไม่ตรงกัน อย่าจับคู่';
+
+  @override
+  String get pairingScanUnavailable =>
+      'ไม่มีผลการสแกน โปรดตรวจสอบด้วยตนเองหรือลองอีกครั้ง';
+
+  @override
   String get pairingVerified =>
       'ฉันตรวจสอบลายนิ้วมือดิจิทัลทั้งสองค่าบนอีกเครื่องแล้ว';
 

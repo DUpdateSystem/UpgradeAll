@@ -1244,6 +1244,30 @@ abstract class AppLocalizations {
   /// **'Other device · SHA-256'**
   String get pairingPeerFingerprint;
 
+  /// Button that opens the offline scanner for the other device's public fingerprint. Scanning does not confirm pairing.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code'**
+  String get pairingScan;
+
+  /// No description provided for @pairingScanMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Peer fingerprint matches. Check your fingerprint on the other device too.'**
+  String get pairingScanMatch;
+
+  /// No description provided for @pairingScanMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'This code does not match the other device’s fingerprint. Do not pair if the fingerprints differ.'**
+  String get pairingScanMismatch;
+
+  /// No description provided for @pairingScanUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No scan result. Check manually or try again.'**
+  String get pairingScanUnavailable;
+
   /// No description provided for @pairingVerified.
   ///
   /// In en, this message translates to:

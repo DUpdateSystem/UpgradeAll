@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:upgradeall/app/app.dart';
@@ -212,6 +213,117 @@ void main() {
       expect(rpc.loads, loads + 1);
     },
   );
+
+  group('Android fingerprint scan', () {
+    const channel = MethodChannel('net.xzos.upgradeall/pairing_scan');
+    final scan = find.text('Scan QR code');
+    final submit = find.byKey(AppKeys.pairingContinue);
+    final verified = find.byKey(AppKeys.pairingVerified);
+    final android = TargetPlatformVariant.only(TargetPlatform.android);
+
+    testWidgets('only a tap scans and a match never grants access', (
+      tester,
+    ) async {
+      final calls = <MethodCall>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        calls.add(call);
+        return _peer;
+      });
+      final rpc = await start(tester);
+      rpc.changes.add(_notice('scan'));
+      await tester.pumpAndSettle();
+      expect(calls, isEmpty);
+      await tester.tap(scan);
+      await tester.pumpAndSettle();
+      expect(calls.single.method, 'scan');
+      expect(find.textContaining('Peer fingerprint matches'), findsOneWidget);
+      expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+      expect(rpc.decisions, isEmpty);
+      await tester.tap(verified);
+      await tester.tap(find.byKey(AppKeys.pairingPermission('control')));
+      await tester.pumpAndSettle();
+      expect(rpc.decisions, isEmpty);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(rpc.decisions.single, {
+        'action': 'peer_decide',
+        'pairing_id': 'scan',
+        'peer_fingerprint': _peer,
+        'permissions': ['inventory', 'control'],
+      });
+    }, variant: android);
+
+    testWidgets(
+      'wrong, invalid and unavailable scans clear verification but allow manual review',
+      (tester) async {
+        final replies = <String?>[
+          _local,
+          'https://invalid.example/$_peer',
+          null,
+        ];
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          (call) async {
+            if (replies.isEmpty) throw PlatformException(code: 'camera_denied');
+            return replies.removeAt(0);
+          },
+        );
+        final rpc = await start(tester);
+        rpc.changes.add(_notice('manual'));
+        await tester.pumpAndSettle();
+        for (var i = 0; i < 4; i++) {
+          await tester.tap(verified);
+          await tester.pumpAndSettle();
+          await tester.tap(scan);
+          await tester.pumpAndSettle();
+          expect(
+            find.textContaining(i < 2 ? 'does not match' : 'Check manually'),
+            findsOneWidget,
+          );
+          expect(find.textContaining('invalid.example'), findsNothing);
+          expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+          expect(rpc.decisions, isEmpty);
+        }
+        await tester.tap(verified);
+        await tester.pumpAndSettle();
+        await tester.tap(submit);
+        await tester.pumpAndSettle();
+        expect(rpc.decisions.single['pairing_id'], 'manual');
+      },
+      variant: android,
+    );
+
+    testWidgets('withdrawal closes the scanner and ignores its late match', (
+      tester,
+    ) async {
+      final result = Completer<String>();
+      final calls = <MethodCall>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        calls.add(call);
+        return call.method == 'scan' ? result.future : null;
+      });
+      final rpc = await start(tester);
+      rpc.changes.add(_notice('old'));
+      await tester.pumpAndSettle();
+      await tester.tap(scan);
+      await tester.pumpAndSettle();
+      expect(tester.widget<CheckboxListTile>(verified).onChanged, isNull);
+      rpc.changes.add(_notice('new'));
+      await tester.pumpAndSettle();
+      expect(calls.map((c) => c.method), ['scan', 'cancel']);
+      expect(calls.last.arguments, calls.first.arguments);
+      result.complete(_peer);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Peer fingerprint matches'), findsNothing);
+      expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+      expect(rpc.decisions, isEmpty);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }, variant: android);
+  });
 
   testWidgets('a late answer is unconfirmed and never retried', (tester) async {
     final rpc = await start(tester);
