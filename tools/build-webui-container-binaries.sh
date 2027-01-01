@@ -62,11 +62,15 @@ if [[ "$arch" == riscv64 ]]; then
 
   lj_version=$(awk '/^name = "luajit-src"$/ { getline; sub(/^version = "/, ""); sub(/"$/, ""); print; exit }' "$getter_dir/Cargo.lock")
   test -n "$lj_version" || { echo "luajit-src not found in getter Cargo.lock" >&2; exit 1; }
-  crate_src=$(find "${CARGO_HOME:-$HOME/.cargo}/registry/src" -maxdepth 2 -type d -name "luajit-src-$lj_version" | head -n 1)
-  if [[ -z "$crate_src" ]]; then
-    (cd "$getter_dir" && cargo fetch --locked --target "$rust_target")
-    crate_src=$(find "${CARGO_HOME:-$HOME/.cargo}/registry/src" -maxdepth 2 -type d -name "luajit-src-$lj_version" | head -n 1)
-  fi
+  # cargo metadata unpacks downloaded crates, including on a fresh runner.
+  crate_src=$(cd "$getter_dir" && cargo metadata --locked --format-version 1 --filter-platform "$rust_target" | python3 -c '
+import json, os, sys
+version = sys.argv[1]
+for package in json.load(sys.stdin)["packages"]:
+    if package["name"] == "luajit-src" and package["version"] == version:
+        print(os.path.dirname(package["manifest_path"]))
+        break
+' "$lj_version")
   test -n "$crate_src" || { echo "luajit-src $lj_version sources not found" >&2; exit 1; }
   cp -r "$crate_src" "$work/luajit-src"
   chmod -R u+w "$work/luajit-src"
