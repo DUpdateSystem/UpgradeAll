@@ -547,9 +547,15 @@ A 再退订，关闭运行时并移除 B 的临时配置。A 的本机接口与�
 [Getter `LocalHost`](../../core-getter/src/main/rust/getter/crates/getter-rpc/src/pairing/host.rs)在同一配置下管理拨号、等待核对和已接纳的流。三者共用名额上限。拨号到截止即拒绝迟交，人工核对有独立截止。决定只交给原流；提交前检查配置、地址和双方身份。停止后拒绝新调用，取消并回收持有连接的任务。宿主只能从受信 Rust 侧注入，不能通过 JSON 启用。
 
 - [Linux CLI](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/linux.rs)在一个测试进程中连续运行两次普通添加，分别创建运行时。首次回环 TLS 配对，经脚本输入核对；第二次重开原钥免提示，不改首次授权。每次命令结束对端都观察到断流。
-- [本机桥](../../core-getter/src/main/rust/api_proxy/src/lib.rs)按配置选择宿主，桥只持弱引用。测试经 `json_rpc` 调用 `peer_save`，返回后再调 `peer_decide`。错配置、重复答复及满额拒绝。对端沿原流反向读取被授予的 `inventory`。停止时同时释放这条流和另一条待确认流，迟到答复不写入。这里使用内存流和模拟的传输证据，不验证 Android 认证。
+- [本机桥](../../core-getter/src/main/rust/api_proxy/src/lib.rs)按配置选择宿主，所有权见 §4.44。测试经 `json_rpc` 调用 `peer_save`，返回后再调 `peer_decide`。错配置、重复答复及满额拒绝。对端沿原流反向读取被授予的 `inventory`。停止时同时释放这条流和另一条待确认流，迟到答复不写入。这里使用内存流和模拟的传输证据，不验证 Android 认证。
 
-这不是发行版启用。CLI 二进制和 Android 初始化仍未提供传输，未接入真实终端、扫码、监听或后台服务。不注入宿主即可回退到原本机错误和显式保存路径。产品启动和退出仍需明确管理宿主寿命。
+这不是发行版启用。CLI 二进制和 Android 初始化仍未提供传输，未接入真实终端、扫码、监听或后台服务。不注入宿主即可回退到原本机错误和显式保存路径。
+
+### 4.44 本机桥的进程级所有权（受控启动）
+
+[本机桥初始化](../architecture/adr/0007-flutter-getter-bridge-contract.md)接管受信 Rust 启动方交出的 `LocalHost`，不再依赖测试代码持有强引用。前台和后台都可能初始化本机操作；重复初始化不得清除核对、替换连接或开启联网。只有进程所有者可以停止节点宿主。关闭期间拒绝替换，不持有登记锁等待任务回收，不影响本机更新任务。重开后旧核对编号不能确认新连接。
+
+模拟传输测试覆盖两次本机调用、重复初始化、停止和重开。Android JNI 启动仍传 `None`，没有向 Java 或 Flutter 开放注册、关闭接口，也未验证真实设备进程退出。
 
 ## 5. 实施顺序、验收与回退
 
