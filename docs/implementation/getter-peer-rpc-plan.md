@@ -542,6 +542,15 @@ A 再退订，关闭运行时并移除 B 的临时配置。A 的本机接口与�
 
 [实验边界](../../core-getter/src/main/rust/getter/tests/peer-session/README.md#staggered-inventory-handoff-linux-host-only)：一次已认证直连只准备一次交接，端点独立使用 TLS exporter 和 AES-256-GCM，桥可见路由和长度。桥限一个槽，请求、答复各限 16 KiB Base64 文本，使用模拟本地时间清除，不是分享许可证。每个窗口内的两端共用测试进程，未验证操作系统隔离、生产密钥轮换、多请求重放窗口、大块、故障后自动重试或正式联网。回退只需停用实验宿主，产品缓存格式不变。
 
+### 4.43 配对连接由谁持有（受控 Rust 宿主）
+
+[Getter `LocalHost`](../../core-getter/src/main/rust/getter/crates/getter-rpc/src/pairing/host.rs)在同一配置下管理拨号、等待核对和已接纳的流。三者共用名额上限。拨号到截止即拒绝迟交，人工核对有独立截止。决定只交给原流；提交前检查配置、地址和双方身份。停止后拒绝新调用，取消并回收持有连接的任务。宿主只能从受信 Rust 侧注入，不能通过 JSON 启用。
+
+- [Linux CLI](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/linux.rs)在一个测试进程中连续运行两次普通添加，分别创建运行时。首次回环 TLS 配对，经脚本输入核对；第二次重开原钥免提示，不改首次授权。每次命令结束对端都观察到断流。
+- [本机桥](../../core-getter/src/main/rust/api_proxy/src/lib.rs)按配置选择宿主，桥只持弱引用。测试经 `json_rpc` 调用 `peer_save`，返回后再调 `peer_decide`。错配置、重复答复及满额拒绝。对端沿原流反向读取被授予的 `inventory`。停止时同时释放这条流和另一条待确认流，迟到答复不写入。这里使用内存流和模拟的传输证据，不验证 Android 认证。
+
+这不是发行版启用。CLI 二进制和 Android 初始化仍未提供传输，未接入真实终端、扫码、监听或后台服务。不注入宿主即可回退到原本机错误和显式保存路径。产品启动和退出仍需明确管理宿主寿命。
+
 ## 5. 实施顺序、验收与回退
 
 当前 [Getter TCP 入口][getter-rpc] 处理一行后关闭；[Dart 行客户端][dart] 读首个回复后销毁连接。[Android 旧 JNI 入口][jni] 只在回环地址启动占位监听。现有 [操作分派][ops] 还含配置、文件与权限管理，不能整体开放给节点。原[设备 UI 约定 §5–6][ui]的直接端点模式改为 §4.1 的未配对火种迁移。保留旧 RPC 的本机兼容性，不允许未配对条目继续调用旧远端。
