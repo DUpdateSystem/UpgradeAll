@@ -1362,5 +1362,14 @@
   "discoverCategoryWindowsApps": "Приложения Windows",
   "discoverCategoryMacosApps": "Приложения macOS",
   "platformPackageEscalatedNotice": "Выполнено с правами системного администратора ({method}).",
-  "selfInstallManagedExternally": "Управляется внешним менеджером пакетов; самоустановка отключена"
+  "selfInstallManagedExternally": "Управляется внешним менеджером пакетов; самоустановка отключена",
+  "uninstallSelfLinuxBody": "UpgradeAll, его пункт меню и значок будут удалены. Ваши данные сохранятся, если вы не решите их удалить.",
+  "uninstallSelfMacBody": "UpgradeAll будет перемещён в Корзину. Ваши данные сохранятся, если вы не решите их удалить.",
+  "uninstallSelfAndroidBody": "Android попросит подтвердить удаление UpgradeAll.",
+  "uninstallSelfAndroidDataNote": "На следующем экране вы сможете выбрать, сохранять ли данные UpgradeAll.",
+  "clearCache": "Очистить кэш",
+  "clearCacheSubtitle": "Размер кэша: {size}",
+  "clearCacheSubtitleUnknown": "Освобождает место, занятое временными файлами",
+  "clearCacheDone": "Кэш очищен. Размер кэша: {size}",
+  "clearCacheFailed": "Не удалось очистить кэш: {error}"
 }

@@ -4988,4 +4988,42 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get selfInstallManagedExternally =>
       'Géré par un gestionnaire de paquets externe ; l’auto-installation est désactivée';
+
+  @override
+  String get uninstallSelfLinuxBody =>
+      'UpgradeAll, son entrée de menu et son icône seront supprimés. Vos données sont conservées sauf si vous choisissez de les supprimer.';
+
+  @override
+  String get uninstallSelfMacBody =>
+      'UpgradeAll sera placé dans la corbeille. Vos données sont conservées sauf si vous choisissez de les supprimer.';
+
+  @override
+  String get uninstallSelfAndroidBody =>
+      'Android vous demandera de confirmer avant de désinstaller UpgradeAll.';
+
+  @override
+  String get uninstallSelfAndroidDataNote =>
+      'Sur l\'écran suivant, Android vous permet de choisir si les données d\'UpgradeAll doivent être conservées.';
+
+  @override
+  String get clearCache => 'Vider le cache';
+
+  @override
+  String clearCacheSubtitle(String size) {
+    return 'Taille du cache : $size';
+  }
+
+  @override
+  String get clearCacheSubtitleUnknown =>
+      'Libère l\'espace utilisé par les fichiers temporaires';
+
+  @override
+  String clearCacheDone(String size) {
+    return 'Cache vidé. Taille du cache : $size';
+  }
+
+  @override
+  String clearCacheFailed(String error) {
+    return 'Impossible de vider le cache : $error';
+  }
 }

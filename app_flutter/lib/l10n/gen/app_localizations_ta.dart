@@ -4975,4 +4975,42 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get selfInstallManagedExternally =>
       'வெளிப்புற தொகுப்பு மேலாளரால் நிர்வகிக்கப்படுகிறது; சுய நிறுவல் முடக்கப்பட்டுள்ளது';
+
+  @override
+  String get uninstallSelfLinuxBody =>
+      'UpgradeAll மற்றும் அதன் மெனு உள்ளீடும் சின்னமும் அகற்றப்படும். நீங்கள் நீக்கத் தேர்வுசெய்தாலன்றி உங்கள் தரவு வைக்கப்படும்.';
+
+  @override
+  String get uninstallSelfMacBody =>
+      'UpgradeAll குப்பைக்கு நகர்த்தப்படும். நீங்கள் நீக்கத் தேர்வுசெய்தாலன்றி உங்கள் தரவு வைக்கப்படும்.';
+
+  @override
+  String get uninstallSelfAndroidBody =>
+      'UpgradeAll நிறுவல் நீக்கப்படுவதற்கு முன் Android உங்கள் உறுதிப்படுத்தலைக் கேட்கும்.';
+
+  @override
+  String get uninstallSelfAndroidDataNote =>
+      'அடுத்த திரையில், UpgradeAll இன் தரவை வைத்திருக்க வேண்டுமா என்பதை நீங்கள் தேர்வுசெய்யலாம்.';
+
+  @override
+  String get clearCache => 'தற்காலிக சேமிப்பை அழி';
+
+  @override
+  String clearCacheSubtitle(String size) {
+    return 'தற்காலிக சேமிப்பு அளவு: $size';
+  }
+
+  @override
+  String get clearCacheSubtitleUnknown =>
+      'தற்காலிகக் கோப்புகள் பயன்படுத்தும் இடத்தை விடுவிக்கும்';
+
+  @override
+  String clearCacheDone(String size) {
+    return 'தற்காலிக சேமிப்பு அழிக்கப்பட்டது. அளவு: $size';
+  }
+
+  @override
+  String clearCacheFailed(String error) {
+    return 'தற்காலிக சேமிப்பை அழிக்க முடியவில்லை: $error';
+  }
 }

@@ -4988,4 +4988,42 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get selfInstallManagedExternally =>
       'Spravováno externím správcem balíčků; samoinstalace je zakázána';
+
+  @override
+  String get uninstallSelfLinuxBody =>
+      'UpgradeAll a jeho položka v nabídce a ikona budou odstraněny. Vaše data zůstanou zachována, pokud je neodstraníte.';
+
+  @override
+  String get uninstallSelfMacBody =>
+      'UpgradeAll bude přesunut do Koše. Vaše data zůstanou zachována, pokud je neodstraníte.';
+
+  @override
+  String get uninstallSelfAndroidBody =>
+      'Android vás před odinstalací UpgradeAll požádá o potvrzení.';
+
+  @override
+  String get uninstallSelfAndroidDataNote =>
+      'Na další obrazovce můžete zvolit, zda se mají data aplikace UpgradeAll zachovat.';
+
+  @override
+  String get clearCache => 'Vymazat mezipaměť';
+
+  @override
+  String clearCacheSubtitle(String size) {
+    return 'Velikost mezipaměti: $size';
+  }
+
+  @override
+  String get clearCacheSubtitleUnknown =>
+      'Uvolní místo zabrané dočasnými soubory';
+
+  @override
+  String clearCacheDone(String size) {
+    return 'Mezipaměť vymazána. Velikost mezipaměti: $size';
+  }
+
+  @override
+  String clearCacheFailed(String error) {
+    return 'Mezipaměť se nepodařilo vymazat: $error';
+  }
 }

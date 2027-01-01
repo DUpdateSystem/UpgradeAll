@@ -1862,5 +1862,14 @@
   "discoverCategoryWindowsApps": "Windows 应用",
   "discoverCategoryMacosApps": "macOS 应用",
   "platformPackageEscalatedNotice": "已通过系统管理员授权（{method}）完成操作。",
-  "selfInstallManagedExternally": "由外部包管理器管理；已禁用自我安装"
+  "selfInstallManagedExternally": "由外部包管理器管理；已禁用自我安装",
+  "uninstallSelfLinuxBody": "UpgradeAll 及其菜单项和图标将被移除。除非你选择删除，否则你的数据会保留。",
+  "uninstallSelfMacBody": "UpgradeAll 将被移到废纸篓。除非你选择删除，否则你的数据会保留。",
+  "uninstallSelfAndroidBody": "Android 会请你确认后再卸载 UpgradeAll。",
+  "uninstallSelfAndroidDataNote": "在下一个界面中，你可以选择是否保留 UpgradeAll 的数据。",
+  "clearCache": "清除缓存",
+  "clearCacheSubtitle": "缓存大小：{size}",
+  "clearCacheSubtitleUnknown": "释放临时文件占用的空间",
+  "clearCacheDone": "缓存已清除。缓存大小：{size}",
+  "clearCacheFailed": "无法清除缓存：{error}"
 }

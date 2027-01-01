@@ -4922,4 +4922,42 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get selfInstallManagedExternally =>
       'Harici bir paket yöneticisi tarafından yönetiliyor; kendi kendine kurulum devre dışı';
+
+  @override
+  String get uninstallSelfLinuxBody =>
+      'UpgradeAll, menü girişi ve simgesi kaldırılacak. Silmeyi seçmediğiniz sürece verileriniz korunur.';
+
+  @override
+  String get uninstallSelfMacBody =>
+      'UpgradeAll Çöp Sepeti\'ne taşınacak. Silmeyi seçmediğiniz sürece verileriniz korunur.';
+
+  @override
+  String get uninstallSelfAndroidBody =>
+      'UpgradeAll kaldırılmadan önce Android sizden onay isteyecek.';
+
+  @override
+  String get uninstallSelfAndroidDataNote =>
+      'Sonraki ekranda UpgradeAll verilerinin saklanıp saklanmayacağını seçebilirsiniz.';
+
+  @override
+  String get clearCache => 'Önbelleği temizle';
+
+  @override
+  String clearCacheSubtitle(String size) {
+    return 'Önbellek boyutu: $size';
+  }
+
+  @override
+  String get clearCacheSubtitleUnknown =>
+      'Geçici dosyaların kullandığı alanı boşaltır';
+
+  @override
+  String clearCacheDone(String size) {
+    return 'Önbellek temizlendi. Önbellek boyutu: $size';
+  }
+
+  @override
+  String clearCacheFailed(String error) {
+    return 'Önbellek temizlenemedi: $error';
+  }
 }

@@ -1362,5 +1362,14 @@
   "discoverCategoryWindowsApps": "Aplikasi Windows",
   "discoverCategoryMacosApps": "Aplikasi macOS",
   "platformPackageEscalatedNotice": "Selesai dengan otorisasi administrator sistem ({method}).",
-  "selfInstallManagedExternally": "Dikelola oleh pengelola paket eksternal; pemasangan mandiri dinonaktifkan"
+  "selfInstallManagedExternally": "Dikelola oleh pengelola paket eksternal; pemasangan mandiri dinonaktifkan",
+  "uninstallSelfLinuxBody": "UpgradeAll beserta entri menu dan ikonnya akan dihapus. Data Anda tetap disimpan kecuali Anda memilih untuk menghapusnya.",
+  "uninstallSelfMacBody": "UpgradeAll akan dipindahkan ke Tong Sampah. Data Anda tetap disimpan kecuali Anda memilih untuk menghapusnya.",
+  "uninstallSelfAndroidBody": "Android akan meminta konfirmasi sebelum UpgradeAll dicopot.",
+  "uninstallSelfAndroidDataNote": "Di layar berikutnya, Anda dapat memilih apakah data UpgradeAll tetap disimpan.",
+  "clearCache": "Hapus cache",
+  "clearCacheSubtitle": "Ukuran cache: {size}",
+  "clearCacheSubtitleUnknown": "Mengosongkan ruang yang dipakai file sementara",
+  "clearCacheDone": "Cache dihapus. Ukuran cache: {size}",
+  "clearCacheFailed": "Tidak dapat menghapus cache: {error}"
 }

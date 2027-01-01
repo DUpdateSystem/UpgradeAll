@@ -16,8 +16,16 @@ abstract class UninstallBackend {
   /// Whether the confirmation dialog offers "Also delete my data".
   bool get supportsDeleteUserData => true;
 
+  /// Whether the confirmation dialog explains that the Android system
+  /// uninstall dialog asks about keeping data, instead of offering our own
+  /// checkbox.
+  bool get showsSystemDataChoiceNote => false;
+
   /// Removes the app. May exit the process.
   Future<void> uninstall({required bool deleteUserData});
+
+  /// Explanation shown in the confirmation dialog, or null for the default.
+  String? confirmationBody(AppLocalizations l10n) => null;
 }
 
 /// What the user chose in the uninstall confirmation dialog.
@@ -35,18 +43,34 @@ class UninstallChoice {
 Future<UninstallChoice?> showUninstallConfirmDialog(
   BuildContext context, {
   bool offerDeleteUserData = true,
+  bool showSystemDataChoiceNote = false,
+  String? body,
 }) {
   return showDialog<UninstallChoice>(
     context: context,
-    builder: (context) =>
-        UninstallConfirmDialog(offerDeleteUserData: offerDeleteUserData),
+    builder: (context) => UninstallConfirmDialog(
+      offerDeleteUserData: offerDeleteUserData,
+      showSystemDataChoiceNote: showSystemDataChoiceNote,
+      body: body,
+    ),
   );
 }
 
 class UninstallConfirmDialog extends StatefulWidget {
-  const UninstallConfirmDialog({super.key, this.offerDeleteUserData = true});
+  const UninstallConfirmDialog({
+    super.key,
+    this.offerDeleteUserData = true,
+    this.showSystemDataChoiceNote = false,
+    this.body,
+  });
 
   final bool offerDeleteUserData;
+
+  /// Shows the one-line note about the Android system uninstall dialog.
+  final bool showSystemDataChoiceNote;
+
+  /// Platform-specific explanation. Defaults to the Windows text.
+  final String? body;
 
   @override
   State<UninstallConfirmDialog> createState() => _UninstallConfirmDialogState();
@@ -65,8 +89,14 @@ class _UninstallConfirmDialogState extends State<UninstallConfirmDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(l10n.uninstallSelfBody),
-          if (widget.offerDeleteUserData) ...<Widget>[
+          Text(widget.body ?? l10n.uninstallSelfBody),
+          if (widget.showSystemDataChoiceNote) ...<Widget>[
+            const SizedBox(height: 8),
+            Text(
+              l10n.uninstallSelfAndroidDataNote,
+              key: const ValueKey<String>('uninstall-android-data-note'),
+            ),
+          ] else if (widget.offerDeleteUserData) ...<Widget>[
             const SizedBox(height: 8),
             CheckboxListTile(
               key: const ValueKey<String>('uninstall-delete-data'),
@@ -143,7 +173,10 @@ class _UninstallSettingsTileState extends State<UninstallSettingsTile> {
     if (backend == null) return;
     final choice = await showUninstallConfirmDialog(
       context,
-      offerDeleteUserData: backend.supportsDeleteUserData,
+      offerDeleteUserData:
+          backend.supportsDeleteUserData && !backend.showsSystemDataChoiceNote,
+      showSystemDataChoiceNote: backend.showsSystemDataChoiceNote,
+      body: backend.confirmationBody(AppLocalizations.of(context)),
     );
     if (choice == null || !mounted) return;
     final l10n = AppLocalizations.of(context);
