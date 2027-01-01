@@ -1374,5 +1374,8 @@
   "clearCacheSubtitle": "Tamanho do cache: {size}",
   "clearCacheSubtitleUnknown": "Libera espaço usado por arquivos temporários",
   "clearCacheDone": "Cache limpo. Tamanho do cache: {size}",
-  "clearCacheFailed": "Não foi possível limpar o cache: {error}"
+  "clearCacheFailed": "Não foi possível limpar o cache: {error}",
+  "settingsTelemetry": "Diagnóstico e relatórios de falhas",
+  "settingsTelemetryBody": "Enviar dados de uso, dados de desempenho e relatórios de falhas para ajudar a melhorar o UpgradeAll",
+  "settingsTelemetrySaveFailed": "Não foi possível alterar a configuração de diagnóstico e relatórios de falhas"
 }

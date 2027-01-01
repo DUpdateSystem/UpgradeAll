@@ -1374,5 +1374,8 @@
   "clearCacheSubtitle": "ขนาดแคช: {size}",
   "clearCacheSubtitleUnknown": "คืนพื้นที่ที่ไฟล์ชั่วคราวใช้อยู่",
   "clearCacheDone": "ล้างแคชแล้ว ขนาดแคช: {size}",
-  "clearCacheFailed": "ล้างแคชไม่สำเร็จ: {error}"
+  "clearCacheFailed": "ล้างแคชไม่สำเร็จ: {error}",
+  "settingsTelemetry": "ข้อมูลวินิจฉัยและรายงานการขัดข้อง",
+  "settingsTelemetryBody": "ส่งข้อมูลการใช้งาน ข้อมูลประสิทธิภาพ และรายงานการขัดข้องเพื่อช่วยปรับปรุง UpgradeAll",
+  "settingsTelemetrySaveFailed": "ไม่สามารถเปลี่ยนการตั้งค่าข้อมูลวินิจฉัยและรายงานการขัดข้องได้"
 }

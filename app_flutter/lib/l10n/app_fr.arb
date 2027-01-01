@@ -1374,5 +1374,8 @@
   "clearCacheSubtitle": "Taille du cache : {size}",
   "clearCacheSubtitleUnknown": "Libère l'espace utilisé par les fichiers temporaires",
   "clearCacheDone": "Cache vidé. Taille du cache : {size}",
-  "clearCacheFailed": "Impossible de vider le cache : {error}"
+  "clearCacheFailed": "Impossible de vider le cache : {error}",
+  "settingsTelemetry": "Diagnostics et rapports de plantage",
+  "settingsTelemetryBody": "Envoyer des données d’utilisation et de performances ainsi que des rapports de plantage pour améliorer UpgradeAll",
+  "settingsTelemetrySaveFailed": "Impossible de modifier le réglage des diagnostics et des rapports de plantage"
 }

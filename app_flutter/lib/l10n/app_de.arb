@@ -1374,5 +1374,8 @@
   "clearCacheSubtitle": "Cache-Größe: {size}",
   "clearCacheSubtitleUnknown": "Gibt von temporären Dateien belegten Speicher frei",
   "clearCacheDone": "Cache geleert. Cache-Größe: {size}",
-  "clearCacheFailed": "Der Cache konnte nicht geleert werden: {error}"
+  "clearCacheFailed": "Der Cache konnte nicht geleert werden: {error}",
+  "settingsTelemetry": "Diagnose und Absturzberichte",
+  "settingsTelemetryBody": "Nutzungs-, Leistungsdaten und Absturzberichte senden, um UpgradeAll zu verbessern",
+  "settingsTelemetrySaveFailed": "Die Einstellung für Diagnose und Absturzberichte konnte nicht geändert werden"
 }

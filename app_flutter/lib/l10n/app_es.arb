@@ -1374,5 +1374,8 @@
   "clearCacheSubtitle": "Tamaño de la caché: {size}",
   "clearCacheSubtitleUnknown": "Libera el espacio usado por archivos temporales",
   "clearCacheDone": "Caché borrada. Tamaño de la caché: {size}",
-  "clearCacheFailed": "No se pudo borrar la caché: {error}"
+  "clearCacheFailed": "No se pudo borrar la caché: {error}",
+  "settingsTelemetry": "Diagnósticos e informes de fallos",
+  "settingsTelemetryBody": "Envía datos de uso, datos de rendimiento e informes de fallos para ayudar a mejorar UpgradeAll",
+  "settingsTelemetrySaveFailed": "No se pudo cambiar la configuración de diagnósticos e informes de fallos"
 }

@@ -5025,4 +5025,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String clearCacheFailed(String error) {
     return 'No se pudo borrar la caché: $error';
   }
+
+  @override
+  String get settingsTelemetry => 'Diagnósticos e informes de fallos';
+
+  @override
+  String get settingsTelemetryBody =>
+      'Envía datos de uso, datos de rendimiento e informes de fallos para ayudar a mejorar UpgradeAll';
+
+  @override
+  String get settingsTelemetrySaveFailed =>
+      'No se pudo cambiar la configuración de diagnósticos e informes de fallos';
 }

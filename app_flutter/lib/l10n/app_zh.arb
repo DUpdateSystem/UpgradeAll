@@ -1874,5 +1874,8 @@
   "clearCacheSubtitle": "缓存大小：{size}",
   "clearCacheSubtitleUnknown": "释放临时文件占用的空间",
   "clearCacheDone": "缓存已清除。缓存大小：{size}",
-  "clearCacheFailed": "无法清除缓存：{error}"
+  "clearCacheFailed": "无法清除缓存：{error}",
+  "settingsTelemetry": "遥测与崩溃报告",
+  "settingsTelemetryBody": "发送使用情况、性能数据和崩溃报告，帮助改进 UpgradeAll",
+  "settingsTelemetrySaveFailed": "无法更新遥测与崩溃报告设置"
 }

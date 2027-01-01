@@ -5013,4 +5013,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String clearCacheFailed(String error) {
     return 'Impossibile svuotare la cache: $error';
   }
+
+  @override
+  String get settingsTelemetry =>
+      'Diagnostica e segnalazioni di arresti anomali';
+
+  @override
+  String get settingsTelemetryBody =>
+      'Invia dati di utilizzo, dati sulle prestazioni e segnalazioni di arresti anomali per migliorare UpgradeAll';
+
+  @override
+  String get settingsTelemetrySaveFailed =>
+      'Impossibile modificare l’impostazione di diagnostica e segnalazioni di arresti anomali';
 }

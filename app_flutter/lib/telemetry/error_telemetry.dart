@@ -105,6 +105,13 @@ abstract interface class TelemetrySink {
   });
 }
 
+/// Collection control implemented by sinks with a real telemetry backend.
+abstract interface class TelemetryControl {
+  Future<bool> isAvailable();
+  Future<bool> getCollectionEnabled();
+  Future<void> setCollectionEnabled(bool enabled);
+}
+
 /// Sink that discards everything (desktop, web, tests).
 class NoopTelemetrySink implements TelemetrySink {
   const NoopTelemetrySink();
@@ -120,7 +127,7 @@ class NoopTelemetrySink implements TelemetrySink {
 
 /// Android sink backed by the native telemetry channel. The native side is a
 /// no-op in FOSS (-Pfree) builds.
-class MethodChannelTelemetrySink implements TelemetrySink {
+class MethodChannelTelemetrySink implements TelemetrySink, TelemetryControl {
   const MethodChannelTelemetrySink([
     this._channel = const MethodChannel('net.xzos.upgradeall/telemetry'),
   ]);
@@ -147,6 +154,28 @@ class MethodChannelTelemetrySink implements TelemetrySink {
       // Telemetry must never surface errors to the app.
     }
   }
+
+  @override
+  Future<bool> isAvailable() async {
+    try {
+      return await _channel.invokeMethod<bool>('isAvailable') == true;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> getCollectionEnabled() async {
+    final enabled = await _channel.invokeMethod<bool>('getCollectionEnabled');
+    if (enabled == null) {
+      throw StateError('Missing telemetry preference');
+    }
+    return enabled;
+  }
+
+  @override
+  Future<void> setCollectionEnabled(bool enabled) =>
+      _channel.invokeMethod<void>('setCollectionEnabled', enabled);
 }
 
 TelemetrySink defaultTelemetrySink() {
@@ -157,7 +186,7 @@ TelemetrySink defaultTelemetrySink() {
 }
 
 /// Filters, deduplicates and forwards errors to a [TelemetrySink].
-class ErrorTelemetry {
+class ErrorTelemetry extends ChangeNotifier {
   ErrorTelemetry({TelemetrySink? sink, TelemetryRateLimiter? limiter})
     : _sink = sink ?? defaultTelemetrySink(),
       limiter = limiter ?? TelemetryRateLimiter();
@@ -166,6 +195,85 @@ class ErrorTelemetry {
 
   final TelemetrySink _sink;
   final TelemetryRateLimiter limiter;
+
+  bool _enabled = true;
+  bool _available = false;
+  bool _ready = true;
+  bool _restored = false;
+  Future<void>? _restoring;
+  Future<void> _updates = Future<void>.value();
+  int _revision = 0;
+
+  /// The user's choice. Telemetry is enabled by default.
+  bool get enabled => _enabled;
+
+  /// Whether this build has a telemetry backend and its preference is loaded.
+  bool get available => _available && _restored;
+
+  TelemetryControl? get _control {
+    final sink = _sink;
+    return sink is TelemetryControl ? sink as TelemetryControl : null;
+  }
+
+  /// Loads and applies the saved choice. No errors are forwarded while loading
+  /// or when the saved choice cannot be read.
+  Future<void> restore() {
+    if (_restored) return Future<void>.value();
+    final control = _control;
+    if (control == null) {
+      _restored = true;
+      return Future<void>.value();
+    }
+    return _restoring ??= _restore(control);
+  }
+
+  Future<void> _restore(TelemetryControl control) async {
+    _ready = false;
+    try {
+      _available = await control.isAvailable();
+      if (_available) {
+        final saved = await control.getCollectionEnabled();
+        _enabled = saved;
+        await control.setCollectionEnabled(saved);
+      }
+      _restored = true;
+      _ready = true;
+    } catch (_) {
+      _enabled = false;
+      _ready = false;
+    } finally {
+      _restoring = null;
+      notifyListeners();
+    }
+  }
+
+  /// Applies and persists the user's choice. Disabling stops Dart forwarding
+  /// immediately. Returns false if the backend could not apply the change.
+  Future<bool> setEnabled(bool value) {
+    final revision = ++_revision;
+    if (!value) {
+      _enabled = false;
+      notifyListeners();
+    }
+    final result = _updates.then<bool>((_) async {
+      if (revision != _revision) return true;
+      try {
+        await _control?.setCollectionEnabled(value);
+        if (revision == _revision) {
+          _enabled = value;
+          _ready = true;
+        }
+        notifyListeners();
+        return true;
+      } catch (_) {
+        _enabled = false;
+        notifyListeners();
+        return false;
+      }
+    });
+    _updates = result.then<void>((_) {});
+    return result;
+  }
 
   /// Reports [error] unless the classifier skips it or it repeats too soon.
   /// Never throws.
@@ -178,6 +286,7 @@ class ErrorTelemetry {
     String source = 'dart',
     Map<String, String> keys = const <String, String>{},
   }) async {
+    if (!_enabled || !_ready) return;
     try {
       final message = error is String ? error : error.toString();
       final text = detail == null || detail.isEmpty

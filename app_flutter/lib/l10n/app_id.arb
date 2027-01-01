@@ -1374,5 +1374,8 @@
   "clearCacheSubtitle": "Ukuran cache: {size}",
   "clearCacheSubtitleUnknown": "Mengosongkan ruang yang dipakai file sementara",
   "clearCacheDone": "Cache dihapus. Ukuran cache: {size}",
-  "clearCacheFailed": "Tidak dapat menghapus cache: {error}"
+  "clearCacheFailed": "Tidak dapat menghapus cache: {error}",
+  "settingsTelemetry": "Diagnostik & laporan kerusakan",
+  "settingsTelemetryBody": "Kirim data penggunaan, data performa, dan laporan kerusakan untuk membantu meningkatkan UpgradeAll",
+  "settingsTelemetrySaveFailed": "Tidak dapat mengubah pengaturan diagnostik dan laporan kerusakan"
 }
