@@ -563,7 +563,15 @@ A 再退订，关闭运行时并移除 B 的临时配置。A 的本机接口与�
 
 「来源」和「设置」从二级页面进入设备列表。原生端读取本机登记表；旧地址仅作火种，不恢复授权或将设备视作在线。文件、粘贴和 WebDAV 走[同一备份契约][adr7]，按原文预览再提交。恢复 ID、恢复脚本权限和替换本机配置分别确认。仅含 ID 的包不清理配置。
 
-以上只验证本机集成。下一步把 Linux 受控认证传输从测试宿主移到 Getter，继续由调用方注入流，不启用发行版拨号或监听。
+以上只验证本机集成，不启用发行版拨号或监听。
+
+### 4.46 Linux 共用认证传输（受控注入）
+
+短命令和桌面核心都使用 [Getter 的 Linux 认证入口](../../core-getter/src/main/rust/getter/crates/getter-rpc/src/pairing/linux.rs)。调用方交出已连接的流。Getter 从本机配置目录读取密钥，在 15 秒内完成 TLS、UUID 和绑定状态核对。首次配对从 TLS 完成时起限 60 秒，双方在原流各自确认。配对帧只接受单个 JSON 对象，不接受位置数组。入站来源端口不作回拨地址。
+
+[短命令](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/linux.rs)使用受控回环与脚本输入。[桌面用例](../../core-getter/src/main/rust/getter/crates/getter-rpc/tests/linux_pairing.rs)使用真实本机 IPC 和注入的内存流。两次 `core.bridge` 调用分别发起和确认配对。普通请求不能发起配对，重复决定无效。最后一个本机客户断开后，核心按原空闲策略退出，在释放配置锁前回收节点流。
+
+不注入宿主即沿用原路径。发行版 `daemon.cli` 尚不转交交互式核对，Android 也未接入 Linux 密钥。未开启产品节点监听或自动拨号。
 
 ## 5. 实施顺序、验收与回退
 
