@@ -66,7 +66,14 @@ class LegacyPreferencesTest {
         assertEquals(mapOf("locale" to "en"), changes(name, old + ("language_locale_code" to "en-US")))
         assertTrue(changes(name, old, mapOf("locale" to "system")).isEmpty())
         assertTrue(changes(name, old + ("locale_custom" to false)).isEmpty())
-        assertTrue(changes(name, old + ("language_locale_code" to "fr")).isEmpty())
+        assertEquals(mapOf("locale" to "fr"), changes(name, old + ("language_locale_code" to "fr")))
+        assertEquals(mapOf("locale" to "de"), changes(name, old + ("language_locale_code" to "de-DE")))
+        assertEquals(mapOf("locale" to "zh_Hant"), changes(name, old + ("language_locale_code" to "zh-TW")))
+        assertEquals(mapOf("locale" to "zh"), changes(name, old + ("language_locale_code" to "zh-Hans-TW")))
+        assertEquals(mapOf("locale" to "pt_BR"), changes(name, old + ("language_locale_code" to "pt-BR")))
+        assertEquals(mapOf("locale" to "pt"), changes(name, old + ("language_locale_code" to "pt-PT")))
+        assertEquals(mapOf("locale" to "id"), changes(name, old + ("language_locale_code" to "in")))
+        assertTrue(changes(name, old + ("language_locale_code" to "xx")).isEmpty())
     }
 
     @Test

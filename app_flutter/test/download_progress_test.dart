@@ -196,9 +196,9 @@ void main() {
       final l10n = await _loadL10n(const Locale('en'));
       expect(
         runtimeTaskSubtitle(_makeTask(status: 'queued', phase: 'queued'), l10n),
-        'queued • queued',
+        'Queued',
       );
-      expect(runtimeTaskSubtitle(_makeTask(), l10n), 'running • download');
+      expect(runtimeTaskSubtitle(_makeTask(), l10n), 'Downloading');
       expect(
         runtimeTaskSubtitle(
           _makeTask(
@@ -211,7 +211,7 @@ void main() {
           l10n,
           bytesPerSecond: 1500000,
         ),
-        'running • download • 2.0 MB / 10 MB • 1.5 MB/s',
+        'Downloading • 2.0 MB / 10 MB • 1.5 MB/s',
       );
       expect(
         runtimeTaskSubtitle(
@@ -225,7 +225,7 @@ void main() {
           l10n,
           bytesPerSecond: 999999,
         ),
-        'running • download • 64%',
+        'Downloading • 64%',
       );
     });
   });
@@ -479,16 +479,10 @@ void main() {
 
         await tester.pumpWidget(UpgradeAllApp(getter: adapter));
         await tester.pump();
-        await tester.tap(
-          find.descendant(
-            of: find.byKey(AppKeys.shellNavigation),
-            matching: find.byKey(AppKeys.openDownloads),
-          ),
-        );
         await tester.pump(const Duration(milliseconds: 200));
 
         expect(find.text('Preparing…'), findsOneWidget);
-        expect(find.byType(ExpressiveCircularProgress), findsOneWidget);
+        expect(find.byType(ExpressiveCircularProgress), findsAtLeastNWidgets(1));
         expect(find.byType(ExpressiveLinearProgress), findsOneWidget);
         expect(tester.takeException(), isNull);
 
@@ -539,12 +533,6 @@ void main() {
 
       await tester.pumpWidget(UpgradeAllApp(getter: adapter));
       await tester.pump();
-      await tester.tap(
-        find.descendant(
-          of: find.byKey(AppKeys.shellNavigation),
-          matching: find.byKey(AppKeys.openDownloads),
-        ),
-      );
       await tester.pump(const Duration(milliseconds: 200));
 
       expect(find.text('68%'), findsOneWidget);

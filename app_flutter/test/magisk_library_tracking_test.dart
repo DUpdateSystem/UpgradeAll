@@ -160,12 +160,6 @@ Future<void> _openMagiskFilter(WidgetTester tester, _Host host) async {
     UpgradeAllApp(getter: _AppsGetter(), hostBridge: host),
   );
   await tester.pumpAndSettle();
-  await tester.tap(
-    find.descendant(
-      of: find.byKey(AppKeys.shellNavigation),
-      matching: find.byKey(AppKeys.openApps),
-    ),
-  );
   await tester.pumpAndSettle();
   final chip = find.byKey(AppKeys.libraryFilter('magisk'));
   await tester.drag(
@@ -553,7 +547,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byKey(AppKeys.trackingOptions), findsOneWidget);
-      expect(find.textContaining('does not lock'), findsOneWidget);
+      expect(find.textContaining('This does not stop updates'), findsOneWidget);
 
       await tester.enterText(find.byKey(AppKeys.trackingPinField), '1.2.0');
       await tester.tap(find.byKey(AppKeys.trackingPinSave));

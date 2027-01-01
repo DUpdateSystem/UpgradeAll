@@ -2,22 +2,22 @@
   "@@locale": "zh",
   "appTitle": "UpgradeAll",
   "navUpdates": "更新",
-  "navLibrary": "软件库",
+  "navLibrary": "应用库",
   "navTasks": "任务",
   "navSources": "源",
   "settings": "设置",
-  "addPackage": "添加软件包",
-  "updatesAvailable": "{count, plural, =0{所有软件包均已是最新} other{{count} 个更新可用}}",
+  "addPackage": "添加应用",
+  "updatesAvailable": "{count, plural, =0{所有应用均已是最新} other{{count} 个更新可用}}",
   "updateAll": "全部更新",
   "updateSelected": "更新（{count}）",
-  "selectPackages": "选择软件包",
+  "selectPackages": "选择应用",
   "selectAll": "全选",
   "cancelSelection": "取消选择",
-  "selectedCount": "{count, plural, =0{选择软件包} other{已选 {count} 项}}",
+  "selectedCount": "{count, plural, =0{选择应用} other{已选 {count} 项}}",
   "needsPermissions": "需要权限",
   "needsPermissionsBody": "“全部更新”会跳过这些项；勾选后可手动更新。",
   "permissionNew": "新增权限：{names}",
-  "freeNetworkPermission": "联网权限（allow_free_network）",
+  "freeNetworkPermission": "允许应用脚本联网",
   "autoSelected": "由“全部更新”自动勾选",
   "checking": "正在检查…",
   "queued": "排队中",
@@ -34,15 +34,18 @@
   "sectionPinned": "已固定版本",
   "sectionAttention": "需要处理",
   "sectionUpToDate": "已是最新",
+  "summaryNotInstalled": "{count} 个软件包未安装",
+  "updateStatusUnknown": "状态未知",
+  "summaryUnknown": "{count} 个软件包状态未知",
   "showUpToDate": "{count, plural, other{显示 {count} 个已是最新的软件包}}",
-  "getterUnavailable": "无法读取 getter 快照",
+  "getterUnavailable": "无法加载应用列表",
   "startupDiagnostics": "启动诊断",
   "setUpInstalledApps": "设置已安装的应用",
   "setUpInstalledAppsBody": "选择要让 UpgradeAll 追踪的已安装应用",
   "importLegacy": "从旧版 UpgradeAll 导入",
   "importLegacyBody": "恢复旧版追踪的应用并查看迁移报告",
   "legacyRecoveryNote": "旧版数据库和偏好设置仍保留在此设备上。请重新确认来源授权、重新登录并再次输入 WebDAV 密码。自动安装和自定义下载设置未迁移。",
-  "searchPackages": "搜索软件包",
+  "searchPackages": "搜索应用",
   "filterAll": "全部",
   "filterUpdates": "有更新",
   "filterPinned": "已固定",
@@ -52,44 +55,39 @@
   "platformOther": "其他",
   "localDevice": "本机",
   "remoteDeviceOffline": "离线",
-  "libraryEmpty": "没有匹配的软件包",
-  "libraryEmptyBody": "换个筛选条件，或添加一个软件包。",
+  "libraryEmpty": "没有匹配的应用",
+  "libraryEmptyBody": "前往发现应用，从应用商店或代码托管仓库添加要跟踪的应用。",
   "installedVersionLine": "已安装 {installed} • 可更新到 {latest}",
   "upToDateLine": "已安装 {installed} • 已是最新",
-  "noCandidatesLine": "已安装 {installed} • 无候选版本",
+  "noCandidatesLine": "已安装 {installed} • 暂未检测到更新",
   "notInstalledLine": "未安装",
   "versionUnknown": "未知",
   "statusAvailable": "有更新",
   "statusUpToDate": "已是最新",
-  "statusNoCandidates": "无候选版本",
+  "statusNoCandidates": "暂未检测到更新",
   "statusNotInstalled": "未安装",
   "pinnedTo": "已固定到 {version}",
   "installedLabel": "已安装",
   "latestLabel": "最新",
-  "repositoryLabel": "仓库",
-  "packageIdLabel": "包 ID",
+  "packageIdLabel": "应用包名",
   "detailChangelog": "更新内容",
   "detailVersions": "版本",
   "detailSources": "来源",
-  "detailDiagnostics": "诊断",
+  "detailDiagnostics": "需要留意的问题",
   "detailSecurity": "安全公告",
   "noAdvisories": "已安装版本暂无已知安全公告",
   "networkAccessRequired": "需要网络访问权限",
-  "networkAccessRequiredBody": "该软件包的提供者请求不受限制的网络访问（free_network）。",
   "update": "更新",
   "checkUpdate": "检查更新",
   "pinVersion": "固定版本",
   "unpinVersion": "取消固定",
   "pinDialogTitle": "固定到某个版本",
-  "pinDialogBody": "Getter 不会提供高于固定版本的更新。",
-  "noUpdateTask": "没有可执行的更新任务：{status}",
-  "submittedTask": "已加入任务 {taskId}",
-  "apiMissing": "getter 暂未提供",
-  "apiMissingBody": "需要 getter API：{api}",
-  "selectPackage": "选择一个软件包查看详情",
+  "pinDialogBody": "固定后，UpgradeAll 不会再提示比该版本更新的版本。",
+  "noUpdateTask": "目前不需要更新。",
+  "selectPackage": "选择一个应用查看详情",
   "tasksEmpty": "暂无任务",
   "tasksEmptyBody": "从“更新”发起的下载与安装会显示在这里。",
-  "tasksUnavailable": "任务运行时不可用",
+  "tasksUnavailable": "暂时无法查看任务",
   "tasksActive": "进行中",
   "tasksFinished": "已结束",
   "cancel": "取消",
@@ -97,17 +95,17 @@
   "resume": "继续",
   "retry": "重试",
   "clearFinished": "清除已结束",
-  "sourcesRepositories": "仓库与覆盖层",
-  "sourcesRepositoriesBody": "包 ID 相同时，优先级更高的仓库覆盖低优先级的仓库。",
+  "sourcesRepositories": "应用来源",
+  "sourcesRepositoriesBody": "同一个应用出现在多个来源时，排在前面的来源优先。",
   "priority": "优先级 {value}",
-  "sourcesProviders": "提供者",
-  "sourcesProvidersBody": "负责检查各类来源的 Lua 提供者。",
-  "sourcesGenerate": "自动生成软件包",
-  "sourcesGenerateBody": "扫描已安装应用、F-Droid 或 GitHub 来生成软件包条目",
-  "repositoryLocal": "你的本地覆盖",
-  "repositoryOfficial": "官方软件包目录",
+  "sourcesProviders": "来源类型",
+  "sourcesProvidersBody": "UpgradeAll 可以用来检查更新的网站和服务类型。",
+  "sourcesGenerate": "自动生成应用",
+  "sourcesGenerateBody": "扫描已安装应用、F-Droid 或 GitHub，自动添加应用",
+  "repositoryLocal": "本机添加",
+  "repositoryOfficial": "官方应用目录",
   "repositoryAutogen": "根据设备自动生成",
-  "repositoryOther": "仓库",
+  "repositoryOther": "其他来源",
   "loading": "加载中…",
   "errorTitle": "出了点问题",
   "settingsAppearance": "外观",
@@ -120,8 +118,8 @@
   "language": "语言",
   "languageSystem": "跟随系统",
   "settingsUpdates": "更新",
-  "backgroundChecks": "后台检查",
-  "backgroundChecksBody": "每 6 小时，仅在不计流量的网络下",
+  "backgroundChecks": "后台检查更新",
+  "backgroundChecksBody": "定期检查已追踪的应用是否有更新。",
   "notifyUpdates": "更新通知",
   "settingsData": "数据与迁移",
   "nodeIdTitle": "本机节点 ID",
@@ -144,12 +142,12 @@
   "logs": "日志",
   "logsEmpty": "暂无日志",
   "settingsAbout": "关于",
-  "aboutBody": "由 getter 驱动的包管理式更新器",
+  "aboutBody": "帮你的应用保持最新，就像应用商店一样。",
   "previewBadge": "预览",
-  "addPackageInputLabel": "链接或包 ID",
+  "addPackageInputLabel": "链接或应用包名",
   "addPackageInputHint": "https://github.com/owner/repo · android/app/org.fdroid.fdroid",
-  "addPackageDetected": "识别到的提供者：{provider}",
-  "addPackageUnknown": "暂时没有提供者能识别它",
+  "addPackageDetected": "识别到的来源：{provider}",
+  "addPackageUnknown": "没有来源能识别它",
   "addPackageContinue": "继续",
   "addPackageOtherWays": "其他添加方式",
   "addScanInstalled": "扫描已安装应用",
@@ -209,18 +207,25 @@
   "devicePaired": "已配对 · 连接状态未知",
   "removeDeviceAddress": "移除地址，保留配对",
   "devicePairError": "配对暂不可用，未保存设备。如需保留地址，请选择「仅保存地址」。",
-  "deviceUnreachable": "无法连接设备，未保存。如需保留地址，请选择「仅保存地址」。",
+  "peerUnreachable": "无法连接设备，未保存。如需保留地址，请选择「仅保存地址」。",
   "deviceIdentityMismatch": "设备身份不匹配。请检查设备及其密钥。",
   "deviceBindingMismatch": "只有一台设备保留了配对记录。请在两台设备上重新核对。",
   "deviceUnconfirmed": "配对尚未确认，请核对两台设备的状态后再试。",
   "deviceInvalid": "请检查设备名称和地址（主机:端口）。",
   "deviceLoadError": "无法加载设备列表。",
   "deviceSaveError": "无法保存设备更改。",
-  "localEndpoint": "本机（进程内）",
+  "deviceRpcUrl": "设备地址",
+  "localEndpoint": "在本机上",
   "removeDevice": "移除设备",
   "add": "添加",
   "deviceCount": "{count} 台设备",
-  "@deviceCount": {"placeholders": {"count": {"type": "int"}}},
+  "@deviceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "grantAll": "全部授予",
   "grantAllPending": "授予全部待处理权限",
   "authorizeAndUpdate": "授权并更新",
@@ -234,87 +239,156 @@
   "sourceRequestedPermissions": "请求的权限",
   "sourceKindBuiltin": "内置",
   "sourceKindExtra": "第三方",
-  "settingsConfiguration": "配置与钩子",
-  "configurationTitle": "配置",
-  "configurationBody": "基于 schema 的 make.conf、纯文本状态列表与钩子管理。",
-  "configRpcUnavailableTitle": "Getter RPC 不可用",
-  "configRpcUnavailableBody": "请连接实时 getter 后端以编辑配置、管理钩子或同步仓库。",
+  "settingsConfiguration": "高级设置与脚本",
+  "configurationTitle": "高级设置",
+  "configurationBody": "更新通道、下载设置、应用列表和自定义脚本。",
+  "configRpcUnavailableTitle": "暂时无法打开设置",
+  "configRpcUnavailableBody": "请连接到正在运行的 UpgradeAll 服务，才能修改设置、管理脚本或同步来源。",
   "configModeSimple": "简单",
   "configModeAdvanced": "高级",
   "configReadonly": "只读",
-  "configAdvancedCardTitle": "高级模式",
-  "configAdvancedCardBody": "{path} 不再符合简单模板，已隐藏简单控件以保留原有 Lua 内容。",
-  "@configAdvancedCardBody": {"placeholders": {"path": {"type": "String"}}},
+  "configAdvancedCardTitle": "高级编辑",
+  "configAdvancedCardBody": "{path} 已被手动修改过，因此隐藏了简单控件，以免覆盖你的修改。",
+  "@configAdvancedCardBody": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "configOpenRawFile": "在编辑器中打开",
   "configOpenFile": "打开文件",
-  "configConflictBanner": "文件已在磁盘上发生变化（base_hash 不匹配），请先重新加载再保存。",
+  "configConflictBanner": "这个文件已在别处被修改，请先重新加载再保存。",
   "configReload": "重新加载",
   "configSave": "保存",
   "configSaved": "已保存 {path}",
-  "@configSaved": {"placeholders": {"path": {"type": "String"}}},
-  "configRawEditorSlice2bNote": "纯文本编辑器（带 base_hash 冲突检测）；语法高亮与诊断将在下一版编辑器升级中提供。",
-  "configValidationErrors": "校验诊断",
-  "configMakeConfSection": "make.conf.lua",
-  "configFilesSection": "配置文件与文本状态",
-  "configAcceptKeywords": "通道（ACCEPT_KEYWORDS）",
-  "configFeatures": "特性（FEATURES）",
-  "configFeatureLocked": "由 getter 强制开启",
-  "configMakeOpts": "并发数（MAKEOPTS）",
+  "@configSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "configRawEditorSlice2bNote": "纯文本编辑器；如果文件在别处被修改，会提醒你。",
+  "configValidationErrors": "发现的问题",
+  "configMakeConfSection": "通用更新设置",
+  "configFilesSection": "设置文件",
+  "configAcceptKeywords": "更新通道",
+  "configFeatures": "附加选项",
+  "configFeatureLocked": "始终开启",
+  "configMakeOpts": "并行处理数量",
   "configMakeOptsOutOfRange": "当前值 {raw} 超过滑块上限 {max}，在您主动调整前将原样保留。",
-  "@configMakeOptsOutOfRange": {"placeholders": {"raw": {"type": "String"}, "max": {"type": "int"}}},
+  "@configMakeOptsOutOfRange": {
+    "placeholders": {
+      "raw": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "configMakeOptsCurrent": "当前值：{raw}",
-  "@configMakeOptsCurrent": {"placeholders": {"raw": {"type": "String"}}},
-  "configMirrors": "镜像（GENTOO_MIRRORS）",
-  "configAddMirror": "添加镜像 URL",
+  "@configMakeOptsCurrent": {
+    "placeholders": {
+      "raw": {
+        "type": "String"
+      }
+    }
+  },
+  "configMirrors": "下载镜像",
+  "configAddMirror": "添加镜像地址",
   "configProxySection": "代理",
-  "configHttpProxy": "http_proxy",
-  "configHttpsProxy": "https_proxy",
+  "configHttpProxy": "HTTP 代理",
+  "configHttpsProxy": "HTTPS 代理",
   "configSaveProxy": "保存代理",
-  "configHooksTitle": "钩子",
-  "configHooksBody": "钩子文件始终在编辑器中打开，可分别开关整个文件或单个函数。",
-  "configHooksExposedPhases": "已开放阶段",
-  "configHooksEmpty": "未找到钩子文件。",
+  "configHooksTitle": "自定义脚本",
+  "configHooksBody": "在特定时刻自动运行的脚本，例如同步来源后或安装应用后。可以开关整个脚本文件或其中的单个步骤。",
+  "configHooksExposedPhases": "脚本可以运行的时机",
+  "configHooksEmpty": "还没有自定义脚本。",
   "configHooksFileEnabled": "文件已启用",
-  "configHooksFileHidden": "已禁用（点前缀）",
-  "configHooksMayAbort": "可中止",
-  "configEntriesEmpty": "暂无条目。",
-  "configAddAtom": "添加 atom",
+  "configHooksFileHidden": "已关闭",
+  "configHooksMayAbort": "可以中止操作",
+  "configEntriesEmpty": "这里还没有内容。",
+  "configAddAtom": "添加应用",
   "configAddSet": "添加集合",
   "configSetName": "集合名称",
-  "configAtomLabel": "Atom（如 app/example）",
+  "configAtomLabel": "应用包名（如 android/app/org.example）",
   "configTags": "标签",
   "configAddTag": "添加标签",
   "configTagFavorite": "收藏",
   "configNotes": "备注",
   "configEditNote": "编辑备注",
-  "configNoteHint": "留空可清除 # note: 备注行",
+  "configNoteHint": "留空可删除备注",
   "configEntryVersion": "版本：{version}",
-  "@configEntryVersion": {"placeholders": {"version": {"type": "String"}}},
+  "@configEntryVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "configEntryPinned": "固定版本：{version}",
-  "@configEntryPinned": {"placeholders": {"version": {"type": "String"}}},
-  "configMaskNotice": "屏蔽规则（package.mask）与固定版本（pin_version）相互独立。",
-  "configWorld": "World",
-  "configWorldSets": "World 集合",
-  "configWorldSetsHint": "在 world_sets 中以 @集合 名记录。",
-  "configRepoSync": "同步仓库",
-  "configRepoSyncRunning": "正在同步仓库…",
+  "@configEntryPinned": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "configMaskNotice": "被忽略的应用在检查更新时会被跳过。这与固定版本是两回事。",
+  "configWorld": "已追踪的应用",
+  "configWorldSets": "应用分组",
+  "configWorldSetsHint": "给已追踪的应用分组，方便一起管理。",
+  "configRepoSync": "同步来源",
+  "configRepoSyncRunning": "正在同步来源…",
   "configRepoSyncDone": "成功 {synced} · 跳过 {skipped} · 失败 {failed}",
-  "@configRepoSyncDone": {"placeholders": {"synced": {"type": "int"}, "skipped": {"type": "int"}, "failed": {"type": "int"}}},
-  "configRepoSyncPartialFailure": "部分仓库同步失败",
+  "@configRepoSyncDone": {
+    "placeholders": {
+      "synced": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "configRepoSyncPartialFailure": "部分来源同步失败",
   "configRepoSyncSynced": "成功",
   "configRepoSyncSkipped": "跳过",
   "configRepoSyncFailed": "失败",
   "configRepoSyncChanged": "有更新",
-  "configRepoSyncEmpty": "未处理任何仓库。",
+  "configRepoSyncEmpty": "未处理任何来源。",
   "configLoadFailed": "加载失败：{error}",
-  "@configLoadFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@configLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "configClose": "关闭",
   "configCancel": "取消",
   "configDelete": "删除",
   "configLine": "第 {line} 行",
-  "@configLine": {"placeholders": {"line": {"type": "int"}}},
+  "@configLine": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
   "configSavedFormatted": "已保存并格式化 {path}",
-  "@configSavedFormatted": {"placeholders": {"path": {"type": "String"}}},
+  "@configSavedFormatted": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "configEditorUndo": "撤销",
   "configEditorRedo": "重做",
   "configEditorWrap": "换行",
@@ -322,63 +396,126 @@
   "configEditorDocs": "文档",
   "configEditorCheck": "检查",
   "configEditorFormatOnSave": "格式化 (U8)",
-  "configEditorFormatOnSaveNote": "保存时由 getter 自动执行规范 U8 Lua 格式化（2 空格缩进、100 列、双引号、强制调用括号、LF 换行）。",
+  "configEditorFormatOnSaveNote": "保存时会自动整理文件格式（统一缩进、引号和换行）。",
   "configEditorNoDiagnostics": "无问题",
   "configEditorErrorCount": "{count} 个错误",
-  "@configEditorErrorCount": {"placeholders": {"count": {"type": "int"}}},
+  "@configEditorErrorCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "configEditorWarningCount": "{count} 个警告",
-  "@configEditorWarningCount": {"placeholders": {"count": {"type": "int"}}},
+  "@configEditorWarningCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "configEditorCursorPos": "第 {line} 行，第 {column} 列",
-  "@configEditorCursorPos": {"placeholders": {"line": {"type": "int"}, "column": {"type": "int"}}},
+  "@configEditorCursorPos": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      }
+    }
+  },
   "configEditorNoCompletions": "当前位置无补全建议。",
-  "configEditorNoHover": "当前光标处无文档说明。",
+  "configEditorNoHover": "这里没有说明。",
   "configEditorHoverType": "类型",
   "configEditorHoverDefault": "默认值",
   "configEditorHoverInvariants": "规则",
-  "configEditorSyntaxLua": "Lua",
-  "configEditorSyntaxIni": "INI",
-  "configEditorSyntaxDiff": "Diff",
-  "configEditorSyntaxPortage": "Portage",
+  "configEditorSyntaxLua": "脚本",
+  "configEditorSyntaxIni": "设置文件",
+  "configEditorSyntaxDiff": "修改对比",
+  "configEditorSyntaxPortage": "应用列表",
   "configEditorSyntaxPlain": "纯文本",
   "pending": "等待中…",
   "preparing": "准备中…",
   "verifying": "校验中…",
   "paused": "已暂停",
   "etaRemaining": "剩余 {eta}",
-  "@etaRemaining": {"placeholders": {"eta": {"type": "String"}}},
+  "@etaRemaining": {
+    "placeholders": {
+      "eta": {
+        "type": "String"
+      }
+    }
+  },
   "speedStalled": "等待数据…",
-  "setupSectionTitle": "来源配置",
-  "setupSectionBody": "所有内置与第三方 Lua 来源均使用同一套匿名优先配置流程，凭据仅保存在宿主安全存储中。",
+  "setupSectionTitle": "来源设置",
+  "setupSectionBody": "设置内置和第三方来源。登录是可选的，保存的密码只存放在本机的安全存储中。",
   "setupPrivacyNone": "免账号",
   "setupPrivacyAnonymous": "匿名",
   "setupPrivacyAccount": "登录",
   "setupStateReady": "已就绪",
-  "setupStateUnconfigured": "待配置",
+  "setupStateUnconfigured": "待设置",
   "setupStateNeedsReauth": "需重新登录",
   "setupStateRateLimited": "已限流",
   "setupStateNeedsRoot": "需要 Root",
   "setupStateUnavailable": "不可用",
   "setupStateError": "错误",
   "setupRetryAfter": "{seconds} 秒后重试",
-  "@setupRetryAfter": {"placeholders": {"seconds": {"type": "int"}}},
+  "@setupRetryAfter": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "setupRecommended": "推荐",
-  "setupQuickStart": "一键启用",
-  "setupConfigure": "配置",
-  "setupSwitchMode": "切换模式",
+  "setupQuickStart": "免登录直接启用",
+  "setupConfigure": "设置",
+  "setupSwitchMode": "更换登录方式",
   "setupReset": "重置",
   "setupResetConfirmTitle": "重置 {provider}？",
-  "@setupResetConfirmTitle": {"placeholders": {"provider": {"type": "String"}}},
-  "setupResetConfirmBody": "将清除已保存的凭据并重置该来源的配置状态。",
+  "@setupResetConfirmTitle": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "setupResetConfirmBody": "将清除已保存的登录信息，并把这个来源恢复为未设置状态。",
   "setupResetDone": "已重置 {provider}",
-  "@setupResetDone": {"placeholders": {"provider": {"type": "String"}}},
+  "@setupResetDone": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
   "setupQuickStartDone": "{provider} 已就绪",
-  "@setupQuickStartDone": {"placeholders": {"provider": {"type": "String"}}},
-  "setupThirdPartyBadge": "Lua 模块",
-  "setupEmpty": "getter 未返回任何可配置来源。",
-  "setupLoadFailed": "加载来源配置失败：{error}",
-  "@setupLoadFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@setupQuickStartDone": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "setupThirdPartyBadge": "第三方",
+  "setupEmpty": "目前没有可以设置的来源。",
+  "setupLoadFailed": "加载来源设置失败：{error}",
+  "@setupLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "setupStepRunning": "正在执行 {action}…",
-  "@setupStepRunning": {"placeholders": {"action": {"type": "String"}}},
+  "@setupStepRunning": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
   "setupStepRun": "执行",
   "setupFieldRequired": "此项为必填。",
   "setupFieldInvalidPattern": "输入格式不符合要求。",
@@ -391,48 +528,99 @@
   "setupWebLoginUnavailable": "当前宿主不支持内嵌 WebView 登录，请复制链接在外部完成后继续。",
   "setupDeviceCodeLabel": "验证码",
   "setupDeviceExpiresIn": "{seconds} 秒后过期",
-  "@setupDeviceExpiresIn": {"placeholders": {"seconds": {"type": "int"}}},
+  "@setupDeviceExpiresIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "setupDevicePollInterval": "每 {seconds} 秒检查",
-  "@setupDevicePollInterval": {"placeholders": {"seconds": {"type": "int"}}},
+  "@setupDevicePollInterval": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "setupHostCapabilityOptional": "可选",
-  "setupHostCapabilityCheck": "检测宿主能力",
-  "setupHostCapabilityGranted": "当前宿主已支持",
-  "setupHostCapabilityMissing": "当前宿主未提供",
+  "setupHostCapabilityCheck": "检查本机",
+  "setupHostCapabilityGranted": "本机可用",
+  "setupHostCapabilityMissing": "本机不可用",
   "setupChoiceRequired": "请先选择一项再继续。",
   "setupRetry": "重试",
   "setupUseFallback": "切换至 {mode}",
-  "@setupUseFallback": {"placeholders": {"mode": {"type": "String"}}},
+  "@setupUseFallback": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
   "setupDone": "完成",
   "setupClose": "关闭",
   "setupPreferences": "偏好设置",
   "setupCapabilities": "可用能力",
-  "setupActiveMode": "当前模式",
+  "setupActiveMode": "当前登录方式",
   "setupErrorCode": "错误码：{code}",
-  "@setupErrorCode": {"placeholders": {"code": {"type": "String"}}},
-  "setupStoredSecretsNotice": "凭据直达宿主安全存储，不会暴露给 Lua 或明文配置。",
+  "@setupErrorCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "setupStoredSecretsNotice": "密码和登录密钥会直接存入本机的安全存储，不会写进明文设置文件。",
   "setupRefresh": "刷新",
-  "logsEmptyBody": "检查更新、下载和同步后，getter 的运行日志会显示在这里。",
-  "logsUnavailable": "运行日志需要支持 runtime.logs 的 getter 连接。",
+  "logsEmptyBody": "检查更新、下载和同步的活动记录会显示在这里。",
+  "logsUnavailable": "当前连接无法查看活动日志。",
   "logsRefresh": "重新加载日志",
   "logsTail": "加载新日志",
   "logsCopy": "复制日志",
   "logsClear": "清空日志",
   "logsClearConfirmTitle": "清空运行日志？",
-  "logsClearConfirmBody": "这会删除 getter 内存日志缓冲区中的所有条目。",
+  "logsClearConfirmBody": "这会删除内存中保存的所有日志。",
   "logsCancel": "取消",
   "logsCleared": "已清空 {count} 条日志",
-  "@logsCleared": {"placeholders": {"count": {"type": "int"}}},
+  "@logsCleared": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "logsCopied": "已复制 {count} 条日志",
-  "@logsCopied": {"placeholders": {"count": {"type": "int"}}},
+  "@logsCopied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "logsLevelAll": "全部",
-  "logsLevelInfo": "Info+",
-  "logsLevelWarn": "Warn+",
-  "logsLevelError": "Error",
+  "logsLevelInfo": "信息及以上",
+  "logsLevelWarn": "警告和错误",
+  "logsLevelError": "仅错误",
   "logsSearchHint": "按目标、消息或字段筛选",
   "logsStats": "已缓冲 {buffered} / {capacity} 条",
-  "@logsStats": {"placeholders": {"buffered": {"type": "int"}, "capacity": {"type": "int"}}},
+  "@logsStats": {
+    "placeholders": {
+      "buffered": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
   "logsDropped": "上次拉取后丢失 {count} 条",
-  "@logsDropped": {"placeholders": {"count": {"type": "int"}}},
+  "@logsDropped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "logsLoadFailed": "无法加载日志",
   "logsRetry": "重试",
   "logsNoMatch": "没有符合当前筛选条件的日志",
@@ -450,78 +638,1317 @@
   "magiskDisabled": "已禁用",
   "magiskPendingReboot": "等待重启",
   "magiskRemoveMarked": "已标记移除",
-  "magiskNotTracked": "getter 未跟踪",
-  "trackingOptionsTitle": "跟踪选项",
-  "trackingUnavailable": "跟踪选项需要 getter 的配置 RPC，当前 getter 连接不提供。",
-  "trackingLoadFailed": "无法加载跟踪选项",
-  "trackingNotTracked": "此包不在 world 或已选 set 中，因此没有跟踪选项。",
+  "magiskNotTracked": "未追踪",
+  "trackingOptionsTitle": "更新偏好",
+  "trackingUnavailable": "当前连接无法修改更新偏好。",
+  "trackingLoadFailed": "无法加载更新偏好",
+  "trackingNotTracked": "这个应用没有被追踪，因此没有更新偏好。",
   "trackingSaveFailed": "保存失败：{error}",
-  "@trackingSaveFailed": {"placeholders": {"error": {"type": "String"}}},
-  "trackingPinTitle": "固定本地基线版本",
-  "trackingPinBody": "在跟踪条目上写入 # pin-version。它会覆盖用作比较基线的本地版本，但不会把更新锁定在该版本。",
-  "trackingPinLabel": "基线版本",
-  "trackingPinSet": "设置基线",
-  "trackingPinClear": "清除基线",
+  "@trackingSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingPinTitle": "手动指定当前版本",
+  "trackingPinBody": "如果 UpgradeAll 无法正确识别这个应用已安装的版本，可以在这里填写你当前安装的版本号，之后会以它为基准查找更新。这不会阻止更新。",
+  "trackingPinLabel": "当前版本号",
+  "trackingPinSet": "保存版本号",
+  "trackingPinClear": "改用自动识别的版本",
   "trackingPinInvalid": "请输入不含空格的版本。",
-  "trackingEntryMissing": "无法在 world 或 sets 中找到该跟踪条目。",
-  "trackingBetaTitle": "接受 beta 版本 (~beta)",
-  "trackingBetaBody": "为此包在 package.accept_keywords 中加入 ~beta。",
-  "trackingPrereleaseTitle": "接受预发布版本 (~prerelease)",
-  "trackingPrereleaseBody": "为此包在 package.accept_keywords 中加入 ~prerelease。beta 与预发布是两个独立关键字。",
-  "trackingMaskTitle": "忽略更新 (package.mask)",
-  "trackingMaskBody": "在 package.mask 中屏蔽此包，从而忽略它的版本。这与固定基线不同。",
-  "trackingMaskInherited": "此包被并非针对它的 package.mask 条目的规则屏蔽，请在编辑器中修改 package.mask。",
+  "trackingEntryMissing": "找不到这个应用的追踪记录。",
+  "trackingBetaTitle": "包含测试版",
+  "trackingBetaBody": "检查更新时，也把这个应用的测试版算作可更新版本。",
+  "trackingPrereleaseTitle": "包含预览版",
+  "trackingPrereleaseBody": "检查更新时，也把这个应用的预览版（抢先发布版）算作可更新版本。测试版和预览版需要分别选择。",
+  "trackingMaskTitle": "忽略这个应用的更新",
+  "trackingMaskBody": "不再提示这个应用的更新，随时可以重新打开。",
+  "trackingMaskInherited": "有一条通用规则忽略了这个应用的更新，请在文本编辑器中修改。",
   "trackingTagsLabel": "标签",
-  "trackingTagsHelp": "world 条目上的标签，用逗号分隔 (# tags:)。",
+  "trackingTagsHelp": "多个标签之间用逗号分隔。",
   "trackingNoteLabel": "备注",
   "trackingSaveTagsNotes": "保存标签和备注",
-  "trackingOpenInEditor": "在 Lua 编辑器中打开",
-  "trackingAdvancedFile": "{path} 是高级文件",
-  "@trackingAdvancedFile": {"placeholders": {"path": {"type": "String"}}},
-  "trackingAdvancedBody": "高级文件会隐藏简单控件，请在 Lua 编辑器中修改。",
-  "discoverTitle": "发现软件包",
+  "trackingOpenInEditor": "在文本编辑器中打开",
+  "trackingAdvancedFile": "{path} 的设置已被手动修改过",
+  "@trackingAdvancedFile": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingAdvancedBody": "手动修改过的设置不会显示简单控件，请在文本编辑器中修改。",
+  "discoverTitle": "发现应用",
   "discoverReload": "重新加载",
-  "discoverSearchHint": "搜索仓库中的软件包",
+  "discoverSearchHint": "搜索来源中的应用",
   "discoverCategoryCoolapk": "酷安",
   "discoverTrack": "追踪",
   "discoverUntrack": "取消追踪",
   "discoverTrackedBadge": "已追踪",
   "discoverTracked": "已开始追踪 {name}",
-  "@discoverTracked": {"placeholders": {"name": {"type": "String"}}},
+  "@discoverTracked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "discoverUntracked": "已取消追踪 {name}",
-  "@discoverUntracked": {"placeholders": {"name": {"type": "String"}}},
-  "discoverResultCount": "{visible} / {total} 个软件包",
-  "@discoverResultCount": {"placeholders": {"visible": {"type": "int"}, "total": {"type": "int"}}},
-  "discoverNoMatches": "没有匹配的软件包",
-  "discoverEmptyTitle": "仓库中还没有软件包",
-  "discoverEmptyBody": "添加并同步官方 Lua 软件包仓库后即可浏览其中的软件包。",
-  "discoverEmptyConfiguredBody": "官方仓库已配置，但没有找到软件包。请同步后重新加载。",
-  "discoverUnavailableTitle": "无法浏览仓库",
-  "discoverUnavailableBody": "当前 getter 连接无法列出仓库中的软件包。",
-  "discoverLoadFailed": "无法加载仓库软件包",
-  "discoverOfficialTitle": "官方 Lua 软件包仓库",
-  "discoverOfficialBody": "将 DUpdateSystem/UpgradeAll-rules 添加到 etc/portage/repos.conf 并同步。",
-  "discoverOfficialConfigured": "已配置",
-  "discoverOfficialConfiguredBody": "已配置为仓库 {alias}。",
-  "@discoverOfficialConfiguredBody": {"placeholders": {"alias": {"type": "String"}}},
+  "@discoverUntracked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverResultCount": "{visible} / {total} 个应用",
+  "@discoverResultCount": {
+    "placeholders": {
+      "visible": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "discoverNoMatches": "没有匹配的应用",
+  "discoverEmptyTitle": "来源中还没有应用",
+  "discoverEmptyBody": "添加并同步官方应用来源后，即可浏览其中的应用。",
+  "discoverEmptyConfiguredBody": "官方来源已添加，但没有找到应用。请同步后重新加载。",
+  "discoverUnavailableTitle": "无法浏览来源",
+  "discoverUnavailableBody": "当前连接无法列出来源中的应用。",
+  "discoverLoadFailed": "无法加载来源应用",
+  "discoverOfficialTitle": "官方应用来源",
+  "discoverOfficialBody": "添加 UpgradeAll 官方应用来源（DUpdateSystem/UpgradeAll-rules）并同步。",
+  "discoverOfficialConfigured": "已添加",
   "discoverOfficialAdd": "添加并同步",
   "discoverOfficialSync": "同步",
   "discoverOfficialAdded": "已添加并同步 {alias}",
-  "@discoverOfficialAdded": {"placeholders": {"alias": {"type": "String"}}},
+  "@discoverOfficialAdded": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
   "discoverOfficialSynced": "已同步 {alias}",
-  "@discoverOfficialSynced": {"placeholders": {"alias": {"type": "String"}}},
+  "@discoverOfficialSynced": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
   "discoverOfficialSyncFailed": "同步 {alias} 失败：{error}",
-  "@discoverOfficialSyncFailed": {"placeholders": {"alias": {"type": "String"}, "error": {"type": "String"}}},
+  "@discoverOfficialSyncFailed": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "discoverRepoSynced": "已同步",
   "discoverRepoNotSynced": "未同步",
   "discoverRepoBranch": "分支 {branch}",
-  "discoverRepoBranchMismatch": "当前检出 {actual}，但 sync-git-branch 为 {expected}。请同步以切换。",
-  "discoverRepoPackageCount": "{count} 个软件包",
-  "discoverInvalidPackages": "{count} 个无效软件包",
-  "discoverBrowse": "浏览仓库软件包",
-  "discoverBrowseBody": "发现已配置 Lua 仓库中的软件包并进行追踪。",
+  "discoverRepoBranchMismatch": "这个来源当前在 {actual} 上，但设置为跟随 {expected}。同步即可切换。",
+  "discoverRepoPackageCount": "{count} 个应用",
+  "discoverInvalidPackages": "{count} 个无效应用",
+  "discoverBrowse": "浏览来源应用",
+  "discoverBrowseBody": "在已添加的应用来源中查找应用并追踪它们。",
   "setupPermissionsGranted": "权限已授予",
   "setupPermissionsPending": "{count} 项权限待授予",
-  "@setupPermissionsPending": {"placeholders": {"count": {"type": "int"}}},
-  "setupReviewPermissions": "查看权限"
+  "authorizePermission": "授权",
+  "permissionNameNetwork": "网络访问权限",
+  "permissionNameNetworkHost": "访问 {host} 的网络权限",
+  "permissionNameSource": "使用源 {source} 的权限",
+  "permissionNameBridge": "使用 {bridge} 桥接的权限",
+  "permissionNameOther": "权限 {id}",
+  "permissionRequiredNetwork": "需要授予网络访问权限",
+  "permissionRequiredNamed": "需要授予权限：{names}",
+  "permissionRequiredGeneric": "需要授予权限",
+  "permissionRequiredTapToAuthorize": "{summary}，点击“授权”",
+  "permissionRequiredDetailBody": "授予缺少的权限之前无法检查该软件包。确认之后才会授予。",
+  "authorizeAttention": "授权",
+  "summaryNeedsIntervention": "需要干预",
+  "summaryNeedsAttentionBody": "{count} 个软件包需要处理",
+  "autogenPasteUrlQuickFill": "粘贴 URL 快速填写",
+  "autogenSupportedSources": "添加方式",
+  "autogenGithubSource": "GitHub 项目",
+  "autogenGitlabSource": "GitLab 项目",
+  "autogenCodebergSource": "Codeberg 项目",
+  "autogenGiteaSource": "Gitea / Forgejo 项目",
+  "autogenGitSource": "任意 Git 仓库（Tag / .zip）",
+  "autogenGitSourceBody": "追踪远端 Git Tag 并打包下载 .zip 源码压缩包",
+  "autogenGiteaHost": "Gitea / Forgejo 主机域名",
+  "autogenGitRemoteUrl": "Git 仓库地址",
+  "autogenGitRemoteUrlHelp": "支持 https://、http://、git://、ssh:// 与 git@host:owner/repo.git",
+  "autogenGitSourceIdOptional": "用于 SSH 密钥绑定的源 ID（可选）",
+  "autogenGitIsolatedSshKeys": "仅使用绑定到此源的隔离 SSH 密钥",
+  "autogenForgeSourceBody": "追踪在 {forge} 发布的 Android 应用",
+  "@autogenForgeSourceBody": {
+    "placeholders": {
+      "forge": {
+        "type": "String"
+      }
+    }
+  },
+  "autogenInstalledSourceTitle": "本机已安装的应用",
+  "autogenInstalledSourceBody": "查找 UpgradeAll 可以持续更新的已安装应用，包括来自 F-Droid 的应用",
+  "autogenUrlLabel": "项目 URL",
+  "autogenUrlNotMatched": "该 URL 无法匹配 GitHub 或 GitLab 项目",
+  "autogenForgeFormDescription": "填写 {forge} 项目及其应用的 Android 包名。",
+  "@autogenForgeFormDescription": {
+    "placeholders": {
+      "forge": {
+        "type": "String"
+      }
+    }
+  },
+  "autogenPickInstalledApp": "选择已安装的应用",
+  "autogenSearchInstalledApps": "按应用名或包名搜索",
+  "autogenIncludeSystemApps": "包含系统应用",
+  "autogenNoInstalledApps": "没有可用的已安装应用，可手动输入包名。",
+  "autogenOwnerLabel": "{forge} 所有者",
+  "@autogenOwnerLabel": {
+    "placeholders": {
+      "forge": {
+        "type": "String"
+      }
+    }
+  },
+  "autogenRepositoryLabel": "{forge} 仓库",
+  "@autogenRepositoryLabel": {
+    "placeholders": {
+      "forge": {
+        "type": "String"
+      }
+    }
+  },
+  "autogenCheckRepository": "检查",
+  "autogenRepoChecking": "正在检查…",
+  "autogenRepoExists": "仓库存在",
+  "autogenRepoNotFound": "仓库不存在",
+  "autogenRepoCheckNeedsInput": "请先填写所有者和仓库",
+  "autogenRepoCheckFailed": "无法检查仓库",
+  "autogenGitlabHost": "GitLab 主机（可选，自建实例填写）",
+  "autogenDisplayNameOptional": "显示名称（可选）",
+  "autogenPreview": "预览",
+  "autogenInputIncomplete": "请填写所有者、仓库和 Android 包名。",
+  "autogenPreviewSummary": "{candidates, plural, =0{没有可添加的新应用} other{可添加 {candidates} 个应用}}{skipped, plural, =0{} other{ · {skipped} 个未添加}}",
+  "@autogenPreviewSummary": {
+    "placeholders": {
+      "candidates": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "autogenApply": "添加列出的全部应用",
+  "@autogenApplied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backgroundLoading": "正在加载后台检查设置…",
+  "backgroundAndroidOnly": "定期后台检查和通知仅在 Android 上可用。",
+  "backgroundInterval": "检查频率",
+  "backgroundEveryHours": "每 {hours} 小时",
+  "backgroundWifiOnly": "仅在 Wi-Fi 下检查",
+  "backgroundWifiOnlyBody": "只在不计流量的网络（如 Wi-Fi）下进行后台检查。",
+  "backgroundChargingOnly": "仅在充电时检查",
+  "backgroundNotify": "发现更新时通知我",
+  "backgroundNotifyBody": "后台检查发现更新时显示通知。",
+  "backgroundNotifications": "通知",
+  "backgroundNotificationsAllowed": "已允许",
+  "backgroundNotificationsBlocked": "已禁止",
+  "backgroundNotificationsAllowedBody": "UpgradeAll 可以显示更新和下载通知。",
+  "backgroundNotificationsBlockedBody": "通知已被禁止。后台检查仍会运行，但不会显示通知。",
+  "backgroundAllow": "允许",
+  "backgroundWaiting": "等待中…",
+  "backgroundRunNow": "立即检查",
+  "backgroundRunNowBody": "在后台执行一次更新检查。",
+  "backgroundRunScheduled": "已安排后台检查，结果会通过通知显示。",
+  "backgroundRunUnavailable": "当前平台不支持后台检查。",
+  "backgroundLastCheck": "上次检查：{checked} 个应用中有 {updates} 个可更新",
+  "backgroundLastCheckFailed": "上次检查失败：{error}",
+  "installMethodTitle": "应用安装方式",
+  "installMethodSystem": "系统安装器",
+  "installMethodShizuku": "Shizuku",
+  "installMethodRoot": "Root 权限",
+  "installMethodSystemBody": "每次安装时 Android 都会请你确认。",
+  "installMethodShizukuBody": "借助 Shizuku 应用免确认安装，无需 Root。",
+  "installMethodRootBody": "使用 Root 权限静默安装。",
+  "installShizukuNotReady": "已选择 Shizuku 安装，但 Shizuku 尚未就绪。",
+  "installShizukuNotReadyDetail": "已选择 Shizuku 安装，但 Shizuku 尚未就绪：{detail}",
+  "installRootNotReady": "已选择 Root 安装，但当前无法获得 Root 权限。在授予 Root 权限之前，安装会失败。",
+  "installShizukuTitle": "Shizuku",
+  "installRootTitle": "Root 权限",
+  "installShizukuUnavailable": "当前平台无法查看 Shizuku 状态。",
+  "installGrant": "授权",
+  "statusReady": "已就绪",
+  "statusPermissionRequired": "需要授权",
+  "statusPermissionDenied": "授权被拒绝",
+  "statusNotRunning": "未运行",
+  "statusAvailableLabel": "可用",
+  "statusUnavailableLabel": "不可用",
+  "shizukuReady": "Shizuku 已就绪。",
+  "shizukuReadyRoot": "Shizuku 已就绪（以 Root 运行）。",
+  "shizukuPermissionDenied": "Shizuku 授权被拒绝，请在 Shizuku 应用中允许 UpgradeAll。",
+  "shizukuPermissionRequired": "Shizuku 正在运行，请授予 UpgradeAll 权限以使用 Shizuku 安装。",
+  "shizukuNotRunning": "Shizuku 已安装但未运行，请启动 Shizuku 后重试。",
+  "shizukuNotInstalled": "尚未安装 Shizuku。",
+  "installAutoDelete": "安装后删除下载的文件",
+  "installAutoDeleteBody": "只会删除 UpgradeAll 保存在自身下载缓存中的安装文件，并且只在安装成功后删除。",
+  "deviceEdit": "编辑设备",
+  "deviceEditAction": "编辑",
+  "deviceViewPackages": "查看应用",
+  "deviceAddressHelp": "可填写 host:port、tcp://host:port 或 http(s)://host:port",
+  "deviceTokenLabel": "访问密码（可选）",
+  "deviceTokenHelp": "仅当对方设备要求密码时才需要填写。会安全地保存在本机。",
+  "deviceTestConnection": "测试连接",
+  "deviceInvalidAddress": "请输入有效的设备地址，例如 tcp://192.168.1.20:7420。",
+  "deviceNameRequired": "请输入设备名称。",
+  "deviceConnectedCount": "已连接：{count} 个已追踪的应用。",
+  "deviceConnectedCountShort": "已连接 · {count} 个已追踪的应用",
+  "deviceUnreachable": "无法连接：{reason}",
+  "deviceUnreachableShort": "无法连接 · {reason}",
+  "deviceUnknownError": "未知错误",
+  "deviceInvalidEndpointStatus": "设备地址无效。",
+  "deviceNotTested": "尚未测试。",
+  "deviceNoPackages": "这台设备上没有已追踪的应用。",
+  "close": "关闭",
+  "save": "保存",
+  "backupLocalSection": "备份到文件",
+  "backupLocalBody": "保存你的设置、来源、自定义脚本和已追踪的应用。密码、登录密钥等敏感信息保存在本机的安全存储中，为了安全不会包含在备份里。",
+  "backupExport": "导出备份",
+  "backupRestoreFile": "从文件恢复",
+  "backupNeedsService": "未连接到 UpgradeAll 服务，无法备份。",
+  "restoreNeedsService": "未连接到 UpgradeAll 服务，无法恢复。",
+  "backupNothingToSave": "目前还没有可以备份的内容。",
+  "backupReadFailed": "无法读取你的设置：{error}",
+  "backupExportCancelled": "已取消导出。",
+  "backupExportFailed": "导出失败。",
+  "backupTextTitle": "备份（{count} 个文件）",
+  "backupTextNote": "只有 Android 上可以选择保存文件。请复制这段备份内容并妥善保存。",
+  "backupPasteTitle": "粘贴备份",
+  "backupPasteHint": "粘贴 UpgradeAll 备份文件的内容",
+  "continueAction": "继续",
+  "restoreCancelled": "已取消恢复。",
+  "restoreOpenFailed": "无法打开备份文件。",
+  "restoreConfirmTitle": "恢复备份？",
+  "restoreConfirmBody": "{source}包含 {count} 个文件{created}。\n\n恢复会替换本机上对应的设置，备份中没有的设置会保留。",
+  "restoreCreatedAt": "（创建于 {date}）",
+  "restoreAction": "恢复",
+  "restoreSourceFile": "该备份",
+  "restoreSourceWebdav": "WebDAV 备份 {name}",
+  "restoreDone": "已恢复 {count} 个文件。",
+  "restorePartial": "已恢复 {restored} 个文件，{failed} 个失败：{details}",
+  "backupInvalidEmpty": "文件是空的。",
+  "backupInvalidTooLarge": "备份文件太大。",
+  "backupInvalidJson": "这不是有效的 UpgradeAll 备份（文件已损坏或不是备份文件）。",
+  "backupInvalidFormat": "这不是有效的 UpgradeAll 备份。",
+  "backupInvalidNotBackup": "这个文件不是 UpgradeAll 备份。",
+  "backupInvalidVersion": "这个备份由更新版本的 UpgradeAll 创建（版本 {version}），请更新 UpgradeAll 后重试。",
+  "backupInvalidNoFiles": "备份中没有文件列表。",
+  "backupInvalidBadEntry": "备份中有损坏的内容。",
+  "backupInvalidEntryFields": "备份中有缺少路径或内容的部分。",
+  "backupInvalidPath": "备份中包含不属于 UpgradeAll 设置的文件：{path}",
+  "backupInvalidDuplicate": "备份中 {path} 出现了两次。",
+  "backupInvalidEmptyFiles": "备份中没有任何文件。",
+  "webdavSection": "WebDAV（网盘存储）",
+  "webdavUnavailable": "WebDAV 备份仅在 Android 应用中可用。",
+  "webdavUrl": "服务器地址",
+  "webdavPath": "服务器上的文件夹（可选）",
+  "webdavFilename": "备份文件名",
+  "webdavUsername": "用户名（可选）",
+  "webdavPassword": "密码（可选）",
+  "webdavPasswordStored": "密码已安全保存在本机，留空则保持不变。",
+  "webdavPasswordNotStored": "会安全地保存在本机。",
+  "webdavRemovePassword": "删除已保存的密码",
+  "webdavUpload": "备份到 WebDAV",
+  "webdavRestore": "从 WebDAV 恢复",
+  "webdavList": "查看备份列表",
+  "webdavSaved": "WebDAV 设置已保存。",
+  "webdavPasswordRemoved": "已删除保存的 WebDAV 密码。",
+  "webdavConnected": "已连接到 WebDAV 服务器。",
+  "webdavConnectFailed": "无法连接到 WebDAV 服务器。",
+  "webdavUploaded": "备份已上传（{count} 个文件）。",
+  "webdavUploadFailed": "上传到 WebDAV 失败。",
+  "webdavDownloadFailed": "无法从 WebDAV 下载备份。",
+  "webdavListFailed": "无法获取 WebDAV 备份列表。",
+  "webdavNoBackups": "WebDAV 文件夹中没有找到备份。",
+  "webdavFoundBackups": "找到 {count} 个备份，点按其中一个即可恢复。",
+  "configFileMakeConf": "通用更新设置",
+  "configFileMakeConfBody": "更新通道、附加选项、镜像和代理",
+  "configFileMakeGlobals": "默认设置",
+  "configFileMakeGlobalsBody": "未修改设置时使用的内置默认值",
+  "configFileMakeDefaults": "默认设置",
+  "configFileMakeDefaultsBody": "由所选默认方案提供的设置",
+  "configFileEnv": "环境设置",
+  "configFileEnvBody": "传递给下载和脚本的额外设置",
+  "configFileBashrc": "安装脚本",
+  "configFileBashrcBody": "在准备或安装应用期间运行的脚本",
+  "configFileEnvHook": "单个应用的环境脚本",
+  "configFileEnvHookBody": "为特定应用修改设置的脚本",
+  "configFilePostsync": "同步后来源脚本",
+  "configFilePostsyncBody": "在来源同步完成后运行的脚本",
+  "configFileRepoPostsync": "单个来源的同步后脚本",
+  "configFileRepoPostsyncBody": "某个来源在同步完成后运行的脚本",
+  "configFilePatch": "补丁",
+  "configFilePatchBody": "安装前应用到应用上的自定义修改",
+  "configFilePackageMask": "忽略更新的应用",
+  "configFilePackageMaskBody": "检查更新时会跳过的应用和版本",
+  "configFilePackageUnmask": "取消忽略的应用",
+  "configFilePackageUnmaskBody": "即使被通用规则忽略，也要重新接收更新的应用",
+  "configFileAcceptKeywords": "单个应用的更新通道",
+  "configFileAcceptKeywordsBody": "每个应用接受哪些发布通道，例如测试版",
+  "configFilePackageUse": "单个应用的选项",
+  "configFilePackageUseBody": "只对特定应用生效的选项",
+  "configFilePackageEnv": "单个应用的设置",
+  "configFilePackageEnvBody": "只对特定应用使用的设置文件",
+  "configFilePackageLicense": "单个应用的许可证",
+  "configFilePackageLicenseBody": "特定应用接受哪些许可证",
+  "configFileMirrors": "下载镜像",
+  "configFileMirrorsBody": "备用下载服务器",
+  "configFileWorldBody": "UpgradeAll 负责保持更新的应用",
+  "configFileWorldSetsBody": "已追踪应用的分组",
+  "configFileSet": "应用分组：{name}",
+  "configFileSetBody": "这个分组中的应用",
+  "configFileReposConf": "应用来源",
+  "configFileReposConfBody": "应用列表的下载来源",
+  "configFilePermissions": "来源权限",
+  "configFilePermissionsBody": "你已允许来源和脚本使用的权限",
+  "configFileOther": "其他设置文件",
+  "configKeywordStable": "正式版",
+  "configKeywordBeta": "测试版",
+  "configKeywordPrerelease": "预览版",
+  "configKeywordAll": "所有通道",
+  "configFeatureUserpriv": "以受限权限运行构建",
+  "configFeatureTest": "构建时运行应用测试",
+  "configFeatureUnknownWarn": "遇到未知选项时提醒",
+  "hookPhasePkgPretend": "安装前检查时",
+  "hookPhasePkgSetup": "准备安装前",
+  "hookPhasePkgNofetch": "缺少下载文件时",
+  "hookPhaseSrcUnpack": "解压时",
+  "hookPhaseSrcPrepare": "准备文件时",
+  "hookPhaseSrcInstall": "安装文件时",
+  "hookPhasePkgPreinst": "即将安装前",
+  "hookPhasePkgPostinst": "安装完成后",
+  "hookPhasePostsync": "同步来源后",
+  "hookPhaseRepoPostsync": "同步某个来源后",
+  "hookErrors": "{count} 个错误",
+  "diagSeverityError": "错误",
+  "diagSeverityWarning": "警告",
+  "diagSeverityInfo": "提示",
+  "diagPosition": "第 {line} 行，第 {column} 列",
+  "configMessageUnknown": "UpgradeAll 报告这个文件存在问题。",
+  "cfgMsgConfigAcceptKeywordsDescription": "接受哪些发布通道，例如正式版、测试版或预览版。",
+  "cfgMsgConfigAcceptLicenseDescription": "接受哪些许可证。",
+  "cfgMsgConfigDistdirDescription": "存放下载文件的文件夹。",
+  "cfgMsgConfigEmergeDefaultOptsDescription": "安装时使用的默认选项。",
+  "cfgMsgConfigFeaturesDescription": "改变安装和构建方式的附加选项。",
+  "cfgMsgConfigFeaturesTestDescription": "构建时运行应用测试。",
+  "cfgMsgConfigFeaturesUnknownFeaturesWarnDescription": "遇到无法识别的选项时发出提醒。",
+  "cfgMsgConfigFeaturesUserprivDescription": "为了安全，以受限权限运行构建。",
+  "cfgMsgConfigGentooMirrorsDescription": "用于下载的备用服务器。",
+  "cfgMsgConfigMakeoptsDescription": "可以同时进行的任务数量。",
+  "cfgMsgConfigNotesDescription": "附加在已追踪应用上的个人备注。",
+  "cfgMsgConfigPortageLogdirDescription": "存放构建日志的文件夹。",
+  "cfgMsgConfigPortageTmpdirDescription": "构建时存放临时文件的文件夹。",
+  "cfgMsgConfigReposConfPriorityDescription": "来源内容重复时，优先级高的来源优先。",
+  "cfgMsgConfigReposConfSyncHooksOnlyOnChangeDescription": "仅在来源确实有变化时才运行同步后脚本。",
+  "cfgMsgConfigTagsDescription": "给已追踪应用添加的标签。",
+  "cfgMsgConfigUseDescription": "要开启或关闭的可选功能。",
+  "cfgMsgConfigUseOrderDescription": "功能设置的生效顺序。",
+  "cfgMsgHookApiEapplyUserDescription": "把你的补丁应用到应用上。",
+  "cfgMsgHookApiGetterBuiltinDescription": "供脚本使用的内置辅助函数。",
+  "cfgMsgHookCtxAbortDescription": "中止当前操作。",
+  "cfgMsgHookCtxHostHttpGetDescription": "从网址下载内容。",
+  "cfgMsgHookCtxLogDescription": "向活动日志写入一条消息。",
+  "cfgMsgHookCtxWorkDirDescription": "脚本当前工作的文件夹。",
+  "cfgMsgHookDisabledMarkerDescription": "表示某个脚本步骤已关闭。",
+  "cfgMsgWorldPinVersionDescription": "你手动填写的、用于比对更新的版本号。",
+  "cfgMsgConfigDownloadAutoRetryMaxAttemptsDescription": "下载失败后自动重试的次数。",
+  "cfgMsgConfigDownloadResumeDescription": "下载中断后继续下载，而不是重新开始。",
+  "cfgMsgConfigDownloadRetryBackoffMsDescription": "下载失败后等待多久再重试。",
+  "cfgMsgConfigFetchcommandDescription": "用于下载文件的自定义命令。",
+  "cfgMsgConfigResumecommandDescription": "用于继续中断下载的自定义命令。",
+  "cfgMsgConfigHttpProxyDescription": "HTTP 下载使用的代理服务器。",
+  "cfgMsgConfigHttpsProxyDescription": "HTTPS 下载使用的代理服务器。",
+  "cfgMsgConfigMirrorsDescription": "备用下载服务器。",
+  "cfgMsgConfigPackageAcceptKeywordsDescription": "特定应用接受的发布通道。",
+  "cfgMsgConfigPackageEnvDescription": "特定应用使用的设置。",
+  "cfgMsgConfigPackageLicenseDescription": "特定应用接受的许可证。",
+  "cfgMsgConfigPackageMaskDescription": "检查更新时忽略的应用和版本。",
+  "cfgMsgConfigPackageUnmaskDescription": "重新接收更新的应用。",
+  "cfgMsgConfigPackageUseDescription": "特定应用的选项。",
+  "cfgMsgConfigPermissionsDescription": "允许来源和脚本使用的权限。",
+  "cfgMsgConfigReposConfDescription": "UpgradeAll 下载应用列表的来源。",
+  "cfgMsgConfigReposConfAdvancedAttributesNote": "这个来源使用了只能以文本方式编辑的额外设置。",
+  "cfgMsgConfigReposConfBooleanDescription": "一个是/否设置。",
+  "cfgMsgConfigSetsDescription": "已追踪应用的命名分组。",
+  "cfgMsgConfigWorldDescription": "UpgradeAll 负责保持更新的应用。",
+  "cfgMsgConfigWorldSetsDescription": "已追踪应用的分组。",
+  "cfgMsgConfigAdvanced": "这个文件已被手动修改过。",
+  "cfgMsgConfigAdvancedMember": "这个文件夹中有文件被手动修改过。",
+  "cfgMsgConfigAlwaysAdvancedHook": "脚本始终以文本方式编辑。",
+  "cfgMsgConfigAlwaysAdvancedPatch": "补丁始终以文本方式编辑。",
+  "cfgMsgConfigConflict": "这个文件已在别处被修改，请先重新加载再保存。",
+  "cfgMsgConfigFeatureUnknown": "无法识别这个选项。",
+  "cfgMsgConfigFeatureUserprivForced": "以受限权限运行构建始终开启。",
+  "cfgMsgConfigFeaturesUserprivLocked": "以受限权限运行构建始终开启。",
+  "cfgMsgConfigFormatVerificationFailed": "无法安全地整理文件格式，因此没有修改文件。",
+  "cfgMsgConfigInvalid": "这个设置无效。",
+  "cfgMsgConfigInvalidMakeopts": "请输入并行任务数量，例如 4。",
+  "cfgMsgConfigInvalidParams": "请求无效。",
+  "cfgMsgConfigInvalidPath": "这个文件位置无效。",
+  "cfgMsgConfigInvalidValueType": "这个值的类型不正确。",
+  "cfgMsgConfigIoError": "无法读取或写入文件。",
+  "cfgMsgConfigLuaDisabled": "脚本设置已关闭。",
+  "cfgMsgConfigMakeoptsNoTruncate": "超过滑块上限的值会原样保留。",
+  "cfgMsgConfigMissingPackageEnv": "某个应用使用的设置文件不存在。",
+  "cfgMsgConfigPackageEnvUnreadable": "无法读取某个应用使用的设置文件。",
+  "cfgMsgConfigParseError": "文件中有无法理解的内容。",
+  "cfgMsgConfigReadonlyFile": "这个文件不能修改。",
+  "cfgMsgConfigReadonlyVariable": "这个设置不能修改。",
+  "cfgMsgConfigSymlinkRejected": "这里不允许使用指向其他文件的链接。",
+  "cfgMsgConfigSyntaxError": "文件中有书写错误。",
+  "cfgMsgConfigTextStateInvalid": "这个列表中有无法识别的内容。",
+  "cfgMsgConfigUnexpectedAssignment": "这里出现了意外的设置。",
+  "cfgMsgConfigUnexpectedExpression": "这里出现了意外的内容。",
+  "cfgMsgConfigUnexpectedFileKind": "这个文件不是预期的类型。",
+  "cfgMsgConfigUnexpectedSemicolon": "这里出现了多余的分号。",
+  "cfgMsgConfigUnexpectedStatement": "这里出现了意外的指令。",
+  "cfgMsgConfigUnexpectedTarget": "这一项指向了意料之外的内容。",
+  "cfgMsgConfigUnknownReposConfAttribute": "无法识别这个来源设置。",
+  "cfgMsgConfigUnknownVariable": "无法识别这个设置。",
+  "cfgMsgConfigUnsupportedPath": "不支持这个文件。",
+  "diagPermissionNetwork": "这个应用需要联网才能检查更新，请为它的来源授予联网权限。",
+  "diagPermissionGeneric": "这个应用需要一项尚未授予的权限。",
+  "diagSourceNotFound": "更新来源中找不到这个应用。",
+  "diagSourceHttpError": "无法访问更新来源，或来源返回了错误。",
+  "diagGeneric": "UpgradeAll 在检查这个应用时发现了问题。",
+  "channelStable": "正式版",
+  "channelBeta": "测试版",
+  "channelPrerelease": "预览版",
+  "severityCritical": "严重",
+  "severityHigh": "高",
+  "severityMedium": "中",
+  "severityLow": "低",
+  "logLevelTrace": "跟踪",
+  "logLevelDebug": "调试",
+  "logLevelInfo": "信息",
+  "logLevelWarn": "警告",
+  "logLevelError": "错误",
+  "autogenTitle": "自动添加应用",
+  "autogenPreviewInstalled": "查找本机应用",
+  "autogenRefreshFdroid": "刷新 F-Droid 目录",
+  "autogenPreviewFdroid": "与 F-Droid 匹配",
+  "autogenBridgeUnavailable": "当前连接无法自动生成应用。",
+  "autogenWorking": "处理中…",
+  "autogenFdroidStatus": "F-Droid 应用列表（{source}）：{apps} 个应用，{releases} 个版本",
+  "autogenCacheKey": "已保存的目录：{key}",
+  "autogenScanStats": "检查了 {seen} 个应用，保留 {returned} 个，跳过 {system} 个系统应用和 UpgradeAll 自身（{self} 个）",
+  "autogenCandidates": "可以添加",
+  "autogenSkipped": "已跳过",
+  "autogenDiagnostics": "问题",
+  "autogenApplied": "已添加 {count} 个应用",
+  "autogenGithubSection": "从 GitHub 仓库添加",
+  "autogenGithubOwner": "GitHub 所有者",
+  "autogenGithubRepo": "GitHub 仓库",
+  "autogenAndroidPackage": "Android 包名",
+  "autogenDisplayName": "显示名称（可选）",
+  "autogenPreviewGithub": "预览 GitHub 应用",
+  "autogenGithubIncomplete": "请填写所有者、来源和 Android 包名。",
+  "autogenFailed": "无法生成应用。",
+  "autogenConfirmTitle": "添加这些应用？",
+  "autogenTargetRepo": "保存到：{repo}",
+  "apply": "添加",
+  "setupInstalledTitle": "设置已安装的应用",
+  "setupPreviewUnavailable": "无法加载已安装应用列表：{error}",
+  "setupApplyFailed": "无法保存你的选择：{error}",
+  "setupInstalledFallback": "本机已安装",
+  "setupTrackSelected": "追踪所选应用",
+  "setupApplying": "正在保存…",
+  "migrationTitle": "从旧版导入",
+  "migrationFailed": "从旧版导入失败",
+  "migrationPreparing": "正在准备旧版应用数据库",
+  "migrationNoDatabase": "没有找到旧版数据",
+  "migrationAlreadyDone": "旧版数据已经导入过了",
+  "migrationImported": "已从旧版导入 {count} 条记录",
+  "migrationTrackedAfter": "导入后共有 {count} 个已追踪的应用",
+  "migrationMissingDefinition": "找不到 {id} 的应用信息",
+  "migrationStart": "开始导入",
+  "migrationRunning": "正在导入…",
+  "migrationBridgeUnavailable": "当前连接无法从旧版导入。",
+  "migrationReady": "导入你在 UpgradeAll 0.x 中追踪的应用。",
+  "migrationReports": "导入结果",
+  "migrationReportImported": "{message} • 已导入 {count} 条",
+  "migrationWarning": "提示：{message}",
+  "taskInstallAndroidOnly": "只能在 Android 应用中安装。",
+  "taskInstalling": "正在安装…",
+  "taskChooseSaveLocation": "选择保存位置…",
+  "taskOpening": "正在打开…",
+  "taskMoreInstallOptions": "更多安装选项",
+  "taskSaveTo": "保存到…",
+  "taskOpenWith": "用其他应用打开",
+  "taskWorking": "处理中…",
+  "taskInstall": "安装",
+  "taskSaved": "已保存到所选位置。",
+  "taskModuleInstalled": "模块已安装，重启设备后生效。",
+  "taskInstalled": "安装成功。",
+  "taskOpened": "已用其他应用打开。",
+  "taskSaveCancelled": "已取消保存。",
+  "taskInstallCancelled": "已取消安装。",
+  "taskSaveFailed": "保存失败",
+  "taskOpenFailed": "打开失败",
+  "taskInstallFailed": "安装失败",
+  "taskFailureDetail": "{prefix}：{detail}",
+  "show": "显示",
+  "hide": "隐藏",
+  "serverUnreachable": "无法连接服务器，请检查网络连接后重试。",
+  "errorDetailHidden": "请稍后重试。",
+  "autogenSkipDuplicate": "这个应用在列表中重复出现了。",
+  "discoverInvalidReason": "无法读取这个应用的信息。",
+  "setupCapCheckUpdates": "检查更新",
+  "setupCapDownload": "下载",
+  "setupCapDownloadFree": "下载免费应用",
+  "setupCapDownloadPaid": "下载付费应用",
+  "setupCapVersionHistory": "查看历史版本",
+  "setupCapHigherRateLimit": "访问次数限制更宽松",
+  "setupCapPrivateProjects": "访问私有项目",
+  "setupCapInstalledVersion": "读取已安装的版本",
+  "setupCapInstallModule": "安装模块",
+  "setupModeAnonymous": "不登录",
+  "setupModeAccount": "已用账号登录",
+  "setupModeToken": "访问密钥",
+  "setupModeCookie": "浏览器登录信息",
+  "setupModeWebLogin": "网页登录",
+  "setupModeDispenser": "共享登录服务",
+  "setupModeRoot": "使用 root 权限",
+  "setupModeFallback": "备用登录方式",
+  "setupPrefDispenserUrl": "共享登录服务地址",
+  "autogenSourceCache": "已保存的副本",
+  "autogenSourceRefreshed": "刚刚更新",
+  "autogenSourceStale": "较早保存的副本",
+  "diagNotCheckedYet": "尚未检查更新",
+  "summaryNoTrackedApps": "还没有跟踪任何应用",
+  "diagnosticDetails": "详细信息",
+  "diagnosticCopyDetails": "复制详细信息",
+  "backupTitle": "备份与恢复",
+  "backupEntryBody": "把设置和已追踪的应用保存到文件或 WebDAV 服务器，或从备份中恢复",
+  "permissionsTitle": "权限管理",
+  "permissionsSummaryPending": "{count} 项待授权",
+  "@permissionsSummaryPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "permissionsSummaryAllGranted": "已授权 {count} 项",
+  "@permissionsSummaryAllGranted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "permissionsSummaryNone": "没有需要授权的项目",
+  "permissionsIntro": "来源和应用脚本在联网或运行前会先征求你的同意，只允许你信任的项目。",
+  "permissionsScriptsSection": "应用脚本",
+  "permissionsSourcesSection": "来源",
+  "permissionAllowNetworkBody": "允许应用内的更新脚本访问互联网。未允许时，这些应用无法检查新版本。",
+  "permissionConnectHost": "连接 {host}",
+  "@permissionConnectHost": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "permissionUseSource": "使用 {name} 来源",
+  "@permissionUseSource": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "permissionInstallPackage": "安装 {package}",
+  "@permissionInstallPackage": {
+    "placeholders": {
+      "package": {
+        "type": "String"
+      }
+    }
+  },
+  "permissionHookPostsync": "同步后运行脚本",
+  "permissionHookRepoPostsync": "同步后运行仓库脚本",
+  "permissionBridge": "使用 {name} 连接",
+  "@permissionBridge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "permissionGrantAction": "允许",
+  "permissionsEmpty": "目前没有请求任何权限。",
+  "devicesCount": "{count} 台设备",
+  "@devicesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsBackgroundNotifications": "后台检查与通知",
+  "settingsInstallation": "安装方式",
+  "backgroundSummaryEvery": "{state} · 每 {hours} 小时",
+  "@backgroundSummaryEvery": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "backgroundSummaryOn": "已开启",
+  "backgroundSummaryOff": "已关闭",
+  "backgroundSummaryAndroidOnly": "仅 Android 可用",
+  "installerSystemName": "系统安装器",
+  "installerShizukuName": "Shizuku 安装器",
+  "installerRootName": "Root 权限安装",
+  "permissionBannerGranted": "已允许联网",
+  "permissionBannerManage": "点按以管理权限",
+  "errorGeneric": "出了点问题，请重试。",
+  "errorRepositoryNotSynced": "仓库 {repo} 还没有同步。请先在“发现应用”中同步，然后再试。",
+  "@errorRepositoryNotSynced": {
+    "placeholders": {
+      "repo": {
+        "type": "String"
+      }
+    }
+  },
+  "errorRepositoryNotSyncedUnknown": "有仓库还没有同步。请先在“发现应用”中同步，然后再试。",
+  "errorRepoSyncGitUnavailable": "无法下载仓库，因为此设备上没有可用的 Git。",
+  "errorNetworkFailed": "无法连接网络。请检查网络后重试。",
+  "errorGithubRateLimited": "已触发 GitHub 访问频率限制。请在“来源”中配置 GitHub 令牌或稍后再试。",
+  "errorSourceAuthRequired": "更新来源需要身份验证，请在“来源”中检查账号或令牌配置。",
+  "errorInvalidProxy": "配置的 HTTP 代理地址无效，请检查代理设置。",
+  "errorTlsFailed": "安全连接（TLS/证书）失败，请检查网络、系统时间或 TLS 证书设置。",
+  "discoverSyncFailedBanner": "同步 {alias} 失败。{error}",
+  "@discoverSyncFailedBanner": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverSyncFailedUnknown": "同步没有完成，因此没有下载到应用。请重试。",
+  "autogenPackagesToWrite": "将添加的应用：",
+  "autogenApplyAction": "添加",
+  "autogenSkipCovered": "{repo} 已提供此应用，可以直接追踪它。",
+  "@autogenSkipCovered": {
+    "placeholders": {
+      "repo": {
+        "type": "String"
+      }
+    }
+  },
+  "autogenSkipCoveredUnknown": "其他来源已提供此应用，可以直接追踪它。",
+  "autogenSkipOther": "已跳过",
+  "autogenOpenExisting": "打开",
+  "autogenTrackFailed": "无法追踪此应用，请重试。",
+  "fdroidRefreshNeedsPermission": "刷新 F-Droid 目录需要允许使用 F-Droid 并连接 f-droid.org。",
+  "autogenCandidatesTitle": "可添加的应用",
+  "webSignInTitle": "登录 UpgradeAll",
+  "webSignInBody": "请输入此服务器上设置的访问令牌。",
+  "webSignInTokenLabel": "访问令牌",
+  "webSignInTokenHint": "粘贴服务器令牌",
+  "webSignInTokenRequired": "请输入服务器访问令牌。",
+  "webSignInAction": "登录",
+  "webSignOutAction": "退出登录",
+  "statusUnknown": "未知",
+  "statusUnknownLine": "已安装版本未知",
+  "unknownStatusWithLatestLine": "最新 {latest} · 已安装版本未知",
+  "sectionStatusUnknown": "状态未知",
+  "statusUnknownSummary": "{count} 个软件包状态未知",
+  "webStaleDataTitle": "正在显示已保存的数据",
+  "webStaleDataBody": "无法从服务器刷新，点按重试。{error}",
+  "webRetryAction": "重试",
+  "webSignInUnauthorized": "令牌不正确，请核对服务器上设置的访问令牌。",
+  "webSignInForbidden": "服务器不允许从当前网络地址访问。",
+  "@setupPermissionsPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "setupReviewPermissions": "查看权限",
+  "backupConfirmTitle": "恢复备份？",
+  "backupConfirmBody": "{source}包含 {count} 个文件{created}。\n\n恢复会覆盖此设备上对应的设置文件。备份中没有的文件会保留。",
+  "backupConfirmCreated": "（创建于 {date}）",
+  "backupConfirmLocalRecipes": "本地或自动生成的软件包文件：{count} 个",
+  "backupConfirmScriptsWarning": "注意：此备份包含可以在 UpgradeAll 中运行的脚本：",
+  "backupConfirmPermissions": "备份中的权限授予（{count} 项）：",
+  "backupConfirmRestorePermissions": "同时恢复这些权限授予",
+  "backupCancel": "取消",
+  "backupRestoreAction": "恢复",
+  "backupSourceDefault": "备份",
+  "backupWarningsTitle": "提示（{count} 条）：",
+  "backupRestored": "已恢复 {count} 个文件。",
+  "backupRestoredSkipped": "已恢复 {count} 个文件。已跳过：{skipped}。",
+  "backupSaved": "备份已保存（{count} 个文件）。",
+  "backupTooLarge": "备份太大，无法保存或恢复（上限 {limit} MB）。",
+  "backupPermissionsNotRestored": "未恢复备份中的权限授予，此设备上现有的权限保持不变。",
+  "backupFilePermissions": "权限授予",
+  "backupFileSources": "来源设置",
+  "backupFileTrackedApps": "已追踪的应用",
+  "backupWarningItem": "{file}：{message}",
+  "backupKeptCredentials": "已保留此设备上现有的登录凭据。",
+  "backupRemovedCredentials": "备份不包含机密信息，已移除登录凭据。恢复后可能需要重新填写。",
+  "backupPossibleSecret": "此文件可能包含机密访问令牌。请勿公开此备份，并将令牌移至安全存储。",
+  "backupPortableSources": "已调整来源的保存位置，以便在其他设备上使用此备份。",
+  "backupSkippedLink": "未备份此指向其他文件或文件夹的链接。",
+  "backupSkippedBinary": "此文件不是文本文件，因此未备份。",
+  "backupWarningUnknown": "此备份的部分内容出现问题，请检查备份和恢复后的设置。",
+  "backupUnknownDate": "日期未知",
+  "backupDateTime": "{date} {time}",
+  "backupListSeparator": "、",
+  "backupSentenceSeparator": "",
+  "taskInstallUnverifiedTitle": "确认安装未校验的 APK",
+  "taskInstallUnverifiedBody": "此 APK 没有可供验证的校验值，且未能确认通过 HTTPS 下载。仅在信任该来源时继续安装。",
+  "taskInstallUnverifiedConfirm": "仍要安装",
+  "taskInstallErrorUnverifiedConfirmationRequired": "此 APK 没有校验值且未确认通过 HTTPS 下载，需要你确认后才能安装。",
+  "taskInstallErrorPlanMissing": "此下载无法直接安装，请使用“用其他应用打开”或“保存到…”。",
+  "taskInstallErrorSha256Mismatch": "已下载文件校验失败，请重新下载。",
+  "taskInstallErrorArtifactMissing": "已下载的文件已不存在，请重新下载。",
+  "taskInstallErrorArtifactChanged": "文件在下载后发生了变化，请重新下载。",
+  "taskInstallErrorTaskNotReady": "此下载已不再等待安装。",
+  "taskInstallErrorPermissionRequired": "请在系统设置中允许 UpgradeAll 安装未知应用，然后重试。",
+  "taskInstallErrorPackageMismatch": "此 APK 的包名与追踪的应用不匹配，已阻止安装。",
+  "taskInstallErrorInvalidArtifact": "已下载的文件不是有效的 APK 安装包。",
+  "taskInstallErrorNoHandler": "设备上没有可以打开此文件的应用。",
+  "taskInstallErrorRootUnavailable": "无法获取 Root 权限，请在设置中选择其他安装方式。",
+  "taskInstallErrorShizukuUnavailable": "Shizuku 不可用或未授权，请打开 Shizuku 或在设置中选择其他安装方式。",
+  "taskOpenWithoutPlanTitle": "用其他应用打开？",
+  "taskOpenWithoutPlanBody": "UpgradeAll 无法直接安装此文件。你可以尝试用其他应用打开它。仅在信任该来源时继续。",
+  "taskOpenWithoutPlanConfirm": "用其他应用打开",
+  "taskOpenCancelled": "已取消打开。",
+  "taskInstallPermissionTitle": "允许 UpgradeAll 安装应用",
+  "taskInstallPermissionBody": "UpgradeAll 需要获得 Android 的允许才能安装应用。请打开设置并开启“允许来自此来源的应用”。返回后会继续安装。",
+  "taskInstallOpenPermissionSettings": "打开设置",
+  "taskInstallPermissionStillDenied": "UpgradeAll 仍未被允许安装应用。你可以再次打开设置，或保存此文件。",
+  "taskInstallPermissionSettingsFailed": "无法打开 Android 设置。请在系统设置中允许 UpgradeAll 安装未知应用，然后重试。",
+  "downloadAction": "下载",
+  "updateCheckReadyToDownload": "已检测到最新版本 {version}，可点击下载",
+  "@updateCheckReadyToDownload": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckDownloadReady": "已准备好下载更新",
+  "updateCheckUpToDate": "已是最新版本",
+  "updateCheckNoCandidates": "暂未找到可下载的版本",
+  "permissionsRequiredCount": "需要授予 {count} 项权限",
+  "@permissionsRequiredCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "submittedTask": "已加入任务列表。",
+  "permissionsGranted": "权限已允许",
+  "updateChecksFailed": "有 {failed}/{total} 个应用检查失败。{detail}",
+  "@updateChecksFailed": {
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "installAvailability": "其他安装方式",
+  "httpTimeoutTitle": "请求超时",
+  "httpTimeoutBody": "等待来源响应的最长时间。网络较慢时可以调到 60 秒。",
+  "httpTimeoutUnit": "秒",
+  "httpTimeoutInvalid": "至少为 1",
+  "httpTimeoutSeconds": "{seconds} 秒",
+  "@httpTimeoutSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "sourcesAccess": "权限与设备",
+  "@webStaleDataBody": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "webdavSaveFailed": "无法保存 WebDAV 设置。",
+  "webSignInUnreachable": "无法连接服务器，请确认它正在运行后重试。",
+  "autogenPasteUrlBody": "用 GitHub 或 GitLab 链接自动填写表单",
+  "addPackageUnknownBody": "请检查链接，或用下面的其他方式添加。",
+  "@backupConfirmBody": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "created": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsNetworkTls": "服务、网络与 TLS",
+  "settingsNetworkTlsBody": "证书信任顺序、自定义 CA 证书与本地 RPC 服务",
+  "networkTlsTitle": "服务、网络与 TLS",
+  "tlsSectionTitle": "TLS 与证书",
+  "tlsPriorityTitle": "证书信任顺序",
+  "tlsPriorityBody": "选择优先信任系统证书库（含用户/企业自签 CA），还是优先信任内置根证书。",
+  "tlsPrioritySystem": "系统证书优先",
+  "tlsPriorityBuiltin": "内置根证书优先",
+  "tlsExtraCaTitle": "自定义 CA 证书",
+  "tlsExtraCaBody": "添加用于 HTTPS 验证的 PEM 或 DER 证书文件路径。",
+  "tlsExtraCaEmpty": "尚未配置自定义 CA 证书。",
+  "tlsExtraCaAdd": "添加证书路径",
+  "tlsExtraCaAddTitle": "添加自定义 CA 证书",
+  "tlsExtraCaPathLabel": "证书文件路径",
+  "tlsExtraCaPathHint": "例如 /etc/ssl/certs/my-ca.pem",
+  "tlsExtraCaPathInvalid": "请输入有效的证书文件路径。",
+  "tlsSaveAction": "保存 TLS 设置",
+  "tlsSaved": "TLS 设置已保存。",
+  "serverSectionTitle": "本地 RPC 服务",
+  "serverUnavailableNote": "仅在连接本地 getter 实例时可配置本地 RPC 服务。",
+  "serverStatusRunning": "正在运行：{address}",
+  "@serverStatusRunning": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "serverStatusStopped": "未运行",
+  "serverStartAction": "启动",
+  "serverStopAction": "停止",
+  "serverExposeTitle": "向局域网暴露服务",
+  "serverExposeBody": "监听所有网络接口（0.0.0.0），而不仅限于本机访问。",
+  "serverAdvancedToggle": "高级地址与访问令牌",
+  "serverBindLabel": "监听地址（可选）",
+  "serverBindHint": "127.0.0.1:7420 或 0.0.0.0:7420",
+  "serverBindInvalid": "请输入有效的 host:port 地址（例如 127.0.0.1:7420 或 [::1]:7420）。",
+  "serverTokenLabel": "共享访问令牌（可选）",
+  "serverTokenHint": "留空以保留当前令牌",
+  "serverTokenConfigured": "已配置共享访问令牌。",
+  "serverTokenClear": "清除令牌",
+  "serverAllowlistTitle": "启用 IP 白名单",
+  "serverAllowlistBody": "仅允许列表中的 IP 地址或 CIDR 网段连接 RPC 服务。",
+  "serverAllowlistEmpty": "尚未添加允许的 IP。",
+  "serverAllowlistAdd": "添加 IP 或网段",
+  "serverAllowlistAddTitle": "添加允许的 IP 或 CIDR",
+  "serverAllowlistInputLabel": "IP 地址或 CIDR 网段",
+  "serverAllowlistInputHint": "192.168.1.0/24 或 10.0.0.5",
+  "serverAllowlistInvalid": "请输入有效的 IPv4/IPv6 地址或 CIDR 网段。",
+  "serverSaveAction": "保存服务设置",
+  "serverSaved": "服务设置已保存。",
+  "serverSavedRestartNote": "服务设置已保存，重启服务后生效。",
+  "backupConfirmPreferences": "包含应用偏好设置（主题、语言、请求超时），不包含任何密码或令牌。",
+  "backupReplaceModeTitle": "覆盖现有配置",
+  "backupReplaceModeBody": "会删除本地多余且不在备份中的配置文件。默认关闭以安全合并。",
+  "backupReplaceConfirmTitle": "确认覆盖现有配置？",
+  "backupReplaceConfirmBody": "开启覆盖模式将删除备份中不存在的本地配置文件，密码和令牌不受影响。确定继续吗？",
+  "backupReplaceConfirmAction": "覆盖并恢复",
+  "backupRemovedCount": "已移除 {count} 个多余配置文件。",
+  "@backupRemovedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupPreferencesRestored": "应用偏好设置已恢复。",
+  "webdavDesktopPasswordNote": "桌面端 WebDAV 密码仅在本次运行期间保存在内存中，绝不会写入备份文件。",
+  "backupConfirmOtherPermission": "其他权限",
+  "readyToInstall": "待安装",
+  "abiMismatchTitle": "安装包架构不匹配",
+  "abiMismatchAndroid": "当前安装的 UpgradeAll 不包含适用于此设备架构的 getter 库。设备架构：{abi}（支持的架构：{abis}）。请下载适用于 {abi} 的 UpgradeAll APK，或下载 universal 通用包。",
+  "abiMismatchLinux": "当前安装的 UpgradeAll 与此设备的架构不一致，getter 无法启动。设备架构：{arch}。请下载 UpgradeAll-{arch}.AppImage。",
+  "@abiMismatchAndroid": {
+    "placeholders": {
+      "abi": {
+        "type": "String"
+      },
+      "abis": {
+        "type": "String"
+      }
+    }
+  },
+  "@abiMismatchLinux": {
+    "placeholders": {
+      "arch": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverAppsAction": "发现应用",
+  "sourcesManagementTooltip": "管理源",
+  "libraryLastCheckedJustNow": "上次检查：刚刚",
+  "libraryLastCheckedMinutes": "上次检查：{minutes} 分钟前",
+  "libraryLastCheckedHours": "上次检查：{hours} 小时前",
+  "libraryLastCheckedNotYet": "尚未检查更新",
+  "libraryInProgressHeader": "进行中 - {count}",
+  "libraryUpdatesAvailableBanner": "{count} 个可用更新",
+  "libraryUpToDateHeader": "已是最新 - {count}",
+  "libraryAllAppsHeader": "应用 - {count}",
+  "libraryRecentTasksHeader": "最近任务 - {count}",
+  "librarySortName": "排序：名称",
+  "librarySortStatus": "排序：状态",
+  "librarySortSource": "排序：源",
+  "discoverSearchOrPasteHint": "搜索应用，或粘贴 GitHub / GitLab / F-Droid 链接",
+  "discoverDirectAddTitle": "从粘贴的链接或坐标直接添加",
+  "discoverDirectAddAction": "立即添加",
+  "discoverScanInstalledApps": "扫描已安装应用",
+  "discoverStarredTitle": "星标仓库",
+  "discoverStarredEmpty": "暂无星标仓库。",
+  "discoverStarredLoadMore": "加载更多",
+  "discoverStarredAdded": "已添加",
+  "discoverStarredAdd": "添加",
+  "discoverBindPatTitle": "绑定 {provider} 账号（PAT）",
+  "discoverBindPatBody": "绑定只读个人访问令牌（PAT）即可浏览你的星标仓库，并大幅提升 API 频率配额。",
+  "discoverBindPatRejectedBody": "已保存的令牌被 {provider} 拒绝，请重新绑定有效的只读 PAT。",
+  "discoverBindPatButton": "绑定 PAT",
+  "discoverChangePatButton": "更换 PAT",
+  "discoverCreatePatLink": "前往 {provider} 创建只读令牌",
+  "discoverPatFieldLabel": "个人访问令牌（PAT）",
+  "discoverGitlabHostLabel": "GitLab 地址（可选）",
+  "discoverGitlabHostHint": "例如 https://gitlab.com",
+  "discoverPatSaved": "{provider} 令牌已保存",
+  "tokenScopesCheckButton": "查看权限",
+  "tokenScopesDialogTitle": "{provider} 令牌权限",
+  "tokenScopesInfoTooltip": "查看原始权限 ID",
+  "tokenScopesRawIdsHeader": "原始权限 ID",
+  "tokenScopesAccountLabel": "账号",
+  "tokenScopesTokenNameLabel": "令牌名称",
+  "tokenScopesTokenKindLabel": "令牌类型",
+  "tokenScopesKindFineGrained": "细粒度 PAT",
+  "tokenScopesKindClassic": "经典 PAT",
+  "tokenScopesKindGitlab": "GitLab 个人访问令牌",
+  "tokenScopesRateLimitLabel": "API 配额",
+  "tokenScopesRateLimitValue": "剩余 {remaining} / {limit}",
+  "tokenScopesExpiresLabel": "过期时间",
+  "tokenScopesStatusLabel": "状态",
+  "tokenScopesStatusActive": "有效",
+  "tokenScopesStatusRevoked": "已吊销",
+  "tokenScopesStatusInactive": "未激活",
+  "tokenScopesPermissionsHeader": "已授予权限",
+  "tokenScopesStarredAccessGranted": "读取星标仓库（已验证）",
+  "tokenScopesStarredAccessDenied": "未授予读取星标仓库权限",
+  "tokenScopesNoRawIds": "无 OAuth Scope 响应头（细粒度令牌）",
+  "scopeDescReadApi": "只读 API 访问",
+  "scopeDescApi": "完整 API 读写访问",
+  "scopeDescReadUser": "读取账号资料",
+  "scopeDescReadRepository": "读取仓库内容",
+  "scopeDescReadRegistry": "读取镜像仓库",
+  "scopeDescRepo": "公开与私有仓库读写",
+  "scopeDescPublicRepo": "公开仓库读写",
+  "scopeDescReadOrg": "读取组织信息",
+  "scopeDescReadPackages": "读取软件包",
+  "scopeDescStarringRead": "读取星标仓库",
+  "scopeDescPublicReadOnly": "公开仓库只读",
+  "scopeDescOther": "其他权限",
+  "sourceGroupAppStores": "应用商店",
+  "sourceGroupCodeHosting": "代码托管仓库",
+  "copiedToClipboard": "已复制到剪贴板",
+  "checkUpdates": "检查更新",
+  "taskInstallOpenSettings": "打开设置",
+  "libraryEmptyTitle": "暂无已跟踪的应用",
+  "unsavedChangesTitle": "有未保存的更改",
+  "unsavedChangesBody": "是否在离开前保存更改？",
+  "unsavedChangesSaveAndLeave": "保存并退出",
+  "unsavedChangesDiscardAndLeave": "不保存退出",
+  "unsavedChangesKeepEditing": "继续编辑",
+  "sectionUnusedDependencies": "闲置依赖",
+  "unusedDependenciesCount": "闲置依赖 ({count})",
+  "unusedDependencySubtitle": "已无其他应用依赖",
+  "uninstallAll": "一键卸载",
+  "uninstallAction": "卸载",
+  "keepDependencyAction": "保留",
+  "uninstallAllConfirmTitle": "确认一键卸载闲置依赖？",
+  "uninstallAllConfirmBody": "将卸载 {count} 个已无其他应用依赖的闲置依赖。",
+  "uninstallDependencyDone": "已卸载 {name}",
+  "uninstallAllDone": "已卸载 {count} 个闲置依赖",
+  "keepDependencyDone": "已保留 {name} 为手动安装",
+  "detailDependencies": "依赖项",
+  "detailRequiredBy": "被以下应用依赖",
+  "autoInstalledDependencyBadge": "作为依赖自动安装",
+  "keepAsManualAction": "保留为手动安装",
+  "dependencyMissing": "未安装",
+  "dependencyConflictTitle": "版本依赖冲突",
+  "telegramSourceTitle": "Telegram 频道软件源",
+  "telegramSourceSubtitle": "将公开或已加入的私有 Telegram 频道订阅为软件源。",
+  "telegramModeMtprotoRecommended": "MTProto 模式（推荐）",
+  "telegramModeAnonymousPublic": "免登录公开模式",
+  "telegramAnonymousModeDescription": "无需登录即可抓取公开频道 https://t.me/s/<channel>，支持更新追踪、一键跳转原消息及提取正文外链直下。频道附件直下与私有频道请使用 MTProto 模式（推荐）。",
+  "telegramApiGuideTitle": "如何自行申请个人 api_id 和 api_hash",
+  "telegramApiGuideSteps": "UpgradeAll 绝不内置共享 API 凭证，避免连带封号风险。\n1. 打开 https://my.telegram.org/apps 并使用你的 Telegram 手机号登录。\n2. 点击「API development tools」创建一个应用（标题与简称任意，平台选 Other/Desktop）。\n3. 复制 App api_id 和 App api_hash 并粘贴到下方（仅保存在本地加密凭证库，不会共享）。",
+  "telegramApiGuideOpenPortal": "前往 my.telegram.org/apps 申请",
+  "telegramApiIdLabel": "应用 api_id（纯数字）",
+  "telegramApiHashLabel": "应用 api_hash",
+  "telegramPhoneLabel": "Telegram 手机号（含国际区号）",
+  "telegramSendCodeButton": "发送登录验证码",
+  "telegramLoginCodeLabel": "Telegram 登录验证码",
+  "telegramVerifyCodeButton": "验证登录码",
+  "telegramTwoFactorPasswordLabel": "两步验证云密码（2FA）",
+  "telegramVerifyPasswordButton": "验证两步密码",
+  "telegramSignOutButton": "退出登录",
+  "telegramMtprotoAuthorizedStatus": "MTProto 已登录（支持大文件直下与断点续传）",
+  "telegramLoginCodeSent": "验证码已发送至你的 Telegram 客户端，请在下方输入。",
+  "telegramTwoFactorRequired": "账号已开启两步验证，请输入云密码。",
+  "telegramMtprotoSignedIn": "Telegram MTProto 登录成功。",
+  "telegramMtprotoSignedOut": "已退出 Telegram MTProto 登录。",
+  "telegramValidationApiIdRequired": "请填写从 https://my.telegram.org/apps 申请的正整数 App api_id。",
+  "telegramValidationApiHashRequired": "请填写从 https://my.telegram.org/apps 申请的 App api_hash。",
+  "telegramValidationPhoneRequired": "请填写带国际区号的 Telegram 手机号（如 +8613800138000）。",
+  "telegramValidationCodeRequired": "请输入 Telegram 收到的登录验证码。",
+  "telegramValidationPasswordRequired": "请输入 Telegram 两步验证云密码。",
+  "telegramChannelInputLabel": "Telegram 频道（@channel、t.me/<channel>、t.me/c/<id>）",
+  "telegramFileRegexLabel": "文件名正则（可选）",
+  "telegramVersionRegexLabel": "版本号提取正则（可选）",
+  "telegramDetectedPublicChannel": "已识别公开频道：{channel}",
+  "telegramDetectedPrivateChannel": "已识别私有频道（{channel}）——需要 MTProto 模式（推荐）",
+  "telegramUnsavedChangesTitle": "Telegram 配置尚未保存",
+  "telegramUnsavedChangesBody": "表单中还有未保存的输入内容，确定不保存直接退出吗？",
+  "telegramUnsavedKeepEditing": "继续编辑",
+  "telegramUnsavedDiscardAndExit": "不保存退出",
+  "sourcesPlatformGroup": "{platform} 软件源（{count}）",
+  "sourcesAllPlatforms": "软件源",
+  "sourcesOtherPlatformRepositories": "其他平台的仓库",
+  "discoverPlatformFilter": "按平台筛选",
+  "discoverAllPlatforms": "所有平台",
+  "syspkgTitle": "系统包管理器",
+  "syspkgDescription": "直接从本地软件包数据库读取已安装的软件，无需管理员权限即可检查更新。",
+  "syspkgAllPlatforms": "所有平台",
+  "syspkgDetected": "已检测到",
+  "syspkgNotDetected": "未检测到",
+  "syspkgCheckUpdates": "检查更新",
+  "syspkgSearch": "搜索已安装的软件包",
+  "syspkgUpdatesOnly": "仅显示更新",
+  "syspkgNoManagers": "此设备上未检测到包管理器。",
+  "syspkgEmpty": "没有匹配的软件包。",
+  "syspkgInstall": "安装",
+  "syspkgUpgrade": "升级",
+  "syspkgPackageName": "软件包名称",
+  "syspkgScopeUser": "当前用户",
+  "syspkgScopeSystem": "系统范围",
+  "syspkgPermissionNotice": "操作将先以普通权限执行。如果权限不足，系统会请求授权。",
+  "syspkgInstallPackage": "安装 {package}",
+  "syspkgUpgradePackage": "升级 {package}",
+  "syspkgSuccess": "已完成 {package} 的操作。",
+  "syspkgSuccessElevated": "已通过 {method} 授权完成 {package} 的操作。",
+  "syspkgFailed": "{package} 操作失败。",
+  "syspkgVersionUpdate": "{current} → {latest}",
+  "syspkgInstalledVersion": "已安装：{current}",
+  "syspkgFreeBsdPorts": "FreeBSD Ports",
+  "platformFreeBsd": "FreeBSD",
+  "remoteHostsTitle": "远程主机",
+  "remoteHostsSubtitle": "通过 SSH 在其他机器上检查更新、查看依赖、下载和安装",
+  "remoteHostAdd": "添加远程主机",
+  "remoteHostEdit": "编辑远程主机",
+  "remoteHostDelete": "删除远程主机",
+  "remoteHostsEmpty": "还没有远程主机",
+  "remoteHostLabel": "名称",
+  "remoteHostAddress": "主机",
+  "remoteHostPort": "端口",
+  "remoteHostUser": "用户名",
+  "remoteHostCredential": "SSH 密钥",
+  "remoteHostCredentialDefault": "默认 SSH 密钥和代理",
+  "remoteShellCommand": "自定义远程 shell 命令",
+  "remoteShellCommandHint": "可选。任何能在远程主机上执行命令的程序，例如：tailscale ssh user@host",
+  "remoteHostCacheDir": "远程缓存目录",
+  "remoteHostCacheDirHint": "可选。留空则使用远程系统的缓存目录",
+  "remoteHostDataDir": "远程 getter 数据目录",
+  "remoteOperation": "操作",
+  "remoteOpCheck": "检查更新",
+  "remoteOpDeps": "查看依赖",
+  "remoteOpDepclean": "清理无用依赖",
+  "remoteOpDownload": "下载",
+  "remoteOpInstall": "安装或升级",
+  "remotePackageId": "软件包 ID",
+  "remoteCustomArgs": "自定义 getter 参数",
+  "remoteCustomArgsHint": "可选。填写后会替代上面的操作，例如：app check category/package",
+  "remoteEphemeral": "完成后删除远程主机上的临时 getter",
+  "remoteRun": "在远程主机上运行",
+  "remoteResult": "结果",
+  "remoteSave": "保存",
+  "remoteCancel": "取消",
+  "diagDownloadIntegrityFailed": "下载的文件未通过完整性校验，已自动清理。请重新下载。",
+  "appimageTitle": "AppImage 应用",
+  "appimageDescription": "追踪这台电脑上的 AppImage 文件，查看它们的版本，并通过替换文件来更新。更新不需要管理员权限。",
+  "appimageAdd": "添加 AppImage…",
+  "appimageFileTypeLabel": "AppImage 文件",
+  "appimageScan": "重新扫描",
+  "appimageFound": "在这台电脑上找到的",
+  "appimageScannedFolders": "已扫描的文件夹：{dirs}",
+  "appimageNoFound": "这些文件夹里没有找到新的 AppImage 文件。可以用“添加 AppImage…”从任意位置选择。",
+  "appimageAddFound": "添加",
+  "appimageTracked": "已追踪的 AppImage",
+  "appimageEmpty": "还没有追踪任何 AppImage。",
+  "appimageVersion": "版本：{version}",
+  "appimageUnknownVersion": "未知",
+  "appimageAdded": "已添加 {name}。",
+  "appimageBindSource": "选择来源",
+  "appimageBoundTo": "来源：{source}",
+  "appimageUnbound": "尚未选择来源",
+  "appimageSuggested": "已根据这个 AppImage 内置的更新信息自动填写。",
+  "appimageSourceKind": "来源类型",
+  "appimageKindGitea": "Codeberg / Gitea / Forgejo 代码托管",
+  "appimageKindPackage": "已添加来源中的软件包",
+  "appimageKindUrl": "直接下载链接",
+  "appimageOwner": "所有者",
+  "appimageRepo": "仓库",
+  "appimageApiBaseUrl": "API 基础地址（可选）",
+  "appimagePackageId": "软件包 ID",
+  "appimageRepositoryId": "来源 ID（可选）",
+  "appimageUrl": ".AppImage 的下载链接",
+  "appimageInclude": "文件名过滤（正则表达式，可选）",
+  "appimageSave": "保存",
+  "appimageCancel": "取消",
+  "appimageUnbind": "移除来源",
+  "appimageCheck": "检查更新",
+  "appimageCheckAll": "检查全部更新",
+  "appimageUpdate": "更新",
+  "appimageRemove": "停止追踪",
+  "appimageUpdateAvailable": "有可用更新：{version}",
+  "appimageUpToDate": "已是最新",
+  "appimageUpdated": "已更新到 {version}。",
+  "appimageNoMatchingAsset": "来源中没有适用于此架构的 .AppImage。",
+  "appimageNotWritable": "该文件所在的文件夹不可写，因此没有替换。",
+  "appImageInstallTitle": "要安装 UpgradeAll 吗？",
+  "appImageInstallBody": "你正在直接运行下载的 UpgradeAll 文件。要为当前用户安装它吗？它会被复制到你的个人应用目录并加入应用菜单，之后还可以自行更新。原来的文件会留在原处。",
+  "appImageInstallAction": "安装",
+  "appImageInstallNotNow": "暂不安装",
+  "appImageInstallDontAskAgain": "不再询问",
+  "appImageInstalledTitle": "UpgradeAll 已安装",
+  "appImageInstalledBody": "UpgradeAll 已复制到你的个人应用目录，并加入了应用菜单。现在打开安装好的那一份吗？",
+  "appImageInstalledLaunch": "打开已安装的副本",
+  "appImageInstalledLater": "暂不",
+  "appImageInstallFailed": "无法安装 UpgradeAll：{error}",
+  "appImageUninstall": "移除已安装的副本",
+  "appImageUninstallSubtitle": "删除已安装的 AppImage、应用菜单项和图标",
+  "appImageUninstallBody": "这会删除已安装的 AppImage、它的应用菜单项和图标。你最初下载的文件不会被删除。",
+  "appImageUninstallAction": "移除",
+  "appImageUninstalled": "已移除安装的 UpgradeAll 副本",
+  "appImageUpdatedRestart": "UpgradeAll 已更新，重新启动后即可使用新版本。",
+  "appImageUpdateNotWritable": "UpgradeAll 有新版本，但所在文件夹不可写，因此没有替换。",
+  "appImageUpdateVerificationFailed": "下载的 UpgradeAll 更新未通过校验，没有安装。",
+  "@appImageInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "syspkgRefreshMetadata": "刷新源",
+  "syspkgRefreshConfirmTitle": "刷新 {manager}",
+  "syspkgRefreshSuccess": "已刷新 {manager} 的软件源。",
+  "syspkgRefreshSuccessElevated": "已通过 {method} 授权刷新 {manager} 的软件源。",
+  "syspkgRefreshFailed": "刷新 {manager} 的软件源失败。",
+  "syspkgScopeInstalled": "已安装",
+  "syspkgScopeAll": "全部可用",
+  "syspkgSearchAll": "搜索所有可用软件包",
+  "syspkgSearchAllPrompt": "输入关键词以搜索所有可用软件包。",
+  "syspkgInstalledBadge": "已安装",
+  "settingsGetterDaemon": "getter 后台服务",
+  "getterDaemonAutoStart": "自动启动 getter",
+  "getterDaemonAutoStartBody": "getter 后台服务未运行时自动启动它。此开关就是 getter 自己的 daemon.auto_start 设置。",
+  "webuiPort": "Web UI 端口",
+  "webuiPortBody": "UpgradeAll Web UI 启动器使用的端口，默认 6262。",
+  "webuiPortInvalid": "请输入 1 到 65535 之间的端口。",
+  "webuiPortUseDefault": "使用默认值",
+  "getterDaemonNotRunning": "getter 后台服务未运行",
+  "getterDaemonNotRunningBody": "已关闭自动启动，并且当前没有 getter daemon 在运行。",
+  "getterDaemonStartOnce": "启动一次",
+  "getterDaemonStartHint": "你也可以自行运行 getter daemon，或交给 systemd、launchd 等服务管理器托管。",
+  "getterDaemonStartFailed": "无法启动 getter 后台服务：{error}",
+  "uninstallSelf": "卸载 UpgradeAll",
+  "uninstallSelfSubtitle": "从这台设备上移除 UpgradeAll",
+  "uninstallSelfTitle": "要卸载 UpgradeAll 吗？",
+  "uninstallSelfBody": "UpgradeAll 及其开始菜单和桌面快捷方式将被移除。除非你选择删除，否则你的数据会保留。",
+  "uninstallSelfDeleteData": "同时删除我的数据",
+  "uninstallSelfKeepDataHint": "包括设置、跟踪的应用和已下载的文件",
+  "uninstallSelfAction": "卸载",
+  "uninstallSelfFailed": "无法卸载 UpgradeAll：{error}",
+  "windowsInstallTitle": "要安装 UpgradeAll 吗？",
+  "windowsInstallBody": "你正在从安装位置以外的地方运行 UpgradeAll。要为当前用户安装它吗？它会安装到你的个人程序文件夹并加入开始菜单，之后还可以自行更新。不需要管理员权限。",
+  "windowsInstallAction": "安装",
+  "windowsInstallNotNow": "暂不安装",
+  "windowsInstallDontAskAgain": "不再询问",
+  "windowsInstalling": "正在下载 UpgradeAll 安装程序…",
+  "windowsInstallFailed": "无法安装 UpgradeAll：{error}",
+  "windowsUpdatingRestart": "UpgradeAll 即将关闭并安装更新，更新完成后会重新打开。",
+  "windowsUpdateVerificationFailed": "下载的 UpgradeAll 更新未通过校验，没有安装。",
+  "@uninstallSelfFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@windowsInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverStoreEmpty": "这个商店里还没有应用。",
+  "discoverPatSet": "已设置 {provider} PAT",
+  "discoverRemovePatButton": "移除 PAT",
+  "discoverCategoryWindowsApps": "Windows 应用",
+  "discoverCategoryMacosApps": "macOS 应用",
+  "platformPackageEscalatedNotice": "已通过系统管理员授权（{method}）完成操作。",
+  "selfInstallManagedExternally": "由外部包管理器管理；已禁用自我安装",
+  "uninstallSelfLinuxBody": "UpgradeAll 及其菜单项和图标将被移除。除非你选择删除，否则你的数据会保留。",
+  "uninstallSelfMacBody": "UpgradeAll 将被移到废纸篓。除非你选择删除，否则你的数据会保留。",
+  "uninstallSelfAndroidBody": "Android 会请你确认后再卸载 UpgradeAll。",
+  "uninstallSelfAndroidDataNote": "在下一个界面中，你可以选择是否保留 UpgradeAll 的数据。",
+  "clearCache": "清除缓存",
+  "clearCacheSubtitle": "缓存大小：{size}",
+  "clearCacheSubtitleUnknown": "释放临时文件占用的空间",
+  "clearCacheDone": "缓存已清除。缓存大小：{size}",
+  "clearCacheFailed": "无法清除缓存：{error}",
+  "settingsTelemetry": "遥测与崩溃报告",
+  "settingsTelemetryBody": "发送使用情况、性能数据和崩溃报告，帮助改进 UpgradeAll",
+  "settingsTelemetrySaveFailed": "无法更新遥测与崩溃报告设置"
 }

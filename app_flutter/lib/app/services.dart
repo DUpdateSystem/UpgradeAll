@@ -18,6 +18,7 @@ class AppServices extends InheritedWidget {
     required this.tasks,
     required this.grants,
     this.hostBridge = const MethodChannelHostBridgeClient(),
+    this.onSignOut,
     required super.child,
   });
 
@@ -27,7 +28,10 @@ class AppServices extends InheritedWidget {
   final SourcePermissionGrantStore grants;
 
   /// Android host bridge (installers, SAF export, Play/root setup).
-  final HostBridgeClient hostBridge;
+  final HostBridgeClient? hostBridge;
+
+  /// Ends the browser session; null when the app is not signed in to one.
+  final VoidCallback? onSignOut;
 
   static AppServices of(BuildContext context) {
     final services = context.dependOnInheritedWidgetOfExactType<AppServices>();
@@ -35,12 +39,18 @@ class AppServices extends InheritedWidget {
     return services!;
   }
 
+  /// Like [of], or null when there is no [AppServices] above [context]
+  /// (for example a page pumped on its own in a test).
+  static AppServices? maybeOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<AppServices>();
+
   @override
   bool updateShouldNotify(AppServices oldWidget) =>
       getter != oldWidget.getter ||
       legacyMigrationPlatform != oldWidget.legacyMigrationPlatform ||
       tasks != oldWidget.tasks ||
-      grants != oldWidget.grants;
+      grants != oldWidget.grants ||
+      onSignOut != oldWidget.onSignOut;
 }
 
 enum ShellDestination { updates, library, tasks, sources }
@@ -50,7 +60,7 @@ enum ShellDestination { updates, library, tasks, sources }
 class ShellController extends ChangeNotifier {
   ShellController(
     GetterAdapter localGetter, {
-    ShellDestination initial = ShellDestination.updates,
+    ShellDestination initial = ShellDestination.library,
     this.focusPackageId,
     DeviceRegistry? devices,
   }) : _current = initial,
@@ -78,6 +88,15 @@ class ShellController extends ChangeNotifier {
   String? focusPackageId;
 
   Future<GetterSnapshot>? _snapshot;
+  GetterSnapshot? _lastGoodSnapshot;
+  DateTime? _lastCheckedAt;
+
+  DateTime? get lastCheckedAt => _lastCheckedAt;
+
+  void markCheckedNow() {
+    _lastCheckedAt = DateTime.now();
+    notifyListeners();
+  }
   final Map<String, Future<GetterSnapshot>> _endpointSnapshots =
       <String, Future<GetterSnapshot>>{};
   Future<SegmentContext>? _segmentContext;
@@ -86,6 +105,18 @@ class ShellController extends ChangeNotifier {
   GetterAdapter get localGetter => devices.local.getter;
 
   ShellDestination get current => _current;
+
+  /// Last known good snapshot, or synchronous cached snapshot from a
+  /// [CachedSnapshotProvider] (such as WebGetterAdapter) for immediate first
+  /// render while the live refresh runs in the background.
+  GetterSnapshot? get cachedSnapshot {
+    if (_lastGoodSnapshot != null) return _lastGoodSnapshot;
+    final local = localGetter;
+    if (local is CachedSnapshotProvider) {
+      return (local as CachedSnapshotProvider).readCachedSnapshot();
+    }
+    return null;
+  }
 
   Future<GetterSnapshot> get snapshot => _snapshot ??= _loadMerged();
 
@@ -101,7 +132,10 @@ class ShellController extends ChangeNotifier {
     if (endpoints.length == 1) {
       final future = endpoints.first.getter.loadSnapshot();
       _endpointSnapshots[endpoints.first.device.id] = future;
-      return future;
+      final snap = await future;
+      _lastGoodSnapshot = snap;
+      _lastCheckedAt = DateTime.now();
+      return snap;
     }
     for (final e in endpoints) {
       _endpointSnapshots[e.device.id] = e.getter.loadSnapshot();
@@ -110,7 +144,7 @@ class ShellController extends ChangeNotifier {
       for (final e in endpoints) _endpointSnapshots[e.device.id]!,
     ]);
     final first = snapshots.first;
-    return GetterSnapshot(
+    final merged = GetterSnapshot(
       status: first.status,
       updateCount: snapshots.fold<int>(0, (sum, s) => sum + s.updateCount),
       apps: <AppSummary>[for (final s in snapshots) ...s.apps],
@@ -118,12 +152,16 @@ class ShellController extends ChangeNotifier {
       setup: first.setup,
       diagnostics: first.diagnostics,
     );
+    _lastGoodSnapshot = merged;
+    _lastCheckedAt = DateTime.now();
+    return merged;
   }
 
   Future<SegmentContext> _loadSegments() async {
     final packageDevice = <String, String>{};
     final facts = <String, PackageFacts>{};
     final deviceList = <DeviceSummary>[];
+    final unknownStatusDevices = <String>{};
     for (final e in devices.endpoints) {
       deviceList.add(e.device);
       try {
@@ -133,7 +171,12 @@ class ShellController extends ChangeNotifier {
         for (final app in endpointSnapshot.apps) {
           packageDevice[app.id] = e.device.id;
         }
-      } catch (_) {}
+        if (!endpointSnapshot.updateStatusKnown) {
+          unknownStatusDevices.add(e.device.id);
+        }
+      } catch (_) {
+        if (!e.device.local) unknownStatusDevices.add(e.device.id);
+      }
       final getter = e.getter;
       if (getter is PackageFactsSource) {
         try {
@@ -145,6 +188,7 @@ class ShellController extends ChangeNotifier {
       devices: deviceList,
       facts: facts,
       packageDevice: packageDevice,
+      unknownStatusDevices: unknownStatusDevices,
     );
   }
 
@@ -189,6 +233,13 @@ class ShellScope extends InheritedNotifier<ShellController> {
     final scope = context.getInheritedWidgetOfExactType<ShellScope>();
     assert(scope != null, 'ShellScope not found');
     return scope!.notifier!;
+  }
+
+  /// Read without subscribing, or null when there is no shell above [context]
+  /// (for example a page pumped on its own in a test).
+  static ShellController? maybeRead(BuildContext context) {
+    final scope = context.getInheritedWidgetOfExactType<ShellScope>();
+    return scope?.notifier;
   }
 
   /// Leave pushed pages and switch the shell to [destination].

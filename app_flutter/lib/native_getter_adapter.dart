@@ -1,12 +1,15 @@
 // ignore_for_file: prefer_initializing_formals
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
 import 'data/getter_rpc.dart';
 import 'data/task_install.dart';
+import 'data/source_remediation.dart';
 import 'getter_adapter.dart';
+import 'telemetry/error_telemetry.dart';
 
 int _nextJsonRpcId = 1;
 
@@ -15,8 +18,7 @@ int _nextJsonRpcId = 1;
 /// The bridge returns getter-owned JSON envelopes; Dart parses and renders them
 /// but does not scan PackageManager, resolve repositories, evaluate Lua, or make
 /// autogen/update/runtime decisions.
-class MethodChannelGetterAdapter extends FakeGetterAdapter
-    implements LocalGetterRpcClient, RuntimeOperationInvoker {
+class MethodChannelGetterAdapter extends NativeGetterAdapter {
   // Keep public parameter names stable for tests and injected bridges.
   const MethodChannelGetterAdapter({
     MethodChannel channel = const MethodChannel(
@@ -35,6 +37,46 @@ class MethodChannelGetterAdapter extends FakeGetterAdapter
   bool get supportsLegacyRoomImport => true;
 
   @override
+  bool get supportsInstalledAutogen => true;
+
+  @override
+  bool get supportsPlatformInstallPreparation => true;
+
+  @override
+  Future<String?> invokeNative(String method, Map<String, Object?> arguments) =>
+      _channel.invokeMethod<String>(method, arguments);
+
+  @override
+  Stream<Map<String, Object?>> runtimeNotifications() {
+    return _runtimeNotificationChannel.receiveBroadcastStream().map((event) {
+      return _asMap(
+        event is String ? jsonDecode(event) : event,
+        'runtime notification',
+      );
+    });
+  }
+}
+
+/// Shared getter wire contract. Each host supplies a transport, not package policy.
+abstract class NativeGetterAdapter
+    implements GetterAdapter, LocalGetterRpcClient, RuntimeOperationInvoker {
+  const NativeGetterAdapter();
+
+  Future<String?> invokeNative(String method, Map<String, Object?> arguments);
+  Stream<Map<String, Object?>> runtimeNotifications();
+
+  // The synchronous CLI inspection methods have no native equivalent.
+  @override
+  List<RepositorySummary> listRepositories() =>
+      throw UnsupportedError('Use loadSnapshot');
+  @override
+  List<TrackedPackageSummary> listTrackedPackages() =>
+      throw UnsupportedError('Use loadSnapshot');
+  @override
+  PackageEvaluation evaluatePackage(String packageId, {String? repositoryId}) =>
+      throw UnsupportedError('Use invokeReadOperation');
+
+  @override
   Future<Object?> jsonRpc(
     String method, [
     Map<String, Object?> params = const <String, Object?>{},
@@ -48,11 +90,22 @@ class MethodChannelGetterAdapter extends FakeGetterAdapter
     });
     final String? response;
     try {
-      response = await _channel.invokeMethod<String>(
-        'jsonRpc',
-        <String, Object?>{'request': request},
-      );
+      response = await invokeNative('jsonRpc', <String, Object?>{
+        'request': request,
+      });
     } on PlatformException catch (error) {
+      unawaited(
+        ErrorTelemetry.instance.record(
+          error.message ?? 'Getter JSON-RPC bridge call failed',
+          error.stacktrace == null
+              ? null
+              : StackTrace.fromString(error.stacktrace!),
+          code: error.code,
+          detail: error.details?.toString(),
+          source: 'getter_rpc',
+          keys: <String, String>{'rpc_method': method},
+        ),
+      );
       throw GetterRpcException(
         code: -32603,
         message: error.message ?? 'Getter JSON-RPC bridge call failed',
@@ -81,6 +134,16 @@ class MethodChannelGetterAdapter extends FakeGetterAdapter
         final message = rawMessage is String
             ? rawMessage
             : 'Getter JSON-RPC error';
+        unawaited(
+          ErrorTelemetry.instance.record(
+            message,
+            null,
+            code: 'rpc.$code',
+            detail: error['data']?.toString(),
+            source: 'getter_rpc',
+            keys: <String, String>{'rpc_method': method},
+          ),
+        );
         throw GetterRpcException(
           code: code,
           message: message,
@@ -95,12 +158,6 @@ class MethodChannelGetterAdapter extends FakeGetterAdapter
     }
     return envelope['result'];
   }
-
-  @override
-  bool get supportsInstalledAutogen => true;
-
-  @override
-  bool get supportsPlatformInstallPreparation => true;
 
   @override
   Future<PlatformInstallHandoff> prepareInstall(String packageId) async {
@@ -280,20 +337,6 @@ class MethodChannelGetterAdapter extends FakeGetterAdapter
     });
   }
 
-  /// Invoke a getter runtime operation through the native bridge.
-  ///
-  /// This is an internal/debug bridge primitive for ADR-0011 wiring. Product UI
-  /// should use typed getter operations and getter-issued `action_id`s rather
-  /// than assembling runtime action plans in Dart.
-  Stream<Map<String, Object?>> runtimeNotifications() {
-    return _runtimeNotificationChannel.receiveBroadcastStream().map((event) {
-      if (event is String) {
-        return _asMap(jsonDecode(event), 'runtime notification');
-      }
-      return _asMap(event, 'runtime notification');
-    });
-  }
-
   @override
   Stream<RuntimeNotificationEnvelope> runtimeNotificationEnvelopes() {
     return runtimeNotifications().map(RuntimeNotificationEnvelope.fromJson);
@@ -318,7 +361,9 @@ class MethodChannelGetterAdapter extends FakeGetterAdapter
         'include_self': false,
       },
     });
-    return GetterSnapshot.fromStartupJson(data);
+    final snapshot = GetterSnapshot.fromStartupJson(data);
+    reportSnapshotDiagnostics(snapshot);
+    return snapshot;
   }
 
   @override
@@ -338,7 +383,23 @@ class MethodChannelGetterAdapter extends FakeGetterAdapter
       'update_check_package_issue_action',
       payload: payload,
     );
-    return RuntimeUpdateCheckResult.fromJson(data);
+    final result = RuntimeUpdateCheckResult.fromJson(data);
+    for (final diagnostic in result.diagnostics) {
+      unawaited(
+        ErrorTelemetry.instance.record(
+          diagnostic.message,
+          null,
+          code: diagnostic.code,
+          detail: diagnostic.details ?? diagnostic.originalError,
+          source: 'update_check',
+          keys: <String, String>{
+            'package_id': packageId,
+            'repository_id': ?repositoryId,
+          },
+        ),
+      );
+    }
+    return result;
   }
 
   @override
@@ -457,7 +518,7 @@ class MethodChannelGetterAdapter extends FakeGetterAdapter
     Map<String, Object?> arguments,
   ) async {
     try {
-      final response = await _channel.invokeMethod<String>(method, arguments);
+      final response = await invokeNative(method, arguments);
       if (response == null || response.isEmpty) {
         throw const GetterBridgeException(
           GetterError(
@@ -468,15 +529,48 @@ class MethodChannelGetterAdapter extends FakeGetterAdapter
       }
       final envelope = _asMap(jsonDecode(response), 'getter bridge response');
       if (envelope['ok'] != true) {
-        throw GetterBridgeException(_errorFromEnvelope(envelope));
+        final bridgeError = _errorFromEnvelope(envelope);
+        unawaited(
+          ErrorTelemetry.instance.record(
+            bridgeError.message,
+            null,
+            code: bridgeError.code,
+            detail: bridgeError.detail,
+            source: 'getter_bridge',
+            keys: <String, String>{
+              'bridge_method': method,
+              if (arguments['operation'] is String)
+                'operation': arguments['operation']! as String,
+              if (arguments['package_id'] is String)
+                'package_id': arguments['package_id']! as String,
+              if (arguments['payload'] is Map &&
+                  (arguments['payload']! as Map)['package_id'] is String)
+                'package_id':
+                    (arguments['payload']! as Map)['package_id']! as String,
+            },
+          ),
+        );
+        throw GetterBridgeException(bridgeError);
       }
       return _asMap(envelope['data'], 'getter bridge data');
     } on PlatformException catch (error) {
+      unawaited(
+        ErrorTelemetry.instance.record(
+          error.message ?? 'Getter native bridge call failed',
+          null,
+          code: error.code,
+          detail: error.details?.toString(),
+          source: 'getter_bridge',
+          keys: <String, String>{'bridge_method': method},
+        ),
+      );
       throw GetterBridgeException(
         GetterError(
           code: error.code,
           message: error.message ?? 'Getter native bridge call failed',
-          detail: error.details?.toString(),
+          detail: error.details is Map || error.details is List
+              ? jsonEncode(error.details)
+              : error.details?.toString(),
         ),
       );
     }
@@ -489,6 +583,7 @@ GetterError _errorFromEnvelope(Map<String, Object?> envelope) {
     code: _asString(error['code'], 'getter bridge error.code'),
     message: _asString(error['message'], 'getter bridge error.message'),
     detail: error['detail']?.toString(),
+    remediation: SourceRemediation.tryParse(error['remediation']),
   );
 }
 
@@ -507,4 +602,33 @@ List<Object?> _asList(Object? value, String name) {
 String _asString(Object? value, String name) {
   if (value is String) return value;
   throw FormatException('$name should be a string');
+}
+
+/// Reports getter diagnostics carried by a successful startup snapshot.
+///
+/// Package evaluation failures (including Lua runtime and builtin/host
+/// failures) are returned as diagnostics instead of being thrown, so they
+/// would otherwise never reach telemetry.
+void reportSnapshotDiagnostics(GetterSnapshot snapshot) {
+  void report(GetterDiagnostic diagnostic, {String? packageId}) {
+    unawaited(
+      ErrorTelemetry.instance.record(
+        diagnostic.message,
+        null,
+        code: diagnostic.code,
+        detail: diagnostic.details,
+        source: 'getter_diagnostic',
+        keys: <String, String>{'package_id': ?packageId},
+      ),
+    );
+  }
+
+  for (final diagnostic in snapshot.diagnostics) {
+    report(diagnostic);
+  }
+  for (final app in snapshot.apps) {
+    for (final diagnostic in app.diagnostics) {
+      report(diagnostic, packageId: app.id);
+    }
+  }
 }

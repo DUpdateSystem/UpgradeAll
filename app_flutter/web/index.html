@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="UpgradeAll Web UI">
+  <meta name="theme-color" content="#007EE9">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="UpgradeAll">
+  <meta name="upgradeall-cjk-font" content="__UPGRADEALL_CJK_FONT__">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <title>UpgradeAll</title>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; font-family: system-ui, -apple-system, sans-serif; }
+    #upa-loader {
+      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: #f6f8fb; color: #1c1b1f; z-index: 9999; padding: 24px;
+    }
+    @media (prefers-color-scheme: dark) {
+      #upa-loader { background: #141218; color: #e6e1e5; }
+      #upa-loader-card { background: #1f1d24; border-color: #36343b; }
+      #upa-loader-track { background: #36343b; }
+    }
+    #upa-loader-card {
+      width: 100%; max-width: 380px; background: #fff; border: 1px solid #e0e3e8;
+      border-radius: 16px; padding: 20px 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    #upa-loader-title { font-size: 18px; font-weight: 600; margin: 0 0 8px; }
+    #upa-loader-status { font-size: 13px; opacity: 0.8; margin: 0 0 12px; min-height: 18px; }
+    #upa-loader-track { width: 100%; height: 6px; background: #e3e7ee; border-radius: 999px; overflow: hidden; }
+    #upa-loader-bar { width: 0%; height: 100%; background: #007EE9; transition: width 0.2s ease; }
+    #upa-loader-stats { font-size: 12px; opacity: 0.8; margin: 8px 0 4px; }
+    #upa-loader-file { font-size: 11px; opacity: 0.6; word-break: break-all; min-height: 15px; }
+    #upa-loader-notice { display: none; font-size: 12px; color: #b3261e; margin-top: 8px; }
+    #upa-loader-actions { display: flex; gap: 8px; margin-top: 14px; }
+    #upa-loader-actions button {
+      flex: 1; padding: 7px 12px; border-radius: 8px; border: 1px solid #c4c7cf;
+      background: transparent; color: inherit; font-size: 13px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="upa-loader" role="status" aria-live="polite">
+    <div id="upa-loader-card">
+      <div id="upa-loader-title">UpgradeAll</div>
+      <div id="upa-loader-status">Loading...</div>
+      <div id="upa-loader-track"><div id="upa-loader-bar"></div></div>
+      <div id="upa-loader-stats"></div>
+      <div id="upa-loader-file"></div>
+      <div id="upa-loader-notice"></div>
+      <div id="upa-loader-actions">
+        <button id="upa-loader-pause" type="button">Pause</button>
+        <button id="upa-loader-retry" type="button">Retry</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Progressive enhancement: register the app-shell service worker only in
+    // secure contexts (HTTPS or localhost). Plain HTTP LAN deployments rely on
+    // standard HTTP caching + IndexedDB resumable loader.
+    if ('serviceWorker' in navigator && window.isSecureContext) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
+  </script>
+  <script>
+    // CanvasKit/skwasm download Noto fallback slices from fontFallbackBaseUrl
+    // ('fonts/'), so every slice request is same-origin and passes through
+    // this window.fetch layer (and sw.js).
+    //   1. Slices listed in fonts/fallback-slices.json are self-hosted and are
+    //      served from this origin as before.
+    //   2. Other slices are fetched on demand from Google Fonts' China domain
+    //      https://fonts.gstatic.cn/s/<slice> (CORS: *) and cached in Cache
+    //      Storage, so repeat visits and offline reloads need no network.
+    //   3. If that remote fetch fails (offline, air-gapped LAN, timeout) the
+    //      request is answered locally with an empty 204: our own server never
+    //      sees a request for a missing slice (no 404s) and text falls back to
+    //      the bundled CJK font / default font.
+    (function () {
+      var slicePattern = /\/fonts\/(?:noto|roboto)[^/]*\/v\d+\/[^/]+\.(?:woff2?|ttf|otf)$/i;
+      var REMOTE_BASE = 'https://fonts.gstatic.cn/s/';
+      var REMOTE_TIMEOUT_MS = 8000;
+      var FONT_CACHE = 'upgradeall-fallback-fonts-v1';
+      var deployed = null;
+      var manifestPromise = null;
+      var remoteUnavailable = false;
+      var originalFetch = window.fetch.bind(window);
+
+      function manifestUrl() {
+        var base = document.querySelector('base');
+        var href = base && base.href ? base.href : document.baseURI;
+        return new URL('fonts/fallback-slices.json', href).toString();
+      }
+      function loadManifest() {
+        if (!manifestPromise) {
+          manifestPromise = originalFetch(manifestUrl(), { cache: 'no-cache' })
+            .then(function (r) { return r.ok ? r.json() : []; })
+            .then(function (list) { deployed = new Set(Array.isArray(list) ? list : []); })
+            .catch(function () { deployed = new Set(); });
+        }
+        return manifestPromise;
+      }
+      function sliceKey(url) {
+        try {
+          var u = new URL(url, document.baseURI);
+          if (u.origin !== location.origin) return null;
+          var m = u.pathname.match(/\/fonts\/((?:noto|roboto)[^/]*\/v\d+\/[^/]+\.(?:woff2?|ttf|otf))$/i);
+          return m ? m[1] : null;
+        } catch (_) {
+          return null;
+        }
+      }
+      function silentFallback() {
+        return new Response(null, { status: 204, statusText: 'Fallback font unavailable' });
+      }
+      function openFontCache() {
+        if (typeof caches === 'undefined') return Promise.resolve(null);
+        return caches.open(FONT_CACHE).catch(function () { return null; });
+      }
+      function remoteSlice(key, localUrl) {
+        return openFontCache().then(function (cache) {
+          var cached = cache ? cache.match(localUrl).catch(function () { return null; }) : Promise.resolve(null);
+          return cached.then(function (hit) {
+            if (hit) return hit;
+            if (remoteUnavailable || (navigator && navigator.onLine === false)) return silentFallback();
+            var controller = typeof AbortController === 'function' ? new AbortController() : null;
+            var timer = controller ? setTimeout(function () { controller.abort(); }, REMOTE_TIMEOUT_MS) : null;
+            return originalFetch(REMOTE_BASE + key, {
+              mode: 'cors',
+              credentials: 'omit',
+              signal: controller ? controller.signal : undefined,
+            }).then(function (resp) {
+              if (timer) clearTimeout(timer);
+              if (!resp.ok) return silentFallback();
+              if (cache) {
+                try { cache.put(localUrl, resp.clone()).catch(function () {}); } catch (_) {}
+              }
+              return resp;
+            }).catch(function () {
+              if (timer) clearTimeout(timer);
+              // Network failure: stop trying remote slices for this page load so
+              // offline reloads never wait on unreachable font servers.
+              remoteUnavailable = true;
+              return silentFallback();
+            });
+          });
+        });
+      }
+      window.fetch = function (input, init) {
+        var url = typeof input === 'string' ? input : (input && input.url) || '';
+        var key = slicePattern.test(url) ? sliceKey(url) : null;
+        if (key === null) return originalFetch(input, init);
+        var self = this;
+        var localUrl = new URL(url, document.baseURI).toString();
+        return loadManifest().then(function () {
+          if (deployed.has(key)) return originalFetch.call(self, input, init);
+          return remoteSlice(key, localUrl);
+        });
+      };
+    })();
+  </script>
+  <script src="resume_loader.js" data-bootstrap="flutter_bootstrap.js" defer></script>
+</body>
+</html>

@@ -6,9 +6,12 @@ import '../../app/app_keys.dart';
 import '../../data/getter_config_rpc.dart';
 import '../../data/getter_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/page_layout.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import 'config_code_editor.dart';
 import 'config_widgets.dart';
+import '../../shared/window_size.dart';
 
 /// Builder hook allowing callers or tests to substitute a custom editor body
 /// while keeping loading, `base_hash` conflict handling, and Save orchestration.
@@ -39,6 +42,9 @@ class ConfigRawFilePage extends StatefulWidget {
   @override
   State<ConfigRawFilePage> createState() => _ConfigRawFilePageState();
 }
+
+/// Code needs more room than prose, but still lines up with the title.
+const double _editorWidth = 1200;
 
 class _ConfigRawFilePageState extends State<ConfigRawFilePage> {
   final TextEditingController _controller = TextEditingController();
@@ -203,8 +209,20 @@ class _ConfigRawFilePageState extends State<ConfigRawFilePage> {
           SnackBar(
             content: Text(
               formattedChanged
-                  ? l10n.configSavedFormatted(widget.path)
-                  : l10n.configSaved(widget.path),
+                  ? l10n.configSavedFormatted(
+                      configFileTitle(
+                        l10n,
+                        path: written.path,
+                        kind: written.kind,
+                      ),
+                    )
+                  : l10n.configSaved(
+                      configFileTitle(
+                        l10n,
+                        path: written.path,
+                        kind: written.kind,
+                      ),
+                    ),
             ),
           ),
         );
@@ -245,8 +263,12 @@ class _ConfigRawFilePageState extends State<ConfigRawFilePage> {
 
     return Scaffold(
       key: AppKeys.configRawFileRoute,
-      appBar: AppBar(
-        title: Text(widget.path, overflow: TextOverflow.ellipsis),
+      appBar: PageAppBar(
+        maxContentWidth: _editorWidth,
+        title: Text(
+          configFileTitle(l10n, path: widget.path, kind: _file?.kind ?? ''),
+          overflow: TextOverflow.ellipsis,
+        ),
         actions: <Widget>[
           IconButton(
             tooltip: l10n.configReload,
@@ -271,117 +293,127 @@ class _ConfigRawFilePageState extends State<ConfigRawFilePage> {
             ),
         ],
       ),
-      body: _loading
-          ? const StateView.loading()
-          : _file == null
-          ? StateView(
-              icon: Icons.error_outline,
-              title: l10n.configLoadFailed(_error ?? ''),
-              action: FilledButton.tonal(
-                onPressed: _load,
-                child: Text(l10n.configReload),
-              ),
-            )
-          : ReadableWidth(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: <Widget>[
-                        ConfigModeBadge(mode: _file!.mode),
-                        if (readonly)
-                          StatusBadge(
-                            label: l10n.configReadonly,
-                            tone: StatusTone.neutral,
-                            icon: Icons.lock_outline,
-                          ),
-                        StatusBadge(
-                          label: _file!.kind,
-                          tone: StatusTone.neutral,
-                        ),
-                      ],
-                    ),
-                    if (_hasConflict) ...<Widget>[
-                      const SizedBox(height: 10),
-                      ConfigConflictBanner(onReload: _load),
-                    ],
-                    if (_error != null && _diagnostics.isEmpty) ...<Widget>[
-                      const SizedBox(height: 10),
-                      StatusBadge(
-                        label: _error!,
-                        tone: StatusTone.error,
-                        icon: Icons.error_outline,
-                      ),
-                    ],
-                    const SizedBox(height: 10),
-                    Expanded(
-                      child: usingCustomBuilder
-                          ? widget.editorBuilder!(
-                              context,
-                              controller: _controller,
-                              readOnly: readonly,
-                              diagnostics: _diagnostics,
-                            )
-                          : ConfigCodeEditor(
-                              controller: _controller,
-                              path: widget.path,
-                              kind: _file!.kind,
-                              readOnly: readonly,
-                              diagnostics: _diagnostics,
-                              onUserEdited: _onUserEdited,
-                              onRequestDiagnostics: _editorRpcSupported
-                                  ? () => unawaited(_runDiagnostics())
-                                  : null,
-                              onRequestComplete: _editorRpcSupported
-                                  ? _requestComplete
-                                  : null,
-                              onRequestHover: _editorRpcSupported
-                                  ? _requestHover
-                                  : null,
+      body: SafeSystemInsets(
+        child: _loading
+            ? const StateView.loading()
+            : _file == null
+            ? StateView(
+                icon: Icons.error_outline,
+                title: l10n.configLoadFailed(
+                  userFacingDetail(l10n, _error ?? ''),
+                ),
+                action: FilledButton.tonal(
+                  onPressed: _load,
+                  child: Text(l10n.configReload),
+                ),
+              )
+            : ReadableWidth(
+                maxWidth: _editorWidth,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      if (configFileDescription(
+                            l10n,
+                            path: widget.path,
+                            kind: _file!.kind,
+                          )
+                          case final description?)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: Text(
+                            description,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
                             ),
-                    ),
-                    if (usingCustomBuilder &&
-                        _diagnostics.isNotEmpty) ...<Widget>[
-                      const SizedBox(height: 12),
-                      Text(
-                        l10n.configValidationErrors,
-                        style: theme.textTheme.titleSmall,
+                          ),
+                        ),
+                      if (readonly)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: StatusBadge(
+                              label: l10n.configReadonly,
+                              icon: Icons.lock_outline,
+                            ),
+                          ),
+                        ),
+                      if (_hasConflict) ...<Widget>[
+                        const SizedBox(height: 10),
+                        ConfigConflictBanner(onReload: _load),
+                      ],
+                      if (_error != null && _diagnostics.isEmpty) ...<Widget>[
+                        const SizedBox(height: 10),
+                        ConfigErrorNotice(error: _error!),
+                      ],
+                      const SizedBox(height: 10),
+                      Expanded(
+                        child: usingCustomBuilder
+                            ? widget.editorBuilder!(
+                                context,
+                                controller: _controller,
+                                readOnly: readonly,
+                                diagnostics: _diagnostics,
+                              )
+                            : ConfigCodeEditor(
+                                controller: _controller,
+                                path: widget.path,
+                                kind: _file!.kind,
+                                readOnly: readonly,
+                                diagnostics: _diagnostics,
+                                onUserEdited: _onUserEdited,
+                                onRequestDiagnostics: _editorRpcSupported
+                                    ? () => unawaited(_runDiagnostics())
+                                    : null,
+                                onRequestComplete: _editorRpcSupported
+                                    ? _requestComplete
+                                    : null,
+                                onRequestHover: _editorRpcSupported
+                                    ? _requestHover
+                                    : null,
+                              ),
                       ),
-                      const SizedBox(height: 4),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxHeight: 120),
-                        child: ListView(
-                          shrinkWrap: true,
-                          children: <Widget>[
-                            for (final d in _diagnostics)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 2,
-                                ),
-                                child: Text(
-                                  'L${d.line}:${d.column} [${d.severity.wire}] ${d.messageI18n}',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    fontFamily: 'monospace',
-                                    color:
-                                        d.severity ==
-                                            ConfigDiagnosticSeverity.error
-                                        ? scheme.error
-                                        : scheme.tertiary,
+                      if (usingCustomBuilder &&
+                          _diagnostics.isNotEmpty) ...<Widget>[
+                        const SizedBox(height: 12),
+                        Text(
+                          l10n.configValidationErrors,
+                          style: theme.textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 4),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxHeight: 120),
+                          child: ListView(
+                            shrinkWrap: true,
+                            children: <Widget>[
+                              for (final d in _diagnostics)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 2,
+                                  ),
+                                  child: Text(
+                                    '${l10n.diagPosition(d.line, d.column)} · ${diagnosticSeverityLabel(l10n, d.severity.wire)}: ${configMessageLabel(l10n, d.messageI18n)}',
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      fontFamily: 'monospace',
+                                      color:
+                                          d.severity ==
+                                              ConfigDiagnosticSeverity.error
+                                          ? scheme.error
+                                          : scheme.tertiary,
+                                    ),
                                   ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
-            ),
+      ),
     );
   }
 }

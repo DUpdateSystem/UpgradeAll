@@ -5,6 +5,7 @@ import '../data/getter_rpc.dart';
 import '../data/proposed_getter_api.dart';
 import '../getter_adapter.dart';
 import 'package_platform.dart';
+import '../data/system_packages_rpc.dart';
 
 const String kLocalDeviceId = 'local';
 
@@ -40,10 +41,17 @@ class DeviceRegistry extends ChangeNotifier {
   bool _loadFailed = false;
   bool get loadFailed => _loadFailed;
   bool _disposed = false;
+  DataHostClient? _legacyHost;
 
   Future<void> loadPersisted(DataHostClient host) async {
     if (local.getter is! LocalGetterRpcClient || _disposed || busy) return;
-    await _request('peer_list', const {}, legacyHost: host);
+    _legacyHost = host;
+    await _request('peer_list', const {});
+  }
+
+  Future<void> retryLoad() async {
+    if (!_loadFailed || _disposed || busy) return;
+    await _request('peer_list', const {});
   }
 
   Future<bool> save(
@@ -64,7 +72,6 @@ class DeviceRegistry extends ChangeNotifier {
   Future<bool> _request(
     String action,
     Map<String, Object?> params, {
-    DataHostClient? legacyHost,
     ReviewPairing? review,
   }) async {
     if (_disposed || busy) throw StateError('Device registry unavailable');
@@ -102,19 +109,31 @@ class DeviceRegistry extends ChangeNotifier {
       }
       if (_disposed) return false;
       _apply(result);
-      _loadFailed = false;
-      if (legacyHost == null || result['legacy_imported'] != false) return true;
-      final records = await legacyHost.remoteDevices();
-      if (_disposed || records == null) return false;
+      if (action != 'peer_list') return true;
+      if (result['legacy_imported'] == true) {
+        _loadFailed = false;
+        return true;
+      }
+      if (result['legacy_imported'] != false) {
+        throw const FormatException('Missing legacy import status');
+      }
+      final records = await _legacyHost?.remoteDevices();
+      if (_disposed) return false;
+      if (records == null) {
+        _loadFailed = true;
+        return false;
+      }
       final imported = await client.localSettings('peer_list', {
         'legacy': [
           for (final r in records) {'name': r.name, 'endpoint': r.endpoint},
         ],
       });
-      if (!_disposed) _apply(imported);
-      return !_disposed;
+      if (_disposed) return false;
+      _apply(imported);
+      _loadFailed = imported['legacy_imported'] != true;
+      return !_loadFailed;
     } catch (_) {
-      if (legacyHost == null && !paired) rethrow;
+      if (action != 'peer_list' && !paired) rethrow;
       _loadFailed = true;
       return paired;
     } finally {
@@ -161,6 +180,7 @@ class SegmentContext {
     this.devices = const <DeviceSummary>[],
     this.facts = const <String, PackageFacts>{},
     this.packageDevice = const <String, String>{},
+    this.unknownStatusDevices = const <String>{},
   });
 
   final List<DeviceSummary> devices;
@@ -169,6 +189,10 @@ class SegmentContext {
   /// package id → device id (which endpoint reported the package).
   final Map<String, String> packageDevice;
 
+  /// Devices whose snapshot did not evaluate installation or update state,
+  /// or that could not be reached. Their packages are shown as unknown.
+  final Set<String> unknownStatusDevices;
+
   /// True when there is at least one remote endpoint.
   bool get hasRemoteHosts => devices.any((d) => !d.local);
 
@@ -176,8 +200,25 @@ class SegmentContext {
       packageDevice[app.id] ??
       devices.firstWhere((d) => d.local, orElse: () => devices.first).id;
 
-  String platformOf(AppSummary app) =>
-      platformTagOf(app.id, explicit: facts[app.id]?.platform);
+  List<String> platformsOf(AppSummary app) {
+    if (app.platforms.isNotEmpty) return app.platforms;
+    final explicit = facts[app.id]?.platform;
+    if (explicit != null && explicit.isNotEmpty) {
+      return [platformTagOf(app.id, explicit: explicit)];
+    }
+    final parts = app.id.toLowerCase().split('/');
+    final direct = parts.length >= 2
+        ? SystemPackageManager.tryParse(parts.first)
+        : null;
+    final nested =
+        parts.length >= 3 &&
+            (parts.first == 'linux' || parts.first == 'freebsd')
+        ? SystemPackageManager.tryParse(parts[1])
+        : null;
+    final manager = direct ?? nested;
+    if (manager != null) return manager.platforms;
+    return [platformTagOf(app.id)];
+  }
 
   DeviceSummary device(String id) => devices.firstWhere(
     (d) => d.id == id,

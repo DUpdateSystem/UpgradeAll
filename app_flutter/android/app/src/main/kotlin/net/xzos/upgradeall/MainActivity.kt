@@ -1,9 +1,13 @@
 package net.xzos.upgradeall
 
 import android.app.Activity
+import android.os.Build
+import android.os.Bundle
+import android.view.WindowManager
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
+import androidx.core.view.WindowCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -35,6 +39,81 @@ class MainActivity : FlutterActivity() {
     @Volatile
     private var bridgeInitialized = false
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // Draw edge to edge behind transparent system bars on every supported
+        // Android version (API 35+ enforces this anyway). Without it the
+        // status bar / camera cutout area can stay an opaque black strip.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode =
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                    } else {
+                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                    }
+            }
+        }
+        super.onCreate(savedInstanceState)
+        // FlutterActivity.onCreate ends with
+        // configureStatusBarForFullscreenFlutterExperience(), which paints the
+        // status bar translucent black (0x40000000) on API < 35 and resets the
+        // decor system UI flags. That showed as a gray status bar and black
+        // navigation bar for the frames between activity start and Flutter's
+        // first frame. Restore the transparent edge-to-edge bars right away.
+        restoreTransparentSystemBars()
+        applySystemBarAppearance()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun restoreTransparentSystemBars() {
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+        window.clearFlags(
+            WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS or
+                WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION,
+        )
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+    }
+
+    /**
+     * Whether the Flutter UI is currently dark. Null until Dart reports it;
+     * before that the system (launch theme) night mode decides.
+     */
+    private var systemBarsDark: Boolean? = null
+
+    /**
+     * Status / navigation bar icons must contrast with the app surface:
+     * light icons on the dark theme, dark icons on the light theme. The
+     * launch theme sets this for the system night mode, and Dart reports the
+     * effective in-app theme (which the user can override) once it runs.
+     */
+    private fun applySystemBarAppearance() {
+        val dark = systemBarsDark
+            ?: ((resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES)
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        controller.isAppearanceLightStatusBars = !dark
+        controller.isAppearanceLightNavigationBars = !dark
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        // Returning from another activity (file picker, installer, settings)
+        // can restore the theme defaults; re-apply the app's appearance.
+        if (hasFocus) applySystemBarAppearance()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        applySystemBarAppearance()
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val bridgeHandler = HostBridgeChannelHandler(
@@ -48,9 +127,20 @@ class MainActivity : FlutterActivity() {
         LaunchDestination.record(intent)
         UpdateNotifications.ensureChannels(applicationContext)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        net.xzos.upgradeall.telemetry.TelemetryBridge.register(messenger)
         MethodChannel(messenger, "net.xzos.upgradeall/window").setMethodCallHandler { call, result ->
             when (call.method) {
                 "isScreenRound" -> result.success(resources.configuration.isScreenRound)
+                "setSystemBarsDark" -> {
+                    val dark = call.arguments as? Boolean
+                    if (dark == null) {
+                        result.error("window.invalid_argument", "setSystemBarsDark expects a bool", null)
+                    } else {
+                        systemBarsDark = dark
+                        applySystemBarAppearance()
+                        result.success(null)
+                    }
+                }
                 else -> result.notImplemented()
             }
         }
@@ -65,7 +155,52 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+        MethodChannel(messenger, "net.xzos.upgradeall/user_certificates").setMethodCallHandler { call, result ->
+            if (call.method != "getUserCertificates") {
+                result.notImplemented()
+            } else {
+                Thread {
+                    try {
+                        val store = java.security.KeyStore.getInstance("AndroidCAStore")
+                        store.load(null)
+                        val certificates = store.aliases().toList()
+                            .filter { it.startsWith("user:") }
+                            .mapNotNull { store.getCertificate(it)?.encoded }
+                        mainHandler.post { result.success(certificates) }
+                    } catch (e: Exception) {
+                        mainHandler.post {
+                            result.error("user_certificates_unavailable", e.message, null)
+                        }
+                    }
+                }.start()
+            }
+        }
         bridgeHandler.register(messenger)
+        AppMaintenance(this).register(messenger)
+        MethodChannel(messenger, "net.xzos.upgradeall/autogen_platform").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "listInstalledApps" -> getterBridgeExecutor.execute {
+                    try {
+                        val includeSystem = (call.arguments as? Map<*, *>)?.get("include_system_apps") as? Boolean ?: false
+                        val json = AutogenPlatform.listInstalledApps(applicationContext, includeSystem)
+                        mainHandler.post { result.success(json) }
+                    } catch (error: Exception) {
+                        mainHandler.post { result.error("autogen.installed_apps_failed", error.message, null) }
+                    }
+                }
+                "writeGitlabAutogenPackage" -> getterBridgeExecutor.execute {
+                    try {
+                        val args = call.arguments as? Map<*, *>
+                            ?: throw IllegalArgumentException("arguments are required")
+                        val json = AutogenPlatform.writeGitlabPackage(getterDataDir(), args)
+                        mainHandler.post { result.success(json) }
+                    } catch (error: Exception) {
+                        mainHandler.post { result.error("autogen.gitlab_write_failed", error.message, null) }
+                    }
+                }
+                else -> result.notImplemented()
+            }
+        }
         hostBridgeHandler = bridgeHandler
         EventChannel(
             flutterEngine.dartExecutor.binaryMessenger,
@@ -168,6 +303,7 @@ class MainActivity : FlutterActivity() {
 
                 "refreshDefaultFdroidCatalogCache" -> runGetterBridge(result) {
                     nativeLib.refreshDefaultFdroidCatalogCache(
+                        applicationContext,
                         GetterBridgeRequestBuilder.fdroidCatalogRefreshRequest(
                             getterDataDir().absolutePath,
                         ),
@@ -507,11 +643,25 @@ class MainActivity : FlutterActivity() {
                     emitRuntimeNotifications(notifications)
                 }
             } catch (error: LinkageError) {
+                // Only on failure: a missing or wrong-architecture libapi_proxy.so
+                // (for example a per-ABI APK installed on another architecture)
+                // is reported with this device's exact ABIs so Flutter can tell
+                // the user which package to download.
+                val code = NativeLibraryLoadFailure.errorCode(error)
+                val details = if (code == NativeLibraryLoadFailure.ABI_MISMATCH_CODE) {
+                    NativeLibraryLoadFailure.deviceAbiDetails(
+                        Build.SUPPORTED_ABIS,
+                        NativeLibraryLoadFailure.rootMessage(error),
+                    )
+                } else {
+                    null
+                }
                 mainHandler.post {
                     result.error(
-                        "bridge.native_unavailable",
-                        error.message ?: "Getter native bridge is unavailable",
-                        null,
+                        code,
+                        NativeLibraryLoadFailure.rootMessage(error)
+                            ?: "Getter native bridge is unavailable",
+                        details,
                     )
                 }
             } catch (error: Exception) {

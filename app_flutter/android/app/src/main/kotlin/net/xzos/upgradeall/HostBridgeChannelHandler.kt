@@ -246,6 +246,44 @@ class HostBridgeChannelHandler(
 
             "install.shizukuApk" -> privilegedApkInstall(args, result, PrivilegedInstallLogic.KIND_SHIZUKU_APK)
 
+            "install.permissionStatus" -> result.success(
+                JSONObject()
+                    .put(
+                        "authorized",
+                        android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O ||
+                            context.packageManager.canRequestPackageInstalls(),
+                    )
+                    .toString(),
+            )
+
+            "install.openPermissionSettings" -> mainHandler.post {
+                val pkg = android.net.Uri.parse("package:" + context.packageName)
+                val intents = listOf(
+                    Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, pkg),
+                    Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg),
+                )
+                var opened = false
+                for (intent in intents) {
+                    try {
+                        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        opened = true
+                        break
+                    } catch (_: Exception) {
+                        // Try the app details page next.
+                    }
+                }
+                result.success(JSONObject().put("ok", opened).toString())
+            }
+
+            "install.verifyExport" -> runAsync(result, "install.verify_export_failed") {
+                ArtifactExport.verifyForExport(
+                    context,
+                    requireStringArg(args, "path"),
+                    args["sha256"] as? String,
+                    args["package_name"] as? String,
+                ).toString()
+            }
+
             "install.preferences" -> runAsync(result, "install.preferences_failed") {
                 installPreferences.toJson().toString()
             }

@@ -73,7 +73,7 @@ void main() {
   test('ignores malformed values and tolerates failed saves', () async {
     messenger.setMockMethodCallHandler(channel, (call) async {
       if (call.method == 'read') {
-        return {'locale': 'fr', 'themeMode': 42, 'useDynamicColor': 'false'};
+        return {'locale': 'xx', 'themeMode': 42, 'useDynamicColor': 'false'};
       }
       throw PlatformException(code: 'unavailable');
     });

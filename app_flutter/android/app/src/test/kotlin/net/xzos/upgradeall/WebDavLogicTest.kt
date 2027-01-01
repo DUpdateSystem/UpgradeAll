@@ -175,6 +175,152 @@ class WebDavLogicTest {
         assertEquals("remote.device_pc_1.token", WebDavLogic.tokenRef("PC-1"))
     }
 
+
+    @Test
+    fun crossOriginRedirectStripsBasicAuthAndSameOriginKeepsIt() {
+        val targetServer = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        var targetReceivedAuth: String? = "UNSET"
+        targetServer.createContext("/") { exchange ->
+            targetReceivedAuth = exchange.requestHeaders.getFirst("Authorization")
+            val body = "{\"ok\":true}".toByteArray()
+            exchange.sendResponseHeaders(200, body.size.toLong())
+            exchange.responseBody.use { it.write(body) }
+            exchange.close()
+        }
+        targetServer.start()
+
+        val redirectServer = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        var sameOriginReceivedAuth: String? = "UNSET"
+        redirectServer.createContext("/cross/") { exchange ->
+            exchange.responseHeaders.add(
+                "Location",
+                "http://127.0.0.1:${targetServer.address.port}/stolen.json",
+            )
+            exchange.sendResponseHeaders(302, -1)
+            exchange.close()
+        }
+        redirectServer.createContext("/same/") { exchange ->
+            exchange.responseHeaders.add("Location", "/final/backup.json")
+            exchange.sendResponseHeaders(302, -1)
+            exchange.close()
+        }
+        redirectServer.createContext("/final/") { exchange ->
+            sameOriginReceivedAuth = exchange.requestHeaders.getFirst("Authorization")
+            val body = "{\"same\":true}".toByteArray()
+            exchange.sendResponseHeaders(200, body.size.toLong())
+            exchange.responseBody.use { it.write(body) }
+            exchange.close()
+        }
+        redirectServer.start()
+        try {
+            val cross = WebDavLogic.download(
+                "http://127.0.0.1:${redirectServer.address.port}/cross",
+                "",
+                "backup.json",
+                "alice",
+                "secret-pw",
+            )
+            assertTrue(cross.getString("message"), cross.getBoolean("ok"))
+            assertNull("Cross-origin redirect must not forward Basic Auth", targetReceivedAuth)
+
+            val same = WebDavLogic.download(
+                "http://127.0.0.1:${redirectServer.address.port}/same",
+                "",
+                "backup.json",
+                "alice",
+                "secret-pw",
+            )
+            assertTrue(same.getString("message"), same.getBoolean("ok"))
+            assertEquals(WebDavLogic.basicAuthHeader("alice", "secret-pw"), sameOriginReceivedAuth)
+        } finally {
+            redirectServer.stop(0)
+            targetServer.stop(0)
+        }
+    }
+
+    @Test
+    fun truncatedContentLengthResponseFailsInsteadOfReturningPartialBody() {
+        val rawSocket = java.net.ServerSocket(0, 1, java.net.InetAddress.getByName("127.0.0.1"))
+        val worker = Thread {
+            rawSocket.accept().use { client ->
+                val reader = client.getInputStream().bufferedReader()
+                while (true) {
+                    val line = reader.readLine() ?: break
+                    if (line.isEmpty()) break
+                }
+                val out = client.getOutputStream()
+                out.write(
+                    (
+                        "HTTP/1.1 200 OK\r\n" +
+                            "Content-Length: 100\r\n" +
+                            "Connection: close\r\n\r\n" +
+                            "{\"truncated\":"
+                        ).toByteArray(Charsets.ISO_8859_1),
+                )
+                out.flush()
+            }
+        }
+        worker.start()
+        try {
+            val res = WebDavLogic.download(
+                "http://127.0.0.1:${rawSocket.localPort}",
+                "",
+                "backup.json",
+                null,
+                null,
+            )
+            assertFalse("Truncated response must not succeed", res.getBoolean("ok"))
+            assertEquals("network_error", res.getString("error_code"))
+        } finally {
+            worker.join(5_000)
+            rawSocket.close()
+        }
+    }
+
+    @Test
+    fun chunkedResponseDownloadsCleanly() {
+        val rawSocket = java.net.ServerSocket(0, 1, java.net.InetAddress.getByName("127.0.0.1"))
+        val payload = "{\"format\":\"upgradeall-getter-backup\",\"version\":1}"
+        val worker = Thread {
+            rawSocket.accept().use { client ->
+                val reader = client.getInputStream().bufferedReader()
+                while (true) {
+                    val line = reader.readLine() ?: break
+                    if (line.isEmpty()) break
+                }
+                val p1 = payload.substring(0, 15)
+                val p2 = payload.substring(15)
+                val out = client.getOutputStream()
+                out.write(
+                    (
+                        "HTTP/1.1 200 OK\r\n" +
+                            "Transfer-Encoding: chunked\r\n" +
+                            "Connection: close\r\n\r\n" +
+                            "${p1.length.toString(16)}\r\n$p1\r\n" +
+                            "${p2.length.toString(16)}\r\n$p2\r\n" +
+                            "0\r\n\r\n"
+                        ).toByteArray(Charsets.ISO_8859_1),
+                )
+                out.flush()
+            }
+        }
+        worker.start()
+        try {
+            val res = WebDavLogic.download(
+                "http://127.0.0.1:${rawSocket.localPort}",
+                "",
+                "backup.json",
+                null,
+                null,
+            )
+            assertTrue(res.getString("message"), res.getBoolean("ok"))
+            assertEquals(payload, res.getString("content"))
+        } finally {
+            worker.join(5_000)
+            rawSocket.close()
+        }
+    }
+
     private fun assertFails(block: () -> Unit) {
         try {
             block()

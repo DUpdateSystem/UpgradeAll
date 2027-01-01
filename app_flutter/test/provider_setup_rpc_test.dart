@@ -82,7 +82,10 @@ void main() {
             'identity_label': 'guest-****1234',
             'capabilities': <String>['check_updates'],
             'secret_refs': <Object?>[
-              <String, Object?>{'secret_ref': 'coolapk.cookie', 'present': false},
+              <String, Object?>{
+                'secret_ref': 'coolapk.cookie',
+                'present': false,
+              },
             ],
             'retry_after_secs': 45,
             'message': 'Try again later.',
@@ -307,10 +310,7 @@ void main() {
         () => SetupPrivacyLevel.fromWire('plaintext'),
         throwsFormatException,
       );
-      expect(
-        () => SetupStatusState.fromWire('mystery'),
-        throwsFormatException,
-      );
+      expect(() => SetupStatusState.fromWire('mystery'), throwsFormatException);
       expect(
         () => SetupStep.fromJson(<String, Object?>{
           'kind': 'layout_tree',

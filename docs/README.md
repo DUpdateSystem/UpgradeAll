@@ -10,11 +10,13 @@ This documentation set records the design decisions for the UpgradeAll rewrite. 
 
 The rewrite should be validated on current stable toolchains, not old local SDKs:
 
-- Flutter `3.50.4` (latest stable; D5 follows stable) is pinned in CI (`.github/workflows/android.yml` and `upgradeall-rewrite-validation.yml`). `app_flutter/pubspec.yaml` still allows Flutter `>=3.44.4` and Dart `>=3.12.2 <4.0.0`.
+- Flutter `3.50.4` (latest stable; D5 follows stable) is pinned in CI (`.github/workflows/release.yml` and `upgradeall-rewrite-validation.yml`). `app_flutter/pubspec.yaml` still allows Flutter `>=3.44.4` and Dart `>=3.12.2 <4.0.0`.
 - Rust stable. The getter submodule tracks getter `master`.
-- `app_flutter` Android: Gradle `9.5.1`, Android Gradle Plugin `9.3.3`, AGP built-in Kotlin (`android.builtInKotlin=true`). `getter_bridge` does not apply the Kotlin Gradle plugin.
-- The legacy root Gradle catalog (still used by `:core-getter`) follows `master`: AGP `9.2.1`, Kotlin `2.4.21`.
+- `app_flutter` Android: Gradle `9.9.4`, Android Gradle Plugin `9.5.3`, AGP built-in Kotlin (`android.builtInKotlin=true`). `getter_bridge` does not apply the Kotlin Gradle plugin.
+- The legacy root Gradle catalog (still used by `:core-getter`) follows `master`: AGP `9.5.3`, Kotlin `2.5.0`.
 - Android product APK `minSdkVersion` follows the active stable Flutter SDK's `flutter.minSdkVersion`.
+- Linux x86_64 desktop AppImage (`.github/workflows/release.yml`, `tools/package-appimage.sh`): built on Debian 12 (Bookworm, glibc 2.36 / GLib 2.74) with `libgcc_s.so.1` linked first in `app_flutter/linux/CMakeLists.txt` to prevent GTK + LuaJIT exception-unwinding crashes. Runtime data lives under `$XDG_DATA_HOME/net.xzos.upgradeall/getter` and appearance preferences under `$XDG_CONFIG_HOME/net.xzos.upgradeall/appearance.json`.
+- macOS arm64 and x86_64 disk images (`.github/workflows/release.yml`, `tools/package-macos.sh`): cross-built entirely on Linux as LZMA-compressed UDIF `ULMO` images (`UpgradeAll-macos-<arch>.dmg`). The HFS+ volume contains `UpgradeAll.app` and an `Applications` symlink to `/Applications`. Install the pinned image builder with `tools/install-macos-dmg-tools.sh`; `tools/verify_macos_dmg.py` checks and extracts the resulting image on Linux using libfshfs 20240501 or newer (CI installs the pinned `libfshfs-python` wheel).
 
 Start here:
 
@@ -37,7 +39,8 @@ Start here:
 17. `lua-api/` — practical Lua package authoring docs, including offline `repo validate` diagnostics.
 18. `migration/legacy-room-mapping.md` — old data mapping rules.
 19. `app/flutter-ui-feature-parity-and-testing.md` — Flutter feature parity and BDD/TDD test boundary.
-20. `implementation/coding-agent-handoff.md` — coding-agent / pi-agent handoff instructions.
+20. `app/translations.md` — Weblate setup for the Flutter UI translations and the supported languages.
+21. `implementation/coding-agent-handoff.md` — coding-agent / pi-agent handoff instructions.
 
 Canonical architecture ADRs live in `docs/architecture/adr/*`. Getter-owned ADRs (0001, 0004, 0005, 0006, 0010–0013, and the mapping half of 0003) moved to [`DUpdateSystem/getter` `docs/adr/`](https://github.com/DUpdateSystem/getter/blob/master/docs/adr/README.md); `docs/architecture/adr/` keeps stubs that link there. The older refactor-phase ADRs are archived under `docs/adr/archive/*` (see `docs/adr/README.md`).
 

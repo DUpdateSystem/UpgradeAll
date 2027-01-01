@@ -30,6 +30,16 @@ class RootApkInstaller(context: Context) {
                 errorCode = "invalid_artifact",
             )
         }
+        verifyApkPackageName(
+            context = appContext,
+            files = resolved.files,
+            expectedPackageName = packageName,
+            installer = PrivilegedInstallLogic.KIND_ROOT_APK,
+            taskId = taskId,
+        )?.let { failure ->
+            resolved.cleanup()
+            return failure
+        }
         if (!isRootAvailable()) {
             resolved.cleanup()
             return InstallLogic.installResultJson(

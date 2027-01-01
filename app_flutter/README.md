@@ -25,6 +25,14 @@ Do not validate the rewrite with an older local Flutter SDK; older Flutter teste
 
 `CliGetterAdapter` is not the final Android production bridge. It exists to keep the getter-owned DTO and error contract executable for dev tests. `MethodChannelGetterAdapter` is the current production bridge slice for direct legacy Room import/report-list, installed-autogen preview/apply, and cache-backed installed F-Droid autogen preview/apply: Flutter renders getter-owned DTOs and passes user choices/paths back to getter, but Room mapping, PackageManager scanning, F-Droid catalog matching/cache lookup, package-id decisions, and `autogen` writes remain in Rust/native getter code.
 
+## Release packages
+
+From the repository root, `just build-flutter-android-release` builds and verifies
+the Android release APK. On Linux, `just package-flutter-linux-release` builds the
+release app and writes an xz-compressed, stripped bundle to `dist/`. The script
+requires `llvm-strip` or GNU `strip`. To package an existing release bundle, run
+`python3 tools/package_linux_release.py --bundle /path/to/release/bundle`.
+
 ## Verification
 
 ```bash
@@ -44,5 +52,24 @@ just test-flutter-device-bridge emulator-5554
 The device bridge test exercises the production MethodChannel/JNI path for copied legacy Room import/report-list and installed-autogen preview/apply. If using the local `Pixel_9a` AVD, start it with enough memory (for example `-memory 4096`) so the Flutter debug VM is not killed by Android low-memory pressure.
 
 From the repository root, `just verify` also runs the Flutter analyzer, widget tests, getter CLI integration/dev test, Android debug build, and an APK inspection that verifies the Flutter APK contains `libapi_proxy.so`, `NativeLib`, and `InstalledInventoryProvider`. `just verify` intentionally does not require an attached device; use `just test-flutter-device-bridge` for the emulator-only path.
+
+## Native happy-path integration tests
+
+These tests use the real Rust getter bridge without mocking it. From the repository root:
+
+```bash
+just test-flutter-desktop-native-integration
+
+just build-android-release-bridge-tests
+python3 tools/run_android_bridge_tests.py --serial emulator-5580 --variant release
+
+# Optional debug variant
+just build-android-debug-bridge-tests
+python3 tools/run_android_bridge_tests.py --serial emulator-5580 --variant debug
+```
+
+The desktop test syncs a local Git repository, tracks a package, checks releases served by a loopback HTTP server, and downloads the selected update through `LinuxGetterAdapter`. The Android tests track packages through JNI, check a local release fixture, and evaluate a GitHub Android package over real HTTPS. Android emulator builds contain only x86_64; normal application builds retain all supported ABIs.
+
+The **Native Integration Tests** workflow runs the desktop test and the Android release test on every pull request. The Android job uses a hardware-accelerated emulator on a GitHub-hosted Linux KVM runner. The release **Build** job also inspects every distributed Android release APK to verify that the JNI bridge and TLS verifier are packaged.
 
 Android CI/release artifacts are built from this Flutter project with `flutter build apk`; the root Gradle `:app` module is no longer the rewrite product APK path.

@@ -53,7 +53,7 @@ Earlier in this branch: `origin/master` merge (`90c95ae8`), legacy rule converte
 
 | Component | Version |
 | --- | --- |
-| Flutter / Dart (CI pin in `android.yml` and `upgradeall-rewrite-validation.yml`) | `3.50.4` / `3.14.4` (latest stable as of 2026-12-26) |
+| Flutter / Dart (CI pin in `release.yml` and `upgradeall-rewrite-validation.yml`) | `3.50.4` / `3.14.4` (latest stable as of 2026-12-26) |
 | `app_flutter/android` Gradle wrapper | `9.5.1` |
 | `app_flutter/android` AGP | `9.3.3` (built-in Kotlin; `getter_bridge` does not apply KGP) |
 | Root legacy Gradle / AGP / Kotlin (unchanged, follows `master`) | `9.4.1` / `9.2.1` / `2.4.21` |
@@ -158,7 +158,18 @@ Legend: ✅ done · 🟡 partial · ❌ missing. Sizes are rough (S < 300 LOC, M
 | **M4 Parity** | Status: implemented (#568–#572: Logs, per-package settings, Magisk library, Discover, backup/restore + WebDAV, remote devices). Pending: on-device upgrade test 0.20.x → v1. getter `packages-subdir` wire-up for Discover done (getter `b4b77df9`). | Logs page, per-package settings, Discover/official repo browser, backup/restore (WebDAV), devices (remote getter RPC per UI spec §5). On-device upgrade test 0.20.x → v1 with Room import. | §2.1/§2.2 rows ✅ or explicitly dropped | 2–3 wk |
 | **M5 Super-PR** | Status: release preparation done (legacy modules audited and intentionally retained until post-v1 cutover, see `docs/M5_RELEASE_CHECKLIST.md`; fdroiddata draft, changelog, verification checklist; `versionCode` 108). getter `packages-subdir` wire-up done (getter `b4b77df9` + `packages-subdir = packages`). Pending: owner device testing, owner review and merge of #514. | Remove legacy Kotlin modules from the build (`app`, `core-*`, `app-backup`) or move them under `legacy/`. Same `applicationId` and signing for an in-place upgrade. fdroiddata recipe. Changelog. Open the PR `rewrite/flutter-getter-spine` → `master`. | PR green; owner review; alpha release **with Google Play, CoolApk and Magisk support** (D4) | ~1 wk |
 
-## 4.1 Remaining pre-merge gate for Super PR #514
+## 4.1 Post-#514 status & Linux x86_64 AppImage track
+
+Super PR #514 is merged into `master`. Remaining verification tracks:
+
+1. **Android device verification**: in-place upgrade from 0.20.x with Room import, D4 bridges (Google Play, CoolApk, Magisk), installers, background checks, WebDAV and remote devices (`docs/release/V1_VERIFICATION_CHECKLIST.md` §§1–7).
+2. **Linux x86_64 desktop AppImage**:
+   - Implemented: native FFI bridge (`libapi_proxy.so` via `upa_call` / `upa_free`), `LinuxGetterAdapter`, `LinuxAppSettings` (`appearance.json` with corrupted/read-only recovery), multi-repo same-ID source binding, multi-platform package tags, dynamic Lua bridge & explicit permission grants, bundled `git` client in `tools/package-appimage.sh`, and `libgcc_s.so.1` first-`NEEDED` link order for GTK + LuaJIT unwinding.
+   - Build baseline: clean Debian 12 (Bookworm, glibc 2.36 / GLib 2.74) environment so binaries stay at `<= GLIBC_2.36` with zero `g_once_init_enter_pointer` (GLib 2.80+) references.
+   - Support boundaries on Linux: Android host bridge (`hostBridge == null`), legacy Room migration, Android installed-app autogen, APK/Magisk host installers, WorkManager background checks, and SAF/Keystore backup are Android-only and gracefully disabled or report `unavailable`.
+   - Runtime GUI end-to-end verification, offline restart, and cross-build AppImage swap persistence are tracked in `docs/release/V1_VERIFICATION_CHECKLIST.md` §8.
+
+### Historical pre-merge note for #514
 
 1. Owner device testing: in-place upgrade from 0.20.x with Room import, D4 bridges, installers,
    background checks, WebDAV and remote devices (`docs/release/V1_VERIFICATION_CHECKLIST.md`).

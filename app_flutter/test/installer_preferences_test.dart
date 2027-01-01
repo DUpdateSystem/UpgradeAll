@@ -6,6 +6,7 @@ import 'package:upgradeall/data/host_bridge_client.dart';
 import 'package:upgradeall/data/task_install.dart';
 import 'package:upgradeall/features/settings/installation_settings_section.dart';
 import 'package:upgradeall/getter_adapter.dart';
+import 'package:upgradeall/l10n/gen/app_localizations.dart';
 import 'package:upgradeall/main.dart';
 import 'package:upgradeall/shared/widgets.dart';
 
@@ -251,12 +252,6 @@ class _Getter extends FakeGetterAdapter implements RuntimeOperationInvoker {
 }
 
 Future<void> _openTasks(WidgetTester tester) async {
-  await tester.tap(
-    find.descendant(
-      of: find.byKey(AppKeys.shellNavigation),
-      matching: find.byKey(AppKeys.openDownloads),
-    ),
-  );
   await tester.pumpAndSettle();
 }
 
@@ -339,6 +334,8 @@ void main() {
       );
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: ListView(
               children: <Widget>[InstallationSettingsSection(hostBridge: host)],
@@ -353,11 +350,11 @@ void main() {
         tester
             .widget<StatusBadge>(find.byKey(AppKeys.shizukuStatusBadge))
             .label,
-        'permission required',
+        'Permission needed',
       );
       expect(
         tester.widget<StatusBadge>(find.byKey(AppKeys.rootStatusBadge)).label,
-        'available',
+        'Available',
       );
       expect(
         tester
@@ -383,7 +380,7 @@ void main() {
         tester
             .widget<StatusBadge>(find.byKey(AppKeys.shizukuStatusBadge))
             .label,
-        'ready',
+        'Ready',
       );
       expect(find.byKey(AppKeys.installerWarning), findsNothing);
 
@@ -398,6 +395,8 @@ void main() {
       final host = _Host(installerMethod: 'root');
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: ListView(
               children: <Widget>[InstallationSettingsSection(hostBridge: host)],
@@ -407,7 +406,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byKey(AppKeys.installerWarning), findsOneWidget);
-      expect(find.textContaining('root is not available'), findsOneWidget);
+      expect(
+        find.textContaining('root access is not available'),
+        findsOneWidget,
+      );
     });
   });
 

@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:upgradeall/app/app.dart';
@@ -7,6 +11,7 @@ import 'package:upgradeall/data/getter_config_rpc.dart';
 import 'package:upgradeall/data/getter_rpc.dart';
 import 'package:upgradeall/data/repository_catalog.dart';
 import 'package:upgradeall/data/source_permission_grants.dart';
+import 'package:upgradeall/features/discover/discover_page.dart';
 import 'package:upgradeall/getter_adapter.dart';
 
 const String _termux = 'android/f-droid/app/com.termux';
@@ -227,6 +232,19 @@ class _Getter extends FakeGetterAdapter
 
   final _Backend backend;
   final _Catalog catalog;
+  Completer<GetterSnapshot>? refresh;
+  String? checkedRepo;
+
+  @override
+  Future<RuntimeUpdateCheckResult> checkPackageForUpdate(
+    String packageId, {
+    String? repositoryId,
+    String? installedVersion,
+    String? pinVersion,
+  }) async {
+    checkedRepo = repositoryId;
+    throw StateError('Check recorded');
+  }
 
   @override
   Future<Object?> jsonRpc(
@@ -239,7 +257,9 @@ class _Getter extends FakeGetterAdapter
       catalog.listRepositoryPackages();
 
   @override
-  Future<GetterSnapshot> loadSnapshot() async => const GetterSnapshot(
+  Future<GetterSnapshot> loadSnapshot() async => refresh?.future ?? initial;
+
+  static const initial = GetterSnapshot(
     status: 'ready',
     updateCount: 0,
     apps: <AppSummary>[],
@@ -265,6 +285,59 @@ class _RpcGetter extends FakeGetterAdapter implements GetterRpcClient {
     apps: <AppSummary>[],
     repositories: <RepositorySummary>[],
   );
+}
+
+class _OfficialCrossPlatformBackend extends _Backend {
+  final Map<String, Map<String, Object?>>
+  metadata = <String, Map<String, Object?>>{
+    for (final id in const <String>[
+      'generic/github/Niko1221/Strata',
+      'generic/github/earendil-works/pi',
+      'generic/nodejs',
+    ])
+      id:
+          (jsonDecode(
+                    File(
+                      '../core-getter/src/main/rust/getter/crates/getter-operations/tests/fixtures/official_cross_platform/$id/metadata.jsonc',
+                    ).readAsStringSync(),
+                  )
+                  as Map)
+              .cast<String, Object?>(),
+  };
+
+  @override
+  Future<Object?> jsonRpc(
+    String method, [
+    Map<String, Object?> params = const <String, Object?>{},
+  ]) async {
+    final result = await super.jsonRpc(method, params);
+    if (method == 'repo.sync') {
+      repoPackages = <String, Object?>{
+        'repos': <Object?>[
+          <String, Object?>{
+            'repo': 'upgradeall-official',
+            'synced': true,
+            'package_count': metadata.length,
+            'sync_git_branch': 'lua-packages-v1',
+            'checked_out_branch': 'lua-packages-v1',
+            'packages_subdir': 'packages',
+          },
+        ],
+        'packages': <Object?>[
+          for (final entry in metadata.entries)
+            <String, Object?>{
+              'repo': 'upgradeall-official',
+              'id': entry.key,
+              'display_name': entry.value['display_name'],
+              'type': entry.value['type'],
+              'platforms': entry.value['platforms'],
+            },
+        ],
+        'invalid_packages': <Object?>[],
+      };
+    }
+    return result;
+  }
 }
 
 const List<RepositoryPackageEntry> _packages = <RepositoryPackageEntry>[
@@ -299,6 +372,33 @@ Widget _discoverApp(_Getter getter) {
     getter: getter,
     initialDestination: ShellDestination.sources,
   );
+}
+
+Future<void> _expandAllStores(WidgetTester tester) async {
+  for (final id in <String>[
+    'official',
+    'fdroid',
+    'coolapk',
+    'magisk',
+    'github',
+    'gitlab',
+  ]) {
+    final store = find.byKey(AppKeys.discoverStoreRow(id));
+    final forge = find.byKey(AppKeys.discoverForgeRow(id));
+    final row = store.evaluate().isNotEmpty ? store : forge;
+    if (row.evaluate().isEmpty) continue;
+    final collapsed = find.descendant(
+      of: row,
+      matching: find.byIcon(Icons.expand_more),
+    );
+    if (collapsed.evaluate().isEmpty) continue;
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: row, matching: find.byType(ListTile)).first,
+    );
+    await tester.pumpAndSettle();
+  }
 }
 
 Future<void> _openDiscover(WidgetTester tester) async {
@@ -390,7 +490,13 @@ void main() {
     await _openDiscover(tester);
 
     expect(find.byKey(AppKeys.discoverRoute), findsOneWidget);
-    expect(find.byKey(AppKeys.discoverOfficialCard), findsOneWidget);
+    expect(find.byKey(AppKeys.discoverStoreRow('official')), findsOneWidget);
+    // Stores are collapsed until tapped.
+    expect(
+      find.byKey(AppKeys.discoverRow('upgradeall-official', _termux)),
+      findsNothing,
+    );
+    await _expandAllStores(tester);
     for (final p in _packages) {
       expect(
         find.byKey(AppKeys.discoverRow(p.repositoryId, p.packageId)),
@@ -413,24 +519,17 @@ void main() {
     await tester.enterText(find.byKey(AppKeys.discoverSearch), '');
     await tester.pumpAndSettle();
 
-    // Category chip.
-    await tester.tap(find.byKey(AppKeys.discoverFilter('magisk')));
-    await tester.pumpAndSettle();
-    expect(
-      find.byKey(AppKeys.discoverRow('upgradeall-official', _magisk)),
-      findsOneWidget,
-    );
+    // Clearing the search collapses stores again.
     expect(
       find.byKey(AppKeys.discoverRow('upgradeall-official', _termux)),
       findsNothing,
     );
-    await tester.tap(find.byKey(AppKeys.discoverFilter('all')));
-    await tester.pumpAndSettle();
+    await _expandAllStores(tester);
 
     // Track NewPipe through atom.add on world.
     await tester.tap(find.byKey(AppKeys.discoverTrackToggle(_newpipe)));
     await tester.pumpAndSettle();
-    expect(backend.world, contains(_newpipe));
+    expect(backend.world, contains('$_newpipe::upgradeall-official'));
     expect(find.byKey(AppKeys.discoverTrackedBadge(_newpipe)), findsOneWidget);
 
     // Untrack Termux through atom.remove.
@@ -444,6 +543,72 @@ void main() {
     expect(atomCalls.map((c) => c.$2['file']), everyElement('world'));
   });
 
+  testWidgets(
+    'Discover binds only the selected repository and checks that row',
+    (tester) async {
+      tester.view.physicalSize = const Size(1200, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final backend = _Backend();
+      final getter = _Getter(
+        backend,
+        _Catalog([
+          _packages.first,
+          const RepositoryPackageEntry(
+            repositoryId: 'overlay',
+            packageId: _termux,
+            displayName: 'Overlay Termux',
+          ),
+        ]),
+      );
+      await tester.pumpWidget(_discoverApp(getter));
+      await _openDiscover(tester);
+      await _expandAllStores(tester);
+      final row = find.byKey(AppKeys.discoverRow('overlay', _termux));
+      await tester.tap(
+        find.descendant(
+          of: row,
+          matching: find.byKey(AppKeys.discoverTrackToggle(_termux)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(backend.world, ['$_termux::overlay']);
+      expect(find.byKey(AppKeys.discoverTrackedBadge(_termux)), findsOneWidget);
+      await tester.tap(find.text('Overlay Termux'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppKeys.checkPackageUpdate(_termux)));
+      await tester.pumpAndSettle();
+      expect(getter.checkedRepo, 'overlay');
+    },
+  );
+
+  testWidgets('Sources keeps its position while the snapshot refreshes', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(410, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final getter = _Getter(_Backend(), _Catalog(_packages));
+    await tester.pumpWidget(_discoverApp(getter));
+    await tester.pumpAndSettle();
+    final discover = find.byKey(AppKeys.sourcesOpenDiscover);
+    await tester.scrollUntilVisible(
+      discover,
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    final y = tester.getTopLeft(discover).dy;
+    getter.refresh = Completer<GetterSnapshot>();
+    ShellScope.read(tester.element(discover)).reloadSnapshot();
+    await tester.pump();
+    expect(discover, findsOneWidget);
+    expect(tester.getTopLeft(discover).dy, closeTo(y, 1));
+    getter.refresh!.complete(_Getter.initial);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(discover).dy, closeTo(y, 1));
+  });
+
   testWidgets('Discover empty state offers the official repo preset', (
     tester,
   ) async {
@@ -454,7 +619,7 @@ void main() {
     final getter = _Getter(backend, _Catalog(const <RepositoryPackageEntry>[]));
     await tester.pumpWidget(_discoverApp(getter));
     await _openDiscover(tester);
-    expect(find.byKey(AppKeys.discoverEmpty), findsOneWidget);
+    expect(find.byKey(AppKeys.discoverStoreRow('official')), findsOneWidget);
 
     await tester.tap(find.byKey(AppKeys.discoverOfficialAdd));
     await tester.pumpAndSettle();
@@ -472,12 +637,41 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(AppKeys.openAddPackage).first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(AppKeys.addPackageDiscover));
+    await tester.tap(find.byKey(AppKeys.openDiscover).first);
     await tester.pumpAndSettle();
     expect(find.byKey(AppKeys.discoverRoute), findsOneWidget);
   });
+
+  testWidgets(
+    'Sources keeps Discover in place when scrolling back from permissions',
+    (tester) async {
+      tester.view.physicalSize = const Size(400, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final backend = _Backend();
+      await tester.pumpWidget(
+        UpgradeAllApp(
+          getter: _Getter(backend, _Catalog(_packages)),
+          grants: SourcePermissionGrantStore(rpcClient: backend),
+          initialDestination: ShellDestination.sources,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final scrollable = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(
+        find.byKey(AppKeys.openInstalledAutogen),
+        200,
+        scrollable: scrollable,
+      );
+      await tester.pumpAndSettle();
+      final discover = find.byKey(AppKeys.sourcesOpenDiscover);
+      await tester.scrollUntilVisible(discover, -100, scrollable: scrollable);
+      await tester.pump();
+      final top = tester.getTopLeft(discover).dy;
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(discover).dy, closeTo(top, 1));
+    },
+  );
 
   testWidgets('Sources shows IzzyOnDroid and LSPosed setup cards with grants', (
     tester,
@@ -496,35 +690,49 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    // Compact overview: one row per provider.
+    final izzyRow = find.byKey(AppKeys.providerSetupRow('izzyondroid'));
+    final lspRow = find.byKey(AppKeys.providerSetupRow('lsposed'));
+    expect(izzyRow, findsOneWidget);
+    expect(lspRow, findsOneWidget);
+    expect(
+      find.descendant(of: izzyRow, matching: find.text('IzzyOnDroid')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: lspRow, matching: find.text('LSPosed')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: izzyRow,
+        matching: find.text('2 permissions pending'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(AppKeys.providerSetupCard('izzyondroid')), findsNothing);
+
+    // Drill down into the IzzyOnDroid detail page.
+    await tester.tap(izzyRow);
+    await tester.pumpAndSettle();
     final izzy = find.byKey(AppKeys.providerSetupCard('izzyondroid'));
-    final lsp = find.byKey(AppKeys.providerSetupCard('lsposed'));
-    await tester.scrollUntilVisible(
-      izzy,
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    expect(find.byKey(AppKeys.providerDetailRoute), findsOneWidget);
     expect(izzy, findsOneWidget);
-    expect(lsp, findsOneWidget);
     expect(
-      find.descendant(of: izzy, matching: find.text('IzzyOnDroid')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: lsp, matching: find.text('LSPosed')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: izzy, matching: find.text('check_updates')),
+      find.descendant(of: izzy, matching: find.text('Check for updates')),
       findsOneWidget,
     );
     expect(
       find.byKey(AppKeys.providerSetupPermissions('izzyondroid')),
       findsOneWidget,
     );
-    expect(
-      find.descendant(of: izzy, matching: find.text('2 permissions pending')),
-      findsOneWidget,
-    );
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(lspRow);
+    await tester.pumpAndSettle();
+    final lsp = find.byKey(AppKeys.providerSetupCard('lsposed'));
+    expect(lsp, findsOneWidget);
     expect(
       find.descendant(of: lsp, matching: find.text('Permissions granted')),
       findsOneWidget,
@@ -838,9 +1046,9 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(AppKeys.discoverRepoStatusRow('upgradeall-official')),
-        matching: find.textContaining('packages-subdir packages'),
+        matching: find.textContaining('packages-subdir'),
       ),
-      findsOneWidget,
+      findsNothing,
     );
     expect(
       find.descendant(
@@ -849,14 +1057,74 @@ void main() {
       ),
       findsOneWidget,
     );
+    await _expandAllStores(tester);
     expect(
       find.byKey(AppKeys.discoverRow('upgradeall-official', _termux)),
       findsOneWidget,
     );
     expect(find.byKey(AppKeys.discoverInvalidPackages), findsOneWidget);
-    expect(find.text('1 invalid packages'), findsOneWidget);
+    expect(find.text('1 app could not be read'), findsOneWidget);
     await tester.tap(find.byKey(AppKeys.discoverInvalidPackages));
     await tester.pumpAndSettle();
     expect(find.textContaining('android/app/broken'), findsOneWidget);
   });
+  testWidgets(
+    'Discover shows cross-platform apps after syncing official source',
+    (tester) async {
+      tester.view.physicalSize = const Size(1200, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final backend = _OfficialCrossPlatformBackend();
+      await tester.pumpWidget(
+        UpgradeAllApp(
+          getter: _RpcGetter(backend),
+          initialDestination: ShellDestination.sources,
+        ),
+      );
+      await _openDiscover(tester);
+      for (final id in backend.metadata.keys) {
+        expect(
+          find.byKey(AppKeys.discoverRow('upgradeall-official', id)),
+          findsNothing,
+        );
+      }
+      await tester.tap(find.byKey(AppKeys.discoverOfficialAdd));
+      await tester.pumpAndSettle();
+      expect(backend.methods(), contains('repo.sync'));
+      await _expandAllStores(tester);
+      const labels = <String, String>{
+        'generic/github/Niko1221/Strata': 'GitHub',
+        'generic/github/earendil-works/pi': 'GitHub',
+        'generic/nodejs': 'Node.js',
+      };
+      for (final entry in backend.metadata.entries) {
+        final row = find.byKey(
+          AppKeys.discoverRow('upgradeall-official', entry.key),
+        );
+        expect(row, findsOneWidget);
+        expect(
+          find.descendant(
+            of: row,
+            matching: find.text(entry.value['display_name'] as String),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: row,
+            matching: find.text('${labels[entry.key]} · ${entry.key}'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(AppKeys.discoverRow('curated', entry.key)),
+          findsNothing,
+        );
+      }
+      expect(find.textContaining('curated'), findsNothing);
+      expect(find.text('精选'), findsNothing);
+      expect(kDiscoverCategoryOrder, isNot(contains('curated')));
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.linux),
+  );
 }

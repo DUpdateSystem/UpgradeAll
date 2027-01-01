@@ -9,7 +9,10 @@ import '../../app/services.dart';
 import '../../data/getter_rpc.dart';
 import '../../data/runtime_logs_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/page_layout.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
+import '../../shared/window_size.dart';
 
 /// Maximum entries kept on screen; older ones are dropped from the view only.
 const int _maxVisibleEntries = 2000;
@@ -75,9 +78,9 @@ class _LogsPageState extends State<LogsPage> {
 
   String _describeError(Object error) {
     if (error is GetterRpcException) {
-      return '${error.message} (${error.code})';
+      return error.message;
     }
-    return error.toString();
+    return '$error';
   }
 
   void _applyStats(RuntimeLogsPage page) {
@@ -261,7 +264,7 @@ class _LogsPageState extends State<LogsPage> {
     final available = _client != null;
     return Scaffold(
       key: AppKeys.logsRoute,
-      appBar: AppBar(
+      appBar: PageAppBar(
         title: Text(l10n.logs),
         actions: available
             ? <Widget>[
@@ -292,20 +295,23 @@ class _LogsPageState extends State<LogsPage> {
               ]
             : null,
       ),
-      body: !available
-          ? StateView(
-              icon: Icons.receipt_long_outlined,
-              textKey: AppKeys.logsEmpty,
-              title: l10n.logsEmpty,
-              body: l10n.logsUnavailable,
-            )
-          : _buildBody(context, l10n),
+      body: SafeSystemInsets(
+        child: !available
+            ? StateView(
+                icon: Icons.receipt_long_outlined,
+                textKey: AppKeys.logsEmpty,
+                title: l10n.logsEmpty,
+                body: l10n.logsUnavailable,
+              )
+            : ReadableWidth(child: _buildBody(context, l10n)),
+      ),
     );
   }
 
   Widget _buildBody(BuildContext context, AppLocalizations l10n) {
     final theme = Theme.of(context);
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
@@ -341,10 +347,12 @@ class _LogsPageState extends State<LogsPage> {
               isDense: true,
               prefixIcon: const Icon(Icons.search),
               hintText: l10n.logsSearchHint,
-              border: const OutlineInputBorder(),
               suffixIcon: _search.isEmpty
                   ? null
                   : IconButton(
+                      tooltip: MaterialLocalizations.of(
+                        context,
+                      ).deleteButtonTooltip,
                       icon: const Icon(Icons.clear),
                       onPressed: () {
                         _searchController.clear();
@@ -394,7 +402,7 @@ class _LogsPageState extends State<LogsPage> {
         icon: Icons.error_outline,
         textKey: AppKeys.logsError,
         title: l10n.logsLoadFailed,
-        body: _error,
+        body: userFacingDetail(l10n, _error!),
         action: FilledButton.tonal(
           onPressed: _reload,
           child: Text(l10n.logsRetry),
@@ -416,7 +424,9 @@ class _LogsPageState extends State<LogsPage> {
         if (_error != null)
           MaterialBanner(
             key: AppKeys.logsError,
-            content: Text('${l10n.logsLoadFailed}: $_error'),
+            content: Text(
+              '${l10n.logsLoadFailed}: ${userFacingDetail(l10n, _error!)}',
+            ),
             actions: <Widget>[
               TextButton(onPressed: _tail, child: Text(l10n.logsRetry)),
             ],
@@ -453,6 +463,7 @@ class _LogTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final mono = theme.textTheme.bodySmall?.copyWith(
@@ -476,7 +487,7 @@ class _LogTile extends StatelessWidget {
       key: AppKeys.logsEntry(entry.id),
       onTap: entry.hasFields ? onToggle : null,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
@@ -498,7 +509,7 @@ class _LogTile extends StatelessWidget {
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
-                    entry.level.wireName.toUpperCase(),
+                    _logLevelLabel(l10n, entry.level.wireName),
                     style: mono?.copyWith(
                       color: badgeForeground,
                       fontWeight: FontWeight.w600,
@@ -556,3 +567,13 @@ String _shortTime(String timestamp) {
   return '${two(local.hour)}:${two(local.minute)}:${two(local.second)}.'
       '${local.millisecond.toString().padLeft(3, '0')}';
 }
+
+String _logLevelLabel(AppLocalizations l10n, String level) =>
+    switch (level.toLowerCase()) {
+      'trace' => l10n.logLevelTrace,
+      'debug' => l10n.logLevelDebug,
+      'info' => l10n.logLevelInfo,
+      'warn' || 'warning' => l10n.logLevelWarn,
+      'error' => l10n.logLevelError,
+      _ => level.toUpperCase(),
+    };

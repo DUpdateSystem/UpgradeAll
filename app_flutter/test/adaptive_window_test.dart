@@ -11,6 +11,7 @@ import 'package:upgradeall/app/app_settings.dart';
 import 'package:upgradeall/app/app_shell.dart';
 import 'package:upgradeall/app/runtime_tasks_store.dart';
 import 'package:upgradeall/app/services.dart';
+import 'package:upgradeall/data/getter_rpc.dart';
 import 'package:upgradeall/data/source_permission_grants.dart';
 import 'package:upgradeall/getter_adapter.dart';
 import 'package:upgradeall/l10n/gen/app_localizations.dart';
@@ -19,6 +20,22 @@ import 'package:upgradeall/dev/demo_getter_adapter.dart';
 import 'package:upgradeall/shared/window_size.dart';
 
 const _id = 'android/org.fdroid.fdroid';
+
+class _LocalGetter extends FakeGetterAdapter implements LocalGetterRpcClient {
+  const _LocalGetter();
+
+  @override
+  Future<Object?> jsonRpc(
+    String method, [
+    Map<String, Object?> params = const {},
+  ]) async {
+    if (method == 'repo.packages') return {'repositories': [], 'packages': []};
+    if (method == 'local.settings' && params['action'] == 'peer_list') {
+      return {'legacy_imported': true, 'peers': []};
+    }
+    throw GetterRpcException(code: -32601, message: method);
+  }
+}
 
 Future<void> _resize(WidgetTester tester, Size size) async {
   tester.view.physicalSize = size;
@@ -32,11 +49,10 @@ Future<void> _tap(WidgetTester tester, Key key) =>
 Future<void> _tapFinder(WidgetTester tester, Finder target) async {
   if (target.evaluate().isEmpty) {
     final list = find.byWidgetPredicate(
-      (widget) => widget is ListView && widget.scrollDirection == Axis.vertical,
+      (widget) =>
+          widget is Scrollable && widget.axisDirection == AxisDirection.down,
     );
-    final scrollable = find
-        .descendant(of: list, matching: find.byType(Scrollable))
-        .first;
+    final scrollable = list.first;
     await tester.scrollUntilVisible(target, 64, scrollable: scrollable);
   }
   await Scrollable.ensureVisible(tester.element(target), alignment: 0.5);
@@ -74,8 +90,8 @@ void main() {
       expect(tester.takeException(), isNull);
       final window = tester.getRect(find.byType(Navigator));
       expect(window, safe);
-      expect(find.byKey(AppKeys.cancelSelection).hitTestable(), findsOneWidget);
-      expect(find.text('1 selected'), findsOneWidget);
+      expect(find.byKey(AppKeys.appsRoute), findsOneWidget);
+      expect(find.text('F-Droid'), findsWidgets);
     }
 
     await tester.pumpWidget(
@@ -87,15 +103,15 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await _tap(tester, AppKeys.selectPackages);
-    await _tap(tester, AppKeys.rowCheckbox('android/app/org.fdroid.fdroid'));
+    await tester.tap(find.byKey(AppKeys.appRow('android/app/org.fdroid.fdroid')));
+    await tester.pumpAndSettle();
     await fold(
       const DisplayFeature(
         bounds: Rect.fromLTRB(500, 0, 520, 760),
         type: DisplayFeatureType.hinge,
         state: DisplayFeatureState.unknown,
       ),
-      const Rect.fromLTRB(520, 32, 1092, 736),
+      const Rect.fromLTRB(520, 0, 1100, 760),
     );
     await fold(
       const DisplayFeature(
@@ -103,10 +119,9 @@ void main() {
         type: DisplayFeatureType.fold,
         state: DisplayFeatureState.postureHalfOpened,
       ),
-      const Rect.fromLTRB(12, 32, 1092, 420),
+      const Rect.fromLTRB(0, 0, 1100, 420),
     );
-    await fold(null, const Rect.fromLTRB(12, 32, 1092, 736));
-    await _tap(tester, AppKeys.cancelSelection);
+    await fold(null, const Rect.fromLTRB(0, 0, 1100, 760));
   });
 
   testWidgets('Android reports round shape on resize, not on square phones', (
@@ -197,6 +212,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await _tap(tester, AppKeys.sourcesPermissionsRow);
     await _tap(tester, AppKeys.grantBuiltinSources);
     await _tap(tester, AppKeys.cancelGrant);
     expect(find.byKey(AppKeys.grantConfirmSheet), findsNothing);
@@ -221,7 +237,7 @@ void main() {
           final messenger = tester.binding.defaultBinaryMessenger;
           messenger.setMockMethodCallHandler(channel, (call) async => true);
           addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-          const getter = FakeGetterAdapter();
+          const getter = _LocalGetter();
           final tasks = RuntimeTasksStore(getter)..start();
           final shell = ShellController(getter);
           final grants = SourcePermissionGrantStore();
@@ -253,7 +269,9 @@ void main() {
             ),
           );
         } else {
-          await tester.pumpWidget(UpgradeAllApp(settings: settings));
+          await tester.pumpWidget(
+            UpgradeAllApp(getter: const _LocalGetter(), settings: settings),
+          );
         }
         await tester.pumpAndSettle();
         if (round) {
@@ -272,16 +290,31 @@ void main() {
           await _tap(tester, key);
         }
 
-        await _tap(tester, AppKeys.refreshUpdates);
-        await menu(AppKeys.openApps);
         await _tap(tester, AppKeys.appRow(_id));
         await _tap(tester, AppKeys.checkPackageUpdate(_id));
-        expect(find.byKey(AppKeys.downloadsRoute), findsOneWidget);
+        await _tap(tester, AppKeys.downloadPackageUpdate(_id));
+        expect(find.byKey(AppKeys.appsRoute), findsOneWidget);
         await _tap(tester, AppKeys.taskAction('task-1', 'cancel'));
-        await menu(AppKeys.openRepositories);
-        await _tapFinder(tester, find.widgetWithText(TextButton, '添加设备'));
+        await menu(AppKeys.openDiscover);
+        await tester.enterText(
+          find.byKey(AppKeys.discoverSearch),
+          'github.com/example/app',
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(AppKeys.discoverDirectAddCard), findsOneWidget);
+        await _tap(tester, AppKeys.openSources);
+        await _tap(tester, AppKeys.sourcesDevicesRow);
+        await _tap(tester, AppKeys.addDevice);
         expect(find.byKey(AppKeys.deviceNameField), findsOneWidget);
         await _tap(tester, AppKeys.deviceDialogSave);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        if (find.byKey(AppKeys.devicesRoute).evaluate().isNotEmpty) {
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+        }
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
         await menu(AppKeys.openSettings);
@@ -292,16 +325,12 @@ void main() {
           tester,
           find.widgetWithText(SimpleDialogOption, '简体中文'),
         );
+        await _tap(tester, AppKeys.settingsInstallationRow);
         await _tap(tester, AppKeys.autoDeleteStagedSwitch);
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
-        await menu(AppKeys.openAddPackage);
-        await tester.enterText(
-          find.byKey(AppKeys.addPackageInput),
-          'github.com/example/app',
-        );
+        await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
-        expect(find.byKey(AppKeys.addPackageDetected), findsOneWidget);
       },
     );
   }
@@ -329,10 +358,14 @@ void main() {
       ]) {
         await _resize(tester, size);
         expect(find.byKey(AppKeys.checkPackageUpdate(_id)), findsOneWidget);
+        // Compact: bottom bar. Medium/expanded: rail. Large: labelled sidebar.
         expect(
           find.byType(NavigationRail),
-          size.width >= 600 ? findsOneWidget : findsNothing,
+          size.width >= 600 && size.width < 1200
+              ? findsOneWidget
+              : findsNothing,
         );
+        expect(find.byKey(AppKeys.shellNavigation), size.width >= 600 ? findsOneWidget : findsNothing);
         expect(
           find.byKey(AppKeys.appsList),
           size.width >= 840 ? findsOneWidget : findsNothing,

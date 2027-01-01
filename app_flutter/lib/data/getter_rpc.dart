@@ -35,7 +35,7 @@ abstract interface class GetterRpcClient {
   ]);
 }
 
-/// Only in-process adapters can expose this device's settings.
+/// Only native adapters for this device (embedded or local IPC) expose its settings.
 abstract interface class LocalGetterRpcClient implements GetterRpcClient {}
 
 final _fingerprint = RegExp(r'^[0-9a-f]{64}$');

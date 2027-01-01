@@ -38,11 +38,14 @@ dependencies:
   cupertino_icons: ^2.0.0
   material_ui: ^1.13.0
   dynamic_color: ^2.1.0
+  ffi: ^2.2.0
+  xdg_directories: ^1.1.0
   intl: ^0.20.3
   flutter_localizations:
     sdk: flutter
   re_editor: ^0.10.0
   re_highlight: ^0.0.3
+  file_selector: ^1.1.0
 
 dev_dependencies:
   flutter_test:

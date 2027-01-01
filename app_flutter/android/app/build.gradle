@@ -29,7 +29,12 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
 
+// Optional single-ABI instrumentation build. Production packaging is unchanged.
+def integrationTestX86 = project.findProperty("upaIntegrationTestX86") == "true"
+def integrationTestRelease = project.findProperty("upaIntegrationTestRelease") == "true"
+
 android {
+    testBuildType integrationTestRelease ? "release" : "debug"
     namespace "net.xzos.upgradeall"
     compileSdkVersion 36
     ndkVersion "29.0.14206865"
@@ -49,6 +54,20 @@ android {
         targetSdkVersion 36
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
+        // Preserve Flutter's applicationName placeholder.
+        manifestPlaceholders["enableCrashReporting"] = "false"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        if (integrationTestX86) {
+            ndk {
+                abiFilters.clear()
+                abiFilters.add("x86_64")
+            }
+        }
+    }
+
+    sourceSets {
+        androidTest.java.srcDirs += 'src/androidTest/kotlin'
+        androidTest.kotlin.srcDirs += 'src/androidTest/kotlin'
     }
 
     signingConfigs {
@@ -62,11 +81,53 @@ android {
         }
     }
 
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
+    // Ship compressed native libraries (extractNativeLibs=true) so release
+    // downloads are DEFLATE-compressed instead of stored uncompressed.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
+    // Split release APKs per ABI plus a standalone universal APK, in one
+    // assembleRelease so the Rust libraries are built once per ABI. Debug
+    // builds stay a single fat APK (just verify and local runs expect it).
+    def requestedTasks = gradle.startParameter.taskNames.collect { it.toLowerCase() }
+    // FOSS builds (used by F-Droid) produce one predictable universal APK.
+    def releaseApkRequested = !project.hasProperty('free') &&
+        requestedTasks.any { it.contains("release") } &&
+        !requestedTasks.any { it.contains("debug") } && !integrationTestX86
+    splits {
+        abi {
+            enable releaseApkRequested
+            reset()
+            include "armeabi-v7a", "arm64-v8a", "x86_64"
+            universalApk true
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix ".debug"
+            manifestPlaceholders["enableCrashReporting"] = "false"
         }
         release {
+            manifestPlaceholders["enableCrashReporting"] = "true"
+            // Pre-Flutter policy (app/build.gradle left "minifyEnabled true" and
+            // "shrinkResources true" commented out): release builds are not
+            // minified, because R8 strips classes that are only reached through
+            // JNI or reflection, such as
+            // org.rustls.platformverifier.CertificateVerifier (every HTTPS
+            // request then failed with "failed to call native verifier: Error"),
+            // and removes most of gplayapi and Shizuku. Flutter's Gradle plugin
+            // turns R8 on for release by default, so disable it explicitly.
+            minifyEnabled = false
+            shrinkResources = false
             if (keystorePropertiesFile.exists()) {
                 signingConfig signingConfigs.release
             } else {
@@ -87,11 +148,33 @@ flutter {
     source '../..'
 }
 
+// Restore the legacy APK file names (see app/build.gradle before the Flutter rewrite):
+// UpgradeAll_<versionName>-<abi|universal>.apk for release and UpgradeAll_<versionName>-debug.apk for debug.
+// AGP writes these names into outputs/apk/<variant>/; Flutter's CopyFlutterApksTask still
+// copies them to outputs/flutter-apk/app-<mode>.apk for the flutter CLI.
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.outputs.forEach { output ->
+            def appVersion = output.versionName.get()
+            if (variant.buildType == 'release') {
+                // UpgradeAll_<version>-<abi>.apk for per-ABI splits and
+                // UpgradeAll_<version>-universal.apk for the fat release APK.
+                def abi = output.filters.find {
+                    it.filterType == com.android.build.api.variant.FilterConfiguration.FilterType.ABI
+                }?.identifier
+                output.outputFileName.set("UpgradeAll_${appVersion}-${abi ?: 'universal'}.apk")
+            } else if (variant.buildType == 'debug') {
+                output.outputFileName.set("UpgradeAll_${appVersion}-debug.apk")
+            }
+        }
+    }
+}
+
 dependencies {
     implementation project(':getter_bridge')
-    implementation "androidx.core:core:1.16.0"
-    // WorkManager periodic background update checks (M3); same version as the legacy catalog.
-    implementation "androidx.work:work-runtime-ktx:2.11.1"
+    implementation "androidx.core:core:1.18.0"
+    // WorkManager periodic background update checks (M3).
+    implementation "androidx.work:work-runtime-ktx:2.12.0"
     implementation "com.auroraoss:gplayapi:4.0.1"
     // Shizuku APK installer (M2, gap #12); same version as legacy core-installer.
     implementation "dev.rikka.shizuku:api:13.1.5"
@@ -99,4 +182,46 @@ dependencies {
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0"
     testImplementation "junit:junit:4.13.2"
     testImplementation "org.json:json:20250517"
+}
+
+// Keep full native symbols only for our own libapi_proxy.so in debug APKs.
+// All other native libraries remain stripped, as do all release libraries.
+// Restore only this library after stripDebugDebugSymbols: AGP 9 applies
+// build-type-level keepDebugSymbols to every variant, including release.
+tasks.matching { it.name == 'stripDebugDebugSymbols' }.configureEach { task ->
+    task.doLast {
+        def input = task.inputDir.get().asFile.toPath()
+        def output = task.outputDir.get().asFile.toPath()
+        input.toFile().eachFileRecurse(groovy.io.FileType.FILES) { File lib ->
+            if (lib.name == 'libapi_proxy.so') {
+                def target = output.resolve(input.relativize(lib.toPath()).toString())
+                java.nio.file.Files.createDirectories(target.parent)
+                java.nio.file.Files.copy(lib.toPath(), target, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            }
+        }
+    }
+}
+
+dependencies {
+    androidTestImplementation "androidx.test:runner:1.7.0"
+    androidTestImplementation "androidx.test.ext:junit:1.3.0"
+    androidTestImplementation "junit:junit:4.13.2"
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        if (variant.androidTest != null) {
+            variant.androidTest.proguardFiles.add(
+                layout.projectDirectory.file("androidTest-proguard.pro")
+            )
+        }
+    }
+}
+
+// Optional error telemetry. Kept in a separate script so FOSS builds (and
+// F-Droid, which deletes that script) never see or download those SDKs.
+if (!project.hasProperty('free') && file('telemetry.gradle').exists() && file('google-services.json').exists()) {
+    apply from: 'telemetry.gradle'
+} else {
+    apply from: 'foss.gradle'
 }

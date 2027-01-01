@@ -5,6 +5,7 @@ import '../../app/app_keys.dart';
 import '../../data/host_bridge_client.dart';
 import '../../data/provider_setup_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 
 /// Shared helper to map [SetupPrivacyLevel] to its localized label & tone.
@@ -295,20 +296,9 @@ class _ProviderSetupSheetState extends State<_ProviderSetupSheet> {
                 Row(
                   children: <Widget>[
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            widget.descriptor.displayName,
-                            style: theme.textTheme.titleLarge,
-                          ),
-                          Text(
-                            widget.descriptor.providerId,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        widget.descriptor.displayName,
+                        style: theme.textTheme.titleLarge,
                       ),
                     ),
                     IconButton(
@@ -345,7 +335,7 @@ class _ProviderSetupSheetState extends State<_ProviderSetupSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            _transportError!,
+                            userFacingDetail(l10n, _transportError!),
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: theme.colorScheme.onErrorContainer,
                             ),
@@ -677,7 +667,7 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
               child: Padding(
                 padding: const EdgeInsets.all(10),
                 child: Text(
-                  _localError!,
+                  userFacingDetail(l10n, _localError!),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onErrorContainer,
                   ),
@@ -719,7 +709,9 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
                   )
                 : const Icon(Icons.bolt_outlined),
             title: Text(
-              _isBusy ? l10n.setupStepRunning(step.actionId) : step.actionId,
+              _isBusy
+                  ? l10n.setupStepRunning(humanizeIdentifier(step.actionId))
+                  : humanizeIdentifier(step.actionId),
             ),
           ),
         ),
@@ -728,9 +720,8 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
           key: AppKeys.providerSetupSubmit,
           onPressed: _isBusy
               ? null
-              : () => widget.onSubmit(<String, Object?>{
-                  'action': step.actionId,
-                }),
+              : () =>
+                    widget.onSubmit(<String, Object?>{'action': step.actionId}),
           icon: const Icon(Icons.play_arrow),
           label: Text(step.primaryAction?.label ?? l10n.setupStepRun),
         ),
@@ -841,7 +832,6 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
               decoration: InputDecoration(
                 labelText: field.label,
                 hintText: field.placeholder,
-                border: const OutlineInputBorder(),
               ),
               validator: validateText,
             ),
@@ -871,11 +861,14 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
               decoration: InputDecoration(
                 labelText: field.label,
                 hintText: field.placeholder,
-                border: const OutlineInputBorder(),
                 suffixIcon: IconButton(
-                  tooltip: isObscured ? 'Show' : 'Hide',
+                  tooltip: isObscured
+                      ? AppLocalizations.of(context).show
+                      : AppLocalizations.of(context).hide,
                   icon: Icon(
-                    isObscured ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                    isObscured
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
                   ),
                   onPressed: () =>
                       setState(() => _obscured[field.id] = !isObscured),
@@ -898,10 +891,7 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
         return DropdownButtonFormField<String>(
           key: AppKeys.providerSetupField(field.id),
           initialValue: _selectValues[field.id],
-          decoration: InputDecoration(
-            labelText: field.label,
-            border: const OutlineInputBorder(),
-          ),
+          decoration: InputDecoration(labelText: field.label),
           items: <DropdownMenuItem<String>>[
             for (final opt in field.options)
               DropdownMenuItem<String>(
@@ -960,7 +950,7 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
                   runSpacing: 6,
                   children: <Widget>[
                     StatusBadge(
-                      label: step.capability,
+                      label: humanizeIdentifier(step.capability),
                       tone: StatusTone.neutral,
                     ),
                     if (step.captureHint != null)
@@ -1073,7 +1063,9 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
             spacing: 8,
             children: <Widget>[
               if (step.expiresInSecs != null)
-                StatusBadge(label: l10n.setupDeviceExpiresIn(step.expiresInSecs!)),
+                StatusBadge(
+                  label: l10n.setupDeviceExpiresIn(step.expiresInSecs!),
+                ),
               if (step.pollIntervalSecs != null)
                 StatusBadge(
                   label: l10n.setupDevicePollInterval(step.pollIntervalSecs!),
@@ -1143,7 +1135,7 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
                   runSpacing: 6,
                   children: <Widget>[
                     StatusBadge(
-                      label: step.capability,
+                      label: humanizeIdentifier(step.capability),
                       tone: StatusTone.tertiary,
                     ),
                     if (step.optional)
@@ -1273,7 +1265,8 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
                         children: <Widget>[
                           if (step.activeMode != null)
                             StatusBadge(
-                              label: '${l10n.setupActiveMode}: ${step.activeMode!}',
+                              label:
+                                  '${l10n.setupActiveMode}: ${setupModeLabel(l10n, step.activeMode!)}',
                               tone: StatusTone.primary,
                             ),
                           if (step.identityLabel != null)
@@ -1294,7 +1287,7 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
                     children: <Widget>[
                       for (final cap in step.capabilities)
                         Chip(
-                          label: Text(cap),
+                          label: Text(setupCapabilityLabel(l10n, cap)),
                           visualDensity: VisualDensity.compact,
                         ),
                     ],
@@ -1310,7 +1303,7 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
                   ),
                   for (final entry in step.preferences.entries)
                     Text(
-                      '${entry.key}: ${entry.value}',
+                      '${setupPreferenceLabel(l10n, entry.key)}: ${entry.value}',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onPrimaryContainer,
                       ),
@@ -1364,19 +1357,27 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Icon(
                       Icons.error_outline,
                       color: theme.colorScheme.onErrorContainer,
                     ),
-                    const SizedBox(width: 8),
-                    StatusBadge(label: err.code, tone: StatusTone.error),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        err.message,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onErrorContainer,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  err.message,
-                  style: theme.textTheme.bodyMedium?.copyWith(
+                  l10n.setupErrorCode(err.code),
+                  style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onErrorContainer,
                   ),
                 ),
@@ -1405,7 +1406,11 @@ class _ProviderSetupStepViewState extends State<ProviderSetupStepView> {
                 onPressed: _isBusy
                     ? null
                     : () => widget.onFallbackMode(err.fallbackMode!),
-                child: Text(l10n.setupUseFallback(err.fallbackMode!)),
+                child: Text(
+                  l10n.setupUseFallback(
+                    setupModeLabel(l10n, err.fallbackMode!),
+                  ),
+                ),
               ),
             if (err.recoverable)
               FilledButton.icon(
@@ -1465,10 +1470,7 @@ class _ChoiceCard extends StatelessWidget {
                       runSpacing: 4,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: <Widget>[
-                        Text(
-                          choice.label,
-                          style: theme.textTheme.titleSmall,
-                        ),
+                        Text(choice.label, style: theme.textTheme.titleSmall),
                         if (privacy != null)
                           StatusBadge(label: privacy.$1, tone: privacy.$2),
                         if (choice.recommended)

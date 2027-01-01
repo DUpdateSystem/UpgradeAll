@@ -1,11 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
 import '../../data/getter_rpc.dart';
 import '../../app/app_shell.dart';
 import '../../app/services.dart';
+import '../../data/credentials_rpc.dart';
 import '../../data/provider_setup_rpc.dart';
-import '../../data/source_permission_grants.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/device_segments.dart';
@@ -13,19 +14,39 @@ import '../../shared/inventory_subscription.dart';
 import '../../shared/package_display.dart';
 import '../../shared/pairing_permissions.dart';
 import '../../shared/peer_inventory.dart';
+import '../../shared/source_platform.dart';
+import '../../shared/page_layout.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
 import '../autogen/installed_autogen_page.dart';
 import '../config/config_widgets.dart';
 import '../config/repo_sync_sheet.dart';
+import '../credentials/credentials_page.dart';
+import '../credentials/self_hosted_instances_page.dart';
 import '../discover/discover_page.dart';
-import 'permission_grant_sheet.dart';
+import 'permissions_management_page.dart';
+import 'provider_detail_page.dart';
+import 'system_packages_page.dart';
+import '../../data/system_packages_rpc.dart';
 import 'provider_setup_section.dart';
+import '../../linux/getter_daemon_ui.dart';
 
-/// Devices (getter endpoints), repositories / overlays (priority-ordered)
+/// Pushes [page] and returns when it is popped.
+Future<void> pushSourcesPage(BuildContext context, Widget page) {
+  return Navigator.of(
+    context,
+  ).push<void>(MaterialPageRoute<void>(builder: (_) => page));
+}
+
+/// Devices, repositories / overlays (priority-ordered)
 /// and providers.
+///
+/// Progressive disclosure: the overview is a compact grouped list. Provider
+/// setup, permissions and devices each open their own secondary page.
 class SourcesPage extends StatefulWidget {
-  const SourcesPage({super.key});
+  const SourcesPage({super.key, this.platformResolver});
+
+  final HostPlatformResolver? platformResolver;
 
   @override
   State<SourcesPage> createState() => _SourcesPageState();
@@ -33,6 +54,8 @@ class SourcesPage extends StatefulWidget {
 
 class _SourcesPageState extends State<SourcesPage> {
   Future<void>? _catalog;
+  final GlobalKey<ProviderSetupSectionState> _providersKey =
+      GlobalKey<ProviderSetupSectionState>();
 
   @override
   void didChangeDependencies() {
@@ -41,415 +64,425 @@ class _SourcesPageState extends State<SourcesPage> {
     _catalog ??= services.grants.ensureCatalog(services.getter);
   }
 
-  Future<void> _grant(
-    SourcePermissionGrantStore grants,
-    List<SourcePermissionProfile> profiles,
+  String? _hostPlatform() => widget.platformResolver != null
+      ? widget.platformResolver!()
+      : resolveHostPlatform();
+
+  Future<void> _openProvider(
+    ProviderSetupRpcClient client,
+    SetupDescriptor descriptor,
   ) async {
-    final lines = grants.pendingForProfiles(profiles);
-    if (lines.isEmpty) return;
-    final ok = await confirmPermissionGrants(context, lines);
-    if (!ok || !mounted) return;
-    try {
-      await grants.apply(lines);
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('$error')));
+    await pushSourcesPage(
+      context,
+      ProviderDetailPage(client: client, descriptor: descriptor),
+    );
+    if (!mounted) return;
+    await _providersKey.currentState?.reload();
+    if (!mounted) return;
+    final services = AppServices.of(context);
+    if (services.grants.hasRpc) {
+      try {
+        await services.grants.refresh();
+      } catch (_) {}
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final scheme = Theme.of(context).colorScheme;
     final shell = ShellScope.of(context);
     final getter = AppServices.of(context).getter;
     final grants = AppServices.of(context).grants;
     final narrow = narrowWindow(context);
+    final setupClient = providerSetupRpcClientFor(getter);
+    final credentialsClient = credentialsRpcClientFor(getter);
+    final devicesRow = DevicesManagementRow(
+      key: AppKeys.sourcesDevicesRow,
+      onTap: () => pushSourcesPage(context, const DevicesManagementPage()),
+    );
     return Scaffold(
       key: AppKeys.repositoriesRoute,
       appBar: usesNavigationMenu(context)
           ? null
-          : AppBar(
+          : PageAppBar(
+              topLevel: true,
               title: Text(l10n.navSources),
               actions: shellAppBarActions(context),
             ),
-      body: FutureBuilder<GetterSnapshot>(
-        future: shell.snapshot,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done ||
-              snapshot.hasError) {
-            return ReadableWidth(
-              child: ListView(
-                children: [
-                  const DevicesSection(),
-                  if (snapshot.connectionState != ConnectionState.done)
-                    const StateView.loading()
-                  else
-                    StateView(
-                      icon: Icons.cloud_off,
-                      title: l10n.getterUnavailable,
-                    ),
-                ],
-              ),
-            );
-          }
-          final repositories = <RepositorySummary>[
-            ...?snapshot.data?.repositories,
-          ]..sort((a, b) => b.priority.compareTo(a.priority));
-          return ReadableWidth(
-            child: ListView(
-              padding: const EdgeInsets.only(bottom: 32),
-              children: <Widget>[
-                const DevicesSection(),
-                _BuiltinGrantCard(catalog: _catalog, onGrant: _grant),
-                if (providerSetupRpcClientFor(getter) != null)
-                  ListenableBuilder(
-                    listenable: grants,
-                    builder: (context, _) => ProviderSetupSection(
-                      client: providerSetupRpcClientFor(getter)!,
-                    ),
-                  ),
-                SectionHeader(l10n.sourcesRepositories),
-                if (configRpcClientFor(getter) != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: FilledButton.tonalIcon(
-                        key: AppKeys.repoSyncButton,
-                        onPressed: () => showRepoSyncSheet(
-                          context,
-                          client: configRpcClientFor(getter)!,
-                        ),
-                        icon: const Icon(Icons.sync),
-                        label: Text(l10n.configRepoSync),
+      body: SafeSystemInsets(
+        child: FutureBuilder<GetterSnapshot>(
+          initialData: shell.cachedSnapshot,
+          future: shell.snapshot,
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) {
+              return ReadableWidth(
+                child: ListView(
+                  children: [
+                    GroupedCard(children: [devicesRow]),
+                    if (!snapshot.hasError)
+                      const StateView.loading()
+                    else if (isGetterDaemonNotRunning(snapshot.error))
+                      const GetterDaemonNotRunningView()
+                    else
+                      StateView(
+                        icon: Icons.cloud_off,
+                        title: l10n.getterUnavailable,
                       ),
-                    ),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: Text(
-                    l10n.sourcesRepositoriesBody,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
+                  ],
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Card(
-                    clipBehavior: Clip.antiAlias,
-                    child: Column(
-                      key: AppKeys.repositoriesList,
+              );
+            }
+            final repositories = <RepositorySummary>[
+              ...?snapshot.data?.repositories,
+            ]..sort((a, b) => b.priority.compareTo(a.priority));
+            return ReadableWidth(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.only(bottom: 32),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    if (setupClient != null)
+                      ListenableBuilder(
+                        listenable: grants,
+                        builder: (context, _) => ProviderSetupSection(
+                          key: _providersKey,
+                          client: setupClient,
+                          compact: true,
+                          platformResolver: widget.platformResolver,
+                          onOpenProvider: (descriptor) =>
+                              _openProvider(setupClient, descriptor),
+                        ),
+                      ),
+                    SectionHeader(l10n.sourcesAccess),
+                    GroupedCard(
                       children: <Widget>[
-                        for (
-                          var i = 0;
-                          i < repositories.length;
-                          i++
-                        ) ...<Widget>[
-                          if (i > 0) const Divider(height: 1, indent: 72),
+                        if (credentialsClient != null) ...<Widget>[
                           ListTile(
-                            key: AppKeys.repoRow(repositories[i].id),
+                            key: const Key('sources_credentials_row'),
                             leading: narrow
                                 ? null
-                                : CircleAvatar(
-                                    backgroundColor: scheme.secondaryContainer,
-                                    foregroundColor:
-                                        scheme.onSecondaryContainer,
-                                    child: Text('${i + 1}'),
-                                  ),
-                            title: Text(repositories[i].id),
-                            subtitle: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  repositoryDisplayName(
-                                    repositories[i].id,
-                                    l10n,
-                                  ),
-                                ),
-                                if (narrow)
-                                  StatusBadge(
-                                    label: l10n.priority(
-                                      repositories[i].priority,
-                                    ),
-                                  ),
-                              ],
+                                : const Icon(Icons.key_outlined),
+                            title: Text(
+                              Localizations.localeOf(
+                                        context,
+                                      ).languageCode.toLowerCase() ==
+                                      'zh'
+                                  ? '登录凭证'
+                                  : 'Credentials',
+                            ),
+                            subtitle: Text(
+                              Localizations.localeOf(
+                                        context,
+                                      ).languageCode.toLowerCase() ==
+                                      'zh'
+                                  ? '统一管理 PAT、账号密码与 SSH 密钥'
+                                  : 'Manage PATs, passwords, and SSH keys',
                             ),
                             trailing: narrow
                                 ? null
-                                : StatusBadge(
-                                    label: l10n.priority(
-                                      repositories[i].priority,
-                                    ),
-                                  ),
+                                : const Icon(Icons.chevron_right),
+                            onTap: () => pushSourcesPage(
+                              context,
+                              CredentialsPage(client: credentialsClient),
+                            ),
+                          ),
+                          ListTile(
+                            key: const Key('sources_self_hosted_row'),
+                            leading: narrow
+                                ? null
+                                : const Icon(Icons.dns_outlined),
+                            title: Text(
+                              Localizations.localeOf(
+                                        context,
+                                      ).languageCode.toLowerCase() ==
+                                      'zh'
+                                  ? '自托管节点'
+                                  : 'Self-hosted instances',
+                            ),
+                            subtitle: Text(
+                              Localizations.localeOf(
+                                        context,
+                                      ).languageCode.toLowerCase() ==
+                                      'zh'
+                                  ? 'GitLab / Gitea / Forgejo / Savane / Azure DevOps Server'
+                                  : 'GitLab / Gitea / Forgejo / Savane / Azure DevOps Server',
+                            ),
+                            trailing: narrow
+                                ? null
+                                : const Icon(Icons.chevron_right),
+                            onTap: () => pushSourcesPage(
+                              context,
+                              SelfHostedInstancesPage(
+                                client: credentialsClient,
+                              ),
+                            ),
                           ),
                         ],
+                        FutureBuilder<void>(
+                          future: _catalog,
+                          builder: (context, _) => ListenableBuilder(
+                            listenable: grants,
+                            builder: (context, _) {
+                              final pending =
+                                  grants.allPendingPermissionIds.length;
+                              final granted =
+                                  grants.allGrantedPermissionIds.length;
+                              final summary = pending > 0
+                                  ? l10n.permissionsSummaryPending(pending)
+                                  : granted > 0
+                                  ? l10n.permissionsSummaryAllGranted(granted)
+                                  : l10n.permissionsSummaryNone;
+                              return ListTile(
+                                key: AppKeys.sourcesPermissionsRow,
+                                leading: narrow
+                                    ? null
+                                    : Icon(
+                                        pending > 0
+                                            ? Icons.gpp_maybe_outlined
+                                            : Icons.verified_user_outlined,
+                                        color: pending > 0
+                                            ? scheme.tertiary
+                                            : null,
+                                      ),
+                                title: Text(l10n.permissionsTitle),
+                                subtitle: Text(summary),
+                                trailing: narrow
+                                    ? null
+                                    : const Icon(Icons.chevron_right),
+                                onTap: () => pushSourcesPage(
+                                  context,
+                                  const PermissionsManagementPage(),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        devicesRow,
                       ],
                     ),
-                  ),
-                ),
-                SectionHeader(l10n.discoverTitle),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Card(
-                    color: scheme.secondaryContainer,
-                    clipBehavior: Clip.antiAlias,
-                    child: ListTile(
-                      key: AppKeys.sourcesOpenDiscover,
-                      leading: narrow ? null : const Icon(Icons.travel_explore),
-                      title: Text(l10n.discoverBrowse),
-                      subtitle: Text(l10n.discoverBrowseBody),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => openDiscoverPage(context),
-                    ),
-                  ),
-                ),
-                ListenableBuilder(
-                  listenable: grants,
-                  builder: (context, _) {
-                    final pending = grants.profiles
-                        .where((profile) => profile.pending(grants).isNotEmpty)
-                        .toList(growable: false);
-                    return SectionHeader(
-                      l10n.sourcesProviders,
-                      trailing: pending.isEmpty
-                          ? null
-                          : TextButton(
-                              key: AppKeys.grantAllPending,
-                              onPressed: () => _grant(grants, pending),
-                              child: Text(l10n.grantAllPending),
-                            ),
-                    );
-                  },
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: Text(
-                    l10n.sourcesProvidersBody,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-                FutureBuilder<void>(
-                  future: _catalog,
-                  builder: (context, catalog) {
-                    if (catalog.connectionState != ConnectionState.done) {
-                      return const Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Center(child: CircularProgressIndicator()),
-                      );
-                    }
-                    return ListenableBuilder(
-                      listenable: grants,
-                      builder: (context, _) {
-                        final items = grants.profiles;
-                        if (items.isEmpty) {
-                          return const ApiMissingTile(api: 'providers.list');
-                        }
-                        return Column(
-                          key: AppKeys.providersList,
-                          children: <Widget>[
-                            for (final profile in items)
-                              _SourcePermissionCard(
-                                profile: profile,
-                                grants: grants,
-                                onGrantAll: () => _grant(
-                                  grants,
-                                  <SourcePermissionProfile>[profile],
+                    if (getter is GetterRpcClient) ...<Widget>[
+                      const SizedBox(height: 12),
+                      GroupedCard(
+                        children: <Widget>[
+                          ListTile(
+                            key: const Key('sources_system_packages_row'),
+                            leading: narrow
+                                ? null
+                                : const Icon(Icons.inventory_2_outlined),
+                            title: Text(l10n.syspkgTitle),
+                            subtitle: Text(l10n.syspkgDescription),
+                            trailing: narrow
+                                ? null
+                                : const Icon(Icons.chevron_right),
+                            onTap: () => pushSourcesPage(
+                              context,
+                              SystemPackagesPage(
+                                client: SystemPackagesRpcClient(
+                                  getter as GetterRpcClient,
                                 ),
                               ),
-                          ],
-                        );
-                      },
-                    );
-                  },
-                ),
-                SectionHeader(l10n.sourcesGenerate),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Card(
-                    color: scheme.secondaryContainer,
-                    clipBehavior: Clip.antiAlias,
-                    child: ListTile(
-                      key: AppKeys.openInstalledAutogen,
-                      leading: narrow ? null : const Icon(Icons.auto_fix_high),
-                      title: Text(l10n.sourcesGenerate),
-                      subtitle: Text(l10n.sourcesGenerateBody),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => Navigator.of(context).push<void>(
-                        MaterialPageRoute<void>(
-                          builder: (_) => InstalledAutogenPage(getter: getter),
-                        ),
+                            ),
+                          ),
+                        ],
                       ),
+                    ],
+                    SectionHeader(
+                      l10n.sourcesRepositories,
+                      trailing: configRpcClientFor(getter) == null
+                          ? null
+                          : TextButton.icon(
+                              key: AppKeys.repoSyncButton,
+                              onPressed: () async {
+                                await showRepoSyncSheet(
+                                  context,
+                                  client: configRpcClientFor(getter)!,
+                                );
+                                if (context.mounted) {
+                                  ShellScope.read(context).reloadSnapshot();
+                                }
+                              },
+                              icon: const Icon(Icons.sync),
+                              label: Text(l10n.configRepoSync),
+                            ),
                     ),
-                  ),
+                    GroupedCard(
+                      key: AppKeys.repositoriesList,
+                      dividerIndent: 72,
+                      children: <Widget>[
+                        for (final (i, repository) in repositories.indexed)
+                          if (sourceSupportsPlatform(
+                            platformsForSourceId(repository.id),
+                            _hostPlatform(),
+                          ))
+                            _RepositoryTile(
+                              position: i + 1,
+                              repository: repository,
+                            ),
+                      ],
+                    ),
+                    if (repositories.any(
+                      (r) => !sourceSupportsPlatform(
+                        platformsForSourceId(r.id),
+                        _hostPlatform(),
+                      ),
+                    ))
+                      ExpansionTile(
+                        key: const ValueKey<String>(
+                          'sources.repositories.other',
+                        ),
+                        initiallyExpanded: false,
+                        shape: const Border(),
+                        collapsedShape: const Border(),
+                        title: Text(l10n.sourcesOtherPlatformRepositories),
+                        children: <Widget>[
+                          GroupedCard(
+                            dividerIndent: 72,
+                            children: <Widget>[
+                              for (final (i, repository)
+                                  in repositories.indexed)
+                                if (!sourceSupportsPlatform(
+                                  platformsForSourceId(repository.id),
+                                  _hostPlatform(),
+                                ))
+                                  _RepositoryTile(
+                                    position: i + 1,
+                                    repository: repository,
+                                  ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    const SizedBox(height: 20),
+                    GroupedCard(
+                      children: <Widget>[
+                        ListTile(
+                          key: AppKeys.sourcesOpenDiscover,
+                          leading: narrow
+                              ? null
+                              : const Icon(Icons.travel_explore),
+                          title: Text(l10n.discoverBrowse),
+                          trailing: narrow
+                              ? null
+                              : const Icon(Icons.chevron_right),
+                          onTap: () => openDiscoverPage(context),
+                        ),
+                        if (AppServices.of(context).hostBridge != null)
+                          ListTile(
+                            key: AppKeys.openInstalledAutogen,
+                            leading: narrow
+                                ? null
+                                : const Icon(Icons.auto_fix_high),
+                            title: Text(l10n.sourcesGenerate),
+                            subtitle: Text(l10n.sourcesGenerateBody),
+                            trailing: narrow
+                                ? null
+                                : const Icon(Icons.chevron_right),
+                            onTap: () => pushSourcesPage(
+                              context,
+                              InstalledAutogenPage(getter: getter),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          );
-        },
+              ),
+            );
+          },
+        ),
       ),
     );
   }
 }
 
-class _BuiltinGrantCard extends StatelessWidget {
-  const _BuiltinGrantCard({required this.catalog, required this.onGrant});
+class _RepositoryTile extends StatelessWidget {
+  const _RepositoryTile({required this.position, required this.repository});
 
-  final Future<void>? catalog;
-  final Future<void> Function(
-    SourcePermissionGrantStore grants,
-    List<SourcePermissionProfile> profiles,
-  )
-  onGrant;
+  /// 1-based rank; 1 is consulted first.
+  final int position;
+  final RepositorySummary repository;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final grants = AppServices.of(context).grants;
-    return FutureBuilder<void>(
-      future: catalog,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const SizedBox.shrink();
-        }
-        return ListenableBuilder(
-          listenable: grants,
-          builder: (context, _) {
-            final builtin = grants.builtinProfiles
-                .where((profile) => profile.pending(grants).isNotEmpty)
-                .toList(growable: false);
-            if (builtin.isEmpty) return const SizedBox.shrink();
-            return Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: Card(
-                color: Theme.of(context).colorScheme.tertiaryContainer,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        l10n.grantBuiltinSources,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(l10n.builtinSourcesBody),
-                      const SizedBox(height: 12),
-                      Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: FilledButton.tonalIcon(
-                          key: AppKeys.grantBuiltinSources,
-                          onPressed: () => onGrant(grants, builtin),
-                          icon: narrowWindow(context)
-                              ? null
-                              : const Icon(Icons.verified_user_outlined),
-                          label: Text(l10n.grantAll),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-        );
-      },
+    final scheme = Theme.of(context).colorScheme;
+    final narrow = narrowWindow(context);
+    final name = repositoryDisplayName(repository.id, l10n);
+    final priority = StatusBadge(label: l10n.priority(repository.priority));
+    return ListTile(
+      key: AppKeys.repoRow(repository.id),
+      leading: narrow
+          ? null
+          : CircleAvatar(
+              backgroundColor: scheme.secondaryContainer,
+              foregroundColor: scheme.onSecondaryContainer,
+              child: Text('$position'),
+            ),
+      title: Text(name == l10n.repositoryOther ? repository.id : name),
+      subtitle: Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: <Widget>[
+            if (narrow) priority,
+            SourcePlatformTags(platforms: platformsForSourceId(repository.id)),
+          ],
+        ),
+      ),
+      trailing: narrow ? null : priority,
     );
   }
 }
 
-class _SourcePermissionCard extends StatelessWidget {
-  const _SourcePermissionCard({
-    required this.profile,
-    required this.grants,
-    required this.onGrantAll,
-  });
+bool _canManageDevices(DeviceRegistry registry) =>
+    !kIsWeb && registry.local.getter is LocalGetterRpcClient;
 
-  final SourcePermissionProfile profile;
-  final SourcePermissionGrantStore grants;
-  final VoidCallback onGrantAll;
+class DevicesManagementRow extends StatelessWidget {
+  const DevicesManagementRow({super.key, required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final registry = ShellScope.of(context).devices;
+    final narrow = narrowWindow(context);
+    final l10n = AppLocalizations.of(context);
+    return ListenableBuilder(
+      listenable: registry,
+      builder: (context, _) => ListTile(
+        leading: narrow ? null : const Icon(Icons.devices_outlined),
+        title: Text(l10n.devices),
+        subtitle: Text(
+          l10n.deviceCount(
+            registry.endpoints.length +
+                (_canManageDevices(registry) ? registry.stored.length : 0),
+          ),
+        ),
+        trailing: narrow ? null : const Icon(Icons.chevron_right),
+        onTap: onTap,
+      ),
+    );
+  }
+}
+
+/// Devices management secondary page (Sources and Settings).
+class DevicesManagementPage extends StatelessWidget {
+  const DevicesManagementPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final pending = profile.pending(grants);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: Card(
-        key: AppKeys.providerRow(profile.id),
-        clipBehavior: Clip.antiAlias,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(profile.name, style: theme.textTheme.titleMedium),
-              Text(
-                '${profile.id} · ${profile.builtin ? l10n.sourceKindBuiltin : l10n.sourceKindExtra}',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.sourceRequestedPermissions,
-                style: theme.textTheme.labelLarge,
-              ),
-              for (final id in profile.requested)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(permissionDisplayName(id, l10n)),
-                    grants.isSourceGranted(sourceId: profile.id, id: id)
-                        ? Wrap(
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: <Widget>[
-                              StatusBadge(label: l10n.permissionGranted),
-                              IconButton(
-                                key: AppKeys.revokeSourcePermission(
-                                  profile.id,
-                                  id,
-                                ),
-                                tooltip: l10n.revokePermission(
-                                  permissionDisplayName(id, l10n),
-                                ),
-                                icon: const Icon(Icons.close),
-                                onPressed: () async {
-                                  try {
-                                    await grants.revokeSource(
-                                      sourceId: profile.id,
-                                      permissionId: id,
-                                    );
-                                  } catch (error) {
-                                    if (!context.mounted) return;
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(content: Text('$error')),
-                                    );
-                                  }
-                                },
-                              ),
-                            ],
-                          )
-                        : StatusBadge(label: l10n.permissionPending),
-                  ],
-                ),
-              if (pending.isNotEmpty)
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: TextButton(
-                    key: AppKeys.sourceGrantAll(profile.id),
-                    onPressed: onGrantAll,
-                    child: Text(l10n.grantAll),
-                  ),
-                ),
-            ],
+    return Scaffold(
+      key: AppKeys.devicesRoute,
+      appBar: PageAppBar(title: Text(l10n.devices)),
+      body: SafeSystemInsets(
+        child: ReadableWidth(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: 32),
+            child: const DevicesSection(),
           ),
         ),
       ),
@@ -492,158 +525,162 @@ class DevicesSection extends StatelessWidget {
     return ListenableBuilder(
       listenable: registry,
       builder: (context, _) {
-        final endpoints = registry.endpoints;
+        final editable = _canManageDevices(registry);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            SectionHeader(
-              l10n.devices,
-              trailing: TextButton.icon(
-                onPressed: registry.busy
-                    ? null
-                    : () => _edit(context, registry),
-                icon: const Icon(Icons.add),
-                label: Text(l10n.addDevice),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Text(
-                l10n.devicesBody,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+            if (editable) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: Text(
+                  l10n.devicesBody,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Card(
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  children: <Widget>[
-                    for (final e in endpoints)
-                      ListTile(
-                        key: AppKeys.deviceRow(e.device.id),
-                        leading: narrowWindow(context)
-                            ? null
-                            : Icon(
-                                e.device.local
-                                    ? Icons.smartphone
-                                    : Icons.desktop_windows_outlined,
-                              ),
-                        title: Text(
-                          e.device.displayName.isEmpty
-                              ? l10n.localDevice
-                              : e.device.displayName,
-                        ),
-                        subtitle: Text(
-                          e.device.local
-                              ? l10n.localEndpoint
-                              : e.device.endpoint,
-                        ),
+              Center(
+                child: TextButton.icon(
+                  key: AppKeys.addDevice,
+                  onPressed: registry.busy
+                      ? null
+                      : () => _edit(context, registry),
+                  icon: const Icon(Icons.add),
+                  label: Text(l10n.addDevice),
+                ),
+              ),
+            ],
+            GroupedCard(
+              children: <Widget>[
+                for (final e in registry.endpoints)
+                  ListTile(
+                    key: AppKeys.deviceRow(e.device.id),
+                    leading: narrowWindow(context)
+                        ? null
+                        : Icon(
+                            e.device.local
+                                ? Icons.smartphone
+                                : Icons.desktop_windows_outlined,
+                          ),
+                    title: Text(
+                      e.device.displayName.isEmpty
+                          ? l10n.localDevice
+                          : e.device.displayName,
+                    ),
+                    subtitle: Text(
+                      e.device.local ? l10n.localEndpoint : e.device.endpoint,
+                    ),
+                  ),
+                if (editable && registry.loadFailed)
+                  ListTile(
+                    title: Text(l10n.deviceLoadError),
+                    subtitle: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton(
+                        onPressed: registry.busy ? null : registry.retryLoad,
+                        child: Text(l10n.retry),
                       ),
-                    if (registry.loadFailed)
-                      ListTile(title: Text(l10n.deviceLoadError)),
-                    for (final device in registry.stored)
-                      ListTile(
-                        key: AppKeys.deviceRow(device.key),
-                        title: Text(device.name),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (device.id != null && device.name != device.id)
-                              SelectableText(device.id!),
-                            Text(
-                              device.id == null
-                                  ? l10n.devicePending
-                                  : l10n.devicePaired,
-                              key: AppKeys.deviceStatus(device.key),
-                            ),
-                            if ((device.id, registry.local.getter) case (
-                              final String id,
-                              final LocalGetterRpcClient getter,
-                            )) ...[
-                              TextButton(
-                                key: AppKeys.devicePermissions(id),
-                                onPressed: registry.busy
-                                    ? null
-                                    : () => showDialog<List<String>>(
-                                        context: context,
-                                        builder: (_) =>
-                                            PairingPermissionsDialog.forPeer(
-                                              getter: getter,
-                                              peerId: id,
-                                            ),
-                                      ),
-                                child: Text(l10n.devicePermissions),
-                              ),
-                              TextButton(
-                                key: AppKeys.deviceSubscription(id),
-                                onPressed: registry.busy
-                                    ? null
-                                    : () => showDialog<void>(
-                                        context: context,
-                                        builder: (_) =>
-                                            InventorySubscriptionDialog(
-                                              getter: getter,
-                                              peerId: id,
-                                            ),
-                                      ),
-                                child: Text(l10n.deviceSubscription),
-                              ),
-                              TextButton(
-                                key: AppKeys.deviceInventory(id),
-                                onPressed: registry.busy
-                                    ? null
-                                    : () => Navigator.of(context).push<void>(
-                                        MaterialPageRoute<void>(
-                                          builder: (_) => PeerInventoryPage(
+                    ),
+                  ),
+                if (editable)
+                  for (final device in registry.stored)
+                    ListTile(
+                      key: AppKeys.deviceRow(device.key),
+                      title: Text(device.name),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (device.id != null && device.name != device.id)
+                            SelectableText(device.id!),
+                          Text(
+                            device.id == null
+                                ? l10n.devicePending
+                                : l10n.devicePaired,
+                            key: AppKeys.deviceStatus(device.key),
+                          ),
+                          if ((device.id, registry.local.getter) case (
+                            final String id,
+                            final LocalGetterRpcClient getter,
+                          )) ...[
+                            TextButton(
+                              key: AppKeys.devicePermissions(id),
+                              onPressed: registry.busy
+                                  ? null
+                                  : () => showDialog<List<String>>(
+                                      context: context,
+                                      builder: (_) =>
+                                          PairingPermissionsDialog.forPeer(
                                             getter: getter,
                                             peerId: id,
                                           ),
+                                    ),
+                              child: Text(l10n.devicePermissions),
+                            ),
+                            TextButton(
+                              key: AppKeys.deviceSubscription(id),
+                              onPressed: registry.busy
+                                  ? null
+                                  : () => showDialog<void>(
+                                      context: context,
+                                      builder: (_) =>
+                                          InventorySubscriptionDialog(
+                                            getter: getter,
+                                            peerId: id,
+                                          ),
+                                    ),
+                              child: Text(l10n.deviceSubscription),
+                            ),
+                            TextButton(
+                              key: AppKeys.deviceInventory(id),
+                              onPressed: registry.busy
+                                  ? null
+                                  : () => Navigator.of(context).push<void>(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => PeerInventoryPage(
+                                          getter: getter,
+                                          peerId: id,
                                         ),
                                       ),
-                                child: Text(l10n.deviceInventory),
-                              ),
-                            ],
-                            for (final seed in device.addresses) ...[
-                              if (seed.name != device.name &&
-                                  seed.name != seed.address)
-                                Text(seed.name),
-                              if (seed.address.isNotEmpty) Text(seed.address),
-                              Wrap(
-                                children: [
-                                  IconButton(
-                                    key: AppKeys.deviceEdit(seed.key),
-                                    tooltip: l10n.editDevice,
-                                    icon: const Icon(Icons.edit_outlined),
-                                    onPressed: registry.busy
-                                        ? null
-                                        : () => _edit(context, registry, seed),
-                                  ),
-                                  IconButton(
-                                    key: AppKeys.deviceRemove(seed.key),
-                                    tooltip: device.id == null
-                                        ? l10n.removeDevice
-                                        : l10n.removeDeviceAddress,
-                                    icon: const Icon(Icons.delete_outline),
-                                    onPressed: registry.busy
-                                        ? null
-                                        : () => _remove(
-                                            context,
-                                            registry,
-                                            seed.key,
-                                          ),
-                                  ),
-                                ],
-                              ),
-                            ],
+                                    ),
+                              child: Text(l10n.deviceInventory),
+                            ),
                           ],
-                        ),
+                          for (final seed in device.addresses) ...[
+                            if (seed.name != device.name &&
+                                seed.name != seed.address)
+                              Text(seed.name),
+                            if (seed.address.isNotEmpty) Text(seed.address),
+                            Wrap(
+                              children: [
+                                IconButton(
+                                  key: AppKeys.deviceEdit(seed.key),
+                                  tooltip: l10n.editDevice,
+                                  icon: const Icon(Icons.edit_outlined),
+                                  onPressed: registry.busy
+                                      ? null
+                                      : () => _edit(context, registry, seed),
+                                ),
+                                IconButton(
+                                  key: AppKeys.deviceRemove(seed.key),
+                                  tooltip: device.id == null
+                                      ? l10n.removeDevice
+                                      : l10n.removeDeviceAddress,
+                                  icon: const Icon(Icons.delete_outline),
+                                  onPressed: registry.busy
+                                      ? null
+                                      : () => _remove(
+                                          context,
+                                          registry,
+                                          seed.key,
+                                        ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ],
                       ),
-                  ],
-                ),
-              ),
+                    ),
+              ],
             ),
           ],
         );
@@ -708,7 +745,7 @@ class _DeviceDialogState extends State<_DeviceDialog> {
         _saving = false;
         _error = switch (error) {
           GetterRpcException(code: -32001) => l10n.devicePairError,
-          GetterRpcException(code: -32010) => l10n.deviceUnreachable,
+          GetterRpcException(code: -32010) => l10n.peerUnreachable,
           GetterRpcException(code: -32011) => l10n.deviceIdentityMismatch,
           GetterRpcException(code: -32012) => l10n.deviceBindingMismatch,
           GetterRpcException(code: -32013) => null,

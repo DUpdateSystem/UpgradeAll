@@ -40,6 +40,23 @@ Applies to `rewrite/flutter-getter-spine` (Super PR #514 → `master`). The last
   If import fails, tap **Retry** on the recovery page. To review past reports, open
   **Settings → Import from UpgradeAll 0.x**.
 
+### Linux x86_64 desktop AppImage
+
+- **Native desktop build.** Ships a self-contained x86_64 AppImage (`tools/package-appimage.sh`)
+  built on Debian 12 (Bookworm, glibc 2.36) with bundled `git` helpers and `libapi_proxy.so`
+  loaded via Dart FFI (`LinuxGetterAdapter`).
+- **GTK + LuaJIT unwinding fix.** Links `libgcc_s.so.1` ahead of GTK/GLib in
+  `app_flutter/linux/CMakeLists.txt` so LuaJIT exceptions unwind cleanly inside the GTK shell.
+- **Desktop preferences & XDG paths.** Getter state lives under
+  `$XDG_DATA_HOME/net.xzos.upgradeall/getter`; appearance preferences live under
+  `$XDG_CONFIG_HOME/net.xzos.upgradeall/appearance.json` with graceful recovery from corrupted
+  or read-only files.
+- **Multi-repo same-ID & platform tags.** Discover, Library, and Package Detail preserve explicit
+  per-package repository bindings (same package ID across multiple repos) and multi-platform tags.
+- **Support boundaries.** Android-specific capabilities (legacy Room import, installed-app scan,
+  APK/Magisk host installers, WorkManager background checks, Keystore/SAF backup, and Android
+  host-bridge `setup.*` actions) are disabled or report `unavailable` on Linux.
+
 ## Known limitations
 
 - Use the [device checklist](V1_VERIFICATION_CHECKLIST.md) to record in-place upgrades,

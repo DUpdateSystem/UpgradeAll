@@ -91,10 +91,7 @@ enum SetupFormFieldKind {
 
 /// Presence summary for a single `secret_ref` slot (never carries the value).
 class SetupSecretRefStatus {
-  const SetupSecretRefStatus({
-    required this.secretRef,
-    required this.present,
-  });
+  const SetupSecretRefStatus({required this.secretRef, required this.present});
 
   final String secretRef;
   final bool present;
@@ -333,6 +330,7 @@ class SetupDescriptor {
     this.secretRefs = const <String>[],
     this.hostCapabilities = const <String>[],
     this.advancedConfigPath,
+    this.platforms = const <String>[],
   }) : modes = List<SetupModeDescriptor>.unmodifiable(
          <SetupModeDescriptor>[...modes]..sort((a, b) {
            final byPrivacy = a.privacyLevel.sortOrder.compareTo(
@@ -352,6 +350,9 @@ class SetupDescriptor {
   final List<String> secretRefs;
   final List<String> hostCapabilities;
   final String? advancedConfigPath;
+
+  /// Platforms served by this source. Empty on older backends.
+  final List<String> platforms;
 
   /// Returns the recommended mode if one is flagged, otherwise the first
   /// (most private) mode.
@@ -379,6 +380,7 @@ class SetupDescriptor {
       secretRefs: _optStringList(json['secret_refs']),
       hostCapabilities: _optStringList(json['host_capabilities']),
       advancedConfigPath: _optString(json, 'advanced_config_path'),
+      platforms: _optStringList(json['platforms']),
     );
   }
 
@@ -389,6 +391,7 @@ class SetupDescriptor {
     'secret_refs': secretRefs,
     'host_capabilities': hostCapabilities,
     if (advancedConfigPath != null) 'advanced_config_path': advancedConfigPath,
+    if (platforms.isNotEmpty) 'platforms': platforms,
   };
 }
 
@@ -838,10 +841,7 @@ class ProviderSetupRpcClient {
   }
 
   /// Starts a setup session for [providerId] in optional [mode].
-  Future<SetupTransitionResult> start(
-    String providerId, {
-    String? mode,
-  }) async {
+  Future<SetupTransitionResult> start(String providerId, {String? mode}) async {
     final result = await _rpc.jsonRpcMap(
       'provider.setup.start',
       <String, Object?>{
@@ -871,6 +871,33 @@ class ProviderSetupRpcClient {
       <String, Object?>{'session_id': sessionId},
     );
     return result['cancelled'] == true;
+  }
+
+  /// Persists a provider-scoped secret (`<providerId>.*`) directly into the
+  /// host SecretStore without echoing the value back.
+  Future<bool> putSecret(
+    String providerId,
+    String secretRef,
+    String value,
+  ) async {
+    final result = await _rpc.jsonRpcMap(
+      'provider.setup.put_secret',
+      <String, Object?>{
+        'provider_id': providerId,
+        'secret_ref': secretRef,
+        'value': value,
+      },
+    );
+    return result['stored'] == true;
+  }
+
+  /// Deletes one stored provider secret, such as a saved PAT.
+  Future<bool> deleteSecret(String providerId, String secretRef) async {
+    final result = await _rpc.jsonRpcMap(
+      'provider.setup.delete_secret',
+      <String, Object?>{'provider_id': providerId, 'secret_ref': secretRef},
+    );
+    return result['deleted'] == true;
   }
 
   /// Clears stored secrets, cancels sessions, and runs optional reset hook.
@@ -917,7 +944,9 @@ Map<String, Object?> _reqMap(Map<String, Object?> json, String key) {
 }
 
 Map<String, Object?> _optMap(Object? raw) {
-  if (raw is Map<String, Object?>) return Map<String, Object?>.unmodifiable(raw);
+  if (raw is Map<String, Object?>) {
+    return Map<String, Object?>.unmodifiable(raw);
+  }
   if (raw is Map) {
     return Map<String, Object?>.unmodifiable(raw.cast<String, Object?>());
   }

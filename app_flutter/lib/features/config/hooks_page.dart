@@ -4,9 +4,12 @@ import '../../app/app_keys.dart';
 import '../../data/getter_config_rpc.dart';
 import '../../data/getter_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/page_layout.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import 'config_raw_file_page.dart';
 import 'config_widgets.dart';
+import '../../shared/window_size.dart';
 
 /// Hook manager adhering to **U1**:
 /// - Hooks are always editor-oriented (never a simple form).
@@ -139,7 +142,7 @@ class _HooksPageState extends State<HooksPage> {
 
     return Scaffold(
       key: AppKeys.hooksRoute,
-      appBar: AppBar(
+      appBar: PageAppBar(
         title: Text(l10n.configHooksTitle),
         actions: <Widget>[
           IconButton(
@@ -149,63 +152,51 @@ class _HooksPageState extends State<HooksPage> {
           ),
         ],
       ),
-      body: _loading
-          ? const StateView.loading()
-          : data == null
-          ? StateView(
-              icon: Icons.error_outline,
-              title: l10n.configLoadFailed(_error ?? ''),
-              action: FilledButton.tonal(
-                onPressed: _load,
-                child: Text(l10n.configReload),
-              ),
-            )
-          : ReadableWidth(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-                children: <Widget>[
-                  Text(
-                    l10n.configHooksBody,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
+      body: SafeSystemInsets(
+        child: _loading
+            ? const StateView.loading()
+            : data == null
+            ? StateView(
+                icon: Icons.error_outline,
+                title: l10n.configLoadFailed(
+                  userFacingDetail(l10n, _error ?? ''),
+                ),
+                action: FilledButton.tonal(
+                  onPressed: _load,
+                  child: Text(l10n.configReload),
+                ),
+              )
+            : ReadableWidth(
+                child: ListView(
+                  padding: const EdgeInsets.only(top: 8, bottom: 32),
+                  children: <Widget>[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      child: Text(
+                        l10n.configHooksBody,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
                     ),
-                  ),
-                  if (_hasConflict) ...<Widget>[
-                    const SizedBox(height: 12),
-                    ConfigConflictBanner(onReload: _load),
-                  ],
-                  if (_error != null) ...<Widget>[
-                    const SizedBox(height: 12),
-                    StatusBadge(label: _error!, tone: StatusTone.error),
-                  ],
-                  if (data.exposedPhases.isNotEmpty) ...<Widget>[
-                    const SizedBox(height: 16),
-                    Text(
-                      l10n.configHooksExposedPhases,
-                      style: theme.textTheme.titleSmall,
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: <Widget>[
-                        for (final phase in data.exposedPhases)
-                          StatusBadge(label: phase, tone: StatusTone.neutral),
-                      ],
-                    ),
-                  ],
-                  const SizedBox(height: 16),
-                  if (data.files.isEmpty)
-                    StateView(
-                      icon: Icons.webhook_outlined,
-                      title: l10n.configHooksEmpty,
-                    )
-                  else
-                    for (final file in data.files) ...<Widget>[
-                      Card(
-                        clipBehavior: Clip.antiAlias,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                    if (_hasConflict)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: ConfigConflictBanner(onReload: _load),
+                      ),
+                    if (_error != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: ConfigErrorNotice(error: _error!),
+                      ),
+                    if (data.files.isEmpty)
+                      StateView(
+                        icon: Icons.webhook_outlined,
+                        title: l10n.configHooksEmpty,
+                      )
+                    else
+                      for (final file in data.files) ...<Widget>[
+                        GroupedCard(
                           children: <Widget>[
                             SwitchListTile(
                               key: AppKeys.hookFileSwitch(file.file),
@@ -215,16 +206,16 @@ class _HooksPageState extends State<HooksPage> {
                                     : Icons.code_outlined,
                               ),
                               title: Text(
-                                file.file,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  fontFamily: 'monospace',
+                                configFileTitle(
+                                  l10n,
+                                  path: file.path,
+                                  kind: file.kind,
                                 ),
                               ),
                               subtitle: Wrap(
                                 spacing: 6,
                                 runSpacing: 4,
                                 children: <Widget>[
-                                  ConfigModeBadge(mode: ConfigMode.advanced),
                                   if (file.hidden)
                                     StatusBadge(
                                       label: l10n.configHooksFileHidden,
@@ -232,8 +223,9 @@ class _HooksPageState extends State<HooksPage> {
                                     ),
                                   if (!file.valid)
                                     StatusBadge(
-                                      label:
-                                          '${file.diagnostics.length} errors',
+                                      label: l10n.hookErrors(
+                                        file.diagnostics.length,
+                                      ),
                                       tone: StatusTone.error,
                                     ),
                                 ],
@@ -243,45 +235,34 @@ class _HooksPageState extends State<HooksPage> {
                                   ? (val) => _toggleFile(file, val)
                                   : null,
                             ),
-                            if (file.functions.isNotEmpty) ...<Widget>[
-                              const Divider(height: 1),
-                              for (final fn in file.functions)
-                                SwitchListTile(
-                                  key: AppKeys.hookFunctionSwitch(
-                                    file.file,
-                                    fn.name,
-                                  ),
-                                  dense: true,
-                                  contentPadding: const EdgeInsets.only(
-                                    left: 56,
-                                    right: 16,
-                                  ),
-                                  title: Text(
-                                    fn.name,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      fontFamily: 'monospace',
-                                    ),
-                                  ),
-                                  subtitle: Wrap(
-                                    spacing: 6,
-                                    children: <Widget>[
-                                      Text(
-                                        '${fn.phase} · ${l10n.configLine(fn.line)}',
-                                      ),
-                                      if (fn.mayAbort)
-                                        StatusBadge(
-                                          label: l10n.configHooksMayAbort,
-                                          tone: StatusTone.tertiary,
-                                        ),
-                                    ],
-                                  ),
-                                  value: fn.functionEnabled,
-                                  onChanged: _busyFile == null
-                                      ? (val) => _toggleFunction(file, fn, val)
-                                      : null,
+                            for (final fn in file.functions)
+                              SwitchListTile(
+                                key: AppKeys.hookFunctionSwitch(
+                                  file.file,
+                                  fn.name,
                                 ),
-                            ],
-                            const Divider(height: 1),
+                                dense: true,
+                                contentPadding: const EdgeInsets.only(
+                                  left: 56,
+                                  right: 16,
+                                ),
+                                title: Text(hookPhaseLabel(l10n, fn.phase)),
+                                subtitle: Wrap(
+                                  spacing: 6,
+                                  children: <Widget>[
+                                    Text(l10n.configLine(fn.line)),
+                                    if (fn.mayAbort)
+                                      StatusBadge(
+                                        label: l10n.configHooksMayAbort,
+                                        tone: StatusTone.tertiary,
+                                      ),
+                                  ],
+                                ),
+                                value: fn.functionEnabled,
+                                onChanged: _busyFile == null
+                                    ? (val) => _toggleFunction(file, fn, val)
+                                    : null,
+                              ),
                             Align(
                               alignment: Alignment.centerRight,
                               child: Padding(
@@ -299,12 +280,26 @@ class _HooksPageState extends State<HooksPage> {
                             ),
                           ],
                         ),
+                        const SizedBox(height: 12),
+                      ],
+                    if (data.exposedPhases.isNotEmpty) ...<Widget>[
+                      SectionHeader(l10n.configHooksExposedPhases),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: <Widget>[
+                            for (final phase in data.exposedPhases)
+                              StatusBadge(label: hookPhaseLabel(l10n, phase)),
+                          ],
+                        ),
                       ),
-                      const SizedBox(height: 12),
                     ],
-                ],
+                  ],
+                ),
               ),
-            ),
+      ),
     );
   }
 }

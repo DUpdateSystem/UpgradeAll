@@ -2,6 +2,64 @@ import 'package:flutter/foundation.dart';
 
 /// Stable widget keys used by widget/integration tests and automation.
 class AppKeys {
+  static const autogenPasteUrl = ValueKey<String>('action.autogen_paste_url');
+  static const autogenPasteUrlDialog = ValueKey<String>(
+    'dialog.autogen_paste_url',
+  );
+  static const autogenPasteUrlField = ValueKey<String>(
+    'input.autogen_paste_url',
+  );
+  static const autogenPasteUrlDone = ValueKey<String>(
+    'action.autogen_paste_url_done',
+  );
+  static const autogenPasteUrlCancel = ValueKey<String>(
+    'action.autogen_paste_url_cancel',
+  );
+  static const autogenSourceGithub = ValueKey<String>(
+    'action.autogen_source_github',
+  );
+  static const autogenSourceGitlab = ValueKey<String>(
+    'action.autogen_source_gitlab',
+  );
+  static const autogenSourceCodeberg = ValueKey<String>(
+    'action.autogen_source_codeberg',
+  );
+  static const autogenSourceGitea = ValueKey<String>(
+    'action.autogen_source_gitea',
+  );
+  static const autogenSourceGit = ValueKey<String>('action.autogen_source_git');
+  static const autogenGitUrlField = ValueKey<String>('field.autogen_git_url');
+  static const autogenSourceInstalled = ValueKey<String>(
+    'action.autogen_source_installed',
+  );
+  static const forgeAutogenRoute = ValueKey<String>('route.forge_autogen');
+  static const forgeAutogenContextHeader = ValueKey<String>(
+    'state.forge_autogen_context',
+  );
+  static const autogenPickInstalledApp = ValueKey<String>(
+    'action.autogen_pick_installed_app',
+  );
+  static const installedAppPickerDialog = ValueKey<String>(
+    'dialog.installed_app_picker',
+  );
+  static const installedAppPickerSearch = ValueKey<String>(
+    'input.installed_app_picker_search',
+  );
+  static const installedAppPickerEmpty = ValueKey<String>(
+    'state.installed_app_picker_empty',
+  );
+  static const autogenOwnerRepoSeparator = ValueKey<String>(
+    'state.autogen_owner_repo_separator',
+  );
+  static const autogenCheckRepo = ValueKey<String>('action.autogen_check_repo');
+  static const autogenRepoCheckStatus = ValueKey<String>(
+    'state.autogen_repo_check_status',
+  );
+  static const gitlabAutogenHostField = ValueKey<String>(
+    'input.gitlab_autogen_host',
+  );
+  static ValueKey<String> installedAppPickerRow(String packageName) =>
+      ValueKey<String>('state.installed_app_picker.$packageName');
   static const homeRoute = ValueKey<String>('route.home');
   static const appsRoute = ValueKey<String>('route.apps');
   static const appDetailRoute = ValueKey<String>('route.app_detail');
@@ -28,6 +86,9 @@ class AppKeys {
   );
   static const applyFreshInstallSetup = ValueKey<String>(
     'action.apply_fresh_install_setup',
+  );
+  static const retryFreshInstallSetup = ValueKey<String>(
+    'action.retry_fresh_install_setup',
   );
   static ValueKey<String> setupCandidate(String packageId) =>
       ValueKey<String>('setup.candidate.$packageId');
@@ -131,6 +192,8 @@ class AppKeys {
 
   static ValueKey<String> checkPackageUpdate(String packageId) =>
       ValueKey<String>('action.check_update.$packageId');
+  static ValueKey<String> downloadPackageUpdate(String packageId) =>
+      ValueKey<String>('action.download_update.$packageId');
   static ValueKey<String> appRow(String packageId) =>
       ValueKey<String>('state.app.$packageId');
   static ValueKey<String> repoRow(String repositoryId) =>
@@ -157,9 +220,40 @@ class AppKeys {
   static const summaryDeviceLines = ValueKey<String>(
     'state.summary_device_lines',
   );
+  static const addDevice = ValueKey<String>('devices.add');
+  static const settingsSignOut = ValueKey<String>('settings.sign_out');
   static const shellNavigation = ValueKey<String>('shell.navigation');
   static const openUpdates = ValueKey<String>('action.open_updates');
   static const openAddPackage = ValueKey<String>('action.open_add_package');
+
+  // --- Dependencies & autoremove ---
+  static const unusedDependenciesSection = ValueKey<String>(
+    'section.unused_dependencies',
+  );
+  static const unusedDependenciesUninstallAll = ValueKey<String>(
+    'action.unused_dependencies_uninstall_all',
+  );
+  static const uninstallAllConfirmDialog = ValueKey<String>(
+    'dialog.uninstall_all_confirm',
+  );
+  static const confirmUninstallAll = ValueKey<String>(
+    'action.confirm_uninstall_all',
+  );
+  static ValueKey<String> unusedDependencyRow(String packageId) =>
+      ValueKey<String>('unused_dependency.row.$packageId');
+  static ValueKey<String> keepUnusedDependency(String packageId) =>
+      ValueKey<String>('action.keep_unused_dependency.$packageId');
+  static ValueKey<String> uninstallUnusedDependency(String packageId) =>
+      ValueKey<String>('action.uninstall_unused_dependency.$packageId');
+  static const detailDependenciesSection = ValueKey<String>(
+    'section.detail_dependencies',
+  );
+  static const detailAutoInstalledBanner = ValueKey<String>(
+    'banner.detail_auto_installed',
+  );
+  static const detailKeepAsManual = ValueKey<String>(
+    'action.detail_keep_as_manual',
+  );
   static const addPackageRoute = ValueKey<String>('route.add_package');
   static const addPackageInput = ValueKey<String>('input.add_package');
   static const addPackageDetected = ValueKey<String>(
@@ -176,6 +270,8 @@ class AppKeys {
   static const librarySearch = ValueKey<String>('input.library_search');
   static const libraryEmpty = ValueKey<String>('state.library_empty');
   static const detailPane = ValueKey<String>('state.detail_pane');
+  static const librarySplitDivider = ValueKey<String>('library.split_divider');
+  static const sidebarSplitDivider = ValueKey<String>('shell.sidebar_divider');
   static const detailPlaceholder = ValueKey<String>('state.detail_placeholder');
   static const providersList = ValueKey<String>('state.providers_list');
   static const cleanTasks = ValueKey<String>('action.clean_tasks');
@@ -280,10 +376,17 @@ class AppKeys {
   static const grantConfirmSheet = ValueKey<String>('dialog.grant_permissions');
   static const confirmGrant = ValueKey<String>('action.confirm_grant');
   static const cancelGrant = ValueKey<String>('action.cancel_grant');
-  static const grantAllPending = ValueKey<String>('action.grant_all_pending');
   static const authorizeAndUpdate = ValueKey<String>(
     'action.authorize_and_update',
   );
+  static const authorizeAttention = ValueKey<String>(
+    'action.authorize_attention',
+  );
+  static const detailAuthorizePermission = ValueKey<String>(
+    'action.detail_authorize_permission',
+  );
+  static ValueKey<String> authorizePermission(String packageId) =>
+      ValueKey<String>('action.authorize_permission.$packageId');
   static const grantBuiltinSources = ValueKey<String>(
     'action.grant_builtin_sources',
   );
@@ -455,11 +558,30 @@ class AppKeys {
       ValueKey<String>('state.logs_entry.$id');
   static ValueKey<String> logsEntryFields(int id) =>
       ValueKey<String>('state.logs_entry_fields.$id');
+  static ValueKey<String> discoverStoreRow(String id) =>
+      ValueKey<String>('row.discover_store.$id');
+  static ValueKey<String> discoverForgeRow(String id) =>
+      ValueKey<String>('row.discover_forge.$id');
+  static ValueKey<String> discoverGroupHeader(String id) =>
+      ValueKey<String>('header.discover_group.$id');
+  static ValueKey<String> discoverPatPanel(String id) =>
+      ValueKey<String>('panel.discover_pat.$id');
+  static ValueKey<String> discoverBindPatFor(String id) =>
+      ValueKey<String>('action.discover_bind_pat.$id');
+  static ValueKey<String> discoverChangePatFor(String id) =>
+      ValueKey<String>('action.discover_change_pat.$id');
+  static ValueKey<String> discoverRemovePatFor(String id) =>
+      ValueKey<String>('action.discover_remove_pat.$id');
+  static ValueKey<String> discoverCheckScopesFor(String id) =>
+      ValueKey<String>('action.discover_check_scopes.$id');
+  static const librarySystemPackages = ValueKey<String>(
+    'action.library_system_packages',
+  );
+
   static const discoverRoute = ValueKey<String>('route.discover');
   static const discoverReload = ValueKey<String>('action.discover_reload');
   static const discoverSearch = ValueKey<String>('input.discover_search');
   static const discoverList = ValueKey<String>('state.discover_list');
-  static const discoverEmpty = ValueKey<String>('state.discover_empty');
   static const discoverUnavailable = ValueKey<String>(
     'state.discover_unavailable',
   );
@@ -467,11 +589,14 @@ class AppKeys {
     'state.discover_no_matches',
   );
   static const discoverResultCount = ValueKey<String>('state.discover_count');
-  static const discoverOfficialCard = ValueKey<String>(
-    'card.discover_official',
-  );
   static const discoverOfficialAdd = ValueKey<String>(
     'action.discover_official_add',
+  );
+  static const discoverSyncError = ValueKey<String>(
+    'state.discover_sync_error',
+  );
+  static const updatesEmptyImport = ValueKey<String>(
+    'action.updates_empty_import',
   );
   static const discoverOfficialConfigured = ValueKey<String>(
     'state.discover_official_configured',
@@ -563,4 +688,124 @@ class AppKeys {
       ValueKey<String>('action.device_remove.$id');
   static ValueKey<String> deviceStatus(String id) =>
       ValueKey<String>('state.device_status.$id');
+
+  static ValueKey<String> providerSetupRow(String id) =>
+      ValueKey<String>('row.provider_setup.$id');
+  static const providerDetailRoute = ValueKey<String>('route.provider_detail');
+  static const sourcesPermissionsRow = ValueKey<String>(
+    'row.sources_permissions',
+  );
+  static const sourcesDevicesRow = ValueKey<String>('row.sources_devices');
+  static const permissionsRoute = ValueKey<String>('route.permissions');
+  static const devicesRoute = ValueKey<String>('route.devices');
+  static const grantAllPermissions = ValueKey<String>(
+    'action.grant_all_permissions',
+  );
+  static ValueKey<String> globalPermissionRow(String id) =>
+      ValueKey<String>('row.global_permission.$id');
+  static ValueKey<String> grantPermission(String id) =>
+      ValueKey<String>('action.grant_permission.$id');
+  static ValueKey<String> revokePermission(String id) =>
+      ValueKey<String>('action.revoke_permission.$id');
+  static const settingsBackgroundRow = ValueKey<String>(
+    'row.settings_background',
+  );
+  static const settingsInstallationRow = ValueKey<String>(
+    'row.settings_installation',
+  );
+  static const settingsDevicesRow = ValueKey<String>('row.settings_devices');
+  static const backgroundSettingsRoute = ValueKey<String>(
+    'route.background_settings',
+  );
+  static const installationSettingsRoute = ValueKey<String>(
+    'route.installation_settings',
+  );
+  static const detailPermissionBanner = ValueKey<String>(
+    'banner.detail_permission',
+  );
+
+  static const settingsNetworkTlsRow = ValueKey<String>(
+    'settings.network_tls_row',
+  );
+  static const networkTlsRoute = ValueKey<String>('route.network_tls');
+  static const tlsPrioritySegment = ValueKey<String>('network.tls_priority');
+  static const tlsAddCaButton = ValueKey<String>('network.tls_add_ca');
+  static const serverExposeSwitch = ValueKey<String>('network.server_expose');
+  static const serverAllowlistSwitch = ValueKey<String>(
+    'network.server_allowlist',
+  );
+  static const serverAddIpButton = ValueKey<String>('network.server_add_ip');
+  static const serverSaveButton = ValueKey<String>('network.server_save');
+  static const backupReplaceSwitch = ValueKey<String>('backup.replace_mode');
+  static const backupReplaceConfirm = ValueKey<String>(
+    'backup.replace_confirm',
+  );
+
+  static const openDiscover = ValueKey<String>('action.open_discover');
+  static const openSources = ValueKey<String>('action.open_sources');
+  static const libraryStatusBar = ValueKey<String>('state.library_status_bar');
+  static const libraryCheckUpdatesButton = ValueKey<String>(
+    'action.library_check_updates',
+  );
+  static const libraryUpdatesSection = ValueKey<String>(
+    'section.library_updates',
+  );
+  static const libraryUpdatesToggle = ValueKey<String>(
+    'action.library_updates_toggle',
+  );
+  static const libraryUpToDateSection = ValueKey<String>(
+    'section.library_up_to_date',
+  );
+  static const libraryUpToDateToggle = ValueKey<String>(
+    'action.library_up_to_date_toggle',
+  );
+  static const inlineTasksSection = ValueKey<String>('section.inline_tasks');
+  static const discoverDirectAddCard = ValueKey<String>(
+    'card.discover_direct_add',
+  );
+  static const discoverStarredSection = ValueKey<String>(
+    'section.discover_starred',
+  );
+  static ValueKey<String> discoverStarredRow(String fullName) =>
+      ValueKey<String>('row.discover_starred.$fullName');
+  static ValueKey<String> discoverStarredAdd(String fullName) =>
+      ValueKey<String>('action.discover_starred_add.$fullName');
+  static const tokenScopesDialog = ValueKey<String>('dialog.token_scopes');
+  static const tokenScopesInfoButton = ValueKey<String>(
+    'action.token_scopes_info',
+  );
+  static const tokenScopesRawIds = ValueKey<String>('state.token_scopes_raw');
+  static ValueKey<String> sourceGroupSection(String groupId) =>
+      ValueKey<String>('section.source_group.$groupId');
+  static ValueKey<String> discoverSourceGroupChip(String groupId) =>
+      ValueKey<String>('chip.discover_source_group.$groupId');
+  static const unsavedChangesDialog = ValueKey<String>(
+    'dialog.unsaved_changes',
+  );
+  static const unsavedChangesSave = ValueKey<String>(
+    'action.unsaved_changes.save',
+  );
+  static const unsavedChangesDiscard = ValueKey<String>(
+    'action.unsaved_changes.discard',
+  );
+  static const unsavedChangesCancel = ValueKey<String>(
+    'action.unsaved_changes.cancel',
+  );
+  static const sourcesGroupAppStores = ValueKey<String>(
+    'section.sources_group.app_stores',
+  );
+  static const sourcesGroupCodeHosting = ValueKey<String>(
+    'section.sources_group.code_hosting',
+  );
+  static const discoverGroupAppStores = ValueKey<String>(
+    'chip.discover_group.app_stores',
+  );
+  static const discoverGroupCodeHosting = ValueKey<String>(
+    'chip.discover_group.code_hosting',
+  );
+  static const libraryInProgressSection = ValueKey<String>(
+    'section.library_in_progress',
+  );
+  static ValueKey<String> providerCheckScopes(String providerId) =>
+      ValueKey<String>('action.provider_check_scopes.$providerId');
 }

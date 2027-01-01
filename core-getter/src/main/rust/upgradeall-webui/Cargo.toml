@@ -1,0 +1,20 @@
+[package]
+name = "upgradeall-webui"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "upgradeall-webui"
+path = "src/main.rs"
+
+[dependencies]
+getter-rpc = { path = "../getter/crates/getter-rpc", features = ["lua"] }
+serde_json = "1"
+getrandom = "0.4"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "net", "io-util"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

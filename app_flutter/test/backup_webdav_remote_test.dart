@@ -16,13 +16,17 @@ import 'package:upgradeall/features/sources/sources_page.dart';
 import 'package:upgradeall/app/services.dart';
 import 'package:upgradeall/getter_adapter.dart';
 import 'package:upgradeall/l10n/gen/app_localizations.dart';
+import 'package:upgradeall/data/backup_bundle.dart';
+import 'package:upgradeall/features/settings/backup_messages.dart';
 
 const _backupId = 'db041104-5c80-450b-bcc9-c76814beae68';
 const _localId = 'b2899534-5483-4aab-990e-e202c09e7d01';
 const _world = 'var/lib/portage/world';
 const _backup = {
   'format': 'upgradeall-getter-backup',
-  'version': 1,
+  'version': 2,
+  'created_at': '2026-12-29T10:00:00Z',
+  'secrets_excluded': true,
   'files': [
     {'path': _world, 'content': 'android/app/a'},
   ],
@@ -34,10 +38,13 @@ const _backup = {
 
 const _available = ['inventory', 'cache', 'forward', 'control'];
 
-class _ConfigRpc extends FakeGetterAdapter implements LocalGetterRpcClient {
+class _LocalRpc extends FakeGetterAdapter implements LocalGetterRpcClient {
   List<String> selection = _available;
   int presetWrites = 0;
   final applied = <Map<String, Object?>>[];
+  final previews = <String>[];
+  Completer<void>? previewGate;
+  Map<String, Object?>? restoreReport;
   String? previewId = _backupId;
   String nodeId = _localId;
 
@@ -72,7 +79,12 @@ class _ConfigRpc extends FakeGetterAdapter implements LocalGetterRpcClient {
         return {'node_id': nodeId, 'preview': false};
       case 'backup':
         return _backup;
-      case 'restore':
+      case 'restore_backup':
+        if (params['confirm'] == false) {
+          expect(params['restore_id'], isFalse);
+          previews.add(params['content'] as String);
+          await previewGate?.future;
+        }
         if (params['content'] == 'garbage') {
           throw const GetterRpcException(
             code: -32602,
@@ -86,13 +98,69 @@ class _ConfigRpc extends FakeGetterAdapter implements LocalGetterRpcClient {
             'node_id': previewId,
           };
         }
+        expect(params['content'], previews.last);
         applied.add(params);
-        return {
-          'restored': [_world],
-          'failed': <String, String>{},
-        };
+        return restoreReport ??
+            {
+              'restored': [_world],
+              'failed': <String, String>{},
+            };
     }
     throw StateError('Unexpected settings request: $params');
+  }
+}
+
+/// In-memory getter config store speaking the config/file JSON-RPC subset.
+class _ConfigRpc extends FakeGetterAdapter implements GetterRpcClient {
+  _ConfigRpc(Map<String, String> files) : files = Map<String, String>.of(files);
+
+  final Map<String, String> files;
+  final Set<String> rejectWrites = <String>{};
+  final List<String> writtenOrder = <String>[];
+
+  @override
+  Future<Object?> jsonRpc(
+    String method, [
+    Map<String, Object?> params = const <String, Object?>{},
+  ]) async {
+    switch (method) {
+      case 'config.classify':
+        return <String, Object?>{
+          'files': <Object?>[
+            for (final path in <String>[...files.keys, kMakeGlobalsPath])
+              <String, Object?>{
+                'path': path,
+                'kind': 'make_conf',
+                'mode': 'simple',
+                'exists': true,
+                'readonly': path == kMakeGlobalsPath,
+                'hidden': false,
+              },
+          ],
+        };
+      case 'file.read':
+        final path = params['path'] as String;
+        final content = files[path] ?? (path == kMakeGlobalsPath ? 'G' : null);
+        return <String, Object?>{
+          'path': path,
+          'kind': 'make_conf',
+          'mode': 'simple',
+          'bytes': content ?? '',
+          'base_hash': 'h${content ?? ''}',
+          'exists': content != null,
+          'readonly': path == kMakeGlobalsPath,
+          'hidden': false,
+        };
+      case 'file.write':
+        final path = params['path'] as String;
+        if (rejectWrites.contains(path)) {
+          throw GetterRpcException(code: -32000, message: 'invalid config');
+        }
+        writtenOrder.add(path);
+        files[path] = params['bytes'] as String;
+        return <String, Object?>{'path': path};
+    }
+    throw GetterRpcException(code: -32601, message: 'method not found');
   }
 }
 
@@ -106,6 +174,7 @@ class _FakeDataHost implements DataHostClient {
   String? storedPassword;
   String? uploaded;
   String? downloadContent;
+  String? setConfigError;
   Map<String, Object?> testResult = <String, Object?>{
     'ok': true,
     'message': 'Connected. 1 file(s) in the remote folder.',
@@ -152,6 +221,13 @@ class _FakeDataHost implements DataHostClient {
     String? password,
   }) async {
     if (!available) return const WebDavSettings(available: false);
+    if (setConfigError != null) {
+      return WebDavSettings.fromJson(<String, Object?>{
+        'ok': false,
+        'status': 'failure',
+        'message': setConfigError,
+      });
+    }
     if (password != null) {
       storedPassword = password.isEmpty ? null : password;
     }
@@ -214,11 +290,20 @@ class _FakeDataHost implements DataHostClient {
   Future<bool> hasSecret(String ref) async => secrets.containsKey(ref);
 }
 
+String _bundle(Map<String, String> files) => jsonEncode(<String, Object?>{
+  'format': kBackupFormat,
+  'version': 1,
+  'files': <Object?>[
+    for (final e in files.entries)
+      <String, Object?>{'path': e.key, 'content': e.value},
+  ],
+});
+
 Future<void> _pumpPage(
   WidgetTester tester,
-  _ConfigRpc rpc,
+  GetterRpcClient rpc,
   _FakeDataHost host, {
-  Locale? locale,
+  Locale locale = const Locale('en'),
 }) async {
   tester.view.physicalSize = const Size(500, 3000);
   tester.view.devicePixelRatio = 1;
@@ -241,17 +326,265 @@ String _status(WidgetTester tester) {
 }
 
 void main() {
+  group('backup bundle', () {
+    test(
+      'local CLI previews keep the exact input, recipes and separate choices',
+      () async {
+        final rpc = _LocalRpc();
+        final service = GetterBackupService(rpc);
+        final bundle = {
+          ..._backup,
+          'app_preferences': {'locale': 'zh', 'password': 'ignored'},
+          'files': [
+            {'path': 'repo/local/android/x.lua', 'content': 'return {}'},
+            {'path': kPermissionsPath, 'content': 'source:github'},
+          ],
+        };
+        for (final command in ['config backup', 'backup export']) {
+          final raw = jsonEncode({
+            'ok': true,
+            'command': command,
+            'data': command == 'config backup' ? bundle : {'bundle': bundle},
+          });
+          final text = ' $raw\n';
+          final preview = await service.previewBundle(text);
+          expect(rpc.previews.last, text);
+          expect(preview.localPreview?.nodeId, _backupId);
+          expect(preview.appPreferences, {'locale': 'zh'});
+          final inspection = inspectBackupBundle(preview);
+          expect(inspection.localRepoFiles, ['repo/local/android/x.lua']);
+          expect(inspection.permissions, ['source:github']);
+          await service.restoreBundle(
+            preview,
+            restorePermissions: true,
+            replace: true,
+          );
+          expect(rpc.applied.last, {
+            'action': 'restore_backup',
+            'content': text,
+            'confirm': true,
+            'restore_id': false,
+            'restore_permissions': true,
+            'replace': true,
+          });
+        }
+      },
+    );
+
+    test(
+      'ID-only local backup, partial report and no fallback on missing method',
+      () async {
+        final raw = {..._backup, 'files': <Object?>[]};
+        final text = jsonEncode(raw);
+        const missing = GetterRpcException(code: -32601, message: 'missing');
+        final rpc = _PeerRpc([
+          raw,
+          {'preview': true, 'node_id': _backupId, 'file_count': 1},
+          {
+            'restored': [],
+            'failed': {'node-id': 'write failed'},
+            'warnings': ['check ID'],
+          },
+          missing,
+          missing,
+          missing,
+        ]);
+        final service = GetterBackupService(rpc);
+        final exported = (await service.exportBundle()).withAppPreferences({
+          'theme_mode': 'dark',
+        });
+        expect(exported.fileCount, 1);
+        expect(
+          jsonDecode(exported.encode())['node_id_file'],
+          _backup['node_id_file'],
+        );
+        final preview = await service.previewBundle(text);
+        expect(preview.fileCount, 1);
+        expect(preview.files, isEmpty);
+        final report = await service.restoreBundle(preview, restoreId: true);
+        expect(report.failed, {'node-id': 'write failed'});
+        expect(report.warnings.single.message, 'check ID');
+        await expectLater(
+          service.exportBundle(),
+          throwsA(isA<GetterRpcException>()),
+        );
+        await expectLater(
+          service.previewBundle(text),
+          throwsA(isA<GetterRpcException>()),
+        );
+        expect((await service.restoreBundle(preview)).ok, isFalse);
+        expect(rpc.calls, hasLength(6));
+      },
+    );
+
+    test('local size cap counts UTF-8 bytes before RPC', () async {
+      final rpc = _PeerRpc([]);
+      await expectLater(
+        GetterBackupService(
+          rpc,
+        ).previewBundle('é' * (kMaxBackupBytes ~/ 2 + 1)),
+        throwsA(
+          isA<BackupValidationException>().having(
+            (e) => e.code,
+            'code',
+            BackupValidationCode.tooLarge,
+          ),
+        ),
+      );
+      expect(rpc.calls, isEmpty);
+    });
+
+    test('round trips and excludes make.globals', () async {
+      final rpc = _ConfigRpc(<String, String>{
+        'etc/portage/make.conf.lua': 'a',
+        'var/lib/portage/world': 'android/x',
+        'etc/portage/env/hooks/pre.lua': 'h',
+      });
+      final bundle = await GetterBackupService(rpc).exportBundle();
+      expect(bundle.files.map((f) => f.path), <String>[
+        'etc/portage/env/hooks/pre.lua',
+        'etc/portage/make.conf.lua',
+        'var/lib/portage/world',
+      ]);
+      final parsed = parseBackupBundle(bundle.encode());
+      expect(parsed.files.length, 3);
+      expect(bundle.encode(), contains('"secrets_excluded": true'));
+    });
+
+    test('rejects invalid bundles', () {
+      expect(
+        () => parseBackupBundle(''),
+        throwsA(isA<BackupValidationException>()),
+      );
+      expect(
+        () => parseBackupBundle('not json'),
+        throwsA(isA<BackupValidationException>()),
+      );
+      expect(
+        () => parseBackupBundle('{"format":"other","version":1,"files":[]}'),
+        throwsA(isA<BackupValidationException>()),
+      );
+      expect(
+        () => parseBackupBundle(
+          '{"format":"$kBackupFormat","version":99,"files":[]}',
+        ),
+        throwsA(isA<BackupValidationException>()),
+      );
+      expect(
+        () =>
+            parseBackupBundle(_bundle(<String, String>{'../etc/passwd': 'x'})),
+        throwsA(isA<BackupValidationException>()),
+      );
+      expect(
+        () => parseBackupBundle(
+          _bundle(<String, String>{'var/cache/secret': 'x'}),
+        ),
+        throwsA(isA<BackupValidationException>()),
+      );
+      expect(
+        () =>
+            parseBackupBundle(_bundle(<String, String>{kMakeGlobalsPath: 'x'})),
+        throwsA(isA<BackupValidationException>()),
+      );
+      expect(
+        () => parseBackupBundle(_bundle(<String, String>{})),
+        throwsA(isA<BackupValidationException>()),
+      );
+    });
+
+    test('path allow-list', () {
+      expect(isBackupPathAllowed('etc/portage/repos.conf'), isTrue);
+      expect(isBackupPathAllowed('etc/permissions'), isTrue);
+      expect(isBackupPathAllowed('var/lib/portage/world_sets'), isTrue);
+      expect(isBackupPathAllowed('/etc/portage/x'), isFalse);
+      expect(isBackupPathAllowed('etc/portage/../../x'), isFalse);
+      expect(isBackupPathAllowed('etc\\portage\\x'), isFalse);
+    });
+
+    test('rejects zero, negative, and non-integer backup versions', () {
+      for (final v in <Object?>[0, -1, 1.5, kBackupVersion + 1, '1']) {
+        final raw = jsonEncode(<String, Object?>{
+          'format': kBackupFormat,
+          'version': v,
+          'files': <Object?>[
+            <String, Object?>{
+              'path': 'var/lib/portage/world',
+              'content': 'a\n',
+            },
+          ],
+        });
+        expect(
+          () => parseBackupBundle(raw),
+          throwsA(isA<BackupValidationException>()),
+          reason: 'version $v should be rejected',
+        );
+      }
+    });
+
+    test(
+      'restore writes package.env before env/*.lua and sets/* before world_sets',
+      () async {
+        final rpc = _ConfigRpc(<String, String>{});
+        final bundle = parseBackupBundle(
+          _bundle(<String, String>{
+            'etc/portage/env/fast.lua': 'ALLOW_FREE_NETWORK = false\n',
+            'etc/portage/package.env': 'android/org.example.app fast\n',
+            'var/lib/portage/world_sets': '@daily\n',
+            'etc/portage/sets/daily': 'android/org.example.app\n',
+          }),
+        );
+        final report = await GetterBackupService(rpc).restoreBundle(bundle);
+        expect(report.ok, isTrue);
+        expect(
+          rpc.writtenOrder.indexOf('etc/portage/package.env'),
+          lessThan(rpc.writtenOrder.indexOf('etc/portage/env/fast.lua')),
+        );
+        expect(
+          rpc.writtenOrder.indexOf('etc/portage/sets/daily'),
+          lessThan(rpc.writtenOrder.indexOf('var/lib/portage/world_sets')),
+        );
+      },
+    );
+
+    test('restore writes files and reports per-file failures', () async {
+      final rpc = _ConfigRpc(<String, String>{
+        'etc/portage/make.conf.lua': 'old',
+        'var/lib/portage/world': 'same',
+      })..rejectWrites.add('etc/portage/bad.conf');
+      final bundle = parseBackupBundle(
+        _bundle(<String, String>{
+          'etc/portage/make.conf.lua': 'new',
+          'var/lib/portage/world': 'same',
+          'etc/portage/bad.conf': 'x',
+        }),
+      );
+      final report = await GetterBackupService(rpc).restoreBundle(bundle);
+      expect(rpc.files['etc/portage/make.conf.lua'], 'new');
+      expect(
+        report.restored,
+        containsAll(<String>[
+          'etc/portage/make.conf.lua',
+          'var/lib/portage/world',
+        ]),
+      );
+      expect(report.failed.keys, <String>['etc/portage/bad.conf']);
+      expect(report.ok, isFalse);
+    });
+  });
+
   testWidgets('settings only saves a typed or random ID on confirmation', (
     tester,
   ) async {
-    final rpc = _ConfigRpc();
+    final rpc = _LocalRpc();
     tester.view.physicalSize = const Size(480, 2800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(UpgradeAllApp(getter: rpc));
+    await tester.pumpWidget(UpgradeAllApp(getter: rpc, hostBridge: null));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(AppKeys.openSettings).first);
     await tester.pumpAndSettle();
+    expect(find.byKey(AppKeys.openBackup), findsOneWidget);
+    expect(find.byKey(AppKeys.settingsDevicesRow), findsOneWidget);
     Future<void> tap(Key key) async {
       await tester.tap(find.byKey(key));
       await tester.pumpAndSettle();
@@ -285,7 +618,7 @@ void main() {
   testWidgets(
     'pairing presets start selected, survive reopening and allow none',
     (tester) async {
-      final rpc = _ConfigRpc();
+      final rpc = _LocalRpc();
       tester.view.physicalSize = const Size(480, 2800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -325,13 +658,13 @@ void main() {
     },
   );
 
-  group('backup page', () {
+  group('local backup page', () {
     testWidgets('exports through SAF and shows the secrets note', (
       tester,
     ) async {
       final host = _FakeDataHost();
-      await _pumpPage(tester, _ConfigRpc(), host);
-      expect(find.textContaining('excluded from backups'), findsOneWidget);
+      await _pumpPage(tester, _LocalRpc(), host);
+      expect(find.textContaining('left out of backups'), findsOneWidget);
       await tester.tap(find.byKey(AppKeys.backupExport));
       await tester.pumpAndSettle();
       expect(host.exported, isNotNull);
@@ -342,7 +675,7 @@ void main() {
     testWidgets(
       'a backup ID needs a separate choice, with help before confirmation',
       (tester) async {
-        final rpc = _ConfigRpc();
+        final rpc = _LocalRpc();
         final host = _FakeDataHost()
           ..importContent = ' ${jsonEncode(_backup)}\n';
         await _pumpPage(tester, rpc, host);
@@ -373,9 +706,48 @@ void main() {
     );
 
     testWidgets(
+      'replace needs a second confirmation independent of ID and permissions',
+      (tester) async {
+        final rpc = _LocalRpc()
+          ..restoreReport = {
+            'restored': ['repo/local/android/x.lua'],
+            'removed': [_world],
+            'failed': {'var/lib/getter/peer/node-id': 'ID write failed'},
+          };
+        final host = _FakeDataHost()
+          ..importContent = jsonEncode({
+            ..._backup,
+            'files': [
+              {'path': 'repo/local/android/x.lua', 'content': 'return {}'},
+              {'path': kPermissionsPath, 'content': 'source:github'},
+            ],
+          });
+        await _pumpPage(tester, rpc, host);
+        await tester.tap(find.byKey(AppKeys.backupImport));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('repo/local/android/x.lua'), findsOneWidget);
+        expect(find.byType(CheckboxListTile), findsNWidgets(2));
+        await tester.tap(find.byKey(AppKeys.restoreNodeId));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(AppKeys.backupReplaceSwitch));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(AppKeys.backupRestoreConfirm));
+        await tester.pumpAndSettle();
+        expect(rpc.applied, isEmpty);
+        await tester.tap(find.byKey(AppKeys.backupReplaceConfirm));
+        await tester.pumpAndSettle();
+        expect(rpc.applied.single['restore_id'], isTrue);
+        expect(rpc.applied.single['restore_permissions'], isFalse);
+        expect(rpc.applied.single['replace'], isTrue);
+        expect(_status(tester), contains('ID write failed'));
+        expect(_status(tester), contains('Removed 1 extra file.'));
+      },
+    );
+
+    testWidgets(
       'Chinese ID help keeps the warning separate and leaves the choice off',
       (tester) async {
-        final rpc = _ConfigRpc();
+        final rpc = _LocalRpc();
         final host = _FakeDataHost()..importContent = jsonEncode(_backup);
         await _pumpPage(tester, rpc, host, locale: const Locale('zh'));
         tester.view.physicalSize = const Size(360, 740);
@@ -405,9 +777,9 @@ void main() {
     testWidgets('restores from a picked file after confirmation', (
       tester,
     ) async {
-      final rpc = _ConfigRpc()..previewId = null;
+      final rpc = _LocalRpc()..previewId = null;
       final host = _FakeDataHost()
-        ..importContent = jsonEncode({..._backup}..remove('node_id_file'));
+        ..importContent = _bundle({_world: 'android/app/a'});
       await _pumpPage(tester, rpc, host);
       await tester.tap(find.byKey(AppKeys.backupImport));
       await tester.pumpAndSettle();
@@ -416,21 +788,23 @@ void main() {
       await tester.tap(find.byKey(AppKeys.backupRestoreConfirm));
       await tester.pumpAndSettle();
       expect(rpc.applied.single['content'], host.importContent);
-      expect(_status(tester), 'Restored 1 files.');
+      expect(_status(tester), 'Restored 1 file.');
     });
 
     testWidgets('invalid picked file shows a validation error', (tester) async {
       final host = _FakeDataHost()..importContent = 'garbage';
-      await _pumpPage(tester, _ConfigRpc(), host);
+      final rpc = _LocalRpc();
+      await _pumpPage(tester, rpc, host);
       await tester.tap(find.byKey(AppKeys.backupImport));
       await tester.pumpAndSettle();
+      expect(rpc.previews, ['garbage']);
       expect(_status(tester), contains('not a valid UpgradeAll backup'));
     });
 
     testWidgets('non-Android falls back to showing and pasting text', (
       tester,
     ) async {
-      final rpc = _ConfigRpc();
+      final rpc = _LocalRpc();
       await _pumpPage(tester, rpc, _FakeDataHost(available: false));
       await tester.tap(find.byKey(AppKeys.backupExport));
       await tester.pumpAndSettle();
@@ -454,7 +828,7 @@ void main() {
     testWidgets('WebDAV saves settings, tests, uploads and restores', (
       tester,
     ) async {
-      final rpc = _ConfigRpc();
+      final rpc = _LocalRpc();
       final host = _FakeDataHost();
       await _pumpPage(tester, rpc, host);
       await tester.enterText(
@@ -477,7 +851,13 @@ void main() {
       expect(_status(tester), 'Backup uploaded.');
 
       host.downloadContent = host.uploaded;
-      await tester.tap(find.byKey(AppKeys.webdavRestore));
+      final gate = rpc.previewGate = Completer<void>();
+      final restore = find.byKey(AppKeys.webdavRestore);
+      await tester.tap(restore);
+      await tester.pump();
+      expect(rpc.previews, [host.downloadContent]);
+      expect(tester.widget<OutlinedButton>(restore).onPressed, isNull);
+      gate.complete();
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(AppKeys.restoreNodeId));
       await tester.pumpAndSettle();
@@ -495,7 +875,7 @@ void main() {
           'message':
               'Authentication failed: check the WebDAV username and password.',
         };
-      await _pumpPage(tester, _ConfigRpc(), host);
+      await _pumpPage(tester, _LocalRpc(), host);
       await tester.tap(find.byKey(AppKeys.webdavTest));
       await tester.pumpAndSettle();
       expect(_status(tester), contains('Authentication failed'));
@@ -506,6 +886,436 @@ void main() {
     });
   });
 
+  group('backup page', () {
+    testWidgets('remote backup never advertises or sends a local node ID', (
+      tester,
+    ) async {
+      final rpc = _BackupRpc();
+      final host = _FakeDataHost()..importContent = jsonEncode(_backup);
+      await _pumpPage(tester, rpc, host);
+      expect(find.textContaining('node ID'), findsNothing);
+      await tester.tap(find.byKey(AppKeys.backupExport));
+      await tester.pumpAndSettle();
+      expect(host.exported, isNot(contains('node_id_file')));
+      await tester.tap(find.byKey(AppKeys.backupImport));
+      await tester.pumpAndSettle();
+      expect(find.byKey(AppKeys.restoreNodeId), findsNothing);
+      expect(find.text(_backupId), findsNothing);
+      await tester.tap(find.byKey(AppKeys.backupRestoreConfirm));
+      await tester.pumpAndSettle();
+      expect(rpc.restorePermissions, isFalse);
+    });
+    testWidgets('exports through SAF and shows the secrets note', (
+      tester,
+    ) async {
+      final host = _FakeDataHost();
+      await _pumpPage(
+        tester,
+        _ConfigRpc(<String, String>{'var/lib/portage/world': 'android/x'}),
+        host,
+      );
+      expect(find.textContaining('left out of backups'), findsOneWidget);
+      await tester.tap(find.byKey(AppKeys.backupExport));
+      await tester.pumpAndSettle();
+      expect(host.exported, isNotNull);
+      expect(
+        parseBackupBundle(host.exported!).files.single.path,
+        'var/lib/portage/world',
+      );
+      expect(_status(tester), 'Backup saved (1 file).');
+    });
+
+    testWidgets('restores from a picked file after confirmation', (
+      tester,
+    ) async {
+      final rpc = _ConfigRpc(<String, String>{'var/lib/portage/world': 'old'});
+      final host = _FakeDataHost()
+        ..importContent = _bundle(<String, String>{
+          'var/lib/portage/world': 'restored',
+        });
+      await _pumpPage(tester, rpc, host);
+      await tester.tap(find.byKey(AppKeys.backupImport));
+      await tester.pumpAndSettle();
+      expect(find.text('Restore backup?'), findsOneWidget);
+      await tester.tap(find.byKey(AppKeys.backupRestoreConfirm));
+      await tester.pumpAndSettle();
+      expect(rpc.files['var/lib/portage/world'], 'restored');
+      expect(_status(tester), 'Restored 1 file.');
+    });
+
+    testWidgets('invalid picked file shows a validation error', (tester) async {
+      final host = _FakeDataHost()..importContent = 'garbage';
+      await _pumpPage(tester, _ConfigRpc(<String, String>{}), host);
+      await tester.tap(find.byKey(AppKeys.backupImport));
+      await tester.pumpAndSettle();
+      expect(_status(tester), contains('not a valid UpgradeAll backup'));
+    });
+
+    testWidgets('non-Android falls back to showing and pasting text', (
+      tester,
+    ) async {
+      final rpc = _ConfigRpc(<String, String>{'var/lib/portage/world': 'old'});
+      await _pumpPage(tester, rpc, _FakeDataHost(available: false));
+      await tester.tap(find.byKey(AppKeys.backupExport));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('only available on Android'), findsOneWidget);
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(AppKeys.backupImport));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(AppKeys.backupPasteField),
+        _bundle(<String, String>{'var/lib/portage/world': 'pasted'}),
+      );
+      await tester.tap(find.byKey(AppKeys.backupPasteConfirm));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppKeys.backupRestoreConfirm));
+      await tester.pumpAndSettle();
+      expect(rpc.files['var/lib/portage/world'], 'pasted');
+    });
+
+    testWidgets('WebDAV saves settings, tests, uploads and restores', (
+      tester,
+    ) async {
+      final rpc = _ConfigRpc(<String, String>{
+        'var/lib/portage/world': 'local',
+      });
+      final host = _FakeDataHost();
+      await _pumpPage(tester, rpc, host);
+      await tester.enterText(
+        find.byKey(AppKeys.webdavUrl),
+        'https://dav.example.com',
+      );
+      await tester.enterText(find.byKey(AppKeys.webdavPath), 'UpgradeAll');
+      await tester.enterText(find.byKey(AppKeys.webdavUsername), 'alice');
+      await tester.enterText(find.byKey(AppKeys.webdavPassword), 'pw');
+      await tester.tap(find.byKey(AppKeys.webdavTest));
+      await tester.pumpAndSettle();
+      expect(host.settings.url, 'https://dav.example.com');
+      expect(host.storedPassword, 'pw');
+      expect(_status(tester), contains('Connected'));
+      expect(find.text('upgradeall-backup.json'), findsWidgets);
+
+      await tester.tap(find.byKey(AppKeys.webdavUpload));
+      await tester.pumpAndSettle();
+      expect(parseBackupBundle(host.uploaded!).files.single.content, 'local');
+      expect(_status(tester), 'Backup uploaded.');
+
+      host.downloadContent = _bundle(<String, String>{
+        'var/lib/portage/world': 'remote',
+      });
+      await tester.tap(find.byKey(AppKeys.webdavRestore));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppKeys.backupRestoreConfirm));
+      await tester.pumpAndSettle();
+      expect(rpc.files['var/lib/portage/world'], 'remote');
+    });
+
+    testWidgets('WebDAV save error is surfaced instead of claiming saved', (
+      tester,
+    ) async {
+      final rpc = _ConfigRpc(<String, String>{});
+      final host = _FakeDataHost()
+        ..setConfigError = 'Backup filename must not contain path separators';
+      await _pumpPage(tester, rpc, host);
+
+      await tester.enterText(
+        find.byKey(AppKeys.webdavUrl),
+        'https://dav.example.com',
+      );
+      await tester.enterText(
+        find.byKey(AppKeys.webdavFilename),
+        '../evil.json',
+      );
+      await tester.tap(find.byKey(AppKeys.webdavSave));
+      await tester.pumpAndSettle();
+
+      expect(_status(tester), contains('path separators'));
+      expect(_status(tester), isNot(contains('saved')));
+    });
+
+    testWidgets('WebDAV errors are shown', (tester) async {
+      final host = _FakeDataHost()
+        ..testResult = <String, Object?>{
+          'ok': false,
+          'message':
+              'Authentication failed: check the WebDAV username and password.',
+        };
+      await _pumpPage(tester, _ConfigRpc(<String, String>{}), host);
+      await tester.tap(find.byKey(AppKeys.webdavTest));
+      await tester.pumpAndSettle();
+      expect(_status(tester), contains('Authentication failed'));
+
+      await tester.tap(find.byKey(AppKeys.webdavRestore));
+      await tester.pumpAndSettle();
+      expect(_status(tester), 'No backup named x.');
+    });
+    testWidgets(
+      'restore confirm lists permissions and hooks and skips etc/permissions unless checked',
+      (tester) async {
+        final rpc = _ConfigRpc(<String, String>{});
+        final host = _FakeDataHost()
+          ..importContent = _bundle(<String, String>{
+            'var/lib/portage/world': 'android/org.example.app\n',
+            'etc/permissions': 'source:github\nallow_free_network\n',
+            'etc/portage/hooks/pre.lua': 'return {}\n',
+          });
+        await _pumpPage(tester, rpc, host);
+        await tester.tap(find.byKey(AppKeys.backupImport));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Restore backup?'), findsOneWidget);
+        // Permission IDs are shown as localized labels, never raw IDs.
+        expect(find.textContaining('source:github'), findsNothing);
+        expect(find.textContaining('allow_free_network'), findsNothing);
+        expect(find.textContaining('Use the GitHub source'), findsOneWidget);
+        expect(
+          find.textContaining('Internet access for app scripts'),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining('etc/portage/hooks/pre.lua'),
+          findsOneWidget,
+        );
+
+        // Confirm without checking the permissions opt-in checkbox.
+        await tester.tap(find.byKey(AppKeys.backupRestoreConfirm));
+        await tester.pumpAndSettle();
+        expect(rpc.files['var/lib/portage/world'], 'android/org.example.app\n');
+        expect(rpc.files.containsKey('etc/permissions'), isFalse);
+      },
+    );
+  });
+
+  group('restore confirm permission labels', () {
+    for (final language in <String>['en', 'zh']) {
+      testWidgets('lists localized permission labels, not raw IDs ($language)', (
+        tester,
+      ) async {
+        final l10n = lookupAppLocalizations(Locale(language));
+        final rpc = _ConfigRpc(<String, String>{});
+        final host = _FakeDataHost()
+          ..importContent = _bundle(<String, String>{
+            'var/lib/portage/world': 'android/org.example.app\n',
+            'etc/permissions':
+                'allow_free_network\nnetwork:host:api.github.com\nsource:github\n',
+          });
+        await _pumpPage(tester, rpc, host, locale: Locale(language));
+        await tester.tap(find.byKey(AppKeys.backupImport));
+        await tester.pumpAndSettle();
+
+        for (final raw in <String>[
+          'allow_free_network',
+          'network:host:api.github.com',
+          'source:github',
+        ]) {
+          expect(find.textContaining(raw), findsNothing, reason: raw);
+        }
+        expect(find.textContaining(l10n.freeNetworkPermission), findsOneWidget);
+        expect(
+          find.textContaining(l10n.permissionConnectHost('api.github.com')),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining(l10n.permissionUseSource('GitHub')),
+          findsOneWidget,
+        );
+      });
+    }
+  });
+
+  group('readable backup display', () {
+    String timedBundle(String? created) => jsonEncode(<String, Object?>{
+      'format': kBackupFormat,
+      'version': 2,
+      'created_at': created,
+      'files': <Object?>[
+        <String, Object?>{
+          'path': 'var/lib/portage/world',
+          'content': 'android/x',
+        },
+        <String, Object?>{
+          'path': 'etc/permissions',
+          'content': 'source:github\n',
+        },
+      ],
+    });
+
+    for (final language in <String>['en', 'zh']) {
+      final l10n = lookupAppLocalizations(Locale(language));
+
+      testWidgets('default restore explains skipped permissions in $language', (
+        tester,
+      ) async {
+        const created = '2026-12-29T20:50:35.557700Z';
+        final rpc = _BackupRpc();
+        final host = _FakeDataHost()..importContent = timedBundle(created);
+        await _pumpPage(tester, rpc, host, locale: Locale(language));
+        await tester.tap(find.byKey(AppKeys.backupImport));
+        await tester.pumpAndSettle();
+
+        final context = tester.element(find.byType(AlertDialog));
+        final material = MaterialLocalizations.of(context);
+        final local = DateTime.utc(2026, 12, 29, 20, 50, 35).toLocal();
+        final expectedTime = l10n.backupDateTime(
+          material.formatShortDate(local),
+          material.formatTimeOfDay(TimeOfDay.fromDateTime(local)),
+        );
+        expect(find.textContaining(expectedTime), findsOneWidget);
+        expect(find.textContaining('2026'), findsWidgets);
+        expect(find.textContaining('20:50:35'), findsNothing);
+        expect(find.textContaining(created), findsNothing);
+
+        await tester.tap(find.byKey(AppKeys.backupRestoreConfirm));
+        await tester.pumpAndSettle();
+        expect(rpc.restorePermissions, isFalse);
+        expect(
+          _status(tester),
+          '${l10n.backupRestored(1)}${l10n.backupSentenceSeparator}'
+          '${l10n.backupPermissionsNotRestored}',
+        );
+        expect(_status(tester), isNot(contains('etc/permissions')));
+        expect(_status(tester), isNot(contains('restore_permissions')));
+      });
+
+      testWidgets(
+        'restoring permissions keeps genuine and unknown warnings in $language',
+        (tester) async {
+          final rpc = _BackupRpc()
+            ..extraWarnings = <Object?>[
+              <String, Object?>{
+                'code': 'backup.possible_secret_token',
+                'path': 'repo/local/example.lua',
+                'message': 'Possible token',
+              },
+              <String, Object?>{
+                'code': 'backup.future_warning',
+                'path': 'etc/permissions',
+                'message': 'Some entries in etc/permissions need review_later',
+              },
+              'Another warning from a newer version.',
+              <String, Object?>{'code': 'backup.file_was_truncated'},
+            ];
+          final host = _FakeDataHost()
+            ..importContent = timedBundle('2026-12-30T04:50:35+08:00');
+          await _pumpPage(tester, rpc, host, locale: Locale(language));
+          await tester.tap(find.byKey(AppKeys.backupImport));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byType(CheckboxListTile));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(AppKeys.backupRestoreConfirm));
+          await tester.pumpAndSettle();
+
+          expect(rpc.restorePermissions, isTrue);
+          final status = _status(tester);
+          expect(status, contains(l10n.backupRestored(2)));
+          expect(status, isNot(contains(l10n.backupPermissionsNotRestored)));
+          expect(
+            status,
+            contains(
+              l10n.backupWarningItem(
+                'repo/local/example.lua',
+                l10n.backupPossibleSecret,
+              ),
+            ),
+          );
+          expect(
+            status,
+            contains(
+              'Some entries in ${l10n.backupFilePermissions} need review later',
+            ),
+          );
+          expect(status, contains('Another warning from a newer version.'));
+          expect(status, contains('File was truncated'));
+          expect(status, contains(l10n.backupWarningsTitle(4)));
+          expect(status, isNot(contains('backup.')));
+        },
+      );
+    }
+
+    testWidgets('legacy restore and invalid backup dates remain readable', (
+      tester,
+    ) async {
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      final rpc = _ConfigRpc(<String, String>{});
+      final host = _FakeDataHost()
+        ..importContent = timedBundle('2026-02-31T07:50:35Z');
+      await _pumpPage(tester, rpc, host);
+      await tester.tap(find.byKey(AppKeys.backupImport));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining(l10n.backupConfirmCreated(l10n.backupUnknownDate)),
+        findsOneWidget,
+      );
+      expect(find.textContaining('2026-02-31'), findsNothing);
+      await tester.tap(find.byKey(AppKeys.backupRestoreConfirm));
+      await tester.pumpAndSettle();
+      expect(
+        _status(tester),
+        '${l10n.backupRestored(1)} ${l10n.backupPermissionsNotRestored}',
+      );
+    });
+
+    testWidgets('export shows localized credential and skipped-file warnings', (
+      tester,
+    ) async {
+      final l10n = lookupAppLocalizations(const Locale('zh'));
+      final rpc = _BackupRpc();
+      await _pumpPage(tester, rpc, _FakeDataHost(), locale: const Locale('zh'));
+      await tester.tap(find.byKey(AppKeys.backupExport));
+      await tester.pumpAndSettle();
+      final status = _status(tester);
+      expect(status, contains(l10n.backupRemovedCredentials));
+      expect(status, contains(l10n.backupSkippedLink));
+      expect(status, contains(l10n.backupFileSources));
+    });
+
+    test('other skipped files and failed restores retain their warnings', () {
+      final en = lookupAppLocalizations(const Locale('en'));
+      final text = backupRestoreStatus(
+        en,
+        const RestoreReport(
+          restored: <String>['var/lib/portage/world'],
+          failed: <String, String>{},
+          skipped: <String>['etc/permissions', 'repo/local/other.lua'],
+          warnings: <BackupWarning>[
+            BackupWarning(
+              code: 'backup.permissions_skipped',
+              path: 'etc/permissions',
+              message: 'internal',
+            ),
+            BackupWarning(
+              code: 'future',
+              path: '',
+              message:
+                  'Check https://example.com/a_b and repo/local/my_file.lua.',
+            ),
+            BackupWarning(code: '', path: '', message: ''),
+          ],
+        ),
+      );
+      expect(text, contains('Skipped: repo/local/other.lua.'));
+      expect(text, contains('https://example.com/a_b'));
+      expect(text, contains('repo/local/my_file.lua.'));
+      expect(text, contains(en.backupWarningUnknown));
+      expect(text.split(en.backupPermissionsNotRestored).length - 1, 1);
+    });
+
+    testWidgets('partial restore still shows warnings', (tester) async {
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      final rpc = _ConfigRpc(<String, String>{'var/lib/portage/world': 'old'})
+        ..rejectWrites.add('var/lib/portage/world');
+      final host = _FakeDataHost()..importContent = timedBundle(null);
+      await _pumpPage(tester, rpc, host);
+      await tester.tap(find.byKey(AppKeys.backupImport));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppKeys.backupRestoreConfirm));
+      await tester.pumpAndSettle();
+      expect(_status(tester), contains('1 failed'));
+      expect(_status(tester), contains(l10n.backupPermissionsNotRestored));
+    });
+  });
   group('remote getter endpoints', () {
     test('parses endpoint forms', () {
       final tcp = parseRemoteEndpoint('192.168.1.20:7420')!;
@@ -742,6 +1552,55 @@ void main() {
       expect(shell.devices.loadFailed, isFalse);
     });
 
+    testWidgets(
+      'retry imports pending addresses after the local daemon recovers',
+      (tester) async {
+        final rpc = _PeerRpc([
+          storageError,
+          empty,
+          {...empty, 'legacy_imported': false},
+          saved,
+        ]);
+        final host = _FakeDataHost()
+          ..devices = [
+            const RemoteDeviceRecord(
+              id: 'remote_1',
+              name: 'pc',
+              endpoint: 'pc:7420',
+            ),
+          ];
+        final shell = ShellController(rpc);
+        addTearDown(shell.dispose);
+        await shell.devices.loadPersisted(host);
+        expect(shell.devices.loadFailed, isTrue);
+        await shell.devices.remove('old');
+        expect(shell.devices.loadFailed, isTrue);
+        await tester.pumpWidget(
+          UpgradeAllApp(
+            devices: shell.devices,
+            initialDestination: ShellDestination.sources,
+          ),
+        );
+        await tester.pumpAndSettle();
+        final row = find.byKey(AppKeys.sourcesDevicesRow);
+        await tester.ensureVisible(row);
+        await tester.pumpAndSettle();
+        await tester.tap(row);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Retry'));
+        await tester.pumpAndSettle();
+        expect(host.legacyReads, 1);
+        expect(rpc.calls.last, {
+          'action': 'peer_list',
+          'legacy': [
+            {'name': 'pc', 'endpoint': 'pc:7420'},
+          ],
+        });
+        expect(find.text('Retry'), findsNothing);
+        expect(find.byKey(AppKeys.deviceRow('row')), findsOneWidget);
+      },
+    );
+
     test('unavailable legacy host differs from an empty import', () async {
       final initial = {...saved, 'legacy_imported': false};
       final rpc = _PeerRpc([initial, initial, saved]);
@@ -802,6 +1661,14 @@ void main() {
       await tester.pumpWidget(UpgradeAllApp(getter: rpc));
       await tester.pumpAndSettle();
       await tapAndSettle(tester, find.byKey(AppKeys.openSettings).first);
+      expect(find.byKey(AppKeys.settingsDevicesRow), findsOneWidget);
+      return rpc;
+    }
+
+    Future<_PeerRpc> devices(WidgetTester tester, List<Object> replies) async {
+      final rpc = await settings(tester, replies);
+      await tapAndSettle(tester, find.byKey(AppKeys.settingsDevicesRow));
+      expect(find.byKey(AppKeys.devicesRoute), findsOneWidget);
       expect(find.text('Paired · Connection unknown'), findsOneWidget);
       expect(find.text('Unavailable · Pairing pending'), findsOneWidget);
       expect(find.text('Device permissions'), findsOneWidget);
@@ -1013,7 +1880,7 @@ void main() {
     testWidgets(
       'saved inventory opens on demand for a paired peer without an address',
       (tester) async {
-        final rpc = await settings(tester, [
+        final rpc = await devices(tester, [
           copyWith([
             app,
             {
@@ -1069,6 +1936,10 @@ void main() {
           const UpgradeAllApp(initialDestination: sources),
         );
         await tester.pumpAndSettle();
+        final row = find.byKey(AppKeys.sourcesDevicesRow);
+        await tester.ensureVisible(row);
+        await tester.pumpAndSettle();
+        await tapAndSettle(tester, row);
         expect(find.byType(DevicesSection), findsOneWidget);
         expect(find.text('Saved inventory'), findsNothing);
         await tester.pumpWidget(const SizedBox.shrink());
@@ -1100,6 +1971,9 @@ void main() {
           UpgradeAllApp(devices: shell.devices, initialDestination: sources),
         );
         await tester.pumpAndSettle();
+        await tester.ensureVisible(row);
+        await tester.pumpAndSettle();
+        await tapAndSettle(tester, row);
         await tester.ensureVisible(showCopy);
         await tester.pumpAndSettle();
         expect(find.text('Saved inventory'), findsOneWidget);
@@ -1119,7 +1993,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.text('Up to date').hitTestable(), findsOneWidget);
-        expect(find.text('No candidates'), findsOneWidget);
+        expect(find.text('No newer version found'), findsOneWidget);
         expect(find.text(longName.trim()), findsOneWidget);
         expect(tester.takeException(), isNull);
         expect(rpc.calls, [
@@ -1153,6 +2027,10 @@ void main() {
         );
         await tester.pump();
         expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        final row = find.byKey(AppKeys.sourcesDevicesRow);
+        await tester.tap(row);
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
         await tester.ensureVisible(showCopy);
         await tester.pump();
         await tester.tap(showCopy);
@@ -1163,8 +2041,11 @@ void main() {
         await tester.pumpAndSettle();
         await tester.pageBack();
         await tester.pumpAndSettle();
-        expect(find.text('Getter snapshot unavailable'), findsOneWidget);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect(find.text('Could not load your app list'), findsOneWidget);
         expect(find.byKey(AppKeys.repositoriesList), findsNothing);
+        await tapAndSettle(tester, row);
         await tapAndSettle(tester, showCopy);
         expect(find.text('android/app.one'), findsOneWidget);
         expect(rpc.calls, [
@@ -1179,7 +2060,7 @@ void main() {
       'saved inventory preserves Unix seconds beyond the calendar range',
       (tester) async {
         const id = 'generic/vendor/app+1';
-        await settings(tester, [
+        await devices(tester, [
           {
             ...unknownCopy,
             'cached_inventory': {
@@ -1244,7 +2125,7 @@ void main() {
             {...app, 'package_id': 'android/bad', 'update_status': 'invalid'},
           ]),
         ];
-        final rpc = await settings(tester, [
+        final rpc = await devices(tester, [
           unknownCopy,
           copyWith([]),
           ...invalid,
@@ -1288,7 +2169,7 @@ void main() {
     testWidgets('only a paired device can subscribe, even without an address', (
       tester,
     ) async {
-      final rpc = await settings(tester, [
+      final rpc = await devices(tester, [
         unsubscribed,
         subscribed,
         subscribed,
@@ -1362,7 +2243,7 @@ void main() {
           {...subscribed, 'inventory': false},
           {...subscribed, 'base_hash': 'first'},
         ];
-        final rpc = await settings(tester, [
+        final rpc = await devices(tester, [
           ...badReads,
           for (final reply in badWrites) ...[unsubscribed, reply],
         ]);
@@ -1391,7 +2272,7 @@ void main() {
     testWidgets('revoke all access without an address or a change to presets', (
       tester,
     ) async {
-      final rpc = await settings(tester, [
+      final rpc = await devices(tester, [
         current,
         revoked,
         revoked,
@@ -1426,6 +2307,8 @@ void main() {
       expectSelection(tester, {});
       await tester.tap(inventory);
       await tapAndSettle(tester, find.text('Cancel'));
+      await tester.pageBack();
+      await tester.pumpAndSettle();
       await tapAndSettle(tester, find.byKey(AppKeys.pairingDefaults));
       expectSelection(tester, _available.toSet());
       expect(rpc.calls.map((call) => call['action']), [
@@ -1440,7 +2323,7 @@ void main() {
     testWidgets(
       'a stale permission edit needs a new review, never an automatic retry',
       (tester) async {
-        final rpc = await settings(tester, [
+        final rpc = await devices(tester, [
           current,
           const GetterRpcException(code: -32602, message: 'stale'),
           revoked,
@@ -1481,7 +2364,7 @@ void main() {
     testWidgets('a save reply for a different key cannot confirm revocation', (
       tester,
     ) async {
-      final rpc = await settings(tester, [
+      final rpc = await devices(tester, [
         current,
         {...revoked, 'peer_fingerprint': 'ab' * 32},
       ]);
@@ -1730,6 +2613,7 @@ void main() {
           hasLength(3),
         );
         expect(rpc.calls.last, {...request, 'force': true});
+        expect(find.text('Could not load the device list.'), findsOneWidget);
         expect(find.byKey(AppKeys.deviceRow('row')), findsOneWidget);
       },
     );
@@ -1755,5 +2639,72 @@ class _PeerRpc extends FakeGetterAdapter implements LocalGetterRpcClient {
     final result = results.removeAt(0);
     if (result is Exception) throw result;
     return result;
+  }
+}
+
+class _BackupRpc extends _ConfigRpc {
+  _BackupRpc() : super(<String, String>{});
+
+  List<Object?> extraWarnings = <Object?>[];
+  bool? restorePermissions;
+
+  @override
+  Future<Object?> jsonRpc(
+    String method, [
+    Map<String, Object?> params = const <String, Object?>{},
+  ]) async {
+    expect(method, isNot('local.settings'));
+    if (method == 'backup.restore') {
+      expect(jsonEncode(params), isNot(contains('node_id_file')));
+      expect(jsonEncode(params), isNot(contains(_backupId)));
+      final permissions = params['restore_permissions'] == true;
+      restorePermissions = permissions;
+      return <String, Object?>{
+        'restored': <String>[
+          'var/lib/portage/world',
+          if (permissions) 'etc/permissions',
+        ],
+        'skipped': <String>[if (!permissions) 'etc/permissions'],
+        'warnings': <Object?>[
+          if (!permissions)
+            <String, Object?>{
+              'code': 'backup.permissions_skipped',
+              'path': 'etc/permissions',
+              'message':
+                  'Skipped etc/permissions because restore_permissions was not explicitly confirmed.',
+            },
+          ...extraWarnings,
+        ],
+        'permissions_restored': permissions,
+      };
+    }
+    if (method == 'backup.export') {
+      return <String, Object?>{
+        'bundle': <String, Object?>{
+          'node_id_file': _backup['node_id_file'],
+          'format': kBackupFormat,
+          'version': 2,
+          'files': <Object?>[
+            <String, Object?>{
+              'path': 'var/lib/portage/world',
+              'content': 'android/x',
+            },
+          ],
+        },
+        'warnings': <Object?>[
+          <String, Object?>{
+            'code': 'backup.redacted_url_credentials',
+            'path': 'etc/portage/repos.conf',
+            'message': 'Stripped URL credentials',
+          },
+          <String, Object?>{
+            'code': 'backup.skipped_symlink',
+            'path': 'repo/local/link',
+            'message': 'Skipped symlink',
+          },
+        ],
+      };
+    }
+    return super.jsonRpc(method, params);
   }
 }

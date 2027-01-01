@@ -294,6 +294,8 @@ void main() {
     await tester.pumpWidget(UpgradeAllApp(getter: DemoGetterAdapter()));
     await tester.pumpAndSettle();
     await openShellDestination(tester, AppKeys.openRepositories);
+    await tester.tap(find.byKey(AppKeys.sourcesPermissionsRow));
+    await tester.pumpAndSettle();
 
     expect(find.text('Pending'), findsWidgets);
     expect(find.text('Granted'), findsNothing);
@@ -318,7 +320,8 @@ void main() {
     await tester.tap(find.byKey(AppKeys.confirmGrant));
     await tester.pumpAndSettle();
 
-    expect(find.text('Granted'), findsOneWidget);
+    // allow_free_network shows in "App scripts" and under GitHub Releases.
+    expect(find.text('Granted'), findsNWidgets(2));
     await tester.tap(
       find.byKey(
         AppKeys.revokeSourcePermission('github', SourcePermissionIds.network),
@@ -339,9 +342,13 @@ void main() {
       await tester.pumpWidget(UpgradeAllApp(getter: getter));
       await tester.pumpAndSettle();
       await openShellDestination(tester, AppKeys.openRepositories);
+      await tester.tap(find.byKey(AppKeys.sourcesPermissionsRow));
+      await tester.pumpAndSettle();
 
-      expect(find.text('source:github'), findsOneWidget);
-      expect(find.text('network:host:api.github.com'), findsNWidgets(2));
+      // Raw ids are replaced by plain-language names.
+      expect(find.text('source:github'), findsNothing);
+      expect(find.text('Use the GitHub source'), findsOneWidget);
+      expect(find.text('Connect to api.github.com'), findsNWidgets(2));
       expect(find.text('Granted'), findsNothing);
 
       await tapVisible(tester, find.byKey(AppKeys.sourceGrantAll('github')));
@@ -371,18 +378,20 @@ void main() {
       tester.view.physicalSize = const Size(900, 2000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(UpgradeAllApp(getter: DemoGetterAdapter()));
+      final grants = SourcePermissionGrantStore();
+      await tester.pumpWidget(
+        UpgradeAllApp(getter: DemoGetterAdapter(), grants: grants),
+      );
       await tester.pumpAndSettle();
 
-      await tapVisible(tester, find.byKey(AppKeys.authorizeAndUpdate));
+      await tapVisible(tester, find.byKey(AppKeys.updateAll));
       expect(find.text('Grant these permissions?'), findsOneWidget);
       expect(find.text('F-Droid'), findsWidgets);
       expect(find.text('READ_CONTACTS'), findsOneWidget);
       await tester.tap(find.byKey(AppKeys.confirmGrant));
       await pumpFrames(tester, 800);
 
-      expect(find.byKey(AppKeys.rowStatus(messages)), findsOneWidget);
-      expect(find.byKey(AppKeys.rowStatus(fdroid)), findsOneWidget);
+      expect(grants.isSourceGranted(sourceId: 'fdroid', id: SourcePermissionIds.network), isTrue);
       await pumpFrames(tester, 8000);
     },
   );

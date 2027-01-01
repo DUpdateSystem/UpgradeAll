@@ -20,6 +20,8 @@ class WebDavSettings {
     this.username = '',
     this.hasPassword = false,
     this.available = true,
+    this.ok = true,
+    this.errorMessage,
   });
 
   static const String defaultFilename = 'upgradeall-backup.json';
@@ -33,11 +35,18 @@ class WebDavSettings {
   /// False when the host bridge is not available (non-Android).
   final bool available;
 
+  /// False when the host rejected or failed to save/load WebDAV settings.
+  final bool ok;
+
+  final String? errorMessage;
+
   bool get configured => url.trim().isNotEmpty;
 
   factory WebDavSettings.fromJson(Map<String, Object?> json) {
     String str(Object? v, [String fallback = '']) => v is String ? v : fallback;
     final filename = str(json['filename'], defaultFilename);
+    final ok = json['ok'] != false;
+    final msg = json['message'];
     return WebDavSettings(
       url: str(json['url']),
       path: str(json['path']),
@@ -45,6 +54,8 @@ class WebDavSettings {
       username: str(json['username']),
       hasPassword: json['has_password'] == true,
       available: json['available'] != false,
+      ok: ok,
+      errorMessage: !ok && msg is String && msg.isNotEmpty ? msg : null,
     );
   }
 }
@@ -69,13 +80,22 @@ class RemoteDeviceRecord {
     'endpoint': endpoint,
   };
 
-  factory RemoteDeviceRecord.fromJson(Map<String, Object?> json) =>
-      RemoteDeviceRecord(
-        id: json['id'] as String? ?? '',
-        name: json['name'] as String? ?? '',
-        endpoint: json['endpoint'] as String? ?? '',
-        hasToken: json['has_token'] == true,
-      );
+  /// Reject the entire migration on a malformed row. Old tokens never establish trust.
+  static List<RemoteDeviceRecord> parseLegacy(String text) {
+    const invalid = FormatException('Could not read legacy devices');
+    final records = jsonDecode(text);
+    if (records is! List) throw invalid;
+    return records.map((item) {
+      if (item case {
+        'id': final String id,
+        'name': final String name,
+        'endpoint': final String endpoint,
+      } when id.isNotEmpty) {
+        return RemoteDeviceRecord(id: id, name: name, endpoint: endpoint);
+      }
+      throw invalid;
+    }).toList();
+  }
 }
 
 abstract interface class DataHostClient {
@@ -226,18 +246,7 @@ class MethodChannelDataHostClient implements DataHostClient {
     const invalid = FormatException('Could not read legacy devices');
     final raw = json['devices_json'];
     if (json['ok'] != true || raw is! String) throw invalid;
-    final records = jsonDecode(raw);
-    if (records is! List) throw invalid;
-    return records.map((item) {
-      if (item case {
-        'id': final String id,
-        'name': final String name,
-        'endpoint': final String endpoint,
-      } when id.isNotEmpty) {
-        return RemoteDeviceRecord(id: id, name: name, endpoint: endpoint);
-      }
-      throw invalid;
-    }).toList();
+    return RemoteDeviceRecord.parseLegacy(raw);
   }
 
   @override

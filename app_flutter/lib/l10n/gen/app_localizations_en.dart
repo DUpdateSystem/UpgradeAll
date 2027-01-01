@@ -29,7 +29,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings => 'Settings';
 
   @override
-  String get addPackage => 'Add package';
+  String get addPackage => 'Add app';
 
   @override
   String updatesAvailable(int count) {
@@ -38,7 +38,7 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count updates available',
       one: '1 update available',
-      zero: 'All packages are up to date',
+      zero: 'All apps are up to date',
     );
     return '$_temp0';
   }
@@ -52,7 +52,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get selectPackages => 'Select packages';
+  String get selectPackages => 'Select apps';
 
   @override
   String get selectAll => 'Select all';
@@ -66,8 +66,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count selected',
-      one: '1 selected',
-      zero: 'Select packages',
+      zero: 'Select apps',
     );
     return '$_temp0';
   }
@@ -85,7 +84,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get freeNetworkPermission => 'Network access (allow_free_network)';
+  String get freeNetworkPermission => 'Internet access for app scripts';
 
   @override
   String get autoSelected => 'Auto-selected by Update all';
@@ -140,6 +139,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sectionUpToDate => 'Up to date';
 
   @override
+  String summaryNotInstalled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count packages not installed',
+      one: '1 package not installed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get updateStatusUnknown => 'Status unknown';
+
+  @override
+  String summaryUnknown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count packages with unknown status',
+      one: '1 package with unknown status',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String showUpToDate(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -151,10 +175,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get getterUnavailable => 'Getter snapshot unavailable';
+  String get getterUnavailable => 'Could not load your app list';
 
   @override
-  String get startupDiagnostics => 'Startup diagnostics';
+  String get startupDiagnostics => 'Startup problems';
 
   @override
   String get setUpInstalledApps => 'Set up installed apps';
@@ -175,7 +199,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your old database and preferences are still on this device. Review source permissions, sign in again and re-enter your WebDAV password. Automatic installation and custom download settings were not migrated.';
 
   @override
-  String get searchPackages => 'Search packages';
+  String get searchPackages => 'Search apps';
 
   @override
   String get filterAll => 'All';
@@ -205,10 +229,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remoteDeviceOffline => 'Offline';
 
   @override
-  String get libraryEmpty => 'No packages match';
+  String get libraryEmpty => 'No apps match';
 
   @override
-  String get libraryEmptyBody => 'Try another filter, or add a package.';
+  String get libraryEmptyBody =>
+      'Discover apps from stores or code repositories to track updates.';
 
   @override
   String installedVersionLine(String installed, String latest) {
@@ -222,7 +247,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String noCandidatesLine(String installed) {
-    return '$installed installed • no update candidates';
+    return '$installed installed • no newer version found';
   }
 
   @override
@@ -238,7 +263,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusUpToDate => 'Up to date';
 
   @override
-  String get statusNoCandidates => 'No candidates';
+  String get statusNoCandidates => 'No newer version found';
 
   @override
   String get statusNotInstalled => 'Not installed';
@@ -255,10 +280,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get latestLabel => 'Latest';
 
   @override
-  String get repositoryLabel => 'Repository';
-
-  @override
-  String get packageIdLabel => 'Package ID';
+  String get packageIdLabel => 'App package name';
 
   @override
   String get detailChangelog => 'What\'s new';
@@ -270,7 +292,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailSources => 'Sources';
 
   @override
-  String get detailDiagnostics => 'Diagnostics';
+  String get detailDiagnostics => 'Things to check';
 
   @override
   String get detailSecurity => 'Security advisories';
@@ -280,10 +302,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get networkAccessRequired => 'Network access required';
-
-  @override
-  String get networkAccessRequiredBody =>
-      'This package\'s provider requests unrestricted network access (free_network).';
 
   @override
   String get update => 'Update';
@@ -302,28 +320,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pinDialogBody =>
-      'Getter will not offer updates beyond the pinned version.';
+      'UpgradeAll will not suggest versions newer than the one you pin.';
 
   @override
   String noUpdateTask(String status) {
-    return 'No update task available: $status';
+    return 'No update is needed right now.';
   }
 
   @override
-  String submittedTask(String taskId) {
-    return 'Queued task $taskId';
-  }
-
-  @override
-  String get apiMissing => 'Not provided by getter yet';
-
-  @override
-  String apiMissingBody(String api) {
-    return 'Needs getter API: $api';
-  }
-
-  @override
-  String get selectPackage => 'Select a package to see details';
+  String get selectPackage => 'Select an app to see details';
 
   @override
   String get tasksEmpty => 'No tasks';
@@ -333,7 +338,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Downloads and installs started from Updates appear here.';
 
   @override
-  String get tasksUnavailable => 'Runtime tasks unavailable';
+  String get tasksUnavailable => 'Tasks are not available right now';
 
   @override
   String get tasksActive => 'Active';
@@ -357,11 +362,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearFinished => 'Clear finished';
 
   @override
-  String get sourcesRepositories => 'Repositories & overlays';
+  String get sourcesRepositories => 'App sources';
 
   @override
   String get sourcesRepositoriesBody =>
-      'When packages share an ID, the higher-priority repository wins.';
+      'When the same app comes from several sources, the source listed higher wins.';
 
   @override
   String priority(int value) {
@@ -369,30 +374,30 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sourcesProviders => 'Providers';
+  String get sourcesProviders => 'Source types';
 
   @override
   String get sourcesProvidersBody =>
-      'Lua providers that know how to check a source.';
+      'The kinds of websites and services UpgradeAll can check for updates.';
 
   @override
-  String get sourcesGenerate => 'Generate packages';
+  String get sourcesGenerate => 'Add apps automatically';
 
   @override
   String get sourcesGenerateBody =>
-      'Scan installed apps, F-Droid or GitHub and create package entries';
+      'Scan installed apps, F-Droid or GitHub and add them';
 
   @override
-  String get repositoryLocal => 'Your local overrides';
+  String get repositoryLocal => 'Added on this device';
 
   @override
-  String get repositoryOfficial => 'Official package catalog';
+  String get repositoryOfficial => 'Official app catalog';
 
   @override
   String get repositoryAutogen => 'Generated from your device';
 
   @override
-  String get repositoryOther => 'Repository';
+  String get repositoryOther => 'Other source';
 
   @override
   String get loading => 'Loading…';
@@ -435,7 +440,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backgroundChecks => 'Background checks';
 
   @override
-  String get backgroundChecksBody => 'Every 6 hours, on unmetered networks';
+  String get backgroundChecksBody =>
+      'Periodically check tracked apps for updates.';
 
   @override
   String get notifyUpdates => 'Notify about updates';
@@ -511,13 +517,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAbout => 'About';
 
   @override
-  String get aboutBody => 'Package-manager style updater powered by getter';
+  String get aboutBody => 'Keeps your apps up to date, like an app store does.';
 
   @override
   String get previewBadge => 'Preview';
 
   @override
-  String get addPackageInputLabel => 'URL or package ID';
+  String get addPackageInputLabel => 'Link or app package name';
 
   @override
   String get addPackageInputHint =>
@@ -525,11 +531,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String addPackageDetected(String provider) {
-    return 'Detected provider: $provider';
+    return 'Recognized source: $provider';
   }
 
   @override
-  String get addPackageUnknown => 'No provider recognises this yet';
+  String get addPackageUnknown => 'No source recognizes this';
 
   @override
   String get addPackageContinue => 'Continue';
@@ -722,7 +728,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pairing is unavailable. Nothing was saved. Choose Save for later to keep just the address.';
 
   @override
-  String get deviceUnreachable =>
+  String get peerUnreachable =>
       'Could not reach the device. Nothing was saved. Choose Save for later to keep just the address.';
 
   @override
@@ -747,7 +753,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deviceSaveError => 'Could not save device changes.';
 
   @override
-  String get localEndpoint => 'Local (in-process)';
+  String get deviceRpcUrl => 'Device address';
+
+  @override
+  String get localEndpoint => 'On this device';
 
   @override
   String get removeDevice => 'Remove device';
@@ -810,21 +819,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sourceKindExtra => 'Extra';
 
   @override
-  String get settingsConfiguration => 'Configuration & hooks';
+  String get settingsConfiguration => 'Advanced settings & scripts';
 
   @override
-  String get configurationTitle => 'Configuration';
+  String get configurationTitle => 'Advanced settings';
 
   @override
   String get configurationBody =>
-      'Schema-driven settings for make.conf, text-state lists, and hooks.';
+      'Update channels, download settings, app lists and custom scripts.';
 
   @override
-  String get configRpcUnavailableTitle => 'Getter RPC unavailable';
+  String get configRpcUnavailableTitle => 'Settings are unavailable';
 
   @override
   String get configRpcUnavailableBody =>
-      'Connect to a live getter backend to edit configuration, hooks, or sync repositories.';
+      'Connect to a running UpgradeAll service to change settings, manage scripts or sync sources.';
 
   @override
   String get configModeSimple => 'Simple';
@@ -836,11 +845,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get configReadonly => 'Read-only';
 
   @override
-  String get configAdvancedCardTitle => 'Advanced mode';
+  String get configAdvancedCardTitle => 'Advanced editing';
 
   @override
   String configAdvancedCardBody(String path) {
-    return '$path does not match the simple template. Simple controls are hidden to keep your Lua intact.';
+    return '$path has been customized by hand, so the simple controls are hidden to keep your changes intact.';
   }
 
   @override
@@ -851,7 +860,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get configConflictBanner =>
-      'This file changed on disk (base_hash mismatch). Reload before saving.';
+      'This file was changed somewhere else. Reload it before saving.';
 
   @override
   String get configReload => 'Reload';
@@ -866,28 +875,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get configRawEditorSlice2bNote =>
-      'Plain-text editor with base_hash conflict checking. Syntax highlighting & diagnostics arrive in the next editor upgrade.';
+      'Plain-text editor that warns you if the file changed elsewhere.';
 
   @override
-  String get configValidationErrors => 'Validation diagnostics';
+  String get configValidationErrors => 'Problems found';
 
   @override
-  String get configMakeConfSection => 'make.conf.lua';
+  String get configMakeConfSection => 'General update settings';
 
   @override
-  String get configFilesSection => 'Files & text state';
+  String get configFilesSection => 'Settings files';
 
   @override
-  String get configAcceptKeywords => 'Channels (ACCEPT_KEYWORDS)';
+  String get configAcceptKeywords => 'Update channels';
 
   @override
-  String get configFeatures => 'Features (FEATURES)';
+  String get configFeatures => 'Extra options';
 
   @override
-  String get configFeatureLocked => 'Locked on by getter';
+  String get configFeatureLocked => 'Always on';
 
   @override
-  String get configMakeOpts => 'Concurrency (MAKEOPTS)';
+  String get configMakeOpts => 'Parallel downloads and builds';
 
   @override
   String configMakeOptsOutOfRange(String raw, int max) {
@@ -900,7 +909,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get configMirrors => 'Mirrors (GENTOO_MIRRORS)';
+  String get configMirrors => 'Download mirrors';
 
   @override
   String get configAddMirror => 'Add mirror URL';
@@ -909,41 +918,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get configProxySection => 'Proxy';
 
   @override
-  String get configHttpProxy => 'http_proxy';
+  String get configHttpProxy => 'HTTP proxy';
 
   @override
-  String get configHttpsProxy => 'https_proxy';
+  String get configHttpsProxy => 'HTTPS proxy';
 
   @override
   String get configSaveProxy => 'Save proxy';
 
   @override
-  String get configHooksTitle => 'Hooks';
+  String get configHooksTitle => 'Custom scripts';
 
   @override
   String get configHooksBody =>
-      'Hook files always open in the editor. Toggle whole files or individual functions.';
+      'Scripts that run automatically at certain moments, such as after syncing sources or installing an app. You can turn whole files or single steps on and off.';
 
   @override
-  String get configHooksExposedPhases => 'Exposed phases';
+  String get configHooksExposedPhases => 'Moments when scripts can run';
 
   @override
-  String get configHooksEmpty => 'No hook files found.';
+  String get configHooksEmpty => 'No custom scripts yet.';
 
   @override
   String get configHooksFileEnabled => 'File enabled';
 
   @override
-  String get configHooksFileHidden => 'Disabled (dot-prefix)';
+  String get configHooksFileHidden => 'Turned off';
 
   @override
-  String get configHooksMayAbort => 'May abort';
+  String get configHooksMayAbort => 'Can stop the operation';
 
   @override
-  String get configEntriesEmpty => 'No entries yet.';
+  String get configEntriesEmpty => 'Nothing here yet.';
 
   @override
-  String get configAddAtom => 'Add atom';
+  String get configAddAtom => 'Add app';
 
   @override
   String get configAddSet => 'Add set';
@@ -952,7 +961,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get configSetName => 'Set name';
 
   @override
-  String get configAtomLabel => 'Atom (e.g. app/example)';
+  String get configAtomLabel =>
+      'App package name (e.g. android/app/org.example)';
 
   @override
   String get configTags => 'Tags';
@@ -970,7 +980,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get configEditNote => 'Edit note';
 
   @override
-  String get configNoteHint => 'Leave empty to clear note lines';
+  String get configNoteHint => 'Leave empty to remove the note';
 
   @override
   String configEntryVersion(String version) {
@@ -984,23 +994,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get configMaskNotice =>
-      'Mask rules block package versions and are separate from version pins.';
+      'Ignored apps are skipped when checking for updates. This is separate from pinning a version.';
 
   @override
-  String get configWorld => 'World';
+  String get configWorld => 'Tracked apps';
 
   @override
-  String get configWorldSets => 'World sets';
+  String get configWorldSets => 'App groups';
 
   @override
-  String get configWorldSetsHint =>
-      'Groups tracked as @set entries in world_sets.';
+  String get configWorldSetsHint => 'Named groups of tracked apps.';
 
   @override
-  String get configRepoSync => 'Sync repositories';
+  String get configRepoSync => 'Sync sources';
 
   @override
-  String get configRepoSyncRunning => 'Syncing repositories…';
+  String get configRepoSyncRunning => 'Syncing sources…';
 
   @override
   String configRepoSyncDone(int synced, int skipped, int failed) {
@@ -1008,7 +1017,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get configRepoSyncPartialFailure => 'Some repositories failed to sync';
+  String get configRepoSyncPartialFailure => 'Some sources failed to sync';
 
   @override
   String get configRepoSyncSynced => 'Synced';
@@ -1023,7 +1032,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get configRepoSyncChanged => 'Changed';
 
   @override
-  String get configRepoSyncEmpty => 'No repositories processed.';
+  String get configRepoSyncEmpty => 'No sources were synced.';
 
   @override
   String configLoadFailed(String error) {
@@ -1072,7 +1081,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get configEditorFormatOnSaveNote =>
-      'Canonical U8 Lua formatting (2-space indent, 100 columns, double quotes, call parens, LF) is applied by getter on Save.';
+      'When you save, the file is tidied automatically (consistent indentation, quotes and line endings).';
 
   @override
   String get configEditorNoDiagnostics => 'No issues';
@@ -1108,7 +1117,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get configEditorNoCompletions => 'No suggestions at cursor.';
 
   @override
-  String get configEditorNoHover => 'No docs for token at cursor.';
+  String get configEditorNoHover => 'No description for this spot.';
 
   @override
   String get configEditorHoverType => 'Type';
@@ -1120,16 +1129,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get configEditorHoverInvariants => 'Rules';
 
   @override
-  String get configEditorSyntaxLua => 'Lua';
+  String get configEditorSyntaxLua => 'Script';
 
   @override
-  String get configEditorSyntaxIni => 'INI';
+  String get configEditorSyntaxIni => 'Settings file';
 
   @override
-  String get configEditorSyntaxDiff => 'Diff';
+  String get configEditorSyntaxDiff => 'Changes';
 
   @override
-  String get configEditorSyntaxPortage => 'Portage';
+  String get configEditorSyntaxPortage => 'App list';
 
   @override
   String get configEditorSyntaxPlain => 'Plain text';
@@ -1155,11 +1164,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get speedStalled => 'Waiting for data…';
 
   @override
-  String get setupSectionTitle => 'Provider setup';
+  String get setupSectionTitle => 'Source setup';
 
   @override
   String get setupSectionBody =>
-      'All built-in and third-party Lua sources share the same privacy-first setup flow. Secrets stay in host secure storage.';
+      'Set up built-in and third-party sources. Signing in is optional, and saved passwords stay in secure storage on this device.';
 
   @override
   String get setupPrivacyNone => 'No account';
@@ -1200,13 +1209,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setupRecommended => 'Recommended';
 
   @override
-  String get setupQuickStart => 'Quick enable';
+  String get setupQuickStart => 'Enable without sign-in';
 
   @override
-  String get setupConfigure => 'Configure';
+  String get setupConfigure => 'Set up';
 
   @override
-  String get setupSwitchMode => 'Switch mode';
+  String get setupSwitchMode => 'Change sign-in method';
 
   @override
   String get setupReset => 'Reset';
@@ -1218,7 +1227,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupResetConfirmBody =>
-      'Clears stored credentials and resets the provider setup state.';
+      'Clears saved sign-in details and resets this source.';
 
   @override
   String setupResetDone(String provider) {
@@ -1231,14 +1240,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get setupThirdPartyBadge => 'Lua module';
+  String get setupThirdPartyBadge => 'Third-party';
 
   @override
-  String get setupEmpty => 'No setup providers reported by getter.';
+  String get setupEmpty => 'No sources can be set up right now.';
 
   @override
   String setupLoadFailed(String error) {
-    return 'Failed to load setup providers: $error';
+    return 'Could not load source setup: $error';
   }
 
   @override
@@ -1296,13 +1305,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setupHostCapabilityOptional => 'Optional';
 
   @override
-  String get setupHostCapabilityCheck => 'Check capability';
+  String get setupHostCapabilityCheck => 'Check this device';
 
   @override
-  String get setupHostCapabilityGranted => 'Available on this host';
+  String get setupHostCapabilityGranted => 'Available on this device';
 
   @override
-  String get setupHostCapabilityMissing => 'Not available on this host';
+  String get setupHostCapabilityMissing => 'Not available on this device';
 
   @override
   String get setupChoiceRequired => 'Select an option to continue.';
@@ -1328,7 +1337,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setupCapabilities => 'Capabilities';
 
   @override
-  String get setupActiveMode => 'Active mode';
+  String get setupActiveMode => 'Current sign-in method';
 
   @override
   String setupErrorCode(String code) {
@@ -1337,18 +1346,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupStoredSecretsNotice =>
-      'Credentials are sent straight to secure host storage and never exposed to Lua.';
+      'Passwords and sign-in keys go straight into secure storage on this device and are never written to plain settings files.';
 
   @override
   String get setupRefresh => 'Refresh';
 
   @override
   String get logsEmptyBody =>
-      'Runtime logs from getter appear here after checks, downloads and syncs.';
+      'Activity from update checks, downloads and syncs appears here.';
 
   @override
   String get logsUnavailable =>
-      'Runtime logs need a getter connection that supports runtime.logs.';
+      'Activity logs are not available on this connection.';
 
   @override
   String get logsRefresh => 'Reload logs';
@@ -1363,36 +1372,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logsClear => 'Clear logs';
 
   @override
-  String get logsClearConfirmTitle => 'Clear runtime logs?';
+  String get logsClearConfirmTitle => 'Clear logs?';
 
   @override
   String get logsClearConfirmBody =>
-      'This removes every entry from getter\'s in-memory log buffer.';
+      'This removes every log message stored in memory.';
 
   @override
   String get logsCancel => 'Cancel';
 
   @override
   String logsCleared(int count) {
-    return 'Cleared $count log entries';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count log messages',
+      one: '1 log message',
+    );
+    return 'Cleared $_temp0';
   }
 
   @override
   String logsCopied(int count) {
-    return 'Copied $count log entries';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count log messages',
+      one: '1 log message',
+    );
+    return 'Copied $_temp0';
   }
 
   @override
   String get logsLevelAll => 'All';
 
   @override
-  String get logsLevelInfo => 'Info+';
+  String get logsLevelInfo => 'Info & above';
 
   @override
-  String get logsLevelWarn => 'Warn+';
+  String get logsLevelWarn => 'Warnings & errors';
 
   @override
-  String get logsLevelError => 'Error';
+  String get logsLevelError => 'Errors only';
 
   @override
   String get logsSearchHint => 'Filter by target, message or fields';
@@ -1436,7 +1457,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get magiskUnavailableBody =>
-      'Installed Magisk/KernelSU/APatch modules can only be listed on a rooted Android device with a module manager. Tracked Magisk packages are still shown above.';
+      'Installed Magisk/KernelSU/APatch modules can only be listed on a rooted Android device with a module manager. Tracked Magisk modules are still shown above.';
 
   @override
   String get magiskInstalledEmpty => 'No Magisk modules are installed.';
@@ -1461,21 +1482,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get magiskRemoveMarked => 'Marked for removal';
 
   @override
-  String get magiskNotTracked => 'Not tracked by getter';
+  String get magiskNotTracked => 'Not tracked';
 
   @override
-  String get trackingOptionsTitle => 'Tracking options';
+  String get trackingOptionsTitle => 'Update preferences';
 
   @override
   String get trackingUnavailable =>
-      'Tracking options need getter\'s configuration RPC, which this getter connection does not provide.';
+      'Update preferences are not available on this connection.';
 
   @override
-  String get trackingLoadFailed => 'Could not load tracking options';
+  String get trackingLoadFailed => 'Could not load update preferences';
 
   @override
   String get trackingNotTracked =>
-      'This package is not in world or a selected set, so it has no tracking options.';
+      'This app is not being tracked, so it has no update preferences.';
 
   @override
   String trackingSaveFailed(String error) {
@@ -1483,59 +1504,58 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get trackingPinTitle => 'Pin local baseline version';
+  String get trackingPinTitle => 'Set the current version manually';
 
   @override
   String get trackingPinBody =>
-      'Writes # pin-version on the tracked entry. It overrides the local version used as the comparison baseline; it does not lock updates to that version.';
+      'If UpgradeAll cannot read this app\'s installed version correctly, enter the version you have now. UpgradeAll will compare against it when looking for updates. This does not stop updates.';
 
   @override
-  String get trackingPinLabel => 'Baseline version';
+  String get trackingPinLabel => 'Current version';
 
   @override
-  String get trackingPinSet => 'Set baseline';
+  String get trackingPinSet => 'Save version';
 
   @override
-  String get trackingPinClear => 'Clear baseline';
+  String get trackingPinClear => 'Use detected version';
 
   @override
   String get trackingPinInvalid => 'Enter a version without spaces.';
 
   @override
   String get trackingEntryMissing =>
-      'The tracked entry could not be located in world or sets.';
+      'Could not find where this app is tracked.';
 
   @override
-  String get trackingBetaTitle => 'Accept beta versions (~beta)';
+  String get trackingBetaTitle => 'Include beta versions';
 
   @override
   String get trackingBetaBody =>
-      'Adds ~beta to package.accept_keywords for this package.';
+      'Also offer beta versions of this app as updates.';
 
   @override
-  String get trackingPrereleaseTitle => 'Accept prereleases (~prerelease)';
+  String get trackingPrereleaseTitle => 'Include preview versions';
 
   @override
   String get trackingPrereleaseBody =>
-      'Adds ~prerelease to package.accept_keywords for this package. Beta and prerelease are separate keywords.';
+      'Also offer preview (pre-release) versions of this app. Beta and preview versions are chosen separately.';
 
   @override
-  String get trackingMaskTitle => 'Ignore updates (package.mask)';
+  String get trackingMaskTitle => 'Ignore updates for this app';
 
   @override
   String get trackingMaskBody =>
-      'Masks this package in package.mask so its versions are ignored. This is different from pinning a baseline.';
+      'Stop offering updates for this app. You can turn this off again at any time.';
 
   @override
   String get trackingMaskInherited =>
-      'This package is masked by a rule that is not a package.mask entry for it; edit package.mask in the editor.';
+      'Updates for this app are ignored because of a general rule. Change it in the text editor.';
 
   @override
   String get trackingTagsLabel => 'Tags';
 
   @override
-  String get trackingTagsHelp =>
-      'Comma-separated tags on the world entry (# tags:).';
+  String get trackingTagsHelp => 'Separate tags with commas.';
 
   @override
   String get trackingNoteLabel => 'Note';
@@ -1544,25 +1564,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackingSaveTagsNotes => 'Save tags & note';
 
   @override
-  String get trackingOpenInEditor => 'Open in Lua editor';
+  String get trackingOpenInEditor => 'Open in text editor';
 
   @override
   String trackingAdvancedFile(String path) {
-    return '$path is an advanced file';
+    return 'The settings for $path were customized by hand';
   }
 
   @override
   String get trackingAdvancedBody =>
-      'Simple controls are hidden for advanced files. Edit it in the Lua editor.';
+      'Simple controls are hidden for hand-edited settings. Change them in the text editor.';
 
   @override
-  String get discoverTitle => 'Discover packages';
+  String get discoverTitle => 'Discover apps';
 
   @override
   String get discoverReload => 'Reload';
 
   @override
-  String get discoverSearchHint => 'Search repository packages';
+  String get discoverSearchHint => 'Search apps from your sources';
 
   @override
   String get discoverCategoryCoolapk => 'CoolApk';
@@ -1588,47 +1608,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String discoverResultCount(int visible, int total) {
-    return '$visible of $total packages';
+    return '$visible of $total apps';
   }
 
   @override
-  String get discoverNoMatches => 'No packages match';
+  String get discoverNoMatches => 'No apps match';
 
   @override
-  String get discoverEmptyTitle => 'No repository packages yet';
+  String get discoverEmptyTitle => 'No apps from your sources yet';
 
   @override
   String get discoverEmptyBody =>
-      'Add and sync the official Lua package repository to browse its packages.';
+      'Add and sync the official app source to browse its apps.';
 
   @override
   String get discoverEmptyConfiguredBody =>
-      'The official repository is configured, but no packages were found. Sync it, then reload.';
+      'The official source is set up, but no apps were found. Sync it, then reload.';
 
   @override
-  String get discoverUnavailableTitle => 'Repository browsing unavailable';
+  String get discoverUnavailableTitle => 'Cannot browse sources';
 
   @override
   String get discoverUnavailableBody =>
-      'This getter connection cannot list repository packages.';
+      'This connection cannot list apps from your sources.';
 
   @override
-  String get discoverLoadFailed => 'Could not load repository packages';
+  String get discoverLoadFailed => 'Could not load apps from your sources';
 
   @override
-  String get discoverOfficialTitle => 'Official Lua package repository';
+  String get discoverOfficialTitle => 'Official app source';
 
   @override
   String get discoverOfficialBody =>
-      'Add DUpdateSystem/UpgradeAll-rules to etc/portage/repos.conf and sync it.';
+      'Add the official UpgradeAll app source (DUpdateSystem/UpgradeAll-rules) and sync it.';
 
   @override
-  String get discoverOfficialConfigured => 'Configured';
-
-  @override
-  String discoverOfficialConfiguredBody(String alias) {
-    return 'Configured as repository $alias.';
-  }
+  String get discoverOfficialConfigured => 'Added';
 
   @override
   String get discoverOfficialAdd => 'Add & sync';
@@ -1664,25 +1679,476 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String discoverRepoBranchMismatch(String actual, String expected) {
-    return 'Checked out $actual, but sync-git-branch is $expected. Sync to switch.';
+    return 'This source is on $actual, but it is set to follow $expected. Sync to switch.';
   }
 
   @override
   String discoverRepoPackageCount(int count) {
-    return '$count packages';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count apps',
+      one: '1 app',
+    );
+    return '$_temp0';
   }
 
   @override
   String discoverInvalidPackages(int count) {
-    return '$count invalid packages';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count apps could not be read',
+      one: '1 app could not be read',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get discoverBrowse => 'Browse repository packages';
+  String get authorizePermission => 'Authorize';
+
+  @override
+  String get permissionNameNetwork => 'Network access';
+
+  @override
+  String permissionNameNetworkHost(String host) {
+    return 'Network access to $host';
+  }
+
+  @override
+  String permissionNameSource(String source) {
+    return 'Use of the $source source';
+  }
+
+  @override
+  String permissionNameBridge(String bridge) {
+    return 'Use of the $bridge bridge';
+  }
+
+  @override
+  String permissionNameOther(String id) {
+    return 'Permission $id';
+  }
+
+  @override
+  String get permissionRequiredNetwork => 'Network access permission required';
+
+  @override
+  String permissionRequiredNamed(String names) {
+    return 'Permission required: $names';
+  }
+
+  @override
+  String get permissionRequiredGeneric => 'Permission required';
+
+  @override
+  String permissionRequiredTapToAuthorize(String summary) {
+    return '$summary. Tap Authorize to review and grant it.';
+  }
+
+  @override
+  String get permissionRequiredDetailBody =>
+      'This package cannot be checked until you grant the missing permission. Nothing is granted until you confirm.';
+
+  @override
+  String get authorizeAttention => 'Authorize';
+
+  @override
+  String get summaryNeedsIntervention => 'Action required';
+
+  @override
+  String summaryNeedsAttentionBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count packages need attention',
+      one: '1 package needs attention',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get autogenPasteUrlQuickFill => 'Paste URL to quick-fill';
+
+  @override
+  String get autogenSupportedSources => 'Add from';
+
+  @override
+  String get autogenGithubSource => 'GitHub project';
+
+  @override
+  String get autogenGitlabSource => 'GitLab project';
+
+  @override
+  String get autogenCodebergSource => 'Codeberg project';
+
+  @override
+  String get autogenGiteaSource => 'Gitea / Forgejo project';
+
+  @override
+  String get autogenGitSource => 'Git repository (Tags / .zip)';
+
+  @override
+  String get autogenGitSourceBody =>
+      'Track remote Git tags and download a .zip source archive';
+
+  @override
+  String get autogenGiteaHost => 'Gitea / Forgejo host';
+
+  @override
+  String get autogenGitRemoteUrl => 'Git remote URL';
+
+  @override
+  String get autogenGitRemoteUrlHelp =>
+      'Supports https://, http://, git://, ssh://, and git@host:owner/repo.git';
+
+  @override
+  String get autogenGitSourceIdOptional =>
+      'Source ID for SSH key binding (optional)';
+
+  @override
+  String get autogenGitIsolatedSshKeys =>
+      'Use isolated SSH keys only for this source';
+
+  @override
+  String autogenForgeSourceBody(String forge) {
+    return 'Track an Android app published in $forge releases';
+  }
+
+  @override
+  String get autogenInstalledSourceTitle => 'Apps on this device';
+
+  @override
+  String get autogenInstalledSourceBody =>
+      'Find installed apps that UpgradeAll can keep up to date, including apps from F-Droid';
+
+  @override
+  String get autogenUrlLabel => 'Project URL';
+
+  @override
+  String get autogenUrlNotMatched =>
+      'This URL does not match a GitHub or GitLab project';
+
+  @override
+  String autogenForgeFormDescription(String forge) {
+    return 'Enter the $forge project and the Android package name of its app.';
+  }
+
+  @override
+  String get autogenPickInstalledApp => 'Choose an installed app';
+
+  @override
+  String get autogenSearchInstalledApps => 'Search by app name or package';
+
+  @override
+  String get autogenIncludeSystemApps => 'Include system apps';
+
+  @override
+  String get autogenNoInstalledApps =>
+      'No installed apps available. You can type the package name manually.';
+
+  @override
+  String autogenOwnerLabel(String forge) {
+    return '$forge owner';
+  }
+
+  @override
+  String autogenRepositoryLabel(String forge) {
+    return '$forge repository';
+  }
+
+  @override
+  String get autogenCheckRepository => 'Check';
+
+  @override
+  String get autogenRepoChecking => 'Checking…';
+
+  @override
+  String get autogenRepoExists => 'Repository exists';
+
+  @override
+  String get autogenRepoNotFound => 'Repository not found';
+
+  @override
+  String get autogenRepoCheckNeedsInput =>
+      'Enter the owner and repository first';
+
+  @override
+  String get autogenRepoCheckFailed => 'Could not check the repository';
+
+  @override
+  String get autogenGitlabHost => 'GitLab host (optional, for self-hosted)';
+
+  @override
+  String get autogenDisplayNameOptional => 'Display name (optional)';
+
+  @override
+  String get autogenPreview => 'Preview';
+
+  @override
+  String get autogenInputIncomplete =>
+      'Enter the owner, repository and Android package name.';
+
+  @override
+  String autogenPreviewSummary(int candidates, int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(
+      candidates,
+      locale: localeName,
+      other: '$candidates apps to add',
+      one: '1 app to add',
+      zero: 'No new apps to add',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: ' · $skipped not added',
+      zero: '',
+    );
+    return '$_temp0$_temp1';
+  }
+
+  @override
+  String get backgroundLoading => 'Loading background check settings…';
+
+  @override
+  String get backgroundAndroidOnly =>
+      'Periodic background checks and notifications are available on Android.';
+
+  @override
+  String get backgroundInterval => 'Check interval';
+
+  @override
+  String backgroundEveryHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'Every $hours hours',
+      one: 'Every hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backgroundWifiOnly => 'Wi-Fi only';
+
+  @override
+  String get backgroundWifiOnlyBody =>
+      'Only run background checks on unmetered networks.';
+
+  @override
+  String get backgroundChargingOnly => 'Only while charging';
+
+  @override
+  String get backgroundNotify => 'Notify about updates';
+
+  @override
+  String get backgroundNotifyBody =>
+      'Show a notification when a background check finds updates.';
+
+  @override
+  String get backgroundNotifications => 'Notifications';
+
+  @override
+  String get backgroundNotificationsAllowed => 'Allowed';
+
+  @override
+  String get backgroundNotificationsBlocked => 'Blocked';
+
+  @override
+  String get backgroundNotificationsAllowedBody =>
+      'UpgradeAll can show update and download notifications.';
+
+  @override
+  String get backgroundNotificationsBlockedBody =>
+      'Notifications are blocked. Background checks still run, but no notification is shown.';
+
+  @override
+  String get backgroundAllow => 'Allow';
+
+  @override
+  String get backgroundWaiting => 'Waiting…';
+
+  @override
+  String get backgroundRunNow => 'Check now';
+
+  @override
+  String get backgroundRunNowBody =>
+      'Run a single update check in the background.';
+
+  @override
+  String get backgroundRunScheduled =>
+      'Background check scheduled. Results appear as a notification.';
+
+  @override
+  String get backgroundRunUnavailable =>
+      'Background checks are not available on this platform.';
+
+  @override
+  String backgroundLastCheck(int updates, int checked) {
+    String _temp0 = intl.Intl.pluralLogic(
+      updates,
+      locale: localeName,
+      other: 'Last check: $updates updates',
+      one: 'Last check: 1 update',
+      zero: 'Last check: no updates',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      checked,
+      locale: localeName,
+      other: '$checked apps',
+      one: '1 app',
+    );
+    return '$_temp0 in $_temp1';
+  }
+
+  @override
+  String backgroundLastCheckFailed(String error) {
+    return 'Last check failed: $error';
+  }
+
+  @override
+  String get installMethodTitle => 'How to install apps';
+
+  @override
+  String get installMethodSystem => 'System installer';
+
+  @override
+  String get installMethodShizuku => 'Shizuku';
+
+  @override
+  String get installMethodRoot => 'Root';
+
+  @override
+  String get installMethodSystemBody =>
+      'Android asks you to confirm each install.';
+
+  @override
+  String get installMethodShizukuBody =>
+      'Installs without tapping confirm, using the Shizuku app. No root needed.';
+
+  @override
+  String get installMethodRootBody => 'Installs silently using root access.';
+
+  @override
+  String get installShizukuNotReady =>
+      'Shizuku is selected, but it is not ready yet.';
+
+  @override
+  String installShizukuNotReadyDetail(String detail) {
+    return 'Shizuku is selected, but it is not ready yet: $detail';
+  }
+
+  @override
+  String get installRootNotReady =>
+      'Root is selected, but root access is not available. Installs will fail until root access is granted.';
+
+  @override
+  String get installShizukuTitle => 'Shizuku';
+
+  @override
+  String get installRootTitle => 'Root access';
+
+  @override
+  String get installShizukuUnavailable =>
+      'Shizuku status is not available on this platform.';
+
+  @override
+  String get installGrant => 'Grant';
+
+  @override
+  String get statusReady => 'Ready';
+
+  @override
+  String get statusPermissionRequired => 'Permission needed';
+
+  @override
+  String get statusPermissionDenied => 'Permission denied';
+
+  @override
+  String get statusNotRunning => 'Not running';
+
+  @override
+  String get statusAvailableLabel => 'Available';
+
+  @override
+  String get statusUnavailableLabel => 'Unavailable';
+
+  @override
+  String get shizukuReady => 'Shizuku is ready.';
+
+  @override
+  String get shizukuReadyRoot => 'Shizuku is ready (running with root).';
+
+  @override
+  String get shizukuPermissionDenied =>
+      'Shizuku permission was denied. Allow UpgradeAll in the Shizuku app.';
+
+  @override
+  String get shizukuPermissionRequired =>
+      'Shizuku is running. Grant UpgradeAll permission to install with Shizuku.';
+
+  @override
+  String get shizukuNotRunning =>
+      'Shizuku is installed but not running. Start Shizuku and try again.';
+
+  @override
+  String get shizukuNotInstalled => 'Shizuku is not installed.';
+
+  @override
+  String get installAutoDelete => 'Delete downloaded file after install';
+
+  @override
+  String get installAutoDeleteBody =>
+      'Only downloaded install files saved by UpgradeAll in its own download cache are removed, and only after a successful install.';
+
+  @override
+  String get deviceEdit => 'Edit device';
+
+  @override
+  String get deviceEditAction => 'Edit';
+
+  @override
+  String get deviceViewPackages => 'View apps';
+
+  @override
+  String get deviceAddressHelp =>
+      'Enter host:port, tcp://host:port or http(s)://host:port';
+
+  @override
+  String get deviceTokenLabel => 'Access password (optional)';
+
+  @override
+  String get deviceTokenHelp =>
+      'Only needed if the other device requires a password. Stored securely on this device.';
+
+  @override
+  String get deviceTestConnection => 'Test connection';
+
+  @override
+  String get deviceInvalidAddress =>
+      'Enter a valid device address, for example tcp://192.168.1.20:7420.';
+
+  @override
+  String get deviceNameRequired => 'Enter a device name.';
+
+  @override
+  String deviceConnectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracked apps',
+      one: '1 tracked app',
+      zero: 'no tracked apps',
+    );
+    return 'Connected: $_temp0.';
+  }
+
+  @override
+  String get discoverBrowse => 'Browse apps from sources';
 
   @override
   String get discoverBrowseBody =>
-      'Discover packages from configured Lua repositories and track them.';
+      'Find apps in the sources you have added and track them.';
 
   @override
   String get setupPermissionsGranted => 'Permissions granted';
@@ -1693,5 +2159,3053 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String deviceConnectedCountShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracked apps',
+      one: '1 tracked app',
+      zero: 'no tracked apps',
+    );
+    return 'Connected · $_temp0';
+  }
+
+  @override
+  String deviceUnreachable(String reason) {
+    return 'Could not connect: $reason';
+  }
+
+  @override
+  String deviceUnreachableShort(String reason) {
+    return 'Could not connect · $reason';
+  }
+
+  @override
+  String get deviceUnknownError => 'unknown error';
+
+  @override
+  String get deviceInvalidEndpointStatus => 'Invalid device address.';
+
+  @override
+  String get deviceNotTested => 'Not tested yet.';
+
+  @override
+  String get deviceNoPackages => 'No tracked apps on this device.';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get backupLocalSection => 'Backup to a file';
+
+  @override
+  String get backupLocalBody =>
+      'Saves your settings, sources, custom scripts and tracked apps. Passwords, sign-in keys and other secrets are kept in secure storage on this device and are left out of backups for your safety.';
+
+  @override
+  String get backupExport => 'Export backup';
+
+  @override
+  String get backupRestoreFile => 'Restore from file';
+
+  @override
+  String get backupNeedsService =>
+      'Backup is not available because the UpgradeAll service is not connected.';
+
+  @override
+  String get restoreNeedsService =>
+      'Restore is not available because the UpgradeAll service is not connected.';
+
+  @override
+  String get backupNothingToSave => 'There is nothing to back up yet.';
+
+  @override
+  String backupReadFailed(String error) {
+    return 'Could not read your settings: $error';
+  }
+
+  @override
+  String get backupExportCancelled => 'Export cancelled.';
+
+  @override
+  String get backupExportFailed => 'Export failed.';
+
+  @override
+  String backupTextTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '1 file',
+    );
+    return 'Backup ($_temp0)';
+  }
+
+  @override
+  String get backupTextNote =>
+      'Choosing a file is only available on Android. Copy this backup text and save it somewhere safe.';
+
+  @override
+  String get backupPasteTitle => 'Paste backup';
+
+  @override
+  String get backupPasteHint =>
+      'Paste the contents of an UpgradeAll backup file';
+
+  @override
+  String get continueAction => 'Continue';
+
+  @override
+  String get restoreCancelled => 'Restore cancelled.';
+
+  @override
+  String get restoreOpenFailed => 'Could not open the backup file.';
+
+  @override
+  String get restoreConfirmTitle => 'Restore backup?';
+
+  @override
+  String restoreConfirmBody(String source, int count, String created) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '1 file',
+    );
+    return '$source contains $_temp0$created.\n\nRestoring replaces the matching settings on this device. Settings that are not in the backup are kept.';
+  }
+
+  @override
+  String restoreCreatedAt(String date) {
+    return ' (created $date)';
+  }
+
+  @override
+  String get restoreAction => 'Restore';
+
+  @override
+  String get restoreSourceFile => 'The backup';
+
+  @override
+  String restoreSourceWebdav(String name) {
+    return 'The WebDAV backup $name';
+  }
+
+  @override
+  String restoreDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '1 file',
+    );
+    return 'Restored $_temp0.';
+  }
+
+  @override
+  String restorePartial(int restored, int failed, String details) {
+    String _temp0 = intl.Intl.pluralLogic(
+      restored,
+      locale: localeName,
+      other: '$restored files',
+      one: '1 file',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      failed,
+      locale: localeName,
+      other: '$failed failed',
+      one: '1 failed',
+    );
+    return 'Restored $_temp0, $_temp1: $details';
+  }
+
+  @override
+  String get backupInvalidEmpty => 'The file is empty.';
+
+  @override
+  String get backupInvalidTooLarge => 'The backup file is too large.';
+
+  @override
+  String get backupInvalidJson =>
+      'This is not a valid UpgradeAll backup (the file is damaged or not a backup).';
+
+  @override
+  String get backupInvalidFormat => 'This is not a valid UpgradeAll backup.';
+
+  @override
+  String get backupInvalidNotBackup => 'This file is not an UpgradeAll backup.';
+
+  @override
+  String backupInvalidVersion(String version) {
+    return 'This backup was made by a newer version of UpgradeAll (version $version). Update UpgradeAll and try again.';
+  }
+
+  @override
+  String get backupInvalidNoFiles => 'The backup has no file list.';
+
+  @override
+  String get backupInvalidBadEntry => 'The backup contains damaged content.';
+
+  @override
+  String get backupInvalidEntryFields =>
+      'The backup contains a part without a path or content.';
+
+  @override
+  String backupInvalidPath(String path) {
+    return 'The backup contains a file that does not belong to UpgradeAll settings: $path';
+  }
+
+  @override
+  String backupInvalidDuplicate(String path) {
+    return 'The backup lists $path twice.';
+  }
+
+  @override
+  String get backupInvalidEmptyFiles => 'The backup contains no files.';
+
+  @override
+  String get webdavSection => 'WebDAV (online storage)';
+
+  @override
+  String get webdavUnavailable =>
+      'WebDAV backup is only available in the Android app.';
+
+  @override
+  String get webdavUrl => 'Server address';
+
+  @override
+  String get webdavPath => 'Folder on the server (optional)';
+
+  @override
+  String get webdavFilename => 'Backup file name';
+
+  @override
+  String get webdavUsername => 'Username (optional)';
+
+  @override
+  String get webdavPassword => 'Password (optional)';
+
+  @override
+  String get webdavPasswordStored =>
+      'A password is saved securely on this device. Leave empty to keep it.';
+
+  @override
+  String get webdavPasswordNotStored => 'Saved securely on this device.';
+
+  @override
+  String get webdavRemovePassword => 'Remove saved password';
+
+  @override
+  String get webdavUpload => 'Back up to WebDAV';
+
+  @override
+  String get webdavRestore => 'Restore from WebDAV';
+
+  @override
+  String get webdavList => 'Show backups';
+
+  @override
+  String get webdavSaved => 'WebDAV settings saved.';
+
+  @override
+  String get webdavPasswordRemoved => 'Saved WebDAV password removed.';
+
+  @override
+  String get webdavConnected => 'Connected to the WebDAV server.';
+
+  @override
+  String get webdavConnectFailed => 'Could not connect to the WebDAV server.';
+
+  @override
+  String webdavUploaded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '1 file',
+    );
+    return 'Backup uploaded ($_temp0).';
+  }
+
+  @override
+  String get webdavUploadFailed => 'WebDAV upload failed.';
+
+  @override
+  String get webdavDownloadFailed =>
+      'Could not download the backup from WebDAV.';
+
+  @override
+  String get webdavListFailed => 'Could not list WebDAV backups.';
+
+  @override
+  String get webdavNoBackups => 'No backups found in the WebDAV folder.';
+
+  @override
+  String webdavFoundBackups(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count backups found. Tap one to restore it.',
+      one: '1 backup found. Tap it to restore it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get configFileMakeConf => 'General update settings';
+
+  @override
+  String get configFileMakeConfBody =>
+      'Update channels, extra options, mirrors and proxies';
+
+  @override
+  String get configFileMakeGlobals => 'Default settings';
+
+  @override
+  String get configFileMakeGlobalsBody =>
+      'Built-in defaults used when you have not changed a setting';
+
+  @override
+  String get configFileMakeDefaults => 'Default settings';
+
+  @override
+  String get configFileMakeDefaultsBody =>
+      'Defaults supplied by the selected default settings';
+
+  @override
+  String get configFileEnv => 'Environment settings';
+
+  @override
+  String get configFileEnvBody =>
+      'Extra settings passed to downloads and scripts';
+
+  @override
+  String get configFileBashrc => 'Install scripts';
+
+  @override
+  String get configFileBashrcBody =>
+      'Scripts that run while an app is being prepared or installed';
+
+  @override
+  String get configFileEnvHook => 'Per-app environment scripts';
+
+  @override
+  String get configFileEnvHookBody =>
+      'Scripts that change settings for specific apps';
+
+  @override
+  String get configFilePostsync => 'After-sync scripts';
+
+  @override
+  String get configFilePostsyncBody =>
+      'Scripts that run after sources are synced';
+
+  @override
+  String get configFileRepoPostsync => 'Source-specific after-sync scripts';
+
+  @override
+  String get configFileRepoPostsyncBody =>
+      'Scripts that a source runs after it is synced';
+
+  @override
+  String get configFilePatch => 'Patches';
+
+  @override
+  String get configFilePatchBody =>
+      'Custom changes applied to apps before installing';
+
+  @override
+  String get configFilePackageMask => 'Ignored apps';
+
+  @override
+  String get configFilePackageMaskBody =>
+      'Apps and versions that are skipped when checking for updates';
+
+  @override
+  String get configFilePackageUnmask => 'No-longer-ignored apps';
+
+  @override
+  String get configFilePackageUnmaskBody =>
+      'Apps that should get updates again even if a general rule ignores them';
+
+  @override
+  String get configFileAcceptKeywords => 'Per-app update channels';
+
+  @override
+  String get configFileAcceptKeywordsBody =>
+      'Which release channels each app accepts, such as beta versions';
+
+  @override
+  String get configFilePackageUse => 'Per-app options';
+
+  @override
+  String get configFilePackageUseBody =>
+      'Options that apply to specific apps only';
+
+  @override
+  String get configFilePackageEnv => 'Per-app settings';
+
+  @override
+  String get configFilePackageEnvBody =>
+      'Settings files used for specific apps only';
+
+  @override
+  String get configFilePackageLicense => 'Per-app licenses';
+
+  @override
+  String get configFilePackageLicenseBody =>
+      'Which licenses are accepted for specific apps';
+
+  @override
+  String get configFileMirrors => 'Download mirrors';
+
+  @override
+  String get configFileMirrorsBody => 'Alternative download servers';
+
+  @override
+  String get configFileWorldBody => 'The apps UpgradeAll keeps up to date';
+
+  @override
+  String get configFileWorldSetsBody => 'Groups of tracked apps';
+
+  @override
+  String configFileSet(String name) {
+    return 'App group: $name';
+  }
+
+  @override
+  String get configFileSetBody => 'Apps in this group';
+
+  @override
+  String get configFileReposConf => 'App sources';
+
+  @override
+  String get configFileReposConfBody => 'Where app lists are downloaded from';
+
+  @override
+  String get configFilePermissions => 'Source permissions';
+
+  @override
+  String get configFilePermissionsBody =>
+      'Which permissions you have allowed for sources and scripts';
+
+  @override
+  String get configFileOther => 'Other settings file';
+
+  @override
+  String get configKeywordStable => 'Stable releases';
+
+  @override
+  String get configKeywordBeta => 'Beta releases';
+
+  @override
+  String get configKeywordPrerelease => 'Preview releases';
+
+  @override
+  String get configKeywordAll => 'All channels';
+
+  @override
+  String get configFeatureUserpriv => 'Run builds with limited permissions';
+
+  @override
+  String get configFeatureTest => 'Run app tests when building';
+
+  @override
+  String get configFeatureUnknownWarn => 'Warn about unknown options';
+
+  @override
+  String get hookPhasePkgPretend => 'Before checking an install';
+
+  @override
+  String get hookPhasePkgSetup => 'Before preparing an install';
+
+  @override
+  String get hookPhasePkgNofetch => 'When a download is missing';
+
+  @override
+  String get hookPhaseSrcUnpack => 'While unpacking';
+
+  @override
+  String get hookPhaseSrcPrepare => 'While preparing files';
+
+  @override
+  String get hookPhaseSrcInstall => 'While installing files';
+
+  @override
+  String get hookPhasePkgPreinst => 'Just before installing';
+
+  @override
+  String get hookPhasePkgPostinst => 'Just after installing';
+
+  @override
+  String get hookPhasePostsync => 'After syncing sources';
+
+  @override
+  String get hookPhaseRepoPostsync => 'After syncing a source';
+
+  @override
+  String hookErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count errors',
+      one: '1 error',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diagSeverityError => 'Error';
+
+  @override
+  String get diagSeverityWarning => 'Warning';
+
+  @override
+  String get diagSeverityInfo => 'Info';
+
+  @override
+  String diagPosition(int line, int column) {
+    return 'Line $line, column $column';
+  }
+
+  @override
+  String get configMessageUnknown =>
+      'UpgradeAll reported a problem with this file.';
+
+  @override
+  String get cfgMsgConfigAcceptKeywordsDescription =>
+      'Which release channels to accept, such as stable, beta or preview versions.';
+
+  @override
+  String get cfgMsgConfigAcceptLicenseDescription =>
+      'Which licenses are accepted.';
+
+  @override
+  String get cfgMsgConfigDistdirDescription =>
+      'Folder where downloaded files are stored.';
+
+  @override
+  String get cfgMsgConfigEmergeDefaultOptsDescription =>
+      'Default options used when installing.';
+
+  @override
+  String get cfgMsgConfigFeaturesDescription =>
+      'Extra options that change how installs and builds run.';
+
+  @override
+  String get cfgMsgConfigFeaturesTestDescription =>
+      'Run the app tests while building.';
+
+  @override
+  String get cfgMsgConfigFeaturesUnknownFeaturesWarnDescription =>
+      'Warn when an option is not recognized.';
+
+  @override
+  String get cfgMsgConfigFeaturesUserprivDescription =>
+      'Run builds with limited permissions for safety.';
+
+  @override
+  String get cfgMsgConfigGentooMirrorsDescription =>
+      'Alternative servers used for downloads.';
+
+  @override
+  String get cfgMsgConfigMakeoptsDescription =>
+      'How many jobs can run at the same time.';
+
+  @override
+  String get cfgMsgConfigNotesDescription =>
+      'A personal note attached to a tracked app.';
+
+  @override
+  String get cfgMsgConfigPortageLogdirDescription =>
+      'Folder where build logs are stored.';
+
+  @override
+  String get cfgMsgConfigPortageTmpdirDescription =>
+      'Folder used for temporary files while building.';
+
+  @override
+  String get cfgMsgConfigReposConfPriorityDescription =>
+      'When sources overlap, the one with the higher priority wins.';
+
+  @override
+  String get cfgMsgConfigReposConfSyncHooksOnlyOnChangeDescription =>
+      'Run after-sync scripts only when the source actually changed.';
+
+  @override
+  String get cfgMsgConfigTagsDescription =>
+      'Labels you attach to tracked apps.';
+
+  @override
+  String get cfgMsgConfigUseDescription =>
+      'Optional features to turn on or off.';
+
+  @override
+  String get cfgMsgConfigUseOrderDescription =>
+      'The order in which feature settings are applied.';
+
+  @override
+  String get cfgMsgHookApiEapplyUserDescription =>
+      'Applies your patches to an app.';
+
+  @override
+  String get cfgMsgHookApiGetterBuiltinDescription =>
+      'Built-in helper functions for scripts.';
+
+  @override
+  String get cfgMsgHookCtxAbortDescription => 'Stops the current operation.';
+
+  @override
+  String get cfgMsgHookCtxHostHttpGetDescription =>
+      'Downloads content from a web address.';
+
+  @override
+  String get cfgMsgHookCtxLogDescription =>
+      'Writes a message to the activity log.';
+
+  @override
+  String get cfgMsgHookCtxWorkDirDescription =>
+      'The folder the script is working in.';
+
+  @override
+  String get cfgMsgHookDisabledMarkerDescription =>
+      'Marks a script step as turned off.';
+
+  @override
+  String get cfgMsgWorldPinVersionDescription =>
+      'A version you entered manually to compare updates against.';
+
+  @override
+  String get cfgMsgConfigDownloadAutoRetryMaxAttemptsDescription =>
+      'How many times a failed download is retried.';
+
+  @override
+  String get cfgMsgConfigDownloadResumeDescription =>
+      'Continue interrupted downloads instead of starting over.';
+
+  @override
+  String get cfgMsgConfigDownloadRetryBackoffMsDescription =>
+      'How long to wait before retrying a failed download.';
+
+  @override
+  String get cfgMsgConfigFetchcommandDescription =>
+      'Custom command used to download files.';
+
+  @override
+  String get cfgMsgConfigResumecommandDescription =>
+      'Custom command used to continue interrupted downloads.';
+
+  @override
+  String get cfgMsgConfigHttpProxyDescription =>
+      'Proxy server used for HTTP downloads.';
+
+  @override
+  String get cfgMsgConfigHttpsProxyDescription =>
+      'Proxy server used for HTTPS downloads.';
+
+  @override
+  String get cfgMsgConfigMirrorsDescription => 'Alternative download servers.';
+
+  @override
+  String get cfgMsgConfigPackageAcceptKeywordsDescription =>
+      'Release channels accepted for specific apps.';
+
+  @override
+  String get cfgMsgConfigPackageEnvDescription =>
+      'Settings used for specific apps.';
+
+  @override
+  String get cfgMsgConfigPackageLicenseDescription =>
+      'Licenses accepted for specific apps.';
+
+  @override
+  String get cfgMsgConfigPackageMaskDescription =>
+      'Apps and versions that are ignored when checking for updates.';
+
+  @override
+  String get cfgMsgConfigPackageUnmaskDescription =>
+      'Apps that receive updates again.';
+
+  @override
+  String get cfgMsgConfigPackageUseDescription => 'Options for specific apps.';
+
+  @override
+  String get cfgMsgConfigPermissionsDescription =>
+      'Permissions allowed for sources and scripts.';
+
+  @override
+  String get cfgMsgConfigReposConfDescription =>
+      'The app sources UpgradeAll downloads from.';
+
+  @override
+  String get cfgMsgConfigReposConfAdvancedAttributesNote =>
+      'This source uses extra settings that can only be edited as text.';
+
+  @override
+  String get cfgMsgConfigReposConfBooleanDescription => 'A yes/no setting.';
+
+  @override
+  String get cfgMsgConfigSetsDescription => 'Named groups of tracked apps.';
+
+  @override
+  String get cfgMsgConfigWorldDescription =>
+      'The apps UpgradeAll keeps up to date.';
+
+  @override
+  String get cfgMsgConfigWorldSetsDescription => 'Groups of tracked apps.';
+
+  @override
+  String get cfgMsgConfigAdvanced => 'This file was customized by hand.';
+
+  @override
+  String get cfgMsgConfigAdvancedMember =>
+      'A file in this folder was customized by hand.';
+
+  @override
+  String get cfgMsgConfigAlwaysAdvancedHook =>
+      'Scripts are always edited as text.';
+
+  @override
+  String get cfgMsgConfigAlwaysAdvancedPatch =>
+      'Patches are always edited as text.';
+
+  @override
+  String get cfgMsgConfigConflict =>
+      'This file was changed somewhere else. Reload it before saving.';
+
+  @override
+  String get cfgMsgConfigFeatureUnknown => 'This option is not recognized.';
+
+  @override
+  String get cfgMsgConfigFeatureUserprivForced =>
+      'Running builds with limited permissions is always on.';
+
+  @override
+  String get cfgMsgConfigFeaturesUserprivLocked =>
+      'Running builds with limited permissions is always on.';
+
+  @override
+  String get cfgMsgConfigFormatVerificationFailed =>
+      'The file could not be tidied safely, so it was not changed.';
+
+  @override
+  String get cfgMsgConfigInvalid => 'This setting is not valid.';
+
+  @override
+  String get cfgMsgConfigInvalidMakeopts =>
+      'Enter a number of parallel jobs, such as 4.';
+
+  @override
+  String get cfgMsgConfigInvalidParams => 'The request was not valid.';
+
+  @override
+  String get cfgMsgConfigInvalidPath => 'This file location is not valid.';
+
+  @override
+  String get cfgMsgConfigInvalidValueType => 'This value has the wrong type.';
+
+  @override
+  String get cfgMsgConfigIoError => 'The file could not be read or written.';
+
+  @override
+  String get cfgMsgConfigLuaDisabled => 'Script settings are turned off.';
+
+  @override
+  String get cfgMsgConfigMakeoptsNoTruncate =>
+      'A value above the slider maximum is kept as it is.';
+
+  @override
+  String get cfgMsgConfigMissingPackageEnv =>
+      'A settings file used by an app is missing.';
+
+  @override
+  String get cfgMsgConfigPackageEnvUnreadable =>
+      'A settings file used by an app could not be read.';
+
+  @override
+  String get cfgMsgConfigParseError =>
+      'The file contains text that could not be understood.';
+
+  @override
+  String get cfgMsgConfigReadonlyFile => 'This file cannot be changed.';
+
+  @override
+  String get cfgMsgConfigReadonlyVariable => 'This setting cannot be changed.';
+
+  @override
+  String get cfgMsgConfigSymlinkRejected =>
+      'Links to other files are not allowed here.';
+
+  @override
+  String get cfgMsgConfigSyntaxError =>
+      'There is a writing mistake in this file.';
+
+  @override
+  String get cfgMsgConfigTextStateInvalid =>
+      'This list contains something that could not be read.';
+
+  @override
+  String get cfgMsgConfigUnexpectedAssignment =>
+      'There is an unexpected setting here.';
+
+  @override
+  String get cfgMsgConfigUnexpectedExpression =>
+      'There is unexpected content here.';
+
+  @override
+  String get cfgMsgConfigUnexpectedFileKind =>
+      'This file is not the expected type.';
+
+  @override
+  String get cfgMsgConfigUnexpectedSemicolon =>
+      'There is an unexpected semicolon here.';
+
+  @override
+  String get cfgMsgConfigUnexpectedStatement =>
+      'There is an unexpected instruction here.';
+
+  @override
+  String get cfgMsgConfigUnexpectedTarget =>
+      'This item points to something unexpected.';
+
+  @override
+  String get cfgMsgConfigUnknownReposConfAttribute =>
+      'This source setting is not recognized.';
+
+  @override
+  String get cfgMsgConfigUnknownVariable => 'This setting is not recognized.';
+
+  @override
+  String get cfgMsgConfigUnsupportedPath => 'This file is not supported.';
+
+  @override
+  String get diagPermissionNetwork =>
+      'This app needs internet access to check for updates. Allow network access for its source.';
+
+  @override
+  String get diagPermissionGeneric =>
+      'This app needs a permission that has not been granted yet.';
+
+  @override
+  String get diagSourceNotFound => 'The update source could not find this app.';
+
+  @override
+  String get diagSourceHttpError =>
+      'The update source could not be reached or returned an error.';
+
+  @override
+  String get diagGeneric =>
+      'UpgradeAll noticed a problem while checking this app.';
+
+  @override
+  String get channelStable => 'Stable';
+
+  @override
+  String get channelBeta => 'Beta';
+
+  @override
+  String get channelPrerelease => 'Preview';
+
+  @override
+  String get severityCritical => 'Critical';
+
+  @override
+  String get severityHigh => 'High';
+
+  @override
+  String get severityMedium => 'Medium';
+
+  @override
+  String get severityLow => 'Low';
+
+  @override
+  String get logLevelTrace => 'TRACE';
+
+  @override
+  String get logLevelDebug => 'DEBUG';
+
+  @override
+  String get logLevelInfo => 'INFO';
+
+  @override
+  String get logLevelWarn => 'WARN';
+
+  @override
+  String get logLevelError => 'ERROR';
+
+  @override
+  String get autogenTitle => 'Add apps automatically';
+
+  @override
+  String get autogenPreviewInstalled => 'Find apps on this device';
+
+  @override
+  String get autogenRefreshFdroid => 'Refresh F-Droid catalog';
+
+  @override
+  String get autogenPreviewFdroid => 'Match with F-Droid';
+
+  @override
+  String get autogenBridgeUnavailable =>
+      'Adding apps automatically is not available on this connection.';
+
+  @override
+  String get autogenWorking => 'Working…';
+
+  @override
+  String autogenFdroidStatus(String source, int apps, int releases) {
+    return 'F-Droid app list ($source): $apps apps, $releases versions';
+  }
+
+  @override
+  String autogenCacheKey(String key) {
+    return 'Saved catalog: $key';
+  }
+
+  @override
+  String autogenScanStats(int seen, int returned, int system, int self) {
+    return 'Checked $seen apps, kept $returned, skipped $system system apps and UpgradeAll itself ($self)';
+  }
+
+  @override
+  String get autogenCandidates => 'Can be added';
+
+  @override
+  String get autogenSkipped => 'Skipped';
+
+  @override
+  String get autogenDiagnostics => 'Problems';
+
+  @override
+  String get autogenGithubSection => 'Generate from a GitHub repository';
+
+  @override
+  String get autogenGithubOwner => 'GitHub owner';
+
+  @override
+  String get autogenGithubRepo => 'GitHub repository';
+
+  @override
+  String get autogenAndroidPackage => 'Android package name';
+
+  @override
+  String get autogenDisplayName => 'Display name (optional)';
+
+  @override
+  String get autogenPreviewGithub => 'Preview GitHub app';
+
+  @override
+  String get autogenGithubIncomplete =>
+      'Fill in the owner, repository and Android package name.';
+
+  @override
+  String get autogenFailed => 'Could not add apps.';
+
+  @override
+  String get autogenConfirmTitle => 'Add these apps?';
+
+  @override
+  String autogenTargetRepo(String repo) {
+    return 'Saved to: $repo';
+  }
+
+  @override
+  String get apply => 'Add';
+
+  @override
+  String get setupInstalledTitle => 'Set up installed apps';
+
+  @override
+  String setupPreviewUnavailable(String error) {
+    return 'Could not load the list of installed apps: $error';
+  }
+
+  @override
+  String setupApplyFailed(String error) {
+    return 'Could not save your selection: $error';
+  }
+
+  @override
+  String get setupInstalledFallback => 'Installed on this device';
+
+  @override
+  String get setupTrackSelected => 'Track selected apps';
+
+  @override
+  String get setupApplying => 'Saving…';
+
+  @override
+  String get migrationTitle => 'Import from old version';
+
+  @override
+  String get migrationFailed => 'Import from the old version failed';
+
+  @override
+  String get migrationPreparing => 'Preparing the old app database';
+
+  @override
+  String get migrationNoDatabase => 'No old version data found';
+
+  @override
+  String get migrationAlreadyDone => 'The old version was already imported';
+
+  @override
+  String migrationImported(int count) {
+    return 'Legacy migration imported $count records';
+  }
+
+  @override
+  String migrationTrackedAfter(int count) {
+    return '$count tracked apps after import';
+  }
+
+  @override
+  String migrationMissingDefinition(String id) {
+    return 'No app information found for $id';
+  }
+
+  @override
+  String get migrationStart => 'Start import';
+
+  @override
+  String get migrationRunning => 'Importing…';
+
+  @override
+  String get migrationBridgeUnavailable =>
+      'Importing from the old version is not available on this connection.';
+
+  @override
+  String get migrationReady =>
+      'Bring over the apps you tracked in UpgradeAll 0.x.';
+
+  @override
+  String get migrationReports => 'Import results';
+
+  @override
+  String migrationReportImported(String message, int count) {
+    return '$message • imported $count';
+  }
+
+  @override
+  String migrationWarning(String message) {
+    return 'Note: $message';
+  }
+
+  @override
+  String get taskInstallAndroidOnly =>
+      'Installing is only available in the Android app.';
+
+  @override
+  String get taskInstalling => 'Installing…';
+
+  @override
+  String get taskChooseSaveLocation => 'Choose where to save…';
+
+  @override
+  String get taskOpening => 'Opening…';
+
+  @override
+  String get taskMoreInstallOptions => 'More install options';
+
+  @override
+  String get taskSaveTo => 'Save to…';
+
+  @override
+  String get taskOpenWith => 'Open with another app';
+
+  @override
+  String get taskWorking => 'Working…';
+
+  @override
+  String get taskInstall => 'Install';
+
+  @override
+  String get taskSaved => 'Saved to the chosen location.';
+
+  @override
+  String get taskModuleInstalled =>
+      'Module installed. Restart your device to activate it.';
+
+  @override
+  String get taskInstalled => 'Installed successfully.';
+
+  @override
+  String get taskOpened => 'Opened with another app.';
+
+  @override
+  String get taskSaveCancelled => 'Save cancelled.';
+
+  @override
+  String get taskInstallCancelled => 'Install cancelled.';
+
+  @override
+  String get taskSaveFailed => 'Save failed';
+
+  @override
+  String get taskOpenFailed => 'Open failed';
+
+  @override
+  String get taskInstallFailed => 'Install failed';
+
+  @override
+  String taskFailureDetail(String prefix, String detail) {
+    return '$prefix: $detail';
+  }
+
+  @override
+  String get show => 'Show';
+
+  @override
+  String get hide => 'Hide';
+
+  @override
+  String get serverUnreachable =>
+      'Cannot reach the server. Check the connection and try again.';
+
+  @override
+  String get errorDetailHidden => 'Please try again.';
+
+  @override
+  String get autogenSkipDuplicate => 'This app was listed more than once.';
+
+  @override
+  String get discoverInvalidReason =>
+      'This app\'s information could not be read.';
+
+  @override
+  String get setupCapCheckUpdates => 'Check for updates';
+
+  @override
+  String get setupCapDownload => 'Download';
+
+  @override
+  String get setupCapDownloadFree => 'Download free apps';
+
+  @override
+  String get setupCapDownloadPaid => 'Download paid apps';
+
+  @override
+  String get setupCapVersionHistory => 'See past versions';
+
+  @override
+  String get setupCapHigherRateLimit => 'Fewer request limits';
+
+  @override
+  String get setupCapPrivateProjects => 'Access private projects';
+
+  @override
+  String get setupCapInstalledVersion => 'Read the installed version';
+
+  @override
+  String get setupCapInstallModule => 'Install modules';
+
+  @override
+  String get setupModeAnonymous => 'Without signing in';
+
+  @override
+  String get setupModeAccount => 'Signed in with an account';
+
+  @override
+  String get setupModeToken => 'Access key';
+
+  @override
+  String get setupModeCookie => 'Browser sign-in';
+
+  @override
+  String get setupModeWebLogin => 'Web sign-in';
+
+  @override
+  String get setupModeDispenser => 'Shared sign-in service';
+
+  @override
+  String get setupModeRoot => 'Uses root access';
+
+  @override
+  String get setupModeFallback => 'Backup sign-in';
+
+  @override
+  String get setupPrefDispenserUrl => 'Shared sign-in service address';
+
+  @override
+  String get autogenSourceCache => 'saved copy';
+
+  @override
+  String get autogenSourceRefreshed => 'just updated';
+
+  @override
+  String get autogenSourceStale => 'older saved copy';
+
+  @override
+  String get diagNotCheckedYet => 'Not checked yet';
+
+  @override
+  String get summaryNoTrackedApps => 'No apps tracked yet';
+
+  @override
+  String get diagnosticDetails => 'Details';
+
+  @override
+  String get diagnosticCopyDetails => 'Copy details';
+
+  @override
+  String get backupTitle => 'Backup & restore';
+
+  @override
+  String get backupEntryBody =>
+      'Save your settings and tracked apps to a file or a WebDAV server, or restore them';
+
+  @override
+  String get permissionsTitle => 'Permissions';
+
+  @override
+  String permissionsSummaryPending(int count) {
+    return '$count waiting for your approval';
+  }
+
+  @override
+  String permissionsSummaryAllGranted(int count) {
+    return 'All $count allowed';
+  }
+
+  @override
+  String get permissionsSummaryNone => 'Nothing needs approval';
+
+  @override
+  String get permissionsIntro =>
+      'Sources and app scripts ask before they use the network or run. Allow only what you trust.';
+
+  @override
+  String get permissionsScriptsSection => 'App scripts';
+
+  @override
+  String get permissionsSourcesSection => 'Sources';
+
+  @override
+  String get permissionAllowNetworkBody =>
+      'Lets the update scripts inside apps reach the internet. Without it, those apps cannot check for new versions.';
+
+  @override
+  String permissionConnectHost(String host) {
+    return 'Connect to $host';
+  }
+
+  @override
+  String permissionUseSource(String name) {
+    return 'Use the $name source';
+  }
+
+  @override
+  String permissionInstallPackage(String package) {
+    return 'Install $package';
+  }
+
+  @override
+  String get permissionHookPostsync => 'Run scripts after syncing';
+
+  @override
+  String get permissionHookRepoPostsync =>
+      'Run repository scripts after syncing';
+
+  @override
+  String permissionBridge(String name) {
+    return 'Use the $name connection';
+  }
+
+  @override
+  String get permissionGrantAction => 'Allow';
+
+  @override
+  String get permissionsEmpty => 'No permissions have been requested.';
+
+  @override
+  String devicesCount(int count) {
+    return '$count devices';
+  }
+
+  @override
+  String get settingsBackgroundNotifications => 'Background & notifications';
+
+  @override
+  String get settingsInstallation => 'Installation';
+
+  @override
+  String backgroundSummaryEvery(String state, int hours) {
+    return '$state · every $hours h';
+  }
+
+  @override
+  String get backgroundSummaryOn => 'On';
+
+  @override
+  String get backgroundSummaryOff => 'Off';
+
+  @override
+  String get backgroundSummaryAndroidOnly => 'Available on Android';
+
+  @override
+  String get installerSystemName => 'System installer';
+
+  @override
+  String get installerShizukuName => 'Shizuku';
+
+  @override
+  String get installerRootName => 'Root';
+
+  @override
+  String get permissionBannerGranted => 'Internet access allowed';
+
+  @override
+  String get permissionBannerManage => 'Tap to manage permissions';
+
+  @override
+  String get errorGeneric => 'Something went wrong. Please try again.';
+
+  @override
+  String errorRepositoryNotSynced(String repo) {
+    return 'The repository $repo has not been synced yet. Sync it from Discover packages, then try again.';
+  }
+
+  @override
+  String get errorRepositoryNotSyncedUnknown =>
+      'A repository has not been synced yet. Sync it from Discover packages, then try again.';
+
+  @override
+  String get errorRepoSyncGitUnavailable =>
+      'The repository could not be downloaded because Git is not available on this device.';
+
+  @override
+  String get errorNetworkFailed =>
+      'Could not reach the network. Check the connection and try again.';
+
+  @override
+  String get errorGithubRateLimited =>
+      'GitHub API rate limit reached. Add a GitHub token in Sources or try again later.';
+
+  @override
+  String get errorSourceAuthRequired =>
+      'The update source requires authentication. Check its account or token in Sources.';
+
+  @override
+  String get errorInvalidProxy =>
+      'The configured HTTP proxy URL is invalid. Check your proxy settings.';
+
+  @override
+  String get errorTlsFailed =>
+      'Secure connection (TLS/certificate) failed. Check your network, system clock, or TLS settings.';
+
+  @override
+  String discoverSyncFailedBanner(String alias, String error) {
+    return 'Could not sync $alias. $error';
+  }
+
+  @override
+  String get discoverSyncFailedUnknown =>
+      'The sync did not finish, so no apps were downloaded. Try again.';
+
+  @override
+  String get autogenApply => 'Add all listed apps';
+
+  @override
+  String autogenApplied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count apps added',
+      one: '1 app added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get autogenPackagesToWrite => 'Apps to add:';
+
+  @override
+  String get autogenApplyAction => 'Add';
+
+  @override
+  String autogenSkipCovered(String repo) {
+    return 'Already provided by $repo. You can track that app instead.';
+  }
+
+  @override
+  String get autogenSkipCoveredUnknown =>
+      'Already provided by another source. You can track that app instead.';
+
+  @override
+  String get autogenSkipOther => 'Skipped';
+
+  @override
+  String get autogenOpenExisting => 'Open';
+
+  @override
+  String get autogenTrackFailed => 'Could not track this app. Try again.';
+
+  @override
+  String get fdroidRefreshNeedsPermission =>
+      'Refreshing the F-Droid catalog needs permission to use F-Droid and connect to f-droid.org.';
+
+  @override
+  String get autogenCandidatesTitle => 'Apps you can add';
+
+  @override
+  String get webSignInTitle => 'Sign in to UpgradeAll';
+
+  @override
+  String get webSignInBody => 'Enter the access token set on this server.';
+
+  @override
+  String get webSignInTokenLabel => 'Access token';
+
+  @override
+  String get webSignInTokenHint => 'Paste your server token';
+
+  @override
+  String get webSignInTokenRequired => 'Please enter the server access token.';
+
+  @override
+  String get webSignInAction => 'Sign in';
+
+  @override
+  String get webSignOutAction => 'Sign out';
+
+  @override
+  String get statusUnknown => 'Unknown';
+
+  @override
+  String get statusUnknownLine => 'Installed version unknown';
+
+  @override
+  String unknownStatusWithLatestLine(String latest) {
+    return 'Latest $latest · installed version unknown';
+  }
+
+  @override
+  String get sectionStatusUnknown => 'Status unknown';
+
+  @override
+  String statusUnknownSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count packages have unknown status',
+      one: '1 package has unknown status',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get webStaleDataTitle => 'Showing saved data';
+
+  @override
+  String webStaleDataBody(String error) {
+    return 'Could not refresh from the server. Tap to try again. $error';
+  }
+
+  @override
+  String get webRetryAction => 'Retry';
+
+  @override
+  String get webSignInUnauthorized =>
+      'That token was not accepted. Check the access token set on the server.';
+
+  @override
+  String get webSignInForbidden =>
+      'This server does not allow connections from your network address.';
+
+  @override
+  String get backupConfirmTitle => 'Restore backup?';
+
+  @override
+  String backupConfirmBody(String source, int count, String created) {
+    return '$source contains $count files$created.\n\nRestoring overwrites the matching settings files on this device. Files not in the backup are kept.';
+  }
+
+  @override
+  String backupConfirmCreated(String date) {
+    return ' (created $date)';
+  }
+
+  @override
+  String backupConfirmLocalRecipes(int count) {
+    return 'Local or generated package files: $count';
+  }
+
+  @override
+  String get backupConfirmScriptsWarning =>
+      'Warning: this backup includes scripts that can run inside UpgradeAll:';
+
+  @override
+  String backupConfirmPermissions(int count) {
+    return 'Permission grants in this backup ($count):';
+  }
+
+  @override
+  String get backupConfirmRestorePermissions =>
+      'Also restore these permission grants';
+
+  @override
+  String get backupCancel => 'Cancel';
+
+  @override
+  String get backupRestoreAction => 'Restore';
+
+  @override
+  String get backupSourceDefault => 'The backup';
+
+  @override
+  String backupWarningsTitle(int count) {
+    return 'Notes ($count):';
+  }
+
+  @override
+  String backupRestored(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '1 file',
+    );
+    return 'Restored $_temp0.';
+  }
+
+  @override
+  String backupRestoredSkipped(int count, String skipped) {
+    return 'Restored $count files. Skipped: $skipped.';
+  }
+
+  @override
+  String backupSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '1 file',
+    );
+    return 'Backup saved ($_temp0).';
+  }
+
+  @override
+  String backupTooLarge(int limit) {
+    return 'The backup is too large to save or restore (limit $limit MB).';
+  }
+
+  @override
+  String get backupPermissionsNotRestored =>
+      'Permission grants weren\'t restored. Your current permissions on this device were kept.';
+
+  @override
+  String get backupFilePermissions => 'Permission grants';
+
+  @override
+  String get backupFileSources => 'App source settings';
+
+  @override
+  String get backupFileTrackedApps => 'Tracked apps';
+
+  @override
+  String backupWarningItem(String file, String message) {
+    return '$file: $message';
+  }
+
+  @override
+  String get backupKeptCredentials =>
+      'Kept the sign-in credentials already saved on this device.';
+
+  @override
+  String get backupRemovedCredentials =>
+      'Removed sign-in credentials because backups do not include secrets. You may need to enter them again after restoring.';
+
+  @override
+  String get backupPossibleSecret =>
+      'This file may contain a secret access token. Keep the backup private and move the token to secure storage.';
+
+  @override
+  String get backupPortableSources =>
+      'Adjusted the saved location of an app source so this backup can be used on another device.';
+
+  @override
+  String get backupSkippedLink =>
+      'This link to another file or folder was not backed up.';
+
+  @override
+  String get backupSkippedBinary =>
+      'This file was not backed up because it is not a text file.';
+
+  @override
+  String get backupWarningUnknown =>
+      'There was a problem with part of this backup. Check your backup and restored settings.';
+
+  @override
+  String get backupUnknownDate => 'unknown date';
+
+  @override
+  String backupDateTime(String date, String time) {
+    return '$date, $time';
+  }
+
+  @override
+  String get backupListSeparator => ', ';
+
+  @override
+  String get backupSentenceSeparator => ' ';
+
+  @override
+  String get taskInstallUnverifiedTitle => 'Confirm unverified installation';
+
+  @override
+  String get taskInstallUnverifiedBody =>
+      'This APK has no published checksum and was not verified as downloaded over HTTPS. Only continue if you trust the source.';
+
+  @override
+  String get taskInstallUnverifiedConfirm => 'Install anyway';
+
+  @override
+  String get taskInstallErrorUnverifiedConfirmationRequired =>
+      'Confirmation is required because this APK has no checksum and was not verified over HTTPS.';
+
+  @override
+  String get taskInstallErrorPlanMissing =>
+      'This download cannot be installed directly. Use “Open with another app” or “Save to…”.';
+
+  @override
+  String get taskInstallErrorSha256Mismatch =>
+      'The downloaded file failed verification. Please download it again.';
+
+  @override
+  String get taskInstallErrorArtifactMissing =>
+      'The downloaded file is no longer available. Please download it again.';
+
+  @override
+  String get taskInstallErrorArtifactChanged =>
+      'The downloaded file changed after download. Please download it again.';
+
+  @override
+  String get taskInstallErrorTaskNotReady =>
+      'This download is no longer waiting for installation.';
+
+  @override
+  String get taskInstallErrorPermissionRequired =>
+      'Allow UpgradeAll to install unknown apps in system settings, then try again.';
+
+  @override
+  String get taskInstallErrorPackageMismatch =>
+      'This APK does not match the tracked app’s package name and was blocked.';
+
+  @override
+  String get taskInstallErrorInvalidArtifact =>
+      'The downloaded file is not a valid APK package.';
+
+  @override
+  String get taskInstallErrorNoHandler =>
+      'No app on this device can open this file.';
+
+  @override
+  String get taskInstallErrorRootUnavailable =>
+      'Root access is unavailable. Choose another installer in Settings.';
+
+  @override
+  String get taskInstallErrorShizukuUnavailable =>
+      'Shizuku is unavailable or not authorized. Open Shizuku or choose another installer in Settings.';
+
+  @override
+  String get taskOpenWithoutPlanTitle => 'Open with another app?';
+
+  @override
+  String get taskOpenWithoutPlanBody =>
+      'UpgradeAll cannot install this file directly. You can try opening it with another app. Only continue if you trust the source.';
+
+  @override
+  String get taskOpenWithoutPlanConfirm => 'Open with another app';
+
+  @override
+  String get taskOpenCancelled => 'Opening cancelled.';
+
+  @override
+  String get taskInstallPermissionTitle => 'Allow UpgradeAll to install apps';
+
+  @override
+  String get taskInstallPermissionBody =>
+      'Android needs your permission before UpgradeAll can install apps. Open settings and turn on \"Allow from this source\". When you come back, the installation will continue.';
+
+  @override
+  String get taskInstallOpenPermissionSettings => 'Open settings';
+
+  @override
+  String get taskInstallPermissionStillDenied =>
+      'UpgradeAll is still not allowed to install apps. You can open settings again or save the file.';
+
+  @override
+  String get taskInstallPermissionSettingsFailed =>
+      'Could not open Android settings. Allow UpgradeAll to install unknown apps in system settings, then try again.';
+
+  @override
   String get setupReviewPermissions => 'Review permissions';
+
+  @override
+  String get downloadAction => 'Download';
+
+  @override
+  String updateCheckReadyToDownload(String version) {
+    return 'Latest version $version is ready to download';
+  }
+
+  @override
+  String get updateCheckDownloadReady => 'An update is ready to download';
+
+  @override
+  String get updateCheckUpToDate => 'Already up to date';
+
+  @override
+  String get updateCheckNoCandidates => 'No downloadable version found';
+
+  @override
+  String permissionsRequiredCount(int count) {
+    return '$count permissions required';
+  }
+
+  @override
+  String get submittedTask => 'Added to your tasks.';
+
+  @override
+  String get permissionsGranted => 'Permissions allowed';
+
+  @override
+  String updateChecksFailed(int failed, int total, String detail) {
+    return 'Could not check $failed of $total apps. $detail';
+  }
+
+  @override
+  String get installAvailability => 'Other ways to install';
+
+  @override
+  String get httpTimeoutTitle => 'Request timeout';
+
+  @override
+  String get httpTimeoutBody =>
+      'How long to wait for a source to answer. Try 60 seconds on a slow connection.';
+
+  @override
+  String get httpTimeoutUnit => 's';
+
+  @override
+  String get httpTimeoutInvalid => 'At least 1';
+
+  @override
+  String httpTimeoutSeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get sourcesAccess => 'Permissions & devices';
+
+  @override
+  String get webdavSaveFailed => 'Could not save the WebDAV settings.';
+
+  @override
+  String get webSignInUnreachable =>
+      'Could not reach the server. Check that it is running and try again.';
+
+  @override
+  String get autogenPasteUrlBody =>
+      'Fill in the form from a GitHub or GitLab link';
+
+  @override
+  String get addPackageUnknownBody =>
+      'Check the link, or add the app another way below.';
+
+  @override
+  String get settingsNetworkTls => 'Server, network & TLS';
+
+  @override
+  String get settingsNetworkTlsBody =>
+      'Certificate trust order, custom CA certificates, and local RPC server';
+
+  @override
+  String get networkTlsTitle => 'Server, network & TLS';
+
+  @override
+  String get tlsSectionTitle => 'TLS & certificates';
+
+  @override
+  String get tlsPriorityTitle => 'Certificate trust order';
+
+  @override
+  String get tlsPriorityBody =>
+      'Choose whether to trust operating system certificates (including private CAs) or built-in root certificates first.';
+
+  @override
+  String get tlsPrioritySystem => 'System first';
+
+  @override
+  String get tlsPriorityBuiltin => 'Built-in first';
+
+  @override
+  String get tlsExtraCaTitle => 'Custom CA certificates';
+
+  @override
+  String get tlsExtraCaBody =>
+      'Add PEM or DER certificate file paths trusted for HTTPS requests.';
+
+  @override
+  String get tlsExtraCaEmpty => 'No custom CA certificates configured.';
+
+  @override
+  String get tlsExtraCaAdd => 'Add certificate path';
+
+  @override
+  String get tlsExtraCaAddTitle => 'Add custom CA certificate';
+
+  @override
+  String get tlsExtraCaPathLabel => 'Certificate file path';
+
+  @override
+  String get tlsExtraCaPathHint => 'e.g. /etc/ssl/certs/my-ca.pem';
+
+  @override
+  String get tlsExtraCaPathInvalid => 'Enter a valid certificate file path.';
+
+  @override
+  String get tlsSaveAction => 'Save TLS settings';
+
+  @override
+  String get tlsSaved => 'TLS settings saved.';
+
+  @override
+  String get serverSectionTitle => 'Local RPC server';
+
+  @override
+  String get serverUnavailableNote =>
+      'Local RPC server controls are only available when running against a local getter instance.';
+
+  @override
+  String serverStatusRunning(String address) {
+    return 'Running on $address';
+  }
+
+  @override
+  String get serverStatusStopped => 'Stopped';
+
+  @override
+  String get serverStartAction => 'Start';
+
+  @override
+  String get serverStopAction => 'Stop';
+
+  @override
+  String get serverExposeTitle => 'Expose on local network';
+
+  @override
+  String get serverExposeBody =>
+      'Listen on all network interfaces (0.0.0.0) instead of localhost only.';
+
+  @override
+  String get serverAdvancedToggle => 'Advanced address & token';
+
+  @override
+  String get serverBindLabel => 'Bind address (optional)';
+
+  @override
+  String get serverBindHint => '127.0.0.1:7420 or 0.0.0.0:7420';
+
+  @override
+  String get serverBindInvalid =>
+      'Enter a valid host:port address (for example 127.0.0.1:7420 or [::1]:7420).';
+
+  @override
+  String get serverTokenLabel => 'Shared auth token (optional)';
+
+  @override
+  String get serverTokenHint => 'Leave empty to keep current token';
+
+  @override
+  String get serverTokenConfigured => 'A shared auth token is configured.';
+
+  @override
+  String get serverTokenClear => 'Clear token';
+
+  @override
+  String get serverAllowlistTitle => 'Restrict by IP allowlist';
+
+  @override
+  String get serverAllowlistBody =>
+      'Only accept RPC connections from listed IP addresses or CIDR ranges.';
+
+  @override
+  String get serverAllowlistEmpty => 'No allowed IPs added yet.';
+
+  @override
+  String get serverAllowlistAdd => 'Add IP or subnet';
+
+  @override
+  String get serverAllowlistAddTitle => 'Add allowed IP or CIDR';
+
+  @override
+  String get serverAllowlistInputLabel => 'IP address or CIDR';
+
+  @override
+  String get serverAllowlistInputHint => '192.168.1.0/24 or 10.0.0.5';
+
+  @override
+  String get serverAllowlistInvalid =>
+      'Enter a valid IPv4/IPv6 address or CIDR range.';
+
+  @override
+  String get serverSaveAction => 'Save server settings';
+
+  @override
+  String get serverSaved => 'Server settings saved.';
+
+  @override
+  String get serverSavedRestartNote =>
+      'Server settings saved. Restart the server to apply changes.';
+
+  @override
+  String get backupConfirmPreferences =>
+      'Includes app preferences (theme, language, timeout). Passwords and tokens are never included.';
+
+  @override
+  String get backupReplaceModeTitle => 'Replace existing configuration';
+
+  @override
+  String get backupReplaceModeBody =>
+      'Removes local configuration files that are not in this backup. Leave off to merge safely.';
+
+  @override
+  String get backupReplaceConfirmTitle => 'Replace existing configuration?';
+
+  @override
+  String get backupReplaceConfirmBody =>
+      'This will delete local configuration files that are not present in the backup. Passwords and tokens are not affected. Continue?';
+
+  @override
+  String get backupReplaceConfirmAction => 'Replace and restore';
+
+  @override
+  String backupRemovedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Removed $count extra files.',
+      one: 'Removed 1 extra file.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupPreferencesRestored => 'App preferences restored.';
+
+  @override
+  String get webdavDesktopPasswordNote =>
+      'On desktop, the WebDAV password is kept in memory for this session and is never included in backups.';
+
+  @override
+  String get backupConfirmOtherPermission => 'Other permission';
+
+  @override
+  String get readyToInstall => 'Ready to install';
+
+  @override
+  String get abiMismatchTitle => 'Wrong package architecture';
+
+  @override
+  String abiMismatchAndroid(String abi, String abis) {
+    return 'This UpgradeAll package does not contain the getter library for this device\'s architecture. Device architecture: $abi (supported: $abis). Download the UpgradeAll APK for $abi, or the universal APK.';
+  }
+
+  @override
+  String abiMismatchLinux(String arch) {
+    return 'This UpgradeAll package does not match this device\'s architecture, so getter cannot start. Device architecture: $arch. Download the UpgradeAll-$arch.AppImage.';
+  }
+
+  @override
+  String get discoverAppsAction => 'Discover apps';
+
+  @override
+  String get sourcesManagementTooltip => 'Manage sources';
+
+  @override
+  String get libraryLastCheckedJustNow => 'Last checked: just now';
+
+  @override
+  String libraryLastCheckedMinutes(int minutes) {
+    return 'Last checked: ${minutes}m ago';
+  }
+
+  @override
+  String libraryLastCheckedHours(int hours) {
+    return 'Last checked: ${hours}h ago';
+  }
+
+  @override
+  String get libraryLastCheckedNotYet => 'Not checked yet';
+
+  @override
+  String libraryInProgressHeader(int count) {
+    return 'In progress - $count';
+  }
+
+  @override
+  String libraryUpdatesAvailableBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count updates available',
+      one: '1 update available',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryUpToDateHeader(int count) {
+    return 'Up to date - $count';
+  }
+
+  @override
+  String libraryAllAppsHeader(int count) {
+    return 'Apps - $count';
+  }
+
+  @override
+  String libraryRecentTasksHeader(int count) {
+    return 'Recent tasks - $count';
+  }
+
+  @override
+  String get librarySortName => 'Sort: Name';
+
+  @override
+  String get librarySortStatus => 'Sort: Status';
+
+  @override
+  String get librarySortSource => 'Sort: Source';
+
+  @override
+  String get discoverSearchOrPasteHint =>
+      'Search apps or paste a GitHub / GitLab / F-Droid URL';
+
+  @override
+  String get discoverDirectAddTitle => 'Add from pasted URL or ID';
+
+  @override
+  String get discoverDirectAddAction => 'Add now';
+
+  @override
+  String get discoverScanInstalledApps => 'Scan installed apps';
+
+  @override
+  String get discoverStarredTitle => 'Starred repositories';
+
+  @override
+  String get discoverStarredEmpty => 'No starred repositories found.';
+
+  @override
+  String get discoverStarredLoadMore => 'Load more';
+
+  @override
+  String get discoverStarredAdded => 'Added';
+
+  @override
+  String get discoverStarredAdd => 'Add';
+
+  @override
+  String discoverBindPatTitle(String provider) {
+    return 'Bind $provider account (PAT)';
+  }
+
+  @override
+  String get discoverBindPatBody =>
+      'Bind a read-only Personal Access Token to browse your starred repositories and raise API rate limits.';
+
+  @override
+  String discoverBindPatRejectedBody(String provider) {
+    return 'The saved token was rejected by $provider. Bind a new read-only Personal Access Token to continue.';
+  }
+
+  @override
+  String get discoverBindPatButton => 'Bind PAT';
+
+  @override
+  String get discoverChangePatButton => 'Update PAT';
+
+  @override
+  String discoverCreatePatLink(String provider) {
+    return 'Create read-only token on $provider';
+  }
+
+  @override
+  String get discoverPatFieldLabel => 'Personal Access Token';
+
+  @override
+  String get discoverGitlabHostLabel => 'GitLab host (optional)';
+
+  @override
+  String get discoverGitlabHostHint => 'https://gitlab.com';
+
+  @override
+  String discoverPatSaved(String provider) {
+    return '$provider token saved';
+  }
+
+  @override
+  String get tokenScopesCheckButton => 'Check scopes';
+
+  @override
+  String tokenScopesDialogTitle(String provider) {
+    return '$provider token permissions';
+  }
+
+  @override
+  String get tokenScopesInfoTooltip => 'Show raw scope IDs';
+
+  @override
+  String get tokenScopesRawIdsHeader => 'Raw scope IDs';
+
+  @override
+  String get tokenScopesAccountLabel => 'Account';
+
+  @override
+  String get tokenScopesTokenNameLabel => 'Token name';
+
+  @override
+  String get tokenScopesTokenKindLabel => 'Token type';
+
+  @override
+  String get tokenScopesKindFineGrained => 'Fine-grained PAT';
+
+  @override
+  String get tokenScopesKindClassic => 'Classic PAT';
+
+  @override
+  String get tokenScopesKindGitlab => 'GitLab PAT';
+
+  @override
+  String get tokenScopesRateLimitLabel => 'API rate limit';
+
+  @override
+  String tokenScopesRateLimitValue(int remaining, int limit) {
+    return '$remaining / $limit remaining';
+  }
+
+  @override
+  String get tokenScopesExpiresLabel => 'Expires';
+
+  @override
+  String get tokenScopesStatusLabel => 'Status';
+
+  @override
+  String get tokenScopesStatusActive => 'Active';
+
+  @override
+  String get tokenScopesStatusRevoked => 'Revoked';
+
+  @override
+  String get tokenScopesStatusInactive => 'Inactive';
+
+  @override
+  String get tokenScopesPermissionsHeader => 'Permissions';
+
+  @override
+  String get tokenScopesStarredAccessGranted =>
+      'Read starred repositories (verified)';
+
+  @override
+  String get tokenScopesStarredAccessDenied =>
+      'Starred repositories access not granted';
+
+  @override
+  String get tokenScopesNoRawIds =>
+      'No explicit OAuth scope headers (fine-grained token)';
+
+  @override
+  String get scopeDescReadApi => 'Read-only API access';
+
+  @override
+  String get scopeDescApi => 'Full API read/write access';
+
+  @override
+  String get scopeDescReadUser => 'Read user profile';
+
+  @override
+  String get scopeDescReadRepository => 'Read repository contents';
+
+  @override
+  String get scopeDescReadRegistry => 'Read container registry';
+
+  @override
+  String get scopeDescRepo => 'Full control of public and private repositories';
+
+  @override
+  String get scopeDescPublicRepo => 'Access public repositories';
+
+  @override
+  String get scopeDescReadOrg => 'Read organization info';
+
+  @override
+  String get scopeDescReadPackages => 'Read packages';
+
+  @override
+  String get scopeDescStarringRead => 'Read starred repositories';
+
+  @override
+  String get scopeDescPublicReadOnly =>
+      'Read-only access to public repositories';
+
+  @override
+  String get scopeDescOther => 'Other permission';
+
+  @override
+  String get sourceGroupAppStores => 'App stores';
+
+  @override
+  String get sourceGroupCodeHosting => 'Code hosting';
+
+  @override
+  String get copiedToClipboard => 'Copied to clipboard';
+
+  @override
+  String get checkUpdates => 'Check for updates';
+
+  @override
+  String get taskInstallOpenSettings => 'Open settings';
+
+  @override
+  String get libraryEmptyTitle => 'No tracked apps yet';
+
+  @override
+  String get unsavedChangesTitle => 'Unsaved changes';
+
+  @override
+  String get unsavedChangesBody =>
+      'Do you want to save your changes before leaving?';
+
+  @override
+  String get unsavedChangesSaveAndLeave => 'Save & leave';
+
+  @override
+  String get unsavedChangesDiscardAndLeave => 'Discard & leave';
+
+  @override
+  String get unsavedChangesKeepEditing => 'Keep editing';
+
+  @override
+  String get sectionUnusedDependencies => 'Unused dependencies';
+
+  @override
+  String unusedDependenciesCount(int count) {
+    return 'Unused dependencies ($count)';
+  }
+
+  @override
+  String get unusedDependencySubtitle => 'No longer needed by any app';
+
+  @override
+  String get uninstallAll => 'Uninstall all';
+
+  @override
+  String get uninstallAction => 'Uninstall';
+
+  @override
+  String get keepDependencyAction => 'Keep';
+
+  @override
+  String get uninstallAllConfirmTitle => 'Uninstall unused dependencies?';
+
+  @override
+  String uninstallAllConfirmBody(int count) {
+    return 'This will uninstall $count unused dependencies that are no longer required by any installed app.';
+  }
+
+  @override
+  String uninstallDependencyDone(String name) {
+    return 'Uninstalled $name';
+  }
+
+  @override
+  String uninstallAllDone(int count) {
+    return 'Uninstalled $count unused dependencies';
+  }
+
+  @override
+  String keepDependencyDone(String name) {
+    return 'Kept $name as manually installed';
+  }
+
+  @override
+  String get detailDependencies => 'Dependencies';
+
+  @override
+  String get detailRequiredBy => 'Required by';
+
+  @override
+  String get autoInstalledDependencyBadge => 'Auto-installed as dependency';
+
+  @override
+  String get keepAsManualAction => 'Keep as manually installed';
+
+  @override
+  String get dependencyMissing => 'Not installed';
+
+  @override
+  String get dependencyConflictTitle => 'Version dependency conflict';
+
+  @override
+  String get telegramSourceTitle => 'Telegram Channel source';
+
+  @override
+  String get telegramSourceSubtitle =>
+      'Subscribe to public or joined private Telegram channels as software sources.';
+
+  @override
+  String get telegramModeMtprotoRecommended => 'MTProto mode (Recommended)';
+
+  @override
+  String get telegramModeAnonymousPublic => 'Anonymous public mode';
+
+  @override
+  String get telegramAnonymousModeDescription =>
+      'Scrapes public https://t.me/s/<channel> without login. Supports update tracking, opening posts in Telegram, and extracting direct external download links. Direct Telegram attachment downloads and private channels require MTProto mode (Recommended).';
+
+  @override
+  String get telegramApiGuideTitle => 'How to get your own api_id & api_hash';
+
+  @override
+  String get telegramApiGuideSteps =>
+      'UpgradeAll never bundles shared API credentials.\n1. Open https://my.telegram.org/apps and sign in with your Telegram phone number.\n2. Click \"API development tools\" and create an app (any title/short name, platform: Other/Desktop).\n3. Copy App api_id and App api_hash and paste them below (stored locally in encrypted credentials, never shared).';
+
+  @override
+  String get telegramApiGuideOpenPortal => 'Open my.telegram.org/apps';
+
+  @override
+  String get telegramApiIdLabel => 'App api_id';
+
+  @override
+  String get telegramApiHashLabel => 'App api_hash';
+
+  @override
+  String get telegramPhoneLabel =>
+      'Telegram phone number (international format)';
+
+  @override
+  String get telegramSendCodeButton => 'Send login code';
+
+  @override
+  String get telegramLoginCodeLabel => 'Telegram login code';
+
+  @override
+  String get telegramVerifyCodeButton => 'Verify login code';
+
+  @override
+  String get telegramTwoFactorPasswordLabel => '2FA cloud password';
+
+  @override
+  String get telegramVerifyPasswordButton => 'Verify 2FA password';
+
+  @override
+  String get telegramSignOutButton => 'Sign out';
+
+  @override
+  String get telegramMtprotoAuthorizedStatus =>
+      'MTProto signed in (direct resumable downloads enabled)';
+
+  @override
+  String get telegramLoginCodeSent =>
+      'Login code sent to your Telegram app. Enter it below.';
+
+  @override
+  String get telegramTwoFactorRequired =>
+      'Two-step verification enabled. Enter your 2FA cloud password.';
+
+  @override
+  String get telegramMtprotoSignedIn => 'Telegram MTProto sign-in succeeded.';
+
+  @override
+  String get telegramMtprotoSignedOut => 'Signed out of Telegram MTProto.';
+
+  @override
+  String get telegramValidationApiIdRequired =>
+      'Enter a valid positive integer App api_id from https://my.telegram.org/apps.';
+
+  @override
+  String get telegramValidationApiHashRequired =>
+      'Enter your App api_hash from https://my.telegram.org/apps.';
+
+  @override
+  String get telegramValidationPhoneRequired =>
+      'Enter your Telegram phone number in international format (e.g. +8613800138000).';
+
+  @override
+  String get telegramValidationCodeRequired =>
+      'Enter the login code sent to your Telegram app.';
+
+  @override
+  String get telegramValidationPasswordRequired =>
+      'Enter your Telegram 2FA cloud password.';
+
+  @override
+  String get telegramChannelInputLabel =>
+      'Telegram Channel (@channel, t.me/<channel>, t.me/c/<id>)';
+
+  @override
+  String get telegramFileRegexLabel => 'Filename regex (optional)';
+
+  @override
+  String get telegramVersionRegexLabel => 'Version regex (optional)';
+
+  @override
+  String telegramDetectedPublicChannel(String channel) {
+    return 'Detected public channel: $channel';
+  }
+
+  @override
+  String telegramDetectedPrivateChannel(String channel) {
+    return 'Detected private channel ($channel) — requires MTProto mode (Recommended)';
+  }
+
+  @override
+  String get telegramUnsavedChangesTitle => 'Unsaved Telegram setup changes';
+
+  @override
+  String get telegramUnsavedChangesBody =>
+      'You have unsaved input in the Telegram setup form. Leave without saving?';
+
+  @override
+  String get telegramUnsavedKeepEditing => 'Keep editing';
+
+  @override
+  String get telegramUnsavedDiscardAndExit => 'Discard and exit';
+
+  @override
+  String sourcesPlatformGroup(String platform, int count) {
+    return '$platform sources ($count)';
+  }
+
+  @override
+  String get sourcesAllPlatforms => 'Software sources';
+
+  @override
+  String get sourcesOtherPlatformRepositories =>
+      'Repositories for other platforms';
+
+  @override
+  String get discoverPlatformFilter => 'Filter by platform';
+
+  @override
+  String get discoverAllPlatforms => 'All platforms';
+
+  @override
+  String get syspkgTitle => 'System package managers';
+
+  @override
+  String get syspkgDescription =>
+      'Read installed software directly from local package databases and check for updates without administrator privileges.';
+
+  @override
+  String get syspkgAllPlatforms => 'All platforms';
+
+  @override
+  String get syspkgDetected => 'Detected';
+
+  @override
+  String get syspkgNotDetected => 'Not detected';
+
+  @override
+  String get syspkgCheckUpdates => 'Check for updates';
+
+  @override
+  String get syspkgSearch => 'Search installed packages';
+
+  @override
+  String get syspkgUpdatesOnly => 'Updates only';
+
+  @override
+  String get syspkgNoManagers => 'No package managers detected on this device.';
+
+  @override
+  String get syspkgEmpty => 'No matching packages.';
+
+  @override
+  String get syspkgInstall => 'Install';
+
+  @override
+  String get syspkgUpgrade => 'Upgrade';
+
+  @override
+  String get syspkgPackageName => 'Package name';
+
+  @override
+  String get syspkgScopeUser => 'Current user';
+
+  @override
+  String get syspkgScopeSystem => 'System-wide';
+
+  @override
+  String get syspkgPermissionNotice =>
+      'The operation starts without administrator privileges. If permission is denied, the system will ask for authorization.';
+
+  @override
+  String syspkgInstallPackage(String package) {
+    return 'Install $package';
+  }
+
+  @override
+  String syspkgUpgradePackage(String package) {
+    return 'Upgrade $package';
+  }
+
+  @override
+  String syspkgSuccess(String package) {
+    return 'Completed the operation for $package.';
+  }
+
+  @override
+  String syspkgSuccessElevated(String package, String method) {
+    return 'Completed the operation for $package with authorization through $method.';
+  }
+
+  @override
+  String syspkgFailed(String package) {
+    return 'The operation for $package failed.';
+  }
+
+  @override
+  String syspkgVersionUpdate(String current, String latest) {
+    return '$current → $latest';
+  }
+
+  @override
+  String syspkgInstalledVersion(String current) {
+    return 'Installed: $current';
+  }
+
+  @override
+  String get syspkgFreeBsdPorts => 'FreeBSD Ports';
+
+  @override
+  String get platformFreeBsd => 'FreeBSD';
+
+  @override
+  String get remoteHostsTitle => 'Remote hosts';
+
+  @override
+  String get remoteHostsSubtitle =>
+      'Run update checks, dependency, download and install commands on other machines over SSH';
+
+  @override
+  String get remoteHostAdd => 'Add remote host';
+
+  @override
+  String get remoteHostEdit => 'Edit remote host';
+
+  @override
+  String get remoteHostDelete => 'Delete remote host';
+
+  @override
+  String get remoteHostsEmpty => 'No remote hosts yet';
+
+  @override
+  String get remoteHostLabel => 'Name';
+
+  @override
+  String get remoteHostAddress => 'Host';
+
+  @override
+  String get remoteHostPort => 'Port';
+
+  @override
+  String get remoteHostUser => 'Username';
+
+  @override
+  String get remoteHostCredential => 'SSH key';
+
+  @override
+  String get remoteHostCredentialDefault => 'Default SSH keys and agent';
+
+  @override
+  String get remoteShellCommand => 'Custom remote shell command';
+
+  @override
+  String get remoteShellCommandHint =>
+      'Optional. Any command that runs something on the remote host, for example: tailscale ssh user@host';
+
+  @override
+  String get remoteHostCacheDir => 'Remote cache directory';
+
+  @override
+  String get remoteHostCacheDirHint =>
+      'Optional. Leave empty to use the remote system\'s cache directory';
+
+  @override
+  String get remoteHostDataDir => 'Remote getter data directory';
+
+  @override
+  String get remoteOperation => 'Operation';
+
+  @override
+  String get remoteOpCheck => 'Check updates';
+
+  @override
+  String get remoteOpDeps => 'Show dependencies';
+
+  @override
+  String get remoteOpDepclean => 'Clean unused dependencies';
+
+  @override
+  String get remoteOpDownload => 'Download';
+
+  @override
+  String get remoteOpInstall => 'Install or upgrade';
+
+  @override
+  String get remotePackageId => 'Package ID';
+
+  @override
+  String get remoteCustomArgs => 'Custom getter arguments';
+
+  @override
+  String get remoteCustomArgsHint =>
+      'Optional. Overrides the operation, for example: app check category/package';
+
+  @override
+  String get remoteEphemeral =>
+      'Remove the temporary getter from the remote host afterwards';
+
+  @override
+  String get remoteRun => 'Run on remote host';
+
+  @override
+  String get remoteResult => 'Result';
+
+  @override
+  String get remoteSave => 'Save';
+
+  @override
+  String get remoteCancel => 'Cancel';
+
+  @override
+  String get diagDownloadIntegrityFailed =>
+      'Downloaded file failed integrity verification and was discarded. Please retry the download.';
+
+  @override
+  String get appimageTitle => 'AppImage';
+
+  @override
+  String get appimageDescription =>
+      'Track AppImage files on this computer, see their version, and update them by replacing the file. Updating never needs administrator rights.';
+
+  @override
+  String get appimageAdd => 'Add AppImage…';
+
+  @override
+  String get appimageFileTypeLabel => 'AppImage files';
+
+  @override
+  String get appimageScan => 'Scan again';
+
+  @override
+  String get appimageFound => 'Found on this computer';
+
+  @override
+  String appimageScannedFolders(String dirs) {
+    return 'Scanned folders: $dirs';
+  }
+
+  @override
+  String get appimageNoFound =>
+      'No new AppImage files were found in these folders. Use “Add AppImage…” to pick one anywhere.';
+
+  @override
+  String get appimageAddFound => 'Add';
+
+  @override
+  String get appimageTracked => 'Tracked AppImages';
+
+  @override
+  String get appimageEmpty => 'No AppImages are tracked yet.';
+
+  @override
+  String appimageVersion(String version) {
+    return 'Version: $version';
+  }
+
+  @override
+  String get appimageUnknownVersion => 'Unknown';
+
+  @override
+  String appimageAdded(String name) {
+    return 'Added $name.';
+  }
+
+  @override
+  String get appimageBindSource => 'Choose source';
+
+  @override
+  String appimageBoundTo(String source) {
+    return 'Source: $source';
+  }
+
+  @override
+  String get appimageUnbound => 'No source chosen yet';
+
+  @override
+  String get appimageSuggested =>
+      'Filled in from the update information stored in this AppImage.';
+
+  @override
+  String get appimageSourceKind => 'Source type';
+
+  @override
+  String get appimageKindGitea => 'Codeberg / Gitea / Forgejo';
+
+  @override
+  String get appimageKindPackage => 'Package in an added source';
+
+  @override
+  String get appimageKindUrl => 'Direct download link';
+
+  @override
+  String get appimageOwner => 'Owner';
+
+  @override
+  String get appimageRepo => 'Repository';
+
+  @override
+  String get appimageApiBaseUrl => 'API base URL (optional)';
+
+  @override
+  String get appimagePackageId => 'Package ID';
+
+  @override
+  String get appimageRepositoryId => 'Source ID (optional)';
+
+  @override
+  String get appimageUrl => 'Download link of the .AppImage';
+
+  @override
+  String get appimageInclude =>
+      'File name filter (regular expression, optional)';
+
+  @override
+  String get appimageSave => 'Save';
+
+  @override
+  String get appimageCancel => 'Cancel';
+
+  @override
+  String get appimageUnbind => 'Remove source';
+
+  @override
+  String get appimageCheck => 'Check for updates';
+
+  @override
+  String get appimageCheckAll => 'Check all for updates';
+
+  @override
+  String get appimageUpdate => 'Update';
+
+  @override
+  String get appimageRemove => 'Stop tracking';
+
+  @override
+  String appimageUpdateAvailable(String version) {
+    return 'Update available: $version';
+  }
+
+  @override
+  String get appimageUpToDate => 'Up to date';
+
+  @override
+  String appimageUpdated(String version) {
+    return 'Updated to $version.';
+  }
+
+  @override
+  String get appimageNoMatchingAsset =>
+      'The source has no .AppImage for this architecture.';
+
+  @override
+  String get appimageNotWritable =>
+      'The folder containing this file is not writable, so it was not replaced.';
+
+  @override
+  String get appImageInstallTitle => 'Install UpgradeAll?';
+
+  @override
+  String get appImageInstallBody =>
+      'You\'re running UpgradeAll straight from the file you downloaded. Install it for your user account? It will be copied to your personal applications folder and added to the app menu, and it can then update itself. The original file stays where it is.';
+
+  @override
+  String get appImageInstallAction => 'Install';
+
+  @override
+  String get appImageInstallNotNow => 'Not now';
+
+  @override
+  String get appImageInstallDontAskAgain => 'Don\'t ask again';
+
+  @override
+  String get appImageInstalledTitle => 'UpgradeAll is installed';
+
+  @override
+  String get appImageInstalledBody =>
+      'UpgradeAll was copied to your personal applications folder and added to the app menu. Open the installed copy now?';
+
+  @override
+  String get appImageInstalledLaunch => 'Open installed copy';
+
+  @override
+  String get appImageInstalledLater => 'Not now';
+
+  @override
+  String appImageInstallFailed(String error) {
+    return 'Couldn\'t install UpgradeAll: $error';
+  }
+
+  @override
+  String get appImageUninstall => 'Remove installed copy';
+
+  @override
+  String get appImageUninstallSubtitle =>
+      'Removes the installed AppImage, its app menu entry and its icon';
+
+  @override
+  String get appImageUninstallBody =>
+      'This removes the installed AppImage, its app menu entry and its icon. The file you originally downloaded is not deleted.';
+
+  @override
+  String get appImageUninstallAction => 'Remove';
+
+  @override
+  String get appImageUninstalled =>
+      'The installed copy of UpgradeAll was removed';
+
+  @override
+  String get appImageUpdatedRestart =>
+      'UpgradeAll was updated. Restart it to use the new version.';
+
+  @override
+  String get appImageUpdateNotWritable =>
+      'A new version of UpgradeAll is available, but the folder containing it isn\'t writable, so it wasn\'t replaced.';
+
+  @override
+  String get appImageUpdateVerificationFailed =>
+      'The downloaded UpgradeAll update failed verification and was not installed.';
+
+  @override
+  String get syspkgRefreshMetadata => 'Sync metadata';
+
+  @override
+  String syspkgRefreshConfirmTitle(String manager) {
+    return 'Sync $manager';
+  }
+
+  @override
+  String syspkgRefreshSuccess(String manager) {
+    return 'Synced metadata for $manager.';
+  }
+
+  @override
+  String syspkgRefreshSuccessElevated(String manager, String method) {
+    return 'Synced metadata for $manager with authorization through $method.';
+  }
+
+  @override
+  String syspkgRefreshFailed(String manager) {
+    return 'Failed to sync metadata for $manager.';
+  }
+
+  @override
+  String get syspkgScopeInstalled => 'Installed';
+
+  @override
+  String get syspkgScopeAll => 'All available';
+
+  @override
+  String get syspkgSearchAll => 'Search all available packages';
+
+  @override
+  String get syspkgSearchAllPrompt =>
+      'Enter a keyword to search all available packages.';
+
+  @override
+  String get syspkgInstalledBadge => 'Installed';
+
+  @override
+  String get settingsGetterDaemon => 'getter background service';
+
+  @override
+  String get getterDaemonAutoStart => 'Automatically start getter';
+
+  @override
+  String get getterDaemonAutoStartBody =>
+      'Start the getter background service automatically when it is not running. This is getter\'s own daemon.auto_start setting.';
+
+  @override
+  String get webuiPort => 'Web UI port';
+
+  @override
+  String get webuiPortBody =>
+      'Port used by the UpgradeAll Web UI launcher. Default: 6262.';
+
+  @override
+  String get webuiPortInvalid => 'Enter a port from 1 to 65535.';
+
+  @override
+  String get webuiPortUseDefault => 'Use default';
+
+  @override
+  String get getterDaemonNotRunning =>
+      'getter background service is not running';
+
+  @override
+  String get getterDaemonNotRunningBody =>
+      'Automatic start is turned off, and no getter daemon is running.';
+
+  @override
+  String get getterDaemonStartOnce => 'Start once';
+
+  @override
+  String get getterDaemonStartHint =>
+      'You can also run getter daemon yourself, or let a service manager such as systemd or launchd keep it running.';
+
+  @override
+  String getterDaemonStartFailed(String error) {
+    return 'Couldn\'t start the getter background service: $error';
+  }
+
+  @override
+  String get uninstallSelf => 'Uninstall UpgradeAll';
+
+  @override
+  String get uninstallSelfSubtitle => 'Removes UpgradeAll from this device';
+
+  @override
+  String get uninstallSelfTitle => 'Uninstall UpgradeAll?';
+
+  @override
+  String get uninstallSelfBody =>
+      'UpgradeAll will be removed, along with its Start menu and desktop shortcuts. Your data is kept unless you choose to delete it.';
+
+  @override
+  String get uninstallSelfDeleteData => 'Also delete my data';
+
+  @override
+  String get uninstallSelfKeepDataHint =>
+      'Settings, tracked apps and downloaded files';
+
+  @override
+  String get uninstallSelfAction => 'Uninstall';
+
+  @override
+  String uninstallSelfFailed(String error) {
+    return 'Couldn\'t uninstall UpgradeAll: $error';
+  }
+
+  @override
+  String get windowsInstallTitle => 'Install UpgradeAll?';
+
+  @override
+  String get windowsInstallBody =>
+      'You\'re running UpgradeAll from outside its installed location. Install it for your user account? It will be installed in your personal programs folder and added to the Start menu, and it can then update itself. No administrator rights are needed.';
+
+  @override
+  String get windowsInstallAction => 'Install';
+
+  @override
+  String get windowsInstallNotNow => 'Not now';
+
+  @override
+  String get windowsInstallDontAskAgain => 'Don\'t ask again';
+
+  @override
+  String get windowsInstalling => 'Downloading the UpgradeAll installer…';
+
+  @override
+  String windowsInstallFailed(String error) {
+    return 'Couldn\'t install UpgradeAll: $error';
+  }
+
+  @override
+  String get windowsUpdatingRestart =>
+      'UpgradeAll will now close and install the update. It opens again when the update is finished.';
+
+  @override
+  String get windowsUpdateVerificationFailed =>
+      'The downloaded UpgradeAll update failed verification and was not installed.';
+
+  @override
+  String get discoverStoreEmpty => 'No apps in this store yet.';
+
+  @override
+  String discoverPatSet(String provider) {
+    return '$provider PAT is set';
+  }
+
+  @override
+  String get discoverRemovePatButton => 'Remove PAT';
+
+  @override
+  String get discoverCategoryWindowsApps => 'Windows Apps';
+
+  @override
+  String get discoverCategoryMacosApps => 'macOS Apps';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Completed with system administrator authorization ($method).';
+  }
+
+  @override
+  String get selfInstallManagedExternally =>
+      'Managed by an external package manager; self-install is disabled';
+
+  @override
+  String get uninstallSelfLinuxBody =>
+      'UpgradeAll and its menu entry and icon will be removed. Your data is kept unless you choose to delete it.';
+
+  @override
+  String get uninstallSelfMacBody =>
+      'UpgradeAll will be moved to the Trash. Your data is kept unless you choose to delete it.';
+
+  @override
+  String get uninstallSelfAndroidBody =>
+      'Android will ask you to confirm before UpgradeAll is uninstalled.';
+
+  @override
+  String get uninstallSelfAndroidDataNote =>
+      'On the next screen, Android lets you choose whether to keep UpgradeAll\'s data.';
+
+  @override
+  String get clearCache => 'Clear cache';
+
+  @override
+  String clearCacheSubtitle(String size) {
+    return 'Cache size: $size';
+  }
+
+  @override
+  String get clearCacheSubtitleUnknown => 'Frees space used by temporary files';
+
+  @override
+  String clearCacheDone(String size) {
+    return 'Cache cleared. Cache size: $size';
+  }
+
+  @override
+  String clearCacheFailed(String error) {
+    return 'Couldn\'t clear the cache: $error';
+  }
+
+  @override
+  String get settingsTelemetry => 'Diagnostics & crash reports';
+
+  @override
+  String get settingsTelemetryBody =>
+      'Send usage data, performance data, and crash reports to help improve UpgradeAll';
+
+  @override
+  String get settingsTelemetrySaveFailed =>
+      'Could not update the diagnostics and crash reports setting';
 }

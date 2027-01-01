@@ -9,10 +9,12 @@ import 'dart:convert';
 import '../getter_adapter.dart';
 import 'getter_rpc.dart';
 import 'remote_getter_rpc_stub.dart'
-    if (dart.library.io) 'remote_getter_rpc_io.dart';
+    if (dart.library.io) 'remote_getter_rpc_io.dart'
+    if (dart.library.js_interop) 'remote_getter_rpc_web.dart';
 
 export 'remote_getter_rpc_stub.dart'
     if (dart.library.io) 'remote_getter_rpc_io.dart'
+    if (dart.library.js_interop) 'remote_getter_rpc_web.dart'
     show RemoteEndpoint;
 
 /// Parses `host:port`, `tcp://host:port`, `http(s)://host[:port][/path]`,
@@ -55,7 +57,8 @@ class RemoteGetterRpcClient implements GetterRpcClient {
   RemoteGetterRpcClient(
     this.endpoint, {
     this.tokenProvider,
-    this.timeout = const Duration(seconds: 8),
+    this.timeout = const Duration(seconds: 30),
+    this.timeoutProvider,
   });
 
   final RemoteEndpoint endpoint;
@@ -63,6 +66,11 @@ class RemoteGetterRpcClient implements GetterRpcClient {
   /// Supplies the optional bearer token (HTTP endpoints only).
   final Future<String?> Function()? tokenProvider;
   final Duration timeout;
+
+  /// Optional dynamic timeout supplier (e.g. user-configured HTTP timeout in Settings).
+  final Duration Function()? timeoutProvider;
+
+  Duration get effectiveTimeout => timeoutProvider?.call() ?? timeout;
 
   int _nextId = 1;
 
@@ -81,11 +89,22 @@ class RemoteGetterRpcClient implements GetterRpcClient {
     final token = tokenProvider == null ? null : await tokenProvider!();
     final Object? raw;
     try {
+      final effectiveTimeout = switch (method) {
+        'repo.sync' =>
+          timeout > const Duration(seconds: 300)
+              ? timeout
+              : const Duration(seconds: 300),
+        'package.check_update' =>
+          timeout > const Duration(seconds: 90)
+              ? timeout
+              : const Duration(seconds: 90),
+        _ => timeout,
+      };
       raw = await sendRemoteJsonRpc(
         endpoint,
         request,
         bearerToken: token,
-        timeout: timeout,
+        timeout: effectiveTimeout,
       );
     } on GetterRpcException {
       rethrow;
@@ -148,11 +167,15 @@ class RemoteProbeResult {
     required this.reachable,
     this.trackedCount,
     this.message,
+    this.errorCode,
+    this.worldListResult,
   });
 
   final bool reachable;
   final int? trackedCount;
   final String? message;
+  final int? errorCode;
+  final Map<String, Object?>? worldListResult;
 }
 
 /// Calls `world.list` to check that the endpoint is a reachable getter.
@@ -163,19 +186,92 @@ Future<RemoteProbeResult> probeRemoteGetter(GetterRpcClient client) async {
     return RemoteProbeResult(
       reachable: true,
       trackedCount: entries is List ? entries.length : 0,
+      worldListResult: result,
     );
   } on GetterRpcException catch (error) {
-    return RemoteProbeResult(reachable: false, message: error.message);
+    return RemoteProbeResult(
+      reachable: false,
+      message: error.message,
+      errorCode: error.code,
+    );
   } catch (error) {
     return RemoteProbeResult(reachable: false, message: error.toString());
   }
 }
 
+/// Result of querying `device.installed` on a remote getter instance.
+class RemoteInstalledInventory {
+  const RemoteInstalledInventory({
+    required this.available,
+    this.versions = const <String, String>{},
+  });
+
+  static const RemoteInstalledInventory unavailable = RemoteInstalledInventory(
+    available: false,
+  );
+
+  final bool available;
+  final Map<String, String> versions;
+
+  /// Looks up the real installed version for [packageId], or `null` when
+  /// unavailable or not installed. Never fabricates an installed version.
+  String? versionFor(String packageId) {
+    if (!available) return null;
+    final direct = versions[packageId];
+    if (direct != null && direct.isNotEmpty) return direct;
+    final slash = packageId.indexOf('/');
+    if (slash >= 0 && slash + 1 < packageId.length) {
+      final tail = versions[packageId.substring(slash + 1)];
+      if (tail != null && tail.isNotEmpty) return tail;
+    }
+    return null;
+  }
+}
+
+/// Queries `device.installed` on [client]. Returns [RemoteInstalledInventory.unavailable]
+/// if the server has no local device inventory, is an older getter (`-32601`),
+/// or fails transiently. Re-throws `-32001` (unauthorized) when [rethrowUnauthorized] is true.
+Future<RemoteInstalledInventory> fetchRemoteInstalledInventory(
+  GetterRpcClient client, {
+  bool rethrowUnauthorized = false,
+}) async {
+  try {
+    final result = await client.jsonRpcMap('device.installed');
+    if (result['available'] != true) {
+      return RemoteInstalledInventory.unavailable;
+    }
+    final rawVersions = result['installed_versions'];
+    final versions = <String, String>{};
+    if (rawVersions is Map) {
+      for (final entry in rawVersions.entries) {
+        final key = entry.key;
+        final value = entry.value;
+        if (key is String &&
+            key.isNotEmpty &&
+            value is String &&
+            value.trim().isNotEmpty) {
+          versions[key] = value.trim();
+        }
+      }
+    }
+    return RemoteInstalledInventory(
+      available: true,
+      versions: Map<String, String>.unmodifiable(versions),
+    );
+  } on GetterRpcException catch (error) {
+    if (rethrowUnauthorized && error.code == -32001) rethrow;
+    return RemoteInstalledInventory.unavailable;
+  } catch (_) {
+    return RemoteInstalledInventory.unavailable;
+  }
+}
+
 /// Read-only [GetterAdapter] backed by a remote getter endpoint.
 ///
-/// The snapshot lists the remote `world.list` tracked packages. Update state
-/// is not evaluated remotely (getter exposes no update-check JSON-RPC), so
-/// rows show as up to date. Runtime actions stay on the local device.
+/// The snapshot lists the remote `world.list` tracked packages and queries
+/// `device.installed` to surface real installed versions whenever the remote
+/// getter has local device inventory. Headless or older servers honestly
+/// report `installedVersion: null` and `updateStatus: 'unknown'`.
 class RemoteGetterAdapter extends FakeGetterAdapter implements GetterRpcClient {
   RemoteGetterAdapter(this.client, {required this.displayName});
 
@@ -200,8 +296,10 @@ class RemoteGetterAdapter extends FakeGetterAdapter implements GetterRpcClient {
         updateCount: 0,
         apps: const <AppSummary>[],
         repositories: const <RepositorySummary>[],
+        updateStatusKnown: false,
       );
     }
+    final inventory = await fetchRemoteInstalledInventory(client);
     final entries = result['entries'];
     final apps = <AppSummary>[];
     final seen = <String>{};
@@ -213,15 +311,17 @@ class RemoteGetterAdapter extends FakeGetterAdapter implements GetterRpcClient {
         if (!seen.add(packageId)) continue;
         final repo = entry['resolved_repository'] ?? entry['repository'];
         final pin = entry['pin_version'];
+        final installedVersion = inventory.versionFor(packageId);
         apps.add(
           AppSummary(
             id: packageId,
             name: packageId.contains('/')
                 ? packageId.substring(packageId.indexOf('/') + 1)
                 : packageId,
-            installedVersion: null,
+            installedVersion: installedVersion,
             latestVersion: null,
             hasFreeNetworkWarning: false,
+            updateStatus: 'unknown',
             repositoryId: repo is String ? repo : null,
             pinVersion: pin is String ? pin : null,
           ),
@@ -233,6 +333,7 @@ class RemoteGetterAdapter extends FakeGetterAdapter implements GetterRpcClient {
       updateCount: 0,
       apps: apps,
       repositories: const <RepositorySummary>[],
+      updateStatusKnown: false,
     );
   }
 }

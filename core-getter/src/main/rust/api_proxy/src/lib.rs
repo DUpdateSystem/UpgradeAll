@@ -1,5 +1,8 @@
 extern crate jni;
 
+#[cfg(any(target_os = "linux", target_os = "windows"))]
+mod desktop;
+
 #[cfg(target_os = "android")]
 use getter::core::provider_setup::{SecretStore, SecretStoreError};
 use getter::operations::autogen::{self, AutogenAcceptance, AutogenOperationError};
@@ -488,10 +491,15 @@ pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_refreshDefaultFdroid
 >(
     mut env: JNIEnv<'local>,
     _: JObject<'local>,
+    context: JObject<'local>,
     request_json: JString<'local>,
 ) -> JString<'local> {
     let command = "fdroid catalog refresh";
-    let response = match jstring_to_string(&mut env, &request_json)
+    // The live catalog fetch verifies TLS with the Android platform verifier,
+    // which must be initialized with a Context before the first HTTPS request.
+    let response = match init_android_integrations(&mut env, &context)
+        .map_err(BridgeOperationError::Initialize)
+        .and_then(|()| jstring_to_string(&mut env, &request_json))
         .and_then(|raw| refresh_default_fdroid_catalog_cache(&raw))
     {
         Ok(data) => success_envelope(command, data),
@@ -848,14 +856,66 @@ fn apply_github_autogen(request_json: &str) -> Result<Value, BridgeOperationErro
 fn refresh_default_fdroid_catalog_cache(request_json: &str) -> Result<Value, BridgeOperationError> {
     let request: RefreshDefaultFdroidCatalogCacheRequest = serde_json::from_str(request_json)
         .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
-    let cache_db = open_cache_db(&request.data_dir)?;
+    refresh_default_fdroid_catalog_cache_with_transport(
+        &request.data_dir,
+        &onboarding::UreqFdroidCatalogTransport,
+    )
+}
+
+/// Refreshes the default official F-Droid catalog cache from the live,
+/// signature-verified index of the built-in endpoint, using getter's shared
+/// catalog transport (getter TLS policy, environment proxy) after checking the
+/// usual F-Droid source/network permission grants.
+///
+/// Unlike getter's provider cache fallback, a failed refresh is reported as an
+/// error instead of a successful `stale` result; the previously cached catalog
+/// is left untouched either way.
+fn refresh_default_fdroid_catalog_cache_with_transport(
+    data_dir: &Path,
+    transport: &dyn onboarding::FdroidCatalogTransport,
+) -> Result<Value, BridgeOperationError> {
+    let endpoint = FdroidEndpointConfig::default();
+    let known = fdroid_catalog::known_fdroid_endpoint_for_config(&endpoint).ok_or_else(|| {
+        BridgeOperationError::ProviderCatalog(
+            "default F-Droid endpoint is not a built-in signed endpoint".to_owned(),
+        )
+    })?;
+    let permission_ids = getter::operations::permissions::fdroid_permission_ids(
+        known.endpoint_id,
+        known.endpoint_url,
+    );
+    getter::operations::permissions::require_ids(data_dir, &permission_ids)?;
+
+    let cache_db = open_cache_db(data_dir)?;
+    let had_cached_catalog = cache_db
+        .provider_response(&endpoint.cache_key())
+        .map_err(|source| BridgeOperationError::ProviderCatalog(source.to_string()))?
+        .is_some();
     let catalog = fdroid_catalog::read_or_refresh_fdroid_catalog(
         &cache_db,
-        FdroidEndpointConfig::default(),
+        endpoint,
         ProviderCacheMode::ForceRefresh,
-        || Ok(default_fdroid_catalog_xml().to_owned()),
+        || transport.fetch_known_endpoint_index_xml(known),
     )
     .map_err(|source| BridgeOperationError::ProviderCatalog(source.to_string()))?;
+    if catalog.source == ProviderCacheSource::Stale {
+        let reason = catalog
+            .diagnostics
+            .iter()
+            .find(|diagnostic| {
+                diagnostic.code != getter::operations::provider_cache::USED_STALE_CACHE
+            })
+            .map(|diagnostic| diagnostic.message.clone())
+            .unwrap_or_else(|| "live F-Droid catalog refresh failed".to_owned());
+        let kept = if had_cached_catalog {
+            "; the previously cached F-Droid catalog was kept"
+        } else {
+            ""
+        };
+        return Err(BridgeOperationError::ProviderCatalog(format!(
+            "{reason}{kept}"
+        )));
+    }
     let release_count: usize = catalog
         .catalog
         .apps
@@ -892,10 +952,6 @@ fn provider_cache_source_json(source: ProviderCacheSource) -> &'static str {
         ProviderCacheSource::Refreshed => "refreshed",
         ProviderCacheSource::Stale => "stale",
     }
-}
-
-fn default_fdroid_catalog_xml() -> &'static str {
-    include_str!("../../getter/tests/files/web/f-droid.xml")
 }
 
 fn import_legacy_room_database(request_json: &str) -> Result<Value, BridgeOperationError> {
@@ -976,6 +1032,8 @@ where
             startup_operations::StartupDiagnostic {
                 code: diagnostic.code,
                 message: diagnostic.message,
+                details: None,
+                severity: None,
             }
         }));
     let mut value = serde_json::to_value(snapshot)
@@ -1176,6 +1234,8 @@ fn runtime_operation_with_runtime(
 #[derive(Debug, Deserialize)]
 struct TaskPrepareInstallPayload {
     task_id: String,
+    #[serde(default)]
+    confirm_unverified_non_https: bool,
 }
 
 /// Returns the verified platform install handoff (Android APK or Magisk module)
@@ -1192,10 +1252,13 @@ fn task_prepare_install(
             "task_id is required".to_owned(),
         ));
     }
-    let handoff = getter::operations::app::prepare_platform_install_for_task(
+    let handoff = getter::operations::app::prepare_platform_install_for_task_with_options(
         runtime,
         data_dir,
         &request.task_id,
+        getter::operations::app::TaskInstallPrepareOptions {
+            confirm_unverified_non_https: request.confirm_unverified_non_https,
+        },
     )
     .map_err(BridgeOperationError::App)?;
     serde_json::to_value(handoff)
@@ -1270,7 +1333,10 @@ fn json_rpc(data_dir: &str, request: &str) -> String {
     if trimmed.is_empty() {
         return json_rpc_error_envelope(-32602, "data_dir is required");
     }
-    let data_dir_path = Path::new(trimmed);
+    json_rpc_at(Path::new(trimmed), request)
+}
+
+fn json_rpc_at(data_dir_path: &Path, request: &str) -> String {
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         let envelope = serde_json::from_str::<Value>(request).unwrap_or_default();
         let method = envelope["method"].as_str().unwrap_or_default();
@@ -1298,6 +1364,10 @@ fn json_rpc(data_dir: &str, request: &str) -> String {
         if method.starts_with("provider.setup.") {
             let host = provider_setup_host_for_data_dir(data_dir_path);
             provider_setup_rpc::handle_json_rpc_with_host(&host, request)
+        } else if let Some(response) =
+            getter::rpc::permissions::handle_server_control_json_rpc(data_dir_path, request)
+        {
+            response
         } else {
             getter::operations::handle_json_rpc_at(data_dir_path, request)
         }
@@ -1464,6 +1534,10 @@ struct AndroidGooglePlayBridge;
 
 #[cfg(target_os = "android")]
 impl GooglePlayBridgeTransport for AndroidGooglePlayBridge {
+    fn is_available(&self) -> bool {
+        upgradeall_platform_adapter::android::google_play_is_available()
+    }
+
     fn fetch_release(
         &self,
         request: &GooglePlayBridgeRequest,
@@ -1660,19 +1734,39 @@ fn success_envelope(command: &str, data: Value) -> String {
 }
 
 fn operation_error_envelope(command: &str, error: BridgeOperationError) -> String {
+    let remediation = match &error {
+        BridgeOperationError::Runtime(runtime_err) => runtime_err
+            .remediation()
+            .and_then(|rem| serde_json::to_value(rem).ok()),
+        _ => None,
+    };
     let (code, message, detail) = error.parts();
-    error_envelope(command, code, message, detail)
+    error_envelope_with_remediation(command, code, message, detail, remediation)
 }
 
 fn error_envelope(command: &str, code: &str, message: &str, detail: Option<String>) -> String {
+    error_envelope_with_remediation(command, code, message, detail, None)
+}
+
+fn error_envelope_with_remediation(
+    command: &str,
+    code: &str,
+    message: &str,
+    detail: Option<String>,
+    remediation: Option<Value>,
+) -> String {
+    let mut err = json!({
+        "code": code,
+        "message": message,
+        "detail": detail,
+    });
+    if let Some(rem) = remediation {
+        err["remediation"] = rem;
+    }
     json!({
         "ok": false,
         "command": command,
-        "error": {
-            "code": code,
-            "message": message,
-            "detail": detail,
-        },
+        "error": err,
     })
     .to_string()
 }
@@ -1894,6 +1988,8 @@ mod tests {
                     path: PathBuf::from("/getter/downloads/app.apk"),
                     sha256: "a".repeat(64),
                     status: "downloaded".into(),
+                    integrity_source: None,
+                    transport_security: None,
                 },
             },
         };
@@ -2015,11 +2111,8 @@ mod tests {
             .is_some());
     }
 
-    #[test]
-    fn github_autogen_bridge_preview_and_apply_write_package_directories_from_cache() {
-        let temp = tempfile::tempdir().unwrap();
-        let data_dir = temp.path().join("data");
-        let cache_db = open_cache_db(&data_dir).unwrap();
+    pub(super) fn cache_github_releases(data_dir: &Path) {
+        let cache_db = open_cache_db(data_dir).unwrap();
         getter::operations::github_releases::read_or_refresh_github_releases(
             &cache_db,
             getter::operations::github_releases::GithubReleaseConfig {
@@ -2032,6 +2125,13 @@ mod tests {
             || Ok(GITHUB_RELEASES_FIXTURE.to_owned()),
         )
         .unwrap();
+    }
+
+    #[test]
+    fn github_autogen_bridge_preview_and_apply_write_package_directories_from_cache() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("data");
+        cache_github_releases(&data_dir);
 
         let preview = preview_github_autogen(
             &json!({
@@ -2184,13 +2284,10 @@ mod tests {
     fn default_fdroid_catalog_refresh_populates_installed_preview_cache() {
         let temp = tempfile::tempdir().unwrap();
         let data_dir = temp.path().join("data");
-        let refresh = refresh_default_fdroid_catalog_cache(
-            &json!({
-                "data_dir": data_dir,
-            })
-            .to_string(),
-        )
-        .expect("refresh default catalog");
+        grant_official_fdroid_permissions(&data_dir);
+        let transport = StubFdroidTransport::new(Ok(fdroid_fixture().to_owned()));
+        let refresh = refresh_default_fdroid_catalog_cache_with_transport(&data_dir, &transport)
+            .expect("refresh default catalog");
 
         assert_eq!(refresh["operation"], "fdroid.catalog.refresh");
         assert_eq!(refresh["provider"], "fdroid");
@@ -2370,6 +2467,139 @@ mod tests {
         }
     }
 
+    struct StubFdroidTransport {
+        response: Result<String, String>,
+        calls: std::cell::Cell<usize>,
+    }
+
+    impl StubFdroidTransport {
+        fn new(response: Result<String, String>) -> Self {
+            Self {
+                response,
+                calls: std::cell::Cell::new(0),
+            }
+        }
+    }
+
+    impl getter::operations::onboarding::FdroidCatalogTransport for StubFdroidTransport {
+        fn fetch_official_index_xml(&self) -> Result<String, String> {
+            self.calls.set(self.calls.get() + 1);
+            self.response.clone()
+        }
+    }
+
+    fn grant_official_fdroid_permissions(data_dir: &std::path::Path) {
+        for id in ["source:fdroid", "network:host:f-droid.org"] {
+            getter::operations::permissions::grant(data_dir, id).unwrap();
+        }
+    }
+
+    fn cached_official_fdroid_catalog(
+        data_dir: &std::path::Path,
+    ) -> Option<getter::storage::StoredProviderResponse> {
+        let cache_db = open_cache_db(data_dir).unwrap();
+        cache_db
+            .provider_response(&FdroidEndpointConfig::default().cache_key())
+            .unwrap()
+    }
+
+    #[test]
+    fn default_fdroid_catalog_refresh_requires_fdroid_permissions_without_fetching() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("data");
+        let transport = StubFdroidTransport::new(Ok(fdroid_fixture().to_owned()));
+
+        let error =
+            refresh_default_fdroid_catalog_cache_with_transport(&data_dir, &transport).unwrap_err();
+
+        let (code, _, detail) = error.parts();
+        assert_eq!(code, "getter.permission_required");
+        let detail = detail.unwrap();
+        assert!(
+            detail.starts_with("getter.permission_required:"),
+            "{detail}"
+        );
+        assert!(detail.contains("source:fdroid"), "{detail}");
+        assert!(detail.contains("network:host:f-droid.org"), "{detail}");
+        assert_eq!(transport.calls.get(), 0);
+        assert!(cached_official_fdroid_catalog(&data_dir).is_none());
+    }
+
+    #[test]
+    fn default_fdroid_catalog_refresh_failure_keeps_existing_cache_and_reports_error() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("data");
+        grant_official_fdroid_permissions(&data_dir);
+        let ok = StubFdroidTransport::new(Ok(fdroid_fixture().to_owned()));
+        refresh_default_fdroid_catalog_cache_with_transport(&data_dir, &ok)
+            .expect("initial live refresh");
+        let before = cached_official_fdroid_catalog(&data_dir).expect("cached catalog");
+
+        let failing =
+            StubFdroidTransport::new(Err("F-Droid index.jar request failed: offline".to_owned()));
+        let error =
+            refresh_default_fdroid_catalog_cache_with_transport(&data_dir, &failing).unwrap_err();
+
+        let (code, message, detail) = error.parts();
+        assert_eq!(code, "provider.fdroid_catalog.error");
+        assert_eq!(message, "F-Droid catalog cache refresh failed");
+        let detail = detail.unwrap();
+        assert!(detail.contains("offline"), "{detail}");
+        assert!(
+            detail.contains("previously cached F-Droid catalog was kept"),
+            "{detail}"
+        );
+        assert_eq!(failing.calls.get(), 1);
+        let after = cached_official_fdroid_catalog(&data_dir).expect("cached catalog kept");
+        assert_eq!(before.response_json, after.response_json);
+        assert_eq!(before.source_response_sha512, after.source_response_sha512);
+
+        // Revoking the grant after a successful refresh must not fall back to stale success.
+        getter::operations::permissions::revoke(&data_dir, "source:fdroid").unwrap();
+        let unused = StubFdroidTransport::new(Ok(fdroid_fixture().to_owned()));
+        let error =
+            refresh_default_fdroid_catalog_cache_with_transport(&data_dir, &unused).unwrap_err();
+        assert_eq!(error.parts().0, "getter.permission_required");
+        assert_eq!(unused.calls.get(), 0);
+    }
+
+    #[test]
+    fn default_fdroid_catalog_refresh_failure_without_cache_reports_error() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("data");
+        grant_official_fdroid_permissions(&data_dir);
+        let failing =
+            StubFdroidTransport::new(Err("F-Droid index.jar verification failed".to_owned()));
+
+        let error =
+            refresh_default_fdroid_catalog_cache_with_transport(&data_dir, &failing).unwrap_err();
+
+        let (code, _, detail) = error.parts();
+        assert_eq!(code, "provider.fdroid_catalog.error");
+        assert!(detail.unwrap().contains("verification failed"));
+        assert!(cached_official_fdroid_catalog(&data_dir).is_none());
+    }
+
+    #[test]
+    fn default_fdroid_catalog_refresh_replaces_cache_with_live_catalog() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("data");
+        grant_official_fdroid_permissions(&data_dir);
+        let first = StubFdroidTransport::new(Ok(fdroid_fixture().to_owned()));
+        refresh_default_fdroid_catalog_cache_with_transport(&data_dir, &first).unwrap();
+        let updated =
+            fdroid_fixture().replace("<version>1.20.0</version>", "<version>1.21.0</version>");
+        let second = StubFdroidTransport::new(Ok(updated));
+
+        let refresh =
+            refresh_default_fdroid_catalog_cache_with_transport(&data_dir, &second).unwrap();
+
+        assert_eq!(refresh["source"], "refreshed");
+        assert_eq!(second.calls.get(), 1);
+        let cached = cached_official_fdroid_catalog(&data_dir).unwrap();
+        assert!(cached.response_json.to_string().contains("1.21.0"));
+    }
+
     #[test]
     fn default_fdroid_catalog_refresh_rejects_provider_controls() {
         let temp = tempfile::tempdir().unwrap();
@@ -2530,6 +2760,8 @@ mod tests {
                 }],
                 android_apk_install: None,
                 magisk_module_install: None,
+                expected_sha256: None,
+                checksum_url: None,
                 lua_object: PackageVersionLuaObject {
                     object_id: "lua:generic/example".to_owned(),
                     dependency_digest: "sha256:test".to_owned(),
@@ -2587,6 +2819,8 @@ mod tests {
                 }],
                 android_apk_install: None,
                 magisk_module_install: None,
+                expected_sha256: None,
+                checksum_url: None,
                 lua_object: PackageVersionLuaObject {
                     object_id: "lua:generic/example".to_owned(),
                     dependency_digest: "sha256:test".to_owned(),
@@ -2648,6 +2882,8 @@ mod tests {
                 ],
                 android_apk_install: None,
                 magisk_module_install: None,
+                expected_sha256: None,
+                checksum_url: None,
                 lua_object: PackageVersionLuaObject {
                     object_id: "lua:android/org.fdroid.fdroid".to_owned(),
                     dependency_digest: "sha256:test".to_owned(),
@@ -3130,6 +3366,59 @@ return package_version {
     }
 
     #[test]
+    fn json_rpc_routes_backup_export_and_restore() {
+        let temp = tempfile::tempdir().unwrap();
+        let src = temp.path().join("src");
+        std::fs::create_dir_all(src.join("var/lib/portage")).unwrap();
+        std::fs::create_dir_all(src.join("repo/autogen/android/org.example.gen")).unwrap();
+        std::fs::write(
+            src.join("var/lib/portage/world"),
+            "android/org.example.gen\n",
+        )
+        .unwrap();
+        std::fs::write(
+            src.join("repo/autogen/android/org.example.gen/metadata.jsonc"),
+            "{}\n",
+        )
+        .unwrap();
+        let exported: Value = serde_json::from_str(&json_rpc(
+            &src.to_string_lossy(),
+            r#"{"jsonrpc":"2.0","id":1,"method":"backup.export","params":{}}"#,
+        ))
+        .unwrap();
+        let bundle = exported["result"]["bundle"].clone();
+        assert!(
+            bundle["files"].is_array(),
+            "backup.export failed: {exported}"
+        );
+        let paths: Vec<&str> = bundle["files"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|f| f["path"].as_str())
+            .collect();
+        assert!(paths.contains(&"repo/autogen/android/org.example.gen/metadata.jsonc"));
+
+        let dst = temp.path().join("dst");
+        std::fs::create_dir_all(&dst).unwrap();
+        let request = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "backup.restore",
+            "params": { "bundle": bundle, "restore_permissions": false },
+        });
+        let restored: Value =
+            serde_json::from_str(&json_rpc(&dst.to_string_lossy(), &request.to_string())).unwrap();
+        assert!(
+            restored["result"]["restored"].is_array(),
+            "backup.restore failed: {restored}"
+        );
+        assert!(dst
+            .join("repo/autogen/android/org.example.gen/metadata.jsonc")
+            .is_file());
+    }
+
+    #[test]
     fn json_rpc_handles_permissions_and_error_envelopes() {
         let temp = tempfile::tempdir().unwrap();
         let data_dir = temp.path().join("data");
@@ -3205,6 +3494,9 @@ return package_version {
             });
         }
 
+        // Use the ABI here so parallel tests never compete for the same queue.
+        // Desktop drains the daemon's queue over IPC; this test covers the
+        // in-process queue used by Android and by the daemon bridge.
         let drained = drain_runtime_notifications().expect("drain notifications");
         let notifications = drained["notifications"].as_array().expect("notifications");
 

@@ -19,13 +19,20 @@ String platformTagLabel(String tag, AppLocalizations l10n) => switch (tag) {
   'linux' => 'Linux',
   'windows' => 'Windows',
   'macos' => 'macOS',
+  'freebsd' => l10n.platformFreeBsd,
   _ => l10n.platformOther,
 };
+
+String platformLabels(List<String> platforms, AppLocalizations l10n) =>
+    platforms.map((tag) => platformTagLabel(tag, l10n)).join(' · ');
 
 int platformTagOrder(String tag) => switch (tag) {
   'android' => 0,
   'cli' => 1,
   'pc' => 2,
   'linux' => 3,
+  'windows' => 4,
+  'macos' => 5,
+  'freebsd' => 6,
   _ => 9,
 };

@@ -59,6 +59,17 @@ class ApkSessionInstaller(context: Context) {
             )
         }
 
+        verifyApkPackageName(
+            context = appContext,
+            files = input.files,
+            expectedPackageName = expectedPackageName,
+            installer = InstallLogic.KIND_PACKAGE_INSTALLER,
+            taskId = taskId,
+        )?.let { failure ->
+            extractDir.deleteRecursively()
+            return failure
+        }
+
         val packageInstaller = appContext.packageManager.packageInstaller
         var sessionId = -1
         var session: PackageInstaller.Session? = null
@@ -129,6 +140,46 @@ class ApkSessionInstaller(context: Context) {
         private const val STREAM_BUFFER_BYTES = 64 * 1024
         private val nextRequestId = AtomicInteger(0)
     }
+}
+
+/**
+ * Verifies the base APK's AndroidManifest package name against
+ * [expectedPackageName] from the getter-sealed install plan before handing
+ * off to PackageInstaller, Shizuku, or root pm.
+ */
+@Suppress("DEPRECATION")
+internal fun verifyApkPackageName(
+    context: Context,
+    files: List<File>,
+    expectedPackageName: String?,
+    installer: String,
+    taskId: String?,
+): JSONObject? {
+    val expected = expectedPackageName?.trim().orEmpty()
+    if (expected.isEmpty()) return null
+    val baseApk = files.firstOrNull() ?: return InstallLogic.installResultJson(
+        installer = installer,
+        status = "failure",
+        taskId = taskId,
+        packageName = expected,
+        message = "At least one APK file is required.",
+        errorCode = "invalid_artifact",
+    )
+    val archiveInfo = try {
+        context.packageManager.getPackageArchiveInfo(baseApk.path, 0)
+    } catch (_: Exception) {
+        null
+    }
+    val mismatch = InstallLogic.verifyExpectedPackageName(expected, archiveInfo?.packageName)
+        ?: return null
+    return InstallLogic.installResultJson(
+        installer = installer,
+        status = "failure",
+        taskId = taskId,
+        packageName = expected,
+        message = mismatch,
+        errorCode = if (archiveInfo == null) "invalid_artifact" else "package_name_mismatch",
+    )
 }
 
 internal data class PendingInstall(

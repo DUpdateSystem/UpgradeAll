@@ -1,3 +1,5 @@
+import 'system_packages_rpc.dart';
+import '../getter_adapter.dart' show packagePlatforms;
 import '../native_getter_adapter.dart';
 import 'getter_config_rpc.dart';
 import 'getter_rpc.dart';
@@ -339,7 +341,10 @@ class RepositoryPackageEntry {
     required this.packageId,
     required this.displayName,
     this.type,
+    this.platforms = const [],
   });
+
+  final List<String> platforms;
 
   final String repositoryId;
   final String packageId;
@@ -354,6 +359,21 @@ class RepositoryPackageEntry {
     if (isMagiskModule) return 'magisk';
     final parts = packageId.split('/');
     if (parts.isNotEmpty && parts.first == 'lsposed') return 'lsposed';
+    if (parts.length >= 2 && parts.first == 'generic') {
+      if (parts.length >= 4 && (parts[1] == 'github' || parts[1] == 'gitlab')) {
+        return parts[1];
+      }
+      if (packageId == 'generic/nodejs') return 'nodejs';
+    }
+    if (parts.length >= 3 &&
+        (parts.first == 'linux' || parts.first == 'freebsd')) {
+      final manager = SystemPackageManager.tryParse(parts[1]);
+      if (manager != null) return manager.id;
+    }
+    if (parts.length >= 2) {
+      final manager = SystemPackageManager.tryParse(parts.first);
+      if (manager != null) return manager.id;
+    }
     if (parts.length >= 2 && parts.first == 'android') {
       return switch (parts[1]) {
         'github' => 'github',
@@ -374,6 +394,7 @@ class RepositoryPackageEntry {
     if (q.isEmpty) return true;
     return packageId.toLowerCase().contains(q) ||
         displayName.toLowerCase().contains(q) ||
+        platforms.any((tag) => tag.contains(q)) ||
         category.toLowerCase().contains(q) ||
         repositoryId.toLowerCase().contains(q);
   }
@@ -387,6 +408,7 @@ class RepositoryPackageEntry {
             json['package_id'] as String? ??
             '',
         type: json['type'] as String?,
+        platforms: packagePlatforms(json),
       );
 }
 
@@ -511,11 +533,9 @@ RepositoryCatalogSource? repositoryCatalogSourceFor(Object getter) {
   if (getter is GetterRpcClient) {
     return RpcRepositoryCatalog(
       getter,
-      nestedPackagesFallback: getter is MethodChannelGetterAdapter
+      nestedPackagesFallback: getter is NativeGetterAdapter
           ? () async => parseRepositoryCatalog(
-              await getter.invokeReadOperation(
-                'repository_package_list',
-              ),
+              await getter.invokeReadOperation('repository_package_list'),
             )
           : null,
     );
@@ -603,6 +623,7 @@ RepositoryCatalog parseRepoPackages(Map<String, Object?> data) {
           displayName:
               json['display_name'] as String? ?? json['id'] as String? ?? '',
           type: json['type'] as String?,
+          platforms: packagePlatforms(json),
         ),
     ],
     invalidPackages: _maps(
@@ -629,27 +650,41 @@ RepositoryCatalog parseRepositoryCatalog(Map<String, Object?> data) {
 }
 
 /// Tracked package ids from getter `world.list`.
-Future<Set<String>> listTrackedPackageIds(GetterRpcClient rpc) async {
+Future<Set<String>> listTrackedPackageIds(GetterRpcClient rpc) async =>
+    (await listTrackedRepositories(rpc)).keys.toSet();
+
+/// Keep the source selected by getter, including an unresolved explicit binding.
+Future<Map<String, String?>> listTrackedRepositories(
+  GetterRpcClient rpc,
+) async {
   final result = await rpc.jsonRpcMap('world.list');
   final entries = result['entries'];
-  return <String>{
-    if (entries is List)
-      for (final entry in entries)
-        if (entry is Map && entry['package_id'] is String)
+  final tracked = <String, String?>{};
+  if (entries is List) {
+    for (final entry in entries) {
+      if (entry is Map && entry['package_id'] is String) {
+        tracked.putIfAbsent(
           entry['package_id'] as String,
-  };
+          () =>
+              (entry['repository'] ?? entry['resolved_repository']) as String?,
+        );
+      }
+    }
+  }
+  return tracked;
 }
 
 /// Adds [packageId] to `world` with `atom.add` (fresh `base_hash` from
 /// `config.list_entries`).
 Future<void> trackPackageInWorld(
   GetterConfigRpcClient client,
-  String packageId,
-) async {
+  String packageId, {
+  String? repositoryId,
+}) async {
   final entries = await client.configListEntries('world');
   await client.atomAdd(
     file: 'world',
-    atom: packageId,
+    atom: repositoryId == null ? packageId : '$packageId::$repositoryId',
     baseHash: entries.baseHash,
   );
 }

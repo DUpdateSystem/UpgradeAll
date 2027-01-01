@@ -1,3 +1,4 @@
+import 'ui_labels.dart';
 import '../getter_adapter.dart';
 import '../l10n/gen/app_localizations.dart';
 
@@ -10,6 +11,7 @@ String displayUpdateStatus(String status, AppLocalizations l10n) =>
       'up_to_date' => l10n.statusUpToDate,
       'no_candidates' => l10n.statusNoCandidates,
       'not_installed' => l10n.statusNotInstalled,
+      'unknown' => l10n.updateStatusUnknown,
       _ => throw StateError('Unsupported getter update status: $status'),
     };
 
@@ -26,6 +28,10 @@ String appSummaryLine(AppSummary app, AppLocalizations l10n) =>
         displayVersion(app.installedVersion, l10n),
       ),
       'not_installed' => l10n.notInstalledLine,
+      'unknown' =>
+        app.latestVersion != null
+            ? l10n.unknownStatusWithLatestLine(app.latestVersion!)
+            : l10n.updateStatusUnknown,
       _ => throw StateError(
         'Unsupported getter update status: ${app.updateStatus}',
       ),
@@ -33,7 +39,7 @@ String appSummaryLine(AppSummary app, AppLocalizations l10n) =>
 
 String repositoryDisplayName(String id, AppLocalizations l10n) => switch (id) {
   'local' => l10n.repositoryLocal,
-  'official' => l10n.repositoryOfficial,
+  'upgradeall-official' || 'official' => l10n.repositoryOfficial,
   'autogen' => l10n.repositoryAutogen,
   _ => l10n.repositoryOther,
 };
@@ -238,12 +244,33 @@ String? formatTransferMetrics({
   return parts.join(' • ');
 }
 
+/// Status and phase labels for a task card, without repeats.
+///
+/// A task that is installing or waiting for install confirmation is still
+/// `running`, which would read as "Downloading", so only the phase is shown. When the status and the phase read the same (for example both
+/// "Done"), the label is shown once.
+List<String> taskStateLabels(AppLocalizations l10n, RuntimeTaskSnapshot task) {
+  final pastDownload =
+      task.status == 'running' &&
+      const <String>{
+        'install',
+        'installing',
+        'waiting_user',
+        'waiting_for_user',
+      }.contains(task.phase.category);
+  final phase = taskStatusLabel(l10n, task.phase.category);
+  if (pastDownload) return <String>[phase];
+  final status = taskStatusLabel(l10n, task.status);
+  if (status == phase) return <String>[status];
+  return <String>[status, phase];
+}
+
 String runtimeTaskSubtitle(
   RuntimeTaskSnapshot task,
   AppLocalizations l10n, {
   double? bytesPerSecond,
 }) {
-  final parts = <String>[task.status, task.phase.category];
+  final parts = <String>[...taskStateLabels(l10n, task)];
   final downloaded = task.downloadedFile;
   if (downloaded != null) {
     parts.add('${downloaded.fileName} (${formatBytes(downloaded.sizeBytes)})');
@@ -286,4 +313,21 @@ String formatGetterError(GetterError error) {
     return '${error.code}: ${error.message}';
   }
   return '${error.code}: ${error.message}\n$detail';
+}
+
+/// Diagnostics worth showing for [app].
+///
+/// Older getter builds report `startup.installed_inventory_missing` ("No
+/// matching installed inventory item was supplied") when a tracked app has an
+/// installed target but is absent from the scanned inventory. That only means
+/// the app is not installed yet, which is a normal installable state, so it is
+/// not treated as a problem.
+List<GetterDiagnostic> visibleAppDiagnostics(AppSummary app) {
+  if (app.updateStatus != 'not_installed') return app.diagnostics;
+  return app.diagnostics
+      .where(
+        (diagnostic) =>
+            diagnostic.code != 'startup.installed_inventory_missing',
+      )
+      .toList(growable: false);
 }

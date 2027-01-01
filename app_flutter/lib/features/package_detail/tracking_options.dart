@@ -6,6 +6,7 @@ import '../../app/app_keys.dart';
 import '../../data/getter_config_rpc.dart';
 import '../../data/getter_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import '../config/config_raw_file_page.dart';
 
@@ -359,7 +360,8 @@ class TrackingOptionsSection extends StatefulWidget {
   State<TrackingOptionsSection> createState() => _TrackingOptionsSectionState();
 }
 
-class _TrackingOptionsSectionState extends State<TrackingOptionsSection> {
+class _TrackingOptionsSectionState extends State<TrackingOptionsSection>
+    with AutomaticKeepAliveClientMixin {
   PackageTrackingState? _state;
   bool _loading = true;
   bool _busy = false;
@@ -469,10 +471,14 @@ class _TrackingOptionsSectionState extends State<TrackingOptionsSection> {
   }
 
   @override
+  bool get wantKeepAlive => true;
+
+  @override
   Widget build(BuildContext context) {
+    super.build(context); // Keep alive while scrolled off a lazy list.
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final children = <Widget>[SectionHeader(l10n.trackingOptionsTitle)];
+    final children = <Widget>[];
     final state = _state;
     if (widget.client == null) {
       children.add(
@@ -494,7 +500,7 @@ class _TrackingOptionsSectionState extends State<TrackingOptionsSection> {
           key: AppKeys.trackingError,
           leading: Icon(Icons.error_outline, color: scheme.error),
           title: Text(l10n.trackingLoadFailed),
-          subtitle: Text(_loadError!),
+          subtitle: Text(userFacingDetail(l10n, _loadError!)),
           trailing: TextButton(onPressed: _reload, child: Text(l10n.retry)),
         ),
       );
@@ -511,10 +517,10 @@ class _TrackingOptionsSectionState extends State<TrackingOptionsSection> {
     if (_mutationError != null) {
       children.add(
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          padding: const EdgeInsets.all(16),
           child: Text(
             key: AppKeys.trackingError,
-            l10n.trackingSaveFailed(_mutationError!),
+            l10n.trackingSaveFailed(userFacingDetail(l10n, _mutationError!)),
             style: TextStyle(color: scheme.error),
           ),
         ),
@@ -523,7 +529,10 @@ class _TrackingOptionsSectionState extends State<TrackingOptionsSection> {
     return Column(
       key: AppKeys.trackingOptions,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: children,
+      children: <Widget>[
+        SectionHeader(l10n.trackingOptionsTitle),
+        GroupedCard(children: children),
+      ],
     );
   }
 
@@ -548,7 +557,7 @@ class _TrackingOptionsSectionState extends State<TrackingOptionsSection> {
     } else {
       out.add(
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -569,7 +578,6 @@ class _TrackingOptionsSectionState extends State<TrackingOptionsSection> {
                 decoration: InputDecoration(
                   labelText: l10n.trackingPinLabel,
                   hintText: widget.installedVersion,
-                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 8),
@@ -670,7 +678,7 @@ class _TrackingOptionsSectionState extends State<TrackingOptionsSection> {
     if (entryEditable) {
       out.add(
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -681,7 +689,6 @@ class _TrackingOptionsSectionState extends State<TrackingOptionsSection> {
                 decoration: InputDecoration(
                   labelText: l10n.trackingTagsLabel,
                   helperText: l10n.trackingTagsHelp,
-                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 12),
@@ -691,10 +698,7 @@ class _TrackingOptionsSectionState extends State<TrackingOptionsSection> {
                 enabled: enabled,
                 minLines: 1,
                 maxLines: 4,
-                decoration: InputDecoration(
-                  labelText: l10n.trackingNoteLabel,
-                  border: const OutlineInputBorder(),
-                ),
+                decoration: InputDecoration(labelText: l10n.trackingNoteLabel),
               ),
               const SizedBox(height: 8),
               Align(
@@ -733,7 +737,7 @@ class _TrackingOptionsSectionState extends State<TrackingOptionsSection> {
         ListTile(
           leading: const Icon(Icons.edit_note),
           title: Text(l10n.trackingOpenInEditor),
-          subtitle: Text(location.path),
+          trailing: const Icon(Icons.chevron_right),
           onTap: () => _openEditor(location.path),
         ),
       );

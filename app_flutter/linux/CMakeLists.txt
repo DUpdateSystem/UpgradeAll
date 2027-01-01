@@ -71,11 +71,39 @@ add_executable(${BINARY_NAME}
 apply_standard_settings(${BINARY_NAME})
 
 # Add dependency libraries. Add any application-specific dependencies here.
+# Flutter exports a partial unwinder. Resolve LuaJIT's entire unwind API from
+# libgcc_s first, including when the getter is loaded later through Dart FFI.
+target_link_libraries(${BINARY_NAME} PRIVATE "-Wl,--no-as-needed" gcc_s "-Wl,--as-needed")
 target_link_libraries(${BINARY_NAME} PRIVATE flutter)
 target_link_libraries(${BINARY_NAME} PRIVATE PkgConfig::GTK)
 
 # Run the Flutter tool portions of the build. This must not be removed.
 add_dependencies(${BINARY_NAME} flutter_assemble)
+
+# Cargo tracks the getter submodule and its transitive Rust inputs.
+find_program(CARGO cargo REQUIRED)
+set(PROXY_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../core-getter/src/main/rust/api_proxy")
+set(PROXY_TARGET "${CMAKE_BINARY_DIR}/cargo")
+if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+  set(PROXY_PROFILE debug)
+else()
+  set(PROXY_PROFILE release)
+  set(PROXY_FLAGS --release)
+endif()
+add_custom_target(getter_bridge
+  COMMAND "${CARGO}" build --locked --target-dir "${PROXY_TARGET}" ${PROXY_FLAGS}
+  WORKING_DIRECTORY "${PROXY_DIR}"
+  VERBATIM)
+add_dependencies(${BINARY_NAME} getter_bridge)
+
+# The desktop app talks to the per-device getter daemon and starts it with the
+# bundled getter-cli (getter daemon --detach) when daemon.auto_start allows it.
+set(GETTER_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../core-getter/src/main/rust/getter")
+add_custom_target(getter_cli
+  COMMAND "${CARGO}" build --locked --target-dir "${PROXY_TARGET}" ${PROXY_FLAGS} -p getter-cli --bin getter-cli
+  WORKING_DIRECTORY "${GETTER_DIR}"
+  VERBATIM)
+add_dependencies(${BINARY_NAME} getter_cli)
 
 # Only the install-generated bundle's copy of the executable will launch
 # correctly, since the resources must in the right relative locations. To avoid
@@ -114,7 +142,10 @@ install(TARGETS ${BINARY_NAME} RUNTIME DESTINATION "${CMAKE_INSTALL_PREFIX}"
 install(FILES "${FLUTTER_ICU_DATA_FILE}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   COMPONENT Runtime)
 
-install(FILES "${FLUTTER_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+install(FILES "${FLUTTER_LIBRARY}" "${PROXY_TARGET}/${PROXY_PROFILE}/libapi_proxy.so" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+  COMPONENT Runtime)
+
+install(PROGRAMS "${PROXY_TARGET}/${PROXY_PROFILE}/getter-cli" DESTINATION "${CMAKE_INSTALL_PREFIX}"
   COMPONENT Runtime)
 
 foreach(bundled_library ${PLUGIN_BUNDLED_LIBRARIES})

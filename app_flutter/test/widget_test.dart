@@ -9,6 +9,17 @@ import 'package:upgradeall/legacy_migration_platform.dart';
 import 'package:upgradeall/main.dart';
 
 Future<void> openShellDestination(WidgetTester tester, Key key) async {
+  if (key == AppKeys.openApps || key == AppKeys.openDownloads) {
+    await tester.pumpAndSettle();
+    return;
+  }
+  if (key == AppKeys.openRepositories) {
+    await tester.tap(find.byKey(AppKeys.openDiscover).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppKeys.openSources));
+    await tester.pumpAndSettle();
+    return;
+  }
   await tester.tap(
     find.descendant(
       of: find.byKey(AppKeys.shellNavigation),
@@ -54,11 +65,9 @@ void main() {
     await tester.pumpWidget(const UpgradeAllApp());
     await tester.pumpAndSettle();
 
-    expect(find.byKey(AppKeys.homeRoute), findsOneWidget);
-    expect(find.byKey(AppKeys.updateSummary), findsOneWidget);
-    expect(find.byKey(AppKeys.getterStatus), findsOneWidget);
-    expect(find.text('All packages are up to date'), findsOneWidget);
-    expect(find.text('Fake getter ready'), findsOneWidget);
+    expect(find.byKey(AppKeys.appsRoute), findsOneWidget);
+    expect(find.byKey(AppKeys.libraryStatusBar), findsOneWidget);
+    expect(find.byKey(AppKeys.openDiscover), findsOneWidget);
   });
 
   testWidgets(
@@ -73,7 +82,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('F-Droid'), findsAtLeastNWidgets(2));
-      expect(find.text('Installed fallback'), findsOneWidget);
+      expect(find.text('Installed on this device'), findsOneWidget);
       expect(find.text('Using stale F-Droid catalog'), findsOneWidget);
       await tester.tap(
         find.byKey(
@@ -82,6 +91,7 @@ void main() {
       );
       await tester.pump();
       await tester.ensureVisible(find.byKey(AppKeys.applyFreshInstallSetup));
+      await tester.pump();
       await tester.tap(find.byKey(AppKeys.applyFreshInstallSetup));
       await tester.pumpAndSettle();
 
@@ -116,8 +126,7 @@ void main() {
 
     await openShellDestination(tester, AppKeys.openApps);
     await tester.pumpAndSettle();
-    expect(find.text('2.0 installed • 3.0 available'), findsOneWidget);
-    expect(find.text('Update available'), findsOneWidget);
+    expect(find.text('2.0 → 3.0'), findsOneWidget);
 
     await tester.tap(find.byKey(AppKeys.appRow('android/app/com.example')));
     await tester.pumpAndSettle();
@@ -132,7 +141,20 @@ void main() {
     await tester.pumpWidget(const UpgradeAllApp(getter: getter));
     await tester.pumpAndSettle();
 
-    expect(find.text('Startup diagnostics'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey<String>('state.startup_diagnostics')),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byKey(AppKeys.appsList),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('state.startup_diagnostics')),
+      findsOneWidget,
+    );
     expect(find.text('One package could not be inspected'), findsOneWidget);
   });
 
@@ -151,7 +173,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(AppKeys.appRow('android/org.fdroid.fdroid')),
-        matching: find.text('Network'),
+        matching: find.textContaining('Network'),
       ),
       findsOneWidget,
     );
@@ -183,8 +205,19 @@ void main() {
 
     expect(getter.checkedPackageId, 'android/org.fdroid.fdroid');
     expect(getter.checkedInstalledVersion, '1.20.0');
+    expect(getter.submittedActionId, isNull);
+        expect(
+      find.byKey(AppKeys.downloadPackageUpdate('android/org.fdroid.fdroid')),
+      findsOneWidget,
+    );
+
+    await tester.tap(
+      find.byKey(AppKeys.downloadPackageUpdate('android/org.fdroid.fdroid')),
+    );
+    await tester.pumpAndSettle();
+
     expect(getter.submittedActionId, 'action-from-getter');
-    expect(find.byKey(AppKeys.downloadsRoute), findsOneWidget);
+    expect(find.byKey(AppKeys.appsRoute), findsOneWidget);
     expect(
       find.byKey(AppKeys.downloadTaskRow('task-from-action')),
       findsOneWidget,
@@ -209,9 +242,8 @@ void main() {
 
     expect(find.byKey(AppKeys.appDetailRoute), findsOneWidget);
     expect(find.byKey(AppKeys.updateCheckStatus), findsOneWidget);
-    expect(find.text('No update task available: up_to_date'), findsOneWidget);
-    expect(find.byKey(AppKeys.downloadsRoute), findsNothing);
-  });
+    expect(find.text('Already up to date'), findsOneWidget);
+      });
 
   testWidgets('repository route lists priority ordered repository IDs', (
     tester,
@@ -236,10 +268,10 @@ void main() {
     await openShellDestination(tester, AppKeys.openDownloads);
     await tester.pumpAndSettle();
 
-    expect(find.byKey(AppKeys.downloadsRoute), findsOneWidget);
-    expect(find.byKey(AppKeys.downloadsList), findsOneWidget);
+    expect(find.byKey(AppKeys.appsRoute), findsOneWidget);
+    expect(find.byKey(AppKeys.libraryInProgressSection), findsOneWidget);
     expect(find.byKey(AppKeys.downloadTaskRow('task-1')), findsOneWidget);
-    expect(find.text('queued • queued'), findsOneWidget);
+    expect(find.text('Queued'), findsOneWidget);
     expect(find.text('Cancel'), findsOneWidget);
   });
 
@@ -251,14 +283,14 @@ void main() {
 
     await openShellDestination(tester, AppKeys.openDownloads);
     await tester.pumpAndSettle();
-    expect(find.text('queued • queued'), findsOneWidget);
+    expect(find.text('Queued'), findsOneWidget);
 
     getter.emitRunningTaskNotification();
     // The running task shows an indeterminate spinner; pump fixed frames.
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.text('running • download'), findsOneWidget);
+    expect(find.text('Downloading'), findsOneWidget);
     expect(getter.listCallCount, 2);
   });
 
@@ -272,11 +304,13 @@ void main() {
     await openShellDestination(tester, AppKeys.openDownloads);
     await tester.pumpAndSettle();
 
+    await tester.tap(find.textContaining('Recent'));
+    await tester.pumpAndSettle();
     expect(
       find.byKey(AppKeys.downloadTaskRow('task-downloaded')),
       findsOneWidget,
     );
-    expect(find.text('completed • completed • app.apk (12 B)'), findsOneWidget);
+    expect(find.textContaining('app.apk'), findsOneWidget);
   });
 
   testWidgets('downloads route exposes getter empty task state', (
@@ -289,8 +323,8 @@ void main() {
     await openShellDestination(tester, AppKeys.openDownloads);
     await tester.pumpAndSettle();
 
-    expect(find.byKey(AppKeys.downloadsRoute), findsOneWidget);
-    expect(find.byKey(AppKeys.downloadsEmpty), findsOneWidget);
+    expect(find.byKey(AppKeys.appsRoute), findsOneWidget);
+    expect(find.byKey(AppKeys.libraryInProgressSection), findsNothing);
   });
 
   group('Android startup migration', () {
@@ -396,19 +430,19 @@ void main() {
       await tester.pump();
       expect(getter.importedDatabasePath, '/private/room.db');
       expect(getter.snapshotLoads, 0);
-      expect(find.byKey(AppKeys.homeRoute), findsNothing);
+      expect(find.byKey(AppKeys.appsRoute), findsNothing);
 
       importing.complete();
       await tester.pumpAndSettle();
       expect(getter.snapshotLoads, 1);
-      expect(find.byKey(AppKeys.homeRoute), findsOneWidget);
+      expect(find.byKey(AppKeys.appsRoute), findsOneWidget);
       expect(find.byKey(AppKeys.migrationImported), findsOneWidget);
       expect(find.textContaining('Skipped invalid row'), findsOneWidget);
       expect(find.textContaining('WebDAV password'), findsOneWidget);
       expect(find.textContaining('/private/room.db'), findsNothing);
       expect(
         find.textContaining(
-          'Missing package definition: android/org.fdroid.fdroid',
+          'No app information found for android/org.fdroid.fdroid',
         ),
         findsOneWidget,
       );
@@ -417,12 +451,16 @@ void main() {
       expect(close.hitTestable(), findsOneWidget);
       await tester.tap(close);
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(AppKeys.shellNavigation));
-      await tester.pumpAndSettle();
-      final library = find.byKey(AppKeys.openApps);
-      expect(library.hitTestable(), findsOneWidget);
-      await tester.tap(library);
-      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.byKey(AppKeys.appRow('android/org.fdroid.fdroid')),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byKey(AppKeys.appsList),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       expect(
         find.byKey(AppKeys.appRow('android/org.fdroid.fdroid')),
         findsOneWidget,
@@ -440,7 +478,7 @@ void main() {
       expect(preparations, 1);
       expect(appearanceCalls, ['read']);
       expect(getter.importedDatabasePath, isNull);
-      expect(find.byKey(AppKeys.homeRoute), findsOneWidget);
+      expect(find.byKey(AppKeys.appsRoute), findsOneWidget);
       expect(find.byKey(AppKeys.migrationRoute), findsNothing);
       expect(find.byKey(AppKeys.migrationImported), findsNothing);
       expect(find.textContaining('WebDAV password'), findsNothing);
@@ -456,7 +494,7 @@ void main() {
       await tester.pumpWidget(app);
       await tester.pumpAndSettle();
       expect(find.byKey(AppKeys.migrationError), findsOneWidget);
-      expect(find.textContaining('legacy.import_failed'), findsOneWidget);
+      expect(find.textContaining('Cannot read copy'), findsOneWidget);
       expect(appearanceCalls, isEmpty);
       expect(getter.snapshotLoads, 0);
 
@@ -464,13 +502,14 @@ void main() {
       prepare = () async => {'found': true, 'database_path': '/private/new.db'};
       final retry = find.byKey(AppKeys.startLegacyMigration);
       await tester.ensureVisible(retry);
+      await tester.pump();
       expect(retry.hitTestable(), findsOneWidget);
       await tester.tap(retry);
       await tester.pumpAndSettle();
       expect(appearanceCalls, ['read']);
       expect(getter.importedDatabasePath, '/private/new.db');
       expect(find.byKey(AppKeys.migrationError), findsNothing);
-      expect(find.byKey(AppKeys.homeRoute), findsOneWidget);
+      expect(find.byKey(AppKeys.appsRoute), findsOneWidget);
     });
 
     testWidgets('a broken preparation response is not a fresh install', (
@@ -499,15 +538,12 @@ void main() {
       expect(preparations, 2);
       expect(getter.imports, 1);
       expect(find.byKey(AppKeys.migrationImported), findsNothing);
-      expect(find.byKey(AppKeys.homeRoute), findsOneWidget);
+      expect(find.byKey(AppKeys.appsRoute), findsOneWidget);
       expect(find.textContaining('WebDAV 密码'), findsNothing);
 
       await openViaSettings(tester, AppKeys.openMigration);
       expect(find.textContaining('WebDAV 密码'), findsOneWidget);
-      expect(
-        find.textContaining('legacy.skipped: Skipped invalid row'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('提示：Skipped invalid row'), findsOneWidget);
       expect(find.textContaining('/private/room.db'), findsNothing);
       expect(getter.imports, 1);
     });
@@ -520,7 +556,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(getter.imports, 1);
       expect(find.byKey(AppKeys.migrationImported), findsNothing);
-      expect(find.byKey(AppKeys.homeRoute), findsOneWidget);
+      expect(find.byKey(AppKeys.appsRoute), findsOneWidget);
     });
 
     testWidgets('closing during preparation still consumes the private copy', (
@@ -561,7 +597,7 @@ void main() {
     expect(find.text('Legacy migration imported 1 records'), findsOneWidget);
     expect(find.byKey(AppKeys.migrationImported), findsOneWidget);
     expect(find.byKey(AppKeys.migrationReportsList), findsOneWidget);
-    expect(find.text('migration.imported'), findsOneWidget);
+    expect(find.text('Legacy Room database imported'), findsOneWidget);
   });
 
   testWidgets(
@@ -592,6 +628,8 @@ void main() {
     await tester.pumpWidget(UpgradeAllApp(getter: getter));
 
     await openAutogenViaSources(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppKeys.autogenSourceInstalled));
     await tester.pumpAndSettle();
     expect(find.byKey(AppKeys.installedAutogenRoute), findsOneWidget);
     expect(find.byKey(AppKeys.installedAutogenReady), findsOneWidget);
@@ -643,6 +681,8 @@ void main() {
       await tester.pumpWidget(UpgradeAllApp(getter: getter));
 
       await openAutogenViaSources(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppKeys.autogenSourceGithub));
       await tester.pumpAndSettle();
 
       await tester.enterText(
@@ -719,6 +759,8 @@ void main() {
 
       await openAutogenViaSources(tester);
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppKeys.autogenSourceInstalled));
+      await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(AppKeys.previewInstalledFdroidAutogen));
       await tester.pumpAndSettle();
@@ -735,7 +777,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(AppKeys.installedAutogenConfirmDialog), findsOneWidget);
-      expect(find.text('Target repository: autogen'), findsOneWidget);
+      expect(find.text('Saved to: Generated from your device'), findsOneWidget);
       expect(
         find.byKey(
           AppKeys.autogenConfirmCandidateRow(
@@ -770,6 +812,8 @@ void main() {
 
     await openAutogenViaSources(tester);
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppKeys.autogenSourceInstalled));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(AppKeys.refreshDefaultFdroidCatalogCache));
     await tester.pumpAndSettle();
@@ -777,7 +821,7 @@ void main() {
     expect(getter.refreshedFdroidCatalog, isTrue);
     expect(find.byKey(AppKeys.fdroidCatalogRefreshStatus), findsOneWidget);
     expect(
-      find.text('F-Droid catalog refreshed: 3 apps, 4 releases'),
+      find.text('F-Droid app list (just updated): 3 apps, 4 versions'),
       findsOneWidget,
     );
     expect(
@@ -795,15 +839,14 @@ void main() {
 
     await openAutogenViaSources(tester);
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppKeys.autogenSourceInstalled));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(AppKeys.refreshDefaultFdroidCatalogCache));
     await tester.pumpAndSettle();
 
     expect(find.byKey(AppKeys.installedAutogenError), findsOneWidget);
-    expect(
-      find.textContaining('provider.fdroid_catalog.error'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('provider.fdroid_catalog.error'), findsNothing);
     expect(
       find.textContaining('bootstrap source parse failed'),
       findsOneWidget,
@@ -817,6 +860,8 @@ void main() {
     await tester.pumpWidget(UpgradeAllApp(getter: getter));
 
     await openAutogenViaSources(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppKeys.autogenSourceInstalled));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(AppKeys.previewInstalledFdroidAutogen));
@@ -840,12 +885,18 @@ void main() {
 
     await openAutogenViaSources(tester);
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppKeys.autogenSourceInstalled));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(AppKeys.previewInstalledFdroidAutogen));
     await tester.pumpAndSettle();
 
     expect(find.byKey(AppKeys.installedAutogenError), findsOneWidget);
-    expect(find.textContaining('autogen.error'), findsOneWidget);
+    expect(find.textContaining('autogen.error'), findsNothing);
+    expect(
+      find.textContaining('Getter autogen operation failed'),
+      findsNothing,
+    );
     expect(find.textContaining('refresh provider cache'), findsOneWidget);
   });
 
@@ -858,8 +909,10 @@ void main() {
 
     await openAutogenViaSources(tester);
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppKeys.autogenSourceInstalled));
+    await tester.pumpAndSettle();
 
-    final button = tester.widget<ElevatedButton>(
+    final button = tester.widget<FilledButton>(
       find.byKey(AppKeys.previewInstalledAutogen),
     );
     expect(button.onPressed, isNull);
@@ -883,7 +936,7 @@ void main() {
     await openViaSettings(tester, AppKeys.openMigration);
     await tester.pumpAndSettle();
 
-    final button = tester.widget<ElevatedButton>(
+    final button = tester.widget<FilledButton>(
       find.byKey(AppKeys.startLegacyMigration),
     );
     expect(button.onPressed, isNull);
