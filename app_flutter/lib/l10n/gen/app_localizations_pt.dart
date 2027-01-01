@@ -4977,6 +4977,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get selfInstallManagedExternally =>
+      'Gerido por um gestor de pacotes externo; a autoinstalação está desativada';
+
+  @override
   String get uninstallSelfLinuxBody =>
       'O UpgradeAll, a sua entrada no menu e o seu ícone serão removidos. Os seus dados são mantidos, a menos que opte por eliminá-los.';
 
@@ -9973,6 +9977,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String platformPackageEscalatedNotice(String method) {
     return 'Concluído com autorização de administrador do sistema ($method).';
   }
+
+  @override
+  String get selfInstallManagedExternally =>
+      'Gerenciado por um gerenciador de pacotes externo; a autoinstalação está desativada';
 
   @override
   String get uninstallSelfLinuxBody =>

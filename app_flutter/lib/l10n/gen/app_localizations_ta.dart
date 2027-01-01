@@ -4984,6 +4984,10 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String get selfInstallManagedExternally =>
+      'வெளிப்புற தொகுப்பு மேலாளரால் நிர்வகிக்கப்படுகிறது; சுய நிறுவல் முடக்கப்பட்டுள்ளது';
+
+  @override
   String get uninstallSelfLinuxBody =>
       'UpgradeAll மற்றும் அதன் மெனு உள்ளீடும் சின்னமும் அகற்றப்படும். நீங்கள் நீக்கத் தேர்வுசெய்தாலன்றி உங்கள் தரவு வைக்கப்படும்.';
 

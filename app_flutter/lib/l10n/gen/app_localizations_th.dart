@@ -4890,6 +4890,10 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get selfInstallManagedExternally =>
+      'จัดการโดยตัวจัดการแพ็กเกจภายนอก ปิดใช้งานการติดตั้งตัวเอง';
+
+  @override
   String get uninstallSelfLinuxBody =>
       'UpgradeAll รวมถึงรายการเมนูและไอคอนจะถูกลบ ข้อมูลของคุณจะยังอยู่ เว้นแต่คุณเลือกที่จะลบ';
 

@@ -5014,6 +5014,10 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get selfInstallManagedExternally =>
+      'Керується зовнішнім менеджером пакунків; самовстановлення вимкнено';
+
+  @override
   String get uninstallSelfLinuxBody =>
       'UpgradeAll, його пункт меню та піктограму буде видалено. Ваші дані збережуться, якщо ви не вирішите їх видалити.';
 

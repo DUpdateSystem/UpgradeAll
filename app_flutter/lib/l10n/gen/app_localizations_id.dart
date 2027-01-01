@@ -4945,6 +4945,10 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get selfInstallManagedExternally =>
+      'Dikelola oleh pengelola paket eksternal; pemasangan mandiri dinonaktifkan';
+
+  @override
   String get uninstallSelfLinuxBody =>
       'UpgradeAll beserta entri menu dan ikonnya akan dihapus. Data Anda tetap disimpan kecuali Anda memilih untuk menghapusnya.';
 

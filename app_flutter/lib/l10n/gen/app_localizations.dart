@@ -8186,6 +8186,12 @@ abstract class AppLocalizations {
   /// **'Completed with system administrator authorization ({method}).'**
   String platformPackageEscalatedNotice(String method);
 
+  /// No description provided for @selfInstallManagedExternally.
+  ///
+  /// In en, this message translates to:
+  /// **'Managed by an external package manager; self-install is disabled'**
+  String get selfInstallManagedExternally;
+
   /// No description provided for @uninstallSelfLinuxBody.
   ///
   /// In en, this message translates to:

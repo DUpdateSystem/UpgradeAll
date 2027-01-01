@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/appimage_rpc.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/self_install_guard.dart';
+import '../../shared/self_install_policy.dart';
 import '../../shared/user_facing_error.dart';
 
 /// Picks one `.AppImage` with the system file chooser. Injectable for tests.
@@ -169,6 +171,10 @@ class _AppImagePageState extends State<AppImagePage> {
 
   Future<void> _update(String path) async {
     final l10n = AppLocalizations.of(context);
+    if (selfOverwriteBlocked(path)) {
+      setState(() => _notice = l10n.selfInstallManagedExternally);
+      return;
+    }
     setState(() {
       _busy = true;
       _notice = null;
@@ -374,11 +380,19 @@ class _AppImagePageState extends State<AppImagePage> {
                       : () => _check(entry.path),
                   child: Text(l10n.appimageCheck),
                 ),
-                FilledButton(
-                  onPressed: _busy || !canUpdate
-                      ? null
-                      : () => _update(entry.path),
-                  child: Text(l10n.appimageUpdate),
+                SelfInstallActionGuard(
+                  targetPath: entry.path,
+                  builder: (context, selfDisabled, tooltip) =>
+                      selfInstallTooltip(
+                        disabled: selfDisabled,
+                        tooltip: tooltip,
+                        child: FilledButton(
+                          onPressed: _busy || !canUpdate || selfDisabled
+                              ? null
+                              : () => _update(entry.path),
+                          child: Text(l10n.appimageUpdate),
+                        ),
+                      ),
                 ),
                 TextButton(
                   onPressed: _busy ? null : () => _remove(entry),

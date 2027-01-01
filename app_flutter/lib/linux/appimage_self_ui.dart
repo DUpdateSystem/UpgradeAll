@@ -10,6 +10,7 @@ import '../data/task_install.dart';
 import '../getter_adapter.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../maintenance/linux_user_data.dart';
+import '../shared/self_install_policy.dart';
 import '../shared/uninstall_dialog.dart';
 import 'appimage_self.dart';
 
@@ -17,7 +18,12 @@ import 'appimage_self.dart';
 bool shouldPromptAppImageInstall(
   RunningAppImage? running, {
   required bool dismissed,
-}) => running != null && !running.isInstalledCopy && !dismissed;
+  bool selfInstallDisabled = false,
+}) =>
+    running != null &&
+    !running.isInstalledCopy &&
+    !dismissed &&
+    !selfInstallDisabled;
 
 enum _InstallChoice { install, notNow, never }
 
@@ -66,6 +72,7 @@ class _AppImageSelfHostState extends State<AppImageSelfHost> {
     if (!shouldPromptAppImageInstall(
       _running,
       dismissed: settings.appImageInstallPromptDismissed,
+      selfInstallDisabled: selfInstallDisabledByEnvironment,
     )) {
       return;
     }
@@ -115,6 +122,10 @@ class _AppImageSelfHostState extends State<AppImageSelfHost> {
 
   Future<void> _install(RunningAppImage running) async {
     final l10n = AppLocalizations.of(context);
+    if (selfInstallDisabledByEnvironment) {
+      _message(l10n.selfInstallManagedExternally);
+      return;
+    }
     try {
       await installRunningAppImage(running);
     } catch (error) {
@@ -167,11 +178,26 @@ class _AppImageSelfHostState extends State<AppImageSelfHost> {
     RuntimeDownloadedFile downloaded,
   ) async {
     final l10n = AppLocalizations.of(context);
-    final outcome = await replaceAppImage(
-      downloadedPath: downloaded.localPath,
-      target: running.updateTarget,
-      expectedSha256: downloaded.sha256,
-    );
+    // Self-updates always replace the running AppImage.
+    if (selfInstallDisabledByEnvironment &&
+        isRunningSelfPath(
+          running.updateTarget,
+          runningPaths: <String>[running.path],
+        )) {
+      _message(l10n.selfInstallManagedExternally);
+      return;
+    }
+    final AppImageReplaceOutcome outcome;
+    try {
+      outcome = await replaceAppImage(
+        downloadedPath: downloaded.localPath,
+        target: running.updateTarget,
+        expectedSha256: downloaded.sha256,
+      );
+    } on SelfInstallDisabledException {
+      _message(l10n.selfInstallManagedExternally);
+      return;
+    }
     switch (outcome) {
       case AppImageReplaceOutcome.replaced:
         _message(l10n.appImageUpdatedRestart);

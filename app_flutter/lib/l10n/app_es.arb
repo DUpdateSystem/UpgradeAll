@@ -1365,6 +1365,7 @@
   "discoverCategoryWindowsApps": "Aplicaciones de Windows",
   "discoverCategoryMacosApps": "Aplicaciones de macOS",
   "platformPackageEscalatedNotice": "Completado con autorización de administrador del sistema ({method}).",
+  "selfInstallManagedExternally": "Gestionado por un gestor de paquetes externo; la autoinstalación está desactivada",
   "uninstallSelfLinuxBody": "Se eliminarán UpgradeAll, su entrada de menú y su icono. Tus datos se conservarán a menos que elijas eliminarlos.",
   "uninstallSelfMacBody": "UpgradeAll se moverá a la Papelera. Tus datos se conservarán a menos que elijas eliminarlos.",
   "uninstallSelfAndroidBody": "Android te pedirá confirmación antes de desinstalar UpgradeAll.",

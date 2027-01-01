@@ -90,8 +90,9 @@ void main() {
       expect(shouldPromptAppImageInstall(loose, dismissed: false), isTrue);
       expect(shouldPromptAppImageInstall(loose, dismissed: true), isFalse);
       expect(shouldPromptAppImageInstall(null, dismissed: false), isFalse);
-      // Updates replace the installed copy when one exists.
-      expect(loose.updateTarget, p.installedAppImage);
+      // Updates always replace the running AppImage, even when an
+      // installed copy exists elsewhere.
+      expect(loose.updateTarget, floating.path);
     });
 
     test('without an installed copy updates replace the running file', () {
@@ -251,12 +252,15 @@ void main() {
   });
 
   group('self-tracking package', () {
-    test('script tracks the release AppImage for the architecture', () {
-      final script = selfTrackingScript('aarch64');
+    test('script is the unified cross-platform UpgradeAll rule', () {
+      final script = selfTrackingScript();
       expect(script, startsWith('#!/bin/upa-lua v1\n'));
       expect(script, contains('owner = "DUpdateSystem"'));
       expect(script, contains('repo = "UpgradeAll"'));
-      expect(script, contains(r'include = "^UpgradeAll-aarch64[.]AppImage$"'));
+      expect(script, contains(r'x86_64 = "^UpgradeAll-x86_64[.]AppImage$"'));
+      expect(script, contains(r'aarch64 = "^UpgradeAll-aarch64[.]AppImage$"'));
+      expect(script, contains('windows = {'));
+      expect(script, contains('macos = {'));
       expect(jsonDecode(selfTrackingMetadata()), isA<Map<String, Object?>>());
     });
   });

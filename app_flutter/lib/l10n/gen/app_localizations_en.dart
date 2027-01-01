@@ -4917,6 +4917,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get selfInstallManagedExternally =>
+      'Managed by an external package manager; self-install is disabled';
+
+  @override
   String get uninstallSelfLinuxBody =>
       'UpgradeAll and its menu entry and icon will be removed. Your data is kept unless you choose to delete it.';
 

@@ -1365,6 +1365,7 @@
   "discoverCategoryWindowsApps": "Windows செயலிகள்",
   "discoverCategoryMacosApps": "macOS செயலிகள்",
   "platformPackageEscalatedNotice": "கணினி நிர்வாகி அனுமதியுடன் ({method}) நிறைவடைந்தது.",
+  "selfInstallManagedExternally": "வெளிப்புற தொகுப்பு மேலாளரால் நிர்வகிக்கப்படுகிறது; சுய நிறுவல் முடக்கப்பட்டுள்ளது",
   "uninstallSelfLinuxBody": "UpgradeAll மற்றும் அதன் மெனு உள்ளீடும் சின்னமும் அகற்றப்படும். நீங்கள் நீக்கத் தேர்வுசெய்தாலன்றி உங்கள் தரவு வைக்கப்படும்.",
   "uninstallSelfMacBody": "UpgradeAll குப்பைக்கு நகர்த்தப்படும். நீங்கள் நீக்கத் தேர்வுசெய்தாலன்றி உங்கள் தரவு வைக்கப்படும்.",
   "uninstallSelfAndroidBody": "UpgradeAll நிறுவல் நீக்கப்படுவதற்கு முன் Android உங்கள் உறுதிப்படுத்தலைக் கேட்கும்.",

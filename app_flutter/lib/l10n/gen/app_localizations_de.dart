@@ -4968,6 +4968,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get selfInstallManagedExternally =>
+      'Wird von einem externen Paketmanager verwaltet; Selbstinstallation ist deaktiviert';
+
+  @override
   String get uninstallSelfLinuxBody =>
       'UpgradeAll sowie sein Menüeintrag und sein Symbol werden entfernt. Ihre Daten bleiben erhalten, sofern Sie sie nicht löschen.';
 

@@ -4973,6 +4973,10 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get selfInstallManagedExternally =>
+      'Gestito da un gestore di pacchetti esterno; l\'installazione automatica è disattivata';
+
+  @override
   String get uninstallSelfLinuxBody =>
       'UpgradeAll, la sua voce di menu e la sua icona verranno rimossi. I tuoi dati vengono conservati a meno che tu non scelga di eliminarli.';
 

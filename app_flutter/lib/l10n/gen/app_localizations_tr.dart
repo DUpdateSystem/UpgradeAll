@@ -4931,6 +4931,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get selfInstallManagedExternally =>
+      'Harici bir paket yöneticisi tarafından yönetiliyor; kendi kendine kurulum devre dışı';
+
+  @override
   String get uninstallSelfLinuxBody =>
       'UpgradeAll, menü girişi ve simgesi kaldırılacak. Silmeyi seçmediğiniz sürece verileriniz korunur.';
 

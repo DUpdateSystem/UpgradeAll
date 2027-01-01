@@ -91,7 +91,6 @@ class LinuxGetterAdapter extends NativeGetterAdapter {
         await ensureSelfTrackingPackage(
           getterDirectory: _directory,
           rpc: this,
-          arch: running.paths.arch,
         );
         _selfTrackingReady = true;
       } catch (_) {
@@ -103,10 +102,9 @@ class LinuxGetterAdapter extends NativeGetterAdapter {
       try {
         // Make sure getter has created its data directory first.
         await super.loadSnapshot();
-        await ensureWindowsSelfTrackingPackage(
+        await ensureSelfTrackingPackage(
           getterDirectory: _directory,
           rpc: this,
-          arch: windowsArchName(),
         );
         _windowsSelfTrackingReady = true;
       } catch (_) {
@@ -117,7 +115,7 @@ class LinuxGetterAdapter extends NativeGetterAdapter {
     if (selfTrack) {
       final version = await readWindowsBuildVersion();
       if (version == null) return snapshot;
-      return applyWindowsSelfTrackingToSnapshot(
+      return applySelfTrackingToSnapshot(
         snapshot,
         getter: this,
         version: version,

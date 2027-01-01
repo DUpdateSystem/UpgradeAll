@@ -4491,6 +4491,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get selfInstallManagedExternally => '由外部包管理器管理；已禁用自我安装';
+
+  @override
   String get uninstallSelfLinuxBody =>
       'UpgradeAll 及其菜单项和图标将被移除。除非你选择删除，否则你的数据会保留。';
 
@@ -9192,6 +9195,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String platformPackageEscalatedNotice(String method) {
     return '已透過系統管理員授權（$method）完成操作。';
   }
+
+  @override
+  String get selfInstallManagedExternally => '由外部套件管理器管理；已停用自我安裝';
 
   @override
   String get uninstallSelfLinuxBody =>

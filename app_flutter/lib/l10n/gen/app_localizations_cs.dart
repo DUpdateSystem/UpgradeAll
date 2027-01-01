@@ -4998,6 +4998,10 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get selfInstallManagedExternally =>
+      'Spravováno externím správcem balíčků; samoinstalace je zakázána';
+
+  @override
   String get uninstallSelfLinuxBody =>
       'UpgradeAll a jeho položka v nabídce a ikona budou odstraněny. Vaše data zůstanou zachována, pokud je neodstraníte.';
 

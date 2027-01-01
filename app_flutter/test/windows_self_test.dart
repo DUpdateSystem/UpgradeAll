@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:upgradeall/l10n/gen/app_localizations.dart';
 import 'package:upgradeall/shared/uninstall_dialog.dart';
 import 'package:upgradeall/windows/windows_self.dart';
+import 'package:upgradeall/shared/self_tracking.dart';
 import 'package:upgradeall/windows/windows_self_tracking.dart';
 import 'package:upgradeall/windows/windows_self_ui.dart';
 
@@ -80,12 +81,16 @@ void main() {
       );
     });
 
-    test('tracking script selects the installer for the architecture', () {
+    test('tracking script is the unified cross-platform UpgradeAll rule', () {
       expect(
-        windowsSelfTrackingScript('arm64'),
-        contains(r'include = "^UpgradeAll-windows-arm64[.]exe$"'),
+        selfTrackingScript(),
+        contains(r'aarch64 = "^UpgradeAll-windows-arm64[.]exe$"'),
       );
-      expect(windowsSelfTrackingMetadata(), contains('"windows"'));
+      expect(
+        selfTrackingScript(),
+        contains(r'x86_64 = "^UpgradeAll-windows-x86_64[.]exe$"'),
+      );
+      expect(selfTrackingMetadata(), contains('"windows"'));
     });
   });
 

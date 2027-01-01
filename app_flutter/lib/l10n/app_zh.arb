@@ -1865,6 +1865,7 @@
   "discoverCategoryWindowsApps": "Windows 应用",
   "discoverCategoryMacosApps": "macOS 应用",
   "platformPackageEscalatedNotice": "已通过系统管理员授权（{method}）完成操作。",
+  "selfInstallManagedExternally": "由外部包管理器管理；已禁用自我安装",
   "uninstallSelfLinuxBody": "UpgradeAll 及其菜单项和图标将被移除。除非你选择删除，否则你的数据会保留。",
   "uninstallSelfMacBody": "UpgradeAll 将被移到废纸篓。除非你选择删除，否则你的数据会保留。",
   "uninstallSelfAndroidBody": "Android 会请你确认后再卸载 UpgradeAll。",

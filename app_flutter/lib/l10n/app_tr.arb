@@ -1365,6 +1365,7 @@
   "discoverCategoryWindowsApps": "Windows Uygulamaları",
   "discoverCategoryMacosApps": "macOS Uygulamaları",
   "platformPackageEscalatedNotice": "Sistem yöneticisi yetkisiyle ({method}) tamamlandı.",
+  "selfInstallManagedExternally": "Harici bir paket yöneticisi tarafından yönetiliyor; kendi kendine kurulum devre dışı",
   "uninstallSelfLinuxBody": "UpgradeAll, menü girişi ve simgesi kaldırılacak. Silmeyi seçmediğiniz sürece verileriniz korunur.",
   "uninstallSelfMacBody": "UpgradeAll Çöp Sepeti'ne taşınacak. Silmeyi seçmediğiniz sürece verileriniz korunur.",
   "uninstallSelfAndroidBody": "UpgradeAll kaldırılmadan önce Android sizden onay isteyecek.",
