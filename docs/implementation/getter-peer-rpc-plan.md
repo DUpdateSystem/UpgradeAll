@@ -549,7 +549,7 @@ A 再退订，关闭运行时并移除 B 的临时配置。A 的本机接口与�
 - [Linux CLI](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/linux.rs)在一个测试进程中连续运行两次普通添加，分别创建运行时。首次回环 TLS 配对，经脚本输入核对；第二次重开原钥免提示，不改首次授权。每次命令结束对端都观察到断流。
 - [本机桥](../../core-getter/src/main/rust/api_proxy/src/lib.rs)按配置选择宿主，所有权见 §4.44。测试经 `json_rpc` 调用 `peer_save`，返回后再调 `peer_decide`。错配置、重复答复及满额拒绝。对端沿原流反向读取被授予的 `inventory`。停止时同时释放这条流和另一条待确认流，迟到答复不写入。这里使用内存流和模拟的传输证据，不验证 Android 认证。
 
-这不是发行版启用。CLI 二进制和 Android 初始化仍未提供传输，未接入真实终端、扫码、监听或后台服务。不注入宿主即可回退到原本机错误和显式保存路径。
+这一步未提供发行版传输、扫码、监听或后台服务。Linux 终端接入见 §4.48。不注入宿主即可回退到原本机错误和显式保存路径。
 
 ### 4.44 本机桥的进程级所有权（受控启动）
 
@@ -578,6 +578,12 @@ A 再退订，关闭运行时并移除 B 的临时配置。A 的本机接口与�
 [受控 CLI](../../core-getter/src/main/rust/getter/crates/getter-cli/src/core_pairing.rs)对普通 `peer add` 复用已运行的桌面核心。发起和确认共用一条本机 IPC 连接。CLI 在本地显示二维码、读取两行输入，等待时不占用 `daemon.cli` 的工作目录锁。核心报告 `remaining_ms`，CLI 从首次请求发起时起算，可能提前停止，不延长核心期限。提交决定后在原 IPC 上另等最多 60 秒，接收核心已受理的写入结果。配对错误附带 `error.data.code`，区分身份忙和存储错误。失联后不自动重拨或改为本地再执行。`--force` 沿用原路径。
 
 [回环用例](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/linux.rs)没有常驻桌面客户。第一次取消后原流关闭，未授权。第二次等 6 秒，超过核心默认 5 秒空闲期，另一条 IPC 请求仍在输入前得到回复。核对后只保留一条授权记录，最后一个客户退出后核心按空闲策略回收节点流。未把脚本输入等同于真实终端或发行版入口。
+
+### 4.48 Linux CLI 终端输入
+
+`getter` 和 `getter-cli` 在同配置核心已运行、标准输入和标准错误均为终端时，对普通 `peer add` 使用 §4.47 的本机核对。提示和二维码写标准错误，标准输出仍是 JSON。输入和提示输出各用独立非阻塞文件描述符，不改变父进程标志。即使终端暂停输出，核对仍能到期，等待期间核心断开即退出，不重发。`--force`、重定向输入和非交互调用仍走原路径。
+
+[进程测试](../../core-getter/src/main/rust/getter/crates/getter-cli/tests/terminal_pairing.rs)使用 Linux 伪终端和真实 CLI 子进程，核对取消、第二行超时、释放后再次确认、输出分离和 IPC 中断。宿主注入的是合成配对证据；实际 TLS 另见 §4.46。没有启用产品节点监听或自动拨号。
 
 ## 5. 实施顺序、验收与回退
 
