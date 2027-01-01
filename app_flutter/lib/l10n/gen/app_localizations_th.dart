@@ -4931,6 +4931,17 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get settingsTelemetry => 'ข้อมูลวินิจฉัยและรายงานการขัดข้อง';
+
+  @override
+  String get settingsTelemetryBody =>
+      'ส่งข้อมูลการใช้งาน ข้อมูลประสิทธิภาพ และรายงานการขัดข้องเพื่อช่วยปรับปรุง UpgradeAll';
+
+  @override
+  String get settingsTelemetrySaveFailed =>
+      'ไม่สามารถเปลี่ยนการตั้งค่าข้อมูลวินิจฉัยและรายงานการขัดข้องได้';
+
+  @override
   String get addFromPerforce => 'Add from Perforce';
 
   @override

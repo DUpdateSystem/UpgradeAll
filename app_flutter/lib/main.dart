@@ -14,7 +14,9 @@ export 'app/app_keys.dart' show AppKeys;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final telemetryRestored = ErrorTelemetry.instance.restore();
   installTelemetryErrorHandlers();
+  await telemetryRestored;
   if (!kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.linux ||
           defaultTargetPlatform == TargetPlatform.windows)) {

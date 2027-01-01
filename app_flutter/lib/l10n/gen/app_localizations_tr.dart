@@ -4973,6 +4973,17 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get settingsTelemetry => 'Tanılama ve çökme raporları';
+
+  @override
+  String get settingsTelemetryBody =>
+      'UpgradeAll\'ı geliştirmeye yardımcı olmak için kullanım verilerini, performans verilerini ve çökme raporlarını gönder';
+
+  @override
+  String get settingsTelemetrySaveFailed =>
+      'Tanılama ve çökme raporları ayarı değiştirilemedi';
+
+  @override
   String get addFromPerforce => 'Add from Perforce';
 
   @override

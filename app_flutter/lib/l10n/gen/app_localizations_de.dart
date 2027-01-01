@@ -5010,6 +5010,17 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get settingsTelemetry => 'Diagnose und Absturzberichte';
+
+  @override
+  String get settingsTelemetryBody =>
+      'Nutzungs-, Leistungsdaten und Absturzberichte senden, um UpgradeAll zu verbessern';
+
+  @override
+  String get settingsTelemetrySaveFailed =>
+      'Die Einstellung für Diagnose und Absturzberichte konnte nicht geändert werden';
+
+  @override
   String get addFromPerforce => 'Add from Perforce';
 
   @override

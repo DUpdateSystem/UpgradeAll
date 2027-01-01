@@ -5026,6 +5026,17 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String get settingsTelemetry => 'கண்டறிதல் மற்றும் செயலிழப்பு அறிக்கைகள்';
+
+  @override
+  String get settingsTelemetryBody =>
+      'UpgradeAll-ஐ மேம்படுத்த உதவ, பயன்பாட்டுத் தரவு, செயல்திறன் தரவு மற்றும் செயலிழப்பு அறிக்கைகளை அனுப்பவும்';
+
+  @override
+  String get settingsTelemetrySaveFailed =>
+      'கண்டறிதல் மற்றும் செயலிழப்பு அறிக்கைகள் அமைப்பை மாற்ற முடியவில்லை';
+
+  @override
   String get addFromPerforce => 'Add from Perforce';
 
   @override

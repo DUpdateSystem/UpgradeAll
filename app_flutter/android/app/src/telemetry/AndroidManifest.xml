@@ -5,5 +5,12 @@
         <meta-data
             android:name="firebase_crashlytics_collection_enabled"
             android:value="${enableCrashReporting}" />
+        <!-- Runs after Firebase initialization (initOrder 100), before the
+             application and any activity or worker start. -->
+        <provider
+            android:name="net.xzos.upgradeall.telemetry.TelemetryStartupProvider"
+            android:authorities="${applicationId}.telemetry-startup"
+            android:exported="false"
+            android:initOrder="99" />
     </application>
 </manifest>

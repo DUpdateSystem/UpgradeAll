@@ -15,7 +15,8 @@ class RemoteTelemetryBackend : TelemetryBackend {
         stackTrace: String?,
         fatal: Boolean,
         keys: Map<String, String>,
-    ) {
+    ) = synchronized(RemoteTelemetrySettings) {
+        if (!RemoteTelemetrySettings.read()) return@synchronized
         val client = crashlytics
         for ((key, value) in keys) {
             client.setCustomKey(key.take(64), value.take(1024))
@@ -32,8 +33,18 @@ class RemoteTelemetryBackend : TelemetryBackend {
         client.recordException(error)
     }
 
-    override fun log(message: String) {
-        crashlytics.log(message.take(MAX_LOG_CHARS))
+    override fun log(message: String) = synchronized(RemoteTelemetrySettings) {
+        if (RemoteTelemetrySettings.read()) {
+            crashlytics.log(message.take(MAX_LOG_CHARS))
+        }
+    }
+
+    override fun isCollectionEnabled(): Boolean = synchronized(RemoteTelemetrySettings) {
+        RemoteTelemetrySettings.read()
+    }
+
+    override fun setCollectionEnabled(enabled: Boolean) = synchronized(RemoteTelemetrySettings) {
+        RemoteTelemetrySettings.set(enabled)
     }
 
     private companion object {

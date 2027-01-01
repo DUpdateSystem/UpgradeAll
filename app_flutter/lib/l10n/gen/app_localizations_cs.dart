@@ -5040,6 +5040,17 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get settingsTelemetry => 'Diagnostika a hlášení o pádech';
+
+  @override
+  String get settingsTelemetryBody =>
+      'Odesílat údaje o používání, výkonu a pádech, které pomáhají zlepšovat UpgradeAll';
+
+  @override
+  String get settingsTelemetrySaveFailed =>
+      'Nastavení diagnostiky a hlášení o pádech se nepodařilo změnit';
+
+  @override
   String get addFromPerforce => 'Add from Perforce';
 
   @override

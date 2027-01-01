@@ -8246,6 +8246,24 @@ abstract class AppLocalizations {
   /// **'Couldn\'t clear the cache: {error}'**
   String clearCacheFailed(String error);
 
+  /// No description provided for @settingsTelemetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics & crash reports'**
+  String get settingsTelemetry;
+
+  /// No description provided for @settingsTelemetryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Send usage data, performance data, and crash reports to help improve UpgradeAll'**
+  String get settingsTelemetryBody;
+
+  /// No description provided for @settingsTelemetrySaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the diagnostics and crash reports setting'**
+  String get settingsTelemetrySaveFailed;
+
   /// No description provided for @addFromPerforce.
   ///
   /// In en, this message translates to:

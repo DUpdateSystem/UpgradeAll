@@ -5056,6 +5056,17 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get settingsTelemetry => 'Діагностика та звіти про збої';
+
+  @override
+  String get settingsTelemetryBody =>
+      'Надсилати дані про використання та продуктивність, а також звіти про збої, щоб покращувати UpgradeAll';
+
+  @override
+  String get settingsTelemetrySaveFailed =>
+      'Не вдалося змінити налаштування діагностики та звітів про збої';
+
+  @override
   String get addFromPerforce => 'Add from Perforce';
 
   @override

@@ -4987,6 +4987,17 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get settingsTelemetry => 'Diagnostik & laporan kerusakan';
+
+  @override
+  String get settingsTelemetryBody =>
+      'Kirim data penggunaan, data performa, dan laporan kerusakan untuk membantu meningkatkan UpgradeAll';
+
+  @override
+  String get settingsTelemetrySaveFailed =>
+      'Tidak dapat mengubah pengaturan diagnostik dan laporan kerusakan';
+
+  @override
   String get addFromPerforce => 'Add from Perforce';
 
   @override

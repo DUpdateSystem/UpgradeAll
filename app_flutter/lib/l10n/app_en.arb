@@ -2790,6 +2790,9 @@
       }
     }
   },
+  "settingsTelemetry": "Diagnostics & crash reports",
+  "settingsTelemetryBody": "Send usage data, performance data, and crash reports to help improve UpgradeAll",
+  "settingsTelemetrySaveFailed": "Could not update the diagnostics and crash reports setting",
   "addFromPerforce": "Add from Perforce",
   "addFromPerforceBody": "Track depot files, changelists, or labels via p4 CLI or Swarm",
   "perforceP4PortLabel": "Server address (P4PORT)",

@@ -14,6 +14,10 @@ interface TelemetryBackend {
     )
 
     fun log(message: String)
+
+    fun isCollectionEnabled(): Boolean = false
+
+    fun setCollectionEnabled(enabled: Boolean) = Unit
 }
 
 /** Creates the backend for builds that ship one. */
@@ -55,6 +59,28 @@ object TelemetryBridge {
             try {
                 when (call.method) {
                     "isAvailable" -> result.success(backend() !== NoOpTelemetryBackend)
+                    "getCollectionEnabled" -> {
+                        try {
+                            result.success(backend().isCollectionEnabled())
+                        } catch (error: Throwable) {
+                            Log.w(TAG, "failed to read telemetry preference", error)
+                            result.error("telemetry.read_failed", null, null)
+                        }
+                    }
+                    "setCollectionEnabled" -> {
+                        val enabled = call.arguments as? Boolean
+                        if (enabled == null) {
+                            result.error("telemetry.invalid_argument", null, null)
+                        } else {
+                            try {
+                                backend().setCollectionEnabled(enabled)
+                                result.success(true)
+                            } catch (error: Throwable) {
+                                Log.w(TAG, "failed to update telemetry preference", error)
+                                result.error("telemetry.update_failed", null, null)
+                            }
+                        }
+                    }
                     "recordError" -> {
                         val message = call.argument<String>("message") ?: "Unknown error"
                         val stack = call.argument<String>("stackTrace")

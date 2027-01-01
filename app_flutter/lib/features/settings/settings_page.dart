@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +18,7 @@ import '../../l10n/app_locales.dart';
 import '../../linux/appimage_self_platform.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../maintenance/maintenance_platform.dart';
+import '../../telemetry/error_telemetry.dart';
 import '../../shared/uninstall_dialog.dart';
 import '../../shared/page_layout.dart';
 import '../../shared/widgets.dart';
@@ -101,6 +104,37 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   BackgroundCheckSettings? _background;
   InstallPreferences? _installation;
+  final ErrorTelemetry _telemetry = ErrorTelemetry.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    _telemetry.addListener(_onTelemetryChanged);
+    unawaited(_telemetry.restore());
+  }
+
+  @override
+  void dispose() {
+    _telemetry.removeListener(_onTelemetryChanged);
+    super.dispose();
+  }
+
+  void _onTelemetryChanged() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _setTelemetryEnabled(bool enabled) async {
+    final saved = await _telemetry.setEnabled(enabled);
+    if (!saved && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).settingsTelemetrySaveFailed,
+          ),
+        ),
+      );
+    }
+  }
 
   @override
   void didChangeDependencies() {
@@ -491,6 +525,19 @@ class _SettingsPageState extends State<SettingsPage> {
                       trailing: narrow ? null : const Icon(Icons.chevron_right),
                       onTap: () => push(const LogsPage()),
                     ),
+                    if (_telemetry.available)
+                      SwitchListTile(
+                        key: const ValueKey<String>(
+                          'settings-telemetry-switch',
+                        ),
+                        secondary: narrow
+                            ? null
+                            : const Icon(Icons.bug_report_outlined),
+                        title: Text(l10n.settingsTelemetry),
+                        subtitle: Text(l10n.settingsTelemetryBody),
+                        value: _telemetry.enabled,
+                        onChanged: _setTelemetryEnabled,
+                      ),
                   ],
                 ),
                 if (supportsGetterDaemon) ...<Widget>[

@@ -4529,6 +4529,15 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get settingsTelemetry => '遥测与崩溃报告';
+
+  @override
+  String get settingsTelemetryBody => '发送使用情况、性能数据和崩溃报告，帮助改进 UpgradeAll';
+
+  @override
+  String get settingsTelemetrySaveFailed => '无法更新遥测与崩溃报告设置';
+
+  @override
   String get addFromPerforce => '从 Perforce 添加';
 
   @override
@@ -9367,6 +9376,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String clearCacheFailed(String error) {
     return '無法清除快取：$error';
   }
+
+  @override
+  String get settingsTelemetry => '遙測與當機報告';
+
+  @override
+  String get settingsTelemetryBody => '傳送使用情況、效能資料和當機報告，協助改善 UpgradeAll';
+
+  @override
+  String get settingsTelemetrySaveFailed => '無法更新遙測與當機報告設定';
 
   @override
   String get addFromPerforce => '從 Perforce 新增';
