@@ -1,0 +1,222 @@
+name: Web UI container images
+
+on:
+  push:
+    branches: [master]
+    tags:
+      - '[0-9]+.[0-9]+*'
+      - 'v[0-9]+.[0-9]+*'
+  pull_request:
+    branches: [master]
+    paths:
+      - .github/workflows/webui-ghcr.yml
+      - deploy/webui/**
+      - tools/build-webui-container-binaries.sh
+      - tools/package_web_ui.mjs
+      - tools/web_cjk_catalog_chars.txt
+      - core-getter/**
+      - app_flutter/**
+      - .gitmodules
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: webui-ghcr-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  web:
+    name: Build Flutter Web UI
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.4
+          channel: stable
+          cache: true
+      - name: Build Flutter Web UI
+        run: |
+          node tools/package_web_ui.mjs
+          test -s app_flutter/build/web/index.html
+          tar -C app_flutter/build -cf "$RUNNER_TEMP/web.tar" web
+      - uses: actions/upload-artifact@v7
+        with:
+          name: webui-web
+          path: ${{ runner.temp }}/web.tar
+          if-no-files-found: error
+          retention-days: 1
+
+  binaries:
+    name: Build Web UI binaries (${{ matrix.arch }})
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            target: x86_64-unknown-linux-gnu
+            machine: x86-64
+          - arch: arm64
+            target: aarch64-unknown-linux-gnu
+            machine: ARM aarch64
+          - arch: riscv64
+            target: riscv64gc-unknown-linux-gnu
+            machine: RISC-V
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: '0.15.2'
+      - name: Install pinned cargo-zigbuild
+        run: |
+          archive=cargo-zigbuild-x86_64-unknown-linux-gnu.tar.xz
+          curl -fsSLo "$RUNNER_TEMP/$archive" "https://github.com/rust-cross/cargo-zigbuild/releases/download/v0.25.1/$archive"
+          echo "58b40e7992d49d967f0f024577d608524ef10dc125ea6edc5aa9ab5828c80ecd  $RUNNER_TEMP/$archive" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/cargo-zigbuild"
+          tar -xJf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/cargo-zigbuild"
+          mkdir -p "$HOME/.cargo/bin"
+          install -m 0755 "$(find "$RUNNER_TEMP/cargo-zigbuild" -type f -name cargo-zigbuild | head -n 1)" "$HOME/.cargo/bin/cargo-zigbuild"
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          cargo-zigbuild --version
+      - name: Build release binaries
+        run: |
+          tools/build-webui-container-binaries.sh ${{ matrix.arch }} "$RUNNER_TEMP/context"
+          for bin in upgradeall-webui getter-cli; do
+            file "$RUNNER_TEMP/context/${{ matrix.arch }}/$bin" | grep -F '${{ matrix.machine }}'
+          done
+          tar -C "$RUNNER_TEMP/context" -cf "$RUNNER_TEMP/${{ matrix.arch }}.tar" ${{ matrix.arch }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: webui-binaries-${{ matrix.arch }}
+          path: ${{ runner.temp }}/${{ matrix.arch }}.tar
+          if-no-files-found: error
+          retention-days: 1
+
+  image:
+    name: Build and publish multi-arch image
+    needs: [web, binaries]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    env:
+      PUBLISH: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/master' || github.ref_type == 'tag') }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Download builds
+        uses: actions/download-artifact@v6
+        with:
+          pattern: webui-*
+          path: ${{ runner.temp }}/artifacts
+          merge-multiple: true
+      - name: Assemble build context
+        run: |
+          context="$RUNNER_TEMP/context"
+          mkdir -p "$context"
+          for archive in web amd64 arm64 riscv64; do
+            tar -xf "$RUNNER_TEMP/artifacts/$archive.tar" -C "$context"
+          done
+          install -m 0755 deploy/webui/entrypoint.sh "$context/upgradeall-webui-entrypoint"
+          test -s "$context/web/index.html"
+          chmod -R a+rX "$context/web"
+
+      - uses: docker/setup-qemu-action@v4
+        with:
+          platforms: arm64,riscv64
+      - uses: docker/setup-buildx-action@v4
+      - name: Log in to GitHub Container Registry
+        if: env.PUBLISH == 'true'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate image tags and labels
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/dupdatesystem/upgradeall-webui
+          flavor: |
+            latest=false
+          tags: |
+            type=raw,value=latest
+            type=sha,prefix=sha-,format=short
+            type=raw,value=${{ github.ref_name }},enable=${{ github.ref_type == 'tag' }}
+            type=semver,pattern={{version}},value=${{ github.ref_name }},enable=${{ github.ref_type == 'tag' }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ github.ref_name }},enable=${{ github.ref_type == 'tag' }}
+
+      - name: Smoke test each architecture
+        run: |
+          trap 'docker rm -f webui-smoke >/dev/null 2>&1 || true' EXIT
+          for arch in amd64 arm64 riscv64; do
+            echo "Testing linux/$arch"
+            docker buildx build --platform "linux/$arch" -f deploy/webui/Dockerfile \
+              --load -t "upgradeall-webui-smoke:$arch" "$RUNNER_TEMP/context"
+            docker run -d --name webui-smoke --platform "linux/$arch" \
+              --cap-drop ALL --security-opt no-new-privileges \
+              -e UPA_WEBUI_PORT=6263 -e UPA_WEBUI_DATA_DIR=/data \
+              -p 127.0.0.1::6263 "upgradeall-webui-smoke:$arch"
+            address=$(docker port webui-smoke 6263/tcp | head -n 1)
+            ok=0
+            for i in $(seq 1 90); do
+              if curl -fsS --max-time 2 "http://$address/" -o "$RUNNER_TEMP/index.html" 2>/dev/null \
+                && grep -q '<title>UpgradeAll</title>' "$RUNNER_TEMP/index.html"; then
+                ok=1
+                break
+              fi
+              if [[ "$(docker inspect -f '{{.State.Running}}' webui-smoke)" != true ]]; then break; fi
+              sleep 2
+            done
+            docker logs webui-smoke 2>&1 | sed -E 's/token=[0-9a-fA-F]+/token=REDACTED/'
+            test "$ok" = 1
+            test "$(docker exec webui-smoke id -u)" = 10001
+            docker exec webui-smoke /opt/upgradeall/getter-cli --data-dir /data repo list
+            docker stop --time 15 webui-smoke
+            test "$(docker inspect -f '{{.State.ExitCode}}' webui-smoke)" = 0
+            docker rm webui-smoke
+          done
+
+      - name: Build and publish multi-arch image
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ runner.temp }}/context
+          file: deploy/webui/Dockerfile
+          platforms: linux/amd64,linux/arm64,linux/riscv64
+          push: ${{ env.PUBLISH == 'true' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+      - name: Summarize image
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          {
+            echo "Published: $PUBLISH"
+            echo "Digest: $DIGEST"
+            printf '%s\n' "$TAGS"
+          } >> "$GITHUB_STEP_SUMMARY"

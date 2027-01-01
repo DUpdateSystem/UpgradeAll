@@ -100,6 +100,28 @@ cd UpgradeAll-webui-linux-x86_64
 
 `upgradeall-webui` serves the Web UI on `http://127.0.0.1:6262` with a one-time token and opens it in your browser. It connects to the getter daemon, starting one with the bundled `getter-cli` when needed and allowed. The port is chosen in this order: `--port <port>`, the `UPA_WEBUI_PORT` environment variable, the saved `webui_port`, then 6262. Other options: `--web-dir <dir>`, `--data-dir <dir>`, `--no-open`, `--bind <ip>` and `--expose`.
 
+### Web UI container
+
+Multi-architecture images (`linux/amd64`, `linux/arm64`, `linux/riscv64`) are published to GitHub Container Registry on every push to `master` and for every version tag.
+
+```sh
+docker run -d --name upgradeall-webui \
+  -p 127.0.0.1:6262:6262 \
+  -v upgradeall-data:/data \
+  ghcr.io/dupdatesystem/upgradeall-webui:latest
+docker logs upgradeall-webui
+```
+
+Open the login URL printed in the logs, replacing its host with the address of the Docker host when accessing it remotely. The container runs as UID/GID 10001 without extra privileges; a bind-mounted data directory must be writable by that user. For LAN access, publish the port on the desired interface (for example `-p 6262:6262`) or put an HTTPS reverse proxy in front.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `UPA_WEBUI_PORT` | saved port or `6262` | Listening port inside the container |
+| `UPA_WEBUI_DATA_DIR` | `/data` | getter data directory |
+| `UPA_WEBUI_BIND` | `0.0.0.0` | Listening address inside the container |
+
+To build the image locally, run `node tools/package_web_ui.mjs`, build each architecture with `tools/build-webui-container-binaries.sh <amd64|arm64|riscv64> <context>`, copy `app_flutter/build/web` to `<context>/web` and `deploy/webui/entrypoint.sh` to `<context>/upgradeall-webui-entrypoint`, then build with `deploy/webui/Dockerfile`.
+
 To build a package locally, run `tools/package-webui.sh <linux|windows|macos|freebsd> <x86_64|aarch64>`. macOS and FreeBSD can be cross-built on Linux with `cargo-zigbuild` and Zig.
 
 ## ❓ FAQ
