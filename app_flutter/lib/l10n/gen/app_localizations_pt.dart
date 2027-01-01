@@ -4852,6 +4852,49 @@ class AppLocalizationsPt extends AppLocalizations {
   String get syspkgInstalledBadge => 'Instalado';
 
   @override
+  String get settingsGetterDaemon => 'Serviço em segundo plano do getter';
+
+  @override
+  String get getterDaemonAutoStart => 'Iniciar o getter automaticamente';
+
+  @override
+  String get getterDaemonAutoStartBody =>
+      'Inicia automaticamente o serviço em segundo plano do getter quando não está em execução. É a própria definição daemon.auto_start do getter.';
+
+  @override
+  String get webuiPort => 'Porta da interface web';
+
+  @override
+  String get webuiPortBody =>
+      'Porta usada pelo iniciador da interface web do UpgradeAll. Predefinição: 6262.';
+
+  @override
+  String get webuiPortInvalid => 'Introduza uma porta entre 1 e 65535.';
+
+  @override
+  String get webuiPortUseDefault => 'Usar predefinição';
+
+  @override
+  String get getterDaemonNotRunning =>
+      'O serviço em segundo plano do getter não está em execução';
+
+  @override
+  String get getterDaemonNotRunningBody =>
+      'O início automático está desativado e não há nenhum daemon do getter em execução.';
+
+  @override
+  String get getterDaemonStartOnce => 'Iniciar uma vez';
+
+  @override
+  String get getterDaemonStartHint =>
+      'Também pode executar getter daemon manualmente ou deixar um gestor de serviços como o systemd ou o launchd mantê-lo em execução.';
+
+  @override
+  String getterDaemonStartFailed(String error) {
+    return 'Não foi possível iniciar o serviço em segundo plano do getter: $error';
+  }
+
+  @override
   String get uninstallSelf => 'Desinstalar o UpgradeAll';
 
   @override
@@ -9760,6 +9803,49 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get syspkgInstalledBadge => 'Instalado';
+
+  @override
+  String get settingsGetterDaemon => 'Serviço em segundo plano do getter';
+
+  @override
+  String get getterDaemonAutoStart => 'Iniciar o getter automaticamente';
+
+  @override
+  String get getterDaemonAutoStartBody =>
+      'Inicia automaticamente o serviço em segundo plano do getter quando ele não está em execução. É a própria configuração daemon.auto_start do getter.';
+
+  @override
+  String get webuiPort => 'Porta da interface web';
+
+  @override
+  String get webuiPortBody =>
+      'Porta usada pelo iniciador da interface web do UpgradeAll. Padrão: 6262.';
+
+  @override
+  String get webuiPortInvalid => 'Digite uma porta entre 1 e 65535.';
+
+  @override
+  String get webuiPortUseDefault => 'Usar padrão';
+
+  @override
+  String get getterDaemonNotRunning =>
+      'O serviço em segundo plano do getter não está em execução';
+
+  @override
+  String get getterDaemonNotRunningBody =>
+      'A inicialização automática está desativada e nenhum daemon do getter está em execução.';
+
+  @override
+  String get getterDaemonStartOnce => 'Iniciar uma vez';
+
+  @override
+  String get getterDaemonStartHint =>
+      'Você também pode executar getter daemon manualmente ou deixar um gerenciador de serviços como systemd ou launchd mantê-lo em execução.';
+
+  @override
+  String getterDaemonStartFailed(String error) {
+    return 'Não foi possível iniciar o serviço em segundo plano do getter: $error';
+  }
 
   @override
   String get uninstallSelf => 'Desinstalar o UpgradeAll';

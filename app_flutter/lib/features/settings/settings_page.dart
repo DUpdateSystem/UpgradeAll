@@ -33,6 +33,8 @@ import '../../data/getter_rpc.dart';
 import 'network_tls_settings_page.dart';
 import 'installation_settings_section.dart';
 import 'logs_page.dart';
+import '../../linux/getter_daemon_config.dart';
+import '../../linux/getter_daemon_ui.dart';
 
 String installerMethodName(InstallerMethod method, AppLocalizations l10n) =>
     switch (method) {
@@ -491,6 +493,12 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                   ],
                 ),
+                if (supportsGetterDaemon) ...<Widget>[
+                  SectionHeader(l10n.settingsGetterDaemon),
+                  GroupedCard(
+                    children: <Widget>[GetterDaemonSettingsSection(narrow: narrow)],
+                  ),
+                ],
                 SectionHeader(l10n.settingsAbout),
                 GroupedCard(
                   children: <Widget>[

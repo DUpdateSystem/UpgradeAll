@@ -37,6 +37,7 @@ import '../dependencies/unused_dependencies_section.dart';
 import '../package_detail/package_detail_page.dart';
 import '../sources/permission_grant_sheet.dart';
 import 'update_selection.dart';
+import '../../linux/getter_daemon_ui.dart';
 
 part 'update_row.dart';
 
@@ -581,7 +582,11 @@ class _UpdatesPageState extends State<UpdatesPage> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: <Widget>[
                                 for (final banner in <Widget>[
-                                  if (staleError != null && data == null)
+                                  if (staleError != null &&
+                                      data == null &&
+                                      isGetterDaemonNotRunning(staleError))
+                                    const GetterDaemonNotRunningView()
+                                  else if (staleError != null && data == null)
                                     NoticeCard(
                                       key: const ValueKey<String>(
                                         'startup-error-banner',

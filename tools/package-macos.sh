@@ -374,6 +374,20 @@ env \
   cargo zigbuild --release --locked --manifest-path "$manifest" -p getter-cli --bin getter-cli --target "$rust_target"
 
 bin="$target_dir/$rust_target/release/getter-cli"
+
+# Optional: also cross-build the UpgradeAll Web UI launcher for the same target.
+webui_bin=""
+if [[ "${MACOS_BUILD_WEBUI:-0}" == 1 ]]; then
+  webui_manifest="$root/core-getter/src/main/rust/upgradeall-webui/Cargo.toml"
+  TARGET_SYS=Darwin TARGET_STRIP=true STRIP=true RUSTFLAGS='-C linker-flavor=ld64.lld' \
+    env "$cflags_env=-DLUAJIT_NO_UNWIND" "$linker_env=$linker_wrapper" \
+    cargo zigbuild --release --locked --manifest-path "$webui_manifest" --target "$rust_target"
+  webui_bin="$root/core-getter/src/main/rust/upgradeall-webui/target/$rust_target/release/upgradeall-webui"
+  if [[ ! -s "$webui_bin" ]]; then
+    echo "Expected upgradeall-webui Mach-O binary not found: $webui_bin" >&2
+    exit 1
+  fi
+fi
 if [[ ! -s "$bin" ]]; then
   echo "Expected Mach-O binary not found: $bin" >&2
   exit 1

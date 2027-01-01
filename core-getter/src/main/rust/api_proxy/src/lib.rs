@@ -3150,12 +3150,8 @@ return package_version {
         }
 
         // Use the ABI here so parallel tests never compete for the same queue.
-        #[cfg(any(target_os = "linux", target_os = "windows"))]
-        let drained = {
-            let temp = tempfile::tempdir().unwrap();
-            desktop::tests::call(temp.path(), "drainRuntimeNotifications", json!({}))["data"].take()
-        };
-        #[cfg(not(any(target_os = "linux", target_os = "windows")))]
+        // Desktop drains the daemon's queue over IPC; this test covers the
+        // in-process queue used by Android and by the daemon bridge.
         let drained = drain_runtime_notifications().expect("drain notifications");
         let notifications = drained["notifications"].as_array().expect("notifications");
 
