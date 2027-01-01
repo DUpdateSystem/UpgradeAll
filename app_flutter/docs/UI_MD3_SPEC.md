@@ -129,11 +129,16 @@ Import existing RPC entries automatically as pending seeds, without importing to
 All four start checked. Saving no selections must keep them all unchecked. **Save for later**
 skips identity and permission review. A preset never changes an existing grant.
 
-**Local review UI:** Send the address to Getter first. Only a `pairing` result opens the review.
+**Outgoing review:** Send the address to Getter first. Only a `pairing` result opens the review.
 Show the address, peer UUID, local and peer SHA-256 fingerprints and editable permissions together.
 Require the user to check both fingerprints before enabling **Confirm pairing**. Cancel returns to
 the address form and sends no permission selection. A confirmed reconnect skips review. A mismatch
 requires a separate identity check, not another automatic prompt. The production transport is still off.
+
+**Incoming review (controlled Linux core):** Show the same local fingerprint and permission dialog
+without waiting for task activity or opening Devices. Require an explicit check for each new review.
+Cancel submits only the local review ID. On expiry, withdrawal, replacement or disconnection, remove
+only that review dialog. Do not send a decision on the user's behalf. Never retry an unconfirmed answer.
 
 **Stored pairings:** After first confirmation or a verified reconnect, reload the local device list once.
 Show one row per paired UUID with **Paired · Connection unknown**. Show each manual address with its
