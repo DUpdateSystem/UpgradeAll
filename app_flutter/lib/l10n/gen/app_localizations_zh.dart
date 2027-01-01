@@ -4372,6 +4372,46 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syspkgInstalledBadge => '已安装';
 
   @override
+  String get settingsGetterDaemon => 'getter 后台服务';
+
+  @override
+  String get getterDaemonAutoStart => '自动启动 getter';
+
+  @override
+  String get getterDaemonAutoStartBody =>
+      'getter 后台服务未运行时自动启动它。此开关就是 getter 自己的 daemon.auto_start 设置。';
+
+  @override
+  String get webuiPort => 'Web UI 端口';
+
+  @override
+  String get webuiPortBody => 'UpgradeAll Web UI 启动器使用的端口，默认 6262。';
+
+  @override
+  String get webuiPortInvalid => '请输入 1 到 65535 之间的端口。';
+
+  @override
+  String get webuiPortUseDefault => '使用默认值';
+
+  @override
+  String get getterDaemonNotRunning => 'getter 后台服务未运行';
+
+  @override
+  String get getterDaemonNotRunningBody => '已关闭自动启动，并且当前没有 getter daemon 在运行。';
+
+  @override
+  String get getterDaemonStartOnce => '启动一次';
+
+  @override
+  String get getterDaemonStartHint =>
+      '你也可以自行运行 getter daemon，或交给 systemd、launchd 等服务管理器托管。';
+
+  @override
+  String getterDaemonStartFailed(String error) {
+    return '无法启动 getter 后台服务：$error';
+  }
+
+  @override
   String get uninstallSelf => '卸载 UpgradeAll';
 
   @override
@@ -8986,6 +9026,46 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get syspkgInstalledBadge => '已安裝';
+
+  @override
+  String get settingsGetterDaemon => 'getter 背景服務';
+
+  @override
+  String get getterDaemonAutoStart => '自動啟動 getter';
+
+  @override
+  String get getterDaemonAutoStartBody =>
+      'getter 背景服務未執行時自動啟動它。此開關就是 getter 自己的 daemon.auto_start 設定。';
+
+  @override
+  String get webuiPort => 'Web UI 連接埠';
+
+  @override
+  String get webuiPortBody => 'UpgradeAll Web UI 啟動器使用的連接埠，預設 6262。';
+
+  @override
+  String get webuiPortInvalid => '請輸入 1 到 65535 之間的連接埠。';
+
+  @override
+  String get webuiPortUseDefault => '使用預設值';
+
+  @override
+  String get getterDaemonNotRunning => 'getter 背景服務未執行';
+
+  @override
+  String get getterDaemonNotRunningBody => '已關閉自動啟動，而且目前沒有 getter daemon 在執行。';
+
+  @override
+  String get getterDaemonStartOnce => '啟動一次';
+
+  @override
+  String get getterDaemonStartHint =>
+      '你也可以自行執行 getter daemon，或交給 systemd、launchd 等服務管理器管理。';
+
+  @override
+  String getterDaemonStartFailed(String error) {
+    return '無法啟動 getter 背景服務：$error';
+  }
 
   @override
   String get uninstallSelf => '解除安裝 UpgradeAll';

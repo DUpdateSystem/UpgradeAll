@@ -15,6 +15,7 @@ import '../windows/windows_self.dart';
 import '../windows/windows_self_tracking.dart';
 import 'appimage_self.dart';
 import 'appimage_self_tracking.dart';
+import 'getter_daemon_config_io.dart';
 
 const _appId = 'net.xzos.upgradeall';
 typedef _Call =
@@ -132,7 +133,14 @@ class LinuxGetterAdapter extends NativeGetterAdapter {
     );
   }
 
-  late final _library = DynamicLibrary.open(_libraryPath);
+  late final _library = _openLibrary();
+
+  DynamicLibrary _openLibrary() {
+    final library = DynamicLibrary.open(_libraryPath);
+    rememberGetterBridgeLibrary(_libraryPath);
+    return library;
+  }
+
   late final _call = _library.lookup<NativeFunction<_Call>>('upa_call').address;
   late final _free = _library.lookup<NativeFunction<_Free>>('upa_free').address;
   final _events = StreamController<Map<String, Object?>>.broadcast();

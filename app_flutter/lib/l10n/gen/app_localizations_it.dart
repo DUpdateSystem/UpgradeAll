@@ -4846,6 +4846,49 @@ class AppLocalizationsIt extends AppLocalizations {
   String get syspkgInstalledBadge => 'Installato';
 
   @override
+  String get settingsGetterDaemon => 'Servizio in background di getter';
+
+  @override
+  String get getterDaemonAutoStart => 'Avvia getter automaticamente';
+
+  @override
+  String get getterDaemonAutoStartBody =>
+      'Avvia automaticamente il servizio in background di getter quando non è in esecuzione. È l\'impostazione daemon.auto_start di getter.';
+
+  @override
+  String get webuiPort => 'Porta dell\'interfaccia web';
+
+  @override
+  String get webuiPortBody =>
+      'Porta usata dall\'avvio dell\'interfaccia web di UpgradeAll. Predefinita: 6262.';
+
+  @override
+  String get webuiPortInvalid => 'Inserisci una porta da 1 a 65535.';
+
+  @override
+  String get webuiPortUseDefault => 'Usa predefinita';
+
+  @override
+  String get getterDaemonNotRunning =>
+      'Il servizio in background di getter non è in esecuzione';
+
+  @override
+  String get getterDaemonNotRunningBody =>
+      'L\'avvio automatico è disattivato e nessun daemon di getter è in esecuzione.';
+
+  @override
+  String get getterDaemonStartOnce => 'Avvia una volta';
+
+  @override
+  String get getterDaemonStartHint =>
+      'Puoi anche eseguire getter daemon manualmente o affidarlo a un gestore di servizi come systemd o launchd.';
+
+  @override
+  String getterDaemonStartFailed(String error) {
+    return 'Impossibile avviare il servizio in background di getter: $error';
+  }
+
+  @override
   String get uninstallSelf => 'Disinstalla UpgradeAll';
 
   @override

@@ -29,6 +29,7 @@ $BundleDir = Join-Path $Root "app_flutter\build\windows\$FlutterArch\runner\Rele
 $RequiredFiles = @(
   'upgradeall.exe',
   'api_proxy.dll',
+  'getter-cli.exe',
   'flutter_windows.dll',
   'data\icudtl.dat',
   'data\app.so'
