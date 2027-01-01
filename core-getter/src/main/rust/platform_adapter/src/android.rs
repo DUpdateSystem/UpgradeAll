@@ -138,6 +138,50 @@ impl PlatformAdapter for AndroidPlatformAdapter {
     }
 }
 
+/// Called only by the embedded peer host. Keep key bytes out of strings and JSON.
+pub fn transform_peer_key(
+    directory: &str,
+    create: bool,
+    input: &[u8],
+) -> Result<Vec<u8>, PlatformAdapterError> {
+    use jni::objects::JByteArray;
+    with_attached_env(|env, runtime| {
+        env.with_local_frame(8, |env| -> jni::errors::Result<_> {
+            let class = load_class(
+                env,
+                runtime,
+                "net.xzos.upgradeall.getter.platform.PeerKeyStore",
+            )
+            .map_err(|_| jni::errors::Error::JavaException)?;
+            let dir = env.new_string(directory)?;
+            let bytes = env.byte_array_from_slice(input)?;
+            let output = env
+                .call_static_method(
+                    JClass::from(class),
+                    "transform",
+                    "(Landroid/content/Context;Ljava/lang/String;Z[B)[B",
+                    &[
+                        JValue::Object(runtime.application_context.as_obj()),
+                        JValue::Object(&dir),
+                        JValue::Bool(create.into()),
+                        JValue::Object(&bytes),
+                    ],
+                )?
+                .l()?;
+            let output = JByteArray::from(output);
+            let result = env.convert_byte_array(&output)?;
+            if !create {
+                env.set_byte_array_region(&output, 0, &vec![0; result.len()])?;
+            }
+            Ok(result)
+        })
+        .map_err(|_| {
+            clear_pending_exception(env);
+            PlatformAdapterError::Jni("peer identity unavailable".into())
+        })
+    })
+}
+
 pub fn secret_store_is_registered() -> bool {
     with_attached_env(|env, runtime| {
         let bridge_class = JClass::from(load_class(env, runtime, SECRET_STORE_BRIDGE_CLASS)?);

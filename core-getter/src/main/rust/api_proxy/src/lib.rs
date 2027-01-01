@@ -2,6 +2,8 @@ extern crate jni;
 
 #[cfg(any(target_os = "linux", target_os = "windows"))]
 mod desktop;
+#[cfg(target_os = "android")]
+pub mod peer;
 
 #[cfg(target_os = "android")]
 use getter::core::provider_setup::{SecretStore, SecretStoreError};
@@ -59,7 +61,12 @@ enum PeerHost {
 }
 
 /// Process startup, outside Tokio. Activity and worker initialization never replace an owner.
+#[cfg(any(not(target_os = "android"), test))]
 pub fn initialize_bridge(peers: Option<LocalHost>) -> bool {
+    install_host(peers)
+}
+
+fn install_host(peers: Option<LocalHost>) -> bool {
     init_getter_runtime();
     let Some(host) = peers else {
         return true;
@@ -304,7 +311,7 @@ pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_initializeBridge<'lo
 ) -> JString<'local> {
     let response = match init_android_integrations(&mut env, &context) {
         Ok(()) => {
-            initialize_bridge(None);
+            install_host(None);
             success_envelope("bridge initialize", json!({ "initialized": true }))
         }
         Err(error) => error_envelope(
