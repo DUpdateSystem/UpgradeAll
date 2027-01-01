@@ -2682,6 +2682,25 @@
   "syspkgSearchAll": "Search all available packages",
   "syspkgSearchAllPrompt": "Enter a keyword to search all available packages.",
   "syspkgInstalledBadge": "Installed",
+  "settingsGetterDaemon": "getter background service",
+  "getterDaemonAutoStart": "Automatically start getter",
+  "getterDaemonAutoStartBody": "Start the getter background service automatically when it is not running. This is getter's own daemon.auto_start setting.",
+  "webuiPort": "Web UI port",
+  "webuiPortBody": "Port used by the UpgradeAll Web UI launcher. Default: 6262.",
+  "webuiPortInvalid": "Enter a port from 1 to 65535.",
+  "webuiPortUseDefault": "Use default",
+  "getterDaemonNotRunning": "getter background service is not running",
+  "getterDaemonNotRunningBody": "Automatic start is turned off, and no getter daemon is running.",
+  "getterDaemonStartOnce": "Start once",
+  "getterDaemonStartHint": "You can also run getter daemon yourself, or let a service manager such as systemd or launchd keep it running.",
+  "getterDaemonStartFailed": "Couldn't start the getter background service: {error}",
+  "@getterDaemonStartFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "uninstallSelf": "Uninstall UpgradeAll",
   "uninstallSelfSubtitle": "Removes UpgradeAll from this device",
   "uninstallSelfTitle": "Uninstall UpgradeAll?",
@@ -2709,6 +2728,23 @@
   "@windowsInstallFailed": {
     "placeholders": {
       "error": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverCategoryWindowsApps": "Windows Apps",
+  "discoverCategoryMacosApps": "macOS Apps",
+  "platformPackageEscalatedNotice": "Completed with system administrator authorization ({method}).",
+  "@discoverCategoryWindowsApps": {
+    "description": "Discover category label for locally installed Windows applications"
+  },
+  "@discoverCategoryMacosApps": {
+    "description": "Discover category label for locally installed macOS applications"
+  },
+  "@platformPackageEscalatedNotice": {
+    "description": "Notice shown when a package install or upgrade completed via on-demand privilege escalation",
+    "placeholders": {
+      "method": {
         "type": "String"
       }
     }

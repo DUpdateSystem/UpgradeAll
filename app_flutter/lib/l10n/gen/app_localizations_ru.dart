@@ -4900,6 +4900,48 @@ class AppLocalizationsRu extends AppLocalizations {
   String get syspkgInstalledBadge => 'Установлено';
 
   @override
+  String get settingsGetterDaemon => 'Фоновая служба getter';
+
+  @override
+  String get getterDaemonAutoStart => 'Автоматически запускать getter';
+
+  @override
+  String get getterDaemonAutoStartBody =>
+      'Автоматически запускает фоновую службу getter, если она не запущена. Это собственная настройка getter daemon.auto_start.';
+
+  @override
+  String get webuiPort => 'Порт веб-интерфейса';
+
+  @override
+  String get webuiPortBody =>
+      'Порт, который использует средство запуска веб-интерфейса UpgradeAll. По умолчанию: 6262.';
+
+  @override
+  String get webuiPortInvalid => 'Введите порт от 1 до 65535.';
+
+  @override
+  String get webuiPortUseDefault => 'По умолчанию';
+
+  @override
+  String get getterDaemonNotRunning => 'Фоновая служба getter не запущена';
+
+  @override
+  String get getterDaemonNotRunningBody =>
+      'Автозапуск отключён, и демон getter не запущен.';
+
+  @override
+  String get getterDaemonStartOnce => 'Запустить один раз';
+
+  @override
+  String get getterDaemonStartHint =>
+      'Вы также можете запустить getter daemon самостоятельно или поручить его менеджеру служб, например systemd или launchd.';
+
+  @override
+  String getterDaemonStartFailed(String error) {
+    return 'Не удалось запустить фоновую службу getter: $error';
+  }
+
+  @override
   String get uninstallSelf => 'Удалить UpgradeAll';
 
   @override
@@ -4958,4 +5000,15 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get windowsUpdateVerificationFailed =>
       'Скачанное обновление UpgradeAll не прошло проверку и не было установлено.';
+
+  @override
+  String get discoverCategoryWindowsApps => 'Приложения Windows';
+
+  @override
+  String get discoverCategoryMacosApps => 'Приложения macOS';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Выполнено с правами системного администратора ($method).';
+  }
 }

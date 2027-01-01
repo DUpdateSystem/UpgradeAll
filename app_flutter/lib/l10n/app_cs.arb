@@ -1316,6 +1316,18 @@
   "syspkgSearchAll": "Hledat všechny dostupné balíčky",
   "syspkgSearchAllPrompt": "Zadejte klíčové slovo pro vyhledání dostupných balíčků.",
   "syspkgInstalledBadge": "Nainstalováno",
+  "settingsGetterDaemon": "Služba getter na pozadí",
+  "getterDaemonAutoStart": "Automaticky spouštět getter",
+  "getterDaemonAutoStartBody": "Automaticky spustí službu getter na pozadí, když neběží. Jde o vlastní nastavení getteru daemon.auto_start.",
+  "webuiPort": "Port webového rozhraní",
+  "webuiPortBody": "Port používaný spouštěčem webového rozhraní UpgradeAll. Výchozí: 6262.",
+  "webuiPortInvalid": "Zadejte port od 1 do 65535.",
+  "webuiPortUseDefault": "Použít výchozí",
+  "getterDaemonNotRunning": "Služba getter na pozadí neběží",
+  "getterDaemonNotRunningBody": "Automatické spouštění je vypnuté a žádný daemon getteru neběží.",
+  "getterDaemonStartOnce": "Spustit jednou",
+  "getterDaemonStartHint": "Můžete také sami spustit getter daemon nebo jej nechat běžet pomocí správce služeb, jako je systemd nebo launchd.",
+  "getterDaemonStartFailed": "Službu getter na pozadí se nepodařilo spustit: {error}",
   "uninstallSelf": "Odinstalovat UpgradeAll",
   "uninstallSelfSubtitle": "Odebere UpgradeAll z tohoto zařízení",
   "uninstallSelfTitle": "Odinstalovat UpgradeAll?",
@@ -1346,5 +1358,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "discoverCategoryWindowsApps": "Aplikace Windows",
+  "discoverCategoryMacosApps": "Aplikace macOS",
+  "platformPackageEscalatedNotice": "Dokončeno se systémovým oprávněním správce ({method})."
 }

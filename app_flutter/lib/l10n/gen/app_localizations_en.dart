@@ -4792,6 +4792,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syspkgInstalledBadge => 'Installed';
 
   @override
+  String get settingsGetterDaemon => 'getter background service';
+
+  @override
+  String get getterDaemonAutoStart => 'Automatically start getter';
+
+  @override
+  String get getterDaemonAutoStartBody =>
+      'Start the getter background service automatically when it is not running. This is getter\'s own daemon.auto_start setting.';
+
+  @override
+  String get webuiPort => 'Web UI port';
+
+  @override
+  String get webuiPortBody =>
+      'Port used by the UpgradeAll Web UI launcher. Default: 6262.';
+
+  @override
+  String get webuiPortInvalid => 'Enter a port from 1 to 65535.';
+
+  @override
+  String get webuiPortUseDefault => 'Use default';
+
+  @override
+  String get getterDaemonNotRunning =>
+      'getter background service is not running';
+
+  @override
+  String get getterDaemonNotRunningBody =>
+      'Automatic start is turned off, and no getter daemon is running.';
+
+  @override
+  String get getterDaemonStartOnce => 'Start once';
+
+  @override
+  String get getterDaemonStartHint =>
+      'You can also run getter daemon yourself, or let a service manager such as systemd or launchd keep it running.';
+
+  @override
+  String getterDaemonStartFailed(String error) {
+    return 'Couldn\'t start the getter background service: $error';
+  }
+
+  @override
   String get uninstallSelf => 'Uninstall UpgradeAll';
 
   @override
@@ -4850,4 +4893,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get windowsUpdateVerificationFailed =>
       'The downloaded UpgradeAll update failed verification and was not installed.';
+
+  @override
+  String get discoverCategoryWindowsApps => 'Windows Apps';
+
+  @override
+  String get discoverCategoryMacosApps => 'macOS Apps';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Completed with system administrator authorization ($method).';
+  }
 }

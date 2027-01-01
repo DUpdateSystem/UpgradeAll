@@ -38,6 +38,7 @@ import '../dependencies/unused_dependencies_section.dart';
 import '../package_detail/package_detail_page.dart';
 import '../sources/permission_grant_sheet.dart';
 import '../tasks/inline_tasks_section.dart';
+import '../../linux/getter_daemon_ui.dart';
 
 enum LibraryFilter { all, updates, pinned, network, notInstalled, magisk }
 
@@ -396,6 +397,15 @@ class _LibraryPageState extends State<LibraryPage> {
                   key: AppKeys.appsRoute,
                   appBar: menu ? null : _listAppBar(context, const <AppSummary>[], busy: true),
                   body: const StateView.loading(),
+                ),
+              );
+            }
+            if (snap.hasError && cached == null && isGetterDaemonNotRunning(snap.error)) {
+              return const InitialLoadReporter(
+                done: true,
+                child: Scaffold(
+                  key: AppKeys.appsRoute,
+                  body: SafeSystemInsets(child: GetterDaemonNotRunningView()),
                 ),
               );
             }

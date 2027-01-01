@@ -4843,6 +4843,48 @@ class AppLocalizationsDe extends AppLocalizations {
   String get syspkgInstalledBadge => 'Installiert';
 
   @override
+  String get settingsGetterDaemon => 'getter-Hintergrunddienst';
+
+  @override
+  String get getterDaemonAutoStart => 'getter automatisch starten';
+
+  @override
+  String get getterDaemonAutoStartBody =>
+      'Startet den getter-Hintergrunddienst automatisch, wenn er nicht läuft. Dies ist getters eigene Einstellung daemon.auto_start.';
+
+  @override
+  String get webuiPort => 'Web-UI-Port';
+
+  @override
+  String get webuiPortBody =>
+      'Port des UpgradeAll-Web-UI-Starters. Standard: 6262.';
+
+  @override
+  String get webuiPortInvalid => 'Gib einen Port von 1 bis 65535 ein.';
+
+  @override
+  String get webuiPortUseDefault => 'Standard verwenden';
+
+  @override
+  String get getterDaemonNotRunning => 'getter-Hintergrunddienst läuft nicht';
+
+  @override
+  String get getterDaemonNotRunningBody =>
+      'Der automatische Start ist deaktiviert, und es läuft kein getter-Daemon.';
+
+  @override
+  String get getterDaemonStartOnce => 'Einmal starten';
+
+  @override
+  String get getterDaemonStartHint =>
+      'Du kannst getter daemon auch selbst ausführen oder ihn von einem Dienstmanager wie systemd oder launchd betreiben lassen.';
+
+  @override
+  String getterDaemonStartFailed(String error) {
+    return 'Der getter-Hintergrunddienst konnte nicht gestartet werden: $error';
+  }
+
+  @override
   String get uninstallSelf => 'UpgradeAll deinstallieren';
 
   @override
@@ -4902,4 +4944,15 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get windowsUpdateVerificationFailed =>
       'Das heruntergeladene UpgradeAll-Update hat die Überprüfung nicht bestanden und wurde nicht installiert.';
+
+  @override
+  String get discoverCategoryWindowsApps => 'Windows-Apps';
+
+  @override
+  String get discoverCategoryMacosApps => 'macOS-Apps';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Mit Systemadministrator-Berechtigung ($method) abgeschlossen.';
+  }
 }

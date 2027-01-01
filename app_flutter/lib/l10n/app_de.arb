@@ -1316,6 +1316,18 @@
   "syspkgSearchAll": "Alle verfügbaren Pakete durchsuchen",
   "syspkgSearchAllPrompt": "Geben Sie ein Stichwort ein, um alle verfügbaren Pakete zu durchsuchen.",
   "syspkgInstalledBadge": "Installiert",
+  "settingsGetterDaemon": "getter-Hintergrunddienst",
+  "getterDaemonAutoStart": "getter automatisch starten",
+  "getterDaemonAutoStartBody": "Startet den getter-Hintergrunddienst automatisch, wenn er nicht läuft. Dies ist getters eigene Einstellung daemon.auto_start.",
+  "webuiPort": "Web-UI-Port",
+  "webuiPortBody": "Port des UpgradeAll-Web-UI-Starters. Standard: 6262.",
+  "webuiPortInvalid": "Gib einen Port von 1 bis 65535 ein.",
+  "webuiPortUseDefault": "Standard verwenden",
+  "getterDaemonNotRunning": "getter-Hintergrunddienst läuft nicht",
+  "getterDaemonNotRunningBody": "Der automatische Start ist deaktiviert, und es läuft kein getter-Daemon.",
+  "getterDaemonStartOnce": "Einmal starten",
+  "getterDaemonStartHint": "Du kannst getter daemon auch selbst ausführen oder ihn von einem Dienstmanager wie systemd oder launchd betreiben lassen.",
+  "getterDaemonStartFailed": "Der getter-Hintergrunddienst konnte nicht gestartet werden: {error}",
   "uninstallSelf": "UpgradeAll deinstallieren",
   "uninstallSelfSubtitle": "Entfernt UpgradeAll von diesem Gerät",
   "uninstallSelfTitle": "UpgradeAll deinstallieren?",
@@ -1346,5 +1358,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "discoverCategoryWindowsApps": "Windows-Apps",
+  "discoverCategoryMacosApps": "macOS-Apps",
+  "platformPackageEscalatedNotice": "Mit Systemadministrator-Berechtigung ({method}) abgeschlossen."
 }

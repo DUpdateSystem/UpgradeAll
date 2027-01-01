@@ -78,6 +78,16 @@ add_custom_target(getter_bridge
   VERBATIM)
 add_dependencies(${BINARY_NAME} getter_bridge)
 
+# The desktop app talks to the per-device getter daemon and starts it with the
+# bundled getter-cli.exe (getter daemon --detach) when daemon.auto_start allows it.
+set(GETTER_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../core-getter/src/main/rust/getter")
+add_custom_target(getter_cli
+  COMMAND "${CMAKE_COMMAND}" -E env "VSCMD_ARG_TGT_ARCH=${PROXY_VSCMD_ARCH}"
+    "${CARGO}" build --locked --target "${PROXY_RUST_TARGET}" --target-dir "${PROXY_TARGET}" $<$<NOT:$<CONFIG:Debug>>:--release> -p getter-cli --bin getter-cli
+  WORKING_DIRECTORY "${GETTER_DIR}"
+  VERBATIM)
+add_dependencies(${BINARY_NAME} getter_cli)
+
 
 
 # Generated plugin build rules, which manage building the plugins and adding
@@ -106,6 +116,10 @@ install(FILES "${FLUTTER_ICU_DATA_FILE}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}
   COMPONENT Runtime)
 
 install(FILES "${FLUTTER_LIBRARY}" "${PROXY_TARGET}/${PROXY_RUST_TARGET}/$<IF:$<CONFIG:Debug>,debug,release>/api_proxy.dll"
+  DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+  COMPONENT Runtime)
+
+install(PROGRAMS "${PROXY_TARGET}/${PROXY_RUST_TARGET}/$<IF:$<CONFIG:Debug>,debug,release>/getter-cli.exe"
   DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
   COMPONENT Runtime)
 

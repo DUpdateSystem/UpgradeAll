@@ -4859,6 +4859,48 @@ class AppLocalizationsTa extends AppLocalizations {
   String get syspkgInstalledBadge => 'நிறுவப்பட்டது';
 
   @override
+  String get settingsGetterDaemon => 'getter பின்னணி சேவை';
+
+  @override
+  String get getterDaemonAutoStart => 'getter ஐ தானாகத் தொடங்கு';
+
+  @override
+  String get getterDaemonAutoStartBody =>
+      'getter பின்னணி சேவை இயங்காதபோது அதைத் தானாகத் தொடங்கும். இது getter இன் சொந்த daemon.auto_start அமைப்பு.';
+
+  @override
+  String get webuiPort => 'Web UI போர்ட்';
+
+  @override
+  String get webuiPortBody =>
+      'UpgradeAll Web UI தொடக்கி பயன்படுத்தும் போர்ட். இயல்புநிலை: 6262.';
+
+  @override
+  String get webuiPortInvalid => '1 முதல் 65535 வரையிலான போர்ட்டை உள்ளிடவும்.';
+
+  @override
+  String get webuiPortUseDefault => 'இயல்புநிலையைப் பயன்படுத்து';
+
+  @override
+  String get getterDaemonNotRunning => 'getter பின்னணி சேவை இயங்கவில்லை';
+
+  @override
+  String get getterDaemonNotRunningBody =>
+      'தானியங்கு தொடக்கம் முடக்கப்பட்டுள்ளது, மேலும் எந்த getter daemon உம் இயங்கவில்லை.';
+
+  @override
+  String get getterDaemonStartOnce => 'ஒருமுறை தொடங்கு';
+
+  @override
+  String get getterDaemonStartHint =>
+      'நீங்களே getter daemon ஐ இயக்கலாம், அல்லது systemd அல்லது launchd போன்ற சேவை மேலாளரிடம் அதை இயங்க விடலாம்.';
+
+  @override
+  String getterDaemonStartFailed(String error) {
+    return 'getter பின்னணி சேவையைத் தொடங்க முடியவில்லை: $error';
+  }
+
+  @override
   String get uninstallSelf => 'UpgradeAll-ஐ நிறுவல் நீக்கு';
 
   @override
@@ -4918,4 +4960,15 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get windowsUpdateVerificationFailed =>
       'பதிவிறக்கிய UpgradeAll புதுப்பிப்பு சரிபார்ப்பில் தோல்வியடைந்ததால் நிறுவப்படவில்லை.';
+
+  @override
+  String get discoverCategoryWindowsApps => 'Windows செயலிகள்';
+
+  @override
+  String get discoverCategoryMacosApps => 'macOS செயலிகள்';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'கணினி நிர்வாகி அனுமதியுடன் ($method) நிறைவடைந்தது.';
+  }
 }

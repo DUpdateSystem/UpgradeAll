@@ -4871,6 +4871,49 @@ class AppLocalizationsFr extends AppLocalizations {
   String get syspkgInstalledBadge => 'Installé';
 
   @override
+  String get settingsGetterDaemon => 'Service d\'arrière-plan getter';
+
+  @override
+  String get getterDaemonAutoStart => 'Démarrer getter automatiquement';
+
+  @override
+  String get getterDaemonAutoStartBody =>
+      'Démarre automatiquement le service d\'arrière-plan getter lorsqu\'il n\'est pas en cours d\'exécution. Il s\'agit du paramètre daemon.auto_start de getter.';
+
+  @override
+  String get webuiPort => 'Port de l\'interface web';
+
+  @override
+  String get webuiPortBody =>
+      'Port utilisé par le lanceur de l\'interface web d\'UpgradeAll. Par défaut : 6262.';
+
+  @override
+  String get webuiPortInvalid => 'Saisissez un port compris entre 1 et 65535.';
+
+  @override
+  String get webuiPortUseDefault => 'Utiliser la valeur par défaut';
+
+  @override
+  String get getterDaemonNotRunning =>
+      'Le service d\'arrière-plan getter n\'est pas en cours d\'exécution';
+
+  @override
+  String get getterDaemonNotRunningBody =>
+      'Le démarrage automatique est désactivé et aucun démon getter n\'est en cours d\'exécution.';
+
+  @override
+  String get getterDaemonStartOnce => 'Démarrer une fois';
+
+  @override
+  String get getterDaemonStartHint =>
+      'Vous pouvez aussi exécuter getter daemon vous-même ou le confier à un gestionnaire de services comme systemd ou launchd.';
+
+  @override
+  String getterDaemonStartFailed(String error) {
+    return 'Impossible de démarrer le service d\'arrière-plan getter : $error';
+  }
+
+  @override
   String get uninstallSelf => 'Désinstaller UpgradeAll';
 
   @override
@@ -4930,4 +4973,15 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get windowsUpdateVerificationFailed =>
       'La mise à jour d\'UpgradeAll téléchargée a échoué à la vérification et n\'a pas été installée.';
+
+  @override
+  String get discoverCategoryWindowsApps => 'Applications Windows';
+
+  @override
+  String get discoverCategoryMacosApps => 'Applications macOS';
+
+  @override
+  String platformPackageEscalatedNotice(String method) {
+    return 'Terminé avec l\'autorisation d\'administrateur système ($method).';
+  }
 }

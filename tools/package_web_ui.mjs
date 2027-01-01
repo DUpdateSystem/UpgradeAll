@@ -9,6 +9,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 
@@ -38,7 +39,7 @@ for (let i = 0; i < argv.length; i++) {
   }
 }
 
-const repoRoot = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const flutterDir = path.join(repoRoot, 'app_flutter');
 const webBuildDir = path.join(flutterDir, 'build', 'web');
 
@@ -173,7 +174,7 @@ function buildCjkUiSubset() {
 if (!skipBuild) {
   console.log('Building Flutter Web (--release --wasm -O4 --no-web-resources-cdn --web-content-hash)...');
   execFileSync(
-    'flutter',
+    process.platform === 'win32' ? 'flutter.bat' : 'flutter',
     [
       'build',
       'web',
@@ -186,7 +187,7 @@ if (!skipBuild) {
       '--base-href',
       baseHref || '/',
     ],
-    { cwd: flutterDir, stdio: 'inherit' }
+    { cwd: flutterDir, stdio: 'inherit', shell: process.platform === 'win32' }
   );
 }
 
