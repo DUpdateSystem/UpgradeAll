@@ -4985,4 +4985,15 @@ class AppLocalizationsId extends AppLocalizations {
   String clearCacheFailed(String error) {
     return 'Tidak dapat menghapus cache: $error';
   }
+
+  @override
+  String get settingsTelemetry => 'Diagnostik & laporan kerusakan';
+
+  @override
+  String get settingsTelemetryBody =>
+      'Kirim data penggunaan, data performa, dan laporan kerusakan untuk membantu meningkatkan UpgradeAll';
+
+  @override
+  String get settingsTelemetrySaveFailed =>
+      'Tidak dapat mengubah pengaturan diagnostik dan laporan kerusakan';
 }

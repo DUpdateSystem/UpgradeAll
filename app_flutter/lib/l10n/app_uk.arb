@@ -1374,5 +1374,8 @@
   "clearCacheSubtitle": "Розмір кешу: {size}",
   "clearCacheSubtitleUnknown": "Звільняє місце, зайняте тимчасовими файлами",
   "clearCacheDone": "Кеш очищено. Розмір кешу: {size}",
-  "clearCacheFailed": "Не вдалося очистити кеш: {error}"
+  "clearCacheFailed": "Не вдалося очистити кеш: {error}",
+  "settingsTelemetry": "Діагностика та звіти про збої",
+  "settingsTelemetryBody": "Надсилати дані про використання та продуктивність, а також звіти про збої, щоб покращувати UpgradeAll",
+  "settingsTelemetrySaveFailed": "Не вдалося змінити налаштування діагностики та звітів про збої"
 }

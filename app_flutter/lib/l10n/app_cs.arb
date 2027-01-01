@@ -1374,5 +1374,8 @@
   "clearCacheSubtitle": "Velikost mezipaměti: {size}",
   "clearCacheSubtitleUnknown": "Uvolní místo zabrané dočasnými soubory",
   "clearCacheDone": "Mezipaměť vymazána. Velikost mezipaměti: {size}",
-  "clearCacheFailed": "Mezipaměť se nepodařilo vymazat: {error}"
+  "clearCacheFailed": "Mezipaměť se nepodařilo vymazat: {error}",
+  "settingsTelemetry": "Diagnostika a hlášení o pádech",
+  "settingsTelemetryBody": "Odesílat údaje o používání, výkonu a pádech, které pomáhají zlepšovat UpgradeAll",
+  "settingsTelemetrySaveFailed": "Nastavení diagnostiky a hlášení o pádech se nepodařilo změnit"
 }

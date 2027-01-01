@@ -5017,6 +5017,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String clearCacheFailed(String error) {
     return 'Não foi possível limpar a cache: $error';
   }
+
+  @override
+  String get settingsTelemetry => 'Diagnóstico e relatórios de falhas';
+
+  @override
+  String get settingsTelemetryBody =>
+      'Enviar dados de utilização, dados de desempenho e relatórios de falhas para ajudar a melhorar o UpgradeAll';
+
+  @override
+  String get settingsTelemetrySaveFailed =>
+      'Não foi possível alterar a definição de diagnóstico e relatórios de falhas';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -10019,4 +10030,15 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String clearCacheFailed(String error) {
     return 'Não foi possível limpar o cache: $error';
   }
+
+  @override
+  String get settingsTelemetry => 'Diagnóstico e relatórios de falhas';
+
+  @override
+  String get settingsTelemetryBody =>
+      'Enviar dados de uso, dados de desempenho e relatórios de falhas para ajudar a melhorar o UpgradeAll';
+
+  @override
+  String get settingsTelemetrySaveFailed =>
+      'Não foi possível alterar a configuração de diagnóstico e relatórios de falhas';
 }

@@ -5054,4 +5054,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String clearCacheFailed(String error) {
     return 'Не вдалося очистити кеш: $error';
   }
+
+  @override
+  String get settingsTelemetry => 'Діагностика та звіти про збої';
+
+  @override
+  String get settingsTelemetryBody =>
+      'Надсилати дані про використання та продуктивність, а також звіти про збої, щоб покращувати UpgradeAll';
+
+  @override
+  String get settingsTelemetrySaveFailed =>
+      'Не вдалося змінити налаштування діагностики та звітів про збої';
 }

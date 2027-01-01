@@ -5064,4 +5064,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String clearCacheFailed(String error) {
     return 'Не удалось очистить кэш: $error';
   }
+
+  @override
+  String get settingsTelemetry => 'Диагностика и отчёты о сбоях';
+
+  @override
+  String get settingsTelemetryBody =>
+      'Отправлять данные об использовании и производительности, а также отчёты о сбоях, чтобы улучшить UpgradeAll';
+
+  @override
+  String get settingsTelemetrySaveFailed =>
+      'Не удалось изменить настройку диагностики и отчётов о сбоях';
 }

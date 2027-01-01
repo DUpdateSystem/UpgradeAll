@@ -4929,4 +4929,15 @@ class AppLocalizationsTh extends AppLocalizations {
   String clearCacheFailed(String error) {
     return 'ล้างแคชไม่สำเร็จ: $error';
   }
+
+  @override
+  String get settingsTelemetry => 'ข้อมูลวินิจฉัยและรายงานการขัดข้อง';
+
+  @override
+  String get settingsTelemetryBody =>
+      'ส่งข้อมูลการใช้งาน ข้อมูลประสิทธิภาพ และรายงานการขัดข้องเพื่อช่วยปรับปรุง UpgradeAll';
+
+  @override
+  String get settingsTelemetrySaveFailed =>
+      'ไม่สามารถเปลี่ยนการตั้งค่าข้อมูลวินิจฉัยและรายงานการขัดข้องได้';
 }

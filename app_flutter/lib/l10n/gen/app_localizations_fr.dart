@@ -5038,4 +5038,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String clearCacheFailed(String error) {
     return 'Impossible de vider le cache : $error';
   }
+
+  @override
+  String get settingsTelemetry => 'Diagnostics et rapports de plantage';
+
+  @override
+  String get settingsTelemetryBody =>
+      'Envoyer des données d’utilisation et de performances ainsi que des rapports de plantage pour améliorer UpgradeAll';
+
+  @override
+  String get settingsTelemetrySaveFailed =>
+      'Impossible de modifier le réglage des diagnostics et des rapports de plantage';
 }

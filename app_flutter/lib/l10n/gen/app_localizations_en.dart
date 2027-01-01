@@ -4956,4 +4956,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String clearCacheFailed(String error) {
     return 'Couldn\'t clear the cache: $error';
   }
+
+  @override
+  String get settingsTelemetry => 'Diagnostics & crash reports';
+
+  @override
+  String get settingsTelemetryBody =>
+      'Send usage data, performance data, and crash reports to help improve UpgradeAll';
+
+  @override
+  String get settingsTelemetrySaveFailed =>
+      'Could not update the diagnostics and crash reports setting';
 }

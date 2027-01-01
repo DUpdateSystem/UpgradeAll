@@ -140,10 +140,15 @@ jobs:
 
       - name: Enable KVM
         run: |
+          trap 'status=$?; if [ "$status" -ne 0 ]; then ls -l /dev/kvm >&2 || true; fi' EXIT
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
             | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+          sudo udevadm settle || true
+          if [ -e /dev/kvm ]; then
+            sudo chmod 0666 /dev/kvm
+          fi
           test -c /dev/kvm
           test -r /dev/kvm && test -w /dev/kvm
 
