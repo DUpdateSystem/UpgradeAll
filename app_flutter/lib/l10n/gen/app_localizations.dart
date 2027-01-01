@@ -8167,6 +8167,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Completed with system administrator authorization ({method}).'**
   String platformPackageEscalatedNotice(String method);
+
+  /// No description provided for @uninstallSelfLinuxBody.
+  ///
+  /// In en, this message translates to:
+  /// **'UpgradeAll and its menu entry and icon will be removed. Your data is kept unless you choose to delete it.'**
+  String get uninstallSelfLinuxBody;
+
+  /// No description provided for @uninstallSelfMacBody.
+  ///
+  /// In en, this message translates to:
+  /// **'UpgradeAll will be moved to the Trash. Your data is kept unless you choose to delete it.'**
+  String get uninstallSelfMacBody;
+
+  /// No description provided for @uninstallSelfAndroidBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Android will ask you to confirm before UpgradeAll is uninstalled.'**
+  String get uninstallSelfAndroidBody;
+
+  /// No description provided for @uninstallSelfAndroidDataNote.
+  ///
+  /// In en, this message translates to:
+  /// **'On the next screen, Android lets you choose whether to keep UpgradeAll\'s data.'**
+  String get uninstallSelfAndroidDataNote;
+
+  /// No description provided for @clearCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear cache'**
+  String get clearCache;
+
+  /// No description provided for @clearCacheSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache size: {size}'**
+  String clearCacheSubtitle(String size);
+
+  /// No description provided for @clearCacheSubtitleUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Frees space used by temporary files'**
+  String get clearCacheSubtitleUnknown;
+
+  /// No description provided for @clearCacheDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache cleared. Cache size: {size}'**
+  String clearCacheDone(String size);
+
+  /// No description provided for @clearCacheFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t clear the cache: {error}'**
+  String clearCacheFailed(String error);
 }
 
 class _AppLocalizationsDelegate

@@ -497,6 +497,157 @@ if [ ! -s "$TOKEN_FILE" ]; then
 fi
 TOKEN=$(cat "$TOKEN_FILE")
 
+
+# Maintenance watcher: handles "Uninstall" and "Clear cache" requests from the
+# Web UI. The UI writes etc/portage/patches/.upgradeall-maintenance-request in
+# the getter data directory through getter's file.write RPC; results go to
+# .upgradeall-maintenance-status next to it.
+MAINT_DIR="$DATA_DIR/etc/portage/patches"
+MAINT_REQUEST="$MAINT_DIR/.upgradeall-maintenance-request"
+MAINT_STATUS="$MAINT_DIR/.upgradeall-maintenance-status"
+MAINT_PID_FILE="$APP_SUPPORT/maintenance.pid"
+APP_BUNDLE=$(CDPATH='' cd -P "$MACOS_DIR/../.." && pwd)
+CACHE_DIR="$HOME/Library/Caches/net.xzos.upgradeall"
+
+maint_value() {
+  sed -n "s/^$1=//p" "$2" 2>/dev/null | head -n 1 | tr -d '\r'
+}
+
+maint_size() {
+  total=0
+  for target in "$@"; do
+    if [ -e "$target" ]; then
+      kb=$(du -sk "$target" 2>/dev/null | awk '{print $1}')
+      total=$((total + ${kb:-0} * 1024))
+    fi
+  done
+  echo "$total"
+}
+
+maint_cache_size() {
+  maint_size "$DATA_DIR/cache.db" "$DATA_DIR/cache.db-wal" \
+    "$DATA_DIR/var/cache/distfiles" "$DATA_DIR/var/cache/getter" \
+    "$DATA_DIR/downloads" "$CACHE_DIR"
+}
+
+maint_write_status() {
+  mkdir -p "$MAINT_DIR"
+  {
+    echo "heartbeat=$(date +%s)"
+    [ -n "${1:-}" ] && echo "nonce=$1"
+    [ -n "${2:-}" ] && echo "result=$2"
+    echo "cache_bytes=$(maint_cache_size)"
+  } > "$MAINT_STATUS.tmp" && mv "$MAINT_STATUS.tmp" "$MAINT_STATUS"
+}
+
+maint_clear_cache() {
+  protected=",$1,"
+  if [ -f "$DATA_DIR/cache.db" ] && command -v sqlite3 >/dev/null 2>&1; then
+    sqlite3 "$DATA_DIR/cache.db" "PRAGMA busy_timeout=5000; DELETE FROM provider_responses; DELETE FROM evaluated_packages; VACUUM;" >/dev/null 2>&1 || true
+  fi
+  now=$(date +%s)
+  for dir in "$DATA_DIR/var/cache/distfiles" "$DATA_DIR/downloads"; do
+    [ -d "$dir" ] || continue
+    for entry in "$dir"/* "$dir"/.[!.]*; do
+      [ -e "$entry" ] || continue
+      name=${entry##*/}
+      case "$protected" in *",$name,"*) continue ;; esac
+      modified=$(stat -f %m "$entry" 2>/dev/null || true)
+      case "$modified" in
+        ''|*[!0-9]*) modified=$(stat -c %Y "$entry" 2>/dev/null || echo 0) ;;
+      esac
+      [ $((now - modified)) -lt 120 ] && continue
+      rm -rf "$entry"
+    done
+  done
+  rm -rf "$DATA_DIR/var/cache/getter"
+  [ -d "$CACHE_DIR" ] && rm -rf "$CACHE_DIR"/* "$CACHE_DIR"/.[!.]* 2>/dev/null
+  return 0
+}
+
+maint_trash() {
+  if osascript -e "tell application \"Finder\" to delete POSIX file \"$APP_BUNDLE\"" >/dev/null 2>&1; then
+    return 0
+  fi
+  mkdir -p "$HOME/.Trash"
+  target="$HOME/.Trash/${APP_BUNDLE##*/}"
+  [ -e "$target" ] && target="$HOME/.Trash/$(date +%s)-${APP_BUNDLE##*/}"
+  mv "$APP_BUNDLE" "$target"
+}
+
+maint_uninstall() {
+  delete_data=$1
+  server_pid=$(cat "$PID_FILE" 2>/dev/null || true)
+  [ -n "$server_pid" ] && kill "$server_pid" 2>/dev/null
+  if [ "$delete_data" = "1" ]; then
+    rm -rf "$APP_SUPPORT" "$CACHE_DIR"
+    rm -f "$HOME/Library/Preferences/net.xzos.upgradeall.plist"
+  fi
+  maint_trash
+}
+
+maint_loop() {
+  maint_write_status
+  ticks=0
+  while :; do
+    if [ -f "$MAINT_REQUEST" ]; then
+      action=$(maint_value action "$MAINT_REQUEST")
+      nonce=$(maint_value nonce "$MAINT_REQUEST")
+      delete_data=$(maint_value delete_user_data "$MAINT_REQUEST")
+      protected=$(maint_value protected "$MAINT_REQUEST")
+      rm -f "$MAINT_REQUEST"
+      case "$action" in
+        cache_size)
+          maint_write_status "$nonce" ok
+          ;;
+        clear_cache)
+          maint_clear_cache "$protected"
+          maint_write_status "$nonce" ok
+          ;;
+        uninstall)
+          maint_write_status "$nonce" ok
+          maint_uninstall "$delete_data"
+          exit 0
+          ;;
+        *)
+          maint_write_status "$nonce" error
+          ;;
+      esac
+    fi
+    ticks=$((ticks + 1))
+    if [ "$ticks" -ge 5 ]; then
+      ticks=0
+      # Keep the heartbeat fresh without losing the last result.
+      if [ -f "$MAINT_STATUS" ]; then
+        awk -v now="$(date +%s)" 'BEGIN{done=0} /^heartbeat=/{print "heartbeat=" now; done=1; next} {print} END{if(!done) print "heartbeat=" now}' "$MAINT_STATUS" > "$MAINT_STATUS.tmp" && mv "$MAINT_STATUS.tmp" "$MAINT_STATUS"
+      else
+        maint_write_status
+      fi
+      server_pid=$(cat "$PID_FILE" 2>/dev/null || true)
+      if [ -z "$server_pid" ] || ! kill -0 "$server_pid" 2>/dev/null; then
+        exit 0
+      fi
+    fi
+    sleep 1
+  done
+}
+
+start_maintenance_watcher() {
+  old=$(cat "$MAINT_PID_FILE" 2>/dev/null || true)
+  if [ -n "$old" ] && kill -0 "$old" 2>/dev/null; then
+    return 0
+  fi
+  nohup /bin/sh "$MACOS_DIR/UpgradeAll" --maintenance-loop >/dev/null 2>&1 &
+  echo "$!" > "$MAINT_PID_FILE"
+}
+
+if [ "${1:-}" = "--maintenance-loop" ]; then
+  maint_loop
+  exit 0
+fi
+
+start_maintenance_watcher
+
 # Reuse an already-running local UpgradeAll server if healthy.
 if [ -f "$PID_FILE" ] && [ -f "$PORT_FILE" ]; then
   OLD_PID=$(cat "$PID_FILE" 2>/dev/null || true)

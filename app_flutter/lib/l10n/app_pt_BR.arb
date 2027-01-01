@@ -1361,5 +1361,14 @@
   },
   "discoverCategoryWindowsApps": "Aplicativos Windows",
   "discoverCategoryMacosApps": "Aplicativos macOS",
-  "platformPackageEscalatedNotice": "Concluído com autorização de administrador do sistema ({method})."
+  "platformPackageEscalatedNotice": "Concluído com autorização de administrador do sistema ({method}).",
+  "uninstallSelfLinuxBody": "O UpgradeAll, sua entrada no menu e seu ícone serão removidos. Seus dados serão mantidos, a menos que você escolha excluí-los.",
+  "uninstallSelfMacBody": "O UpgradeAll será movido para a Lixeira. Seus dados serão mantidos, a menos que você escolha excluí-los.",
+  "uninstallSelfAndroidBody": "O Android vai pedir sua confirmação antes de desinstalar o UpgradeAll.",
+  "uninstallSelfAndroidDataNote": "Na próxima tela, você pode escolher se quer manter os dados do UpgradeAll.",
+  "clearCache": "Limpar cache",
+  "clearCacheSubtitle": "Tamanho do cache: {size}",
+  "clearCacheSubtitleUnknown": "Libera espaço usado por arquivos temporários",
+  "clearCacheDone": "Cache limpo. Tamanho do cache: {size}",
+  "clearCacheFailed": "Não foi possível limpar o cache: {error}"
 }

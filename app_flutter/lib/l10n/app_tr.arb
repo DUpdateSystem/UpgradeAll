@@ -1361,5 +1361,14 @@
   },
   "discoverCategoryWindowsApps": "Windows Uygulamaları",
   "discoverCategoryMacosApps": "macOS Uygulamaları",
-  "platformPackageEscalatedNotice": "Sistem yöneticisi yetkisiyle ({method}) tamamlandı."
+  "platformPackageEscalatedNotice": "Sistem yöneticisi yetkisiyle ({method}) tamamlandı.",
+  "uninstallSelfLinuxBody": "UpgradeAll, menü girişi ve simgesi kaldırılacak. Silmeyi seçmediğiniz sürece verileriniz korunur.",
+  "uninstallSelfMacBody": "UpgradeAll Çöp Sepeti'ne taşınacak. Silmeyi seçmediğiniz sürece verileriniz korunur.",
+  "uninstallSelfAndroidBody": "UpgradeAll kaldırılmadan önce Android sizden onay isteyecek.",
+  "uninstallSelfAndroidDataNote": "Sonraki ekranda UpgradeAll verilerinin saklanıp saklanmayacağını seçebilirsiniz.",
+  "clearCache": "Önbelleği temizle",
+  "clearCacheSubtitle": "Önbellek boyutu: {size}",
+  "clearCacheSubtitleUnknown": "Geçici dosyaların kullandığı alanı boşaltır",
+  "clearCacheDone": "Önbellek temizlendi. Önbellek boyutu: {size}",
+  "clearCacheFailed": "Önbellek temizlenemedi: {error}"
 }

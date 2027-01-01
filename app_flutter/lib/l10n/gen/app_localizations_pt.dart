@@ -4964,6 +4964,44 @@ class AppLocalizationsPt extends AppLocalizations {
   String platformPackageEscalatedNotice(String method) {
     return 'Concluído com autorização de administrador do sistema ($method).';
   }
+
+  @override
+  String get uninstallSelfLinuxBody =>
+      'O UpgradeAll, a sua entrada no menu e o seu ícone serão removidos. Os seus dados são mantidos, a menos que opte por eliminá-los.';
+
+  @override
+  String get uninstallSelfMacBody =>
+      'O UpgradeAll será movido para o Lixo. Os seus dados são mantidos, a menos que opte por eliminá-los.';
+
+  @override
+  String get uninstallSelfAndroidBody =>
+      'O Android vai pedir confirmação antes de desinstalar o UpgradeAll.';
+
+  @override
+  String get uninstallSelfAndroidDataNote =>
+      'No ecrã seguinte, pode escolher se quer manter os dados do UpgradeAll.';
+
+  @override
+  String get clearCache => 'Limpar cache';
+
+  @override
+  String clearCacheSubtitle(String size) {
+    return 'Tamanho da cache: $size';
+  }
+
+  @override
+  String get clearCacheSubtitleUnknown =>
+      'Liberta espaço usado por ficheiros temporários';
+
+  @override
+  String clearCacheDone(String size) {
+    return 'Cache limpa. Tamanho da cache: $size';
+  }
+
+  @override
+  String clearCacheFailed(String error) {
+    return 'Não foi possível limpar a cache: $error';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -9912,5 +9950,43 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String platformPackageEscalatedNotice(String method) {
     return 'Concluído com autorização de administrador do sistema ($method).';
+  }
+
+  @override
+  String get uninstallSelfLinuxBody =>
+      'O UpgradeAll, sua entrada no menu e seu ícone serão removidos. Seus dados serão mantidos, a menos que você escolha excluí-los.';
+
+  @override
+  String get uninstallSelfMacBody =>
+      'O UpgradeAll será movido para a Lixeira. Seus dados serão mantidos, a menos que você escolha excluí-los.';
+
+  @override
+  String get uninstallSelfAndroidBody =>
+      'O Android vai pedir sua confirmação antes de desinstalar o UpgradeAll.';
+
+  @override
+  String get uninstallSelfAndroidDataNote =>
+      'Na próxima tela, você pode escolher se quer manter os dados do UpgradeAll.';
+
+  @override
+  String get clearCache => 'Limpar cache';
+
+  @override
+  String clearCacheSubtitle(String size) {
+    return 'Tamanho do cache: $size';
+  }
+
+  @override
+  String get clearCacheSubtitleUnknown =>
+      'Libera espaço usado por arquivos temporários';
+
+  @override
+  String clearCacheDone(String size) {
+    return 'Cache limpo. Tamanho do cache: $size';
+  }
+
+  @override
+  String clearCacheFailed(String error) {
+    return 'Não foi possível limpar o cache: $error';
   }
 }

@@ -2748,5 +2748,35 @@
         "type": "String"
       }
     }
+  },
+  "uninstallSelfLinuxBody": "UpgradeAll and its menu entry and icon will be removed. Your data is kept unless you choose to delete it.",
+  "uninstallSelfMacBody": "UpgradeAll will be moved to the Trash. Your data is kept unless you choose to delete it.",
+  "uninstallSelfAndroidBody": "Android will ask you to confirm before UpgradeAll is uninstalled.",
+  "uninstallSelfAndroidDataNote": "On the next screen, Android lets you choose whether to keep UpgradeAll's data.",
+  "clearCache": "Clear cache",
+  "clearCacheSubtitle": "Cache size: {size}",
+  "clearCacheSubtitleUnknown": "Frees space used by temporary files",
+  "clearCacheDone": "Cache cleared. Cache size: {size}",
+  "clearCacheFailed": "Couldn't clear the cache: {error}",
+  "@clearCacheSubtitle": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "@clearCacheDone": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "@clearCacheFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   }
 }

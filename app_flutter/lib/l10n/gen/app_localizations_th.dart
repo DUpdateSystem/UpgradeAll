@@ -4877,4 +4877,41 @@ class AppLocalizationsTh extends AppLocalizations {
   String platformPackageEscalatedNotice(String method) {
     return 'เสร็จสิ้นด้วยการอนุญาตจากผู้ดูแลระบบ ($method)';
   }
+
+  @override
+  String get uninstallSelfLinuxBody =>
+      'UpgradeAll รวมถึงรายการเมนูและไอคอนจะถูกลบ ข้อมูลของคุณจะยังอยู่ เว้นแต่คุณเลือกที่จะลบ';
+
+  @override
+  String get uninstallSelfMacBody =>
+      'UpgradeAll จะถูกย้ายไปยังถังขยะ ข้อมูลของคุณจะยังอยู่ เว้นแต่คุณเลือกที่จะลบ';
+
+  @override
+  String get uninstallSelfAndroidBody =>
+      'Android จะขอให้คุณยืนยันก่อนถอนการติดตั้ง UpgradeAll';
+
+  @override
+  String get uninstallSelfAndroidDataNote =>
+      'ในหน้าจอถัดไป คุณเลือกได้ว่าจะเก็บข้อมูลของ UpgradeAll ไว้หรือไม่';
+
+  @override
+  String get clearCache => 'ล้างแคช';
+
+  @override
+  String clearCacheSubtitle(String size) {
+    return 'ขนาดแคช: $size';
+  }
+
+  @override
+  String get clearCacheSubtitleUnknown => 'คืนพื้นที่ที่ไฟล์ชั่วคราวใช้อยู่';
+
+  @override
+  String clearCacheDone(String size) {
+    return 'ล้างแคชแล้ว ขนาดแคช: $size';
+  }
+
+  @override
+  String clearCacheFailed(String error) {
+    return 'ล้างแคชไม่สำเร็จ: $error';
+  }
 }

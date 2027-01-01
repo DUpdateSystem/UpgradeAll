@@ -4932,4 +4932,42 @@ class AppLocalizationsId extends AppLocalizations {
   String platformPackageEscalatedNotice(String method) {
     return 'Selesai dengan otorisasi administrator sistem ($method).';
   }
+
+  @override
+  String get uninstallSelfLinuxBody =>
+      'UpgradeAll beserta entri menu dan ikonnya akan dihapus. Data Anda tetap disimpan kecuali Anda memilih untuk menghapusnya.';
+
+  @override
+  String get uninstallSelfMacBody =>
+      'UpgradeAll akan dipindahkan ke Tong Sampah. Data Anda tetap disimpan kecuali Anda memilih untuk menghapusnya.';
+
+  @override
+  String get uninstallSelfAndroidBody =>
+      'Android akan meminta konfirmasi sebelum UpgradeAll dicopot.';
+
+  @override
+  String get uninstallSelfAndroidDataNote =>
+      'Di layar berikutnya, Anda dapat memilih apakah data UpgradeAll tetap disimpan.';
+
+  @override
+  String get clearCache => 'Hapus cache';
+
+  @override
+  String clearCacheSubtitle(String size) {
+    return 'Ukuran cache: $size';
+  }
+
+  @override
+  String get clearCacheSubtitleUnknown =>
+      'Mengosongkan ruang yang dipakai file sementara';
+
+  @override
+  String clearCacheDone(String size) {
+    return 'Cache dihapus. Ukuran cache: $size';
+  }
+
+  @override
+  String clearCacheFailed(String error) {
+    return 'Tidak dapat menghapus cache: $error';
+  }
 }

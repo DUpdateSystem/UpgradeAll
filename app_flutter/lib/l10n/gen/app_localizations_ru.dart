@@ -5011,4 +5011,42 @@ class AppLocalizationsRu extends AppLocalizations {
   String platformPackageEscalatedNotice(String method) {
     return 'Выполнено с правами системного администратора ($method).';
   }
+
+  @override
+  String get uninstallSelfLinuxBody =>
+      'UpgradeAll, его пункт меню и значок будут удалены. Ваши данные сохранятся, если вы не решите их удалить.';
+
+  @override
+  String get uninstallSelfMacBody =>
+      'UpgradeAll будет перемещён в Корзину. Ваши данные сохранятся, если вы не решите их удалить.';
+
+  @override
+  String get uninstallSelfAndroidBody =>
+      'Android попросит подтвердить удаление UpgradeAll.';
+
+  @override
+  String get uninstallSelfAndroidDataNote =>
+      'На следующем экране вы сможете выбрать, сохранять ли данные UpgradeAll.';
+
+  @override
+  String get clearCache => 'Очистить кэш';
+
+  @override
+  String clearCacheSubtitle(String size) {
+    return 'Размер кэша: $size';
+  }
+
+  @override
+  String get clearCacheSubtitleUnknown =>
+      'Освобождает место, занятое временными файлами';
+
+  @override
+  String clearCacheDone(String size) {
+    return 'Кэш очищен. Размер кэша: $size';
+  }
+
+  @override
+  String clearCacheFailed(String error) {
+    return 'Не удалось очистить кэш: $error';
+  }
 }

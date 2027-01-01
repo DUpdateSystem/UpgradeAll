@@ -9,6 +9,8 @@ import '../app/runtime_tasks_store.dart';
 import '../data/task_install.dart';
 import '../getter_adapter.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../maintenance/linux_user_data.dart';
+import '../shared/uninstall_dialog.dart';
 import 'appimage_self.dart';
 
 /// Whether the startup install prompt should be shown for [running].
@@ -186,9 +188,17 @@ class _AppImageSelfHostState extends State<AppImageSelfHost> {
 
 /// Settings entry that removes the installed AppImage, desktop entry and icon.
 class AppImageUninstallTile extends StatefulWidget {
-  const AppImageUninstallTile({super.key, this.detect, this.narrow = false});
+  const AppImageUninstallTile({
+    super.key,
+    this.detect,
+    this.deleteUserData,
+    this.narrow = false,
+  });
 
   final RunningAppImage? Function()? detect;
+
+  /// Test hook replacing [deleteLinuxUserData].
+  final Future<void> Function()? deleteUserData;
   final bool narrow;
 
   @override
@@ -208,26 +218,23 @@ class _AppImageUninstallTileState extends State<AppImageUninstallTile> {
     final running = _running;
     if (running == null) return;
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.appImageUninstall),
-        content: Text(l10n.appImageUninstallBody),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
-          ),
-          FilledButton(
-            key: const ValueKey<String>('appimage-uninstall-confirm'),
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.appImageUninstallAction),
-          ),
-        ],
-      ),
+    final choice = await showUninstallConfirmDialog(
+      context,
+      body: l10n.uninstallSelfLinuxBody,
     );
-    if (confirmed != true) return;
-    await uninstallInstalledAppImage(running.paths);
+    if (choice == null) return;
+    try {
+      await uninstallInstalledAppImage(running.paths);
+      if (choice.deleteUserData) {
+        await (widget.deleteUserData ?? deleteLinuxUserData)();
+      }
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(l10n.uninstallSelfFailed('$error'))),
+      );
+      return;
+    }
     if (!mounted) return;
     setState(() {});
     ScaffoldMessenger.maybeOf(
@@ -245,8 +252,8 @@ class _AppImageUninstallTileState extends State<AppImageUninstallTile> {
     return ListTile(
       key: const ValueKey<String>('appimage-uninstall'),
       leading: widget.narrow ? null : const Icon(Icons.delete_outline),
-      title: Text(l10n.appImageUninstall),
-      subtitle: Text(l10n.appImageUninstallSubtitle),
+      title: Text(l10n.uninstallSelf),
+      subtitle: Text(l10n.uninstallSelfSubtitle),
       onTap: _uninstall,
     );
   }

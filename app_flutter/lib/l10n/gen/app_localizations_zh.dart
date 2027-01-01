@@ -4478,6 +4478,41 @@ class AppLocalizationsZh extends AppLocalizations {
   String platformPackageEscalatedNotice(String method) {
     return '已通过系统管理员授权（$method）完成操作。';
   }
+
+  @override
+  String get uninstallSelfLinuxBody =>
+      'UpgradeAll 及其菜单项和图标将被移除。除非你选择删除，否则你的数据会保留。';
+
+  @override
+  String get uninstallSelfMacBody => 'UpgradeAll 将被移到废纸篓。除非你选择删除，否则你的数据会保留。';
+
+  @override
+  String get uninstallSelfAndroidBody => 'Android 会请你确认后再卸载 UpgradeAll。';
+
+  @override
+  String get uninstallSelfAndroidDataNote =>
+      '在下一个界面中，你可以选择是否保留 UpgradeAll 的数据。';
+
+  @override
+  String get clearCache => '清除缓存';
+
+  @override
+  String clearCacheSubtitle(String size) {
+    return '缓存大小：$size';
+  }
+
+  @override
+  String get clearCacheSubtitleUnknown => '释放临时文件占用的空间';
+
+  @override
+  String clearCacheDone(String size) {
+    return '缓存已清除。缓存大小：$size';
+  }
+
+  @override
+  String clearCacheFailed(String error) {
+    return '无法清除缓存：$error';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -9134,5 +9169,40 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String platformPackageEscalatedNotice(String method) {
     return '已透過系統管理員授權（$method）完成操作。';
+  }
+
+  @override
+  String get uninstallSelfLinuxBody =>
+      'UpgradeAll 及其選單項目和圖示將被移除。除非你選擇刪除，否則你的資料會保留。';
+
+  @override
+  String get uninstallSelfMacBody => 'UpgradeAll 將被移到垃圾桶。除非你選擇刪除，否則你的資料會保留。';
+
+  @override
+  String get uninstallSelfAndroidBody => 'Android 會請你確認後再解除安裝 UpgradeAll。';
+
+  @override
+  String get uninstallSelfAndroidDataNote =>
+      '在下一個畫面中，你可以選擇是否保留 UpgradeAll 的資料。';
+
+  @override
+  String get clearCache => '清除快取';
+
+  @override
+  String clearCacheSubtitle(String size) {
+    return '快取大小：$size';
+  }
+
+  @override
+  String get clearCacheSubtitleUnknown => '釋放暫存檔案佔用的空間';
+
+  @override
+  String clearCacheDone(String size) {
+    return '快取已清除。快取大小：$size';
+  }
+
+  @override
+  String clearCacheFailed(String error) {
+    return '無法清除快取：$error';
   }
 }

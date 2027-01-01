@@ -4960,4 +4960,42 @@ class AppLocalizationsIt extends AppLocalizations {
   String platformPackageEscalatedNotice(String method) {
     return 'Completato con autorizzazione di amministratore di sistema ($method).';
   }
+
+  @override
+  String get uninstallSelfLinuxBody =>
+      'UpgradeAll, la sua voce di menu e la sua icona verranno rimossi. I tuoi dati vengono conservati a meno che tu non scelga di eliminarli.';
+
+  @override
+  String get uninstallSelfMacBody =>
+      'UpgradeAll verrà spostato nel Cestino. I tuoi dati vengono conservati a meno che tu non scelga di eliminarli.';
+
+  @override
+  String get uninstallSelfAndroidBody =>
+      'Android ti chiederà una conferma prima di disinstallare UpgradeAll.';
+
+  @override
+  String get uninstallSelfAndroidDataNote =>
+      'Nella schermata successiva puoi scegliere se conservare i dati di UpgradeAll.';
+
+  @override
+  String get clearCache => 'Svuota cache';
+
+  @override
+  String clearCacheSubtitle(String size) {
+    return 'Dimensione della cache: $size';
+  }
+
+  @override
+  String get clearCacheSubtitleUnknown =>
+      'Libera lo spazio usato dai file temporanei';
+
+  @override
+  String clearCacheDone(String size) {
+    return 'Cache svuotata. Dimensione della cache: $size';
+  }
+
+  @override
+  String clearCacheFailed(String error) {
+    return 'Impossibile svuotare la cache: $error';
+  }
 }
