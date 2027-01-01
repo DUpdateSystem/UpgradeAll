@@ -1353,10 +1353,8 @@ fn json_rpc_at(data_dir_path: &Path, request: &str) -> String {
                 data_dir_path,
                 &envelope,
                 |action| {
-                    Ok(match host.contact(data_dir_path, action)? {
-                        PairingReply::Review(prompt, _) => json!({"pairing":prompt}),
-                        PairingReply::Paired => json!({"paired":true}),
-                    })
+                    host.contact(data_dir_path, action)
+                        .map(PairingReply::into_json)
                 },
             );
         }
