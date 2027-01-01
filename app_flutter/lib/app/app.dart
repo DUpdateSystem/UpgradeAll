@@ -12,6 +12,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../legacy_migration_platform.dart';
 import '../shared/device_segments.dart';
 import '../shared/horizontal_chip_bar.dart';
+import '../shared/incoming_pairing_host.dart';
 import '../shared/launch_logo.dart';
 import '../shared/window_chrome.dart';
 import '../shared/window_size.dart';
@@ -222,7 +223,11 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
                                 widget.legacyMigrationPlatform,
                             onStartupComplete: _finishStartup,
                           )
-                        : AppShell(onSignOut: widget.onSignOut),
+                        : IncomingPairingHost(
+                            registry: _shell.devices,
+                            getter: widget.getter,
+                            child: AppShell(onSignOut: widget.onSignOut),
+                          ),
                   );
                 },
               );

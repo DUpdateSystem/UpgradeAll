@@ -38,6 +38,11 @@ abstract interface class GetterRpcClient {
 /// Only native adapters for this device (embedded or local IPC) expose its settings.
 abstract interface class LocalGetterRpcClient implements GetterRpcClient {}
 
+/// Current unclaimed incoming review on this local profile. An empty map clears it.
+abstract interface class IncomingPairingClient implements LocalGetterRpcClient {
+  Stream<Map<String, Object?>> incomingPairings();
+}
+
 final _fingerprint = RegExp(r'^[0-9a-f]{64}$');
 final _uuid = RegExp(r'^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$');
 

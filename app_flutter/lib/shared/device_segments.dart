@@ -69,6 +69,18 @@ class DeviceRegistry extends ChangeNotifier {
 
   Future<void> remove(String key) => _request('peer_remove', {'key': key});
 
+  Future<bool> answerIncoming(PairingPrompt prompt, List<String>? choices) =>
+      _request('peer_decide', _decision(prompt, choices));
+
+  Map<String, Object?> _decision(PairingPrompt prompt, List<String>? choices) =>
+      {
+        'pairing_id': prompt.id,
+        if (choices != null) ...{
+          'peer_fingerprint': prompt.peerFingerprint,
+          'permissions': choices,
+        },
+      };
+
   Future<bool> _request(
     String action,
     Map<String, Object?> params, {
@@ -90,19 +102,19 @@ class DeviceRegistry extends ChangeNotifier {
         );
         final choices = _disposed ? null : await review(client, prompt);
         final confirm = choices != null && !_disposed;
-        final reply = await client.localSettings('peer_decide', {
-          'pairing_id': prompt.id,
-          if (confirm) ...{
-            'peer_fingerprint': prompt.peerFingerprint,
-            'permissions': choices,
-          },
-        });
+        result = await client.localSettings(
+          'peer_decide',
+          _decision(prompt, confirm ? choices : null),
+        );
         if (!confirm) return false;
-        if (reply['paired'] != true) {
+      }
+      if (action == 'peer_decide' && !params.containsKey('permissions')) {
+        return false;
+      }
+      if ((review != null || action == 'peer_decide') && !_disposed) {
+        if (result['paired'] != true) {
           throw const FormatException('Pairing was not confirmed');
         }
-      }
-      if (review != null && !_disposed) {
         // A failed list refresh must not invite a second confirmation.
         paired = true;
         result = await client.localSettings('peer_list', const {});
