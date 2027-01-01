@@ -35,7 +35,7 @@ use serde_json::{json, Value};
 use std::collections::{BTreeMap, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::channel;
-use std::sync::{Arc, Mutex, OnceLock, RwLock, Weak};
+use std::sync::{Arc, Mutex, OnceLock, RwLock};
 use std::thread;
 use upgradeall_platform_adapter::InstalledInventoryScanOptions;
 #[cfg(target_os = "android")]
@@ -47,20 +47,50 @@ const MAX_RUNTIME_NOTIFICATION_QUEUE: usize = 64;
 
 static GETTER_RUNTIME: OnceLock<Mutex<getter::core::runtime::GetterRuntime>> = OnceLock::new();
 static RUNTIME_NOTIFICATIONS: OnceLock<Mutex<VecDeque<Value>>> = OnceLock::new();
-static PEER_HOST: RwLock<Weak<LocalHost>> = RwLock::new(Weak::new());
+static PEER_HOST: Mutex<PeerHost> = Mutex::new(PeerHost::Off);
 
-/// Trusted Rust startup only. The owner keeps the host across calls, then stops and drops it.
-pub fn attach_peer_host(host: &Arc<LocalHost>) -> bool {
+enum PeerHost {
+    Off,
+    Running(Arc<LocalHost>),
+    Stopping,
+}
+
+/// Process startup, outside Tokio. Activity and worker initialization never replace an owner.
+pub fn initialize_bridge(peers: Option<LocalHost>) -> bool {
+    init_getter_runtime();
+    let Some(host) = peers else {
+        return true;
+    };
     if host.runtime().handle().runtime_flavor() != tokio::runtime::RuntimeFlavor::MultiThread {
         return false;
     }
-    let Ok(mut slot) = PEER_HOST.write() else {
+    let Ok(mut slot) = PEER_HOST.lock() else {
         return false;
     };
-    if slot.strong_count() != 0 {
+    if !matches!(*slot, PeerHost::Off) {
         return false;
     }
-    *slot = Arc::downgrade(host);
+    *slot = PeerHost::Running(Arc::new(host));
+    true
+}
+
+/// Only the process owner stops peers. Do not hold the registry lock while joining tasks.
+pub fn stop_peer_host() -> bool {
+    if tokio::runtime::Handle::try_current().is_ok() {
+        return false;
+    }
+    let host = {
+        let mut slot = PEER_HOST.lock().unwrap_or_else(|e| e.into_inner());
+        let PeerHost::Running(host) = &*slot else {
+            return false;
+        };
+        let host = Arc::clone(host);
+        *slot = PeerHost::Stopping;
+        host
+    };
+    host.stop();
+    drop(host);
+    *PEER_HOST.lock().unwrap_or_else(|e| e.into_inner()) = PeerHost::Off;
     true
 }
 
@@ -271,7 +301,7 @@ pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_initializeBridge<'lo
 ) -> JString<'local> {
     let response = match init_android_integrations(&mut env, &context) {
         Ok(()) => {
-            init_getter_runtime();
+            initialize_bridge(None);
             success_envelope("bridge initialize", json!({ "initialized": true }))
         }
         Err(error) => error_envelope(
@@ -1246,11 +1276,10 @@ fn json_rpc(data_dir: &str, request: &str) -> String {
         let method = envelope["method"].as_str().unwrap_or_default();
         if method == "local.settings" {
             use getter::operations::local_settings;
-            let host = PEER_HOST
-                .read()
-                .ok()
-                .and_then(|slot| slot.upgrade())
-                .filter(|host| host.data_dir() == data_dir_path);
+            let host = PEER_HOST.lock().ok().and_then(|slot| match &*slot {
+                PeerHost::Running(host) if host.data_dir() == data_dir_path => Some(host.clone()),
+                _ => None,
+            });
             let Some(host) = host else {
                 return local_settings::handle_json_rpc(data_dir_path, &envelope);
             };
@@ -2957,63 +2986,69 @@ return package_version {
         let dir = profile.path();
         let (send, streams) = std::sync::mpsc::sync_channel(2);
         let limit = Duration::from_secs(5);
-        let runtime = tokio::runtime::Builder::new_multi_thread()
-            .worker_threads(1)
-            .enable_all()
+        let remote_runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
             .build()
             .unwrap();
-        // The bytes below stand in for verified remote confirmation and one read, not a wire protocol.
-        let host = Arc::new(LocalHost::new(
-            dir,
-            runtime,
-            2.try_into().unwrap(),
-            limit,
-            move |dir, target| {
-                let send = send.clone();
-                async move {
-                    let (mut stream, remote) = tokio::io::duplex(128);
-                    send.try_send(remote).unwrap();
-                    let (id, key) = if target.address == "desk:7420" {
-                        ("6b7f65f1-d448-44dc-9d14-648efc275752", [2; 32])
-                    } else {
-                        ("ab735623-a091-41d0-8c00-130840ce6712", [4; 32])
-                    };
-                    let peer = Arc::new(
-                        PeerSession::from_transport(
-                            &dir,
-                            &local_node_id(&dir)?.to_string(),
-                            [1; 32],
-                            id,
-                            key,
-                        )?
-                        .with_target(target),
-                    );
-                    let channel = [3; 32];
-                    Ok(Contact::First {
-                        review: Box::new(peer.review(channel)?),
-                        channel,
-                        deadline: Instant::now() + limit,
-                        confirm: async move {
-                            if stream.read_u8().await.ok() != Some(1) {
-                                return Err(Failure::Unconfirmed.into());
-                            }
-                            Ok((stream, peer))
-                        },
-                    })
-                }
-            },
-            |mut stream, peer| async move {
-                while let Ok(2) = stream.read_u8().await {
-                    let grant = peer.granted_permissions().unwrap();
-                    let reply = serde_json::to_vec(&grant.permissions).unwrap();
-                    if stream.write_all(&reply).await.is_err() {
-                        break;
+        let make_host = || {
+            let send = send.clone();
+            let runtime = tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(1)
+                .enable_all()
+                .build()
+                .unwrap();
+            LocalHost::new(
+                dir,
+                runtime,
+                2.try_into().unwrap(),
+                limit,
+                move |dir, target| {
+                    let send = send.clone();
+                    async move {
+                        let (mut stream, remote) = tokio::io::duplex(128);
+                        send.try_send(remote).unwrap();
+                        let (id, key) = if target.address == "desk:7420" {
+                            ("6b7f65f1-d448-44dc-9d14-648efc275752", [2; 32])
+                        } else {
+                            ("ab735623-a091-41d0-8c00-130840ce6712", [4; 32])
+                        };
+                        let peer = Arc::new(
+                            PeerSession::from_transport(
+                                &dir,
+                                &local_node_id(&dir)?.to_string(),
+                                [1; 32],
+                                id,
+                                key,
+                            )?
+                            .with_target(target),
+                        );
+                        let channel = [3; 32];
+                        Ok(Contact::First {
+                            review: Box::new(peer.review(channel)?),
+                            channel,
+                            deadline: Instant::now() + limit,
+                            confirm: async move {
+                                if stream.read_u8().await.ok() != Some(1) {
+                                    return Err(Failure::Unconfirmed.into());
+                                }
+                                Ok((stream, peer))
+                            },
+                        })
                     }
-                }
-            },
-        ));
-        assert!(attach_peer_host(&host));
-        assert!(!attach_peer_host(&host));
+                },
+                |mut stream, peer| async move {
+                    while let Ok(2) = stream.read_u8().await {
+                        let grant = peer.granted_permissions().unwrap();
+                        let reply = serde_json::to_vec(&grant.permissions).unwrap();
+                        if stream.write_all(&reply).await.is_err() {
+                            break;
+                        }
+                    }
+                },
+            )
+        };
+        // The bytes below stand in for verified remote confirmation and one read, not a wire protocol.
+        assert!(initialize_bridge(Some(make_host())));
         let call = |path: &Path, params: Value| -> Value {
             let input = json!({"jsonrpc":"2.0","id":1,"method":"local.settings","params":params});
             serde_json::from_str(&json_rpc(path.to_str().unwrap(), &input.to_string())).unwrap()
@@ -3023,6 +3058,8 @@ return package_version {
         let first = add();
         let prompt = &first["result"]["pairing"];
         assert_eq!(prompt["address"], "desk:7420", "{first}");
+        assert!(initialize_bridge(None));
+        assert!(!initialize_bridge(Some(make_host())));
         assert_eq!(list(), json!([]));
         let answer = json!({"action":"peer_decide", "pairing_id":prompt["pairing_id"],
             "peer_fingerprint":prompt["peer_fingerprint"], "permissions":["inventory"]});
@@ -3033,11 +3070,11 @@ return package_version {
         assert_eq!(add()["error"]["code"], -32014);
         let mut remote = streams.recv_timeout(limit).unwrap();
         let mut unanswered = streams.recv_timeout(limit).unwrap();
-        host.runtime().block_on(remote.write_u8(1)).unwrap();
+        remote_runtime.block_on(remote.write_u8(1)).unwrap();
         assert_eq!(call(dir, answer.clone())["result"], json!({"paired":true}));
         assert_eq!(call(dir, answer.clone())["error"]["code"], -32014);
         assert_eq!(list()[0]["id"], prompt["peer_id"]);
-        host.runtime().block_on(async {
+        remote_runtime.block_on(async {
             remote.write_u8(2).await.unwrap();
             let expected = br#"["inventory"]"#;
             let mut reply = vec![0; expected.len()];
@@ -3047,19 +3084,27 @@ return package_version {
                 .unwrap();
             assert_eq!(&reply, expected);
         });
-        host.stop();
-        host.runtime().block_on(async {
+        assert!(stop_peer_host());
+        assert!(!stop_peer_host());
+        remote_runtime.block_on(async {
             for stream in [&mut remote, &mut unanswered] {
                 assert!(timeout(limit, stream.read_u8()).await.unwrap().is_err());
             }
         });
         let late = json!({"action":"peer_decide", "pairing_id":waiting["pairing_id"],
             "peer_fingerprint":waiting["peer_fingerprint"], "permissions":[]});
-        assert_eq!(call(dir, late)["error"]["code"], -32014);
+        assert_eq!(call(dir, late.clone())["error"]["code"], -32014);
         assert_eq!(list().as_array().unwrap().len(), 1);
         assert_eq!(call(dir, answer)["error"]["code"], -32014);
-        drop(host);
         assert_eq!(add()["error"]["code"], -32001);
+        assert!(initialize_bridge(Some(make_host())));
+        let again = call(dir, json!({"action":"peer_save","address":"tablet:7420"}));
+        let next = &again["result"]["pairing"];
+        assert_eq!(next["address"], "tablet:7420");
+        assert_ne!(next["pairing_id"], waiting["pairing_id"]);
+        assert_eq!(call(dir, late)["error"]["code"], -32014);
+        assert!(stop_peer_host());
+        assert_eq!(list().as_array().unwrap().len(), 1);
     }
 
     #[test]
