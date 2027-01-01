@@ -213,7 +213,7 @@
   "devicePairError": "配对暂不可用，未保存设备。如需保留地址，请选择「仅保存地址」。",
   "peerUnreachable": "无法连接设备，未保存。如需保留地址，请选择「仅保存地址」。",
   "deviceIdentityMismatch": "设备身份不匹配。请检查设备及其密钥。",
-  "deviceBindingMismatch": "只有一台设备保留了配对记录。请在两台设备上重新核对。",
+  "deviceBindingMismatch": "配对记录不一致。请在两台设备上重新核对双方指纹。",
   "deviceUnconfirmed": "配对尚未确认，请核对两台设备的状态后再试。",
   "deviceInvalid": "请检查设备名称和地址（主机:端口）。",
   "deviceLoadError": "无法加载设备列表。",

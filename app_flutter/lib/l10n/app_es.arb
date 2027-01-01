@@ -208,7 +208,7 @@
   "devicePairError": "La vinculación no está disponible. No se guardó nada. Para conservar solo la dirección, elige «Guardar solo la dirección».",
   "peerUnreachable": "No se pudo contactar con el dispositivo. No se guardó nada. Para conservar solo la dirección, elige «Guardar solo la dirección».",
   "deviceIdentityMismatch": "La identidad del dispositivo no coincide. Comprueba el dispositivo y su clave.",
-  "deviceBindingMismatch": "Solo un dispositivo tiene registrada la vinculación. Comprueba ambos dispositivos antes de volver a vincularlos.",
+  "deviceBindingMismatch": "Los registros de vinculación no coinciden. Vuelve a comprobar ambas huellas en los dos dispositivos.",
   "deviceUnconfirmed": "No se confirmó la vinculación. Comprueba ambos dispositivos antes de volver a intentarlo.",
   "deviceInvalid": "Comprueba el nombre y la dirección del dispositivo (host:port).",
   "deviceLoadError": "No se pudo cargar la lista de dispositivos.",

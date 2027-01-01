@@ -749,7 +749,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get deviceBindingMismatch =>
-      'มีบันทึกการจับคู่ในเครื่องเดียว โปรดตรวจสอบทั้งสองเครื่องก่อนจับคู่ใหม่';
+      'บันทึกการจับคู่ไม่ตรงกัน โปรดตรวจสอบลายนิ้วมือดิจิทัลทั้งสองค่าอีกครั้งบนทั้งสองเครื่อง';
 
   @override
   String get deviceUnconfirmed =>

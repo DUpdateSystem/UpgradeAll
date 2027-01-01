@@ -2487,7 +2487,7 @@ void main() {
           'unavailable',
           'reach',
           'does not match',
-          'Only one device',
+          'Pairing records differ',
         ]) {
           await tap(AppKeys.deviceDialogSave);
           expect(rpc.calls.last, request);

@@ -208,7 +208,7 @@
   "devicePairError": "Abbinamento non disponibile. Non è stato salvato nulla. Per conservare solo l’indirizzo, scegli «Salva solo l’indirizzo».",
   "peerUnreachable": "Dispositivo non raggiungibile. Non è stato salvato nulla. Per conservare solo l’indirizzo, scegli «Salva solo l’indirizzo».",
   "deviceIdentityMismatch": "L’identità del dispositivo non corrisponde. Verifica il dispositivo e la relativa chiave.",
-  "deviceBindingMismatch": "Solo un dispositivo ha registrato l’abbinamento. Verifica entrambi i dispositivi prima di abbinarli di nuovo.",
+  "deviceBindingMismatch": "I dati di abbinamento non corrispondono. Verifica di nuovo entrambe le impronte su entrambi i dispositivi.",
   "deviceUnconfirmed": "Abbinamento non confermato. Verifica entrambi i dispositivi prima di riprovare.",
   "deviceInvalid": "Verifica il nome e l’indirizzo del dispositivo (host:port).",
   "deviceLoadError": "Impossibile caricare l’elenco dei dispositivi.",

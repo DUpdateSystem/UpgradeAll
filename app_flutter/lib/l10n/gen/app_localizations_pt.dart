@@ -761,7 +761,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deviceBindingMismatch =>
-      'Só um dos dispositivos tem um registo de emparelhamento. Verifique ambos antes de voltar a emparelhá-los.';
+      'Os registos de emparelhamento diferem. Verifique novamente as duas impressões digitais em ambos os dispositivos.';
 
   @override
   String get deviceUnconfirmed =>
@@ -6048,7 +6048,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get deviceBindingMismatch =>
-      'Só um dos dispositivos tem registro do pareamento. Confira os dois antes de parear novamente.';
+      'Os registros de pareamento são diferentes. Confira novamente as duas impressões digitais nos dois dispositivos.';
 
   @override
   String get deviceUnconfirmed =>

@@ -701,7 +701,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deviceIdentityMismatch => '设备身份不匹配。请检查设备及其密钥。';
 
   @override
-  String get deviceBindingMismatch => '只有一台设备保留了配对记录。请在两台设备上重新核对。';
+  String get deviceBindingMismatch => '配对记录不一致。请在两台设备上重新核对双方指纹。';
 
   @override
   String get deviceUnconfirmed => '配对尚未确认，请核对两台设备的状态后再试。';
@@ -5478,7 +5478,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get deviceIdentityMismatch => '裝置身分不符。請檢查裝置及其金鑰。';
 
   @override
-  String get deviceBindingMismatch => '只有一台裝置有配對紀錄。請先檢查兩台裝置，再重新配對。';
+  String get deviceBindingMismatch => '配對紀錄不一致。請在兩台裝置上重新核對雙方指紋。';
 
   @override
   String get deviceUnconfirmed => '尚未確認配對。請檢查兩台裝置後再試一次。';

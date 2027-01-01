@@ -208,7 +208,7 @@
   "devicePairError": "目前無法配對，未儲存任何資料。如要保留位址，請選擇「僅儲存位址」。",
   "peerUnreachable": "無法連線到裝置，未儲存任何資料。如要保留位址，請選擇「僅儲存位址」。",
   "deviceIdentityMismatch": "裝置身分不符。請檢查裝置及其金鑰。",
-  "deviceBindingMismatch": "只有一台裝置有配對紀錄。請先檢查兩台裝置，再重新配對。",
+  "deviceBindingMismatch": "配對紀錄不一致。請在兩台裝置上重新核對雙方指紋。",
   "deviceUnconfirmed": "尚未確認配對。請檢查兩台裝置後再試一次。",
   "deviceInvalid": "請檢查裝置名稱和位址（host:port）。",
   "deviceLoadError": "無法載入裝置列表。",

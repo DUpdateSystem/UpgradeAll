@@ -769,7 +769,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get deviceBindingMismatch =>
-      'Запись о сопряжении есть только на одном устройстве. Перед повторным сопряжением проверьте оба устройства.';
+      'Записи о сопряжении не совпадают. Ещё раз сверьте оба отпечатка на каждом устройстве.';
 
   @override
   String get deviceUnconfirmed =>

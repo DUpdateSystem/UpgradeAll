@@ -208,7 +208,7 @@
   "devicePairError": "Párování není dostupné. Nic se neuložilo. Chcete-li zachovat pouze adresu, vyberte „Uložit jen adresu“.",
   "peerUnreachable": "K zařízení se nepodařilo připojit. Nic se neuložilo. Chcete-li zachovat pouze adresu, vyberte „Uložit jen adresu“.",
   "deviceIdentityMismatch": "Identita zařízení nesouhlasí. Zkontrolujte zařízení a jeho klíč.",
-  "deviceBindingMismatch": "Záznam o spárování má jen jedno zařízení. Před dalším párováním zkontrolujte obě zařízení.",
+  "deviceBindingMismatch": "Záznamy o párování se liší. Na obou zařízeních znovu ověřte oba otisky.",
   "deviceUnconfirmed": "Spárování nebylo potvrzeno. Před dalším pokusem zkontrolujte obě zařízení.",
   "deviceInvalid": "Zkontrolujte název a adresu zařízení (host:port).",
   "deviceLoadError": "Seznam zařízení se nepodařilo načíst.",

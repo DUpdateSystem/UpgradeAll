@@ -760,7 +760,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get deviceBindingMismatch =>
-      'ஒரு சாதனத்தில் மட்டுமே இணைசேர்ப்புப் பதிவு உள்ளது. மீண்டும் இணைசேர்க்கும் முன் இரு சாதனங்களையும் சரிபார்க்கவும்.';
+      'இணைசேர்ப்புப் பதிவுகள் வேறுபடுகின்றன. இரு சாதனங்களிலும் இரண்டு கைரேகைகளையும் மீண்டும் சரிபார்க்கவும்.';
 
   @override
   String get deviceUnconfirmed =>

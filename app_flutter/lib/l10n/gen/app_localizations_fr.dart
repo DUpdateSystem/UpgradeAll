@@ -763,7 +763,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get deviceBindingMismatch =>
-      'Un seul appareil a enregistré le jumelage. Vérifiez les deux appareils avant de les jumeler à nouveau.';
+      'Les enregistrements de jumelage diffèrent. Vérifiez à nouveau les deux empreintes sur chaque appareil.';
 
   @override
   String get deviceUnconfirmed =>

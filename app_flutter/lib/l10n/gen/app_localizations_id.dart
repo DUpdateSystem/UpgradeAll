@@ -754,7 +754,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get deviceBindingMismatch =>
-      'Hanya satu perangkat yang memiliki catatan penyandingan. Periksa kedua perangkat sebelum menyandingkannya lagi.';
+      'Catatan penyandingan berbeda. Periksa kembali kedua sidik jari di kedua perangkat.';
 
   @override
   String get deviceUnconfirmed =>

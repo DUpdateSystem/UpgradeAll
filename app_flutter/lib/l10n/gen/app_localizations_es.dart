@@ -763,7 +763,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get deviceBindingMismatch =>
-      'Solo un dispositivo tiene registrada la vinculación. Comprueba ambos dispositivos antes de volver a vincularlos.';
+      'Los registros de vinculación no coinciden. Vuelve a comprobar ambas huellas en los dos dispositivos.';
 
   @override
   String get deviceUnconfirmed =>

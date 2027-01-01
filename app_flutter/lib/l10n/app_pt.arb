@@ -208,7 +208,7 @@
   "devicePairError": "O emparelhamento está indisponível. Nada foi guardado. Para manter o endereço, selecione «Guardar só o endereço».",
   "peerUnreachable": "Não foi possível contactar o dispositivo. Nada foi guardado. Para manter o endereço, selecione «Guardar só o endereço».",
   "deviceIdentityMismatch": "A identidade do dispositivo não corresponde à esperada. Verifique o dispositivo e a respetiva chave.",
-  "deviceBindingMismatch": "Só um dos dispositivos tem um registo de emparelhamento. Verifique ambos antes de voltar a emparelhá-los.",
+  "deviceBindingMismatch": "Os registos de emparelhamento diferem. Verifique novamente as duas impressões digitais em ambos os dispositivos.",
   "deviceUnconfirmed": "O emparelhamento não foi confirmado. Verifique ambos os dispositivos antes de tentar novamente.",
   "deviceInvalid": "Verifique o nome e o endereço do dispositivo (host:port).",
   "deviceLoadError": "Não foi possível carregar a lista de dispositivos.",

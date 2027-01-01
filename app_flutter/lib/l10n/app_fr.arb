@@ -208,7 +208,7 @@
   "devicePairError": "Jumelage indisponible. Rien n’a été enregistré. Pour conserver uniquement l’adresse, choisissez « Enregistrer l’adresse seule ».",
   "peerUnreachable": "Appareil inaccessible. Rien n’a été enregistré. Pour conserver uniquement l’adresse, choisissez « Enregistrer l’adresse seule ».",
   "deviceIdentityMismatch": "L’identité de l’appareil ne correspond pas. Vérifiez l’appareil et sa clé.",
-  "deviceBindingMismatch": "Un seul appareil a enregistré le jumelage. Vérifiez les deux appareils avant de les jumeler à nouveau.",
+  "deviceBindingMismatch": "Les enregistrements de jumelage diffèrent. Vérifiez à nouveau les deux empreintes sur chaque appareil.",
   "deviceUnconfirmed": "Jumelage non confirmé. Vérifiez les deux appareils avant de réessayer.",
   "deviceInvalid": "Vérifiez le nom et l’adresse de l’appareil (host:port).",
   "deviceLoadError": "Impossible de charger la liste des appareils.",

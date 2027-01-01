@@ -758,7 +758,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get deviceBindingMismatch =>
-      'Solo un dispositivo ha registrato l’abbinamento. Verifica entrambi i dispositivi prima di abbinarli di nuovo.';
+      'I dati di abbinamento non corrispondono. Verifica di nuovo entrambe le impronte su entrambi i dispositivi.';
 
   @override
   String get deviceUnconfirmed =>

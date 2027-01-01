@@ -186,6 +186,10 @@ class _PairingPermissionsDialogState extends State<PairingPermissionsDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (prompt?.recheck == true) ...[
+                Text(l10n.deviceBindingMismatch),
+                const SizedBox(height: 8),
+              ],
               Text(hint),
               if (_grant case final grant?) ...[
                 const SizedBox(height: 12),

@@ -214,6 +214,43 @@ void main() {
     },
   );
 
+  testWidgets(
+    'a one-sided pairing needs a fresh check and keeps the displayed grant',
+    (tester) async {
+      final rpc = await start(tester);
+      final event = _notice('review-again');
+      (event['pairing'] as Map<String, Object?>)['recheck'] = true;
+      rpc.changes.add(event);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Pairing records differ'), findsOneWidget);
+      final submit = find.byKey(AppKeys.pairingContinue);
+      expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+      expect(
+        tester
+            .widget<CheckboxListTile>(
+              find.byKey(AppKeys.pairingPermission('inventory')),
+            )
+            .value,
+        isTrue,
+      );
+      expect(
+        tester
+            .widget<CheckboxListTile>(
+              find.byKey(AppKeys.pairingPermission('control')),
+            )
+            .value,
+        isFalse,
+      );
+      expect(rpc.decisions, isEmpty);
+      await tester.tap(find.byKey(AppKeys.pairingVerified));
+      await tester.pumpAndSettle();
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(rpc.decisions.single['permissions'], ['inventory']);
+      expect(rpc.decisions.single.containsKey('recheck'), isFalse);
+    },
+  );
+
   group('Android fingerprint scan', () {
     const channel = MethodChannel('net.xzos.upgradeall/pairing_scan');
     final scan = find.text('Scan QR code');

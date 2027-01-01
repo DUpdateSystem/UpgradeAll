@@ -1385,7 +1385,7 @@ abstract class AppLocalizations {
   /// No description provided for @deviceBindingMismatch.
   ///
   /// In en, this message translates to:
-  /// **'Only one device has a pairing record. Check both devices before pairing again.'**
+  /// **'Pairing records differ. Check both fingerprints again on both devices.'**
   String get deviceBindingMismatch;
 
   /// No description provided for @deviceUnconfirmed.

@@ -752,7 +752,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deviceBindingMismatch =>
-      'Only one device has a pairing record. Check both devices before pairing again.';
+      'Pairing records differ. Check both fingerprints again on both devices.';
 
   @override
   String get deviceUnconfirmed =>

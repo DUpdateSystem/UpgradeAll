@@ -756,7 +756,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get deviceBindingMismatch =>
-      'Yalnızca bir cihazda eşleme kaydı var. Yeniden eşlemeden önce her iki cihazı da kontrol edin.';
+      'Eşleme kayıtları farklı. Her iki cihazda da iki parmak izini yeniden kontrol edin.';
 
   @override
   String get deviceUnconfirmed =>

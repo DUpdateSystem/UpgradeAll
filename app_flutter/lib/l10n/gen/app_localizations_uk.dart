@@ -766,7 +766,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get deviceBindingMismatch =>
-      'Запис про сполучення є лише на одному пристрої. Перед повторним сполученням перевірте обидва пристрої.';
+      'Записи про сполучення різняться. Ще раз звірте обидва відбитки на кожному пристрої.';
 
   @override
   String get deviceUnconfirmed =>

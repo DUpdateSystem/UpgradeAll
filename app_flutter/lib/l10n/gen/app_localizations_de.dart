@@ -760,7 +760,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get deviceBindingMismatch =>
-      'Die Kopplung ist nur auf einem Gerät gespeichert. Prüfen Sie beide Geräte, bevor Sie sie erneut koppeln.';
+      'Die Kopplungsdaten stimmen nicht überein. Prüfen Sie beide Fingerabdrücke erneut auf beiden Geräten.';
 
   @override
   String get deviceUnconfirmed =>

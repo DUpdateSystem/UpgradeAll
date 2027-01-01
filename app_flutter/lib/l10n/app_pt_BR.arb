@@ -208,7 +208,7 @@
   "devicePairError": "O pareamento está indisponível. Nada foi salvo. Para manter o endereço, selecione “Salvar só o endereço”.",
   "peerUnreachable": "Não foi possível acessar o dispositivo. Nada foi salvo. Para manter o endereço, selecione “Salvar só o endereço”.",
   "deviceIdentityMismatch": "A identidade do dispositivo não corresponde à esperada. Confira o dispositivo e a chave dele.",
-  "deviceBindingMismatch": "Só um dos dispositivos tem registro do pareamento. Confira os dois antes de parear novamente.",
+  "deviceBindingMismatch": "Os registros de pareamento são diferentes. Confira novamente as duas impressões digitais nos dois dispositivos.",
   "deviceUnconfirmed": "O pareamento não foi confirmado. Confira os dois dispositivos antes de tentar de novo.",
   "deviceInvalid": "Confira o nome e o endereço do dispositivo (host:port).",
   "deviceLoadError": "Não foi possível carregar a lista de dispositivos.",

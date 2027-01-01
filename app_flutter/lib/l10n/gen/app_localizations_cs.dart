@@ -764,7 +764,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get deviceBindingMismatch =>
-      'Záznam o spárování má jen jedno zařízení. Před dalším párováním zkontrolujte obě zařízení.';
+      'Záznamy o párování se liší. Na obou zařízeních znovu ověřte oba otisky.';
 
   @override
   String get deviceUnconfirmed =>

@@ -208,7 +208,7 @@
   "devicePairError": "Kopplung nicht verfügbar. Nichts wurde gespeichert. Wählen Sie „Nur Adresse speichern“, um nur die Adresse zu behalten.",
   "peerUnreachable": "Gerät nicht erreichbar. Nichts wurde gespeichert. Wählen Sie „Nur Adresse speichern“, um nur die Adresse zu behalten.",
   "deviceIdentityMismatch": "Die Geräteidentität stimmt nicht überein. Prüfen Sie das Gerät und seinen Schlüssel.",
-  "deviceBindingMismatch": "Die Kopplung ist nur auf einem Gerät gespeichert. Prüfen Sie beide Geräte, bevor Sie sie erneut koppeln.",
+  "deviceBindingMismatch": "Die Kopplungsdaten stimmen nicht überein. Prüfen Sie beide Fingerabdrücke erneut auf beiden Geräten.",
   "deviceUnconfirmed": "Kopplung nicht bestätigt. Prüfen Sie beide Geräte, bevor Sie es erneut versuchen.",
   "deviceInvalid": "Prüfen Sie den Gerätenamen und die Adresse (host:port).",
   "deviceLoadError": "Die Geräteliste konnte nicht geladen werden.",

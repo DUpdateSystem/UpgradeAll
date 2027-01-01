@@ -208,7 +208,7 @@
   "devicePairError": "Şu anda eşleme yapılamıyor. Hiçbir şey kaydedilmedi. Adresi saklamak için “Yalnızca adresi kaydet” seçeneğini kullanın.",
   "peerUnreachable": "Cihaza ulaşılamadı. Hiçbir şey kaydedilmedi. Adresi saklamak için “Yalnızca adresi kaydet” seçeneğini kullanın.",
   "deviceIdentityMismatch": "Cihaz kimliği eşleşmiyor. Cihazı ve anahtarını kontrol edin.",
-  "deviceBindingMismatch": "Yalnızca bir cihazda eşleme kaydı var. Yeniden eşlemeden önce her iki cihazı da kontrol edin.",
+  "deviceBindingMismatch": "Eşleme kayıtları farklı. Her iki cihazda da iki parmak izini yeniden kontrol edin.",
   "deviceUnconfirmed": "Eşleme onaylanmadı. Tekrar denemeden önce her iki cihazı da kontrol edin.",
   "deviceInvalid": "Cihaz adını ve adresini (host:port) kontrol edin.",
   "deviceLoadError": "Cihaz listesi yüklenemedi.",

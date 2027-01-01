@@ -208,7 +208,7 @@
   "devicePairError": "Penyandingan tidak tersedia. Tidak ada yang disimpan. Untuk menyimpan alamat, pilih “Simpan alamat saja”.",
   "peerUnreachable": "Perangkat tidak dapat dijangkau. Tidak ada yang disimpan. Untuk menyimpan alamat, pilih “Simpan alamat saja”.",
   "deviceIdentityMismatch": "Identitas perangkat tidak cocok. Periksa perangkat dan kuncinya.",
-  "deviceBindingMismatch": "Hanya satu perangkat yang memiliki catatan penyandingan. Periksa kedua perangkat sebelum menyandingkannya lagi.",
+  "deviceBindingMismatch": "Catatan penyandingan berbeda. Periksa kembali kedua sidik jari di kedua perangkat.",
   "deviceUnconfirmed": "Penyandingan belum dikonfirmasi. Periksa kedua perangkat sebelum mencoba lagi.",
   "deviceInvalid": "Periksa nama dan alamat perangkat (host:port).",
   "deviceLoadError": "Daftar perangkat tidak dapat dimuat.",

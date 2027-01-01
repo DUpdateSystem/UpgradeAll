@@ -136,7 +136,8 @@ class PeerGrant {
 /// Identity and initial choices from this device's live Getter session.
 class PairingPrompt {
   PairingPrompt.fromJson(Map<String, Object?> data)
-    : id = data['pairing_id'] as String,
+    : recheck = data['recheck'] as bool? ?? false,
+      id = data['pairing_id'] as String,
       address = data['address'] as String,
       peerId = data['peer_id'] as String,
       localFingerprint = data['local_fingerprint'] as String,
@@ -152,6 +153,7 @@ class PairingPrompt {
     }
   }
 
+  final bool recheck;
   final String id;
   final String address;
   final String peerId;
