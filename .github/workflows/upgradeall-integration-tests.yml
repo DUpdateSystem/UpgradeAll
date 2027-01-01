@@ -46,16 +46,21 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-          key: desktop-integration-cargo-${{ runner.os }}-${{ hashFiles('core-getter/src/main/rust/api_proxy/Cargo.lock') }}
+          key: desktop-integration-cargo-${{ runner.os }}-${{ hashFiles('core-getter/src/main/rust/api_proxy/Cargo.lock', 'core-getter/src/main/rust/getter/Cargo.lock') }}
           restore-keys: |
             desktop-integration-cargo-${{ runner.os }}-
 
       - name: Run desktop native integration tests
         run: |
           cargo build --locked --manifest-path core-getter/src/main/rust/api_proxy/Cargo.toml
+          # Use the same locked getter-cli build as the Linux desktop bundle.
+          cargo build --locked --manifest-path core-getter/src/main/rust/getter/Cargo.toml \
+            --target-dir core-getter/src/main/rust/api_proxy/target -p getter-cli --bin getter-cli
           cd app_flutter
           flutter pub get
-          UPA_BRIDGE="$GITHUB_WORKSPACE/core-getter/src/main/rust/api_proxy/target/debug/libapi_proxy.so" flutter test dev_test/desktop_native_e2e_test.dart
+          UPA_BRIDGE="$GITHUB_WORKSPACE/core-getter/src/main/rust/api_proxy/target/debug/libapi_proxy.so" \
+            GETTER_CORE_BIN="$GITHUB_WORKSPACE/core-getter/src/main/rust/api_proxy/target/debug/getter-cli" \
+            flutter test dev_test/desktop_native_e2e_test.dart
 
   android:
     name: Android release integration

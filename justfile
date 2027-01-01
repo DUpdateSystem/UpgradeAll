@@ -40,7 +40,8 @@ test-flutter-android-platform-adapter:
 
 test-flutter-desktop-native-integration:
     cargo build --locked --manifest-path {{ API_PROXY_MANIFEST }}
-    cd app_flutter && UPA_BRIDGE="$(pwd)/../core-getter/src/main/rust/api_proxy/target/debug/libapi_proxy.so" flutter test dev_test/desktop_native_e2e_test.dart
+    cargo build --locked --manifest-path {{ GETTER_MANIFEST }} --target-dir core-getter/src/main/rust/api_proxy/target -p getter-cli --bin getter-cli
+    cd app_flutter && UPA_BRIDGE="$(pwd)/../core-getter/src/main/rust/api_proxy/target/debug/libapi_proxy.so" GETTER_CORE_BIN="$(pwd)/../core-getter/src/main/rust/api_proxy/target/debug/getter-cli" flutter test dev_test/desktop_native_e2e_test.dart
 
 build-android-release-bridge-tests:
     cd app_flutter && flutter build apk --release --config-only --target-platform android-x64
