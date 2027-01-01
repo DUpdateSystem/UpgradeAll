@@ -103,7 +103,8 @@ exposes grant/revoke) removes that permission from the group. Revoke is per perm
 - A pending device has a local record key, a display name, user-managed seed addresses and `id: null`.
   It is unavailable. Never use the address as an identity or query the legacy endpoint for its inventory.
 - A paired device uses its verified node ID and bound key. Multiple addresses do not create multiple segments.
-  The local device uses the in-process Getter. Only authorized remote inventories participate in the list.
+  The local device uses embedded Getter on Android and the per-profile Getter daemon on desktop.
+  Only authorized remote inventories participate in the list.
 - Updates and Library are **one list**, with **one segment per connected getter endpoint**.
   The local device comes first, then remote endpoints in the order they were added.
 - Each segment starts with a **dashed divider whose centered label is the device name**:
@@ -116,13 +117,15 @@ exposes grant/revoke) removes that permission from the group. Revoke is per perm
 
 ### 5.1 Add a device before it is reachable
 
-**Current build:** Sources and Settings share a **Devices** section. Pairing is not available.
+**Current build:** Sources and Settings open the same **Devices** page. The page remains reachable
+while Sources is loading or unavailable. Only a native local Getter can manage pairings and addresses.
+Product pairing is not available.
 An ordinary add reports that limitation without saving or inferring that the device is offline.
 **Save for later** saves just the address without connecting, like Getter CLI `peer add <host:port> --force`.
 The pending device stays visible for editing or removal. It does not supply packages or accept actions.
 Import existing RPC entries automatically as pending seeds, without importing tokens or trust.
 
-**Settings → Devices → Default pairing permissions** sets the initial choices for future pairings.
+**Settings → Default pairing permissions** sets the initial choices for future pairings.
 All four start checked. Saving no selections must keep them all unchecked. **Save for later**
 skips identity and permission review. A preset never changes an existing grant.
 

@@ -557,6 +557,14 @@ A 再退订，关闭运行时并移除 B 的临时配置。A 的本机接口与�
 
 模拟传输测试覆盖两次本机调用、重复初始化、停止和重开。Android JNI 启动仍传 `None`，没有向 Java 或 Flutter 开放注册、关闭接口，也未验证真实设备进程退出。
 
+### 4.45 上游桌面核心与备份 v2 整合
+
+桌面端不额外启动节点服务。CLI 和原生 UI 复用同一配置目录的 Getter daemon，分别走本机 IPC 的 `daemon.cli` 和 `core.bridge`。短命令结束不等于共享 daemon 退出。Android 继续进程内调用。通用 RPC、Web 转发和节点请求不开放 `local.settings`。桌面端到端测试通过真实 FFI 核对 CLI 与 UI 读到同一个 UUID，并验证通用备份不含该 ID。
+
+「来源」和「设置」从二级页面进入设备列表。原生端读取本机登记表；旧地址仅作火种，不恢复授权或将设备视作在线。文件、粘贴和 WebDAV 走[同一备份契约][adr7]，按原文预览再提交。恢复 ID、恢复脚本权限和替换本机配置分别确认。仅含 ID 的包不清理配置。
+
+以上只验证本机集成。下一步把 Linux 受控认证传输从测试宿主移到 Getter，继续由调用方注入流，不启用发行版拨号或监听。
+
 ## 5. 实施顺序、验收与回退
 
 当前 [Getter TCP 入口][getter-rpc] 处理一行后关闭；[Dart 行客户端][dart] 读首个回复后销毁连接。[Android 旧 JNI 入口][jni] 只在回环地址启动占位监听。现有 [操作分派][ops] 还含配置、文件与权限管理，不能整体开放给节点。原[设备 UI 约定 §5–6][ui]的直接端点模式改为 §4.1 的未配对火种迁移。保留旧 RPC 的本机兼容性，不允许未配对条目继续调用旧远端。
@@ -593,7 +601,7 @@ A 再退订，关闭运行时并移除 B 的临时配置。A 的本机接口与�
 [getter-rpc]: https://github.com/DUpdateSystem/getter/blob/c4ca47dfdd1bab24d04c212fd4a1bc493c176a9e/crates/getter-rpc/src/lib.rs#L39-L75
 [ops]: https://github.com/DUpdateSystem/getter/blob/c4ca47dfdd1bab24d04c212fd4a1bc493c176a9e/crates/getter-operations/src/lib.rs#L61-L95
 [dart]: ../../app_flutter/lib/data/remote_getter_rpc_io.dart#L94-L122
-[jni]: ../../core-getter/src/main/rust/api_proxy/src/lib.rs#L178-L217
+[jni]: ../../core-getter/src/main/rust/api_proxy/src/lib.rs#L226-L277
 [ui]: ../../app_flutter/docs/UI_MD3_SPEC.md#L99-L134
 [adr2]: ../architecture/adr/0002-getter-flutter-platform-boundary.md
 [adr7]: ../architecture/adr/0007-flutter-getter-bridge-contract.md
