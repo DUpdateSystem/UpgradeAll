@@ -38,6 +38,19 @@ test-android-platform-adapter:
 test-flutter-android-platform-adapter:
     cd app_flutter/android && ./gradlew --no-daemon :app:testDebugUnitTest --tests 'net.xzos.upgradeall.LegacyRoomImportPreparerTest' --tests 'net.xzos.upgradeall.LegacyPreferencesTest' --tests 'net.xzos.upgradeall.PlayBridgeAndSecretRefTest' --tests 'net.xzos.upgradeall.InstallLogicTest' --tests 'net.xzos.upgradeall.PrivilegedInstallLogicTest' --tests 'net.xzos.upgradeall.BackgroundCheckConfigTest' --tests 'net.xzos.upgradeall.BackgroundCheckLogicTest' --tests 'net.xzos.upgradeall.UpdateNotificationFormatterTest' --tests 'net.xzos.upgradeall.WebDavLogicTest' --tests 'net.xzos.upgradeall.NativeLibraryLoadFailureTest'
 
+test-flutter-desktop-native-integration:
+    cargo build --locked --manifest-path {{ API_PROXY_MANIFEST }}
+    cargo build --locked --manifest-path {{ GETTER_MANIFEST }} --target-dir core-getter/src/main/rust/api_proxy/target -p getter-cli --bin getter-cli
+    cd app_flutter && UPA_BRIDGE="$(pwd)/../core-getter/src/main/rust/api_proxy/target/debug/libapi_proxy.so" GETTER_CORE_BIN="$(pwd)/../core-getter/src/main/rust/api_proxy/target/debug/getter-cli" flutter test dev_test/desktop_native_e2e_test.dart
+
+build-android-release-bridge-tests:
+    cd app_flutter && flutter build apk --release --config-only --target-platform android-x64
+    cd app_flutter/android && ./gradlew --no-daemon -PupaIntegrationTestX86=true -PupaIntegrationTestRelease=true -Ptarget-platform=android-x64 :app:assembleRelease :app:assembleReleaseAndroidTest
+
+build-android-debug-bridge-tests:
+    cd app_flutter && flutter build apk --debug --config-only --target-platform android-x64
+    cd app_flutter/android && ./gradlew --no-daemon -PupaIntegrationTestX86=true -Ptarget-platform=android-x64 :app:assembleDebug :app:assembleDebugAndroidTest
+
 test-flutter-device-bridge device="emulator-5554":
     cd app_flutter && flutter test integration_test/native_bridge_test.dart -d {{ device }}
 

@@ -46,6 +46,12 @@ dependencies {
     implementation 'com.google.firebase:firebase-perf:22.0.6'
     implementation 'com.google.firebase:firebase-analytics:23.2.0'
     implementation 'com.google.firebase:firebase-crashlytics:20.1.1'
+    // The exclusions below drop firebase-perf's protobuf-javalite runtime, and
+    // gplayapi 4.x no longer brings protobuf-java transitively, so add the
+    // full protobuf runtime explicitly (as the legacy app/ module did).
+    // Without it, firebase-perf's generated classes fail to resolve
+    // com.google.protobuf.Internal$EnumLite and the app crashes at startup.
+    implementation 'com.google.protobuf:protobuf-java:4.36.2'
 }
 
 // fix different protobuf versions of gplayapi and firebase

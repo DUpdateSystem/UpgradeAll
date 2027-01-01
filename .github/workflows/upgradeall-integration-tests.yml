@@ -1,0 +1,160 @@
+name: Native Integration Tests
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-integration-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_BUILD_JOBS: 4
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_DEV_DEBUG: 0
+
+jobs:
+  desktop:
+    name: Desktop native integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.4
+          channel: stable
+          cache: true
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache desktop Rust dependencies
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: desktop-integration-cargo-${{ runner.os }}-${{ hashFiles('core-getter/src/main/rust/api_proxy/Cargo.lock', 'core-getter/src/main/rust/getter/Cargo.lock') }}
+          restore-keys: |
+            desktop-integration-cargo-${{ runner.os }}-
+
+      - name: Run desktop native integration tests
+        run: |
+          cargo build --locked --manifest-path core-getter/src/main/rust/api_proxy/Cargo.toml
+          # Use the same locked getter-cli build as the Linux desktop bundle.
+          cargo build --locked --manifest-path core-getter/src/main/rust/getter/Cargo.toml \
+            --target-dir core-getter/src/main/rust/api_proxy/target -p getter-cli --bin getter-cli
+          cd app_flutter
+          flutter pub get
+          UPA_BRIDGE="$GITHUB_WORKSPACE/core-getter/src/main/rust/api_proxy/target/debug/libapi_proxy.so" \
+            GETTER_CORE_BIN="$GITHUB_WORKSPACE/core-getter/src/main/rust/api_proxy/target/debug/getter-cli" \
+            flutter test dev_test/desktop_native_e2e_test.dart
+
+  android:
+    name: Android release integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      NDK_VERSION: 29.0.14206865
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Install Linux host build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib g++-multilib
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          log-accepted-android-sdk-licenses: false
+
+      - name: Install Android SDK packages
+        run: >-
+          sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
+          "platform-tools" "ndk;29.0.14206865"
+
+      - name: Add Android NDK to environment
+        run: |
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.4
+          channel: stable
+          cache: true
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Android Rust target
+        run: rustup target add x86_64-linux-android
+
+      - name: Cache Android Rust dependencies
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: android-integration-cargo-${{ runner.os }}-${{ hashFiles('core-getter/src/main/rust/api_proxy/Cargo.lock') }}
+          restore-keys: |
+            android-integration-cargo-${{ runner.os }}-
+
+      - name: Build Android release and instrumentation tests
+        working-directory: app_flutter
+        run: |
+          flutter build apk --release --config-only --target-platform android-x64
+          cd android
+          ./gradlew --no-daemon \
+            -PupaIntegrationTestX86=true \
+            -PupaIntegrationTestRelease=true \
+            -Ptarget-platform=android-x64 \
+            :app:assembleRelease :app:assembleReleaseAndroidTest
+
+      - name: Verify Android release TLS and JNI classes
+        run: python3 tools/verify_android_release_tls.py app_flutter/build/app/outputs/apk/release/*.apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          test -c /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
+
+      - name: Run Android release integration tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 31
+          target: default
+          arch: x86_64
+          cores: 2
+          ram-size: 2048M
+          emulator-port: 5580
+          emulator-boot-timeout: 300
+          script: python3 tools/run_android_bridge_tests.py --serial emulator-5580 --variant release

@@ -29,7 +29,12 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
 
+// Optional single-ABI instrumentation build. Production packaging is unchanged.
+def integrationTestX86 = project.findProperty("upaIntegrationTestX86") == "true"
+def integrationTestRelease = project.findProperty("upaIntegrationTestRelease") == "true"
+
 android {
+    testBuildType integrationTestRelease ? "release" : "debug"
     namespace "net.xzos.upgradeall"
     compileSdkVersion 36
     ndkVersion "29.0.14206865"
@@ -51,6 +56,18 @@ android {
         versionName flutterVersionName
         // Preserve Flutter's applicationName placeholder.
         manifestPlaceholders["enableCrashReporting"] = "false"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        if (integrationTestX86) {
+            ndk {
+                abiFilters.clear()
+                abiFilters.add("x86_64")
+            }
+        }
+    }
+
+    sourceSets {
+        androidTest.java.srcDirs += 'src/androidTest/kotlin'
+        androidTest.kotlin.srcDirs += 'src/androidTest/kotlin'
     }
 
     signingConfigs {
@@ -84,7 +101,7 @@ android {
     // FOSS builds (used by F-Droid) produce one predictable universal APK.
     def releaseApkRequested = !project.hasProperty('free') &&
         requestedTasks.any { it.contains("release") } &&
-        !requestedTasks.any { it.contains("debug") }
+        !requestedTasks.any { it.contains("debug") } && !integrationTestX86
     splits {
         abi {
             enable releaseApkRequested
@@ -181,6 +198,22 @@ tasks.matching { it.name == 'stripDebugDebugSymbols' }.configureEach { task ->
                 java.nio.file.Files.createDirectories(target.parent)
                 java.nio.file.Files.copy(lib.toPath(), target, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
             }
+        }
+    }
+}
+
+dependencies {
+    androidTestImplementation "androidx.test:runner:1.7.0"
+    androidTestImplementation "androidx.test.ext:junit:1.3.0"
+    androidTestImplementation "junit:junit:4.13.2"
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        if (variant.androidTest != null) {
+            variant.androidTest.proguardFiles.add(
+                layout.projectDirectory.file("androidTest-proguard.pro")
+            )
         }
     }
 }
