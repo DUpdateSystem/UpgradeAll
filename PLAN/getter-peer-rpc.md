@@ -55,7 +55,7 @@
 - [x] Display the local copy from UPA's paired device list without suggesting the device is online.
 - [x] Start from two unpaired profiles in the isolated host. Pair through ordinary CLI add and a local bridge decision. Let the accepting device subscribe on that same stream, then reopen the first copy offline without an address or a subscription.
 - [x] Verify a Linux publisher's signed inventory from an existing bridge copy after the publisher exits. Bind the source at the receiving endpoint, transfer only missing blocks and preserve the last complete copy on failure. Use synthetic contents and the isolated transport only.
-- [ ] Exercise separate contact windows. C leaves a request and exits. B supplies the requested data to A. Stop B and reopen A before C retrieves the copy. Do not pass a trusted root or publication object through the fixture.
+- [x] Exercise separate Linux contact windows. After both endpoints restart, C leaves a protected demand with A and exits. B supplies only the missing app through A. Stop B and reopen A before C retrieves and verifies the copy. No fixture transfer of a trusted root, key or publication. One small exchange only; not product routing.
 - [ ] Default add starts real pairing. On failure to reach the peer, report the error and offer `--force` without saving. Retry known offline peers every 30 seconds while active. Use heartbeats on existing sessions, separate from reconciliation.
 - [ ] On a later peer connection, start pairing automatically and prompt for confirmation. Connect UPA scanning and the CLI review to the product transport. Do not trust an address or UUID.
 - [ ] Measure UI latency, traffic, recovery and stale data under real packet loss, separately and combined with delay and throttling.
