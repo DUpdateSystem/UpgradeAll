@@ -132,8 +132,12 @@ skips identity and permission review. A preset never changes an existing grant.
 **Outgoing review:** Send the address to Getter first. Only a `pairing` result opens the review.
 Show the address, peer UUID, local and peer SHA-256 fingerprints and editable permissions together.
 Require the user to check both fingerprints before enabling **Confirm pairing**. Cancel returns to
-the address form and sends no permission selection. A confirmed reconnect skips review. A mismatch
-requires a separate identity check, not another automatic prompt. The production transport is still off.
+the address form and sends no permission selection. Matching records skip review. A changed key for
+a known UUID stops pairing. The production transport is still off.
+
+**Different pairing records:** Show the warning on both devices. Each operator must check the
+fingerprints again. Start with the choices returned by Getter, including an empty selection.
+Cancelling a recheck does not remove the existing grant.
 
 **Incoming review (controlled Linux core):** Show the same local fingerprint and permission dialog
 without waiting for task activity or opening Devices. Require an explicit check for each new review.

@@ -284,7 +284,7 @@ UPA 最初在普通添加前显示可修改的勾选页。§4.13 将这一步移
 
 [Getter 授权存储](../../core-getter/src/main/rust/getter/docs/adr/0004-sqlite-main-db-and-cache-db.md#local-peer-grants)区分未绑定、已绑定无权限以及已授权。每次检查都核对本机 UUID、双方密钥指纹、对端 UUID 和本机授权库代次。首次批准不能覆盖已保存决定。改变权限须指定当前修订；并发修改同一修订仅一个成功。改本机 ID 后旧授权失效，改回旧 ID 也不会复活。默认勾选项不是授权。
 
-[双端用例](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/grants.rs)在 §4.10 的加密流内交换 `pair.hello` UUID，再用 `pair.binding` 回送收到的 UUID 和本端是否已绑定。两端均未绑定才按 §4.11 核对，各自保存最终选择。一端取消时，两边都没有新增对端绑定。对端声明不能替代本地授权；同号异钥、只有一侧保留绑定时均中止，不自动重绑。
+[双端用例](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/grants.rs)在 §4.10 的加密流内交换 `pair.hello` UUID，再用 `pair.binding` 回送收到的 UUID 和本端是否已绑定。两端均未绑定才按 §4.11 核对，各自保存最终选择。一端取消时，两边都没有新增对端绑定。对端声明不能替代本地授权；同号异钥仍中止。只有一侧保留绑定时，改按 §4.54 重新核对，不自动重绑。
 
 A 仅允许读清单，B 全不选。A 未发布清单时 B 读到 `null`，发布空清单后 B 读到 `blocks: []`，反向被拒。A 撤权后 B 在原连接上的下一次读取被拒，心跳仍可用。用同一组内存密钥重新握手，两端已绑定，跳过首次核对和预选，即使预选文件损坏也不影响重连。两侧空权限和各自修订不变。完成 §4.21 同步后，双向读取均返回 `-32003`，心跳成功。A 再次授权后，B 在同一条流上重新读到已发布的空清单。非空分块清单见 §4.27。
 
@@ -292,9 +292,9 @@ A 仅允许读清单，B 全不选。A 未发布清单时 B 读到 `null`，发�
 
 ### 4.13 本次连接的身份与权限核对（受控传输与界面分验）
 
-[宿主测试](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/grants.rs)用 Getter CLI 参数解析器发起 `peer add phone:7420 --permission inventory,cache`，另一台从本机保存的 `desk:7420` 加载联系目标。受控 TLS 握手后，两端各自得到对端 UUID、两个指纹和独立的本次核对编号。CLI 提示函数从输入流读取选择，保留清单读取；另一端通过本机 `peer_decide` 全不选。交换编号、换通道或填错指纹都不能批准。省略 B 最后的应用答复时，B 已保存，A 未确认。下次双方均报告绑定不一致，保留 B 原记录，不自动重绑。
+[宿主测试](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/grants.rs)用 Getter CLI 参数解析器发起 `peer add phone:7420 --permission inventory,cache`，另一台从本机保存的 `desk:7420` 加载联系目标。受控 TLS 握手后，两端各自得到对端 UUID、两个指纹和独立的本次核对编号。CLI 提示函数从输入流读取选择，保留清单读取；另一端通过本机 `peer_decide` 全不选。交换编号、换通道或填错指纹都不能批准。省略 B 最后的应用答复时，B 已保存，A 未确认。下次双方均报告绑定不一致，按 §4.54 重新核对。取消不改 B 原记录。
 
-[UPA 组件测试](../../app_flutter/test/backup_webdav_remote_test.dart)使用模拟本机桥。普通添加先提交地址，只在收到本机 `pairing` 结果时同页显示指纹与可改权限。取消只回传本机编号，确认须明确勾选已核对指纹。未启用、不可达、身份不符和单端绑定不会弹授权页。已确认的重连不重选。错误和取消保留地址表单，只有明确选择「仅保存地址」才写入待配对项。见[本机桥契约](../architecture/adr/0007-flutter-getter-bridge-contract.md#pending-device-addresses)。
+[UPA 组件测试](../../app_flutter/test/backup_webdav_remote_test.dart)使用模拟本机桥。普通添加先提交地址，只在收到本机 `pairing` 结果时同页显示指纹与可改权限。取消只回传本机编号，确认须明确勾选已核对指纹。未启用、不可达、身份不符或桥返回绑定不一致错误时不弹授权页。收到 `recheck: true` 的核对提示时，双方需重新核对。记录一致的已确认重连不重选。错误和取消保留地址表单，只有明确选择「仅保存地址」才写入待配对项。见[本机桥契约](../architecture/adr/0007-flutter-getter-bridge-contract.md#pending-device-addresses)。
 
 这两组测试没有把 Flutter、实际 CLI 进程或 Android 桥连到节点。不可达是注入的结果。产品仍需 Android 持久密钥、传输接入、保存后上线通知、扫码、超时回收、重核与换绑流程。未开放监听或远程执行。
 
@@ -612,6 +612,14 @@ A 再退订，关闭运行时并移除 B 的临时配置。A 的本机接口与�
 [嵌入宿主](../../core-getter/src/main/rust/api_proxy/src/peer.rs)使用 Getter 共用双向 TLS 和身份锁。Android 通过独立 Keystore 别名保护 ML-DSA-65 私钥。`var/lib/getter/peer` 只保存密文与公钥指纹等本机状态，不在备份或迁移范围。首用必须没有原身份记录和别名；损坏、缺失、权限或读写错误均拒绝，不删旧记录，不创建替代身份。若包括别名在内的所有痕迹均已清除，本机无法区分首次安装。恢复 UUID 不恢复配对。已有授权簿但 `node-id` 丢失时，普通读取、备份、重新握手都拒绝，不自动生成 UUID 或覆盖原授权簿。只有明确编辑或恢复 ID 才可修复。
 
 首次解锁前不能使用身份。此后即使锁屏，运行中的 Getter 也可用原钥重认证；不保证系统保活。首次配对仍需两端明确核对和授权，不新增服务。[跨进程测试](../../core-getter/src/main/rust/getter/crates/getter-rpc/tests/protected_pairing.rs)使用临时测试密钥、模拟解锁状态和 TLS 内存流，验证重新握手及进程重开后授权不变、停止后旧句柄不可用。JVM 用例用软件密钥验证加解密和读取出错不换钥。未验证 Android 系统锁屏、硬件支持、实际备份恢复或设备联网；默认 JNI 初始化仍不注入节点宿主。
+
+### 4.54 一侧丢失记录或确认轮次不一致（受控宿主）
+
+[双端认证](../../core-getter/src/main/rust/getter/crates/getter-rpc/src/pairing/transport/wire.rs)在 `pair.binding` 回送 UUID 和本机确认标记。没有记录发 `false`，旧版无标记记录发 `true`，新记录发确认流的 TLS 通道绑定的 SHA-256 摘要。标记只区分确认轮次，不是凭据或授权。两端都无记录走首次核对；都保留相同标记或都是旧记录才免核对重连。同 UUID 换钥仍拒绝。旧二进制不能读取带新字段的授权簿，不能通过移除标记强制恢复。
+
+仅一端有记录，或双方确认轮次不同，CLI 和 UPA 提示记录不一致。双方分别核对指纹并选择权限。保留记录的一端先核验旧密钥，预选当前授权，包括空集。丢记录的一端不凭 UUID 或对端声明推定原钥。只有原流确认才可提交；确认前和写入时均核本机权限修订，防止旧答复覆盖并发撤权。取消保留原授权。
+
+[丢回执用例](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/grants.rs)先模拟重核时最后一条应用答复丢失。两端各有记录，但一端仍保留上轮的控制权。只比较是否绑定会静默恢复；改为比较轮次后，两端都重新核对。此验证不是实际丢包测试，也不保证两端原子提交。主动解绑默认移除手动地址，可另选保留为待配对火种，另项实施。
 
 ## 5. 实施顺序、验收与回退
 
