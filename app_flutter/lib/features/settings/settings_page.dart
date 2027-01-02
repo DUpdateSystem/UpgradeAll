@@ -565,7 +565,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ListTile(
                       leading: narrow ? null : const Icon(Icons.info_outline),
                       title: Text(l10n.appTitle),
-                      subtitle: Text('0.20.0-alpha.4 · ${l10n.aboutBody}'),
+                      subtitle: Text('0.90.0-alpha.1 · ${l10n.aboutBody}'),
                     ),
                   ],
                 ),

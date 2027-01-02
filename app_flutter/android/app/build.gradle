@@ -13,12 +13,12 @@ if (localPropertiesFile.exists()) {
 
 def flutterVersionCode = localProperties.getProperty('flutter.versionCode')
 if (flutterVersionCode == null) {
-    flutterVersionCode = '108'
+    flutterVersionCode = '109'
 }
 
 def flutterVersionName = localProperties.getProperty('flutter.versionName')
 if (flutterVersionName == null) {
-    flutterVersionName = '0.20.0-alpha.4'
+    flutterVersionName = '0.90.0-alpha.1'
 }
 
 // Release signing is configured by CI/local key.properties. Without it,

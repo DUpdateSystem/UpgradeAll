@@ -11,7 +11,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import telegram_release_plan as plan_module  # noqa: E402
 
-PREFIX = "UpgradeAll_0.20.0-alpha.4_3b4f4800"
+PREFIX = "UpgradeAll_0.90.0-alpha.1_3b4f4800"
 APP_FILES = [
     f"{PREFIX}-arm64-v8a.apk",
     f"{PREFIX}-armeabi-v7a.apk",
