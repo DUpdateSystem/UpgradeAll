@@ -152,6 +152,25 @@ jobs:
           test -c /dev/kvm
           test -r /dev/kvm && test -w /dev/kvm
 
+      # Some GitHub-hosted runners take part in an egress-proxy experiment: their
+      # resolver (127.0.0.100) answers api.github.com with 127.0.0.2, where the
+      # proxy listens on the host. The emulator forwards DNS to the host
+      # resolver, but inside the guest 127.0.0.2 is the guest itself, so the
+      # HTTPS update check fails with "io: Connection refused (os error 111)".
+      # See actions/runner-images#15583. On such runners, give the emulator a
+      # DNS server that returns the real public address.
+      - name: Choose emulator DNS server
+        run: |
+          echo "Host resolver configuration:"
+          cat /etc/resolv.conf || true
+          getent ahostsv4 api.github.com || true
+          options="-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim"
+          if getent ahostsv4 api.github.com | awk '{print $1}' | grep -Eq '^127\.'; then
+            echo "api.github.com resolves to a loopback address on this runner; using Azure DNS in the emulator"
+            options="$options -dns-server 168.63.129.16"
+          fi
+          echo "EMULATOR_OPTIONS=$options" >> "$GITHUB_ENV"
+
       - name: Run Android release integration tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -163,3 +182,4 @@ jobs:
           emulator-port: 5580
           emulator-boot-timeout: 300
           script: python3 tools/run_android_bridge_tests.py --serial emulator-5580 --variant release
+          emulator-options: ${{ env.EMULATOR_OPTIONS }}
