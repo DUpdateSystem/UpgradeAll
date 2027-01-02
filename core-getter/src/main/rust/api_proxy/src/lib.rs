@@ -1472,20 +1472,14 @@ fn json_rpc_at(data_dir_path: &Path, request: &str) -> String {
         {
             response
         } else {
-            let is_inventory_set = serde_json::from_str::<Value>(request)
-                .ok()
-                .and_then(|v| {
-                    v.get("method")
-                        .and_then(Value::as_str)
-                        .map(|m| m == "device.inventory.set")
-                })
-                .unwrap_or(false);
             let out = getter::operations::handle_json_rpc_at(data_dir_path, request);
-            if is_inventory_set {
+            if let Some(cleared) = getter::rpc::pairing::device_inventory_set_outcome(request, &out)
+            {
+                getter::rpc::pairing::record_device_inventory_set(data_dir_path, cleared);
                 if let Ok(guard) = PEER_HOST.lock() {
                     if let PeerHost::Running(host) = &*guard {
                         if host.data_dir() == data_dir_path {
-                            host.schedule_inventory_capture();
+                            host.record_device_inventory_set(cleared);
                         }
                     }
                 }
@@ -4085,5 +4079,179 @@ return package_version {
             "peer host startup must not create shared installed-inventory.json"
         );
         host.stop();
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn startup_scan_then_device_inventory_set_wins_on_localhost_start_and_clear_invalidates() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("ordering");
+        let repo_root = temp.path().join("repo");
+        write_static_update_repo(&repo_root);
+        startup_operations::bootstrap_data_dir(&data_dir).unwrap();
+        let repository_id: getter::core::RepositoryId = "official".parse().unwrap();
+        getter::operations::text_state_store::upsert_repository(
+            &data_dir,
+            &repository_id,
+            Some(&repo_root),
+            Some(RepositoryPriority::DEFAULT),
+            None,
+            false,
+        )
+        .unwrap();
+        getter::operations::text_state_store::upsert_tracked_package(
+            &data_dir,
+            &getter::storage::TrackedPackageUpsert {
+                package_id: "android/org.fdroid.fdroid".parse().unwrap(),
+                enabled: true,
+                favorite: false,
+                pin_version: None,
+                repository_id: Some(repository_id),
+                package_resolution:
+                    getter::storage::StoredPackageResolution::OfficialRepositoryPackage,
+            },
+        )
+        .unwrap();
+        {
+            let peer_dir = tempfile::tempdir().unwrap();
+            let id_self = getter::operations::local_settings::local_node_id(&data_dir)
+                .unwrap()
+                .to_string();
+            let id_peer = getter::operations::local_settings::local_node_id(peer_dir.path())
+                .unwrap()
+                .to_string();
+            let sess = getter::operations::local_settings::grants::PeerSession::from_transport(
+                &data_dir, &id_self, [31u8; 32], &id_peer, [42u8; 32],
+            )
+            .unwrap();
+            sess.commit_confirmed(vec!["inventory".into(), "cache".into()])
+                .unwrap();
+        }
+
+        // 1. Scanned startup records S1 (1.0.0) in the shared single source of truth.
+        let _ =
+            startup_operation_with_scanner(&json!({ "data_dir": data_dir }).to_string(), |_opts| {
+                Ok(upgradeall_platform_adapter::InstalledInventoryScanResult {
+                    inventory: upgradeall_platform_adapter::InstalledInventory::new(vec![
+                        upgradeall_platform_adapter::InstalledInventoryItem::AndroidPackage {
+                            package_name: "org.fdroid.fdroid".to_owned(),
+                            label: Some("F-Droid".to_owned()),
+                            version_name: Some("1.0.0".to_owned()),
+                            version_code: Some(1),
+                        },
+                    ]),
+                    stats: upgradeall_platform_adapter::InstalledInventoryScanStats {
+                        total_seen: 1,
+                        returned: 1,
+                        filtered_system: 0,
+                        filtered_self: 0,
+                    },
+                    diagnostics: vec![],
+                })
+            })
+            .unwrap();
+
+        // 2. Newer device.inventory.set writes V2 (2.0.0) via api_proxy JSON-RPC.
+        let set_resp_raw = json_rpc(
+            &data_dir.to_string_lossy(),
+            &json!({
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "device.inventory.set",
+                "params": {
+                    "inventory": serde_json::to_value(getter::core::autogen::InstalledInventory::new(vec![
+                        getter::core::autogen::InstalledInventoryItem::AndroidPackage {
+                            package_name: "org.fdroid.fdroid".to_owned(),
+                            label: Some("F-Droid".to_owned()),
+                            version_name: Some("2.0.0".to_owned()),
+                            version_code: Some(2),
+                        },
+                    ])).unwrap()
+                }
+            })
+            .to_string(),
+        );
+        let set_resp: Value = serde_json::from_str(&set_resp_raw).unwrap();
+        assert!(set_resp.get("result").is_some(), "set failed: {set_resp}");
+
+        // 3. Starting LocalHost must publish V2 (2.0.0), NOT stale S1 (1.0.0).
+        let make_host = || {
+            let rt = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .unwrap();
+            getter::rpc::pairing::LocalHost::new(
+                &data_dir,
+                rt,
+                std::num::NonZeroUsize::new(2).unwrap(),
+                std::time::Duration::from_secs(2),
+                |_dir, _target| async move {
+                    Err::<
+                        getter::rpc::pairing::Contact<
+                            (
+                                tokio::io::DuplexStream,
+                                std::sync::Arc<
+                                    getter::operations::local_settings::grants::PeerSession,
+                                >,
+                            ),
+                            std::future::Ready<
+                                Result<
+                                    (
+                                        tokio::io::DuplexStream,
+                                        std::sync::Arc<
+                                            getter::operations::local_settings::grants::PeerSession,
+                                        >,
+                                    ),
+                                    getter::operations::local_settings::Error,
+                                >,
+                            >,
+                        >,
+                        _,
+                    >(getter::operations::local_settings::Error::from(
+                        getter::operations::local_settings::pairing::Failure::Unreachable,
+                    ))
+                },
+                |_stream, _peer| async {},
+            )
+        };
+
+        let host = make_host();
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while host.inventory_runtime().latest().is_none() && std::time::Instant::now() < deadline {
+            std::thread::sleep(std::time::Duration::from_millis(15));
+        }
+        let published = host.inventory_runtime().latest().unwrap();
+        assert_eq!(
+            published.apps()[0]["installed_version"].as_str(),
+            Some("2.0.0"),
+            "newer device.inventory.set must not be shadowed by stale in-memory startup snapshot"
+        );
+        host.stop();
+
+        // 4. device.inventory.set with clear: true invalidates the source so a restarted host
+        // stays unpublished (None / null) rather than reviving stale S1.
+        let clear_resp_raw = json_rpc(
+            &data_dir.to_string_lossy(),
+            &json!({
+                "jsonrpc": "2.0",
+                "id": 2,
+                "method": "device.inventory.set",
+                "params": { "clear": true }
+            })
+            .to_string(),
+        );
+        let clear_resp: Value = serde_json::from_str(&clear_resp_raw).unwrap();
+        assert!(
+            clear_resp.get("result").is_some(),
+            "clear failed: {clear_resp}"
+        );
+
+        let host2 = make_host();
+        std::thread::sleep(std::time::Duration::from_millis(80));
+        assert!(
+            host2.inventory_runtime().latest().is_none(),
+            "cleared inventory must not revive stale in-memory startup snapshot on restart"
+        );
+        host2.stop();
     }
 }
