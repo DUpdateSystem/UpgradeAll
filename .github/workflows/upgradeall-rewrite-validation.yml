@@ -10,6 +10,12 @@ on:
       - master
   workflow_dispatch:
 
+# A new push to a pull request cancels its older run. On master, the current run
+# finishes, because it may be publishing, and only the newest waiting run is kept.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   rewrite-validation:
     name: Rewrite validation
