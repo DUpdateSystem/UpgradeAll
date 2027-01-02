@@ -8,6 +8,8 @@ import 'package:ffi/ffi.dart';
 import 'package:xdg_directories/xdg_directories.dart' as xdg;
 
 import '../app/app_settings.dart';
+import '../maintenance/desktop_storage.dart';
+import '../maintenance/macos_uninstall_backend.dart';
 import '../getter_adapter.dart';
 import '../native_getter_adapter.dart';
 import '../shared/abi_mismatch.dart';
@@ -23,16 +25,8 @@ typedef _Call =
 typedef _Free = Void Function(Pointer<Utf8>);
 
 /// One process-local Rust runtime. Isolates run blocking getter operations off the UI thread.
-String _defaultDesktopGetterDirectory() {
-  if (Platform.isWindows) {
-    final base =
-        Platform.environment['LOCALAPPDATA'] ??
-        Platform.environment['APPDATA'] ??
-        Directory.current.path;
-    return '$base\\$_appId\\getter';
-  }
-  return '${xdg.dataHome.path}/$_appId/getter';
-}
+String _defaultDesktopGetterDirectory() =>
+    DesktopStoragePaths.resolve().getterDir;
 
 String _defaultDesktopLibraryPath() {
   final exeDir = File(Platform.resolvedExecutable).parent.path;
@@ -42,6 +36,15 @@ String _defaultDesktopLibraryPath() {
     final libPath = '$exeDir\\lib\\api_proxy.dll';
     if (File(libPath).existsSync()) return libPath;
     return sibling;
+  }
+  if (Platform.isMacOS) {
+    final frameworks = '$exeDir/../Frameworks/libapi_proxy.dylib';
+    if (File(frameworks).existsSync()) return frameworks;
+    final sibling = '$exeDir/libapi_proxy.dylib';
+    if (File(sibling).existsSync()) return sibling;
+    final libPath = '$exeDir/lib/libapi_proxy.dylib';
+    if (File(libPath).existsSync()) return libPath;
+    return frameworks;
   }
   return '$exeDir/lib/libapi_proxy.so';
 }
@@ -54,7 +57,29 @@ File _defaultDesktopAppearanceFile() {
         Directory.current.path;
     return File('$base\\$_appId\\appearance.json');
   }
+  if (Platform.isMacOS) {
+    final home = Platform.environment['HOME'] ?? Directory.current.path;
+    return File('$home/Library/Application Support/$_appId/appearance.json');
+  }
   return File('${xdg.configHome.path}/$_appId/appearance.json');
+}
+
+/// Version of this build from the macOS bundle's `Contents/Info.plist`.
+Future<String?> readMacOsBuildVersion({String? executablePath}) async {
+  final bundle = macOsAppBundleFor(executablePath ?? Platform.resolvedExecutable);
+  if (bundle == null) return null;
+  final plist = File('$bundle/Contents/Info.plist');
+  try {
+    if (!await plist.exists()) return null;
+    final text = await plist.readAsString();
+    final match = RegExp(
+      r'<key>\s*CFBundleShortVersionString\s*</key>\s*<string>([^<]+)</string>',
+    ).firstMatch(text);
+    final version = match?.group(1)?.trim();
+    return (version == null || version.isEmpty) ? null : version;
+  } on FileSystemException {
+    return null;
+  }
 }
 
 class LinuxGetterAdapter extends NativeGetterAdapter {
@@ -62,22 +87,30 @@ class LinuxGetterAdapter extends NativeGetterAdapter {
     String? directory,
     String? libraryPath,
     bool? trackWindowsSelf,
+    bool? trackMacOsSelf,
     RunningAppImage? Function()? runningAppImage,
     Future<String?> Function()? buildVersion,
+    Future<String?> Function()? macOsBuildVersion,
   }) : _directory = directory ?? _defaultDesktopGetterDirectory(),
        _libraryPath = libraryPath ?? _defaultDesktopLibraryPath(),
        _trackWindowsSelf = trackWindowsSelf ?? Platform.isWindows,
+       _trackMacOsSelf = trackMacOsSelf ?? Platform.isMacOS,
        _runningAppImage = runningAppImage ?? RunningAppImage.detect,
-       _buildVersion = buildVersion ?? readBuildVersion;
+       _buildVersion = buildVersion ?? readBuildVersion,
+       _macOsBuildVersion = macOsBuildVersion ?? readMacOsBuildVersion;
 
   final String _directory;
   final String _libraryPath;
   final RunningAppImage? Function() _runningAppImage;
   final Future<String?> Function() _buildVersion;
+  final Future<String?> Function() _macOsBuildVersion;
   bool _selfTrackingReady = false;
 
   final bool _trackWindowsSelf;
   bool _windowsSelfTrackingReady = false;
+
+  final bool _trackMacOsSelf;
+  bool _macOsSelfTrackingReady = false;
 
   /// On Linux AppImage and Windows builds, keeps UpgradeAll itself tracked as
   /// a built-in app and reports the build version as its installed version.
@@ -111,9 +144,31 @@ class LinuxGetterAdapter extends NativeGetterAdapter {
         // Self-tracking is best effort; the rest of the library still loads.
       }
     }
+    final selfTrackMac = _trackMacOsSelf;
+    if (selfTrackMac && !_macOsSelfTrackingReady) {
+      try {
+        await super.loadSnapshot();
+        await ensureSelfTrackingPackage(
+          getterDirectory: _directory,
+          rpc: this,
+        );
+        _macOsSelfTrackingReady = true;
+      } catch (_) {
+        // Self-tracking is best effort; the rest of the library still loads.
+      }
+    }
     final snapshot = await super.loadSnapshot();
     if (selfTrack) {
       final version = await readWindowsBuildVersion();
+      if (version == null) return snapshot;
+      return applySelfTrackingToSnapshot(
+        snapshot,
+        getter: this,
+        version: version,
+      );
+    }
+    if (selfTrackMac) {
+      final version = await _macOsBuildVersion();
       if (version == null) return snapshot;
       return applySelfTrackingToSnapshot(
         snapshot,

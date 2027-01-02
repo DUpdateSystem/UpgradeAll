@@ -1,6 +1,6 @@
 extern crate jni;
 
-#[cfg(any(target_os = "linux", target_os = "windows"))]
+#[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
 mod desktop;
 
 #[cfg(target_os = "android")]
