@@ -45,11 +45,14 @@ jobs:
 
           git clone --depth=1 https://gitlab.com/fdroid/fdroidserver.git "$WORK/fdroidserver"
           git clone --depth=1 --filter=blob:none --sparse https://gitlab.com/fdroid/fdroiddata.git "$WORK/fdroiddata"
-          git -C "$WORK/fdroiddata" sparse-checkout set \
-            config.yml \
-            metadata/net.xzos.upgradeall.yml \
-            srclibs/flutter.yml \
-            srclibs/rustup.yml
+          # Non-cone mode is required to check out individual files.
+          # fdroid lint needs the category and Anti-Feature definitions and their icons in config/.
+          git -C "$WORK/fdroiddata" sparse-checkout set --no-cone \
+            /config.yml \
+            /config/ \
+            /metadata/net.xzos.upgradeall.yml \
+            /srclibs/flutter.yml \
+            /srclibs/rustup.yml
 
           COMMIT_SHA="$(git rev-parse HEAD)"
           python3 - "$COMMIT_SHA" "$WORK/fdroiddata/metadata/net.xzos.upgradeall.yml" <<'PY'
