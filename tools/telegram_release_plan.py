@@ -5,11 +5,11 @@ Two release groups are published together:
 
 * App group (everything except the Web UI), as a chain of replies:
   1. release APKs (arm64-v8a, armeabi-v7a, x86_64, universal)
-  2. the debug APK, alone, because it is ~440 MB and uploading it takes
-     20-35 minutes
-  3. Linux AppImages, Windows installers and macOS disk images
+  2. Linux AppImages, Windows installers and macOS disk images
+  3. the debug APK, alone, because it is ~440 MB and uploading it takes
+     20-35 minutes, so it goes after the installables
   4. auxiliary files: AppImage .zsync files and SHA256SUMS
-  When there is no debug APK, messages 1 and 3 are merged if they fit in
+  When there is no debug APK, messages 1 and 2 are merged if they fit in
   one album (10 files).
 * Web UI group, as its own chain of replies:
   1. half of the Web UI packages
@@ -194,19 +194,19 @@ def plan(dist: str, commit: str, commit_message: str, author: str, commit_url: s
             elif debug or desktop:
                 # No release APKs: the first available installable message carries the header.
                 pass
-            if debug:
-                caption = "Android debug APK."
-                if not apks:
-                    caption = header + "\n" + caption + app_missing
-                add("app_debug", "app", [debug], caption)
             if desktop:
                 caption = (
                     "Linux AppImages (x86_64 and aarch64), Windows installers "
                     "(x86_64 and arm64 .exe) and macOS disk images (arm64 and x86_64 .dmg)."
                 )
-                if not apks and not debug:
+                if not apks:
                     caption = header + "\n" + caption + app_missing
                 add("app_desktop", "app", desktop, caption)
+            if debug:
+                caption = "Android debug APK."
+                if not apks and not desktop:
+                    caption = header + "\n" + caption + app_missing
+                add("app_debug", "app", [debug], caption)
         aux = zsync + (["SHA256SUMS"] if has_sums else [])
         if aux:
             caption = (

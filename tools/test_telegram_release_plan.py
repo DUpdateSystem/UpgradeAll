@@ -50,7 +50,7 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(missing_webui, [])
         self.assertEqual(
             [m["key"] for m in messages],
-            ["app_apk", "app_debug", "app_desktop", "app_aux", "webui_1", "webui_2", "webui_sums"],
+            ["app_apk", "app_desktop", "app_debug", "app_aux", "webui_1", "webui_2", "webui_sums"],
         )
         by_key = {m["key"]: m for m in messages}
         self.assertEqual(len(by_key["app_apk"]["files"]), 4)
@@ -129,9 +129,9 @@ class PlanTest(unittest.TestCase):
         with open(os.path.join(out, "plan.env"), encoding="utf-8") as handle:
             env = dict(line.split("=", 1) for line in handle.read().splitlines())
         self.assertEqual(env["TG_APP_APK_REPLY_TO"], "")
-        self.assertEqual(env["TG_APP_DEBUG_REPLY_TO"], "app_apk")
-        self.assertEqual(env["TG_APP_DESKTOP_REPLY_TO"], "app_debug")
-        self.assertEqual(env["TG_APP_AUX_REPLY_TO"], "app_desktop")
+        self.assertEqual(env["TG_APP_DESKTOP_REPLY_TO"], "app_apk")
+        self.assertEqual(env["TG_APP_DEBUG_REPLY_TO"], "app_desktop")
+        self.assertEqual(env["TG_APP_AUX_REPLY_TO"], "app_debug")
         self.assertEqual(env["TG_WEBUI_1_REPLY_TO"], "")
         self.assertEqual(env["TG_WEBUI_2_REPLY_TO"], "webui_1")
         self.assertEqual(env["TG_WEBUI_SUMS_REPLY_TO"], "webui_2")
