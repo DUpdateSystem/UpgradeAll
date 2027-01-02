@@ -612,6 +612,17 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get deviceUnpair => 'Скасувати сполучення';
+
+  @override
+  String get deviceUnpairWarning =>
+      'Цей пристрій відкличе доступ іншого пристрою та скасує підписку на його список застосунків. За замовчуванням збережені адреси буде видалено.';
+
+  @override
+  String get deviceUnpairKeepAddresses =>
+      'Зберегти адреси в списку пристроїв, що очікують на сполучення';
+
+  @override
   String get deviceSubscription => 'Підписка на список застосунків';
 
   @override

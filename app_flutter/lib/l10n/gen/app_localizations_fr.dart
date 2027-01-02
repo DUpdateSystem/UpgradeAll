@@ -607,6 +607,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get deviceUnpair => 'Déjumeler';
+
+  @override
+  String get deviceUnpairWarning =>
+      'Cet appareil révoquera l’accès de l’autre appareil et mettra fin à l’abonnement à son inventaire. Les adresses enregistrées seront supprimées par défaut.';
+
+  @override
+  String get deviceUnpairKeepAddresses =>
+      'Conserver les adresses pour un jumelage ultérieur';
+
+  @override
   String get deviceSubscription => 'Abonnement à l’inventaire';
 
   @override

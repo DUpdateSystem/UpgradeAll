@@ -605,6 +605,17 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get deviceUnpair => 'Desemparelhar';
+
+  @override
+  String get deviceUnpairWarning =>
+      'Este dispositivo irá revogar o acesso do outro dispositivo e cancelar a subscrição do inventário. Por predefinição, os endereços guardados serão removidos.';
+
+  @override
+  String get deviceUnpairKeepAddresses =>
+      'Manter os endereços como dispositivos com emparelhamento pendente';
+
+  @override
   String get deviceSubscription => 'Subscrição do inventário';
 
   @override
@@ -5890,6 +5901,17 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String deviceInventoryEffective(String version) {
     return 'Versão instalada usada na comparação: $version';
   }
+
+  @override
+  String get deviceUnpair => 'Desparear';
+
+  @override
+  String get deviceUnpairWarning =>
+      'Este dispositivo vai revogar o acesso do outro dispositivo e cancelar a assinatura do inventário. Por padrão, os endereços salvos serão removidos.';
+
+  @override
+  String get deviceUnpairKeepAddresses =>
+      'Manter os endereços como dispositivos com pareamento pendente';
 
   @override
   String get deviceSubscription => 'Assinatura do inventário';

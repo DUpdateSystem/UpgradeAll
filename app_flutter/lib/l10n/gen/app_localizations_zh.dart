@@ -565,6 +565,15 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get deviceUnpair => '解除配对';
+
+  @override
+  String get deviceUnpairWarning => '本机会撤销对方的访问权限，并停止订阅对方的应用清单。默认删除已保存的地址。';
+
+  @override
+  String get deviceUnpairKeepAddresses => '保留地址，列为待配对设备';
+
+  @override
   String get deviceSubscription => '清单订阅';
 
   @override
@@ -5340,6 +5349,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String deviceInventoryEffective(String version) {
     return '用於比對的已安裝版本：$version';
   }
+
+  @override
+  String get deviceUnpair => '解除配對';
+
+  @override
+  String get deviceUnpairWarning => '本機會撤銷對方的存取權限，並停止訂閱對方的應用程式清單。預設會刪除已儲存的位址。';
+
+  @override
+  String get deviceUnpairKeepAddresses => '保留位址，列為待配對裝置';
 
   @override
   String get deviceSubscription => '清單訂閱';

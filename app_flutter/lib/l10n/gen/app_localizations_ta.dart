@@ -606,6 +606,17 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String get deviceUnpair => 'இணைசேர்ப்பை நீக்கு';
+
+  @override
+  String get deviceUnpairWarning =>
+      'இந்தச் சாதனம் மற்ற சாதனத்தின் அணுகலை ரத்துசெய்து அதன் செயலிப் பட்டியல் சந்தாவை நிறுத்தும். இயல்பாகச் சேமித்த முகவரிகள் நீக்கப்படும்.';
+
+  @override
+  String get deviceUnpairKeepAddresses =>
+      'முகவரிகளை இணைசேர்ப்புக்காகக் காத்திருக்கும் சாதனங்களாக வைத்திரு';
+
+  @override
   String get deviceSubscription => 'செயலிப் பட்டியல் சந்தா';
 
   @override

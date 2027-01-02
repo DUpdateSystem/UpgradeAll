@@ -605,6 +605,17 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get deviceUnpair => 'Desvincular';
+
+  @override
+  String get deviceUnpairWarning =>
+      'Este dispositivo revocará el acceso del otro dispositivo y cancelará la suscripción al inventario. Las direcciones guardadas se eliminarán de forma predeterminada.';
+
+  @override
+  String get deviceUnpairKeepAddresses =>
+      'Conservar las direcciones como dispositivos pendientes de vinculación';
+
+  @override
   String get deviceSubscription => 'Suscripción al inventario';
 
   @override

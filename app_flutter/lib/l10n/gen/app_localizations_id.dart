@@ -599,6 +599,17 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get deviceUnpair => 'Batalkan penyandingan';
+
+  @override
+  String get deviceUnpairWarning =>
+      'Perangkat ini akan mencabut akses perangkat lain dan menghentikan langganan inventaris. Secara default, alamat yang tersimpan akan dihapus.';
+
+  @override
+  String get deviceUnpairKeepAddresses =>
+      'Simpan alamat sebagai perangkat yang menunggu penyandingan';
+
+  @override
   String get deviceSubscription => 'Langganan inventaris';
 
   @override

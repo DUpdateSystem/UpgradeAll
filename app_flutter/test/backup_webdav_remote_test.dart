@@ -2149,6 +2149,172 @@ void main() {
       },
     );
 
+    final unpair = find.byKey(AppKeys.deviceUnpair(_backupId));
+    final confirmUnpair = find.widgetWithText(FilledButton, 'Unpair');
+    final keepAddresses = find.widgetWithText(
+      CheckboxListTile,
+      'Keep addresses as pending devices',
+    );
+    const readUnpair = {'action': 'peer_unpair', 'peer_id': _backupId};
+    final preview = {
+      'peer_id': _backupId,
+      'peer_fingerprint': fingerprint,
+      'base_hash': 'ab' * 32,
+      'addresses': ['desk:7420', 'lan:7420'],
+    };
+    Map<String, Object?> unpairWrite(bool keep) => {
+      ...readUnpair,
+      'base_hash': preview['base_hash'],
+      'confirm': true,
+      'keep_addresses': keep,
+    };
+
+    testWidgets(
+      'unpair without addresses supports cancellation and dismissal',
+      (tester) async {
+        final rpc = await devices(tester, [
+          for (var i = 0; i < 3; i++) {...preview, 'addresses': []},
+          saved,
+        ]);
+        expect(find.text('Unpair'), findsOneWidget);
+        await tapAndSettle(tester, unpair);
+        expect(keepAddresses, findsNothing);
+        expect(find.text(fingerprint), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.text(_backupId),
+          ),
+          findsOneWidget,
+        );
+        await tapAndSettle(tester, find.text('Cancel'));
+        await tapAndSettle(tester, unpair);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        await tapAndSettle(tester, unpair);
+        await tapAndSettle(tester, confirmUnpair);
+        expect(rpc.calls, [
+          {'action': 'peer_list'},
+          readUnpair,
+          readUnpair,
+          readUnpair,
+          unpairWrite(false),
+        ]);
+        expect(unpair, findsNothing);
+        expect(find.byKey(AppKeys.deviceRow('row')), findsOneWidget);
+      },
+    );
+
+    for (final keep in [false, true]) {
+      testWidgets('unpair uses the reviewed addresses with keep=$keep', (
+        tester,
+      ) async {
+        final rpc = await devices(tester, [
+          preview,
+          {
+            ...saved,
+            'peers': [
+              peer,
+              if (keep)
+                for (final host in ['desk', 'lan'])
+                  {
+                    ...peer,
+                    'key': host,
+                    'name': host,
+                    'seeds': ['$host:7420'],
+                  },
+            ],
+          },
+        ]);
+        await tapAndSettle(tester, unpair);
+        expect(find.text('desk:7420'), findsOneWidget);
+        expect(find.text('lan:7420'), findsOneWidget);
+        expect(tester.widget<CheckboxListTile>(keepAddresses).value, isFalse);
+        if (keep) await tapAndSettle(tester, keepAddresses);
+        final confirm = tester.widget<FilledButton>(confirmUnpair).onPressed!;
+        confirm();
+        confirm();
+        await tester.pumpAndSettle();
+        expect(rpc.calls, [
+          {'action': 'peer_list'},
+          readUnpair,
+          unpairWrite(keep),
+        ]);
+        expect(unpair, findsNothing);
+        for (final host in ['desk', 'lan']) {
+          expect(find.text('$host:7420'), keep ? findsOneWidget : findsNothing);
+        }
+        expect(find.text('Unpair'), findsNothing);
+        expect(find.byKey(AppKeys.devicesRoute), findsOneWidget);
+      });
+    }
+
+    testWidgets(
+      'unpair rejects malformed previews and never retries stale writes',
+      (tester) async {
+        final invalid = [
+          {...preview, 'peer_id': _localId},
+          {...preview, 'peer_fingerprint': 'AB' * 32},
+          {...preview, 'base_hash': 'short'},
+          {
+            ...preview,
+            'addresses': [42],
+          },
+          {
+            ...preview,
+            'addresses': [' '],
+          },
+          storageError,
+        ];
+        final rpc = await devices(tester, [
+          ...invalid,
+          preview,
+          const GetterRpcException(code: -32602, message: 'stale'),
+        ]);
+        for (final _ in invalid) {
+          await tapAndSettle(tester, unpair);
+          expect(confirmUnpair, findsNothing);
+        }
+        await tapAndSettle(tester, unpair);
+        await tapAndSettle(tester, confirmUnpair);
+        expect(find.text('Could not save device changes.'), findsOneWidget);
+        expect(unpair, findsOneWidget);
+        expect(confirmUnpair, findsNothing);
+        expect(rpc.calls, [
+          {'action': 'peer_list'},
+          for (final _ in invalid) readUnpair,
+          readUnpair,
+          unpairWrite(false),
+        ]);
+      },
+    );
+
+    test(
+      'unpair holds the registry busy and rejects an unchanged pairing',
+      () async {
+        final rpc = _PeerRpc([
+          preview,
+          {
+            'peers': [withoutAddress],
+          },
+        ]);
+        final shell = ShellController(rpc);
+        addTearDown(shell.dispose);
+        final registry = shell.devices;
+        await expectLater(
+          registry.unpair(_backupId, (_) async {
+            expect(registry.busy, isTrue);
+            await expectLater(registry.remove('row'), throwsStateError);
+            return false;
+          }),
+          throwsFormatException,
+        );
+        expect(registry.busy, isFalse);
+        expect(registry.stored, isEmpty);
+        expect(rpc.calls, [readUnpair, unpairWrite(false)]);
+      },
+    );
+
     final subscription = find.byKey(AppKeys.deviceSubscription(_backupId));
     final unsubscribed = {
       'peer_id': _backupId,

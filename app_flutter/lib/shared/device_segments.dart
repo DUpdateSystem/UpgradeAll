@@ -69,6 +69,11 @@ class DeviceRegistry extends ChangeNotifier {
 
   Future<void> remove(String key) => _request('peer_remove', {'key': key});
 
+  Future<void> unpair(
+    String peerId,
+    Future<bool?> Function(PeerUnpairPreview) review,
+  ) => _request('peer_unpair', {'peer_id': peerId}, reviewUnpair: review);
+
   Future<bool> answerIncoming(PairingPrompt prompt, List<String>? choices) =>
       _request('peer_decide', _decision(prompt, choices));
 
@@ -85,6 +90,7 @@ class DeviceRegistry extends ChangeNotifier {
     String action,
     Map<String, Object?> params, {
     ReviewPairing? review,
+    Future<bool?> Function(PeerUnpairPreview)? reviewUnpair,
   }) async {
     if (_disposed || busy) throw StateError('Device registry unavailable');
     final Object client = local.getter;
@@ -96,6 +102,26 @@ class DeviceRegistry extends ChangeNotifier {
     var paired = false;
     try {
       var result = await client.localSettings(action, params);
+      if (reviewUnpair != null) {
+        if (_disposed) return false;
+        final preview = PeerUnpairPreview.fromJson(
+          params['peer_id'] as String,
+          result,
+        );
+        final keepAddresses = await reviewUnpair(preview);
+        if (_disposed || keepAddresses == null) return false;
+        result = await client.localSettings(action, {
+          ...params,
+          'base_hash': preview.baseHash,
+          'confirm': true,
+          'keep_addresses': keepAddresses,
+        });
+        if ((result['peers'] as List).any(
+          (peer) => peer['id'] == preview.peerId,
+        )) {
+          throw const FormatException('Unpairing was not confirmed');
+        }
+      }
       if (review != null && result['paired'] != true) {
         final prompt = PairingPrompt.fromJson(
           result['pairing'] as Map<String, Object?>,

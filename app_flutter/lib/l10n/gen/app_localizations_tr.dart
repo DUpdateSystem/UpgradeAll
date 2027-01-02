@@ -602,6 +602,17 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get deviceUnpair => 'Eşlemeyi kaldır';
+
+  @override
+  String get deviceUnpairWarning =>
+      'Bu cihaz diğer cihazın erişimini iptal edecek ve envanter aboneliğini sonlandıracak. Kayıtlı adresler varsayılan olarak silinir.';
+
+  @override
+  String get deviceUnpairKeepAddresses =>
+      'Adresleri eşleme bekleyen cihazlar olarak sakla';
+
+  @override
   String get deviceSubscription => 'Envanter aboneliği';
 
   @override

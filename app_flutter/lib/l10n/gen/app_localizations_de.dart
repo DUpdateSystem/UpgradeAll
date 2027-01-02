@@ -604,6 +604,17 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get deviceUnpair => 'Entkoppeln';
+
+  @override
+  String get deviceUnpairWarning =>
+      'Dieses Gerät entzieht dem anderen Gerät den Zugriff und beendet das Inventarabo. Gespeicherte Adressen werden standardmäßig gelöscht.';
+
+  @override
+  String get deviceUnpairKeepAddresses =>
+      'Adressen für eine spätere Kopplung behalten';
+
+  @override
   String get deviceSubscription => 'Inventarabo';
 
   @override

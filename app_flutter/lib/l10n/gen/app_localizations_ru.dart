@@ -614,6 +614,17 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get deviceUnpair => 'Отменить сопряжение';
+
+  @override
+  String get deviceUnpairWarning =>
+      'Это устройство отзовёт доступ у другого устройства и отменит подписку на его список приложений. По умолчанию сохранённые адреса будут удалены.';
+
+  @override
+  String get deviceUnpairKeepAddresses =>
+      'Сохранить адреса в списке устройств, ожидающих сопряжения';
+
+  @override
   String get deviceSubscription => 'Подписка на список приложений';
 
   @override

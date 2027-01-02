@@ -682,6 +682,8 @@ class AppKeys {
       ValueKey<String>('action.device_inventory.$id');
   static ValueKey<String> deviceSubscription(String id) =>
       ValueKey<String>('action.device_subscription.$id');
+  static ValueKey<String> deviceUnpair(String id) =>
+      ValueKey<String>('action.device_unpair.$id');
   static ValueKey<String> deviceEdit(String id) =>
       ValueKey<String>('action.device_edit.$id');
   static ValueKey<String> deviceRemove(String id) =>

@@ -503,13 +503,69 @@ class DevicesSection extends StatelessWidget {
     builder: (_) => _DeviceDialog(registry: registry, device: device),
   );
 
-  Future<void> _remove(
+  Future<bool?> _reviewUnpair(
     BuildContext context,
-    DeviceRegistry registry,
-    String key,
+    PeerUnpairPreview preview,
+  ) async {
+    if (!context.mounted || ModalRoute.isCurrentOf(context) != true) {
+      return null;
+    }
+    final l10n = AppLocalizations.of(context);
+    var keep = false;
+    return showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => windowDialog(
+          context,
+          title: Text(l10n.deviceUnpair),
+          content: SizedBox(
+            width: 400,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SelectableText(preview.peerId),
+                const SizedBox(height: 8),
+                Text(l10n.pairingPeerFingerprint),
+                SelectableText(preview.peerFingerprint),
+                const Divider(),
+                Text(l10n.deviceUnpairWarning),
+                if (preview.addresses.isNotEmpty) ...[
+                  for (final address in preview.addresses)
+                    SelectableText(address),
+                  CheckboxListTile(
+                    title: Text(l10n.deviceUnpairKeepAddresses),
+                    value: keep,
+                    onChanged: (value) => setState(() => keep = value == true),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () {
+                if (ModalRoute.of(context)?.isCurrent == true) {
+                  Navigator.pop(context, keep);
+                }
+              },
+              child: Text(l10n.deviceUnpair),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _changeDevice(
+    BuildContext context,
+    Future<void> Function() change,
   ) async {
     try {
-      await registry.remove(key);
+      await change();
     } catch (_) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -644,6 +700,20 @@ class DevicesSection extends StatelessWidget {
                                     ),
                               child: Text(l10n.deviceInventory),
                             ),
+                            TextButton(
+                              key: AppKeys.deviceUnpair(id),
+                              onPressed: registry.busy
+                                  ? null
+                                  : () => _changeDevice(
+                                      context,
+                                      () => registry.unpair(
+                                        id,
+                                        (preview) =>
+                                            _reviewUnpair(context, preview),
+                                      ),
+                                    ),
+                              child: Text(l10n.deviceUnpair),
+                            ),
                           ],
                           for (final seed in device.addresses) ...[
                             if (seed.name != device.name &&
@@ -668,10 +738,9 @@ class DevicesSection extends StatelessWidget {
                                   icon: const Icon(Icons.delete_outline),
                                   onPressed: registry.busy
                                       ? null
-                                      : () => _remove(
+                                      : () => _changeDevice(
                                           context,
-                                          registry,
-                                          seed.key,
+                                          () => registry.remove(seed.key),
                                         ),
                                 ),
                               ],

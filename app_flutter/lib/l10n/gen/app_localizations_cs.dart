@@ -611,6 +611,17 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get deviceUnpair => 'Zrušit párování';
+
+  @override
+  String get deviceUnpairWarning =>
+      'Toto zařízení zruší přístup druhého zařízení a odběr jeho seznamu aplikací. Ve výchozím nastavení se uložené adresy odstraní.';
+
+  @override
+  String get deviceUnpairKeepAddresses =>
+      'Ponechat adresy jako zařízení čekající na spárování';
+
+  @override
   String get deviceSubscription => 'Odběr seznamu aplikací';
 
   @override

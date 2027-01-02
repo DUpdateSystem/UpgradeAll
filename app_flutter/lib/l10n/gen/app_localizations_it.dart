@@ -601,6 +601,17 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get deviceUnpair => 'Annulla abbinamento';
+
+  @override
+  String get deviceUnpairWarning =>
+      'Questo dispositivo revocherà l’accesso all’altro dispositivo e annullerà l’iscrizione al suo inventario. Per impostazione predefinita, gli indirizzi salvati verranno rimossi.';
+
+  @override
+  String get deviceUnpairKeepAddresses =>
+      'Mantieni gli indirizzi come dispositivi in attesa di abbinamento';
+
+  @override
   String get deviceSubscription => 'Iscrizione all’inventario';
 
   @override

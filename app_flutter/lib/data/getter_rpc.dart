@@ -86,6 +86,27 @@ class PeerInventory {
   copy;
 }
 
+class PeerUnpairPreview {
+  PeerUnpairPreview.fromJson(String expectedPeer, Map<String, Object?> data)
+    : peerId = data['peer_id'] as String,
+      peerFingerprint = data['peer_fingerprint'] as String,
+      baseHash = data['base_hash'] as String,
+      addresses = List<String>.unmodifiable(data['addresses'] as List) {
+    if (peerId != expectedPeer ||
+        !_uuid.hasMatch(peerId) ||
+        !_fingerprint.hasMatch(peerFingerprint) ||
+        !_fingerprint.hasMatch(baseHash) ||
+        addresses.any((address) => address.trim().isEmpty)) {
+      throw const FormatException('Invalid unpair preview');
+    }
+  }
+
+  final String peerId;
+  final String peerFingerprint;
+  final String baseHash;
+  final List<String> addresses;
+}
+
 class PeerSubscription {
   PeerSubscription.fromJson(String expectedPeer, Map<String, Object?> data)
     : peerId = data['peer_id'] as String,

@@ -1112,6 +1112,24 @@ abstract class AppLocalizations {
   /// **'Effective installed version: {version}'**
   String deviceInventoryEffective(String version);
 
+  /// No description provided for @deviceUnpair.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpair'**
+  String get deviceUnpair;
+
+  /// No description provided for @deviceUnpairWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This device will revoke the other device’s access and end the inventory subscription. Saved addresses are removed by default.'**
+  String get deviceUnpairWarning;
+
+  /// No description provided for @deviceUnpairKeepAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep addresses as pending devices'**
+  String get deviceUnpairKeepAddresses;
+
   /// No description provided for @deviceSubscription.
   ///
   /// In en, this message translates to:

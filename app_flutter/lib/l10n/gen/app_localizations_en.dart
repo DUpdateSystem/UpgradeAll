@@ -598,6 +598,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get deviceUnpair => 'Unpair';
+
+  @override
+  String get deviceUnpairWarning =>
+      'This device will revoke the other device’s access and end the inventory subscription. Saved addresses are removed by default.';
+
+  @override
+  String get deviceUnpairKeepAddresses => 'Keep addresses as pending devices';
+
+  @override
   String get deviceSubscription => 'Inventory subscription';
 
   @override

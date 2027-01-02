@@ -596,6 +596,17 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get deviceUnpair => 'เลิกจับคู่';
+
+  @override
+  String get deviceUnpairWarning =>
+      'อุปกรณ์นี้จะเพิกถอนสิทธิ์เข้าถึงของอีกอุปกรณ์และเลิกติดตามรายการแอปของอุปกรณ์นั้น ระบบจะลบที่อยู่ที่บันทึกไว้โดยค่าเริ่มต้น';
+
+  @override
+  String get deviceUnpairKeepAddresses =>
+      'เก็บที่อยู่ไว้เป็นอุปกรณ์ที่รอจับคู่';
+
+  @override
   String get deviceSubscription => 'การติดตามรายการแอป';
 
   @override
