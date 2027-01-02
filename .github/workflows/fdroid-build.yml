@@ -1,0 +1,172 @@
+name: F-Droid Build
+
+on:
+  pull_request:
+    paths:
+      - "app_flutter/**"
+      - "core-getter/**"
+      - "docs/release/fdroiddata-net.xzos.upgradeall.yml"
+      - ".github/workflows/fdroid-build.yml"
+      - "fastlane/**"
+      - ".gitmodules"
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fdroid-build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  fdroid-build:
+    name: F-Droid buildserver
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/share/swift || true
+          df -h
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Prepare fdroidserver, fdroiddata, and merged metadata
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/fdroid-ci"
+          mkdir -p "$WORK/out"
+
+          git clone --depth=1 https://gitlab.com/fdroid/fdroidserver.git "$WORK/fdroidserver"
+          git clone --depth=1 --filter=blob:none --sparse https://gitlab.com/fdroid/fdroiddata.git "$WORK/fdroiddata"
+          git -C "$WORK/fdroiddata" sparse-checkout set \
+            config.yml \
+            metadata/net.xzos.upgradeall.yml \
+            srclibs/flutter.yml \
+            srclibs/rustup.yml
+
+          COMMIT_SHA="$(git rev-parse HEAD)"
+          python3 - "$COMMIT_SHA" "$WORK/fdroiddata/metadata/net.xzos.upgradeall.yml" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          commit_sha = sys.argv[1]
+          meta_path = Path(sys.argv[2])
+          draft = Path("docs/release/fdroiddata-net.xzos.upgradeall.yml").read_text()
+          upstream = meta_path.read_text()
+
+          m_builds = re.search(r"Builds:\n([\s\S]*?)\nAutoUpdateMode:", draft)
+          if not m_builds:
+              raise SystemExit("Could not parse Builds block from draft recipe")
+          build_block = m_builds.group(1).rstrip()
+          build_block = re.sub(
+              r"^(\s+commit:\s+).*$",
+              rf"\g<1>{commit_sha}",
+              build_block,
+              count=1,
+              flags=re.MULTILINE,
+          )
+
+          m_vname = re.search(r"^\s+-\s+versionName:\s+(\S+)", build_block, re.MULTILINE)
+          m_vcode = re.search(r"^\s+versionCode:\s+(\d+)", build_block, re.MULTILINE)
+          if not m_vname or not m_vcode:
+              raise SystemExit("Could not parse versionName/versionCode from draft recipe")
+          vname, vcode = m_vname.group(1), m_vcode.group(1)
+
+          m_tail = re.search(r"\n(AutoUpdateMode:[\s\S]*)$", draft)
+          if not m_tail:
+              raise SystemExit("Could not parse AutoUpdateMode tail from draft recipe")
+          tail = m_tail.group(1).strip()
+
+          merged = re.sub(
+              r"\nAutoUpdateMode:[\s\S]*$",
+              lambda _: f"\n{build_block}\n\n{tail}\nCurrentVersion: {vname}\nCurrentVersionCode: {vcode}\n",
+              upstream,
+          )
+          meta_path.write_text(merged)
+          print(f"Generated metadata for net.xzos.upgradeall:{vcode} ({vname}) @ {commit_sha}")
+          (meta_path.parent.parent / "version_code.txt").write_text(vcode)
+          PY
+
+      - name: Run fdroid lint, rewritemeta, build, and APK scanner in official buildserver
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/fdroid-ci"
+          VERCODE="$(cat "$WORK/fdroiddata/version_code.txt")"
+
+          cat > "$WORK/run-in-container.sh" <<'EOF'
+          #!/usr/bin/env bash
+          set -xeuo pipefail
+
+          VERCODE="$1"
+          source /etc/profile.d/bsenv.sh || true
+          export ANDROID_HOME=/opt/android-sdk
+          export fdroidserver=/fdroidserver
+          export PATH="$fdroidserver:$PATH"
+          export PYTHONPATH="$fdroidserver:$fdroidserver/examples"
+          export PYTHONUNBUFFERED=true
+          export serverwebroot=/tmp
+
+          # 1. Validate upstream-style metadata with fdroid lint and fdroid rewritemeta
+          cd /fdroiddata
+          chmod 0600 config.yml
+          fdroid lint net.xzos.upgradeall
+          cp metadata/net.xzos.upgradeall.yml /tmp/before-rewrite.yml
+          fdroid rewritemeta net.xzos.upgradeall
+          diff -u /tmp/before-rewrite.yml metadata/net.xzos.upgradeall.yml
+
+          # 2. Prepare buildserver environment (mirrors fdroiddata/.gitlab-ci.yml)
+          apt-get update -qq
+          sdkmanager "platform-tools" "build-tools;31.0.0"
+
+          export home_vagrant=/home/vagrant
+          mkdir -p "$home_vagrant/build" "$home_vagrant/metadata" "$home_vagrant/.android" "$home_vagrant/.gradle" /out/tmp /out/logs /out/unsigned
+          ln -sfn /out/tmp "$home_vagrant/tmp"
+          ln -sfn /fdroiddata/srclibs "$home_vagrant/srclibs"
+          cp -a /fdroiddata/metadata/net.xzos.upgradeall.yml "$home_vagrant/metadata/"
+          # Build the exact checked-out commit (works for PR merge refs and forks too)
+          sed -i 's|^Repo: https://github.com/DUpdateSystem/UpgradeAll.git$|Repo: file:///repo|' "$home_vagrant/metadata/net.xzos.upgradeall.yml"
+          git config --system safe.directory '*'
+          chown -R vagrant:vagrant "$home_vagrant" /out
+
+          export GRADLE_USER_HOME="$home_vagrant/.gradle"
+
+          fdroid_cmd() {
+            sudo --preserve-env --user vagrant \
+              env PATH="$fdroidserver:$(sudo --user vagrant -i printenv PATH)" \
+              env PYTHONPATH="$fdroidserver:$fdroidserver/examples" \
+              env PYTHONUNBUFFERED=true \
+              env HOME="$home_vagrant" \
+              fdroid "$@"
+          }
+
+          cd "$home_vagrant"
+          ln -sfn /fdroiddata "$home_vagrant/fdroiddata"
+          fdroid_cmd fetchsrclibs "net.xzos.upgradeall:${VERCODE}" --verbose
+          rm -f "$home_vagrant/fdroiddata"
+
+          unset CI || true
+          fdroid_cmd build --verbose --test --refresh-scanner --on-server --no-tarball "net.xzos.upgradeall:${VERCODE}"
+
+          # 3. Scan the resulting APK with fdroid scanner
+          APK="/out/tmp/net.xzos.upgradeall_${VERCODE}.apk"
+          test -f "$APK"
+          fdroid scanner -e --verbose "$APK"
+          EOF
+          chmod +x "$WORK/run-in-container.sh"
+
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/repo:ro" \
+            -v "$WORK/fdroiddata:/fdroiddata:rw" \
+            -v "$WORK/fdroidserver:/fdroidserver:ro" \
+            -v "$WORK/run-in-container.sh:/run.sh:ro" \
+            -v "$WORK/out:/out:rw" \
+            registry.gitlab.com/fdroid/fdroidserver:buildserver-trixie \
+            bash /run.sh "$VERCODE"
