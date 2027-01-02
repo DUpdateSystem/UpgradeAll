@@ -1420,5 +1420,8 @@
   "perforcePreviewButton": "Preview candidates",
   "perforceSaveButton": "Save & track package",
   "perforceNoCandidates": "No matching candidates found.",
-  "perforceSavedMessage": "Saved Perforce package {packageId}"
+  "perforceSavedMessage": "Saved Perforce package {packageId}",
+  "releaseFilesTitle": "Release files",
+  "releaseFileManualOnly": "Manual selection only",
+  "releaseFileSelected": "Selected"
 }

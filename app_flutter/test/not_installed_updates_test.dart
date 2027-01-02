@@ -43,6 +43,8 @@ class _Adapter extends DemoGetterAdapter {
     String? repositoryId,
     String? installedVersion,
     String? pinVersion,
+    String? version,
+    String? artifactName,
   }) {
     checked.add(packageId);
     return super.checkPackageForUpdate(

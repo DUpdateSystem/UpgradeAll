@@ -241,6 +241,8 @@ class _Getter extends FakeGetterAdapter
     String? repositoryId,
     String? installedVersion,
     String? pinVersion,
+    String? version,
+    String? artifactName,
   }) async {
     checkedRepo = repositoryId;
     throw StateError('Check recorded');

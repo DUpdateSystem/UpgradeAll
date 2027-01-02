@@ -1920,5 +1920,8 @@
   "perforcePreviewButton": "预览版本",
   "perforceSaveButton": "保存并追踪",
   "perforceNoCandidates": "未找到匹配的版本。",
-  "perforceSavedMessage": "已保存 Perforce 软件包 {packageId}"
+  "perforceSavedMessage": "已保存 Perforce 软件包 {packageId}",
+  "releaseFilesTitle": "版本文件",
+  "releaseFileManualOnly": "仅供手动选择",
+  "releaseFileSelected": "已选择"
 }

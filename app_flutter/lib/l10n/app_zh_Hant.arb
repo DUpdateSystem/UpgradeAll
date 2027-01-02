@@ -1420,5 +1420,8 @@
   "perforcePreviewButton": "預覽版本",
   "perforceSaveButton": "儲存並追蹤",
   "perforceNoCandidates": "找不到符合的版本。",
-  "perforceSavedMessage": "已儲存 Perforce 軟體套件 {packageId}"
+  "perforceSavedMessage": "已儲存 Perforce 軟體套件 {packageId}",
+  "releaseFilesTitle": "版本檔案",
+  "releaseFileManualOnly": "僅供手動選擇",
+  "releaseFileSelected": "已選擇"
 }
