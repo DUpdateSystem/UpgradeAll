@@ -740,224 +740,258 @@ jobs:
   distribute-telegram:
     name: Distribute Release to Telegram
     needs: [build, appimage, windows, macos, webui-freebsd]
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+    # Run even when some builds failed, so the files that were built are
+    # still published; the captions name what is missing.
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/master' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Download release APK
+      - name: Download release artifacts
+        continue-on-error: true
         uses: actions/download-artifact@v6
         with:
-          name: build_flutter_release_${{ needs.build.outputs.version }}
+          pattern: "*"
+          merge-multiple: true
           path: dist
-      - name: Download debug APK
-        uses: actions/download-artifact@v6
-        with:
-          name: build_flutter_debug_${{ needs.build.outputs.version }}
-          path: dist
-      - name: Download Linux x86_64 AppImage
-        uses: actions/download-artifact@v6
-        with:
-          name: UpgradeAll-x86_64
-          path: dist
-      - name: Download Linux aarch64 AppImage
-        uses: actions/download-artifact@v6
-        with:
-          name: UpgradeAll-aarch64
-          path: dist
-      - name: Download Windows x86_64 installer
-        uses: actions/download-artifact@v6
-        with:
-          name: UpgradeAll-windows-x86_64
-          path: dist
-      - name: Download Windows arm64 installer
-        uses: actions/download-artifact@v6
-        with:
-          name: UpgradeAll-windows-arm64
-          path: dist
-      - name: Download macOS arm64 bundle
-        uses: actions/download-artifact@v6
-        with:
-          name: UpgradeAll-macos-arm64
-          path: dist
-      - name: Download macOS x86_64 bundle
-        uses: actions/download-artifact@v6
-        with:
-          name: UpgradeAll-macos-x86_64
-          path: dist
-      - name: Download FreeBSD x86_64 Web UI
-        uses: actions/download-artifact@v6
-        with:
-          name: UpgradeAll-webui-freebsd-x86_64
-          path: dist
-      - name: Download FreeBSD aarch64 Web UI
-        uses: actions/download-artifact@v6
-        with:
-          name: UpgradeAll-webui-freebsd-aarch64
-          path: dist
-      - name: Verify downloaded release artifacts
+      - name: Plan Telegram release messages
+        id: plan
         shell: bash
         env:
-          RELEASE_APK: ${{ needs.build.outputs.release-apk }}
-          DEBUG_APK: ${{ needs.build.outputs.debug-apk }}
+          BUILD_RESULT: ${{ needs.build.result }}
+          APPIMAGE_RESULT: ${{ needs.appimage.result }}
+          WINDOWS_RESULT: ${{ needs.windows.result }}
+          MACOS_RESULT: ${{ needs.macos.result }}
+          WEBUI_FREEBSD_RESULT: ${{ needs.webui-freebsd.result }}
         run: |
           set -euo pipefail
-          : "$RELEASE_APK" "$DEBUG_APK"
-          cd dist
-          RELEASE_PREFIX="${RELEASE_APK%-universal.apk}"
-          # Group 1: 4 release APKs + 2 Linux AppImages + debug APK + SHA256SUMS = 8 files (<= 10).
-          files_primary=(
-            "$RELEASE_PREFIX-arm64-v8a.apk"
-            "$RELEASE_PREFIX-armeabi-v7a.apk"
-            "$RELEASE_PREFIX-x86_64.apk"
-            "$RELEASE_APK"
-            UpgradeAll-x86_64.AppImage
-            UpgradeAll-aarch64.AppImage
-            "$DEBUG_APK"
-          )
-          # Group 2: Windows x86_64/arm64 installers + macOS arm64/x86_64 bundles + 2 AppImage .zsync files = 6 files (<= 10).
-          files_desktop=(
-            UpgradeAll-windows-x86_64.exe
-            UpgradeAll-windows-arm64.exe
-            UpgradeAll-macos-arm64.dmg
-            UpgradeAll-macos-x86_64.dmg
-            UpgradeAll-x86_64.AppImage.zsync
-            UpgradeAll-aarch64.AppImage.zsync
-          )
-          # Group 3: Web UI packages (Linux x86_64/aarch64, Windows x86_64/arm64,
-          # macOS arm64/x86_64, FreeBSD x86_64/aarch64) = 8 files (<= 10).
-          files_webui=(
-            UpgradeAll-webui-linux-x86_64.tar.xz
-            UpgradeAll-webui-linux-aarch64.tar.xz
-            UpgradeAll-webui-windows-x86_64.zip
-            UpgradeAll-webui-windows-arm64.zip
-            UpgradeAll-webui-macos-arm64.tar.xz
-            UpgradeAll-webui-macos-x86_64.tar.xz
-            UpgradeAll-webui-freebsd-x86_64.tar.xz
-            UpgradeAll-webui-freebsd-aarch64.tar.xz
-          )
-          for file in "${files_primary[@]}" "${files_desktop[@]}" "${files_webui[@]}"; do
-            if [[ ! -s "$file" ]]; then
-              echo "::error::Missing or empty release artifact: dist/$file"
-              exit 1
-            fi
-          done
-          sha256sum -- "${files_primary[@]}" "${files_desktop[@]}" "${files_webui[@]}" > SHA256SUMS
-          sha256sum -c SHA256SUMS
-          files_primary+=(SHA256SUMS)
-          list_webui=""
-          for file in "${files_webui[@]}"; do
-            list_webui+="/github/workspace/dist/$file"$'\n'
-          done
-          list_primary=""
-          for file in "${files_primary[@]}"; do
-            if [[ ! -s "$file" ]]; then
-              echo "::error::Missing or empty release artifact: dist/$file"
-              exit 1
-            fi
-            list_primary+="/github/workspace/dist/$file"$'\n'
-          done
-          list_desktop=""
-          for file in "${files_desktop[@]}"; do
-            if [[ ! -s "$file" ]]; then
-              echo "::error::Missing or empty release artifact: dist/$file"
-              exit 1
-            fi
-            list_desktop+="/github/workspace/dist/$file"$'\n'
-          done
-          ls -lh "${files_primary[@]}" "${files_desktop[@]}" "${files_webui[@]}"
-          {
-            echo 'TELEGRAM_FILES<<EOF'
-            printf '%s' "$list_primary"
-            echo 'EOF'
-            echo 'TELEGRAM_DESKTOP_FILES<<EOF'
-            printf '%s' "$list_desktop"
-            echo 'EOF'
-            echo 'TELEGRAM_WEBUI_FILES<<EOF'
-            printf '%s' "$list_webui"
-            echo 'EOF'
-          } >> "$GITHUB_ENV"
-      - name: Generate Commit Message
-        shell: bash
-        run: |
-          set -euo pipefail
+          mkdir -p dist
+          ls -lh dist
+          echo "Build results: android=$BUILD_RESULT appimage=$APPIMAGE_RESULT windows=$WINDOWS_RESULT macos=$MACOS_RESULT webui-freebsd=$WEBUI_FREEBSD_RESULT"
           VERSION=$(git rev-parse --short HEAD)
-          COMMIT_MESSAGE=$(git log -1 --pretty=format:%s)
-          AUTHOR_NAME=$(git log -1 --pretty=format:%an)
-          COMMIT_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$VERSION"
+          plan="$RUNNER_TEMP/tg-plan"
+          python3 tools/telegram_release_plan.py \
+            --dist dist \
+            --commit "$VERSION" \
+            --message "$(git log -1 --pretty=format:%s)" \
+            --author "$(git log -1 --pretty=format:%an)" \
+            --url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$VERSION" \
+            --out-dir "$plan"
           {
-            echo 'TELEGRAM_MESSAGE<<TELEGRAM_MESSAGE_EOF'
-            printf 'New push to Github!\n'
-            printf '%s%s%s\n' '```' "$COMMIT_MESSAGE" '```'
-            printf 'by %s%s%s\n' '`' "$AUTHOR_NAME" '`'
-            printf 'See commit detail [Here](%s)\n' "$COMMIT_URL"
-            printf 'Flutter snapshot APKs (release arm64-v8a, armeabi-v7a, x86_64 and universal, plus debug) and Linux AppImages (x86_64 and aarch64) are attached. SHA256SUMS contains the checksums for all release files\n'
-            echo 'TELEGRAM_MESSAGE_EOF'
-            echo 'TELEGRAM_DESKTOP_MESSAGE<<TELEGRAM_DESKTOP_MESSAGE_EOF'
-            printf 'Windows installers (x86_64 and arm64 .exe) and macOS disk images (arm64 and x86_64 .dmg), together with Linux AppImage .zsync files (x86_64 and aarch64), for commit %s\n' "$VERSION"
-            echo 'TELEGRAM_DESKTOP_MESSAGE_EOF'
-            echo 'TELEGRAM_WEBUI_MESSAGE<<TELEGRAM_WEBUI_MESSAGE_EOF'
-            printf 'UpgradeAll Web UI packages (Linux x86_64/aarch64, Windows x86_64/arm64, macOS arm64/x86_64, FreeBSD x86_64/aarch64) for commit %s. SHA256SUMS contains the checksums for all release files\n' "$VERSION"
-            echo 'TELEGRAM_WEBUI_MESSAGE_EOF'
-          } >> "$GITHUB_ENV"
-      - name: Send Android and Linux artifacts to Telegram
-        id: telegram
+            cat "$plan/plan.env"
+            for caption in "$plan"/*.caption; do
+              key=$(basename "$caption" .caption)
+              echo "TG_${key^^}_CAPTION<<TG_CAPTION_EOF"
+              cat "$caption"
+              echo
+              echo "TG_CAPTION_EOF"
+              echo "TG_${key^^}_FILES<<TG_FILES_EOF"
+              cat "$plan/$key.files"
+              echo "TG_FILES_EOF"
+            done
+          } >> "$GITHUB_OUTPUT"
+      - name: Send Android release APKs to Telegram
+        id: tg_app_apk
+        if: ${{ steps.plan.outputs.TG_APP_APK_PRESENT == 'true' }}
         continue-on-error: true
-        uses: xz-dev/TelegramFileUploader@v1.4.0
+        uses: xz-dev/TelegramFileUploader@c8f0515718d99bff5b1c3674e148bad7a778f57b
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           API_ID: ${{ secrets.TELEGRAM_API_ID }}
           API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
         with:
           to-who: ${{ secrets.TELEGRAM_TO }}
-          message: ${{ env.TELEGRAM_MESSAGE }}
-          files: ${{ env.TELEGRAM_FILES }}
-      - name: Send Windows and macOS artifacts to Telegram
-        id: telegram-desktop
-        continue-on-error: true
-        uses: xz-dev/TelegramFileUploader@v1.4.0
-        env:
-          BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-          API_ID: ${{ secrets.TELEGRAM_API_ID }}
-          API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
-        with:
-          to-who: ${{ secrets.TELEGRAM_TO }}
-          message: ${{ env.TELEGRAM_DESKTOP_MESSAGE }}
-          files: ${{ env.TELEGRAM_DESKTOP_FILES }}
-          reply-to: ${{ steps.telegram.outcome == 'success' && steps.telegram.outputs.last_album_message_id || '' }}
-      - name: Send Web UI packages to Telegram
-        id: telegram-webui
-        continue-on-error: true
-        uses: xz-dev/TelegramFileUploader@v1.4.0
-        env:
-          BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-          API_ID: ${{ secrets.TELEGRAM_API_ID }}
-          API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
-        with:
-          to-who: ${{ secrets.TELEGRAM_TO }}
-          message: ${{ env.TELEGRAM_WEBUI_MESSAGE }}
-          files: ${{ env.TELEGRAM_WEBUI_FILES }}
-          reply-to: ${{ steps.telegram.outcome == 'success' && steps.telegram.outputs.last_album_message_id || '' }}
-      - name: Report Telegram distribution result
+          message: ${{ steps.plan.outputs.TG_APP_APK_CAPTION }}
+          files: ${{ steps.plan.outputs.TG_APP_APK_FILES }}
+          reply-to: ""
+      - name: Choose reply target for app_debug
+        id: reply_app_debug
+        if: ${{ steps.plan.outputs.TG_APP_DEBUG_PRESENT == 'true' }}
         shell: bash
         env:
-          OUTCOME: ${{ steps.telegram.outcome }}
-          MESSAGE_URLS: ${{ steps.telegram.outputs.message_urls }}
-          DESKTOP_OUTCOME: ${{ steps.telegram-desktop.outcome }}
-          DESKTOP_MESSAGE_URLS: ${{ steps.telegram-desktop.outputs.message_urls }}
-          WEBUI_OUTCOME: ${{ steps.telegram-webui.outcome }}
-          WEBUI_MESSAGE_URLS: ${{ steps.telegram-webui.outputs.message_urls }}
+          REPLY_ID: ${{ (steps.tg_app_apk.outcome == 'success' && steps.tg_app_apk.outputs.last_album_message_id) || '' }}
+        run: echo "id=$REPLY_ID" >> "$GITHUB_OUTPUT"
+      - name: Send Android debug APK to Telegram
+        id: tg_app_debug
+        if: ${{ steps.plan.outputs.TG_APP_DEBUG_PRESENT == 'true' }}
+        continue-on-error: true
+        uses: xz-dev/TelegramFileUploader@c8f0515718d99bff5b1c3674e148bad7a778f57b
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        with:
+          to-who: ${{ secrets.TELEGRAM_TO }}
+          message: ${{ steps.plan.outputs.TG_APP_DEBUG_CAPTION }}
+          files: ${{ steps.plan.outputs.TG_APP_DEBUG_FILES }}
+          reply-to: "${{ steps.reply_app_debug.outputs.id }}"
+      - name: Send Android, Linux, Windows and macOS installables to Telegram
+        id: tg_app_main
+        if: ${{ steps.plan.outputs.TG_APP_MAIN_PRESENT == 'true' }}
+        continue-on-error: true
+        uses: xz-dev/TelegramFileUploader@c8f0515718d99bff5b1c3674e148bad7a778f57b
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        with:
+          to-who: ${{ secrets.TELEGRAM_TO }}
+          message: ${{ steps.plan.outputs.TG_APP_MAIN_CAPTION }}
+          files: ${{ steps.plan.outputs.TG_APP_MAIN_FILES }}
+          reply-to: ""
+      - name: Choose reply target for app_desktop
+        id: reply_app_desktop
+        if: ${{ steps.plan.outputs.TG_APP_DESKTOP_PRESENT == 'true' }}
+        shell: bash
+        env:
+          REPLY_ID: ${{ (steps.tg_app_debug.outcome == 'success' && steps.tg_app_debug.outputs.last_album_message_id) || (steps.tg_app_apk.outcome == 'success' && steps.tg_app_apk.outputs.last_album_message_id) || '' }}
+        run: echo "id=$REPLY_ID" >> "$GITHUB_OUTPUT"
+      - name: Send Linux AppImages, Windows installers and macOS disk images to Telegram
+        id: tg_app_desktop
+        if: ${{ steps.plan.outputs.TG_APP_DESKTOP_PRESENT == 'true' }}
+        continue-on-error: true
+        uses: xz-dev/TelegramFileUploader@c8f0515718d99bff5b1c3674e148bad7a778f57b
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        with:
+          to-who: ${{ secrets.TELEGRAM_TO }}
+          message: ${{ steps.plan.outputs.TG_APP_DESKTOP_CAPTION }}
+          files: ${{ steps.plan.outputs.TG_APP_DESKTOP_FILES }}
+          reply-to: "${{ steps.reply_app_desktop.outputs.id }}"
+      - name: Choose reply target for app_aux
+        id: reply_app_aux
+        if: ${{ steps.plan.outputs.TG_APP_AUX_PRESENT == 'true' }}
+        shell: bash
+        env:
+          REPLY_ID: ${{ (steps.tg_app_desktop.outcome == 'success' && steps.tg_app_desktop.outputs.last_album_message_id) || (steps.tg_app_main.outcome == 'success' && steps.tg_app_main.outputs.last_album_message_id) || (steps.tg_app_debug.outcome == 'success' && steps.tg_app_debug.outputs.last_album_message_id) || (steps.tg_app_apk.outcome == 'success' && steps.tg_app_apk.outputs.last_album_message_id) || '' }}
+        run: echo "id=$REPLY_ID" >> "$GITHUB_OUTPUT"
+      - name: Send checksums and AppImage zsync files to Telegram
+        id: tg_app_aux
+        if: ${{ steps.plan.outputs.TG_APP_AUX_PRESENT == 'true' }}
+        continue-on-error: true
+        uses: xz-dev/TelegramFileUploader@c8f0515718d99bff5b1c3674e148bad7a778f57b
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        with:
+          to-who: ${{ secrets.TELEGRAM_TO }}
+          message: ${{ steps.plan.outputs.TG_APP_AUX_CAPTION }}
+          files: ${{ steps.plan.outputs.TG_APP_AUX_FILES }}
+          reply-to: "${{ steps.reply_app_aux.outputs.id }}"
+      - name: Send Web UI packages (part 1) to Telegram
+        id: tg_webui_1
+        if: ${{ steps.plan.outputs.TG_WEBUI_1_PRESENT == 'true' }}
+        continue-on-error: true
+        uses: xz-dev/TelegramFileUploader@c8f0515718d99bff5b1c3674e148bad7a778f57b
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        with:
+          to-who: ${{ secrets.TELEGRAM_TO }}
+          message: ${{ steps.plan.outputs.TG_WEBUI_1_CAPTION }}
+          files: ${{ steps.plan.outputs.TG_WEBUI_1_FILES }}
+          reply-to: ""
+      - name: Choose reply target for webui_2
+        id: reply_webui_2
+        if: ${{ steps.plan.outputs.TG_WEBUI_2_PRESENT == 'true' }}
+        shell: bash
+        env:
+          REPLY_ID: ${{ (steps.tg_webui_1.outcome == 'success' && steps.tg_webui_1.outputs.last_album_message_id) || '' }}
+        run: echo "id=$REPLY_ID" >> "$GITHUB_OUTPUT"
+      - name: Send Web UI packages (part 2) to Telegram
+        id: tg_webui_2
+        if: ${{ steps.plan.outputs.TG_WEBUI_2_PRESENT == 'true' }}
+        continue-on-error: true
+        uses: xz-dev/TelegramFileUploader@c8f0515718d99bff5b1c3674e148bad7a778f57b
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        with:
+          to-who: ${{ secrets.TELEGRAM_TO }}
+          message: ${{ steps.plan.outputs.TG_WEBUI_2_CAPTION }}
+          files: ${{ steps.plan.outputs.TG_WEBUI_2_FILES }}
+          reply-to: "${{ steps.reply_webui_2.outputs.id }}"
+      - name: Choose reply target for webui_sums
+        id: reply_webui_sums
+        if: ${{ steps.plan.outputs.TG_WEBUI_SUMS_PRESENT == 'true' }}
+        shell: bash
+        env:
+          REPLY_ID: ${{ (steps.tg_webui_2.outcome == 'success' && steps.tg_webui_2.outputs.last_album_message_id) || (steps.tg_webui_1.outcome == 'success' && steps.tg_webui_1.outputs.last_album_message_id) || '' }}
+        run: echo "id=$REPLY_ID" >> "$GITHUB_OUTPUT"
+      - name: Send Web UI checksums to Telegram
+        id: tg_webui_sums
+        if: ${{ steps.plan.outputs.TG_WEBUI_SUMS_PRESENT == 'true' }}
+        continue-on-error: true
+        uses: xz-dev/TelegramFileUploader@c8f0515718d99bff5b1c3674e148bad7a778f57b
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        with:
+          to-who: ${{ secrets.TELEGRAM_TO }}
+          message: ${{ steps.plan.outputs.TG_WEBUI_SUMS_CAPTION }}
+          files: ${{ steps.plan.outputs.TG_WEBUI_SUMS_FILES }}
+          reply-to: "${{ steps.reply_webui_sums.outputs.id }}"
+      - name: Report Telegram distribution result
+        if: ${{ always() }}
+        shell: bash
+        env:
+          PLAN_KEYS: ${{ steps.plan.outputs.TG_PLAN_KEYS }}
+          MISSING_APP: ${{ steps.plan.outputs.TG_MISSING_APP }}
+          MISSING_WEBUI: ${{ steps.plan.outputs.TG_MISSING_WEBUI }}
+          OUTCOME_APP_APK: ${{ steps.tg_app_apk.outcome }}
+          URLS_APP_APK: ${{ steps.tg_app_apk.outputs.message_urls }}
+          OUTCOME_APP_DEBUG: ${{ steps.tg_app_debug.outcome }}
+          URLS_APP_DEBUG: ${{ steps.tg_app_debug.outputs.message_urls }}
+          OUTCOME_APP_MAIN: ${{ steps.tg_app_main.outcome }}
+          URLS_APP_MAIN: ${{ steps.tg_app_main.outputs.message_urls }}
+          OUTCOME_APP_DESKTOP: ${{ steps.tg_app_desktop.outcome }}
+          URLS_APP_DESKTOP: ${{ steps.tg_app_desktop.outputs.message_urls }}
+          OUTCOME_APP_AUX: ${{ steps.tg_app_aux.outcome }}
+          URLS_APP_AUX: ${{ steps.tg_app_aux.outputs.message_urls }}
+          OUTCOME_WEBUI_1: ${{ steps.tg_webui_1.outcome }}
+          URLS_WEBUI_1: ${{ steps.tg_webui_1.outputs.message_urls }}
+          OUTCOME_WEBUI_2: ${{ steps.tg_webui_2.outcome }}
+          URLS_WEBUI_2: ${{ steps.tg_webui_2.outputs.message_urls }}
+          OUTCOME_WEBUI_SUMS: ${{ steps.tg_webui_sums.outcome }}
+          URLS_WEBUI_SUMS: ${{ steps.tg_webui_sums.outputs.message_urls }}
         run: |
           set -euo pipefail
-          if [[ "$OUTCOME" != success || -z "$MESSAGE_URLS" || "$DESKTOP_OUTCOME" != success || -z "$DESKTOP_MESSAGE_URLS" || "$WEBUI_OUTCOME" != success || -z "$WEBUI_MESSAGE_URLS" ]]; then
+          failed=0
+          {
+            echo '### Telegram release'
+            IFS=',' read -ra keys <<< "${PLAN_KEYS:-}"
+            for key in "${keys[@]}"; do
+              [[ -z "$key" ]] && continue
+              upper=${key^^}
+              outcome_var="OUTCOME_$upper"
+              urls_var="URLS_$upper"
+              outcome=${!outcome_var:-}
+              urls=${!urls_var:-}
+              if [[ "$outcome" != success || -z "$urls" ]]; then
+                echo "- $key: FAILED (${outcome:-not run})"
+                echo "::error::Telegram message $key was not sent"
+                failed=1
+              else
+                IFS=',' read -ra parts <<< "$urls"
+                echo "- $key: ${parts[0]}"
+              fi
+            done
+            if [[ -z "${PLAN_KEYS:-}" ]]; then
+              echo '- nothing was planned'
+              failed=1
+            fi
+            [[ -n "$MISSING_APP" ]] && echo "- Missing app files: $MISSING_APP"
+            [[ -n "$MISSING_WEBUI" ]] && echo "- Missing Web UI files: $MISSING_WEBUI"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ -n "$MISSING_APP" || -n "$MISSING_WEBUI" ]]; then
+            echo "::warning::Some release files were missing: $MISSING_APP $MISSING_WEBUI"
+          fi
+          if [[ "$failed" != 0 ]]; then
             echo '::error::Telegram distribution did not complete successfully'
             exit 1
           fi
-          {
-            echo '### Telegram release'
-            IFS=',' read -ra urls <<< "$MESSAGE_URLS"
-            for url in "${urls[@]}"; do echo "- $url"; done
-            IFS=',' read -ra durls <<< "$DESKTOP_MESSAGE_URLS"
-            for url in "${durls[@]}"; do echo "- $url"; done
-            IFS=',' read -ra wurls <<< "$WEBUI_MESSAGE_URLS"
-            for url in "${wurls[@]}"; do echo "- $url"; done
-          } >> "$GITHUB_STEP_SUMMARY"
