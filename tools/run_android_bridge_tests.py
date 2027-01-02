@@ -61,6 +61,13 @@ def main() -> int:
         )
 
     adb("get-state")
+    # Record how the emulator resolves api.github.com. On runners whose DNS goes
+    # through GitHub's egress proxy it can resolve to 127.0.0.2, which inside the
+    # guest is the guest itself and makes the HTTPS check fail with
+    # "Connection refused". The workflow points the emulator at Azure DNS in
+    # that case; this line shows whether that worked.
+    resolved = adb("shell", "ping", "-c", "1", "-W", "3", "api.github.com", check=False)
+    print("Emulator DNS check: " + resolved.stdout.strip().splitlines()[0] if resolved.stdout.strip() else "Emulator DNS check: no output", flush=True)
     for apk in (app, tests):
         print(adb("install", "-r", "-t", str(apk)).stdout.strip(), flush=True)
 
