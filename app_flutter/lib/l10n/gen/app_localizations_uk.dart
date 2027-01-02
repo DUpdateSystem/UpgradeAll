@@ -5202,4 +5202,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String perforceSavedMessage(String packageId) {
     return 'Saved Perforce package $packageId';
   }
+
+  @override
+  String get releaseFilesTitle => 'Release files';
+
+  @override
+  String get releaseFileManualOnly => 'Manual selection only';
+
+  @override
+  String get releaseFileSelected => 'Selected';
 }

@@ -2842,5 +2842,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "releaseFilesTitle": "Release files",
+  "releaseFileManualOnly": "Manual selection only",
+  "releaseFileSelected": "Selected"
 }

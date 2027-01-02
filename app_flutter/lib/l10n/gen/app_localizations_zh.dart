@@ -4670,6 +4670,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String perforceSavedMessage(String packageId) {
     return '已保存 Perforce 软件包 $packageId';
   }
+
+  @override
+  String get releaseFilesTitle => '版本文件';
+
+  @override
+  String get releaseFileManualOnly => '仅供手动选择';
+
+  @override
+  String get releaseFileSelected => '已选择';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -9519,4 +9528,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String perforceSavedMessage(String packageId) {
     return '已儲存 Perforce 軟體套件 $packageId';
   }
+
+  @override
+  String get releaseFilesTitle => '版本檔案';
+
+  @override
+  String get releaseFileManualOnly => '僅供手動選擇';
+
+  @override
+  String get releaseFileSelected => '已選擇';
 }

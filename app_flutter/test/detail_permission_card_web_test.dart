@@ -56,6 +56,8 @@ class _WebLikeV2rayGetter extends FakeGetterAdapter implements GetterRpcClient {
     String? repositoryId,
     String? installedVersion,
     String? pinVersion,
+    String? version,
+    String? artifactName,
   }) async {
     checks++;
     final missing = _missing();

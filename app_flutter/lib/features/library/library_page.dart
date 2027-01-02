@@ -1222,6 +1222,8 @@ class _LibraryPageState extends State<LibraryPage> {
                   code: firstDiag.code,
                   message: firstDiag.message,
                 )
+              : app.updateStatus == 'no_candidates'
+              ? l10n.updateCheckNoCandidates
               : userFacingDetail(l10n, app.updateStatus));
 
     return ListTile(
@@ -1340,13 +1342,21 @@ class _LibraryPageState extends State<LibraryPage> {
     final fraction = task == null
         ? null
         : normalizeTaskProgress(task.progress)?.fraction;
+    // `hasFreeNetworkWarning` only says the app's source declares
+    // allow_free_network. Mention the network permission on the row only
+    // while that permission is still missing.
+    final needsNetworkPermission =
+        app.hasFreeNetworkWarning &&
+        !AppServices.of(
+          context,
+        ).grants.isPermissionGranted(SourcePermissionIds.network);
     final subtitleParts = <String>[
       if (app.updateStatus == 'unknown')
         l10n.updateStatusUnknown
       else if (app.installedVersion != null)
         app.installedVersion!,
       if (app.pinVersion != null) l10n.filterPinned,
-      if (app.hasFreeNetworkWarning) l10n.filterNetwork,
+      if (needsNetworkPermission) l10n.networkAccessRequired,
       if (installedModule != null) ...<String>[
         l10n.magiskInstalledOnDevice,
         if (installedModule.versionName != null) installedModule.versionName!,
@@ -1382,11 +1392,15 @@ class _LibraryPageState extends State<LibraryPage> {
             ),
       trailing: app.pinVersion != null
           ? Icon(Icons.push_pin_outlined, size: 18, color: scheme.primary)
-          : (app.hasFreeNetworkWarning
-                ? Icon(
-                    Icons.warning_amber_rounded,
-                    size: 18,
-                    color: scheme.error,
+          : (needsNetworkPermission
+                ? Tooltip(
+                    message: l10n.networkAccessRequired,
+                    child: Icon(
+                      Icons.warning_amber_rounded,
+                      size: 18,
+                      color: scheme.error,
+                      semanticLabel: l10n.networkAccessRequired,
+                    ),
                   )
                 : null),
       onTap: () => _openApp(context, app, split: split),

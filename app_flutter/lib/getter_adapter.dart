@@ -93,6 +93,8 @@ abstract interface class GetterAdapter {
     String? repositoryId,
     String? installedVersion,
     String? pinVersion,
+    String? version,
+    String? artifactName,
   });
 
   Future<RuntimeTaskSnapshot> submitRuntimeAction(String actionId);
@@ -468,6 +470,8 @@ class FakeGetterAdapter implements GetterAdapter {
     String? repositoryId,
     String? installedVersion,
     String? pinVersion,
+    String? version,
+    String? artifactName,
   }) async {
     return RuntimeUpdateCheckResult.fromJson(<String, Object?>{
       'package': <String, Object?>{
@@ -1079,6 +1083,7 @@ class RuntimePackageSummary {
     required this.id,
     required this.name,
     required this.repositoryId,
+    this.updates = const <RuntimeReleaseCandidate>[],
   });
 
   factory RuntimePackageSummary.fromJson(Map<String, Object?> json) {
@@ -1089,12 +1094,22 @@ class RuntimePackageSummary {
         json['repository'],
         'runtime.package.repository',
       ),
+      updates: <RuntimeReleaseCandidate>[
+        for (final item in (json['updates'] is List
+            ? json['updates']! as List<Object?>
+            : const <Object?>[]))
+          if (item is Map<String, Object?>) RuntimeReleaseCandidate.fromJson(item),
+      ],
     );
   }
 
   final String id;
   final String name;
   final String repositoryId;
+
+  /// Release candidates reported by the package's Lua rules, with every
+  /// artifact getter/luaclass listed (including `manual_only` ones).
+  final List<RuntimeReleaseCandidate> updates;
 }
 
 class RuntimeUpdateSummary {
@@ -1105,6 +1120,7 @@ class RuntimeUpdateSummary {
     required this.effectiveLocalVersion,
     required this.selectedVersion,
     required this.actions,
+    this.selectedArtifactName,
   });
 
   factory RuntimeUpdateSummary.fromJson(Map<String, Object?> json) {
@@ -1135,6 +1151,9 @@ class RuntimeUpdateSummary {
       actions: _jsonList(json['actions'], 'runtime.update.actions')
           .map((action) => _jsonMap(action, 'runtime.update.action'))
           .toList(growable: false),
+      selectedArtifactName: selected == null || selected['artifact'] is! Map
+          ? null
+          : (selected['artifact']! as Map)['name'] as String?,
     );
   }
 
@@ -1144,6 +1163,9 @@ class RuntimeUpdateSummary {
   final String? effectiveLocalVersion;
   final String? selectedVersion;
   final List<Map<String, Object?>> actions;
+
+  /// Name of the artifact getter selected (automatically or manually).
+  final String? selectedArtifactName;
 }
 
 class RuntimeIssuedAction {
@@ -2134,4 +2156,55 @@ bool _jsonBool(Object? value, String name) {
 bool? _jsonOptionalBool(Object? value, String name) {
   if (value == null || value is bool) return value as bool?;
   throw FormatException('$name should be a boolean or null');
+}
+
+/// One release candidate of a package, as reported by getter.
+class RuntimeReleaseCandidate {
+  const RuntimeReleaseCandidate({
+    required this.version,
+    required this.artifacts,
+  });
+
+  factory RuntimeReleaseCandidate.fromJson(Map<String, Object?> json) {
+    return RuntimeReleaseCandidate(
+      version: json['version'] is String ? json['version']! as String : '',
+      artifacts: <RuntimeReleaseArtifact>[
+        for (final item in (json['artifacts'] is List
+            ? json['artifacts']! as List<Object?>
+            : const <Object?>[]))
+          if (item is Map<String, Object?>) RuntimeReleaseArtifact.fromJson(item),
+      ],
+    );
+  }
+
+  final String version;
+  final List<RuntimeReleaseArtifact> artifacts;
+}
+
+/// One downloadable artifact of a release candidate.
+class RuntimeReleaseArtifact {
+  const RuntimeReleaseArtifact({
+    required this.name,
+    required this.fileName,
+    required this.manualOnly,
+    this.size,
+  });
+
+  factory RuntimeReleaseArtifact.fromJson(Map<String, Object?> json) {
+    final name = json['name'] is String ? json['name']! as String : '';
+    return RuntimeReleaseArtifact(
+      name: name,
+      fileName: json['file_name'] is String ? json['file_name']! as String : name,
+      manualOnly: json['manual_only'] == true,
+      size: json['size'] is int ? json['size']! as int : null,
+    );
+  }
+
+  final String name;
+  final String fileName;
+
+  /// getter/luaclass marked this artifact as available for manual selection
+  /// only; automatic selection never picks it.
+  final bool manualOnly;
+  final int? size;
 }

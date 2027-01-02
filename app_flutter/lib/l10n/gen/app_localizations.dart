@@ -8521,6 +8521,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved Perforce package {packageId}'**
   String perforceSavedMessage(String packageId);
+
+  /// No description provided for @releaseFilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Release files'**
+  String get releaseFilesTitle;
+
+  /// No description provided for @releaseFileManualOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual selection only'**
+  String get releaseFileManualOnly;
+
+  /// No description provided for @releaseFileSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get releaseFileSelected;
 }
 
 class _AppLocalizationsDelegate

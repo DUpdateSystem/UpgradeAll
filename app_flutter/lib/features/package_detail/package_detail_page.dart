@@ -112,6 +112,8 @@ class _PackageDetailViewState extends State<PackageDetailView> {
   AppSummary? _refreshedApp;
   RuntimeUpdateSummary? _checkedUpdate;
   RuntimeIssuedAction? _pendingAction;
+  List<RuntimeReleaseCandidate> _checkedReleases =
+      const <RuntimeReleaseCandidate>[];
 
   bool _authorizing = false;
 
@@ -174,6 +176,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       _refreshedApp = null;
       _checkedUpdate = null;
       _pendingAction = null;
+      _checkedReleases = const <RuntimeReleaseCandidate>[];
       _missingFromCheckError = const <String>[];
       _insight = _insightSource?.loadPackageInsight(widget.app.id);
       _permissionsRefreshedFor = widget.app.id;
@@ -299,6 +302,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       final alreadyInstalled = _isSelectedVersionInstalled(result);
       setState(() {
         _checkedUpdate = result.update;
+        _checkedReleases = result.package.updates;
         _pendingAction = alreadyInstalled ? null : result.action;
         _status = alreadyInstalled
             ? l10n.updateCheckUpToDate
@@ -699,6 +703,8 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                 ],
               ),
             ),
+            if (_checkedReleases.any((r) => r.artifacts.isNotEmpty))
+              _buildReleaseFiles(context),
             if (_status != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -802,6 +808,98 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       },
     );
   }
+  /// Lists every artifact getter reported for the checked releases. Artifacts
+  /// getter/luaclass flagged `manual_only` are shown as manual-only; tapping
+  /// any artifact asks getter to use exactly that artifact.
+  Widget _buildReleaseFiles(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final selectedVersion = _checkedUpdate?.selectedVersion;
+    final selectedArtifact = _checkedUpdate?.selectedArtifactName;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: ExpansionTile(
+        key: const ValueKey<String>('release-files'),
+        tilePadding: EdgeInsets.zero,
+        title: Text(l10n.releaseFilesTitle),
+        children: <Widget>[
+          for (final release in _checkedReleases)
+            if (release.artifacts.isNotEmpty) ...<Widget>[
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Text(
+                    release.version,
+                    style: theme.textTheme.labelLarge,
+                  ),
+                ),
+              ),
+              for (final artifact in release.artifacts)
+                ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    release.version == selectedVersion &&
+                            artifact.name == selectedArtifact
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                  ),
+                  title: Text(artifact.fileName),
+                  subtitle: artifact.manualOnly
+                      ? Text(l10n.releaseFileManualOnly)
+                      : null,
+                  trailing:
+                      release.version == selectedVersion &&
+                          artifact.name == selectedArtifact
+                      ? Text(l10n.releaseFileSelected)
+                      : null,
+                  enabled: !_checkingUpdate && !_submittingDownload,
+                  onTap: () => _selectReleaseArtifact(release, artifact),
+                ),
+            ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _selectReleaseArtifact(
+    RuntimeReleaseCandidate release,
+    RuntimeReleaseArtifact artifact,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final getter = AppServices.of(context).getter;
+    final current = _currentApp;
+    setState(() {
+      _checkingUpdate = true;
+      _error = null;
+    });
+    try {
+      final result = await getter.checkPackageForUpdate(
+        current.id,
+        repositoryId: widget.selectedRepository,
+        installedVersion: current.installedVersion,
+        pinVersion: _pin,
+        version: release.version,
+        artifactName: artifact.name,
+      );
+      if (!mounted) return;
+      setState(() {
+        _checkedUpdate = result.update;
+        _checkedReleases = result.package.updates;
+        _pendingAction = result.action;
+        _status = _checkResultStatus(l10n, result);
+        _error = null;
+        _rawError = null;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _setCheckError(l10n, error));
+    } finally {
+      if (mounted) setState(() => _checkingUpdate = false);
+    }
+  }
+
 }
 
 class _ActiveTaskCard extends StatelessWidget {

@@ -226,6 +226,8 @@ class CliGetterAdapter implements GetterAdapter, GetterRpcClient {
     String? repositoryId,
     String? installedVersion,
     String? pinVersion,
+    String? version,
+    String? artifactName,
   }) async {
     throw const GetterBridgeException(
       GetterError(

@@ -38,6 +38,8 @@ class _CheckAdapter extends DemoGetterAdapter {
     String? repositoryId,
     String? installedVersion,
     String? pinVersion,
+    String? version,
+    String? artifactName,
   }) async => throw StateError(checkError!);
 }
 
