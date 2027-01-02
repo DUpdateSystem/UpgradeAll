@@ -287,6 +287,8 @@ class _CheckFlowGetterAdapter extends FakeGetterAdapter {
     String? repositoryId,
     String? installedVersion,
     String? pinVersion,
+    String? version,
+    String? artifactName,
   }) async {
     checkCalls++;
     _checked = true;
@@ -394,6 +396,8 @@ class _InstalledCheckGetterAdapter extends FakeGetterAdapter {
     String? repositoryId,
     String? installedVersion,
     String? pinVersion,
+    String? version,
+    String? artifactName,
   }) async {
     checkCalls++;
     checkedInstalledVersions.add(installedVersion);

@@ -233,12 +233,16 @@ class WebGetterAdapter
     String? repositoryId,
     String? installedVersion,
     String? pinVersion,
+    String? version,
+    String? artifactName,
   }) async {
     final params = <String, Object?>{
       'package_id': packageId,
       'repository_id': ?repositoryId,
       'installed_version': ?installedVersion,
       'pin_version': ?pinVersion,
+      'version': ?version,
+      'artifact_name': ?artifactName,
     };
     final result = await _rpcMap('package.check_update', params);
     final parsed = RuntimeUpdateCheckResult.fromJson(result);

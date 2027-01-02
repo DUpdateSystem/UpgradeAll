@@ -510,6 +510,8 @@ class _V2rayPermissionGetterAdapter extends FakeGetterAdapter
     String? repositoryId,
     String? installedVersion,
     String? pinVersion,
+    String? version,
+    String? artifactName,
   }) async {
     final missing = <String>[
       if (!granted.contains('source:github')) 'source:github',

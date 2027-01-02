@@ -228,6 +228,8 @@ class DemoGetterAdapter extends FakeGetterAdapter
     String? repositoryId,
     String? installedVersion,
     String? pinVersion,
+    String? version,
+    String? artifactName,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 600));
     return RuntimeUpdateCheckResult.fromJson(<String, Object?>{

@@ -979,6 +979,8 @@ class _UpdateCheckRecordingGetterAdapter extends FakeGetterAdapter {
     String? repositoryId,
     String? installedVersion,
     String? pinVersion,
+    String? version,
+    String? artifactName,
   }) async {
     checkedPackageId = packageId;
     checkedInstalledVersion = installedVersion;
@@ -1048,6 +1050,8 @@ class _NoUpdateActionGetterAdapter extends FakeGetterAdapter {
     String? repositoryId,
     String? installedVersion,
     String? pinVersion,
+    String? version,
+    String? artifactName,
   }) async {
     return RuntimeUpdateCheckResult.fromJson(<String, Object?>{
       'package': <String, Object?>{

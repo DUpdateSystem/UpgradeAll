@@ -58,6 +58,8 @@ class _CloverAdapter extends DemoGetterAdapter {
     String? repositoryId,
     String? installedVersion,
     String? pinVersion,
+    String? version,
+    String? artifactName,
   }) async {
     final err = nextCheckError;
     if (err != null) {

@@ -372,12 +372,16 @@ abstract class NativeGetterAdapter
     String? repositoryId,
     String? installedVersion,
     String? pinVersion,
+    String? version,
+    String? artifactName,
   }) async {
     final payload = <String, Object?>{
       'package_id': packageId,
       'repository_id': ?repositoryId,
       'installed_version': ?installedVersion,
       'pin_version': ?pinVersion,
+      'version': ?version,
+      'artifact_name': ?artifactName,
     };
     final data = await invokeRuntimeOperation(
       'update_check_package_issue_action',
