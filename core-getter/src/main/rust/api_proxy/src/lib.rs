@@ -650,9 +650,10 @@ fn preview_fresh_install_setup(
     let main_db = open_main_db(&request.data_dir)?;
     let cache_db = open_cache_db(&request.data_dir)?;
     let scan = scan_installed_inventory(request.scan_options)?;
-    let inventory = serde_json::to_value(&scan.inventory)
-        .and_then(serde_json::from_value)
-        .map_err(|source| BridgeOperationError::PlatformMalformed(source.to_string()))?;
+    let inventory: getter::core::autogen::InstalledInventory =
+        serde_json::to_value(&scan.inventory)
+            .and_then(serde_json::from_value)
+            .map_err(|source| BridgeOperationError::PlatformMalformed(source.to_string()))?;
     let mut value = serde_json::to_value(onboarding::preview_setup(
         &request.data_dir,
         &main_db,
@@ -1029,22 +1030,21 @@ where
         .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
     ensure_host_secret_store_registered(&request.data_dir);
     let scan = scanner(request.scan_options)?;
-    let inventory = serde_json::to_value(&scan.inventory)
-        .and_then(serde_json::from_value)
-        .map_err(|source| BridgeOperationError::PlatformMalformed(source.to_string()))?;
-    // Persist every real platform scan (including a genuine 0-app scan) so a LocalHost
-    // started later publishes it automatically without fabricating empty snapshots on
-    // unscanned/headless profiles.
-    let _ = getter::operations::device_inventory::save_installed_inventory(
-        &request.data_dir,
-        &inventory,
-    );
+    let inventory: getter::core::autogen::InstalledInventory =
+        serde_json::to_value(&scan.inventory)
+            .and_then(serde_json::from_value)
+            .map_err(|source| BridgeOperationError::PlatformMalformed(source.to_string()))?;
+    let has_items = !inventory.items.is_empty();
     let mut snapshot = startup_operations::startup(&request.data_dir, inventory)?;
-    // Best-effort non-blocking publication into a running LocalHost for this profile.
-    if let Ok(guard) = PEER_HOST.lock() {
-        if let PeerHost::Running(host) = &*guard {
-            if host.data_dir() == request.data_dir {
-                host.publish_startup_snapshot(snapshot.clone());
+    // Record in peer-only in-memory state (never writing installed-inventory.json) only for
+    // completed non-degraded scans (either non-empty or empty with zero scan diagnostics).
+    if has_items || scan.diagnostics.is_empty() {
+        getter::rpc::pairing::record_local_startup_snapshot(snapshot.clone());
+        if let Ok(guard) = PEER_HOST.lock() {
+            if let PeerHost::Running(host) = &*guard {
+                if host.data_dir() == request.data_dir {
+                    host.publish_startup_snapshot(snapshot.clone());
+                }
             }
         }
     }
@@ -3929,5 +3929,161 @@ return package_version {
             let parsed = parse_google_play_bridge_response(raw).expect("parse status");
             assert_eq!(parsed.status, expected);
         }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn startup_peer_publication_preserves_shared_inventory_and_handles_degraded_and_healthy_scans()
+    {
+        use getter::operations::device_inventory;
+
+        let empty_stats = || upgradeall_platform_adapter::InstalledInventoryScanStats {
+            total_seen: 0,
+            returned: 0,
+            filtered_system: 0,
+            filtered_self: 0,
+        };
+
+        // A. Degraded empty scan (empty items + diagnostic) must NOT create or clobber
+        // installed-inventory.json and must NOT record a known-empty peer snapshot.
+        let temp_deg = tempfile::tempdir().unwrap();
+        let dir_deg = temp_deg.path().join("degraded");
+        startup_operations::bootstrap_data_dir(&dir_deg).unwrap();
+
+        let deg_out =
+            startup_operation_with_scanner(&json!({ "data_dir": dir_deg }).to_string(), |_opts| {
+                Ok(upgradeall_platform_adapter::InstalledInventoryScanResult {
+                    inventory: upgradeall_platform_adapter::InstalledInventory::new(vec![]),
+                    stats: empty_stats(),
+                    diagnostics: vec![upgradeall_platform_adapter::PlatformDiagnostic {
+                        code: "permission_denied".to_owned(),
+                        message: "simulated permission error".to_owned(),
+                        detail: None,
+                    }],
+                })
+            })
+            .unwrap();
+        assert_eq!(deg_out["diagnostics"].as_array().unwrap().len(), 1);
+        assert!(
+            device_inventory::load_installed_inventory(&dir_deg).is_none(),
+            "degraded empty scan must not create installed-inventory.json"
+        );
+
+        // Save a valid inventory, then run degraded scan again: must NOT overwrite valid inventory.
+        device_inventory::save_installed_inventory(
+            &dir_deg,
+            &getter::core::autogen::InstalledInventory::new(vec![
+                getter::core::autogen::InstalledInventoryItem::AndroidPackage {
+                    package_name: "org.example.valid".to_owned(),
+                    label: Some("Valid".to_owned()),
+                    version_name: Some("1.0".to_owned()),
+                    version_code: Some(1),
+                },
+            ]),
+        )
+        .unwrap();
+        let _ =
+            startup_operation_with_scanner(&json!({ "data_dir": dir_deg }).to_string(), |_opts| {
+                Ok(upgradeall_platform_adapter::InstalledInventoryScanResult {
+                    inventory: upgradeall_platform_adapter::InstalledInventory::new(vec![]),
+                    stats: empty_stats(),
+                    diagnostics: vec![upgradeall_platform_adapter::PlatformDiagnostic {
+                        code: "permission_denied".to_owned(),
+                        message: "simulated permission error".to_owned(),
+                        detail: None,
+                    }],
+                })
+            })
+            .unwrap();
+        let preserved = device_inventory::load_installed_inventory(&dir_deg).unwrap();
+        assert_eq!(
+            preserved.inventory.items.len(),
+            1,
+            "degraded empty scan must not clobber existing installed-inventory.json"
+        );
+
+        // B. Healthy empty scan (empty items, NO diagnostics) does NOT touch installed-inventory.json,
+        // but DOES record the in-memory peer snapshot so starting PEER_HOST publishes known-empty [].
+        let temp_ok = tempfile::tempdir().unwrap();
+        let dir_ok = temp_ok.path().join("healthy");
+        startup_operations::bootstrap_data_dir(&dir_ok).unwrap();
+        {
+            let peer_dir = tempfile::tempdir().unwrap();
+            let id_self = getter::operations::local_settings::local_node_id(&dir_ok)
+                .unwrap()
+                .to_string();
+            let id_peer = getter::operations::local_settings::local_node_id(peer_dir.path())
+                .unwrap()
+                .to_string();
+            let sess = getter::operations::local_settings::grants::PeerSession::from_transport(
+                &dir_ok, &id_self, [11u8; 32], &id_peer, [22u8; 32],
+            )
+            .unwrap();
+            sess.commit_confirmed(vec!["inventory".into(), "cache".into()])
+                .unwrap();
+        }
+
+        let _ =
+            startup_operation_with_scanner(&json!({ "data_dir": dir_ok }).to_string(), |_opts| {
+                Ok(upgradeall_platform_adapter::InstalledInventoryScanResult {
+                    inventory: upgradeall_platform_adapter::InstalledInventory::new(vec![]),
+                    stats: empty_stats(),
+                    diagnostics: vec![],
+                })
+            })
+            .unwrap();
+        assert!(
+            device_inventory::load_installed_inventory(&dir_ok).is_none(),
+            "healthy empty scan must not write shared installed-inventory.json"
+        );
+
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        let host = getter::rpc::pairing::LocalHost::new(
+            &dir_ok,
+            rt,
+            std::num::NonZeroUsize::new(2).unwrap(),
+            std::time::Duration::from_secs(2),
+            |_dir, _target| async move {
+                Err::<
+                    getter::rpc::pairing::Contact<
+                        (
+                            tokio::io::DuplexStream,
+                            std::sync::Arc<getter::operations::local_settings::grants::PeerSession>,
+                        ),
+                        std::future::Ready<
+                            Result<
+                                (
+                                    tokio::io::DuplexStream,
+                                    std::sync::Arc<
+                                        getter::operations::local_settings::grants::PeerSession,
+                                    >,
+                                ),
+                                getter::operations::local_settings::Error,
+                            >,
+                        >,
+                    >,
+                    _,
+                >(getter::operations::local_settings::Error::from(
+                    getter::operations::local_settings::pairing::Failure::Unreachable,
+                ))
+            },
+            |_stream, _peer| async {},
+        );
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while host.inventory_runtime().latest().is_none() && std::time::Instant::now() < deadline {
+            std::thread::sleep(std::time::Duration::from_millis(15));
+        }
+        let published = host.inventory_runtime().latest().expect(
+            "healthy empty scan before LocalHost start should publish via in-memory peer cache",
+        );
+        assert!(published.apps().is_empty());
+        assert!(
+            device_inventory::load_installed_inventory(&dir_ok).is_none(),
+            "peer host startup must not create shared installed-inventory.json"
+        );
+        host.stop();
     }
 }
