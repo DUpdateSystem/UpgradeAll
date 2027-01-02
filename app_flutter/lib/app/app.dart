@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/data_host_client.dart';
+import '../data/desktop_data_host_client.dart';
 import '../data/host_bridge_client.dart';
 import '../data/source_permission_grants.dart';
 import '../features/onboarding/migration_page.dart';
@@ -12,6 +12,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../legacy_migration_platform.dart';
 import '../shared/device_segments.dart';
 import '../shared/horizontal_chip_bar.dart';
+import '../shared/incoming_pairing_host.dart';
 import '../shared/launch_logo.dart';
 import '../shared/window_chrome.dart';
 import '../shared/window_size.dart';
@@ -94,27 +95,15 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _restoreRemoteDevices();
+    if (!kIsWeb && widget.devices == null) {
+      _shell.devices.loadPersisted(createPlatformDataHostClient());
+    }
     _applyLaunchDestination();
   }
 
   Future<void> _finishStartup() async {
     await _settings.restore();
     if (mounted) setState(() => _starting = false);
-  }
-
-  /// Restores persisted remote getter endpoints (Android host preferences).
-  Future<void> _restoreRemoteDevices() async {
-    if (kIsWeb || widget.devices != null || widget.hostBridge == null) return;
-    final registry = _shell.devices;
-    registry.persistence ??= HostDevicePersistence(
-      const MethodChannelDataHostClient(),
-    );
-    try {
-      await registry.loadPersisted();
-    } catch (_) {
-      // Persistence is optional; keep the in-memory list.
-    }
   }
 
   @override
@@ -234,7 +223,11 @@ class _UpgradeAllAppState extends State<UpgradeAllApp>
                                 widget.legacyMigrationPlatform,
                             onStartupComplete: _finishStartup,
                           )
-                        : AppShell(onSignOut: widget.onSignOut),
+                        : IncomingPairingHost(
+                            registry: _shell.devices,
+                            getter: widget.getter,
+                            child: AppShell(onSignOut: widget.onSignOut),
+                          ),
                   );
                 },
               );
@@ -258,21 +251,6 @@ Brightness _effectiveBrightness(BuildContext context) {
     ThemeMode.light => Brightness.light,
     ThemeMode.system => MediaQuery.platformBrightnessOf(context),
   };
-}
-
-/// Stores remote device records (never tokens) in Android host preferences.
-class HostDevicePersistence implements DevicePersistence {
-  const HostDevicePersistence(this.host);
-
-  final DataHostClient host;
-
-  @override
-  Future<List<RemoteDeviceRecord>?> load() => host.remoteDevices();
-
-  @override
-  Future<void> save(List<RemoteDeviceRecord> devices) async {
-    await host.saveRemoteDevices(devices);
-  }
 }
 
 /// Keeps messages at a readable width instead of spanning a wide window.

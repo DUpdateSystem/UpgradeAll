@@ -324,7 +324,7 @@ void main() {
     expect(find.byKey(AppKeys.appRow('cli/nvchecker/neovim')), findsOneWidget);
   });
 
-  testWidgets('add device (name + RPC URL) is mocked in Sources', (
+  testWidgets('Sources cannot save a device without local settings', (
     tester,
   ) async {
     await phoneTall(tester);
@@ -334,17 +334,9 @@ void main() {
 
     await tester.tap(find.byKey(AppKeys.sourcesDevicesRow));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Add device'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).at(0), 'xz-desktop');
-    await tester.enterText(
-      find.byType(TextField).at(1),
-      'http://192.168.1.20:7420/rpc',
-    );
-    await tester.tap(find.widgetWithText(FilledButton, 'Add'));
-    await tester.pumpAndSettle();
-    expect(find.text('xz-desktop'), findsOneWidget);
-    expect(find.text('http://192.168.1.20:7420/rpc'), findsOneWidget);
+    expect(find.byKey(AppKeys.devicesRoute), findsOneWidget);
+    expect(find.byKey(AppKeys.addDevice), findsNothing);
+    expect(find.byKey(AppKeys.deviceDialogSave), findsNothing);
   });
 
   testWidgets('overview card lists every device when remotes exist', (

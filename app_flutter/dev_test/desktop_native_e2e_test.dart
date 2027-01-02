@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upgradeall/data/getter_config_rpc.dart';
+import 'package:upgradeall/data/getter_rpc.dart';
 import 'package:upgradeall/data/repository_catalog.dart';
 import 'package:upgradeall/linux/linux_getter_adapter.dart';
 
@@ -77,6 +78,29 @@ void main() {
       expect(initial.apps, isEmpty);
       expect(File('$root/main.db').existsSync(), isTrue);
       expect((await getter.jsonRpc('world.list') as Map)['entries'], isEmpty);
+      final identity = await getter.localSettings('node_id');
+      final backup = await getter.localSettings('backup');
+      expect(identity['node_id'], isA<String>());
+      expect(
+        (backup['node_id_file'] as Map)['content'],
+        '${identity['node_id']}\n',
+      );
+      final portable = await getter.jsonRpcMap('backup.export');
+      expect(portable['bundle'] as Map, isNot(contains('node_id_file')));
+      final cli = Platform.environment['GETTER_CORE_BIN'];
+      if (cli != null) {
+        final result = await Process.run(cli, [
+          '--data-dir',
+          root,
+          'config',
+          'node-id',
+        ]);
+        expect(result.exitCode, 0, reason: result.stderr.toString());
+        expect(
+          jsonDecode(result.stdout as String)['data']['node_id'],
+          identity['node_id'],
+        );
+      }
 
       const id = 'generic/example';
       const repo = 'integration';

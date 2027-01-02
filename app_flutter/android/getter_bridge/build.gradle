@@ -74,4 +74,5 @@ androidRust {
 
 dependencies {
     implementation "org.rustls:rustls-platform-verifier:latest.release"
+    testImplementation "junit:junit:4.13.2"
 }

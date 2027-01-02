@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -451,6 +452,66 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsData => 'Veriler & geçiş';
 
   @override
+  String get nodeIdTitle => 'Bu cihazın düğüm kimliği';
+
+  @override
+  String get nodeIdEdit => 'Bu cihazın UUID değerini görüntüle veya değiştir';
+
+  @override
+  String get nodeIdRandom => 'Rastgele kimlik oluştur';
+
+  @override
+  String get nodeIdConfirm => 'Onayla';
+
+  @override
+  String get nodeIdInvalid =>
+      'Geçerli bir UUIDv4 girin veya rastgele bir kimlik oluşturun.';
+
+  @override
+  String get nodeIdUnavailable =>
+      'Mevcut kimlik okunamadı. Değiştirmek için yeni bir kimliği onaylayın.';
+
+  @override
+  String get nodeIdError =>
+      'Düğüm kimliğiyle ilgili işlem başarısız oldu. Tekrar deneyin.';
+
+  @override
+  String get nodeIdSaved => 'Düğüm kimliği kaydedildi.';
+
+  @override
+  String get backupNodeIdNote =>
+      'Yedekler bu cihazın düğüm kimliğini içerir. Kimliği geri yüklemek isteğe bağlıdır.';
+
+  @override
+  String get restoreNodeId => 'Düğüm kimliği geri yüklensin mi?';
+
+  @override
+  String get restoreNodeIdHelp => 'Kimliği ne zaman geri yüklemeliyim?';
+
+  @override
+  String get restoreNodeIdUse =>
+      'Kimliği yalnızca eski cihazı yenisiyle değiştiriyorsanız veya eski cihazı yedekten geri yüklüyorsanız geri yükleyin.';
+
+  @override
+  String get nodeIdWarning =>
+      'Aynı kimliği iki cihazda kullanmayın. Bu, beklenmedik davranışlara yol açabilir.';
+
+  @override
+  String get restoreBackupTitle => 'Yedek geri yüklensin mi?';
+
+  @override
+  String get restoreBackupAction => 'Geri yükle';
+
+  @override
+  String get restoreBackupBody =>
+      'Eşleşen Getter yapılandırma dosyalarının üzerine yazılacak. Yedekte bulunmayan dosyalar korunacak.';
+
+  @override
+  String restoreBackupFiles(int count) {
+    return '$count dosya';
+  }
+
+  @override
   String get logs => 'Günlükler';
 
   @override
@@ -505,13 +566,223 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get devicesBody =>
-      'Her cihaz kendi UpgradeAll kopyasını çalıştırır: bu telefon veya ağ üzerinden bağlandığınız başka bir cihaz, örneğin bir bilgisayar veya yedek telefon.';
+      'Adresi kaydetmek cihaza bağlantı başlatmaz. Adresi kaldırmak eşlemeyi bozmaz.';
 
   @override
   String get addDevice => 'Cihaz ekle';
 
   @override
+  String get deviceInventory => 'Kayıtlı envanter';
+
+  @override
+  String get deviceInventoryUnknown =>
+      'Bu cihaz için henüz envanter kaydedilmedi.';
+
+  @override
+  String get deviceInventoryEmpty => 'Kayıtlı envanter boş.';
+
+  @override
+  String get deviceInventoryError => 'Kayıtlı envanter okunamadı.';
+
+  @override
+  String get deviceInventoryStale => 'Bu yerel kopya güncel olmayabilir.';
+
+  @override
+  String deviceInventoryCaptured(String time, int revision) {
+    return 'Alınma zamanı: $time · Revizyon $revision';
+  }
+
+  @override
+  String deviceInventoryVersions(String installed, String latest) {
+    return 'Yüklü: $installed · En son: $latest';
+  }
+
+  @override
+  String deviceInventoryEffective(String version) {
+    return 'Karşılaştırmada kullanılan yüklü sürüm: $version';
+  }
+
+  @override
+  String get deviceUnpair => 'Eşlemeyi kaldır';
+
+  @override
+  String get deviceUnpairWarning =>
+      'Bu cihaz diğer cihazın erişimini iptal edecek ve envanter aboneliğini sonlandıracak. Kayıtlı adresler varsayılan olarak silinir.';
+
+  @override
+  String get deviceUnpairKeepAddresses =>
+      'Adresleri eşleme bekleyen cihazlar olarak sakla';
+
+  @override
+  String get deviceSubscription => 'Envanter aboneliği';
+
+  @override
+  String get deviceSubscriptionHint =>
+      'Eşlenen cihazın envanterini istemek için bu cihazdan abone olun. Diğer cihazın ayrıca erişim izni vermesi gerekir. Aboneliği iptal etseniz de mevcut yerel kopya korunur.';
+
+  @override
+  String get deviceSubscribed => 'Abonelik var';
+
+  @override
+  String get deviceNotSubscribed => 'Abonelik yok';
+
+  @override
+  String get deviceSubscribe => 'Abone ol';
+
+  @override
+  String get deviceUnsubscribe => 'Aboneliği iptal et';
+
+  @override
+  String get deviceSubscriptionError =>
+      'Abonelik durumu doğrulanamadı. Kontrol etmek için envanter aboneliğini yeniden açın.';
+
+  @override
+  String get devicePermissions => 'Cihaz izinleri';
+
+  @override
+  String get devicePermissionsHint =>
+      'Eşlenen cihazın burada neler yapabileceğini seçin. Eşlemeyi koruyup erişimi engellemek için tüm izinlerin işaretini kaldırın.';
+
+  @override
+  String get devicePermissionsSaveError =>
+      'Değişiklik doğrulanamadı. Mevcut ayarları kontrol etmek için cihaz izinlerini yeniden açın.';
+
+  @override
+  String get peerReconcileTitle => 'Envanter kontrol aralığı';
+
+  @override
+  String get peerReconcileHint =>
+      'Bağlı cihazlarda abone olduğunuz envanterleri kontrol edin. Bu ayar bağlantı başlatmaz.';
+
+  @override
+  String get peerReconcileSeconds => 'Aralık (saniye)';
+
+  @override
+  String get peerReconcileOff =>
+      'Düzenli kontrolleri kapatmak için 0 girin. Bağlantı kurulduğunda veya değişiklik bildirimi alındığında envanterler yine kontrol edilir.';
+
+  @override
+  String get peerReconcileInvalid =>
+      '0 ile 4294967295 arasında bir tam sayı girin.';
+
+  @override
+  String get peerReconcileError =>
+      'Kontrol aralığı doğrulanamadı. Kayıtlı değeri kontrol etmek için bu ayarı yeniden açın.';
+
+  @override
+  String get pairingDefaults => 'Varsayılan eşleme izinleri';
+
+  @override
+  String get pairingSelection => 'Cihazı ve izinleri kontrol et';
+
+  @override
+  String get pairingDefaultsHint =>
+      'Yeni cihazlar için varsayılan olarak işaretlenecek izinleri seçin. Mevcut izinler değişmez.';
+
+  @override
+  String get pairingSelectionHint =>
+      'Her iki parmak izini de diğer cihazda gösterilenlerle karşılaştırın. Diğer cihazın bu cihazda neler yapabileceğini seçin.';
+
+  @override
+  String get pairingLocalFingerprint => 'Bu cihaz · SHA-256';
+
+  @override
+  String get pairingPeerFingerprint => 'Diğer cihaz · SHA-256';
+
+  @override
+  String get pairingScan => 'QR kodunu tara';
+
+  @override
+  String get pairingScanMatch =>
+      'Diğer cihazın parmak izi eşleşiyor. Kendi parmak izinizi de diğer cihazda kontrol edin.';
+
+  @override
+  String get pairingScanMismatch =>
+      'Kod diğer cihazın parmak iziyle eşleşmiyor. Parmak izleri farklıysa eşleştirmeyin.';
+
+  @override
+  String get pairingScanUnavailable =>
+      'Tarama sonucu yok. Elle kontrol edin veya tekrar deneyin.';
+
+  @override
+  String get pairingVerified =>
+      'Diğer cihazda her iki parmak izini de kontrol ettim.';
+
+  @override
+  String get pairingInventory => 'Bu cihazın uygulama listesini okuma';
+
+  @override
+  String get pairingCache => 'Paylaşılan verileri önbelleğe alma';
+
+  @override
+  String get pairingForward =>
+      'İletme (yalnızca uyumluluk için, yönlendirme için gerekmez)';
+
+  @override
+  String get pairingControl => 'Uzaktan işlem isteme';
+
+  @override
+  String get pairingContinue => 'Eşlemeyi onayla';
+
+  @override
+  String get pairingLoadError => 'Eşleme izinleri yüklenemedi.';
+
+  @override
+  String get pairingSaveError => 'Varsayılan izinler kaydedilemedi.';
+
+  @override
   String get deviceName => 'Cihaz adı';
+
+  @override
+  String get deviceAddress => 'Adres (host:port)';
+
+  @override
+  String get devicePair => 'Eşle';
+
+  @override
+  String get deviceSaveLater => 'Yalnızca adresi kaydet';
+
+  @override
+  String get editDevice => 'Cihazı düzenle';
+
+  @override
+  String get devicePending => 'Kullanılamıyor · Eşleme bekleniyor';
+
+  @override
+  String get devicePaired => 'Eşlendi · Bağlantı durumu bilinmiyor';
+
+  @override
+  String get removeDeviceAddress => 'Adresi kaldır ve eşlemeyi koru';
+
+  @override
+  String get devicePairError =>
+      'Şu anda eşleme yapılamıyor. Hiçbir şey kaydedilmedi. Adresi saklamak için “Yalnızca adresi kaydet” seçeneğini kullanın.';
+
+  @override
+  String get peerUnreachable =>
+      'Cihaza ulaşılamadı. Hiçbir şey kaydedilmedi. Adresi saklamak için “Yalnızca adresi kaydet” seçeneğini kullanın.';
+
+  @override
+  String get deviceIdentityMismatch =>
+      'Cihaz kimliği eşleşmiyor. Cihazı ve anahtarını kontrol edin.';
+
+  @override
+  String get deviceBindingMismatch =>
+      'Eşleme kayıtları farklı. Her iki cihazda da iki parmak izini yeniden kontrol edin.';
+
+  @override
+  String get deviceUnconfirmed =>
+      'Eşleme onaylanmadı. Tekrar denemeden önce her iki cihazı da kontrol edin.';
+
+  @override
+  String get deviceInvalid =>
+      'Cihaz adını ve adresini (host:port) kontrol edin.';
+
+  @override
+  String get deviceLoadError => 'Cihaz listesi yüklenemedi.';
+
+  @override
+  String get deviceSaveError => 'Cihazda yapılan değişiklikler kaydedilemedi.';
 
   @override
   String get deviceRpcUrl => 'Cihaz adresi';

@@ -64,6 +64,7 @@ class ShellController extends ChangeNotifier {
     this.focusPackageId,
     DeviceRegistry? devices,
   }) : _current = initial,
+       _ownsDevices = devices == null,
        devices =
            devices ??
            DeviceRegistry(
@@ -76,9 +77,9 @@ class ShellController extends ChangeNotifier {
                ),
                getter: localGetter,
              ),
-           ) {
-    this.devices.addListener(_onDevicesChanged);
-  }
+           );
+
+  final bool _ownsDevices;
 
   final DeviceRegistry devices;
   ShellDestination _current;
@@ -124,8 +125,6 @@ class ShellController extends ChangeNotifier {
 
   Future<UpdateEligibilityIndex> get eligibility async =>
       UpdateEligibilityIndex((await segmentContext).facts);
-
-  void _onDevicesChanged() => reloadSnapshot();
 
   Future<GetterSnapshot> _loadMerged() async {
     final endpoints = devices.endpoints;
@@ -211,7 +210,7 @@ class ShellController extends ChangeNotifier {
 
   @override
   void dispose() {
-    devices.removeListener(_onDevicesChanged);
+    if (_ownsDevices) devices.dispose();
     super.dispose();
   }
 }

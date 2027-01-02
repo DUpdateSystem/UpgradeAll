@@ -854,6 +854,108 @@ abstract class AppLocalizations {
   /// **'Data & migration'**
   String get settingsData;
 
+  /// No description provided for @nodeIdTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This device’s node ID'**
+  String get nodeIdTitle;
+
+  /// No description provided for @nodeIdEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'View or change the UUID for this device'**
+  String get nodeIdEdit;
+
+  /// No description provided for @nodeIdRandom.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate random ID'**
+  String get nodeIdRandom;
+
+  /// No description provided for @nodeIdConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get nodeIdConfirm;
+
+  /// No description provided for @nodeIdInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid UUIDv4 or generate a random ID.'**
+  String get nodeIdInvalid;
+
+  /// No description provided for @nodeIdUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the current ID. Confirm a new ID to replace it.'**
+  String get nodeIdUnavailable;
+
+  /// No description provided for @nodeIdError.
+  ///
+  /// In en, this message translates to:
+  /// **'The node ID operation failed. Try again.'**
+  String get nodeIdError;
+
+  /// No description provided for @nodeIdSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Node ID saved.'**
+  String get nodeIdSaved;
+
+  /// No description provided for @backupNodeIdNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups include this device’s node ID. Restoring the ID is optional.'**
+  String get backupNodeIdNote;
+
+  /// No description provided for @restoreNodeId.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore node ID?'**
+  String get restoreNodeId;
+
+  /// No description provided for @restoreNodeIdHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'When should I restore the ID?'**
+  String get restoreNodeIdHelp;
+
+  /// No description provided for @restoreNodeIdUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore the ID only if you are replacing the old device or restoring it from a backup.'**
+  String get restoreNodeIdUse;
+
+  /// No description provided for @nodeIdWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not use the same ID on two devices. This can cause unpredictable behavior.'**
+  String get nodeIdWarning;
+
+  /// No description provided for @restoreBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore backup?'**
+  String get restoreBackupTitle;
+
+  /// No description provided for @restoreBackupAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restoreBackupAction;
+
+  /// No description provided for @restoreBackupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Matching Getter configuration files will be overwritten. Files not in the backup will be kept.'**
+  String get restoreBackupBody;
+
+  /// No description provided for @restoreBackupFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} files'**
+  String restoreBackupFiles(int count);
+
   /// No description provided for @logs.
   ///
   /// In en, this message translates to:
@@ -953,7 +1055,7 @@ abstract class AppLocalizations {
   /// No description provided for @devicesBody.
   ///
   /// In en, this message translates to:
-  /// **'Each device runs its own copy of UpgradeAll: this phone, or another device such as a computer or spare phone that you connect to over the network.'**
+  /// **'Saving an address does not connect to the device. Removing an address keeps the pairing.'**
   String get devicesBody;
 
   /// No description provided for @addDevice.
@@ -962,11 +1064,371 @@ abstract class AppLocalizations {
   /// **'Add device'**
   String get addDevice;
 
+  /// No description provided for @deviceInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved inventory'**
+  String get deviceInventory;
+
+  /// No description provided for @deviceInventoryUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No inventory has been saved for this device.'**
+  String get deviceInventoryUnknown;
+
+  /// No description provided for @deviceInventoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved inventory is empty.'**
+  String get deviceInventoryEmpty;
+
+  /// No description provided for @deviceInventoryError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the saved inventory.'**
+  String get deviceInventoryError;
+
+  /// No description provided for @deviceInventoryStale.
+  ///
+  /// In en, this message translates to:
+  /// **'This local copy may be out of date.'**
+  String get deviceInventoryStale;
+
+  /// No description provided for @deviceInventoryCaptured.
+  ///
+  /// In en, this message translates to:
+  /// **'Captured {time} · Revision {revision}'**
+  String deviceInventoryCaptured(String time, int revision);
+
+  /// No description provided for @deviceInventoryVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed: {installed} · Latest: {latest}'**
+  String deviceInventoryVersions(String installed, String latest);
+
+  /// No description provided for @deviceInventoryEffective.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective installed version: {version}'**
+  String deviceInventoryEffective(String version);
+
+  /// No description provided for @deviceUnpair.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpair'**
+  String get deviceUnpair;
+
+  /// No description provided for @deviceUnpairWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This device will revoke the other device’s access and end the inventory subscription. Saved addresses are removed by default.'**
+  String get deviceUnpairWarning;
+
+  /// No description provided for @deviceUnpairKeepAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep addresses as pending devices'**
+  String get deviceUnpairKeepAddresses;
+
+  /// No description provided for @deviceSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory subscription'**
+  String get deviceSubscription;
+
+  /// No description provided for @deviceSubscriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe on this device to request the paired device’s inventory. The other device must allow access separately. Unsubscribing keeps any copy already here.'**
+  String get deviceSubscriptionHint;
+
+  /// No description provided for @deviceSubscribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribed'**
+  String get deviceSubscribed;
+
+  /// No description provided for @deviceNotSubscribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not subscribed'**
+  String get deviceNotSubscribed;
+
+  /// No description provided for @deviceSubscribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe'**
+  String get deviceSubscribe;
+
+  /// No description provided for @deviceUnsubscribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsubscribe'**
+  String get deviceUnsubscribe;
+
+  /// No description provided for @deviceSubscriptionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm the subscription status. Reopen the subscription to check it.'**
+  String get deviceSubscriptionError;
+
+  /// No description provided for @devicePermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Device permissions'**
+  String get devicePermissions;
+
+  /// No description provided for @devicePermissionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what the paired device can do here. Clear all permissions to keep it paired without access.'**
+  String get devicePermissionsHint;
+
+  /// No description provided for @devicePermissionsSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm the change. Reopen device permissions to check the current settings.'**
+  String get devicePermissionsSaveError;
+
+  /// No description provided for @peerReconcileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory check interval'**
+  String get peerReconcileTitle;
+
+  /// No description provided for @peerReconcileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check subscribed inventories on connected devices. This setting does not start a connection.'**
+  String get peerReconcileHint;
+
+  /// No description provided for @peerReconcileSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Interval in seconds'**
+  String get peerReconcileSeconds;
+
+  /// No description provided for @peerReconcileOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 0 to turn off periodic checks. Checks on connection and change notifications stay enabled.'**
+  String get peerReconcileOff;
+
+  /// No description provided for @peerReconcileInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number from 0 to 4294967295.'**
+  String get peerReconcileInvalid;
+
+  /// No description provided for @peerReconcileError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm the interval. Reopen this setting to check the saved value.'**
+  String get peerReconcileError;
+
+  /// No description provided for @pairingDefaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Default pairing permissions'**
+  String get pairingDefaults;
+
+  /// No description provided for @pairingSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify device and permissions'**
+  String get pairingSelection;
+
+  /// No description provided for @pairingDefaultsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which permissions start checked for new devices. Existing permissions won’t change.'**
+  String get pairingDefaultsHint;
+
+  /// No description provided for @pairingSelectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare both fingerprints with the other device. Select what the other device may do on this one.'**
+  String get pairingSelectionHint;
+
+  /// No description provided for @pairingLocalFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'This device · SHA-256'**
+  String get pairingLocalFingerprint;
+
+  /// No description provided for @pairingPeerFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Other device · SHA-256'**
+  String get pairingPeerFingerprint;
+
+  /// Button that opens the offline scanner for the other device's public fingerprint. Scanning does not confirm pairing.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code'**
+  String get pairingScan;
+
+  /// No description provided for @pairingScanMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Peer fingerprint matches. Check your fingerprint on the other device too.'**
+  String get pairingScanMatch;
+
+  /// No description provided for @pairingScanMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'This code does not match the other device’s fingerprint. Do not pair if the fingerprints differ.'**
+  String get pairingScanMismatch;
+
+  /// No description provided for @pairingScanUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No scan result. Check manually or try again.'**
+  String get pairingScanUnavailable;
+
+  /// No description provided for @pairingVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'I checked both fingerprints on the other device.'**
+  String get pairingVerified;
+
+  /// No description provided for @pairingInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Read this device’s app list'**
+  String get pairingInventory;
+
+  /// No description provided for @pairingCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache shared data'**
+  String get pairingCache;
+
+  /// No description provided for @pairingForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward (compatibility only, not required for routing)'**
+  String get pairingForward;
+
+  /// No description provided for @pairingControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Request remote actions'**
+  String get pairingControl;
+
+  /// No description provided for @pairingContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm pairing'**
+  String get pairingContinue;
+
+  /// No description provided for @pairingLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load pairing permissions.'**
+  String get pairingLoadError;
+
+  /// No description provided for @pairingSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save default permissions.'**
+  String get pairingSaveError;
+
   /// No description provided for @deviceName.
   ///
   /// In en, this message translates to:
   /// **'Device name'**
   String get deviceName;
+
+  /// No description provided for @deviceAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address (host:port)'**
+  String get deviceAddress;
+
+  /// No description provided for @devicePair.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair'**
+  String get devicePair;
+
+  /// No description provided for @deviceSaveLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Save for later'**
+  String get deviceSaveLater;
+
+  /// No description provided for @editDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit device'**
+  String get editDevice;
+
+  /// No description provided for @devicePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable · Pairing pending'**
+  String get devicePending;
+
+  /// No description provided for @devicePaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Paired · Connection unknown'**
+  String get devicePaired;
+
+  /// No description provided for @removeDeviceAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove address and keep pairing'**
+  String get removeDeviceAddress;
+
+  /// No description provided for @devicePairError.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing is unavailable. Nothing was saved. Choose Save for later to keep just the address.'**
+  String get devicePairError;
+
+  /// No description provided for @peerUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the device. Nothing was saved. Choose Save for later to keep just the address.'**
+  String get peerUnreachable;
+
+  /// No description provided for @deviceIdentityMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The device identity does not match. Check the device and its key.'**
+  String get deviceIdentityMismatch;
+
+  /// No description provided for @deviceBindingMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing records differ. Check both fingerprints again on both devices.'**
+  String get deviceBindingMismatch;
+
+  /// No description provided for @deviceUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing was not confirmed. Check both devices before retrying.'**
+  String get deviceUnconfirmed;
+
+  /// No description provided for @deviceInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the device name and address (host:port).'**
+  String get deviceInvalid;
+
+  /// No description provided for @deviceLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the device list.'**
+  String get deviceLoadError;
+
+  /// No description provided for @deviceSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save device changes.'**
+  String get deviceSaveError;
 
   /// No description provided for @deviceRpcUrl.
   ///

@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -459,6 +460,65 @@ class AppLocalizationsCs extends AppLocalizations {
   String get settingsData => 'Data a migrace';
 
   @override
+  String get nodeIdTitle => 'ID uzlu tohoto zařízení';
+
+  @override
+  String get nodeIdEdit => 'Zobrazit nebo změnit UUID tohoto zařízení';
+
+  @override
+  String get nodeIdRandom => 'Vygenerovat náhodné ID';
+
+  @override
+  String get nodeIdConfirm => 'Potvrdit';
+
+  @override
+  String get nodeIdInvalid =>
+      'Zadejte platné UUIDv4 nebo vygenerujte náhodné ID.';
+
+  @override
+  String get nodeIdUnavailable =>
+      'Aktuální ID se nepodařilo přečíst. Potvrzením nového ID ho nahradíte.';
+
+  @override
+  String get nodeIdError => 'Operace s ID uzlu se nezdařila. Zkuste to znovu.';
+
+  @override
+  String get nodeIdSaved => 'ID uzlu bylo uloženo.';
+
+  @override
+  String get backupNodeIdNote =>
+      'Zálohy obsahují ID uzlu tohoto zařízení. Jeho obnovení je volitelné.';
+
+  @override
+  String get restoreNodeId => 'Obnovit ID uzlu?';
+
+  @override
+  String get restoreNodeIdHelp => 'Kdy mám ID obnovit?';
+
+  @override
+  String get restoreNodeIdUse =>
+      'ID obnovte jen při výměně původního zařízení nebo při jeho obnově ze zálohy.';
+
+  @override
+  String get nodeIdWarning =>
+      'Nepoužívejte stejné ID na dvou zařízeních. Mohou se pak chovat nepředvídatelně.';
+
+  @override
+  String get restoreBackupTitle => 'Obnovit ze zálohy?';
+
+  @override
+  String get restoreBackupAction => 'Obnovit';
+
+  @override
+  String get restoreBackupBody =>
+      'Odpovídající konfigurační soubory aplikace Getter se přepíšou. Soubory, které v záloze nejsou, zůstanou zachovány.';
+
+  @override
+  String restoreBackupFiles(int count) {
+    return 'Počet souborů: $count';
+  }
+
+  @override
   String get logs => 'Záznamy';
 
   @override
@@ -513,13 +573,225 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get devicesBody =>
-      'Každé zařízení spouští svou vlastní kopii UpgradeAll: tento telefon nebo jiné zařízení, například počítač nebo náhradní telefon, který připojíte přes síť.';
+      'Uložením adresy se k zařízení nepřipojíte. Odebráním adresy se spárování nezruší.';
 
   @override
   String get addDevice => 'Přidat zařízení';
 
   @override
+  String get deviceInventory => 'Uložený seznam aplikací';
+
+  @override
+  String get deviceInventoryUnknown =>
+      'Pro toto zařízení zatím není uložen žádný seznam aplikací.';
+
+  @override
+  String get deviceInventoryEmpty => 'Uložený seznam aplikací je prázdný.';
+
+  @override
+  String get deviceInventoryError =>
+      'Uložený seznam aplikací se nepodařilo přečíst.';
+
+  @override
+  String get deviceInventoryStale =>
+      'Tato místní kopie už nemusí být aktuální.';
+
+  @override
+  String deviceInventoryCaptured(String time, int revision) {
+    return 'Čas pořízení: $time · Revize $revision';
+  }
+
+  @override
+  String deviceInventoryVersions(String installed, String latest) {
+    return 'Nainstalovaná verze: $installed · Nejnovější: $latest';
+  }
+
+  @override
+  String deviceInventoryEffective(String version) {
+    return 'Nainstalovaná verze pro porovnání: $version';
+  }
+
+  @override
+  String get deviceUnpair => 'Zrušit párování';
+
+  @override
+  String get deviceUnpairWarning =>
+      'Toto zařízení zruší přístup druhého zařízení a odběr jeho seznamu aplikací. Ve výchozím nastavení se uložené adresy odstraní.';
+
+  @override
+  String get deviceUnpairKeepAddresses =>
+      'Ponechat adresy jako zařízení čekající na spárování';
+
+  @override
+  String get deviceSubscription => 'Odběr seznamu aplikací';
+
+  @override
+  String get deviceSubscriptionHint =>
+      'Zapnutím odběru zde požádáte spárované zařízení o seznam aplikací. Na druhém zařízení je nutné přístup zvlášť povolit. Po zrušení odběru zůstane místní kopie zachována.';
+
+  @override
+  String get deviceSubscribed => 'Odběr zapnutý';
+
+  @override
+  String get deviceNotSubscribed => 'Odběr vypnutý';
+
+  @override
+  String get deviceSubscribe => 'Odebírat';
+
+  @override
+  String get deviceUnsubscribe => 'Zrušit odběr';
+
+  @override
+  String get deviceSubscriptionError =>
+      'Stav odběru se nepodařilo ověřit. Zkontrolujte ho znovu otevřením nastavení odběru.';
+
+  @override
+  String get devicePermissions => 'Oprávnění zařízení';
+
+  @override
+  String get devicePermissionsHint =>
+      'Vyberte, co zde smí spárované zařízení dělat. Zrušením všech zaškrtnutí mu odeberete přístup, ale zachováte spárování.';
+
+  @override
+  String get devicePermissionsSaveError =>
+      'Změnu se nepodařilo ověřit. Znovu otevřete oprávnění zařízení a zkontrolujte aktuální nastavení.';
+
+  @override
+  String get peerReconcileTitle => 'Interval kontroly seznamů aplikací';
+
+  @override
+  String get peerReconcileHint =>
+      'Pravidelně kontrolovat odebírané seznamy aplikací na připojených zařízeních. Toto nastavení nenavazuje spojení.';
+
+  @override
+  String get peerReconcileSeconds => 'Interval v sekundách';
+
+  @override
+  String get peerReconcileOff =>
+      'Zadáním 0 vypnete pravidelné kontroly. Při připojení a po oznámení o změně se seznamy zkontrolují i nadále.';
+
+  @override
+  String get peerReconcileInvalid => 'Zadejte celé číslo od 0 do 4294967295.';
+
+  @override
+  String get peerReconcileError =>
+      'Interval se nepodařilo ověřit. Znovu otevřete toto nastavení a zkontrolujte uloženou hodnotu.';
+
+  @override
+  String get pairingDefaults => 'Výchozí oprávnění při párování';
+
+  @override
+  String get pairingSelection => 'Ověření zařízení a oprávnění';
+
+  @override
+  String get pairingDefaultsHint =>
+      'Vyberte, která oprávnění budou u nových zařízení předem zaškrtnutá. Stávající oprávnění se nezmění.';
+
+  @override
+  String get pairingSelectionHint =>
+      'Porovnejte oba otisky s údaji na druhém zařízení. Vyberte, co zde druhé zařízení smí dělat.';
+
+  @override
+  String get pairingLocalFingerprint => 'Toto zařízení · SHA-256';
+
+  @override
+  String get pairingPeerFingerprint => 'Druhé zařízení · SHA-256';
+
+  @override
+  String get pairingScan => 'Naskenovat QR kód';
+
+  @override
+  String get pairingScanMatch =>
+      'Otisk druhého zařízení souhlasí. Na druhém zařízení ověřte také svůj otisk.';
+
+  @override
+  String get pairingScanMismatch =>
+      'Kód neodpovídá otisku druhého zařízení. Pokud se otisky liší, zařízení nepárujte.';
+
+  @override
+  String get pairingScanUnavailable =>
+      'Skenování bez výsledku. Ověřte otisky ručně nebo to zkuste znovu.';
+
+  @override
+  String get pairingVerified =>
+      'Potvrzuji kontrolu obou otisků na druhém zařízení.';
+
+  @override
+  String get pairingInventory => 'Číst seznam aplikací na tomto zařízení';
+
+  @override
+  String get pairingCache => 'Ukládat sdílená data do mezipaměti';
+
+  @override
+  String get pairingForward =>
+      'Přeposílat data (jen pro kompatibilitu, pro směrování není třeba)';
+
+  @override
+  String get pairingControl => 'Žádat o vzdálené provedení akcí';
+
+  @override
+  String get pairingContinue => 'Potvrdit spárování';
+
+  @override
+  String get pairingLoadError => 'Oprávnění pro párování se nepodařilo načíst.';
+
+  @override
+  String get pairingSaveError => 'Výchozí oprávnění se nepodařilo uložit.';
+
+  @override
   String get deviceName => 'Název zařízení';
+
+  @override
+  String get deviceAddress => 'Adresa (host:port)';
+
+  @override
+  String get devicePair => 'Spárovat';
+
+  @override
+  String get deviceSaveLater => 'Uložit jen adresu';
+
+  @override
+  String get editDevice => 'Upravit zařízení';
+
+  @override
+  String get devicePending => 'Nedostupné · Čeká na spárování';
+
+  @override
+  String get devicePaired => 'Spárováno · Stav připojení neznámý';
+
+  @override
+  String get removeDeviceAddress => 'Odebrat adresu a zachovat spárování';
+
+  @override
+  String get devicePairError =>
+      'Párování není dostupné. Nic se neuložilo. Chcete-li zachovat pouze adresu, vyberte „Uložit jen adresu“.';
+
+  @override
+  String get peerUnreachable =>
+      'K zařízení se nepodařilo připojit. Nic se neuložilo. Chcete-li zachovat pouze adresu, vyberte „Uložit jen adresu“.';
+
+  @override
+  String get deviceIdentityMismatch =>
+      'Identita zařízení nesouhlasí. Zkontrolujte zařízení a jeho klíč.';
+
+  @override
+  String get deviceBindingMismatch =>
+      'Záznamy o párování se liší. Na obou zařízeních znovu ověřte oba otisky.';
+
+  @override
+  String get deviceUnconfirmed =>
+      'Spárování nebylo potvrzeno. Před dalším pokusem zkontrolujte obě zařízení.';
+
+  @override
+  String get deviceInvalid =>
+      'Zkontrolujte název a adresu zařízení (host:port).';
+
+  @override
+  String get deviceLoadError => 'Seznam zařízení se nepodařilo načíst.';
+
+  @override
+  String get deviceSaveError =>
+      'Změny nastavení zařízení se nepodařilo uložit.';
 
   @override
   String get deviceRpcUrl => 'Adresa zařízení';

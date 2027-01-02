@@ -21,6 +21,7 @@ import '../../maintenance/maintenance_platform.dart';
 import '../../telemetry/error_telemetry.dart';
 import '../../shared/uninstall_dialog.dart';
 import '../../shared/page_layout.dart';
+import '../../shared/pairing_permissions.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
 import '../autogen/installed_autogen_page.dart';
@@ -36,6 +37,8 @@ import '../../data/getter_rpc.dart';
 import 'network_tls_settings_page.dart';
 import 'installation_settings_section.dart';
 import 'logs_page.dart';
+import 'node_id_dialog.dart';
+import 'peer_reconcile_dialog.dart';
 import '../../linux/getter_daemon_config.dart';
 import '../../linux/getter_daemon_ui.dart';
 
@@ -188,7 +191,6 @@ class _SettingsPageState extends State<SettingsPage> {
     final showThemeIcons = MediaQuery.sizeOf(context).width >= 480;
     final settings = AppSettingsScope.of(context);
     final services = AppServices.of(context);
-    final shell = ShellScope.of(context);
     final locale = settings.localeOverride;
     final localeLabel = locale == null
         ? l10n.languageSystem
@@ -389,24 +391,41 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       ),
                     ],
-                    if (services.hostBridge != null)
-                      ListenableBuilder(
-                        listenable: shell.devices,
-                        builder: (context, _) => ListTile(
-                          key: AppKeys.settingsDevicesRow,
-                          leading: narrow
-                              ? null
-                              : const Icon(Icons.devices_outlined),
-                          title: Text(l10n.devices),
-                          subtitle: Text(
-                            l10n.deviceCount(shell.devices.endpoints.length),
-                          ),
-                          trailing: narrow
-                              ? null
-                              : const Icon(Icons.chevron_right),
-                          onTap: () => push(const DevicesManagementPage()),
+                    if (!kIsWeb &&
+                        (services.hostBridge != null ||
+                            services.getter is LocalGetterRpcClient))
+                      DevicesManagementRow(
+                        key: AppKeys.settingsDevicesRow,
+                        onTap: () => push(const DevicesManagementPage()),
+                      ),
+                    if (services.getter case final LocalGetterRpcClient local
+                        when !kIsWeb) ...[
+                      ListTile(
+                        key: AppKeys.pairingDefaults,
+                        leading: narrow
+                            ? null
+                            : const Icon(Icons.fact_check_outlined),
+                        title: Text(l10n.pairingDefaults),
+                        subtitle: Text(l10n.pairingDefaultsHint),
+                        onTap: () => showDialog<List<String>>(
+                          context: context,
+                          builder: (_) =>
+                              PairingPermissionsDialog(getter: local),
                         ),
                       ),
+                      ListTile(
+                        key: AppKeys.peerReconcile,
+                        leading: narrow
+                            ? null
+                            : const Icon(Icons.timer_outlined),
+                        title: Text(l10n.peerReconcileTitle),
+                        subtitle: Text(l10n.peerReconcileHint),
+                        onTap: () => showDialog<void>(
+                          context: context,
+                          builder: (_) => PeerReconcileDialog(getter: local),
+                        ),
+                      ),
+                    ],
                     if (services.getter is HttpTimeoutConfigurable)
                       _HttpTimeoutSettingTile(
                         configurable:
@@ -463,7 +482,28 @@ class _SettingsPageState extends State<SettingsPage> {
                 SectionHeader(l10n.settingsData),
                 GroupedCard(
                   children: <Widget>[
-                    if (!kIsWeb && services.hostBridge != null) ...<Widget>[
+                    if (services.getter case final LocalGetterRpcClient local
+                        when !kIsWeb)
+                      ListTile(
+                        key: AppKeys.nodeIdTile,
+                        leading: narrow ? null : const Icon(Icons.fingerprint),
+                        title: Text(l10n.nodeIdTitle),
+                        subtitle: Text(l10n.nodeIdEdit),
+                        onTap: () async {
+                          final saved = await showDialog<bool>(
+                            context: context,
+                            builder: (_) => NodeIdDialog(getter: local),
+                          );
+                          if (saved == true && context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(l10n.nodeIdSaved)),
+                            );
+                          }
+                        },
+                      ),
+                    if (!kIsWeb &&
+                        (services.hostBridge != null ||
+                            services.getter is LocalGetterRpcClient)) ...<Widget>[
                       ListTile(
                         key: AppKeys.openBackup,
                         leading: narrow
@@ -543,7 +583,9 @@ class _SettingsPageState extends State<SettingsPage> {
                 if (supportsGetterDaemon) ...<Widget>[
                   SectionHeader(l10n.settingsGetterDaemon),
                   GroupedCard(
-                    children: <Widget>[GetterDaemonSettingsSection(narrow: narrow)],
+                    children: <Widget>[
+                      GetterDaemonSettingsSection(narrow: narrow),
+                    ],
                   ),
                 ],
                 SectionHeader(l10n.settingsAbout),

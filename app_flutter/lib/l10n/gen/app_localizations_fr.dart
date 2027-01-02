@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -455,6 +456,65 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsData => 'Données et migration';
 
   @override
+  String get nodeIdTitle => 'ID de nœud de cet appareil';
+
+  @override
+  String get nodeIdEdit => 'Afficher ou modifier l’UUID de cet appareil';
+
+  @override
+  String get nodeIdRandom => 'Générer un ID aléatoire';
+
+  @override
+  String get nodeIdConfirm => 'Confirmer';
+
+  @override
+  String get nodeIdInvalid =>
+      'Saisissez un UUIDv4 valide ou générez un ID aléatoire.';
+
+  @override
+  String get nodeIdUnavailable =>
+      'Impossible de lire l’ID actuel. Confirmez un nouvel ID pour le remplacer.';
+
+  @override
+  String get nodeIdError => 'Échec de l’opération sur l’ID de nœud. Réessayez.';
+
+  @override
+  String get nodeIdSaved => 'ID de nœud enregistré.';
+
+  @override
+  String get backupNodeIdNote =>
+      'Les sauvegardes incluent l’ID de nœud de cet appareil. Sa restauration est facultative.';
+
+  @override
+  String get restoreNodeId => 'Restaurer l’ID de nœud ?';
+
+  @override
+  String get restoreNodeIdHelp => 'Quand restaurer l’ID ?';
+
+  @override
+  String get restoreNodeIdUse =>
+      'Ne restaurez l’ID que si vous remplacez l’ancien appareil ou le restaurez à partir d’une sauvegarde.';
+
+  @override
+  String get nodeIdWarning =>
+      'N’utilisez pas le même ID sur deux appareils. Cela peut entraîner un comportement imprévisible.';
+
+  @override
+  String get restoreBackupTitle => 'Restaurer la sauvegarde ?';
+
+  @override
+  String get restoreBackupAction => 'Restaurer';
+
+  @override
+  String get restoreBackupBody =>
+      'Les fichiers de configuration de Getter correspondants seront écrasés. Les fichiers absents de la sauvegarde seront conservés.';
+
+  @override
+  String restoreBackupFiles(int count) {
+    return 'Fichiers : $count';
+  }
+
+  @override
   String get logs => 'Journaux';
 
   @override
@@ -509,13 +569,228 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get devicesBody =>
-      'Chaque appareil exécute sa propre copie de UpgradeAll : ce téléphone, ou un autre appareil comme un ordinateur ou un téléphone de rechange que vous connectez via le réseau.';
+      'Enregistrer une adresse ne lance pas de connexion à l’appareil. Supprimer l’adresse ne rompt pas le jumelage.';
 
   @override
   String get addDevice => 'Ajouter un appareil';
 
   @override
+  String get deviceInventory => 'Inventaire enregistré';
+
+  @override
+  String get deviceInventoryUnknown =>
+      'Aucun inventaire enregistré pour cet appareil.';
+
+  @override
+  String get deviceInventoryEmpty => 'L’inventaire enregistré est vide.';
+
+  @override
+  String get deviceInventoryError =>
+      'Impossible de lire l’inventaire enregistré.';
+
+  @override
+  String get deviceInventoryStale =>
+      'Cette copie locale n’est peut-être plus à jour.';
+
+  @override
+  String deviceInventoryCaptured(String time, int revision) {
+    return 'Relevé : $time · Révision $revision';
+  }
+
+  @override
+  String deviceInventoryVersions(String installed, String latest) {
+    return 'Version installée : $installed · Dernière version : $latest';
+  }
+
+  @override
+  String deviceInventoryEffective(String version) {
+    return 'Version installée retenue pour la comparaison : $version';
+  }
+
+  @override
+  String get deviceUnpair => 'Déjumeler';
+
+  @override
+  String get deviceUnpairWarning =>
+      'Cet appareil révoquera l’accès de l’autre appareil et mettra fin à l’abonnement à son inventaire. Les adresses enregistrées seront supprimées par défaut.';
+
+  @override
+  String get deviceUnpairKeepAddresses =>
+      'Conserver les adresses pour un jumelage ultérieur';
+
+  @override
+  String get deviceSubscription => 'Abonnement à l’inventaire';
+
+  @override
+  String get deviceSubscriptionHint =>
+      'Abonnez-vous ici pour demander l’inventaire de l’appareil jumelé. L’autre appareil doit autoriser l’accès séparément. Le désabonnement conserve toute copie locale existante.';
+
+  @override
+  String get deviceSubscribed => 'Abonnement actif';
+
+  @override
+  String get deviceNotSubscribed => 'Aucun abonnement';
+
+  @override
+  String get deviceSubscribe => 'S’abonner';
+
+  @override
+  String get deviceUnsubscribe => 'Se désabonner';
+
+  @override
+  String get deviceSubscriptionError =>
+      'Impossible de confirmer l’état de l’abonnement. Rouvrez l’abonnement pour le vérifier.';
+
+  @override
+  String get devicePermissions => 'Autorisations de l’appareil';
+
+  @override
+  String get devicePermissionsHint =>
+      'Choisissez ce que l’appareil jumelé peut faire ici. Décochez tout pour conserver le jumelage sans autoriser l’accès.';
+
+  @override
+  String get devicePermissionsSaveError =>
+      'Impossible de confirmer la modification. Rouvrez les autorisations de l’appareil pour vérifier les réglages actuels.';
+
+  @override
+  String get peerReconcileTitle => 'Intervalle de vérification des inventaires';
+
+  @override
+  String get peerReconcileHint =>
+      'Vérifie les inventaires auxquels vous êtes abonné sur les appareils connectés. Ce réglage ne lance aucune connexion.';
+
+  @override
+  String get peerReconcileSeconds => 'Intervalle en secondes';
+
+  @override
+  String get peerReconcileOff =>
+      'Saisissez 0 pour désactiver les vérifications périodiques. Les vérifications à la connexion et à chaque notification de modification restent actives.';
+
+  @override
+  String get peerReconcileInvalid =>
+      'Saisissez un entier compris entre 0 et 4294967295.';
+
+  @override
+  String get peerReconcileError =>
+      'Impossible de confirmer l’intervalle. Rouvrez ce réglage pour vérifier la valeur enregistrée.';
+
+  @override
+  String get pairingDefaults => 'Autorisations de jumelage par défaut';
+
+  @override
+  String get pairingSelection => 'Vérifier l’appareil et les autorisations';
+
+  @override
+  String get pairingDefaultsHint =>
+      'Choisissez les autorisations cochées par défaut pour les nouveaux appareils. Les autorisations existantes ne changent pas.';
+
+  @override
+  String get pairingSelectionHint =>
+      'Comparez les deux empreintes avec celles de l’autre appareil. Choisissez ce que l’autre appareil peut faire ici.';
+
+  @override
+  String get pairingLocalFingerprint => 'Cet appareil · SHA-256';
+
+  @override
+  String get pairingPeerFingerprint => 'Autre appareil · SHA-256';
+
+  @override
+  String get pairingScan => 'Scanner le code QR';
+
+  @override
+  String get pairingScanMatch =>
+      'L’empreinte de l’autre appareil correspond. Vérifiez aussi la vôtre sur cet appareil.';
+
+  @override
+  String get pairingScanMismatch =>
+      'Ce code ne correspond pas à l’empreinte de l’autre appareil. Si les empreintes diffèrent, ne procédez pas à l’association.';
+
+  @override
+  String get pairingScanUnavailable =>
+      'Aucun résultat. Vérifiez les empreintes manuellement ou réessayez.';
+
+  @override
+  String get pairingVerified =>
+      'J’ai vérifié les deux empreintes sur l’autre appareil.';
+
+  @override
+  String get pairingInventory => 'Lire la liste des applis de cet appareil';
+
+  @override
+  String get pairingCache => 'Mettre en cache les données partagées';
+
+  @override
+  String get pairingForward =>
+      'Relayer les données (compatibilité uniquement, inutile pour le routage)';
+
+  @override
+  String get pairingControl => 'Demander des actions à distance';
+
+  @override
+  String get pairingContinue => 'Confirmer le jumelage';
+
+  @override
+  String get pairingLoadError =>
+      'Impossible de charger les autorisations de jumelage.';
+
+  @override
+  String get pairingSaveError =>
+      'Impossible d’enregistrer les autorisations par défaut.';
+
+  @override
   String get deviceName => 'Nom de l\'appareil';
+
+  @override
+  String get deviceAddress => 'Adresse (host:port)';
+
+  @override
+  String get devicePair => 'Jumeler';
+
+  @override
+  String get deviceSaveLater => 'Enregistrer l’adresse seule';
+
+  @override
+  String get editDevice => 'Modifier l’appareil';
+
+  @override
+  String get devicePending => 'Indisponible · Jumelage en attente';
+
+  @override
+  String get devicePaired => 'Jumelé · État de connexion inconnu';
+
+  @override
+  String get removeDeviceAddress => 'Supprimer l’adresse et garder le jumelage';
+
+  @override
+  String get devicePairError =>
+      'Jumelage indisponible. Rien n’a été enregistré. Pour conserver uniquement l’adresse, choisissez « Enregistrer l’adresse seule ».';
+
+  @override
+  String get peerUnreachable =>
+      'Appareil inaccessible. Rien n’a été enregistré. Pour conserver uniquement l’adresse, choisissez « Enregistrer l’adresse seule ».';
+
+  @override
+  String get deviceIdentityMismatch =>
+      'L’identité de l’appareil ne correspond pas. Vérifiez l’appareil et sa clé.';
+
+  @override
+  String get deviceBindingMismatch =>
+      'Les enregistrements de jumelage diffèrent. Vérifiez à nouveau les deux empreintes sur chaque appareil.';
+
+  @override
+  String get deviceUnconfirmed =>
+      'Jumelage non confirmé. Vérifiez les deux appareils avant de réessayer.';
+
+  @override
+  String get deviceInvalid =>
+      'Vérifiez le nom et l’adresse de l’appareil (host:port).';
+
+  @override
+  String get deviceLoadError => 'Impossible de charger la liste des appareils.';
+
+  @override
+  String get deviceSaveError =>
+      'Impossible d’enregistrer les modifications apportées à l’appareil.';
 
   @override
   String get deviceRpcUrl => 'Adresse de l\'appareil';

@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -450,6 +451,64 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsData => 'Data & migrasi';
 
   @override
+  String get nodeIdTitle => 'ID simpul perangkat ini';
+
+  @override
+  String get nodeIdEdit => 'Lihat atau ubah UUID perangkat ini';
+
+  @override
+  String get nodeIdRandom => 'Buat ID acak';
+
+  @override
+  String get nodeIdConfirm => 'Konfirmasi';
+
+  @override
+  String get nodeIdInvalid => 'Masukkan UUIDv4 yang valid atau buat ID acak.';
+
+  @override
+  String get nodeIdUnavailable =>
+      'ID saat ini tidak dapat dibaca. Konfirmasi ID baru untuk menggantinya.';
+
+  @override
+  String get nodeIdError => 'Operasi pada ID simpul gagal. Coba lagi.';
+
+  @override
+  String get nodeIdSaved => 'ID simpul disimpan.';
+
+  @override
+  String get backupNodeIdNote =>
+      'Cadangan menyertakan ID simpul perangkat ini. Anda bisa memilih apakah ingin memulihkan ID tersebut.';
+
+  @override
+  String get restoreNodeId => 'Pulihkan ID simpul?';
+
+  @override
+  String get restoreNodeIdHelp => 'Kapan saya perlu memulihkan ID?';
+
+  @override
+  String get restoreNodeIdUse =>
+      'Pulihkan ID hanya jika Anda mengganti perangkat lama atau memulihkan perangkat tersebut dari cadangan.';
+
+  @override
+  String get nodeIdWarning =>
+      'Jangan gunakan ID yang sama di dua perangkat. Hal ini dapat menyebabkan perilaku yang tidak terduga.';
+
+  @override
+  String get restoreBackupTitle => 'Pulihkan cadangan?';
+
+  @override
+  String get restoreBackupAction => 'Pulihkan';
+
+  @override
+  String get restoreBackupBody =>
+      'File konfigurasi Getter yang sesuai akan ditimpa. File yang tidak ada dalam cadangan akan tetap disimpan.';
+
+  @override
+  String restoreBackupFiles(int count) {
+    return '$count file';
+  }
+
+  @override
   String get logs => 'Catatan';
 
   @override
@@ -504,13 +563,224 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get devicesBody =>
-      'Setiap perangkat menjalankan salinan UpgradeAll sendiri: ponsel ini, atau perangkat lain seperti komputer atau ponsel cadangan yang Anda hubungkan melalui jaringan.';
+      'Menyimpan alamat tidak akan memulai koneksi ke perangkat. Menghapus alamat tidak akan membatalkan penyandingan.';
 
   @override
   String get addDevice => 'Tambah perangkat';
 
   @override
+  String get deviceInventory => 'Inventaris tersimpan';
+
+  @override
+  String get deviceInventoryUnknown =>
+      'Belum ada inventaris yang disimpan untuk perangkat ini.';
+
+  @override
+  String get deviceInventoryEmpty => 'Inventaris tersimpan kosong.';
+
+  @override
+  String get deviceInventoryError => 'Inventaris tersimpan tidak dapat dibaca.';
+
+  @override
+  String get deviceInventoryStale => 'Salinan lokal ini mungkin sudah usang.';
+
+  @override
+  String deviceInventoryCaptured(String time, int revision) {
+    return 'Diambil: $time · Revisi $revision';
+  }
+
+  @override
+  String deviceInventoryVersions(String installed, String latest) {
+    return 'Terinstal: $installed · Terbaru: $latest';
+  }
+
+  @override
+  String deviceInventoryEffective(String version) {
+    return 'Versi terinstal untuk perbandingan: $version';
+  }
+
+  @override
+  String get deviceUnpair => 'Batalkan penyandingan';
+
+  @override
+  String get deviceUnpairWarning =>
+      'Perangkat ini akan mencabut akses perangkat lain dan menghentikan langganan inventaris. Secara default, alamat yang tersimpan akan dihapus.';
+
+  @override
+  String get deviceUnpairKeepAddresses =>
+      'Simpan alamat sebagai perangkat yang menunggu penyandingan';
+
+  @override
+  String get deviceSubscription => 'Langganan inventaris';
+
+  @override
+  String get deviceSubscriptionHint =>
+      'Berlangganan di sini untuk meminta inventaris perangkat yang disandingkan. Perangkat lain harus memberikan izin akses secara terpisah. Jika Anda berhenti berlangganan, salinan lokal yang ada tetap tersimpan.';
+
+  @override
+  String get deviceSubscribed => 'Berlangganan';
+
+  @override
+  String get deviceNotSubscribed => 'Tidak berlangganan';
+
+  @override
+  String get deviceSubscribe => 'Mulai berlangganan';
+
+  @override
+  String get deviceUnsubscribe => 'Berhenti berlangganan';
+
+  @override
+  String get deviceSubscriptionError =>
+      'Status langganan tidak dapat dikonfirmasi. Buka kembali langganan inventaris untuk memeriksanya.';
+
+  @override
+  String get devicePermissions => 'Izin perangkat';
+
+  @override
+  String get devicePermissionsHint =>
+      'Pilih tindakan yang boleh dilakukan perangkat yang disandingkan di sini. Hapus semua centang agar perangkat tetap disandingkan tanpa akses.';
+
+  @override
+  String get devicePermissionsSaveError =>
+      'Perubahan tidak dapat dikonfirmasi. Buka kembali izin perangkat untuk memeriksa setelan saat ini.';
+
+  @override
+  String get peerReconcileTitle => 'Interval pemeriksaan inventaris';
+
+  @override
+  String get peerReconcileHint =>
+      'Periksa inventaris yang Anda langgani di perangkat yang terhubung. Setelan ini tidak memulai koneksi.';
+
+  @override
+  String get peerReconcileSeconds => 'Interval dalam detik';
+
+  @override
+  String get peerReconcileOff =>
+      'Masukkan 0 untuk menonaktifkan pemeriksaan berkala. Inventaris tetap diperiksa saat perangkat terhubung atau saat ada notifikasi perubahan.';
+
+  @override
+  String get peerReconcileInvalid =>
+      'Masukkan bilangan bulat dari 0 hingga 4294967295.';
+
+  @override
+  String get peerReconcileError =>
+      'Interval tidak dapat dikonfirmasi. Buka kembali setelan ini untuk memeriksa nilai yang tersimpan.';
+
+  @override
+  String get pairingDefaults => 'Izin penyandingan default';
+
+  @override
+  String get pairingSelection => 'Periksa perangkat dan izin';
+
+  @override
+  String get pairingDefaultsHint =>
+      'Pilih izin yang dicentang secara default untuk perangkat baru. Izin yang ada tidak akan berubah.';
+
+  @override
+  String get pairingSelectionHint =>
+      'Cocokkan kedua sidik jari dengan yang ditampilkan di perangkat lain. Pilih tindakan yang boleh dilakukan perangkat lain di perangkat ini.';
+
+  @override
+  String get pairingLocalFingerprint => 'Perangkat ini · SHA-256';
+
+  @override
+  String get pairingPeerFingerprint => 'Perangkat lain · SHA-256';
+
+  @override
+  String get pairingScan => 'Pindai kode QR';
+
+  @override
+  String get pairingScanMatch =>
+      'Sidik jari perangkat lain cocok. Periksa juga sidik jari Anda di perangkat tersebut.';
+
+  @override
+  String get pairingScanMismatch =>
+      'Kode tidak cocok dengan sidik jari perangkat lain. Jangan pasangkan jika sidik jari berbeda.';
+
+  @override
+  String get pairingScanUnavailable =>
+      'Tidak ada hasil pemindaian. Periksa secara manual atau coba lagi.';
+
+  @override
+  String get pairingVerified =>
+      'Saya sudah memeriksa kedua sidik jari di perangkat lain.';
+
+  @override
+  String get pairingInventory => 'Baca daftar aplikasi perangkat ini';
+
+  @override
+  String get pairingCache => 'Simpan data bersama di cache';
+
+  @override
+  String get pairingForward =>
+      'Teruskan data (hanya untuk kompatibilitas, tidak diperlukan untuk perutean)';
+
+  @override
+  String get pairingControl => 'Minta tindakan jarak jauh';
+
+  @override
+  String get pairingContinue => 'Konfirmasi penyandingan';
+
+  @override
+  String get pairingLoadError => 'Izin penyandingan tidak dapat dimuat.';
+
+  @override
+  String get pairingSaveError => 'Izin default tidak dapat disimpan.';
+
+  @override
   String get deviceName => 'Nama perangkat';
+
+  @override
+  String get deviceAddress => 'Alamat (host:port)';
+
+  @override
+  String get devicePair => 'Sandingkan';
+
+  @override
+  String get deviceSaveLater => 'Simpan alamat saja';
+
+  @override
+  String get editDevice => 'Edit perangkat';
+
+  @override
+  String get devicePending => 'Tidak tersedia · Menunggu penyandingan';
+
+  @override
+  String get devicePaired => 'Disandingkan · Status koneksi tidak diketahui';
+
+  @override
+  String get removeDeviceAddress =>
+      'Hapus alamat tanpa membatalkan penyandingan';
+
+  @override
+  String get devicePairError =>
+      'Penyandingan tidak tersedia. Tidak ada yang disimpan. Untuk menyimpan alamat, pilih “Simpan alamat saja”.';
+
+  @override
+  String get peerUnreachable =>
+      'Perangkat tidak dapat dijangkau. Tidak ada yang disimpan. Untuk menyimpan alamat, pilih “Simpan alamat saja”.';
+
+  @override
+  String get deviceIdentityMismatch =>
+      'Identitas perangkat tidak cocok. Periksa perangkat dan kuncinya.';
+
+  @override
+  String get deviceBindingMismatch =>
+      'Catatan penyandingan berbeda. Periksa kembali kedua sidik jari di kedua perangkat.';
+
+  @override
+  String get deviceUnconfirmed =>
+      'Penyandingan belum dikonfirmasi. Periksa kedua perangkat sebelum mencoba lagi.';
+
+  @override
+  String get deviceInvalid => 'Periksa nama dan alamat perangkat (host:port).';
+
+  @override
+  String get deviceLoadError => 'Daftar perangkat tidak dapat dimuat.';
+
+  @override
+  String get deviceSaveError =>
+      'Perubahan pada perangkat tidak dapat disimpan.';
 
   @override
   String get deviceRpcUrl => 'Alamat perangkat';

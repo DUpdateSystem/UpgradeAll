@@ -135,11 +135,12 @@ class _DataBackupPageState extends State<DataBackupPage> {
     }
     try {
       var bundle = await service.exportBundle();
+      if (!mounted) return null;
       final prefs = _collectAppPreferences();
       if (prefs.isNotEmpty) {
         bundle = bundle.withAppPreferences(prefs);
       }
-      if (bundle.files.isEmpty) {
+      if (bundle.fileCount == 0) {
         _setStatus(_l10n.backupNothingToSave, error: true);
         return null;
       }
@@ -176,7 +177,7 @@ class _DataBackupPageState extends State<DataBackupPage> {
     if (status == 'success') {
       if (!mounted) return;
       _setStatus(
-        _withWarnings(_l10n.backupSaved(bundle.files.length), bundle.warnings),
+        _withWarnings(_l10n.backupSaved(bundle.fileCount), bundle.warnings),
       );
     } else if (status == 'cancelled') {
       _setStatus(_l10n.backupExportCancelled);
@@ -184,9 +185,9 @@ class _DataBackupPageState extends State<DataBackupPage> {
       if (!mounted) return;
       setState(() => _busy = false);
       await _showTextDialog(
-        _l10n.backupTextTitle(bundle.files.length),
+        _l10n.backupTextTitle(bundle.fileCount),
         text,
-        note: _l10n.backupTextNote,
+        note: _withWarnings(_l10n.backupTextNote, bundle.warnings),
       );
     } else {
       _setStatus(_message(result, _l10n.backupExportFailed), error: true);
@@ -358,11 +359,28 @@ class _DataBackupPageState extends State<DataBackupPage> {
     return applied;
   }
 
-  Future<({bool confirmed, bool restorePermissions, bool replace})> _confirmRestore(
-    BackupBundle bundle,
-    String source,
-  ) async {
+  Future<void> _showIdHelp() {
+    final l10n = _l10n;
+    return showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: Text(l10n.restoreNodeIdHelp),
+        content: Text('${l10n.restoreNodeIdUse}\n${l10n.nodeIdWarning}'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.close),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<({bool restoreId, bool restorePermissions, bool replace})?>
+  _confirmRestore(BackupBundle bundle, String source) async {
     final inspection = inspectBackupBundle(bundle);
+    var restoreId = false;
     var restorePermissions = false;
     var replaceMode = false;
     final ok = await showDialog<bool>(
@@ -381,7 +399,7 @@ class _DataBackupPageState extends State<DataBackupPage> {
                   Text(
                     AppLocalizations.of(context).backupConfirmBody(
                       source,
-                      bundle.files.length,
+                      bundle.fileCount,
                       bundle.createdAt == null
                           ? ''
                           : AppLocalizations.of(context).backupConfirmCreated(
@@ -389,11 +407,34 @@ class _DataBackupPageState extends State<DataBackupPage> {
                             ),
                     ),
                   ),
+                  if (bundle.localPreview?.nodeId case final id?) ...[
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: CheckboxListTile(
+                            key: AppKeys.restoreNodeId,
+                            contentPadding: EdgeInsets.zero,
+                            controlAffinity: ListTileControlAffinity.leading,
+                            value: restoreId,
+                            onChanged: (value) =>
+                                setDialogState(() => restoreId = value == true),
+                            title: Text(_l10n.restoreNodeId),
+                          ),
+                        ),
+                        IconButton(
+                          key: AppKeys.restoreNodeIdHelp,
+                          tooltip: _l10n.restoreNodeIdHelp,
+                          icon: const Icon(Icons.help_outline),
+                          onPressed: _showIdHelp,
+                        ),
+                      ],
+                    ),
+                    Text(id),
+                  ],
                   if (bundle.appPreferences.isNotEmpty) ...<Widget>[
                     const SizedBox(height: 12),
-                    Text(
-                      AppLocalizations.of(context).backupConfirmPreferences,
-                    ),
+                    Text(AppLocalizations.of(context).backupConfirmPreferences),
                   ],
                   if (inspection.hasLocalRepoFiles) ...<Widget>[
                     const SizedBox(height: 12),
@@ -446,19 +487,20 @@ class _DataBackupPageState extends State<DataBackupPage> {
                     ),
                   ],
                   const SizedBox(height: 12),
-                  SwitchListTile(
-                    key: AppKeys.backupReplaceSwitch,
-                    contentPadding: EdgeInsets.zero,
-                    value: replaceMode,
-                    onChanged: (value) =>
-                        setDialogState(() => replaceMode = value),
-                    title: Text(
-                      AppLocalizations.of(context).backupReplaceModeTitle,
+                  if (bundle.files.isNotEmpty)
+                    SwitchListTile(
+                      key: AppKeys.backupReplaceSwitch,
+                      contentPadding: EdgeInsets.zero,
+                      value: replaceMode,
+                      onChanged: (value) =>
+                          setDialogState(() => replaceMode = value),
+                      title: Text(
+                        AppLocalizations.of(context).backupReplaceModeTitle,
+                      ),
+                      subtitle: Text(
+                        AppLocalizations.of(context).backupReplaceModeBody,
+                      ),
                     ),
-                    subtitle: Text(
-                      AppLocalizations.of(context).backupReplaceModeBody,
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -477,10 +519,8 @@ class _DataBackupPageState extends State<DataBackupPage> {
         ),
       ),
     );
-    if (ok != true) {
-      return (confirmed: false, restorePermissions: false, replace: false);
-    }
-    if (replaceMode && mounted) {
+    if (ok != true || !mounted) return null;
+    if (replaceMode) {
       final confirmReplace = await showDialog<bool>(
         context: context,
         builder: (context) {
@@ -508,28 +548,33 @@ class _DataBackupPageState extends State<DataBackupPage> {
           );
         },
       );
-      if (confirmReplace != true) {
-        return (confirmed: false, restorePermissions: false, replace: false);
-      }
+      if (confirmReplace != true) return null;
     }
     return (
-      confirmed: true,
+      restoreId: restoreId,
       restorePermissions: restorePermissions,
       replace: replaceMode,
     );
   }
 
   Future<void> _restoreText(String text, {String? source}) async {
-    final BackupBundle bundle;
-    try {
-      bundle = parseBackupBundle(text);
-    } on BackupValidationException catch (error) {
-      _setStatus(backupValidationText(_l10n, error), error: true);
-      return;
-    }
     final service = _service;
     if (service == null) {
       _setStatus(_l10n.restoreNeedsService, error: true);
+      return;
+    }
+    final BackupBundle bundle;
+    try {
+      bundle = await service.previewBundle(text);
+    } on BackupValidationException catch (error) {
+      if (!mounted) return;
+      _setStatus(backupValidationText(_l10n, error), error: true);
+      return;
+    } catch (error) {
+      _setStatus(
+        error is GetterRpcException ? error.message : '$error',
+        error: true,
+      );
       return;
     }
     if (!mounted) return;
@@ -538,18 +583,26 @@ class _DataBackupPageState extends State<DataBackupPage> {
       bundle,
       source ?? _l10n.restoreSourceFile,
     );
-    if (!decision.confirmed) {
+    if (!mounted) return;
+    if (decision == null) {
       _setStatus(_l10n.restoreCancelled);
       return;
     }
     _start();
-    final report = await service.restoreBundle(
-      bundle,
-      restorePermissions: decision.restorePermissions,
-      replace: decision.replace,
-    );
+    final RestoreReport report;
+    try {
+      report = await service.restoreBundle(
+        bundle,
+        restoreId: decision.restoreId,
+        restorePermissions: decision.restorePermissions,
+        replace: decision.replace,
+      );
+    } catch (error) {
+      _setStatus('$error', error: true);
+      return;
+    }
     if (!mounted) return;
-    if (report.restored.isNotEmpty) {
+    if (report.restored.isNotEmpty || report.removed.isNotEmpty) {
       // The tracked apps, repositories and permission grants on disk changed:
       // reload them from getter so Updates, Library and Sources show the
       // restored data right away instead of the stale in-memory snapshot.
@@ -585,6 +638,8 @@ class _DataBackupPageState extends State<DataBackupPage> {
           report.failed.length,
           details,
         ),
+        if (report.removed.isNotEmpty)
+          l10n.backupRemovedCount(report.removed.length),
         if (skippedPermissions) l10n.backupPermissionsNotRestored,
       ].join('\n');
       _setStatus(
@@ -677,7 +732,12 @@ class _DataBackupPageState extends State<DataBackupPage> {
     if (bundle == null) return;
     final result = await widget.host.webdavUpload(content: bundle.encode());
     if (result['ok'] == true) {
-      _setStatus(_message(result, _l10n.webdavUploaded(bundle.files.length)));
+      _setStatus(
+        _withWarnings(
+          _message(result, _l10n.webdavUploaded(bundle.fileCount)),
+          bundle.warnings,
+        ),
+      );
     } else {
       _setStatus(_message(result, _l10n.webdavUploadFailed), error: true);
     }
@@ -687,11 +747,11 @@ class _DataBackupPageState extends State<DataBackupPage> {
     _start();
     if (!await _saveWebDav()) return;
     final result = await widget.host.webdavDownload(filename: filename);
+    if (!mounted) return;
     if (result['ok'] != true || result['content'] is! String) {
       _setStatus(_message(result, _l10n.webdavDownloadFailed), error: true);
       return;
     }
-    if (mounted) setState(() => _busy = false);
     await _restoreText(
       result['content'] as String,
       source: _l10n.restoreSourceWebdav(filename ?? _webdav.filename),
@@ -731,188 +791,198 @@ class _DataBackupPageState extends State<DataBackupPage> {
       hasUnsavedChanges: _hasUnsavedChanges,
       onSave: _saveWebDav,
       child: Scaffold(
-      key: AppKeys.dataBackupRoute,
-      appBar: PageAppBar(title: Text(_l10n.backupTitle)),
-      body: SafeSystemInsets(
-        child: ReadableWidth(
-          child: ListView(
-            padding: const EdgeInsets.only(bottom: 32),
-            children: <Widget>[
-              if (_busy)
-                const LinearProgressIndicator(key: AppKeys.backupProgress),
-              if (status != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: NoticeCard(
-                    key: AppKeys.backupStatus,
-                    tone: _statusError ? StatusTone.error : StatusTone.primary,
-                    icon: _statusError
-                        ? Icons.error_outline
-                        : Icons.info_outline,
-                    title: status,
-                  ),
-                ),
-              SectionHeader(
-                _l10n.backupLocalSection,
-                subtitle: _l10n.backupLocalBody,
-              ),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: margin),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: <Widget>[
-                    FilledButton.icon(
-                      key: AppKeys.backupExport,
-                      onPressed: _busy ? null : _exportLocal,
-                      icon: const Icon(Icons.upload_file_outlined),
-                      label: Text(_l10n.backupExport),
-                    ),
-                    OutlinedButton.icon(
-                      key: AppKeys.backupImport,
-                      onPressed: _busy ? null : _importLocal,
-                      icon: const Icon(Icons.settings_backup_restore),
-                      label: Text(_l10n.backupRestoreFile),
-                    ),
-                  ],
-                ),
-              ),
-              SectionHeader(
-                _l10n.webdavSection,
-                subtitle: _loaded && !_webdav.available
-                    ? _l10n.webdavUnavailable
-                    : null,
-              ),
-              GroupedCard(
-                children: <Widget>[
+        key: AppKeys.dataBackupRoute,
+        appBar: PageAppBar(title: Text(_l10n.backupTitle)),
+        body: SafeSystemInsets(
+          child: ReadableWidth(
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: 32),
+              children: <Widget>[
+                if (_busy)
+                  const LinearProgressIndicator(key: AppKeys.backupProgress),
+                if (status != null)
                   Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        TextField(
-                          key: AppKeys.webdavUrl,
-                          controller: _url,
-                          keyboardType: TextInputType.url,
-                          decoration: InputDecoration(
-                            labelText: _l10n.webdavUrl,
-                            hintText: 'https://dav.example.com/remote.php/dav',
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        _FieldPair(
-                          first: TextField(
-                            key: AppKeys.webdavPath,
-                            controller: _path,
-                            decoration: InputDecoration(
-                              labelText: _l10n.webdavPath,
-                              hintText: 'UpgradeAll',
-                            ),
-                          ),
-                          second: TextField(
-                            key: AppKeys.webdavFilename,
-                            controller: _filename,
-                            decoration: InputDecoration(
-                              labelText: _l10n.webdavFilename,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        _FieldPair(
-                          first: TextField(
-                            key: AppKeys.webdavUsername,
-                            controller: _username,
-                            decoration: InputDecoration(
-                              labelText: _l10n.webdavUsername,
-                            ),
-                          ),
-                          second: TextField(
-                            key: AppKeys.webdavPassword,
-                            controller: _password,
-                            obscureText: true,
-                            decoration: InputDecoration(
-                              labelText: _l10n.webdavPassword,
-                              helperText: _webdav.hasPassword
-                                  ? _l10n.webdavPasswordStored
-                                  : _l10n.webdavPasswordNotStored,
-                              helperMaxLines: 3,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: <Widget>[
-                            OutlinedButton(
-                              key: AppKeys.webdavSave,
-                              onPressed: _busy ? null : _saveWebDavPressed,
-                              child: Text(_l10n.save),
-                            ),
-                            TextButton.icon(
-                              key: AppKeys.webdavTest,
-                              onPressed: _busy ? null : _testWebDav,
-                              icon: const Icon(Icons.wifi_tethering),
-                              label: Text(_l10n.deviceTestConnection),
-                            ),
-                            if (_webdav.hasPassword)
-                              TextButton(
-                                onPressed: _busy ? null : _clearWebDavPassword,
-                                child: Text(_l10n.webdavRemovePassword),
-                              ),
-                          ],
-                        ),
-                      ],
+                    padding: const EdgeInsets.only(top: 12),
+                    child: NoticeCard(
+                      key: AppKeys.backupStatus,
+                      tone: _statusError
+                          ? StatusTone.error
+                          : StatusTone.primary,
+                      icon: _statusError
+                          ? Icons.error_outline
+                          : Icons.info_outline,
+                      title: status,
                     ),
                   ),
-                ],
-              ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(margin, 16, margin, 0),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: <Widget>[
-                    FilledButton.icon(
-                      key: AppKeys.webdavUpload,
-                      onPressed: _busy ? null : _uploadWebDav,
-                      icon: const Icon(Icons.cloud_upload_outlined),
-                      label: Text(_l10n.webdavUpload),
-                    ),
-                    OutlinedButton.icon(
-                      key: AppKeys.webdavRestore,
-                      onPressed: _busy ? null : () => _downloadWebDav(),
-                      icon: const Icon(Icons.cloud_download_outlined),
-                      label: Text(_l10n.webdavRestore),
-                    ),
-                    TextButton.icon(
-                      key: AppKeys.webdavList,
-                      onPressed: _busy ? null : _listWebDav,
-                      icon: const Icon(Icons.list),
-                      label: Text(_l10n.webdavList),
-                    ),
-                  ],
+                SectionHeader(
+                  _l10n.backupLocalSection,
+                  subtitle: _l10n.backupLocalBody,
                 ),
-              ),
-              if (_remoteFiles.isNotEmpty)
+                if (widget.getter is LocalGetterRpcClient)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Text(_l10n.backupNodeIdNote),
+                  ),
                 Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: GroupedCard(
+                  padding: EdgeInsets.symmetric(horizontal: margin),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
                     children: <Widget>[
-                      for (final file in _remoteFiles)
-                        ListTile(
-                          leading: const Icon(Icons.description_outlined),
-                          title: Text(file),
-                          trailing: const Icon(Icons.settings_backup_restore),
-                          onTap: _busy ? null : () => _downloadWebDav(file),
-                        ),
+                      FilledButton.icon(
+                        key: AppKeys.backupExport,
+                        onPressed: _busy ? null : _exportLocal,
+                        icon: const Icon(Icons.upload_file_outlined),
+                        label: Text(_l10n.backupExport),
+                      ),
+                      OutlinedButton.icon(
+                        key: AppKeys.backupImport,
+                        onPressed: _busy ? null : _importLocal,
+                        icon: const Icon(Icons.settings_backup_restore),
+                        label: Text(_l10n.backupRestoreFile),
+                      ),
                     ],
                   ),
                 ),
-            ],
+                SectionHeader(
+                  _l10n.webdavSection,
+                  subtitle: _loaded && !_webdav.available
+                      ? _l10n.webdavUnavailable
+                      : null,
+                ),
+                GroupedCard(
+                  children: <Widget>[
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          TextField(
+                            key: AppKeys.webdavUrl,
+                            controller: _url,
+                            keyboardType: TextInputType.url,
+                            decoration: InputDecoration(
+                              labelText: _l10n.webdavUrl,
+                              hintText:
+                                  'https://dav.example.com/remote.php/dav',
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          _FieldPair(
+                            first: TextField(
+                              key: AppKeys.webdavPath,
+                              controller: _path,
+                              decoration: InputDecoration(
+                                labelText: _l10n.webdavPath,
+                                hintText: 'UpgradeAll',
+                              ),
+                            ),
+                            second: TextField(
+                              key: AppKeys.webdavFilename,
+                              controller: _filename,
+                              decoration: InputDecoration(
+                                labelText: _l10n.webdavFilename,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          _FieldPair(
+                            first: TextField(
+                              key: AppKeys.webdavUsername,
+                              controller: _username,
+                              decoration: InputDecoration(
+                                labelText: _l10n.webdavUsername,
+                              ),
+                            ),
+                            second: TextField(
+                              key: AppKeys.webdavPassword,
+                              controller: _password,
+                              obscureText: true,
+                              decoration: InputDecoration(
+                                labelText: _l10n.webdavPassword,
+                                helperText: _webdav.hasPassword
+                                    ? _l10n.webdavPasswordStored
+                                    : _l10n.webdavPasswordNotStored,
+                                helperMaxLines: 3,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: <Widget>[
+                              OutlinedButton(
+                                key: AppKeys.webdavSave,
+                                onPressed: _busy ? null : _saveWebDavPressed,
+                                child: Text(_l10n.save),
+                              ),
+                              TextButton.icon(
+                                key: AppKeys.webdavTest,
+                                onPressed: _busy ? null : _testWebDav,
+                                icon: const Icon(Icons.wifi_tethering),
+                                label: Text(_l10n.deviceTestConnection),
+                              ),
+                              if (_webdav.hasPassword)
+                                TextButton(
+                                  onPressed: _busy
+                                      ? null
+                                      : _clearWebDavPassword,
+                                  child: Text(_l10n.webdavRemovePassword),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(margin, 16, margin, 0),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: <Widget>[
+                      FilledButton.icon(
+                        key: AppKeys.webdavUpload,
+                        onPressed: _busy ? null : _uploadWebDav,
+                        icon: const Icon(Icons.cloud_upload_outlined),
+                        label: Text(_l10n.webdavUpload),
+                      ),
+                      OutlinedButton.icon(
+                        key: AppKeys.webdavRestore,
+                        onPressed: _busy ? null : () => _downloadWebDav(),
+                        icon: const Icon(Icons.cloud_download_outlined),
+                        label: Text(_l10n.webdavRestore),
+                      ),
+                      TextButton.icon(
+                        key: AppKeys.webdavList,
+                        onPressed: _busy ? null : _listWebDav,
+                        icon: const Icon(Icons.list),
+                        label: Text(_l10n.webdavList),
+                      ),
+                    ],
+                  ),
+                ),
+                if (_remoteFiles.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: GroupedCard(
+                      children: <Widget>[
+                        for (final file in _remoteFiles)
+                          ListTile(
+                            leading: const Icon(Icons.description_outlined),
+                            title: Text(file),
+                            trailing: const Icon(Icons.settings_backup_restore),
+                            onTap: _busy ? null : () => _downloadWebDav(file),
+                          ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
-      ),
       ),
     );
   }

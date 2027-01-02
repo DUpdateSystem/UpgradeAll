@@ -100,12 +100,11 @@ exposes grant/revoke) removes that permission from the group. Revoke is per perm
 
 ## 5. Device‑segmented lists (owner decision)
 
-- **Remote device management = the PC's getter exposes its existing JSON‑RPC (same methods)
-  over the network, and the app connects to it as just another getter endpoint.**
-  No special remote API is proposed.
-- A **device** in the UI is `{display name, getter RPC endpoint}`, where the endpoint is
-  local (in‑process / native bridge) or a remote URL. The display name comes from the
-  endpoint/connection config on the app side.
+- A pending device has a local record key, a display name, user-managed seed addresses and `id: null`.
+  It is unavailable. Never use the address as an identity or query the legacy endpoint for its inventory.
+- A paired device uses its verified node ID and bound key. Multiple addresses do not create multiple segments.
+  The local device uses embedded Getter on Android and the per-profile Getter daemon on desktop.
+  Only authorized remote inventories participate in the list.
 - Updates and Library are **one list**, with **one segment per connected getter endpoint**.
   The local device comes first, then remote endpoints in the order they were added.
 - Each segment starts with a **dashed divider whose centered label is the device name**:
@@ -116,12 +115,64 @@ exposes grant/revoke) removes that permission from the group. Revoke is per perm
 - Selection / Update all operate across all segments (eligibility is per package); progress is
   shown on the row regardless of segment.
 
-### 5.1 Add device (mocked)
+### 5.1 Add a device before it is reachable
 
-Sources and Settings contain a **Devices** section: list of endpoints (local + remotes) and an
-**Add device** dialog with two fields, *Device name* and *Getter RPC URL*. Remote entries can be
-removed. This is mocked: the remote entry reuses the local/demo adapter and does not dial.
-Connection management is intentionally minimal.
+**Current build:** Sources and Settings open the same **Devices** page. The page remains reachable
+while Sources is loading or unavailable. Only a native local Getter can manage pairings and addresses.
+Product pairing is not available.
+An ordinary add reports that limitation without saving or inferring that the device is offline.
+**Save for later** saves just the address without connecting, like Getter CLI `peer add <host:port> --force`.
+The pending device stays visible for editing or removal. It does not supply packages or accept actions.
+Import existing RPC entries automatically as pending seeds, without importing tokens or trust.
+
+**Settings → Default pairing permissions** sets the initial choices for future pairings.
+All four start checked. Saving no selections must keep them all unchecked. **Save for later**
+skips identity and permission review. A preset never changes an existing grant.
+
+**Outgoing review:** Send the address to Getter first. Only a `pairing` result opens the review.
+Show the address, peer UUID, local and peer SHA-256 fingerprints and editable permissions together.
+Require the user to check both fingerprints before enabling **Confirm pairing**. Cancel returns to
+the address form and sends no permission selection. Matching records skip review. A changed key for
+a known UUID stops pairing. The production transport is still off.
+
+**Different pairing records:** Show the warning on both devices. Each operator must check the
+fingerprints again. Start with the choices returned by Getter, including an empty selection.
+Cancelling a recheck does not remove the existing grant.
+
+**Incoming review (controlled Linux core):** Show the same local fingerprint and permission dialog
+without waiting for task activity or opening Devices. Require an explicit check for each new review.
+Cancel submits only the local review ID. On expiry, withdrawal, replacement or disconnection, remove
+only that review dialog. Do not send a decision on the user's behalf. Never retry an unconfirmed answer.
+
+**Stored pairings:** After first confirmation or a verified reconnect, reload the local device list once.
+Show one row per paired UUID with **Paired · Connection unknown**. Show each manual address with its
+own edit and remove actions. Removing an address keeps the pairing. A passive peer can have no address.
+Do not create a connected endpoint from a stored record. If the read fails, keep the previous list and
+show the load error without asking for confirmation again.
+
+**Unpair:** Offer this separately from removing a manual address, including on peers without addresses.
+Show the reviewed UUID, fingerprint and affected addresses. Explain that local access and the inventory
+subscription end. Remove addresses by default. Offer an unchecked option to keep them as pending devices
+only when addresses exist. Cancel or dismiss without writing. Never retry a stale confirmation.
+
+**Device permissions:** Show one action per paired device in Sources and Settings, even without an address.
+Pending addresses have no permission editor. Each opening reads the current grant from local Getter.
+Show the bound UUID, key fingerprint and editable permissions. Saving an empty selection revokes all
+access but keeps the pairing. Cancel makes no change. Do not initiate contact or edit pairing defaults.
+If the save fails or the reply does not match, disable submission and ask the user to reopen the editor.
+Never replay the selection with a new `base_hash`.
+
+**Android review:** **Scan QR code** opens the bundled offline scanner only on request. If camera
+access is unavailable, compare both fingerprints manually. A match checks the other device’s public
+fingerprint only. Check this device’s fingerprint on the other device, then confirm the selected
+permissions. A mismatch is a warning, not an invitation to pair. The CLI displays its own fingerprint
+as a QR code and both fingerprints as text. It never scans.
+
+**Planned, after secure sessions are enabled:** Add starts pairing. If the device is offline,
+show an error and offer **Save for later** without saving automatically.
+While Getter runs, it retries known offline nodes every 30 seconds. When a pending node becomes
+reachable, start pairing automatically and ask for confirmation.
+Neither contact nor a matching UUID grants permission. See the [peer plan](../../docs/implementation/getter-peer-rpc-plan.md#41-一条连接两端都能请求) for implementation gates.
 
 ## 6. Getter API needs (proposed, app side)
 
@@ -132,8 +183,8 @@ See `lib/data/proposed_getter_api.dart`. Needed from getter for the full experie
 - Package insight (release notes, sources, security advisories), provider catalog, package
   input resolver, tracked‑package policy writer.
 
-**Remote hosts:** no special remote API. Remote = existing getter RPC exposed over the network;
-device name = endpoint/config. `DeviceCatalogSource`/`DeviceSummary` are app‑side models only.
+**Remote hosts:** Getter owns seed storage, pairing and the authorization decision. Do not expose
+the generic RPC dispatcher to peers. Flutter renders the local Getter's device and inventory views.
 
 ## 7. Screenshots
 

@@ -2,9 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_keys.dart';
-import '../../data/data_host_client.dart';
 import '../../data/getter_rpc.dart';
-import '../../data/remote_getter_rpc.dart';
 import '../../app/app_shell.dart';
 import '../../app/services.dart';
 import '../../data/credentials_rpc.dart';
@@ -12,10 +10,12 @@ import '../../data/provider_setup_rpc.dart';
 import '../../getter_adapter.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/device_segments.dart';
+import '../../shared/inventory_subscription.dart';
 import '../../shared/package_display.dart';
+import '../../shared/pairing_permissions.dart';
+import '../../shared/peer_inventory.dart';
 import '../../shared/source_platform.dart';
 import '../../shared/page_layout.dart';
-import '../../shared/ui_labels.dart';
 import '../../shared/widgets.dart';
 import '../../shared/window_size.dart';
 import '../autogen/installed_autogen_page.dart';
@@ -38,7 +38,7 @@ Future<void> pushSourcesPage(BuildContext context, Widget page) {
   ).push<void>(MaterialPageRoute<void>(builder: (_) => page));
 }
 
-/// Devices (getter endpoints), repositories / overlays (priority-ordered)
+/// Devices, repositories / overlays (priority-ordered)
 /// and providers.
 ///
 /// Progressive disclosure: the overview is a compact grouped list. Provider
@@ -97,6 +97,10 @@ class _SourcesPageState extends State<SourcesPage> {
     final narrow = narrowWindow(context);
     final setupClient = providerSetupRpcClientFor(getter);
     final credentialsClient = credentialsRpcClientFor(getter);
+    final devicesRow = DevicesManagementRow(
+      key: AppKeys.sourcesDevicesRow,
+      onTap: () => pushSourcesPage(context, const DevicesManagementPage()),
+    );
     return Scaffold(
       key: AppKeys.repositoriesRoute,
       appBar: usesNavigationMenu(context)
@@ -111,17 +115,22 @@ class _SourcesPageState extends State<SourcesPage> {
           initialData: shell.cachedSnapshot,
           future: shell.snapshot,
           builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done &&
-                !snapshot.hasData) {
-              return const StateView.loading();
-            }
-            if (snapshot.hasError) {
-              if (isGetterDaemonNotRunning(snapshot.error)) {
-                return const GetterDaemonNotRunningView();
-              }
-              return StateView(
-                icon: Icons.cloud_off,
-                title: l10n.getterUnavailable,
+            if (!snapshot.hasData) {
+              return ReadableWidth(
+                child: ListView(
+                  children: [
+                    GroupedCard(children: [devicesRow]),
+                    if (!snapshot.hasError)
+                      const StateView.loading()
+                    else if (isGetterDaemonNotRunning(snapshot.error))
+                      const GetterDaemonNotRunningView()
+                    else
+                      StateView(
+                        icon: Icons.cloud_off,
+                        title: l10n.getterUnavailable,
+                      ),
+                  ],
+                ),
               );
             }
             final repositories = <RepositorySummary>[
@@ -249,26 +258,7 @@ class _SourcesPageState extends State<SourcesPage> {
                             },
                           ),
                         ),
-                        ListenableBuilder(
-                          listenable: shell.devices,
-                          builder: (context, _) => ListTile(
-                            key: AppKeys.sourcesDevicesRow,
-                            leading: narrow
-                                ? null
-                                : const Icon(Icons.devices_outlined),
-                            title: Text(l10n.devices),
-                            subtitle: Text(
-                              l10n.deviceCount(shell.devices.endpoints.length),
-                            ),
-                            trailing: narrow
-                                ? null
-                                : const Icon(Icons.chevron_right),
-                            onTap: () => pushSourcesPage(
-                              context,
-                              const DevicesManagementPage(),
-                            ),
-                          ),
-                        ),
+                        devicesRow,
                       ],
                     ),
                     if (getter is GetterRpcClient) ...<Widget>[
@@ -447,6 +437,37 @@ class _RepositoryTile extends StatelessWidget {
   }
 }
 
+bool _canManageDevices(DeviceRegistry registry) =>
+    !kIsWeb && registry.local.getter is LocalGetterRpcClient;
+
+class DevicesManagementRow extends StatelessWidget {
+  const DevicesManagementRow({super.key, required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final registry = ShellScope.of(context).devices;
+    final narrow = narrowWindow(context);
+    final l10n = AppLocalizations.of(context);
+    return ListenableBuilder(
+      listenable: registry,
+      builder: (context, _) => ListTile(
+        leading: narrow ? null : const Icon(Icons.devices_outlined),
+        title: Text(l10n.devices),
+        subtitle: Text(
+          l10n.deviceCount(
+            registry.endpoints.length +
+                (_canManageDevices(registry) ? registry.stored.length : 0),
+          ),
+        ),
+        trailing: narrow ? null : const Icon(Icons.chevron_right),
+        onTap: onTap,
+      ),
+    );
+  }
+}
+
 /// Devices management secondary page (Sources and Settings).
 class DevicesManagementPage extends StatelessWidget {
   const DevicesManagementPage({super.key});
@@ -461,7 +482,7 @@ class DevicesManagementPage extends StatelessWidget {
         child: ReadableWidth(
           child: SingleChildScrollView(
             padding: const EdgeInsets.only(bottom: 32),
-            child: const DevicesSection(editable: !kIsWeb),
+            child: const DevicesSection(),
           ),
         ),
       ),
@@ -469,300 +490,88 @@ class DevicesManagementPage extends StatelessWidget {
   }
 }
 
-/// Devices section (Sources and Settings): local endpoint plus remote getter
-/// JSON-RPC endpoints. Remote devices can be added, edited, tested, viewed and
-/// removed; optional bearer tokens are stored in the Android Keystore.
-class DevicesSection extends StatefulWidget {
-  const DevicesSection({super.key, this.dataHost, this.editable = true});
-
-  /// Host used for Keystore token storage. Defaults to the platform channel.
-  final DataHostClient? dataHost;
-
-  /// False on Web, where the page only talks to the server it came from.
-  final bool editable;
-
-  @override
-  State<DevicesSection> createState() => _DevicesSectionState();
-}
-
-class _DeviceStatus {
-  const _DeviceStatus(this.text, {this.error = false, this.packages});
-
-  final String text;
-  final bool error;
-  final List<String>? packages;
-}
-
-class _DevicesSectionState extends State<DevicesSection> {
-  final Map<String, _DeviceStatus> _status = <String, _DeviceStatus>{};
-  final Set<String> _testing = <String>{};
-
-  DataHostClient get _host =>
-      widget.dataHost ?? const MethodChannelDataHostClient();
-
-  RemoteGetterRpcClient? _clientFor(DeviceEndpoint e) {
-    final getter = e.getter;
-    if (getter is RemoteGetterAdapter) return getter.client;
-    final parsed = parseRemoteEndpoint(e.device.endpoint);
-    return parsed == null ? null : RemoteGetterRpcClient(parsed);
-  }
-
-  String _probeFailure(AppLocalizations l10n, String? message) =>
-      message == null
-      ? l10n.deviceUnknownError
-      : userFacingDetail(l10n, message);
+/// Saved devices are local settings. Only connected endpoints supply packages.
+class DevicesSection extends StatelessWidget {
+  const DevicesSection({super.key});
 
   Future<void> _edit(
     BuildContext context,
-    DeviceRegistry registry, {
-    DeviceEndpoint? existing,
-  }) async {
+    DeviceRegistry registry, [
+    DeviceAddress? device,
+  ]) => showDialog<void>(
+    context: context,
+    builder: (_) => _DeviceDialog(registry: registry, device: device),
+  );
+
+  Future<bool?> _reviewUnpair(
+    BuildContext context,
+    PeerUnpairPreview preview,
+  ) async {
+    if (!context.mounted || ModalRoute.isCurrentOf(context) != true) {
+      return null;
+    }
     final l10n = AppLocalizations.of(context);
-    final name = TextEditingController(
-      text: existing?.device.displayName ?? '',
-    );
-    final url = TextEditingController(
-      text: existing?.device.endpoint ?? 'tcp://',
-    );
-    final token = TextEditingController();
-    String? dialogStatus;
-    bool dialogError = false;
-    bool testing = false;
-    final saved = await showDialog<_DeviceFormResult>(
+    var keep = false;
+    return showDialog<bool>(
       context: context,
-      useSafeArea: false,
       builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => windowDialog(
+        builder: (context, setState) => windowDialog(
           context,
-          icon: const Icon(Icons.devices_outlined),
-          title: Text(existing == null ? l10n.addDevice : l10n.deviceEdit),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              TextField(
-                key: AppKeys.deviceNameField,
-                controller: name,
-                autofocus: true,
-                decoration: InputDecoration(labelText: l10n.deviceName),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                key: AppKeys.deviceUrlField,
-                controller: url,
-                keyboardType: TextInputType.url,
-                decoration: InputDecoration(
-                  labelText: l10n.deviceRpcUrl,
-                  hintText: 'tcp://192.168.1.20:7420',
-                  helperText: l10n.deviceAddressHelp,
-                  helperMaxLines: 3,
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                key: AppKeys.deviceTokenField,
-                controller: token,
-                obscureText: true,
-                decoration: InputDecoration(
-                  labelText: l10n.deviceTokenLabel,
-                  helperText: l10n.deviceTokenHelp,
-                  helperMaxLines: 3,
-                ),
-              ),
-              if (dialogStatus != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: Text(
-                    dialogStatus!,
-                    key: AppKeys.deviceDialogStatus,
-                    style: TextStyle(
-                      color: dialogError
-                          ? Theme.of(context).colorScheme.error
-                          : Theme.of(context).colorScheme.primary,
-                    ),
+          title: Text(l10n.deviceUnpair),
+          content: SizedBox(
+            width: 400,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SelectableText(preview.peerId),
+                const SizedBox(height: 8),
+                Text(l10n.pairingPeerFingerprint),
+                SelectableText(preview.peerFingerprint),
+                const Divider(),
+                Text(l10n.deviceUnpairWarning),
+                if (preview.addresses.isNotEmpty) ...[
+                  for (final address in preview.addresses)
+                    SelectableText(address),
+                  CheckboxListTile(
+                    title: Text(l10n.deviceUnpairKeepAddresses),
+                    value: keep,
+                    onChanged: (value) => setState(() => keep = value == true),
                   ),
-                ),
-            ],
-          ),
-          actions: <Widget>[
-            TextButton(
-              key: AppKeys.deviceDialogTest,
-              onPressed: testing
-                  ? null
-                  : () async {
-                      final parsed = parseRemoteEndpoint(url.text);
-                      if (parsed == null) {
-                        setDialogState(() {
-                          dialogStatus = l10n.deviceInvalidAddress;
-                          dialogError = true;
-                        });
-                        return;
-                      }
-                      setDialogState(() => testing = true);
-                      final typed = token.text;
-                      final probe = await probeRemoteGetter(
-                        RemoteGetterRpcClient(
-                          parsed,
-                          tokenProvider: typed.isEmpty
-                              ? null
-                              : () async => typed,
-                        ),
-                      );
-                      setDialogState(() {
-                        testing = false;
-                        dialogError = !probe.reachable;
-                        final l10n = AppLocalizations.of(context);
-                        dialogStatus = probe.reachable
-                            ? l10n.deviceConnectedCount(probe.trackedCount ?? 0)
-                            : l10n.deviceUnreachable(
-                                _probeFailure(l10n, probe.message),
-                              );
-                      });
-                    },
-              child: Text(AppLocalizations.of(context).deviceTestConnection),
+                ],
+              ],
             ),
+          ),
+          actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
               child: Text(l10n.cancel),
             ),
             FilledButton(
-              key: AppKeys.deviceDialogSave,
               onPressed: () {
-                if (name.text.trim().isEmpty ||
-                    parseRemoteEndpoint(url.text) == null) {
-                  setDialogState(() {
-                    dialogStatus = name.text.trim().isEmpty
-                        ? AppLocalizations.of(context).deviceNameRequired
-                        : AppLocalizations.of(context).deviceInvalidAddress;
-                    dialogError = true;
-                  });
-                  return;
+                if (ModalRoute.of(context)?.isCurrent == true) {
+                  Navigator.pop(context, keep);
                 }
-                Navigator.pop(
-                  context,
-                  _DeviceFormResult(
-                    name.text.trim(),
-                    url.text.trim(),
-                    token.text,
-                  ),
-                );
               },
-              child: Text(existing == null ? l10n.add : l10n.save),
+              child: Text(l10n.deviceUnpair),
             ),
           ],
         ),
       ),
     );
-    if (saved != null) {
-      final DeviceEndpoint endpoint;
-      if (existing == null) {
-        endpoint = registry.addRemote(saved.name, saved.url);
-      } else {
-        registry.updateRemote(existing.device.id, saved.name, saved.url);
-        endpoint = existing;
-        _status.remove(existing.device.id);
-      }
-      if (saved.token.isNotEmpty) {
-        await _host.putSecret(
-          DeviceRegistry.tokenRefFor(endpoint.device.id),
-          saved.token,
-        );
-      }
-      if (mounted) setState(() {});
-    }
   }
 
-  Future<void> _test(DeviceEndpoint e) async {
-    final id = e.device.id;
-    final client = _clientFor(e);
-    setState(() => _testing.add(id));
-    if (client == null) {
-      setState(() {
-        _testing.remove(id);
-        _status[id] = _DeviceStatus(
-          AppLocalizations.of(context).deviceInvalidEndpointStatus,
-          error: true,
-        );
-      });
-      return;
+  Future<void> _changeDevice(
+    BuildContext context,
+    Future<void> Function() change,
+  ) async {
+    try {
+      await change();
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).deviceSaveError)),
+      );
     }
-    final probe = await probeRemoteGetter(client);
-    List<String>? packages;
-    if (probe.reachable) {
-      try {
-        final result = await client.jsonRpcMap('world.list');
-        final entries = result['entries'];
-        packages = <String>[
-          if (entries is List)
-            for (final entry in entries)
-              if (entry is Map && entry['package_id'] is String)
-                entry['package_id'] as String,
-        ];
-      } catch (_) {}
-    }
-    if (!mounted) return;
-    setState(() {
-      _testing.remove(id);
-      _status[id] = probe.reachable
-          ? _DeviceStatus(
-              AppLocalizations.of(
-                context,
-              ).deviceConnectedCountShort(probe.trackedCount ?? 0),
-              packages: packages,
-            )
-          : _DeviceStatus(
-              AppLocalizations.of(context).deviceUnreachableShort(
-                _probeFailure(AppLocalizations.of(context), probe.message),
-              ),
-              error: true,
-            );
-    });
-  }
-
-  Future<void> _view(DeviceEndpoint e) async {
-    if (_status[e.device.id]?.packages == null) await _test(e);
-    if (!mounted) return;
-    final status = _status[e.device.id];
-    final packages = status?.packages;
-    await showDialog<void>(
-      context: context,
-      useSafeArea: false,
-      builder: (context) => windowDialog(
-        context,
-        title: Text(
-          e.device.displayName.isEmpty
-              ? e.device.endpoint
-              : e.device.displayName,
-        ),
-        content: SizedBox(
-          width: 420,
-          child: packages == null
-              ? Text(
-                  status?.text ?? AppLocalizations.of(context).deviceNotTested,
-                )
-              : packages.isEmpty
-              ? Text(AppLocalizations.of(context).deviceNoPackages)
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    for (final p in packages)
-                      ListTile(dense: true, title: Text(p)),
-                  ],
-                ),
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context).close),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _remove(DeviceRegistry registry, DeviceEndpoint e) async {
-    registry.remove(e.device.id);
-    _status.remove(e.device.id);
-    await _host.deleteSecret(DeviceRegistry.tokenRefFor(e.device.id));
   }
 
   @override
@@ -772,22 +581,34 @@ class _DevicesSectionState extends State<DevicesSection> {
     return ListenableBuilder(
       listenable: registry,
       builder: (context, _) {
-        final endpoints = registry.endpoints;
+        final editable = _canManageDevices(registry);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: Text(
-                l10n.devicesBody,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+            if (editable) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: Text(
+                  l10n.devicesBody,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
-            ),
+              Center(
+                child: TextButton.icon(
+                  key: AppKeys.addDevice,
+                  onPressed: registry.busy
+                      ? null
+                      : () => _edit(context, registry),
+                  icon: const Icon(Icons.add),
+                  label: Text(l10n.addDevice),
+                ),
+              ),
+            ],
             GroupedCard(
               children: <Widget>[
-                for (final e in endpoints)
+                for (final e in registry.endpoints)
                   ListTile(
                     key: AppKeys.deviceRow(e.device.id),
                     leading: narrowWindow(context)
@@ -802,91 +623,132 @@ class _DevicesSectionState extends State<DevicesSection> {
                           ? l10n.localDevice
                           : e.device.displayName,
                     ),
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          e.device.local
-                              ? l10n.localEndpoint
-                              : e.device.endpoint,
-                        ),
-                        if (_testing.contains(e.device.id))
-                          const Padding(
-                            padding: EdgeInsets.only(top: 4),
-                            child: LinearProgressIndicator(),
-                          )
-                        else if (_status[e.device.id] != null)
-                          Text(
-                            _status[e.device.id]!.text,
-                            key: AppKeys.deviceStatus(e.device.id),
-                            style: TextStyle(
-                              color: _status[e.device.id]!.error
-                                  ? Theme.of(context).colorScheme.error
-                                  : Theme.of(context).colorScheme.primary,
-                            ),
-                          ),
-                        if (e.removable)
-                          Wrap(
-                            children: <Widget>[
-                              IconButton(
-                                key: AppKeys.deviceTest(e.device.id),
-                                tooltip: l10n.deviceTestConnection,
-                                icon: const Icon(Icons.wifi_tethering),
-                                onPressed: _testing.contains(e.device.id)
-                                    ? null
-                                    : () => _test(e),
-                              ),
-                              PopupMenuButton<String>(
-                                onSelected: (value) {
-                                  if (value == 'edit') {
-                                    _edit(context, registry, existing: e);
-                                  } else if (value == 'view') {
-                                    _view(e);
-                                  } else if (value == 'remove') {
-                                    _remove(registry, e);
-                                  }
-                                },
-                                itemBuilder: (context) =>
-                                    <PopupMenuEntry<String>>[
-                                      PopupMenuItem<String>(
-                                        key: AppKeys.deviceEdit(e.device.id),
-                                        value: 'edit',
-                                        child: Text(l10n.deviceEditAction),
-                                      ),
-                                      PopupMenuItem<String>(
-                                        value: 'view',
-                                        child: Text(l10n.deviceViewPackages),
-                                      ),
-                                      PopupMenuItem<String>(
-                                        key: AppKeys.deviceRemove(e.device.id),
-                                        value: 'remove',
-                                        child: Text(l10n.removeDevice),
-                                      ),
-                                    ],
-                              ),
-                            ],
-                          ),
-                      ],
+                    subtitle: Text(
+                      e.device.local ? l10n.localEndpoint : e.device.endpoint,
                     ),
-                    onTap: e.device.local ? null : () => _view(e),
                   ),
-                if (widget.editable)
+                if (editable && registry.loadFailed)
                   ListTile(
-                    key: AppKeys.addDevice,
-                    leading: narrowWindow(context)
-                        ? null
-                        : Icon(
-                            Icons.add,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                    title: Text(
-                      l10n.addDevice,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.primary,
+                    title: Text(l10n.deviceLoadError),
+                    subtitle: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton(
+                        onPressed: registry.busy ? null : registry.retryLoad,
+                        child: Text(l10n.retry),
                       ),
                     ),
-                    onTap: () => _edit(context, registry),
                   ),
+                if (editable)
+                  for (final device in registry.stored)
+                    ListTile(
+                      key: AppKeys.deviceRow(device.key),
+                      title: Text(device.name),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (device.id != null && device.name != device.id)
+                            SelectableText(device.id!),
+                          Text(
+                            device.id == null
+                                ? l10n.devicePending
+                                : l10n.devicePaired,
+                            key: AppKeys.deviceStatus(device.key),
+                          ),
+                          if ((device.id, registry.local.getter) case (
+                            final String id,
+                            final LocalGetterRpcClient getter,
+                          )) ...[
+                            TextButton(
+                              key: AppKeys.devicePermissions(id),
+                              onPressed: registry.busy
+                                  ? null
+                                  : () => showDialog<List<String>>(
+                                      context: context,
+                                      builder: (_) =>
+                                          PairingPermissionsDialog.forPeer(
+                                            getter: getter,
+                                            peerId: id,
+                                          ),
+                                    ),
+                              child: Text(l10n.devicePermissions),
+                            ),
+                            TextButton(
+                              key: AppKeys.deviceSubscription(id),
+                              onPressed: registry.busy
+                                  ? null
+                                  : () => showDialog<void>(
+                                      context: context,
+                                      builder: (_) =>
+                                          InventorySubscriptionDialog(
+                                            getter: getter,
+                                            peerId: id,
+                                          ),
+                                    ),
+                              child: Text(l10n.deviceSubscription),
+                            ),
+                            TextButton(
+                              key: AppKeys.deviceInventory(id),
+                              onPressed: registry.busy
+                                  ? null
+                                  : () => Navigator.of(context).push<void>(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => PeerInventoryPage(
+                                          getter: getter,
+                                          peerId: id,
+                                        ),
+                                      ),
+                                    ),
+                              child: Text(l10n.deviceInventory),
+                            ),
+                            TextButton(
+                              key: AppKeys.deviceUnpair(id),
+                              onPressed: registry.busy
+                                  ? null
+                                  : () => _changeDevice(
+                                      context,
+                                      () => registry.unpair(
+                                        id,
+                                        (preview) =>
+                                            _reviewUnpair(context, preview),
+                                      ),
+                                    ),
+                              child: Text(l10n.deviceUnpair),
+                            ),
+                          ],
+                          for (final seed in device.addresses) ...[
+                            if (seed.name != device.name &&
+                                seed.name != seed.address)
+                              Text(seed.name),
+                            if (seed.address.isNotEmpty) Text(seed.address),
+                            Wrap(
+                              children: [
+                                IconButton(
+                                  key: AppKeys.deviceEdit(seed.key),
+                                  tooltip: l10n.editDevice,
+                                  icon: const Icon(Icons.edit_outlined),
+                                  onPressed: registry.busy
+                                      ? null
+                                      : () => _edit(context, registry, seed),
+                                ),
+                                IconButton(
+                                  key: AppKeys.deviceRemove(seed.key),
+                                  tooltip: device.id == null
+                                      ? l10n.removeDevice
+                                      : l10n.removeDeviceAddress,
+                                  icon: const Icon(Icons.delete_outline),
+                                  onPressed: registry.busy
+                                      ? null
+                                      : () => _changeDevice(
+                                          context,
+                                          () => registry.remove(seed.key),
+                                        ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
               ],
             ),
           ],
@@ -896,10 +758,131 @@ class _DevicesSectionState extends State<DevicesSection> {
   }
 }
 
-class _DeviceFormResult {
-  const _DeviceFormResult(this.name, this.url, this.token);
+class _DeviceDialog extends StatefulWidget {
+  const _DeviceDialog({required this.registry, this.device});
+  final DeviceRegistry registry;
+  final DeviceAddress? device;
 
-  final String name;
-  final String url;
-  final String token;
+  @override
+  State<_DeviceDialog> createState() => _DeviceDialogState();
+}
+
+class _DeviceDialogState extends State<_DeviceDialog> {
+  late final _name = TextEditingController(text: widget.device?.name);
+  late final _address = TextEditingController(text: widget.device?.address);
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _address.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save({required bool force}) async {
+    if (_saving) return;
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      final saved = await widget.registry.save(
+        _name.text,
+        _address.text,
+        force: force,
+        key: widget.device?.key,
+        review: (getter, prompt) async {
+          if (!mounted) return null;
+          return showDialog<List<String>>(
+            context: context,
+            builder: (_) =>
+                PairingPermissionsDialog(getter: getter, prompt: prompt),
+          );
+        },
+      );
+      if (!mounted) return;
+      if (saved) {
+        Navigator.pop(context);
+      } else {
+        setState(() => _saving = false);
+      }
+    } catch (error) {
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
+      setState(() {
+        _saving = false;
+        _error = switch (error) {
+          GetterRpcException(code: -32001) => l10n.devicePairError,
+          GetterRpcException(code: -32010) => l10n.peerUnreachable,
+          GetterRpcException(code: -32011) => l10n.deviceIdentityMismatch,
+          GetterRpcException(code: -32012) => l10n.deviceBindingMismatch,
+          GetterRpcException(code: -32013) => null,
+          GetterRpcException(code: -32014) => l10n.deviceUnconfirmed,
+          GetterRpcException(code: -32602) => l10n.deviceInvalid,
+          _ => l10n.deviceSaveError,
+        };
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final editing = widget.device != null;
+    return PopScope(
+      canPop: !_saving,
+      child: windowDialog(
+        context,
+        icon: const Icon(Icons.devices_outlined),
+        title: Text(editing ? l10n.editDevice : l10n.addDevice),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              key: AppKeys.deviceNameField,
+              controller: _name,
+              enabled: !_saving,
+              autofocus: true,
+              decoration: InputDecoration(labelText: l10n.deviceName),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              key: AppKeys.deviceUrlField,
+              controller: _address,
+              enabled: !_saving,
+              keyboardType: TextInputType.url,
+              decoration: InputDecoration(
+                labelText: l10n.deviceAddress,
+                hintText: '192.168.1.20:7420',
+              ),
+            ),
+            if (_error != null)
+              Text(
+                _error!,
+                key: AppKeys.deviceDialogStatus,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: _saving ? null : () => Navigator.pop(context),
+            child: Text(l10n.cancel),
+          ),
+          if (!editing)
+            TextButton(
+              key: AppKeys.deviceSaveLater,
+              onPressed: _saving ? null : () => _save(force: true),
+              child: Text(l10n.deviceSaveLater),
+            ),
+          FilledButton(
+            key: AppKeys.deviceDialogSave,
+            onPressed: _saving ? null : () => _save(force: editing),
+            child: Text(editing ? l10n.configSave : l10n.devicePair),
+          ),
+        ],
+      ),
+    );
+  }
 }

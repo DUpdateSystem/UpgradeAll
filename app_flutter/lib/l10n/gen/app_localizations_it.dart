@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -449,6 +450,65 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsData => 'Dati e migrazione';
 
   @override
+  String get nodeIdTitle => 'ID nodo di questo dispositivo';
+
+  @override
+  String get nodeIdEdit => 'Visualizza o modifica l’UUID di questo dispositivo';
+
+  @override
+  String get nodeIdRandom => 'Genera ID casuale';
+
+  @override
+  String get nodeIdConfirm => 'Conferma';
+
+  @override
+  String get nodeIdInvalid =>
+      'Inserisci un UUIDv4 valido o genera un ID casuale.';
+
+  @override
+  String get nodeIdUnavailable =>
+      'Impossibile leggere l’ID attuale. Conferma un nuovo ID per sostituirlo.';
+
+  @override
+  String get nodeIdError => 'Operazione sull’ID nodo non riuscita. Riprova.';
+
+  @override
+  String get nodeIdSaved => 'ID nodo salvato.';
+
+  @override
+  String get backupNodeIdNote =>
+      'I backup includono l’ID nodo di questo dispositivo. Puoi scegliere se ripristinarlo.';
+
+  @override
+  String get restoreNodeId => 'Ripristinare l’ID nodo?';
+
+  @override
+  String get restoreNodeIdHelp => 'Quando conviene ripristinare l’ID?';
+
+  @override
+  String get restoreNodeIdUse =>
+      'Ripristina l’ID solo se sostituisci il vecchio dispositivo o lo ripristini da un backup.';
+
+  @override
+  String get nodeIdWarning =>
+      'Non usare lo stesso ID su due dispositivi. Potrebbe causare comportamenti imprevedibili.';
+
+  @override
+  String get restoreBackupTitle => 'Ripristinare il backup?';
+
+  @override
+  String get restoreBackupAction => 'Ripristina';
+
+  @override
+  String get restoreBackupBody =>
+      'I file di configurazione di Getter corrispondenti verranno sovrascritti. I file non inclusi nel backup verranno conservati.';
+
+  @override
+  String restoreBackupFiles(int count) {
+    return '$count file';
+  }
+
+  @override
   String get logs => 'Log';
 
   @override
@@ -503,13 +563,230 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get devicesBody =>
-      'Ogni dispositivo esegue la propria copia di UpgradeAll: questo telefono, o un altro dispositivo come un computer o un telefono di riserva a cui ti colleghi tramite rete.';
+      'Salvare un indirizzo non avvia la connessione al dispositivo. Rimuoverlo non annulla l’abbinamento.';
 
   @override
   String get addDevice => 'Aggiungi dispositivo';
 
   @override
+  String get deviceInventory => 'Inventario salvato';
+
+  @override
+  String get deviceInventoryUnknown =>
+      'Nessun inventario salvato per questo dispositivo.';
+
+  @override
+  String get deviceInventoryEmpty => 'L’inventario salvato è vuoto.';
+
+  @override
+  String get deviceInventoryError =>
+      'Impossibile leggere l’inventario salvato.';
+
+  @override
+  String get deviceInventoryStale =>
+      'Questa copia locale potrebbe non essere aggiornata.';
+
+  @override
+  String deviceInventoryCaptured(String time, int revision) {
+    return 'Rilevamento: $time · Revisione $revision';
+  }
+
+  @override
+  String deviceInventoryVersions(String installed, String latest) {
+    return 'Versione installata: $installed · Ultima versione: $latest';
+  }
+
+  @override
+  String deviceInventoryEffective(String version) {
+    return 'Versione installata usata per il confronto: $version';
+  }
+
+  @override
+  String get deviceUnpair => 'Annulla abbinamento';
+
+  @override
+  String get deviceUnpairWarning =>
+      'Questo dispositivo revocherà l’accesso all’altro dispositivo e annullerà l’iscrizione al suo inventario. Per impostazione predefinita, gli indirizzi salvati verranno rimossi.';
+
+  @override
+  String get deviceUnpairKeepAddresses =>
+      'Mantieni gli indirizzi come dispositivi in attesa di abbinamento';
+
+  @override
+  String get deviceSubscription => 'Iscrizione all’inventario';
+
+  @override
+  String get deviceSubscriptionHint =>
+      'Iscriviti da qui per richiedere l’inventario del dispositivo abbinato. L’altro dispositivo deve autorizzare l’accesso separatamente. Se annulli l’iscrizione, la copia locale viene conservata.';
+
+  @override
+  String get deviceSubscribed => 'Iscrizione attiva';
+
+  @override
+  String get deviceNotSubscribed => 'Nessuna iscrizione';
+
+  @override
+  String get deviceSubscribe => 'Iscriviti';
+
+  @override
+  String get deviceUnsubscribe => 'Annulla iscrizione';
+
+  @override
+  String get deviceSubscriptionError =>
+      'Impossibile confermare lo stato dell’iscrizione. Riapri l’iscrizione per verificarlo.';
+
+  @override
+  String get devicePermissions => 'Autorizzazioni del dispositivo';
+
+  @override
+  String get devicePermissionsHint =>
+      'Scegli cosa può fare qui il dispositivo abbinato. Deseleziona tutto per mantenere l’abbinamento senza consentire l’accesso.';
+
+  @override
+  String get devicePermissionsSaveError =>
+      'Impossibile confermare la modifica. Riapri le autorizzazioni del dispositivo per verificare le impostazioni attuali.';
+
+  @override
+  String get peerReconcileTitle => 'Intervallo di verifica degli inventari';
+
+  @override
+  String get peerReconcileHint =>
+      'Verifica gli inventari a cui sei iscritto sui dispositivi connessi. Questa impostazione non avvia alcuna connessione.';
+
+  @override
+  String get peerReconcileSeconds => 'Intervallo in secondi';
+
+  @override
+  String get peerReconcileOff =>
+      'Inserisci 0 per disattivare le verifiche periodiche. Le verifiche alla connessione e alla ricezione di notifiche di modifica restano attive.';
+
+  @override
+  String get peerReconcileInvalid =>
+      'Inserisci un numero intero da 0 a 4294967295.';
+
+  @override
+  String get peerReconcileError =>
+      'Impossibile confermare l’intervallo. Riapri questa impostazione per verificare il valore salvato.';
+
+  @override
+  String get pairingDefaults => 'Autorizzazioni di abbinamento predefinite';
+
+  @override
+  String get pairingSelection => 'Verifica dispositivo e autorizzazioni';
+
+  @override
+  String get pairingDefaultsHint =>
+      'Scegli le autorizzazioni preselezionate per i nuovi dispositivi. Le autorizzazioni esistenti non cambiano.';
+
+  @override
+  String get pairingSelectionHint =>
+      'Confronta entrambe le impronte con quelle sull’altro dispositivo. Scegli cosa può fare qui l’altro dispositivo.';
+
+  @override
+  String get pairingLocalFingerprint => 'Questo dispositivo · SHA-256';
+
+  @override
+  String get pairingPeerFingerprint => 'Altro dispositivo · SHA-256';
+
+  @override
+  String get pairingScan => 'Scansiona codice QR';
+
+  @override
+  String get pairingScanMatch =>
+      'L’impronta dell’altro dispositivo corrisponde. Controlla anche la tua su quel dispositivo.';
+
+  @override
+  String get pairingScanMismatch =>
+      'Il codice non corrisponde all’impronta dell’altro dispositivo. Se le impronte differiscono, non associare i dispositivi.';
+
+  @override
+  String get pairingScanUnavailable =>
+      'Nessun risultato. Verifica manualmente o riprova.';
+
+  @override
+  String get pairingVerified =>
+      'Ho verificato entrambe le impronte sull’altro dispositivo.';
+
+  @override
+  String get pairingInventory =>
+      'Leggere l’elenco delle app di questo dispositivo';
+
+  @override
+  String get pairingCache => 'Memorizzare nella cache i dati condivisi';
+
+  @override
+  String get pairingForward =>
+      'Inoltrare i dati (solo per compatibilità, non serve per l’instradamento)';
+
+  @override
+  String get pairingControl => 'Richiedere azioni da remoto';
+
+  @override
+  String get pairingContinue => 'Conferma abbinamento';
+
+  @override
+  String get pairingLoadError =>
+      'Impossibile caricare le autorizzazioni di abbinamento.';
+
+  @override
+  String get pairingSaveError =>
+      'Impossibile salvare le autorizzazioni predefinite.';
+
+  @override
   String get deviceName => 'Nome dispositivo';
+
+  @override
+  String get deviceAddress => 'Indirizzo (host:port)';
+
+  @override
+  String get devicePair => 'Abbina';
+
+  @override
+  String get deviceSaveLater => 'Salva solo l’indirizzo';
+
+  @override
+  String get editDevice => 'Modifica dispositivo';
+
+  @override
+  String get devicePending => 'Non disponibile · In attesa di abbinamento';
+
+  @override
+  String get devicePaired => 'Abbinato · Stato della connessione sconosciuto';
+
+  @override
+  String get removeDeviceAddress => 'Rimuovi indirizzo e mantieni abbinamento';
+
+  @override
+  String get devicePairError =>
+      'Abbinamento non disponibile. Non è stato salvato nulla. Per conservare solo l’indirizzo, scegli «Salva solo l’indirizzo».';
+
+  @override
+  String get peerUnreachable =>
+      'Dispositivo non raggiungibile. Non è stato salvato nulla. Per conservare solo l’indirizzo, scegli «Salva solo l’indirizzo».';
+
+  @override
+  String get deviceIdentityMismatch =>
+      'L’identità del dispositivo non corrisponde. Verifica il dispositivo e la relativa chiave.';
+
+  @override
+  String get deviceBindingMismatch =>
+      'I dati di abbinamento non corrispondono. Verifica di nuovo entrambe le impronte su entrambi i dispositivi.';
+
+  @override
+  String get deviceUnconfirmed =>
+      'Abbinamento non confermato. Verifica entrambi i dispositivi prima di riprovare.';
+
+  @override
+  String get deviceInvalid =>
+      'Verifica il nome e l’indirizzo del dispositivo (host:port).';
+
+  @override
+  String get deviceLoadError =>
+      'Impossibile caricare l’elenco dei dispositivi.';
+
+  @override
+  String get deviceSaveError =>
+      'Impossibile salvare le modifiche al dispositivo.';
 
   @override
   String get deviceRpcUrl => 'Indirizzo dispositivo';

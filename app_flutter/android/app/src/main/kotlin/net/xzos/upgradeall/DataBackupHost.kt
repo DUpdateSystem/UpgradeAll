@@ -14,6 +14,7 @@ import org.json.JSONObject
 class DataBackupHost(context: Context, private val secretStore: HostSecretStore) {
     private val appContext = context.applicationContext
     private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val legacyPrefs get() = appContext.getSharedPreferences(LEGACY_PREFS_NAME, Context.MODE_PRIVATE)
 
     fun createExportIntent(suggestedName: String?): Intent =
         Intent(Intent.ACTION_CREATE_DOCUMENT)
@@ -164,32 +165,15 @@ class DataBackupHost(context: Context, private val secretStore: HostSecretStore)
 
     // ---- Remote devices --------------------------------------------------
 
-    fun remoteDevicesJson(): JSONObject {
-        val stored = prefs.getString(KEY_REMOTE_DEVICES, "[]").orEmpty()
-        val array = try {
-            JSONArray(stored)
-        } catch (_: Exception) {
-            JSONArray()
-        }
-        val out = JSONArray()
-        for (i in 0 until array.length()) {
-            val item = array.optJSONObject(i) ?: continue
-            val id = item.optString("id")
-            if (id.isEmpty()) continue
-            val hasToken = try {
+    fun remoteDevicesJson(migration: Boolean = false): JSONObject {
+        val stored = legacyPrefs.getString(KEY_REMOTE_DEVICES, "[]").orEmpty()
+        return legacyDevicesJson(stored, migration) { id ->
+            try {
                 secretStore.has(WebDavLogic.tokenRef(id))
             } catch (_: Exception) {
                 false
             }
-            out.put(
-                JSONObject()
-                    .put("id", id)
-                    .put("name", item.optString("name"))
-                    .put("endpoint", item.optString("endpoint"))
-                    .put("has_token", hasToken),
-            )
         }
-        return JSONObject().put("ok", true).put("available", true).put("devices", out)
     }
 
     fun saveRemoteDevices(args: Map<*, *>): JSONObject {
@@ -211,17 +195,41 @@ class DataBackupHost(context: Context, private val secretStore: HostSecretStore)
                     .put("endpoint", item.optString("endpoint")),
             )
         }
-        prefs.edit().putString(KEY_REMOTE_DEVICES, clean.toString()).apply()
+        legacyPrefs.edit().putString(KEY_REMOTE_DEVICES, clean.toString()).apply()
         return JSONObject().put("ok", true)
     }
 
     companion object {
-        const val PREFS_NAME: String = "upgradeall_data_backup"
+        const val PREFS_NAME: String = "upgradeall_webdav"
+        const val LEGACY_PREFS_NAME: String = "upgradeall_data_backup"
         private const val KEY_WEBDAV_URL = "webdav_url"
         private const val KEY_WEBDAV_PATH = "webdav_path"
         private const val KEY_WEBDAV_FILENAME = "webdav_filename"
         private const val KEY_WEBDAV_USERNAME = "webdav_username"
         private const val KEY_REMOTE_DEVICES = "remote_devices"
-
     }
+}
+
+internal fun legacyDevicesJson(stored: String, migration: Boolean, hasToken: (String) -> Boolean): JSONObject {
+    // Android's JSONArray accepts comments. Let Dart strictly decode the original list before import.
+    if (migration) return JSONObject().put("ok", true).put("devices_json", stored)
+    val array = try {
+        JSONArray(stored)
+    } catch (_: Exception) {
+        JSONArray()
+    }
+    val out = JSONArray()
+    for (i in 0 until array.length()) {
+        val item = array.optJSONObject(i) ?: continue
+        val id = item.optString("id")
+        if (id.isEmpty()) continue
+        out.put(
+            JSONObject()
+                .put("id", id)
+                .put("name", item.optString("name"))
+                .put("endpoint", item.optString("endpoint"))
+                .put("has_token", hasToken(id)),
+        )
+    }
+    return JSONObject().put("ok", true).put("available", true).put("devices", out)
 }
