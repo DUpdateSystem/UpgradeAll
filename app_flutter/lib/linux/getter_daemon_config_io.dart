@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:xdg_directories/xdg_directories.dart' as xdg;
+import '../maintenance/desktop_storage.dart';
 
 /// Desktop access to getter's per-device daemon settings.
 ///
@@ -12,25 +12,15 @@ import 'package:xdg_directories/xdg_directories.dart' as xdg;
 /// * [webuiConfigPath]: `etc/upgradeall/webui.conf` (`webui_port`).
 ///
 /// Reading and writing works whether or not the daemon is running.
-const _appId = 'net.xzos.upgradeall';
-
 /// Default Web UI port, matching `upgradeall-webui`.
 const int defaultWebuiPort = 6262;
 
 /// Whether this build is a desktop app that uses the getter daemon.
-bool get supportsGetterDaemon => Platform.isLinux || Platform.isWindows;
+bool get supportsGetterDaemon =>
+    Platform.isLinux || Platform.isWindows || Platform.isMacOS;
 
 /// Getter data directory, resolved like the desktop getter adapter.
-String getterDataDirectory() {
-  if (Platform.isWindows) {
-    final base =
-        Platform.environment['LOCALAPPDATA'] ??
-        Platform.environment['APPDATA'] ??
-        Directory.current.path;
-    return '$base\\$_appId\\getter';
-  }
-  return '${xdg.dataHome.path}/$_appId/getter';
-}
+String getterDataDirectory() => DesktopStoragePaths.resolve().getterDir;
 
 String _join(String dir, List<String> parts) =>
     <String>[dir, ...parts].join(Platform.pathSeparator);
@@ -175,6 +165,10 @@ String? findGetterCli() {
     if (Platform.isWindows) ...[
       _join(exeDir, <String>['api_proxy.dll']),
       _join(exeDir, <String>['lib', 'api_proxy.dll']),
+    ] else if (Platform.isMacOS) ...[
+      _join(exeDir, <String>['..', 'Frameworks', 'libapi_proxy.dylib']),
+      _join(exeDir, <String>['libapi_proxy.dylib']),
+      _join(exeDir, <String>['lib', 'libapi_proxy.dylib']),
     ] else
       _join(exeDir, <String>['lib', 'libapi_proxy.so']),
   };

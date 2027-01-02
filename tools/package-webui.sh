@@ -100,6 +100,9 @@ if [[ "${WEBUI_SKIP_BUILD:-0}" != 1 ]]; then
         export VSCMD_ARG_TGT_ARCH=x64
       fi
       target_flag=(--target "$rust_target")
+    elif [[ "$os" == macos ]]; then
+      rustup target add "$rust_target" >/dev/null 2>&1 || true
+      target_flag=(--target "$rust_target")
     fi
   fi
   (cd "$getter_dir" && "${build[@]}" --locked --release -p getter-cli --bin getter-cli "${target_flag[@]}")
@@ -165,8 +168,12 @@ if [[ "$os" == windows ]]; then
 else
   archive="$name.tar.xz"
   rm -f "$dist/$archive"
-  tar -C "$stage" --sort=name --owner=0 --group=0 --numeric-owner -cf - "$name" | xz -9e -T1 > "$dist/$archive"
+  if tar --version 2>/dev/null | grep -qi gnu; then
+    tar -C "$stage" --sort=name --owner=0 --group=0 --numeric-owner -cf - "$name" | xz -9e -T1 > "$dist/$archive"
+  else
+    tar -C "$stage" -cf - "$name" | xz -9e -T1 > "$dist/$archive"
+  fi
 fi
 rm -rf "$stage"
-(cd "$dist" && sha256sum "$archive" > "$archive.sha256")
+(cd "$dist" && if command -v sha256sum >/dev/null 2>&1; then sha256sum "$archive"; else shasum -a 256 "$archive"; fi > "$archive.sha256")
 ls -lh "$dist/$archive"

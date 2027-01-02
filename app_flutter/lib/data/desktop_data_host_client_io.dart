@@ -41,6 +41,11 @@ class DesktopDataHostClient implements DataHostClient {
     }
     final home = Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'];
     if (home != null && home.trim().isNotEmpty) {
+      if (Platform.isMacOS) {
+        return Directory(
+          '${home.trim()}/Library/Application Support/net.xzos.upgradeall',
+        );
+      }
       return Directory('${home.trim()}/.config/upgradeall');
     }
     return Directory('${Directory.systemTemp.path}/upgradeall-config');
