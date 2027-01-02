@@ -1390,6 +1390,34 @@ fn json_rpc_at(data_dir_path: &Path, request: &str) -> String {
                 };
                 return json!({"jsonrpc":"2.0","id":id,"result":{"peer_id":peer_id,"remote_permissions":snapshot}}).to_string();
             }
+            if action == Some("peer_discovered_addresses") {
+                let Some(peer_id) = envelope
+                    .get("params")
+                    .and_then(|p| p.get("peer_id"))
+                    .and_then(Value::as_str)
+                    .filter(|s| {
+                        let b = s.as_bytes();
+                        b.len() == 36
+                            && b.iter().enumerate().all(|(i, c)| match i {
+                                8 | 13 | 18 | 23 => *c == b'-',
+                                _ => c.is_ascii_hexdigit(),
+                            })
+                    })
+                else {
+                    return json!({"jsonrpc":"2.0","id":id,"error":{"code":-32602,"message":"valid peer_id is required"}}).to_string();
+                };
+                let peer_id = peer_id.to_ascii_lowercase();
+                let discovered = match host.as_ref() {
+                    Some(host) => match host.discovered_addresses_for_peer(&peer_id) {
+                        Ok(found) => found,
+                        Err(err) => {
+                            return json!({"jsonrpc":"2.0","id":id,"error":{"code":-32603,"message":err.to_string()}}).to_string();
+                        }
+                    },
+                    None => None,
+                };
+                return json!({"jsonrpc":"2.0","id":id,"result":{"peer_id":peer_id,"discovered_addresses":discovered}}).to_string();
+            }
             let Some(host) = host else {
                 return local_settings::handle_json_rpc(data_dir_path, &envelope);
             };
