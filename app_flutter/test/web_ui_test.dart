@@ -477,6 +477,51 @@ void main() {
       expect(adapter.httpTimeoutSeconds, 60);
     },
   );
+
+  test(
+    'WebGetterAdapter signs out only on a real HTTP 401, not on other -32001 errors',
+    () async {
+      var unauthorizedFired = 0;
+      final fakeClient = _CallbackRpcClient((method, params) async {
+        if (method == 'config.get') {
+          // getter reports configuration failures with -32001 over HTTP 200.
+          throw const GetterRpcException(
+            code: -32001,
+            message:
+                'config path conflict: etc/portage/make.conf exists but is not a directory',
+          );
+        }
+        if (method == 'telegram.sign_in') {
+          throw const GetterRpcException(
+            code: -32001,
+            message: 'invalid Telegram login code; please check and try again',
+          );
+        }
+        throw const GetterRpcException(
+          code: -32001,
+          message: 'Unauthorized: invalid or missing token.',
+        );
+      });
+      final adapter = WebGetterAdapter(
+        client: fakeClient,
+        storage: InMemoryWebSessionStorage(),
+        displayName: '127.0.0.1',
+        onUnauthorized: () => unauthorizedFired++,
+      );
+      for (final method in <String>['config.get', 'telegram.sign_in']) {
+        await expectLater(
+          () => adapter.jsonRpc(method),
+          throwsA(isA<GetterRpcException>()),
+        );
+      }
+      expect(unauthorizedFired, 0);
+      await expectLater(
+        () => adapter.jsonRpc('world.list'),
+        throwsA(isA<GetterRpcException>()),
+      );
+      expect(unauthorizedFired, 1);
+    },
+  );
 }
 
 class _CallbackRpcClient implements GetterRpcClient {

@@ -23,6 +23,20 @@ class GetterRpcException implements Exception {
       : 'GetterRpcException($code): $message ($data)';
 }
 
+/// Whether [error] is a real authentication failure from the remote getter.
+///
+/// The browser transport reports HTTP 401 as code `-32001` with the message
+/// `Unauthorized: invalid or missing token.`. getter also uses `-32001` in
+/// HTTP 200 JSON-RPC errors for unrelated failures (configuration errors,
+/// missing source permissions, invalid Telegram login codes), so the code
+/// alone must not sign the Web UI out.
+bool isRemoteUnauthorizedError(GetterRpcException error) {
+  if (error.code != -32001) return false;
+  final lower = error.message.toLowerCase();
+  return lower.contains('unauthorized') ||
+      lower.contains('invalid or missing token');
+}
+
 /// Minimal interface implemented by getter adapters that speak JSON-RPC 2.0.
 abstract interface class GetterRpcClient {
   /// Sends a JSON-RPC 2.0 request for [method] with [params] and returns the
