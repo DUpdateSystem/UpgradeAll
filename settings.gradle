@@ -10,16 +10,4 @@ plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
 
-include ':app'
-include ':core'
-include ':core-websdk'
-include ':core-utils'
-include ':core-shell'
-include ':core-downloader'
-include ':core-installer'
-include ':core-android-utils'
-include ':app-backup'
 include ':core-getter'
-include ':core-websdk:data'
-include ':core-getter:provider'
-include ':core-getter:rpc'

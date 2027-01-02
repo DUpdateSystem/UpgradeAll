@@ -20,6 +20,9 @@
 #   there to lock crates offline for Gradle's cargo invocation (do not add `scandelete:` for
 #   `core-getter/src/main/rust/vendor`, because `fdroid scanner` runs before `build:`).
 # - app_flutter desktop/web directories and optional telemetry files are removed via `rm:`.
+# - Root Gradle files (build.gradle, settings.gradle, gradle/) for :core-getter are also
+#   removed via `rm:`; the F-Droid Flutter build does not use them, and build.gradle still
+#   declares unused Firebase plugin aliases.
 # - getter is the git submodule core-getter/src/main/rust/getter (needs submodules: true).
 # - api_proxy/Cargo.lock is committed; api_proxy/.cargo/config.toml only sets 16 KB page flags.
 # - FOSS (-Pfree) builds disable ABI splits; `flutter build apk --release -Pfree=true` yields
@@ -56,8 +59,6 @@ Builds:
       - app_flutter/android/app/telemetry.gradle
       - app_flutter/android/app/google-services.json
       - app_flutter/android/app/src/telemetry
-      - app/google-services.json
-      - app
       - build.gradle
       - settings.gradle
       - gradle
