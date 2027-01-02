@@ -1378,8 +1378,9 @@ fn json_rpc_at(data_dir_path: &Path, request: &str) -> String {
                 else {
                     return json!({"jsonrpc":"2.0","id":id,"error":{"code":-32602,"message":"valid peer_id is required"}}).to_string();
                 };
+                let peer_id = peer_id.to_ascii_lowercase();
                 let snapshot = match host.as_ref() {
-                    Some(host) => match host.remote_permissions_for_peer(peer_id) {
+                    Some(host) => match host.remote_permissions_for_peer(&peer_id) {
                         Ok(snap) => snap,
                         Err(err) => {
                             return json!({"jsonrpc":"2.0","id":id,"error":{"code":-32603,"message":err.to_string()}}).to_string();
@@ -3536,13 +3537,24 @@ return package_version {
                 json!({"action": "peer_remote_permissions", "peer_id": id_b}),
             );
             let b_view = control_b.remote_permissions(&id_a).unwrap();
-            if a_view["result"]["remote_permissions"].is_object() && b_view.is_some() {
-                assert_eq!(
-                    a_view["result"]["remote_permissions"],
-                    json!({"revision": 1, "permissions": ["control"]})
-                );
-                assert_eq!(b_view.unwrap().permissions, vec!["inventory"]);
-                break;
+            if let Some(b_snap) = b_view {
+                if a_view["result"]["remote_permissions"].is_object() {
+                    assert_eq!(
+                        a_view["result"]["remote_permissions"],
+                        json!({"revision": 1, "permissions": ["control"]})
+                    );
+                    assert_eq!(b_snap.permissions, vec!["inventory"]);
+                    let a_upper = call(
+                        dir_a.path(),
+                        json!({"action": "peer_remote_permissions", "peer_id": id_b.to_ascii_uppercase()}),
+                    );
+                    assert_eq!(a_upper["result"]["peer_id"], id_b);
+                    assert_eq!(
+                        a_upper["result"]["remote_permissions"],
+                        json!({"revision": 1, "permissions": ["control"]})
+                    );
+                    break;
+                }
             }
             assert!(
                 std::time::Instant::now() < deadline,
