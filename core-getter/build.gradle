@@ -59,8 +59,6 @@ dependencies {
     androidTestImplementation libs.androidx.test.ext.junit
     androidTestImplementation libs.androidx.test.espresso.core
 
-    api project(':core-getter:rpc')
-    implementation project(':core-utils')
     // Rust TLS
     implementation "org.rustls:rustls-platform-verifier:latest.release"
 }
