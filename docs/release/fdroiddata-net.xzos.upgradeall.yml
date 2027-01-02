@@ -50,9 +50,8 @@ Builds:
       - app_flutter/android/app/telemetry.gradle
       - app_flutter/android/app/google-services.json
       - app_flutter/android/app/src/telemetry
-      - app/google-services.json
-      # Legacy (pre-Flutter) Android project; its Gradle files still declare Firebase.
-      - app
+      # Root Gradle files for :core-getter (not used by the F-Droid Flutter build;
+      # build.gradle still declares unused Firebase plugin aliases).
       - build.gradle
       - settings.gradle
       - gradle
