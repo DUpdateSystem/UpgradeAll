@@ -793,7 +793,7 @@ jobs:
         id: tg_app_apk
         if: ${{ steps.plan.outputs.TG_APP_APK_PRESENT == 'true' }}
         continue-on-error: true
-        uses: xz-dev/TelegramFileUploader@c8f0515718d99bff5b1c3674e148bad7a778f57b
+        uses: xz-dev/TelegramFileUploader@1226ce6c7d01f9753b6956e61af2646922347367
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           API_ID: ${{ secrets.TELEGRAM_API_ID }}
@@ -803,18 +803,39 @@ jobs:
           message: ${{ steps.plan.outputs.TG_APP_APK_CAPTION }}
           files: ${{ steps.plan.outputs.TG_APP_APK_FILES }}
           reply-to: ""
+      - name: Choose reply target for app_desktop
+        id: reply_app_desktop
+        if: ${{ steps.plan.outputs.TG_APP_DESKTOP_PRESENT == 'true' }}
+        shell: bash
+        env:
+          REPLY_ID: ${{ (steps.tg_app_apk.outcome == 'success' && steps.tg_app_apk.outputs.last_album_message_id) || '' }}
+        run: echo "id=$REPLY_ID" >> "$GITHUB_OUTPUT"
+      - name: Send Linux AppImages, Windows installers and macOS disk images to Telegram
+        id: tg_app_desktop
+        if: ${{ steps.plan.outputs.TG_APP_DESKTOP_PRESENT == 'true' }}
+        continue-on-error: true
+        uses: xz-dev/TelegramFileUploader@1226ce6c7d01f9753b6956e61af2646922347367
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        with:
+          to-who: ${{ secrets.TELEGRAM_TO }}
+          message: ${{ steps.plan.outputs.TG_APP_DESKTOP_CAPTION }}
+          files: ${{ steps.plan.outputs.TG_APP_DESKTOP_FILES }}
+          reply-to: "${{ steps.reply_app_desktop.outputs.id }}"
       - name: Choose reply target for app_debug
         id: reply_app_debug
         if: ${{ steps.plan.outputs.TG_APP_DEBUG_PRESENT == 'true' }}
         shell: bash
         env:
-          REPLY_ID: ${{ (steps.tg_app_apk.outcome == 'success' && steps.tg_app_apk.outputs.last_album_message_id) || '' }}
+          REPLY_ID: ${{ (steps.tg_app_desktop.outcome == 'success' && steps.tg_app_desktop.outputs.last_album_message_id) || (steps.tg_app_apk.outcome == 'success' && steps.tg_app_apk.outputs.last_album_message_id) || '' }}
         run: echo "id=$REPLY_ID" >> "$GITHUB_OUTPUT"
       - name: Send Android debug APK to Telegram
         id: tg_app_debug
         if: ${{ steps.plan.outputs.TG_APP_DEBUG_PRESENT == 'true' }}
         continue-on-error: true
-        uses: xz-dev/TelegramFileUploader@c8f0515718d99bff5b1c3674e148bad7a778f57b
+        uses: xz-dev/TelegramFileUploader@1226ce6c7d01f9753b6956e61af2646922347367
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           API_ID: ${{ secrets.TELEGRAM_API_ID }}
@@ -828,7 +849,7 @@ jobs:
         id: tg_app_main
         if: ${{ steps.plan.outputs.TG_APP_MAIN_PRESENT == 'true' }}
         continue-on-error: true
-        uses: xz-dev/TelegramFileUploader@c8f0515718d99bff5b1c3674e148bad7a778f57b
+        uses: xz-dev/TelegramFileUploader@1226ce6c7d01f9753b6956e61af2646922347367
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           API_ID: ${{ secrets.TELEGRAM_API_ID }}
@@ -838,39 +859,18 @@ jobs:
           message: ${{ steps.plan.outputs.TG_APP_MAIN_CAPTION }}
           files: ${{ steps.plan.outputs.TG_APP_MAIN_FILES }}
           reply-to: ""
-      - name: Choose reply target for app_desktop
-        id: reply_app_desktop
-        if: ${{ steps.plan.outputs.TG_APP_DESKTOP_PRESENT == 'true' }}
-        shell: bash
-        env:
-          REPLY_ID: ${{ (steps.tg_app_debug.outcome == 'success' && steps.tg_app_debug.outputs.last_album_message_id) || (steps.tg_app_apk.outcome == 'success' && steps.tg_app_apk.outputs.last_album_message_id) || '' }}
-        run: echo "id=$REPLY_ID" >> "$GITHUB_OUTPUT"
-      - name: Send Linux AppImages, Windows installers and macOS disk images to Telegram
-        id: tg_app_desktop
-        if: ${{ steps.plan.outputs.TG_APP_DESKTOP_PRESENT == 'true' }}
-        continue-on-error: true
-        uses: xz-dev/TelegramFileUploader@c8f0515718d99bff5b1c3674e148bad7a778f57b
-        env:
-          BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-          API_ID: ${{ secrets.TELEGRAM_API_ID }}
-          API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
-        with:
-          to-who: ${{ secrets.TELEGRAM_TO }}
-          message: ${{ steps.plan.outputs.TG_APP_DESKTOP_CAPTION }}
-          files: ${{ steps.plan.outputs.TG_APP_DESKTOP_FILES }}
-          reply-to: "${{ steps.reply_app_desktop.outputs.id }}"
       - name: Choose reply target for app_aux
         id: reply_app_aux
         if: ${{ steps.plan.outputs.TG_APP_AUX_PRESENT == 'true' }}
         shell: bash
         env:
-          REPLY_ID: ${{ (steps.tg_app_desktop.outcome == 'success' && steps.tg_app_desktop.outputs.last_album_message_id) || (steps.tg_app_main.outcome == 'success' && steps.tg_app_main.outputs.last_album_message_id) || (steps.tg_app_debug.outcome == 'success' && steps.tg_app_debug.outputs.last_album_message_id) || (steps.tg_app_apk.outcome == 'success' && steps.tg_app_apk.outputs.last_album_message_id) || '' }}
+          REPLY_ID: ${{ (steps.tg_app_debug.outcome == 'success' && steps.tg_app_debug.outputs.last_album_message_id) || (steps.tg_app_desktop.outcome == 'success' && steps.tg_app_desktop.outputs.last_album_message_id) || (steps.tg_app_main.outcome == 'success' && steps.tg_app_main.outputs.last_album_message_id) || (steps.tg_app_apk.outcome == 'success' && steps.tg_app_apk.outputs.last_album_message_id) || '' }}
         run: echo "id=$REPLY_ID" >> "$GITHUB_OUTPUT"
       - name: Send checksums and AppImage zsync files to Telegram
         id: tg_app_aux
         if: ${{ steps.plan.outputs.TG_APP_AUX_PRESENT == 'true' }}
         continue-on-error: true
-        uses: xz-dev/TelegramFileUploader@c8f0515718d99bff5b1c3674e148bad7a778f57b
+        uses: xz-dev/TelegramFileUploader@1226ce6c7d01f9753b6956e61af2646922347367
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           API_ID: ${{ secrets.TELEGRAM_API_ID }}
@@ -884,7 +884,7 @@ jobs:
         id: tg_webui_1
         if: ${{ steps.plan.outputs.TG_WEBUI_1_PRESENT == 'true' }}
         continue-on-error: true
-        uses: xz-dev/TelegramFileUploader@c8f0515718d99bff5b1c3674e148bad7a778f57b
+        uses: xz-dev/TelegramFileUploader@1226ce6c7d01f9753b6956e61af2646922347367
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           API_ID: ${{ secrets.TELEGRAM_API_ID }}
@@ -905,7 +905,7 @@ jobs:
         id: tg_webui_2
         if: ${{ steps.plan.outputs.TG_WEBUI_2_PRESENT == 'true' }}
         continue-on-error: true
-        uses: xz-dev/TelegramFileUploader@c8f0515718d99bff5b1c3674e148bad7a778f57b
+        uses: xz-dev/TelegramFileUploader@1226ce6c7d01f9753b6956e61af2646922347367
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           API_ID: ${{ secrets.TELEGRAM_API_ID }}
@@ -926,7 +926,7 @@ jobs:
         id: tg_webui_sums
         if: ${{ steps.plan.outputs.TG_WEBUI_SUMS_PRESENT == 'true' }}
         continue-on-error: true
-        uses: xz-dev/TelegramFileUploader@c8f0515718d99bff5b1c3674e148bad7a778f57b
+        uses: xz-dev/TelegramFileUploader@1226ce6c7d01f9753b6956e61af2646922347367
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           API_ID: ${{ secrets.TELEGRAM_API_ID }}
