@@ -1,10 +1,7 @@
 //! Trusted Android launcher only. No JNI command, Dart method or RPC starts a host.
 use getter::{
     operations::local_settings::{Error, KeyProtector},
-    rpc::pairing::{
-        transport::{Admitted, Socket},
-        Incoming, LocalHost,
-    },
+    rpc::pairing::{transport::Socket, Incoming, LocalHost},
 };
 use std::{future::Future, io, num::NonZeroUsize, path::Path, sync::Arc, time::Duration};
 use upgradeall_platform_adapter::android::transform_peer_key;
@@ -21,23 +18,25 @@ impl KeyProtector for Keystore {
     }
 }
 
-/// Install one owner after JVM initialization. The launcher supplies the transport and
-/// calls `stop_peer_host` at shutdown. Activity and worker startup do not call this.
-pub fn start<S, D, F>(
+/// Install one protected owner after JVM initialization. Outbound contacts, the
+/// background 30s saved-peer retry queue, and `Incoming::accept_session` streams
+/// are all served by `PeerSessions` (heartbeat + `PermissionSync`). The launcher
+/// supplies the transport and calls `stop_peer_host` at shutdown. Activity and
+/// worker startup do not call this.
+pub fn start<S, D>(
     dir: &Path,
     runtime: tokio::runtime::Runtime,
     limit: NonZeroUsize,
     dial_timeout: Duration,
     dial: impl Fn(String) -> D + Send + Sync + 'static,
-    serve: impl Fn(Admitted) -> F + Send + Sync + 'static,
 ) -> Option<Incoming>
 where
     S: Socket + 'static,
     D: Future<Output = Result<S, Error>> + Send + 'static,
-    F: Future<Output = ()> + Send + 'static,
 {
     let vault = Arc::new(Keystore(dir.to_str()?.to_owned()));
-    let host = LocalHost::protected(dir, runtime, limit, dial_timeout, vault, dial, serve);
+    let host =
+        LocalHost::protected_sessions(dir, runtime, limit, dial_timeout, vault, dial).ok()?;
     let incoming = host.incoming();
     super::install_host(Some(host)).then_some(incoming)
 }

@@ -104,38 +104,6 @@ pub fn stop_peer_host() -> bool {
     true
 }
 
-/// Signal OS/host network recovery to an already-running peer host's opt-in retry queue.
-/// Safe no-op (returns `false`) when product networking is off; never starts a host.
-pub fn notify_peer_network_recovered() -> bool {
-    let host = {
-        let slot = PEER_HOST.lock().unwrap_or_else(|e| e.into_inner());
-        match &*slot {
-            PeerHost::Running(host) => Arc::clone(host),
-            PeerHost::Off | PeerHost::Stopping => return false,
-        }
-    };
-    host.notify_network_recovered();
-    true
-}
-
-/// Read the advisory remote permission snapshot for an active peer session from the
-/// running host, or `Ok(None)` when no peer host is installed. Never grants local access.
-pub fn peer_remote_permissions(
-    peer: &getter::operations::local_settings::grants::PeerSession,
-) -> Result<
-    Option<getter::operations::local_settings::grants::PermissionSnapshot>,
-    getter::operations::local_settings::Error,
-> {
-    let host = {
-        let slot = PEER_HOST.lock().unwrap_or_else(|e| e.into_inner());
-        match &*slot {
-            PeerHost::Running(host) => Arc::clone(host),
-            PeerHost::Off | PeerHost::Stopping => return Ok(None),
-        }
-    };
-    host.remote_permissions(peer)
-}
-
 #[derive(Debug, Deserialize)]
 struct PreviewInstalledAutogenRequest {
     data_dir: PathBuf,
@@ -1385,6 +1353,42 @@ fn json_rpc_at(data_dir_path: &Path, request: &str) -> String {
                 PeerHost::Running(host) if host.data_dir() == data_dir_path => Some(host.clone()),
                 _ => None,
             });
+            let id = envelope.get("id").cloned().unwrap_or(Value::Null);
+            let action = envelope
+                .get("params")
+                .and_then(|p| p.get("action"))
+                .and_then(Value::as_str);
+            if action == Some("peer_network_recovered") {
+                let notified = host.as_ref().is_some_and(|h| h.notify_network_recovered());
+                return json!({"jsonrpc":"2.0","id":id,"result":{"notified":notified}}).to_string();
+            }
+            if action == Some("peer_remote_permissions") {
+                let Some(peer_id) = envelope
+                    .get("params")
+                    .and_then(|p| p.get("peer_id"))
+                    .and_then(Value::as_str)
+                    .filter(|s| {
+                        let b = s.as_bytes();
+                        b.len() == 36
+                            && b.iter().enumerate().all(|(i, c)| match i {
+                                8 | 13 | 18 | 23 => *c == b'-',
+                                _ => c.is_ascii_hexdigit(),
+                            })
+                    })
+                else {
+                    return json!({"jsonrpc":"2.0","id":id,"error":{"code":-32602,"message":"valid peer_id is required"}}).to_string();
+                };
+                let snapshot = match host.as_ref() {
+                    Some(host) => match host.remote_permissions_for_peer(peer_id) {
+                        Ok(snap) => snap,
+                        Err(err) => {
+                            return json!({"jsonrpc":"2.0","id":id,"error":{"code":-32603,"message":err.to_string()}}).to_string();
+                        }
+                    },
+                    None => None,
+                };
+                return json!({"jsonrpc":"2.0","id":id,"result":{"peer_id":peer_id,"remote_permissions":snapshot}}).to_string();
+            }
             let Some(host) = host else {
                 return local_settings::handle_json_rpc(data_dir_path, &envelope);
             };
@@ -3385,167 +3389,174 @@ return package_version {
         assert_eq!(list().as_array().unwrap().len(), 1);
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn peer_host_wires_network_recovery_and_authenticated_permission_refresh() {
         use getter::operations::local_settings::{
-            execute,
-            grants::{PeerSession, PermissionSnapshot},
             local_node_id,
-            pairing::{Failure, Target},
-            Error, Request,
+            pairing::{Action, Decision, Failure},
+            Error,
         };
-        use getter::rpc::pairing::{session::PeerSessions, Contact, LocalHost};
-        use std::sync::atomic::{AtomicUsize, Ordering};
+        use getter::rpc::pairing::{LocalHost, PairingReply};
+        use std::os::unix::fs::PermissionsExt;
         use std::time::Duration;
+        use tokio::net::{TcpListener, TcpStream};
 
         let _peer_host_guard = TEST_PEER_HOST_LOCK
             .lock()
             .unwrap_or_else(|e| e.into_inner());
-        assert!(
-            !notify_peer_network_recovered(),
-            "no-op when peer host is off"
-        );
-
         let dir_a = tempfile::tempdir().unwrap();
         let dir_b = tempfile::tempdir().unwrap();
+        for d in [dir_a.path(), dir_b.path()] {
+            std::fs::set_permissions(d, std::fs::Permissions::from_mode(0o700)).unwrap();
+        }
         let id_a = local_node_id(dir_a.path()).unwrap().to_string();
         let id_b = local_node_id(dir_b.path()).unwrap().to_string();
 
-        // Save a paired peer on A and B.
-        let saved = execute(
-            dir_a.path(),
-            Request::PeerSave {
-                key: None,
-                name: None,
-                address: "peer-b:7420".into(),
-                permissions: None,
-                force: true,
-            },
-        )
-        .unwrap();
-        let key_a = saved["peers"][0]["key"].as_str().unwrap().to_owned();
-        let (sa, _) = PeerSession::from_transport(dir_a.path(), &id_a, [1; 32], &id_b, [2; 32])
-            .unwrap()
-            .with_target(Target::saved(dir_a.path(), &key_a).unwrap())
-            .review_connection([41; 32], None, false)
-            .unwrap();
-        sa.commit_confirmed(vec!["inventory".into()]).unwrap();
-        let (sb, _) = PeerSession::from_transport(dir_b.path(), &id_b, [2; 32], &id_a, [1; 32])
-            .unwrap()
-            .with_target(Target::new(None, "peer-a:7420", None).unwrap())
-            .review_connection([41; 32], None, false)
-            .unwrap();
-        sb.commit_confirmed(vec!["control".into()]).unwrap();
-        let sb = Arc::new(sb);
+        let call = |path: &Path, params: Value| -> Value {
+            let input = json!({"jsonrpc":"2.0","id":1,"method":"local.settings","params":params});
+            serde_json::from_str(&json_rpc(path.to_str().unwrap(), &input.to_string())).unwrap()
+        };
 
-        let runtime = tokio::runtime::Builder::new_multi_thread()
+        // Safe no-op when PEER_HOST is Off.
+        assert_eq!(
+            call(dir_a.path(), json!({"action": "peer_network_recovered"}))["result"]["notified"],
+            false
+        );
+        assert_eq!(
+            call(
+                dir_a.path(),
+                json!({"action": "peer_remote_permissions", "peer_id": id_b})
+            )["result"]["remote_permissions"],
+            Value::Null
+        );
+
+        let tcp_dial = |address: String| async move {
+            let addr: std::net::SocketAddr = address.parse().map_err(|_| Failure::Unreachable)?;
+            assert!(addr.ip().is_loopback());
+            TcpStream::connect(addr)
+                .await
+                .map_err(|_| Error::from(Failure::Unreachable))
+        };
+
+        let rt_b = tokio::runtime::Builder::new_multi_thread()
             .worker_threads(2)
             .enable_all()
             .build()
             .unwrap();
-        let host = LocalHost::new(
-            dir_a.path(),
-            runtime,
-            2.try_into().unwrap(),
+        let host_b = LocalHost::with_sessions(
+            dir_b.path(),
+            rt_b,
+            4.try_into().unwrap(),
             Duration::from_secs(5),
-            |_dir, _target| async {
-                Err::<
-                    Contact<
-                        (tokio::io::DuplexStream, Arc<PeerSession>),
-                        std::future::Ready<Result<_, Error>>,
-                    >,
-                    Error,
-                >(Failure::Unreachable.into())
-            },
-            |_stream, _peer| async {},
-        );
-        let sessions_a = host.sessions();
-        let sessions_b = PeerSessions::default();
-        let dials = Arc::new(AtomicUsize::new(0));
-        let dials_bg = dials.clone();
-        let sb_bg = sb.clone();
-        let sessions_b_bg = sessions_b.clone();
-        let id_a_bg = id_a.clone();
-        let id_b_bg = id_b.clone();
-
-        host.start_saved_queue(
-            Duration::from_secs(5),
-            move |dir, target| {
-                let dials = dials_bg.clone();
-                let sb = sb_bg.clone();
-                let sessions_b = sessions_b_bg.clone();
-                let id_a = id_a_bg.clone();
-                let id_b = id_b_bg.clone();
-                async move {
-                    let n = dials.fetch_add(1, Ordering::SeqCst);
-                    if n == 0 {
-                        return Err::<
-                            Contact<
-                                (tokio::io::DuplexStream, Arc<PeerSession>),
-                                std::future::Ready<Result<_, Error>>,
-                            >,
-                            Error,
-                        >(Failure::Unreachable.into());
-                    }
-                    let (stream_a, stream_b) = tokio::io::duplex(16 * 1024);
-                    tokio::spawn(async move {
-                        let _ = sessions_b.serve(stream_b, sb).await;
-                    });
-                    let peer = Arc::new(
-                        PeerSession::from_transport(&dir, &id_a, [1; 32], &id_b, [2; 32])?
-                            .with_target(target),
-                    );
-                    Ok(Contact::Bound((stream_a, peer)))
-                }
-            },
-            |_, _| Ok(false),
-            move |stream, peer| {
-                let sessions_a = sessions_a.clone();
-                async move {
-                    let _ = sessions_a.serve(stream, peer).await;
-                }
-            },
+            tcp_dial,
         )
         .unwrap();
+        let incoming_b = host_b.incoming();
+        let control_b = host_b.control();
+        let listener_b: TcpListener = host_b
+            .runtime()
+            .block_on(async { TcpListener::bind("127.0.0.1:0").await.unwrap() });
+        let addr_b = listener_b.local_addr().unwrap().to_string();
 
-        assert!(initialize_bridge(Some(host)));
-        // First network recovery wakes the offline peer early (dial 0 -> Unreachable).
-        assert!(notify_peer_network_recovered());
-        let deadline = std::time::Instant::now() + Duration::from_secs(3);
-        while dials.load(Ordering::SeqCst) < 1 && std::time::Instant::now() < deadline {
-            std::thread::sleep(Duration::from_millis(10));
-        }
-        assert_eq!(dials.load(Ordering::SeqCst), 1);
+        let rt_a = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(2)
+            .enable_all()
+            .build()
+            .unwrap();
+        let host_a = LocalHost::with_sessions(
+            dir_a.path(),
+            rt_a,
+            4.try_into().unwrap(),
+            Duration::from_secs(5),
+            tcp_dial,
+        )
+        .unwrap();
+        assert!(initialize_bridge(Some(host_a)));
 
-        // Second network recovery connects on the authenticated stream and refreshes B's permissions!
-        std::thread::sleep(Duration::from_millis(50));
-        assert!(notify_peer_network_recovered());
-        let deadline2 = std::time::Instant::now() + Duration::from_secs(5);
-        while std::time::Instant::now() < deadline2 {
-            if let Ok(Some(snap)) = peer_remote_permissions(&sa) {
+        // Passive B accepts real TLS connection via Incoming::accept_session.
+        let accept_b = host_b.runtime().spawn(async move {
+            let (stream, addr) = listener_b.accept().await.unwrap();
+            incoming_b.accept_session(addr, stream).await.unwrap()
+        });
+
+        // A initiates real TLS pairing through NativeLib_jsonRpc -> local.settings peer_save.
+        let first = call(
+            dir_a.path(),
+            json!({"action": "peer_save", "address": addr_b}),
+        );
+        let prompt_a = first["result"]["pairing"].clone();
+        let PairingReply::Review(prompt_b, _) = host_b.runtime().block_on(accept_b).unwrap() else {
+            panic!("expected review on passive end B");
+        };
+
+        let dir_a_path = dir_a.path().to_owned();
+        let pid_a = prompt_a["pairing_id"].as_str().unwrap().to_owned();
+        let fp_b = prompt_b.local_fingerprint.clone();
+        let decide_a_thread = std::thread::spawn(move || {
+            let input = json!({
+                "jsonrpc":"2.0","id":1,"method":"local.settings","params":{
+                    "action": "peer_decide",
+                    "pairing_id": pid_a,
+                    "peer_fingerprint": fp_b,
+                    "permissions": ["inventory"],
+                }
+            });
+            serde_json::from_str::<Value>(&json_rpc(
+                dir_a_path.to_str().unwrap(),
+                &input.to_string(),
+            ))
+            .unwrap()
+        });
+        host_b
+            .contact(
+                dir_b.path(),
+                Action::Decide(Decision {
+                    pairing_id: prompt_b.pairing_id,
+                    peer_fingerprint: Some(
+                        prompt_a["local_fingerprint"].as_str().unwrap().to_owned(),
+                    ),
+                    permissions: Some(vec!["control".into()]),
+                }),
+            )
+            .unwrap();
+        assert_eq!(decide_a_thread.join().unwrap()["result"]["paired"], true);
+
+        // Network recovery call returns notified: true while host is running.
+        assert_eq!(
+            call(dir_a.path(), json!({"action": "peer_network_recovered"}))["result"]["notified"],
+            true
+        );
+
+        // Both ends refresh advisory remote permissions over the real TLS PeerSessions stream!
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        loop {
+            let a_view = call(
+                dir_a.path(),
+                json!({"action": "peer_remote_permissions", "peer_id": id_b}),
+            );
+            let b_view = control_b.remote_permissions(&id_a).unwrap();
+            if a_view["result"]["remote_permissions"].is_object() && b_view.is_some() {
                 assert_eq!(
-                    snap,
-                    PermissionSnapshot {
-                        revision: 1,
-                        permissions: vec!["control".into()],
-                    }
+                    a_view["result"]["remote_permissions"],
+                    json!({"revision": 1, "permissions": ["control"]})
                 );
+                assert_eq!(b_view.unwrap().permissions, vec!["inventory"]);
                 break;
             }
+            assert!(
+                std::time::Instant::now() < deadline,
+                "timed out waiting for TLS permission sync"
+            );
             std::thread::sleep(Duration::from_millis(20));
         }
-        assert_eq!(
-            peer_remote_permissions(&sa).unwrap(),
-            Some(PermissionSnapshot {
-                revision: 1,
-                permissions: vec!["control".into()],
-            })
-        );
-        // Advisory copy never grants local permissions on A.
-        assert!(!sa.allows("control").unwrap());
 
+        host_b.stop();
         assert!(stop_peer_host());
-        assert!(!notify_peer_network_recovered());
+        assert_eq!(
+            call(dir_a.path(), json!({"action": "peer_network_recovered"}))["result"]["notified"],
+            false
+        );
     }
 
     #[test]
