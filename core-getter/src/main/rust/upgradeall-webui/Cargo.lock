@@ -1218,6 +1218,7 @@ name = "getter-core"
 version = "0.1.0"
 dependencies = [
  "json_comments",
+ "memchr",
  "mlua",
  "serde",
  "serde_json",
