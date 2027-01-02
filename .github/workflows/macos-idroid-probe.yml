@@ -1,0 +1,185 @@
+name: macOS iDroid probe
+
+on:
+  push:
+    branches: [ci/macos-idroid-probe]
+
+permissions:
+  contents: read
+
+jobs:
+  # Builds in a macOS guest (iDroid) on a Linux arm64 runner, because jobs wait
+  # a long time for GitHub's few macOS runners. The guest has no display, so the
+  # macos-smoke job launches the result on real macOS runners.
+  probe:
+    name: hdiutil probe
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    env:
+      IDROID_WORK_DIR: /tmp/idroid-work
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+      # The action clones the iDroid default branch unless a checkout exists.
+      - name: Check out iDroid v0.15.2
+        env:
+          IDROID_COMMIT: 416b5ad430f1c04372f9f898c2e93a744d14bb53
+        run: |
+          set -euo pipefail
+          git init -q "$IDROID_WORK_DIR/iDroid"
+          cd "$IDROID_WORK_DIR/iDroid"
+          git fetch -q --depth 1 https://github.com/tiann/iDroid.git "$IDROID_COMMIT"
+          git checkout -q --detach FETCH_HEAD
+      - name: Set up the macOS guest with Xcode 27.3
+        id: guest
+        uses: owngoal-dev/xcodebuild-linux-action-arm64@06cedbf79494d5093870bc0a1c5e0f9b0b9dceef # v1
+        with:
+          work-dir: ${{ env.IDROID_WORK_DIR }}
+          mount-workspace: 'false'
+          toolchain-sha256: c04a30720cd197c880d288b67346fccc023b634e8106d0053c4f115c22db745d
+          toolchain-extras-asset: ''
+      - name: Install Flutter, Node and rustup into the guest
+        env:
+          GUEST_ROOT: ${{ steps.guest.outputs.root }}
+        run: |
+          set -euo pipefail
+          tools="$GUEST_ROOT/work/tools"
+          mkdir -p "$tools/node" "$RUNNER_TEMP/macos-tools"
+          cd "$RUNNER_TEMP/macos-tools"
+          fetch() {
+            curl -fsSL --retry 3 -o "$1" "$2"
+            echo "$3  $1" | sha256sum -c -
+          }
+          fetch flutter.zip \
+            https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_arm64_3.50.4-stable.zip \
+            1a2b7f8d79929ac65234d9e779f88be6f7ef94b1244abd694637c371ed72f8ed
+          fetch node.tar.xz \
+            https://nodejs.org/dist/v22.24.0/node-v22.24.0-darwin-arm64.tar.xz \
+            f9ae3f7a1f6b2824904a30a5c9bb0b9cd9ef0d8fbc1f1c9545adaa5bc8f071b8
+          fetch rustup-init \
+            https://static.rust-lang.org/rustup/archive/1.29.4/aarch64-apple-darwin/rustup-init \
+            217d1f3386b158fa54c14e234bf59b060abfb955d511e2603e94ace0467796f8
+          unzip -q flutter.zip -d "$tools"
+          tar -xJf node.tar.xz --strip-components=1 -C "$tools/node"
+          install -m 0755 rustup-init "$tools/rustup-init"
+          cd .. && rm -rf macos-tools
+          cp -a "$GITHUB_WORKSPACE" "$GUEST_ROOT/work/workspace"
+          df -h "$GUEST_ROOT"
+      - name: Probe hdiutil
+        env:
+          GUEST_ROOT: ${{ steps.guest.outputs.root }}
+          IKERNEL: ${{ steps.guest.outputs.ikernel }}
+          GUEST_RUNNER: ${{ steps.guest.outputs.runner }}
+        run: |
+          cat > "$GUEST_ROOT/work/probe.sh" <<'GUEST'
+          mkdir -p /tmp/d && echo hi > /tmp/d/a && ln -s /Applications /tmp/d/Applications
+          for f in ULMO UDZO; do
+            echo "== hdiutil create $f"
+            perl -e 'alarm 90; exec @ARGV' hdiutil create -volname T -srcfolder /tmp/d -ov -format $f /tmp/$f.dmg
+            echo "exit $?"; ls -l /tmp/$f.dmg
+          done
+          perl -e 'alarm 90; exec @ARGV' hdiutil makehybrid -hfs -o /tmp/h.dmg /tmp/d; echo "makehybrid exit $?"
+          printf '#include <stdio.h>\nint main(){puts("hi");}' > /tmp/a.c
+          for a in arm64 x86_64; do clang -arch $a /tmp/a.c -o /tmp/a.$a && file /tmp/a.$a; done
+          find /Applications/Xcode.app -name 'libclang_rt.osx.a' -exec lipo -info {} ';'
+          exit 0
+          GUEST
+          "$GUEST_RUNNER" --root "$GUEST_ROOT" --ikernel "$IKERNEL" --timeout 600 -- /bin/bash /work/probe.sh
+
+  # Builds in a macOS guest (iDroid) on a Linux arm64 runner, because jobs wait
+  # a long time for GitHub's few macOS runners. The guest has no display, so the
+  # macos-smoke job launches the result on real macOS runners.
+  macos:
+    name: macos (${{ matrix.arch }})
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x86_64]
+    env:
+      IDROID_WORK_DIR: /tmp/idroid-work
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+      # The action clones the iDroid default branch unless a checkout exists.
+      - name: Check out iDroid v0.15.2
+        env:
+          IDROID_COMMIT: 416b5ad430f1c04372f9f898c2e93a744d14bb53
+        run: |
+          set -euo pipefail
+          git init -q "$IDROID_WORK_DIR/iDroid"
+          cd "$IDROID_WORK_DIR/iDroid"
+          git fetch -q --depth 1 https://github.com/tiann/iDroid.git "$IDROID_COMMIT"
+          git checkout -q --detach FETCH_HEAD
+      - name: Set up the macOS guest with Xcode 27.3
+        id: guest
+        uses: owngoal-dev/xcodebuild-linux-action-arm64@06cedbf79494d5093870bc0a1c5e0f9b0b9dceef # v1
+        with:
+          work-dir: ${{ env.IDROID_WORK_DIR }}
+          mount-workspace: 'false'
+          toolchain-sha256: c04a30720cd197c880d288b67346fccc023b634e8106d0053c4f115c22db745d
+          toolchain-extras-asset: ''
+      - name: Install Flutter, Node and rustup into the guest
+        env:
+          GUEST_ROOT: ${{ steps.guest.outputs.root }}
+        run: |
+          set -euo pipefail
+          tools="$GUEST_ROOT/work/tools"
+          mkdir -p "$tools/node" "$RUNNER_TEMP/macos-tools"
+          cd "$RUNNER_TEMP/macos-tools"
+          fetch() {
+            curl -fsSL --retry 3 -o "$1" "$2"
+            echo "$3  $1" | sha256sum -c -
+          }
+          fetch flutter.zip \
+            https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_arm64_3.50.4-stable.zip \
+            1a2b7f8d79929ac65234d9e779f88be6f7ef94b1244abd694637c371ed72f8ed
+          fetch node.tar.xz \
+            https://nodejs.org/dist/v22.24.0/node-v22.24.0-darwin-arm64.tar.xz \
+            f9ae3f7a1f6b2824904a30a5c9bb0b9cd9ef0d8fbc1f1c9545adaa5bc8f071b8
+          fetch rustup-init \
+            https://static.rust-lang.org/rustup/archive/1.29.4/aarch64-apple-darwin/rustup-init \
+            217d1f3386b158fa54c14e234bf59b060abfb955d511e2603e94ace0467796f8
+          unzip -q flutter.zip -d "$tools"
+          tar -xJf node.tar.xz --strip-components=1 -C "$tools/node"
+          install -m 0755 rustup-init "$tools/rustup-init"
+          cd .. && rm -rf macos-tools
+          cp -a "$GITHUB_WORKSPACE" "$GUEST_ROOT/work/workspace"
+          df -h "$GUEST_ROOT"
+      - name: Build the macOS app and Web UI package in the guest
+        env:
+          GUEST_ROOT: ${{ steps.guest.outputs.root }}
+          IKERNEL: ${{ steps.guest.outputs.ikernel }}
+          GUEST_RUNNER: ${{ steps.guest.outputs.runner }}
+        run: |
+          set -euo pipefail
+          "$GUEST_RUNNER" --root "$GUEST_ROOT" --ikernel "$IKERNEL" --timeout 6000 \
+            -- /bin/bash /work/workspace/tools/package-macos-guest.sh ${{ matrix.arch }}
+          mkdir -p dist
+          cp -a "$GUEST_ROOT/work/workspace/dist/." dist/
+      - name: Create and verify the macOS disk image
+        run: |
+          set -euo pipefail
+          tools/install-macos-dmg-tools.sh "$RUNNER_TEMP/dmgr-bin"
+          python3 tools/install-macos-dmg-verifier.py "$RUNNER_TEMP/libfshfs"
+          export PATH="$RUNNER_TEMP/dmgr-bin:$PATH" PYTHONPATH="$RUNNER_TEMP/libfshfs"
+          tools/package-macos-dmg.sh ${{ matrix.arch }} dist/macos-app
+          cd dist
+          tar -tJf "UpgradeAll-webui-macos-${{ matrix.arch }}.tar.xz" > "$RUNNER_TEMP/webui-files"
+          head -n 20 "$RUNNER_TEMP/webui-files"
+          sha256sum -c "UpgradeAll-webui-macos-${{ matrix.arch }}.tar.xz.sha256"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: UpgradeAll-macos-${{ matrix.arch }}
+          path: |
+            dist/UpgradeAll-macos-${{ matrix.arch }}.dmg
+            dist/UpgradeAll-macos-${{ matrix.arch }}.dmg.sha256
+            dist/UpgradeAll-webui-macos-${{ matrix.arch }}.tar.xz
+            dist/UpgradeAll-webui-macos-${{ matrix.arch }}.tar.xz.sha256
+          if-no-files-found: error
+
