@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:xdg_directories/xdg_directories.dart' as xdg;
+import '../maintenance/desktop_storage.dart';
 
 import '../data/appimage_rpc.dart';
 import '../data/getter_rpc.dart';
@@ -208,19 +208,9 @@ class SelfInstallDisabledException implements Exception {
       '$disableSelfInstallEnvironmentVariable ($targetPath)';
 }
 
-const String _appId = 'net.xzos.upgradeall';
-
 /// getter data directory of the desktop builds (same as LinuxGetterAdapter).
-String defaultDesktopGetterDirectory() {
-  if (Platform.isWindows) {
-    final base =
-        Platform.environment['LOCALAPPDATA'] ??
-        Platform.environment['APPDATA'] ??
-        Directory.current.path;
-    return '$base\\\$_appId\\getter';
-  }
-  return '${xdg.dataHome.path}/$_appId/getter';
-}
+String defaultDesktopGetterDirectory() =>
+    DesktopStoragePaths.resolve().getterDir;
 
 /// Test override for [defaultDesktopGetterDirectory].
 String? debugGetterDirectoryOverride;

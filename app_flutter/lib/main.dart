@@ -19,7 +19,8 @@ Future<void> main() async {
   await telemetryRestored;
   if (!kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.linux ||
-          defaultTargetPlatform == TargetPlatform.windows)) {
+          defaultTargetPlatform == TargetPlatform.windows ||
+          defaultTargetPlatform == TargetPlatform.macOS)) {
     WidgetsFlutterBinding.ensureInitialized();
     runApp(await desktopApp());
     return;
