@@ -641,10 +641,28 @@ start_maintenance_watcher() {
   echo "$!" > "$MAINT_PID_FILE"
 }
 
-if [ "${1:-}" = "--maintenance-loop" ]; then
-  maint_loop
-  exit 0
-fi
+open_ui() {
+  open "http://127.0.0.1:$(cat "$PORT_FILE")/#token=$TOKEN"
+}
+
+case "${1:-}" in
+  --maintenance-loop)
+    maint_loop
+    exit 0
+    ;;
+  --open-ui)
+    open_ui
+    exit 0
+    ;;
+  --serve)
+    ;;
+  *)
+    # launchd ends every process of an app when its main process exits, so the
+    # main process must live as long as the server. launcher.js runs `--serve`
+    # and handles the reopen and quit events a shell script cannot receive.
+    exec /usr/bin/osascript -l JavaScript "$RESOURCES_DIR/launcher.js" "$MACOS_DIR/UpgradeAll"
+    ;;
+esac
 
 start_maintenance_watcher
 
@@ -654,7 +672,8 @@ if [ -f "$PID_FILE" ] && [ -f "$PORT_FILE" ]; then
   OLD_PORT=$(cat "$PORT_FILE" 2>/dev/null || true)
   if [ -n "$OLD_PID" ] && [ -n "$OLD_PORT" ] && kill -0 "$OLD_PID" 2>/dev/null; then
     if curl -fsS --max-time 2 "http://127.0.0.1:$OLD_PORT/" >/dev/null 2>&1; then
-      exec open "http://127.0.0.1:$OLD_PORT/#token=$TOKEN"
+      open_ui
+      exit 0
     fi
   fi
 fi
@@ -679,11 +698,16 @@ GETTER_RPC_TOKEN="$TOKEN" \
 SERVER_PID=$!
 echo "$SERVER_PID" > "$PID_FILE"
 echo "$PORT" > "$PORT_FILE"
+trap 'kill "$SERVER_PID" 2>/dev/null || true; exit 0' HUP INT TERM
 
 i=0
 while [ "$i" -lt 50 ]; do
   if curl -fsS --max-time 1 "http://127.0.0.1:$PORT/" >/dev/null 2>&1; then
-    exec open "http://127.0.0.1:$PORT/#token=$TOKEN"
+    open_ui
+    wait "$SERVER_PID" || true
+    # An uninstall stops the server first; let the watcher finish it.
+    wait "$(cat "$MAINT_PID_FILE" 2>/dev/null)" 2>/dev/null || true
+    exit 0
   fi
   if ! kill -0 "$SERVER_PID" 2>/dev/null; then
     break
@@ -696,6 +720,65 @@ open "$LOG_DIR/server.log" >/dev/null 2>&1 || true
 exit 1
 LAUNCHER
 chmod 0755 "$app/Contents/MacOS/UpgradeAll"
+
+cat > "$app/Contents/Resources/launcher.js" <<'HOST'
+// Main process of UpgradeAll.app. Runs the launcher script's server mode and
+// keeps the app alive with it: opening the app again shows the Web UI, quitting
+// the app stops the server, and the app quits when the server stops.
+ObjC.import('Cocoa');
+
+function run(argv) {
+  const launcher = argv[0];
+  const start = (mode) => $.NSTask.launchedTaskWithLaunchPathArguments('/bin/sh', [launcher, mode]);
+  const app = $.NSApplication.sharedApplication;
+  let server;
+
+  ObjC.registerSubclass({
+    name: 'UpgradeAllLauncher',
+    protocols: ['NSApplicationDelegate'],
+    methods: {
+      'applicationDidFinishLaunching:': {
+        types: ['void', ['id']],
+        implementation: () => {
+          server = start('--serve');
+          $.NSNotificationCenter.defaultCenter.addObserverSelectorNameObject(
+            app.delegate, 'serverDidExit:', $.NSTaskDidTerminateNotification, server);
+        },
+      },
+      'applicationShouldHandleReopen:hasVisibleWindows:': {
+        types: ['bool', ['id', 'bool']],
+        implementation: () => {
+          start('--open-ui');
+          return false;
+        },
+      },
+      'applicationWillTerminate:': {
+        types: ['void', ['id']],
+        implementation: () => {
+          if (server.isRunning) server.terminate;
+        },
+      },
+      'serverDidExit:': {
+        types: ['void', ['id']],
+        implementation: () => app.terminate(null),
+      },
+    },
+  });
+
+  const appMenu = $.NSMenu.alloc.init;
+  appMenu.addItemWithTitleActionKeyEquivalent('Quit UpgradeAll', 'terminate:', 'q');
+  const appItem = $.NSMenuItem.alloc.init;
+  appItem.submenu = appMenu;
+  const mainMenu = $.NSMenu.alloc.init;
+  mainMenu.addItem(appItem);
+  app.mainMenu = mainMenu;
+
+  app.setActivationPolicy($.NSApplicationActivationPolicyRegular);
+  const delegate = $.UpgradeAllLauncher.alloc.init;
+  app.delegate = delegate;
+  app.run;
+}
+HOST
 
 # Keep the copied application readable and executable for every macOS user.
 chmod -R u+rwX,go+rX,go-w "$app"
