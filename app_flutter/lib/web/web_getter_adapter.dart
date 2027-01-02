@@ -358,7 +358,7 @@ class WebGetterAdapter
       try {
         return await client.jsonRpc(method, params);
       } on GetterRpcException catch (error) {
-        if (error.code == -32001) {
+        if (isRemoteUnauthorizedError(error)) {
           onUnauthorized?.call();
           rethrow;
         }

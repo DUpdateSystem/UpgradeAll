@@ -218,7 +218,18 @@ fn read_state_token(path: &Path) -> Option<String> {
         .map(str::to_owned)
 }
 
+/// Formats `host` for a URL authority: IPv6 literals must be bracketed.
+fn url_host(host: &str) -> String {
+    let bare = host.trim_start_matches('[').trim_end_matches(']');
+    if bare.contains(':') {
+        format!("[{bare}]")
+    } else {
+        bare.to_owned()
+    }
+}
+
 fn url_for(host: &str, port: u16, token: Option<&str>) -> String {
+    let host = &url_host(host);
     match token {
         Some(token) => format!("http://{host}:{port}/#token={token}"),
         None => format!("http://{host}:{port}/"),
@@ -403,5 +414,31 @@ fn main() {
             eprintln!("{error}");
             std::process::exit(1);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn url_for_brackets_ipv6_hosts() {
+        assert_eq!(
+            url_for("::1", 6262, Some("abc")),
+            "http://[::1]:6262/#token=abc"
+        );
+        assert_eq!(url_for("[::1]", 6262, None), "http://[::1]:6262/");
+        assert_eq!(
+            url_for("fd00::5", 7000, Some("t")),
+            "http://[fd00::5]:7000/#token=t"
+        );
+    }
+
+    #[test]
+    fn url_for_keeps_ipv4_hosts() {
+        assert_eq!(
+            url_for("127.0.0.1", 17420, Some("abc")),
+            "http://127.0.0.1:17420/#token=abc"
+        );
     }
 }

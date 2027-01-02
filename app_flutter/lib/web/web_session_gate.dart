@@ -122,7 +122,11 @@ class _WebSessionGateState extends State<WebSessionGate> {
     final probe = await probeRemoteGetter(client);
     if (!mounted) return;
     if (!probe.reachable) {
-      final isUnauthorized = probe.errorCode == -32001;
+      final probeMessage = (probe.message ?? '').toLowerCase();
+      final isUnauthorized =
+          probe.errorCode == -32001 &&
+          (probeMessage.contains('unauthorized') ||
+              probeMessage.contains('invalid or missing token'));
       final isForbidden = probe.errorCode == -32003;
       if (silent && isUnauthorized) {
         _storage.clearToken();

@@ -61,6 +61,51 @@
     </div>
   </div>
   <script>
+    // Local launchers (macOS app, upgradeall-webui) open /#token=<token>.
+    // Capture it before the Flutter engine starts: Flutter's single-entry
+    // browser history treats a later fragment-only navigation (opening the
+    // link in a tab that already shows this origin) as a foreign entry and
+    // calls history.go(-1), which drops the fragment before Dart could read
+    // it. The token goes to sessionStorage under the same key the Dart gate
+    // reads, and the fragment is removed from the address bar.
+    (function () {
+      var host = location.hostname;
+      if (host !== '127.0.0.1' && host !== 'localhost' && host !== '::1' && host !== '[::1]') return;
+      var key = 'upgradeall.webui.' + location.origin + '.token';
+      var loaded = false;
+      window.addEventListener('load', function () { loaded = true; });
+      function capture() {
+        var hash = location.hash;
+        if (!hash || hash.length < 2) return false;
+        var token = null;
+        var parts = hash.substring(1).split('&');
+        for (var i = 0; i < parts.length; i++) {
+          var eq = parts[i].indexOf('=');
+          if (eq > 0 && parts[i].substring(0, eq) === 'token') {
+            try { token = decodeURIComponent(parts[i].substring(eq + 1).replace(/\+/g, ' ')).trim(); } catch (_) { token = null; }
+          }
+        }
+        if (!token) return false;
+        try {
+          sessionStorage.setItem(key, token);
+          if (sessionStorage.getItem(key) !== token) return false;
+        } catch (_) {
+          return false;
+        }
+        return true;
+      }
+      capture();
+      function onLater() {
+        if (!capture()) return;
+        // The gate reads the stored token only at startup, so reload once the
+        // fragment token arrives in an already-open document.
+        if (loaded || document.readyState === 'complete') location.reload();
+      }
+      window.addEventListener('hashchange', onLater);
+      window.addEventListener('popstate', onLater);
+    })();
+  </script>
+  <script>
     // Progressive enhancement: register the app-shell service worker only in
     // secure contexts (HTTPS or localhost). Plain HTTP LAN deployments rely on
     // standard HTTP caching + IndexedDB resumable loader.
