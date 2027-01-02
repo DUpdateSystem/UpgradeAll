@@ -4,7 +4,8 @@
 #   dist/UpgradeAll-macos-<arch>.dmg
 #   dist/UpgradeAll-macos-<arch>.dmg.sha256
 #
-# Runs natively on macOS (Apple Silicon or Intel). Bundles:
+# Runs on macOS (Apple Silicon or Intel). CI runs it in a macOS guest on Linux
+# through tools/package-macos-guest.sh. Bundles:
 #   - UpgradeAll.app (Flutter macOS release app)
 #   - Contents/Frameworks/libapi_proxy.dylib (Rust FFI bridge)
 #   - Contents/MacOS/getter-cli (Rust per-device getter daemon/CLI)
@@ -17,6 +18,8 @@
 #   MACOS_ARCH               arm64 | x86_64 (defaults to host uname -m)
 #   MACOS_SKIP_RUST_BUILD=1  reuse existing Rust release binaries
 #   MACOS_SKIP_FLUTTER_BUILD=1 reuse existing Flutter macOS release bundle
+#   MACOS_APP_DIR=<dir>      write the signed UpgradeAll.app to <dir> and skip
+#                            the disk image (hdiutil is missing in the CI guest)
 set -euo pipefail
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
@@ -114,6 +117,13 @@ codesign --force --sign - "$app/Contents/Frameworks/libapi_proxy.dylib"
 codesign --force --sign - "$app/Contents/MacOS/getter-cli"
 codesign --force --deep --sign - --entitlements "$entitlements" "$app"
 codesign --verify --deep --strict "$app"
+
+if [[ -n "${MACOS_APP_DIR:-}" ]]; then
+  rm -rf "$MACOS_APP_DIR/UpgradeAll.app"
+  mkdir -p "$MACOS_APP_DIR"
+  ditto "$app" "$MACOS_APP_DIR/UpgradeAll.app"
+  exit 0
+fi
 
 ln -s /Applications "$stage/Applications"
 
