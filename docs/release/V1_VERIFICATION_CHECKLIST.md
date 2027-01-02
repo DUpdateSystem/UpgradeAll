@@ -4,7 +4,7 @@ Run on a physical device (and a rooted device / emulator with Shizuku where note
 build commit, Android version and result for each item. CI cannot cover these.
 
 Build under test: Android CI release artifact of the merge commit on
-`rewrite/flutter-getter-spine` (package `net.xzos.upgradeall`, `versionCode` 108).
+`rewrite/flutter-getter-spine` (package `net.xzos.upgradeall`, `versionCode` 109).
 
 ## 1. In-place upgrade from the legacy app
 
@@ -13,7 +13,7 @@ Build under test: Android CI release artifact of the merge commit on
       settings.
 - [ ] Before upgrading, export a legacy backup (legacy Restore screen) and keep the APK.
 - [ ] Install the v1 release APK over it (`adb install -r`). It must succeed without
-      `INSTALL_FAILED_VERSION_DOWNGRADE` (v1 is 108 > 107) and without a signature mismatch
+      `INSTALL_FAILED_VERSION_DOWNGRADE` (v1 is 109 > 107) and without a signature mismatch
       (same release keystore as legacy releases).
 - [ ] Launch v1. It imports the legacy database and supported settings automatically before
       opening the shell. Check Library, favorites, ignored versions, language and check interval.

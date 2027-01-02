@@ -1,8 +1,14 @@
 # UpgradeAll v1 changelog (Flutter + getter rewrite)
 
 Applies to `rewrite/flutter-getter-spine` (Super PR #514 → `master`). The last legacy release is
-0.20.1 (`versionCode` 107). The v1 build currently reports `0.20.0-alpha.4` with `versionCode` 108
-(bumped from 105 so it installs over 0.20.1); the release version name is an owner decision.
+0.20.1 (`versionCode` 107). The v1 build currently reports `0.90.0-alpha.1` with `versionCode` 109.
+
+## 0.90.0-alpha.1
+
+- Renamed the rewrite release series from `0.20.0-alpha.4` to `0.90.0-alpha.1`, which sorts
+  after the legacy 0.20.x releases.
+- Incremented `versionCode` from 108 to 109 because Android builds with code 108 were already
+  distributed through Telegram. This version installs over those builds and over legacy 0.20.1.
 
 ## Highlights
 

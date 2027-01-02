@@ -29,8 +29,8 @@
 #   (declared in app_flutter/android/build.gradle).
 
 Builds:
-  - versionName: 0.20.0-alpha.4
-    versionCode: 108
+  - versionName: 0.90.0-alpha.1
+    versionCode: 109
     commit: <release tag or commit on master after #514 lands>
     subdir: app_flutter/android/app
     submodules: true
