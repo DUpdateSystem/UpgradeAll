@@ -1032,7 +1032,22 @@ where
     let inventory = serde_json::to_value(&scan.inventory)
         .and_then(serde_json::from_value)
         .map_err(|source| BridgeOperationError::PlatformMalformed(source.to_string()))?;
+    // Persist every real platform scan (including a genuine 0-app scan) so a LocalHost
+    // started later publishes it automatically without fabricating empty snapshots on
+    // unscanned/headless profiles.
+    let _ = getter::operations::device_inventory::save_installed_inventory(
+        &request.data_dir,
+        &inventory,
+    );
     let mut snapshot = startup_operations::startup(&request.data_dir, inventory)?;
+    // Best-effort non-blocking publication into a running LocalHost for this profile.
+    if let Ok(guard) = PEER_HOST.lock() {
+        if let PeerHost::Running(host) = &*guard {
+            if host.data_dir() == request.data_dir {
+                host.publish_startup_snapshot(snapshot.clone());
+            }
+        }
+    }
     snapshot
         .diagnostics
         .extend(scan.diagnostics.into_iter().map(|diagnostic| {
@@ -1457,7 +1472,25 @@ fn json_rpc_at(data_dir_path: &Path, request: &str) -> String {
         {
             response
         } else {
-            getter::operations::handle_json_rpc_at(data_dir_path, request)
+            let is_inventory_set = serde_json::from_str::<Value>(request)
+                .ok()
+                .and_then(|v| {
+                    v.get("method")
+                        .and_then(Value::as_str)
+                        .map(|m| m == "device.inventory.set")
+                })
+                .unwrap_or(false);
+            let out = getter::operations::handle_json_rpc_at(data_dir_path, request);
+            if is_inventory_set {
+                if let Ok(guard) = PEER_HOST.lock() {
+                    if let PeerHost::Running(host) = &*guard {
+                        if host.data_dir() == data_dir_path {
+                            host.schedule_inventory_capture();
+                        }
+                    }
+                }
+            }
+            out
         }
     }));
     match result {
