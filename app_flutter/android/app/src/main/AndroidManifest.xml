@@ -3,6 +3,11 @@
          checks once live provider runtime is approved. The current shell does not
          implement those semantics yet, but the product APK owns the permission. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Only the in-app QR scanner asks for camera access. Manual review needs none. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <!-- UpgradeAll is an app updater/installed-app tracker. ADR-0009 accepts
          broad package visibility for the Flutter product APK so Rust getter can
          request complete installed inventory through the Android platform adapter. -->
@@ -46,6 +51,9 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <activity
+            android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            android:exported="false" />
         <activity
             android:name=".PlayWebLoginActivity"
             android:exported="false"

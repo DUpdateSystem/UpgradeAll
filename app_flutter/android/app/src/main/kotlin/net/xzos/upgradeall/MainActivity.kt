@@ -19,6 +19,7 @@ import net.xzos.upgradeall.getter.NativeLib
 import org.json.JSONObject
 
 class MainActivity : FlutterActivity() {
+    private val pairingScanner = PairingScanner(this)
     private val legacyRoom = LegacyRoomImportPreparer()
     private val legacyCopy get() = File(noBackupFilesDir, "legacy-room/$LEGACY_ROOM_DB_NAME")
     private val getterBridgeExecutor = Executors.newSingleThreadExecutor()
@@ -127,6 +128,7 @@ class MainActivity : FlutterActivity() {
         LaunchDestination.record(intent)
         UpdateNotifications.ensureChannels(applicationContext)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        MethodChannel(messenger, "net.xzos.upgradeall/pairing_scan").setMethodCallHandler(pairingScanner)
         net.xzos.upgradeall.telemetry.TelemetryBridge.register(messenger)
         MethodChannel(messenger, "net.xzos.upgradeall/window").setMethodCallHandler { call, result ->
             when (call.method) {
@@ -534,6 +536,10 @@ class MainActivity : FlutterActivity() {
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == PairingScanner.REQUEST_CODE) {
+            pairingScanner.complete(resultCode, data)
+            return
+        }
         if (requestCode == REQUEST_BACKUP_EXPORT) {
             val pending = pendingBackupExport
             pendingBackupExport = null
@@ -604,6 +610,8 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        pairingScanner.cancel()
+        pairingScanner.complete(Activity.RESULT_CANCELED, null)
         pendingPlayWebLoginResult?.let { pending ->
             pendingPlayWebLoginResult = null
             pending.success(

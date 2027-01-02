@@ -450,6 +450,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsData => 'Data & migration';
 
   @override
+  String get nodeIdTitle => 'This device’s node ID';
+
+  @override
+  String get nodeIdEdit => 'View or change the UUID for this device';
+
+  @override
+  String get nodeIdRandom => 'Generate random ID';
+
+  @override
+  String get nodeIdConfirm => 'Confirm';
+
+  @override
+  String get nodeIdInvalid => 'Enter a valid UUIDv4 or generate a random ID.';
+
+  @override
+  String get nodeIdUnavailable =>
+      'Could not read the current ID. Confirm a new ID to replace it.';
+
+  @override
+  String get nodeIdError => 'The node ID operation failed. Try again.';
+
+  @override
+  String get nodeIdSaved => 'Node ID saved.';
+
+  @override
+  String get backupNodeIdNote =>
+      'Backups include this device’s node ID. Restoring the ID is optional.';
+
+  @override
+  String get restoreNodeId => 'Restore node ID?';
+
+  @override
+  String get restoreNodeIdHelp => 'When should I restore the ID?';
+
+  @override
+  String get restoreNodeIdUse =>
+      'Restore the ID only if you are replacing the old device or restoring it from a backup.';
+
+  @override
+  String get nodeIdWarning =>
+      'Do not use the same ID on two devices. This can cause unpredictable behavior.';
+
+  @override
+  String get restoreBackupTitle => 'Restore backup?';
+
+  @override
+  String get restoreBackupAction => 'Restore';
+
+  @override
+  String get restoreBackupBody =>
+      'Matching Getter configuration files will be overwritten. Files not in the backup will be kept.';
+
+  @override
+  String restoreBackupFiles(int count) {
+    return '$count files';
+  }
+
+  @override
   String get logs => 'Logs';
 
   @override
@@ -503,13 +561,221 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get devicesBody =>
-      'Each device runs its own copy of UpgradeAll: this phone, or another device such as a computer or spare phone that you connect to over the network.';
+      'Saving an address does not connect to the device. Removing an address keeps the pairing.';
 
   @override
   String get addDevice => 'Add device';
 
   @override
+  String get deviceInventory => 'Saved inventory';
+
+  @override
+  String get deviceInventoryUnknown =>
+      'No inventory has been saved for this device.';
+
+  @override
+  String get deviceInventoryEmpty => 'The saved inventory is empty.';
+
+  @override
+  String get deviceInventoryError => 'Could not read the saved inventory.';
+
+  @override
+  String get deviceInventoryStale => 'This local copy may be out of date.';
+
+  @override
+  String deviceInventoryCaptured(String time, int revision) {
+    return 'Captured $time · Revision $revision';
+  }
+
+  @override
+  String deviceInventoryVersions(String installed, String latest) {
+    return 'Installed: $installed · Latest: $latest';
+  }
+
+  @override
+  String deviceInventoryEffective(String version) {
+    return 'Effective installed version: $version';
+  }
+
+  @override
+  String get deviceUnpair => 'Unpair';
+
+  @override
+  String get deviceUnpairWarning =>
+      'This device will revoke the other device’s access and end the inventory subscription. Saved addresses are removed by default.';
+
+  @override
+  String get deviceUnpairKeepAddresses => 'Keep addresses as pending devices';
+
+  @override
+  String get deviceSubscription => 'Inventory subscription';
+
+  @override
+  String get deviceSubscriptionHint =>
+      'Subscribe on this device to request the paired device’s inventory. The other device must allow access separately. Unsubscribing keeps any copy already here.';
+
+  @override
+  String get deviceSubscribed => 'Subscribed';
+
+  @override
+  String get deviceNotSubscribed => 'Not subscribed';
+
+  @override
+  String get deviceSubscribe => 'Subscribe';
+
+  @override
+  String get deviceUnsubscribe => 'Unsubscribe';
+
+  @override
+  String get deviceSubscriptionError =>
+      'Could not confirm the subscription status. Reopen the subscription to check it.';
+
+  @override
+  String get devicePermissions => 'Device permissions';
+
+  @override
+  String get devicePermissionsHint =>
+      'Choose what the paired device can do here. Clear all permissions to keep it paired without access.';
+
+  @override
+  String get devicePermissionsSaveError =>
+      'Could not confirm the change. Reopen device permissions to check the current settings.';
+
+  @override
+  String get peerReconcileTitle => 'Inventory check interval';
+
+  @override
+  String get peerReconcileHint =>
+      'Check subscribed inventories on connected devices. This setting does not start a connection.';
+
+  @override
+  String get peerReconcileSeconds => 'Interval in seconds';
+
+  @override
+  String get peerReconcileOff =>
+      'Enter 0 to turn off periodic checks. Checks on connection and change notifications stay enabled.';
+
+  @override
+  String get peerReconcileInvalid =>
+      'Enter a whole number from 0 to 4294967295.';
+
+  @override
+  String get peerReconcileError =>
+      'Could not confirm the interval. Reopen this setting to check the saved value.';
+
+  @override
+  String get pairingDefaults => 'Default pairing permissions';
+
+  @override
+  String get pairingSelection => 'Verify device and permissions';
+
+  @override
+  String get pairingDefaultsHint =>
+      'Choose which permissions start checked for new devices. Existing permissions won’t change.';
+
+  @override
+  String get pairingSelectionHint =>
+      'Compare both fingerprints with the other device. Select what the other device may do on this one.';
+
+  @override
+  String get pairingLocalFingerprint => 'This device · SHA-256';
+
+  @override
+  String get pairingPeerFingerprint => 'Other device · SHA-256';
+
+  @override
+  String get pairingScan => 'Scan QR code';
+
+  @override
+  String get pairingScanMatch =>
+      'Peer fingerprint matches. Check your fingerprint on the other device too.';
+
+  @override
+  String get pairingScanMismatch =>
+      'This code does not match the other device’s fingerprint. Do not pair if the fingerprints differ.';
+
+  @override
+  String get pairingScanUnavailable =>
+      'No scan result. Check manually or try again.';
+
+  @override
+  String get pairingVerified =>
+      'I checked both fingerprints on the other device.';
+
+  @override
+  String get pairingInventory => 'Read this device’s app list';
+
+  @override
+  String get pairingCache => 'Cache shared data';
+
+  @override
+  String get pairingForward =>
+      'Forward (compatibility only, not required for routing)';
+
+  @override
+  String get pairingControl => 'Request remote actions';
+
+  @override
+  String get pairingContinue => 'Confirm pairing';
+
+  @override
+  String get pairingLoadError => 'Could not load pairing permissions.';
+
+  @override
+  String get pairingSaveError => 'Could not save default permissions.';
+
+  @override
   String get deviceName => 'Device name';
+
+  @override
+  String get deviceAddress => 'Address (host:port)';
+
+  @override
+  String get devicePair => 'Pair';
+
+  @override
+  String get deviceSaveLater => 'Save for later';
+
+  @override
+  String get editDevice => 'Edit device';
+
+  @override
+  String get devicePending => 'Unavailable · Pairing pending';
+
+  @override
+  String get devicePaired => 'Paired · Connection unknown';
+
+  @override
+  String get removeDeviceAddress => 'Remove address and keep pairing';
+
+  @override
+  String get devicePairError =>
+      'Pairing is unavailable. Nothing was saved. Choose Save for later to keep just the address.';
+
+  @override
+  String get peerUnreachable =>
+      'Could not reach the device. Nothing was saved. Choose Save for later to keep just the address.';
+
+  @override
+  String get deviceIdentityMismatch =>
+      'The device identity does not match. Check the device and its key.';
+
+  @override
+  String get deviceBindingMismatch =>
+      'Pairing records differ. Check both fingerprints again on both devices.';
+
+  @override
+  String get deviceUnconfirmed =>
+      'Pairing was not confirmed. Check both devices before retrying.';
+
+  @override
+  String get deviceInvalid => 'Check the device name and address (host:port).';
+
+  @override
+  String get deviceLoadError => 'Could not load the device list.';
+
+  @override
+  String get deviceSaveError => 'Could not save device changes.';
 
   @override
   String get deviceRpcUrl => 'Device address';

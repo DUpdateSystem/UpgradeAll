@@ -5,6 +5,9 @@
 /// `var/lib/portage/world_sets`, user hooks), and user-owned local/generated
 /// repository recipes (`repo/autogen/**`, `repo/local/**`, etc.).
 ///
+/// The native adapter uses `local.settings` exclusively, including the
+/// separate node ID. Remote adapters only handle portable configuration.
+///
 /// Credentials and secrets live in the platform secret store, which is never
 /// part of getter's config roots. When talking to a getter that supports
 /// `backup.export` / `backup.restore` JSON-RPC, UpgradeAll delegates export
@@ -124,7 +127,15 @@ class BackupBundle {
     this.version = kBackupVersion,
     this.warnings = const <BackupWarning>[],
     this.appPreferences = const <String, Object?>{},
+    this.nodeIdFile,
+    this.localPreview,
   });
+
+  final BackupFile? nodeIdFile;
+  // Keep the exact input Getter previewed, including CLI wrappers and whitespace.
+  final ({String content, String? nodeId, int fileCount})? localPreview;
+  int get fileCount =>
+      localPreview?.fileCount ?? files.length + (nodeIdFile == null ? 0 : 1);
 
   final List<BackupFile> files;
   final String? createdAt;
@@ -140,6 +151,8 @@ class BackupBundle {
     createdAt: createdAt,
     version: version,
     warnings: warnings,
+    nodeIdFile: nodeIdFile,
+    localPreview: localPreview,
     appPreferences: sanitizeBackupAppPreferences(prefs),
   );
 
@@ -155,7 +168,11 @@ class BackupBundle {
     };
   }
 
-  String encode() => const JsonEncoder.withIndent('  ').convert(toJson());
+  // Only the saved document includes the ID. The portable RPC uses toJson().
+  String encode() => const JsonEncoder.withIndent('  ').convert({
+    ...toJson(),
+    if (nodeIdFile != null) 'node_id_file': nodeIdFile!.toJson(),
+  });
 }
 
 /// Machine-readable reason a backup file was rejected, so the UI can show a
@@ -307,22 +324,36 @@ bool isBackupPathAllowed(String path) {
 
 /// Parses and validates a backup document. Throws
 /// [BackupValidationException] with a user-facing reason.
-BackupBundle parseBackupBundle(String text) {
-  if (text.trim().isEmpty) {
-    throw const BackupValidationException(
-      'The file is empty.',
-      code: BackupValidationCode.empty,
-    );
-  }
+BackupBundle parseBackupBundle(String text) => _parseBackupBundle(text, null);
+
+void _checkSize(String text) {
   if (utf8.encode(text).length > kMaxBackupBytes) {
     throw const BackupValidationException(
       'The backup file is too large.',
       code: BackupValidationCode.tooLarge,
     );
   }
-  final Object? decoded;
+}
+
+BackupBundle _parseBackupBundle(String text, Map<String, Object?>? preview) {
+  if (text.trim().isEmpty) {
+    throw const BackupValidationException(
+      'The file is empty.',
+      code: BackupValidationCode.empty,
+    );
+  }
+  if (preview == null) _checkSize(text);
+  Object? decoded;
   try {
     decoded = jsonDecode(text);
+    if (decoded is Map && decoded['ok'] == true) {
+      final data = decoded['data'];
+      decoded = switch (decoded['command']) {
+        'config backup' => data,
+        'backup export' when data is Map => data['bundle'],
+        _ => decoded,
+      };
+    }
   } on FormatException {
     throw const BackupValidationException(
       'The file is not a valid UpgradeAll backup (invalid JSON).',
@@ -392,19 +423,26 @@ BackupBundle parseBackupBundle(String text) {
     }
     files.add(BackupFile(path: path, content: content));
   }
-  if (files.isEmpty) {
+  if (files.isEmpty && preview?['node_id'] == null) {
     throw const BackupValidationException(
       'The backup contains no files.',
       code: BackupValidationCode.noFiles,
     );
   }
-  final created = decoded['created_at'];
+  final created = preview?['created_at'] ?? decoded['created_at'];
   final prefs = sanitizeBackupAppPreferences(decoded['app_preferences']);
   return BackupBundle(
     files: files,
     createdAt: created is String ? created : null,
     version: version.toInt(),
     appPreferences: prefs,
+    localPreview: preview == null
+        ? null
+        : (
+            content: text,
+            nodeId: preview['node_id'] as String?,
+            fileCount: preview['file_count'] as int,
+          ),
   );
 }
 
@@ -444,11 +482,48 @@ class GetterBackupService {
 
   GetterConfigRpcClient get _config => GetterConfigRpcClient(rpc);
 
+  Future<BackupBundle> previewBundle(String content) async {
+    final client = rpc;
+    if (client is! LocalGetterRpcClient) return parseBackupBundle(content);
+    _checkSize(content);
+    final preview = await client.localSettings('restore_backup', {
+      'content': content,
+      'confirm': false,
+      'restore_id': false,
+    });
+    return _parseBackupBundle(content, preview);
+  }
+
   /// Exports existing, non-symlink, user-owned config and local repo files.
   ///
   /// Uses getter's `backup.export` RPC when available, falling back to
   /// `config.classify` + `file.read` against older remote getters.
   Future<BackupBundle> exportBundle() async {
+    final client = rpc;
+    if (client is LocalGetterRpcClient) {
+      final raw = await client.localSettings('backup');
+      final id = raw['node_id_file'] as Map;
+      return BackupBundle(
+        version: raw['version'] as int,
+        createdAt: raw['created_at'] as String?,
+        files: [
+          for (final file in raw['files'] as List)
+            BackupFile(
+              path: file['path'] as String,
+              content: file['content'] as String,
+            ),
+        ],
+        nodeIdFile: BackupFile(
+          path: id['path'] as String,
+          content: id['content'] as String,
+        ),
+        warnings: [
+          if (raw['warnings'] is List)
+            for (final item in raw['warnings'] as List)
+              ?BackupWarning.fromJson(item),
+        ],
+      );
+    }
     try {
       final result = await rpc.jsonRpcMap('backup.export');
       final rawBundle = result['bundle'];
@@ -459,6 +534,7 @@ class GetterBackupService {
           for (final item in rawFiles) {
             if (item is Map &&
                 item['path'] is String &&
+                isBackupPathAllowed(item['path'] as String) &&
                 item['content'] is String) {
               files.add(
                 BackupFile(
@@ -527,15 +603,32 @@ class GetterBackupService {
   /// Falls back to `file.read` / `file.write` against older remote getters.
   Future<RestoreReport> restoreBundle(
     BackupBundle bundle, {
+    bool restoreId = false,
     bool restorePermissions = false,
     bool replace = false,
   }) async {
+    final client = rpc;
     try {
-      final result = await rpc.jsonRpcMap('backup.restore', <String, Object?>{
-        'bundle': bundle.toJson(),
-        'restore_permissions': restorePermissions,
-        if (replace) 'replace': true,
-      });
+      final Map<String, Object?> result;
+      if (client is LocalGetterRpcClient) {
+        final preview = bundle.localPreview;
+        if (preview == null) {
+          throw StateError('Local restore requires a Getter preview.');
+        }
+        result = await client.localSettings('restore_backup', {
+          'content': preview.content,
+          'confirm': true,
+          'restore_id': restoreId,
+          'restore_permissions': restorePermissions,
+          'replace': replace,
+        });
+      } else {
+        result = await client.jsonRpcMap('backup.restore', <String, Object?>{
+          'bundle': bundle.toJson(),
+          'restore_permissions': restorePermissions,
+          if (replace) 'replace': true,
+        });
+      }
       final restored = <String>[
         if (result['restored'] is List)
           for (final item in result['restored'] as List)
@@ -558,14 +651,16 @@ class GetterBackupService {
       ];
       return RestoreReport(
         restored: restored,
-        failed: const <String, String>{},
+        failed: result['failed'] is Map
+            ? Map<String, String>.from(result['failed'] as Map)
+            : const <String, String>{},
         skipped: skipped,
         removed: removed,
         warnings: warnings,
         permissionsRestored: result['permissions_restored'] == true,
       );
     } on GetterRpcException catch (error) {
-      if (error.code != -32601) {
+      if (client is LocalGetterRpcClient || error.code != -32601) {
         return RestoreReport(
           restored: const <String>[],
           failed: <String, String>{'backup': error.message},

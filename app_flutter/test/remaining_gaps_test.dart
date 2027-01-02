@@ -345,6 +345,28 @@ void main() {
       });
     });
 
+    test(
+      'desktop legacy address migration rejects malformed rows and ignores token state',
+      () async {
+        final dir = await Directory.systemTemp.createTemp('upa_devices_test_');
+        addTearDown(() => dir.delete(recursive: true));
+        final host = DesktopDataHostClient(configDir: dir);
+        expect(await host.remoteDevices(), isEmpty);
+        final file = File('${dir.path}/remote_devices.json');
+        const row =
+            '{"id":"old","name":"work","endpoint":"desk:7420","has_token":true}';
+        for (final data in ['{}', '[$row, null]', '[{"name":"broken"}]']) {
+          await file.writeAsString(data);
+          await expectLater(host.remoteDevices(), throwsFormatException);
+        }
+        await file.writeAsString('[$row]');
+        final device = (await host.remoteDevices())!.single;
+        expect(device.endpoint, 'desk:7420');
+        expect(device.hasToken, isFalse);
+        expect(await file.readAsString(), '[$row]');
+      },
+    );
+
     test('DesktopDataHostClient performs WebDAV PROPFIND, PUT, GET with Basic auth', () async {
       final prevOverrides = HttpOverrides.current;
       HttpOverrides.global = null;

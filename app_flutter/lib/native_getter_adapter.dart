@@ -59,7 +59,7 @@ class MethodChannelGetterAdapter extends NativeGetterAdapter {
 
 /// Shared getter wire contract. Each host supplies a transport, not package policy.
 abstract class NativeGetterAdapter
-    implements GetterAdapter, GetterRpcClient, RuntimeOperationInvoker {
+    implements GetterAdapter, LocalGetterRpcClient, RuntimeOperationInvoker {
   const NativeGetterAdapter();
 
   Future<String?> invokeNative(String method, Map<String, Object?> arguments);

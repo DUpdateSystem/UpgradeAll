@@ -2,6 +2,8 @@ extern crate jni;
 
 #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
 mod desktop;
+#[cfg(target_os = "android")]
+pub mod peer;
 
 #[cfg(target_os = "android")]
 use getter::core::provider_setup::{SecretStore, SecretStoreError};
@@ -27,6 +29,7 @@ use getter::operations::provider_setup_rpc;
 use getter::operations::read_model::{self, ReadModelOperationError};
 use getter::operations::runtime as runtime_operations;
 use getter::operations::startup as startup_operations;
+use getter::rpc::pairing::{LocalHost, PairingReply};
 use getter::rpc::server::run_server_hanging;
 #[cfg(target_os = "android")]
 use getter::rustls_platform_verifier;
@@ -49,6 +52,57 @@ const MAX_RUNTIME_NOTIFICATION_QUEUE: usize = 64;
 
 static GETTER_RUNTIME: OnceLock<Mutex<getter::core::runtime::GetterRuntime>> = OnceLock::new();
 static RUNTIME_NOTIFICATIONS: OnceLock<Mutex<VecDeque<Value>>> = OnceLock::new();
+static PEER_HOST: Mutex<PeerHost> = Mutex::new(PeerHost::Off);
+
+enum PeerHost {
+    Off,
+    Running(Arc<LocalHost>),
+    Stopping,
+}
+
+/// Process startup, outside Tokio. Activity and worker initialization never replace an owner.
+#[cfg(any(not(target_os = "android"), test))]
+pub fn initialize_bridge(peers: Option<LocalHost>) -> bool {
+    install_host(peers)
+}
+
+fn install_host(peers: Option<LocalHost>) -> bool {
+    init_getter_runtime();
+    let Some(host) = peers else {
+        return true;
+    };
+    if host.runtime().handle().runtime_flavor() != tokio::runtime::RuntimeFlavor::MultiThread {
+        return false;
+    }
+    let Ok(mut slot) = PEER_HOST.lock() else {
+        return false;
+    };
+    if !matches!(*slot, PeerHost::Off) {
+        return false;
+    }
+    *slot = PeerHost::Running(Arc::new(host));
+    true
+}
+
+/// Only the process owner stops peers. Do not hold the registry lock while joining tasks.
+pub fn stop_peer_host() -> bool {
+    if tokio::runtime::Handle::try_current().is_ok() {
+        return false;
+    }
+    let host = {
+        let mut slot = PEER_HOST.lock().unwrap_or_else(|e| e.into_inner());
+        let PeerHost::Running(host) = &*slot else {
+            return false;
+        };
+        let host = Arc::clone(host);
+        *slot = PeerHost::Stopping;
+        host
+    };
+    host.stop();
+    drop(host);
+    *PEER_HOST.lock().unwrap_or_else(|e| e.into_inner()) = PeerHost::Off;
+    true
+}
 
 #[derive(Debug, Deserialize)]
 struct PreviewInstalledAutogenRequest {
@@ -257,7 +311,7 @@ pub extern "C" fn Java_net_xzos_upgradeall_getter_NativeLib_initializeBridge<'lo
 ) -> JString<'local> {
     let response = match init_android_integrations(&mut env, &context) {
         Ok(()) => {
-            init_getter_runtime();
+            install_host(None);
             success_envelope("bridge initialize", json!({ "initialized": true }))
         }
         Err(error) => error_envelope(
@@ -596,9 +650,10 @@ fn preview_fresh_install_setup(
     let main_db = open_main_db(&request.data_dir)?;
     let cache_db = open_cache_db(&request.data_dir)?;
     let scan = scan_installed_inventory(request.scan_options)?;
-    let inventory = serde_json::to_value(&scan.inventory)
-        .and_then(serde_json::from_value)
-        .map_err(|source| BridgeOperationError::PlatformMalformed(source.to_string()))?;
+    let inventory: getter::core::autogen::InstalledInventory =
+        serde_json::to_value(&scan.inventory)
+            .and_then(serde_json::from_value)
+            .map_err(|source| BridgeOperationError::PlatformMalformed(source.to_string()))?;
     let mut value = serde_json::to_value(onboarding::preview_setup(
         &request.data_dir,
         &main_db,
@@ -975,10 +1030,24 @@ where
         .map_err(|source| BridgeOperationError::InvalidRequest(source.to_string()))?;
     ensure_host_secret_store_registered(&request.data_dir);
     let scan = scanner(request.scan_options)?;
-    let inventory = serde_json::to_value(&scan.inventory)
-        .and_then(serde_json::from_value)
-        .map_err(|source| BridgeOperationError::PlatformMalformed(source.to_string()))?;
+    let inventory: getter::core::autogen::InstalledInventory =
+        serde_json::to_value(&scan.inventory)
+            .and_then(serde_json::from_value)
+            .map_err(|source| BridgeOperationError::PlatformMalformed(source.to_string()))?;
+    let has_items = !inventory.items.is_empty();
     let mut snapshot = startup_operations::startup(&request.data_dir, inventory)?;
+    // Record in peer-only in-memory state (never writing installed-inventory.json) only for
+    // completed non-degraded scans (either non-empty or empty with zero scan diagnostics).
+    if has_items || scan.diagnostics.is_empty() {
+        getter::rpc::pairing::record_local_startup_snapshot(snapshot.clone());
+        if let Ok(guard) = PEER_HOST.lock() {
+            if let PeerHost::Running(host) = &*guard {
+                if host.data_dir() == request.data_dir {
+                    host.publish_startup_snapshot(snapshot.clone());
+                }
+            }
+        }
+    }
     snapshot
         .diagnostics
         .extend(scan.diagnostics.into_iter().map(|diagnostic| {
@@ -1291,17 +1360,111 @@ fn json_rpc(data_dir: &str, request: &str) -> String {
 
 fn json_rpc_at(data_dir_path: &Path, request: &str) -> String {
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        ensure_host_secret_store_registered(data_dir_path);
-        let is_provider_setup = serde_json::from_str::<Value>(request)
-            .ok()
-            .and_then(|value| {
-                value
-                    .get("method")
+        let envelope = serde_json::from_str::<Value>(request).unwrap_or_default();
+        let method = envelope["method"].as_str().unwrap_or_default();
+        if method == "local.settings" {
+            use getter::operations::local_settings;
+            let host = PEER_HOST.lock().ok().and_then(|slot| match &*slot {
+                PeerHost::Running(host) if host.data_dir() == data_dir_path => Some(host.clone()),
+                _ => None,
+            });
+            let id = envelope.get("id").cloned().unwrap_or(Value::Null);
+            let action = envelope
+                .get("params")
+                .and_then(|p| p.get("action"))
+                .and_then(Value::as_str);
+            if action == Some("peer_network_recovered") {
+                let notified = host.as_ref().is_some_and(|h| h.notify_network_recovered());
+                return json!({"jsonrpc":"2.0","id":id,"result":{"notified":notified}}).to_string();
+            }
+            if action == Some("peer_remote_permissions") {
+                let Some(peer_id) = envelope
+                    .get("params")
+                    .and_then(|p| p.get("peer_id"))
                     .and_then(Value::as_str)
-                    .map(str::to_owned)
-            })
-            .is_some_and(|method| method.starts_with("provider.setup."));
-        if is_provider_setup {
+                    .filter(|s| {
+                        let b = s.as_bytes();
+                        b.len() == 36
+                            && b.iter().enumerate().all(|(i, c)| match i {
+                                8 | 13 | 18 | 23 => *c == b'-',
+                                _ => c.is_ascii_hexdigit(),
+                            })
+                    })
+                else {
+                    return json!({"jsonrpc":"2.0","id":id,"error":{"code":-32602,"message":"valid peer_id is required"}}).to_string();
+                };
+                let peer_id = peer_id.to_ascii_lowercase();
+                let snapshot = match host.as_ref() {
+                    Some(host) => match host.remote_permissions_for_peer(&peer_id) {
+                        Ok(snap) => snap,
+                        Err(err) => {
+                            return json!({"jsonrpc":"2.0","id":id,"error":{"code":-32603,"message":err.to_string()}}).to_string();
+                        }
+                    },
+                    None => None,
+                };
+                return json!({"jsonrpc":"2.0","id":id,"result":{"peer_id":peer_id,"remote_permissions":snapshot}}).to_string();
+            }
+            if action == Some("peer_discovered_addresses") {
+                let Some(peer_id) = envelope
+                    .get("params")
+                    .and_then(|p| p.get("peer_id"))
+                    .and_then(Value::as_str)
+                    .filter(|s| {
+                        let b = s.as_bytes();
+                        b.len() == 36
+                            && b.iter().enumerate().all(|(i, c)| match i {
+                                8 | 13 | 18 | 23 => *c == b'-',
+                                _ => c.is_ascii_hexdigit(),
+                            })
+                    })
+                else {
+                    return json!({"jsonrpc":"2.0","id":id,"error":{"code":-32602,"message":"valid peer_id is required"}}).to_string();
+                };
+                let peer_id = peer_id.to_ascii_lowercase();
+                let discovered = match host.as_ref() {
+                    Some(host) => match host.discovered_addresses_for_peer(&peer_id) {
+                        Ok(found) => found,
+                        Err(err) => {
+                            return json!({"jsonrpc":"2.0","id":id,"error":{"code":-32603,"message":err.to_string()}}).to_string();
+                        }
+                    },
+                    None => None,
+                };
+                return json!({"jsonrpc":"2.0","id":id,"result":{"peer_id":peer_id,"discovered_addresses":discovered}}).to_string();
+            }
+            if action == Some("peer_inventory_capture") {
+                let Some(host) = host.as_ref() else {
+                    return json!({"jsonrpc":"2.0","id":id,"error":{"code":-32603,"message":"peer host not running"}}).to_string();
+                };
+                return match host.capture_inventory() {
+                    Ok(published) => json!({
+                        "jsonrpc":"2.0",
+                        "id":id,
+                        "result":{
+                            "captured":true,
+                            "root":published.root(),
+                            "apps":published.apps().len()
+                        }
+                    })
+                    .to_string(),
+                    Err(err) => json!({"jsonrpc":"2.0","id":id,"error":{"code":-32603,"message":err.to_string()}}).to_string(),
+                };
+            }
+            let Some(host) = host else {
+                return local_settings::handle_json_rpc(data_dir_path, &envelope);
+            };
+            return local_settings::handle_json_rpc_with_pairing(
+                data_dir_path,
+                &envelope,
+                |action| {
+                    host.contact(data_dir_path, action)
+                        .map(PairingReply::into_json)
+                },
+            );
+        }
+        ensure_host_secret_store_registered(data_dir_path);
+        if method.starts_with("provider.setup.") {
             let host = provider_setup_host_for_data_dir(data_dir_path);
             provider_setup_rpc::handle_json_rpc_with_host(&host, request)
         } else if let Some(response) =
@@ -1309,7 +1472,19 @@ fn json_rpc_at(data_dir_path: &Path, request: &str) -> String {
         {
             response
         } else {
-            getter::operations::handle_json_rpc_at(data_dir_path, request)
+            let out = getter::operations::handle_json_rpc_at(data_dir_path, request);
+            if let Some(cleared) = getter::rpc::pairing::device_inventory_set_outcome(request, &out)
+            {
+                getter::rpc::pairing::record_device_inventory_set(data_dir_path, cleared);
+                if let Ok(guard) = PEER_HOST.lock() {
+                    if let PeerHost::Running(host) = &*guard {
+                        if host.data_dir() == data_dir_path {
+                            host.record_device_inventory_set(cleared);
+                        }
+                    }
+                }
+            }
+            out
         }
     }));
     match result {
@@ -3028,12 +3203,480 @@ return package_version {
     }
 
     #[test]
+    fn native_settings_use_the_local_getter_identity() {
+        let temp = tempfile::tempdir().unwrap();
+        let path = temp.path().to_str().unwrap();
+        let request =
+            r#"{"jsonrpc":"2.0","id":42,"method":"local.settings","params":{"action":"node_id"}}"#;
+        let reply: Value = serde_json::from_str(&json_rpc(path, request)).unwrap();
+        assert_eq!(reply["id"], 42);
+        let id = getter::operations::local_settings::local_node_id(temp.path()).unwrap();
+        assert_eq!(reply["result"]["node_id"], id.to_string());
+    }
+
+    #[test]
+    fn native_peer_addresses_require_explicit_offline_save() {
+        let temp = tempfile::tempdir().unwrap();
+        let path = temp.path().to_str().unwrap();
+        let call = |params: Value| {
+            let input = serde_json::json!({"jsonrpc":"2.0","id":42,"method":"local.settings","params":params});
+            serde_json::from_str::<Value>(&json_rpc(path, &input.to_string())).unwrap()
+        };
+        let mut params = serde_json::json!({"action":"peer_save", "address":"pc:7420", "name":"PC", "force":false});
+        assert_eq!(call(params.clone())["error"]["code"], -32001);
+        assert_eq!(
+            call(serde_json::json!({"action":"peer_list"}))["result"]["peers"],
+            serde_json::json!([])
+        );
+        params["force"] = Value::Bool(true);
+        let saved = call(params);
+        let entry = &saved["result"]["peers"][0];
+        assert_eq!(entry.get("id"), Some(&Value::Null));
+        assert_eq!(entry["seeds"][0], "pc:7420");
+        let imported = call(
+            serde_json::json!({"action":"peer_list", "legacy":[{"name":"Old", "endpoint":"tcp://old:7000"}]}),
+        );
+        assert_eq!(imported["result"]["peers"][0], *entry);
+        assert_eq!(imported["result"]["peers"][1]["seeds"][0], "old:7000");
+    }
+
+    #[test]
+    fn native_subscription_edits_only_local_interest_without_an_address() {
+        use getter::operations::local_settings::{grants::PeerSession, local_node_id};
+        use serde_json::json;
+        let temp = tempfile::tempdir().unwrap();
+        let dir = temp.path();
+        let id = "6b7f65f1-d448-44dc-9d14-648efc275752";
+        let call = |params: Value| {
+            let input = json!({"jsonrpc":"2.0","id":1,"method":"local.settings","params":params});
+            serde_json::from_str::<Value>(&json_rpc(dir.to_str().unwrap(), &input.to_string()))
+                .unwrap()
+        };
+        let read = || call(json!({"action":"peer_subscription", "peer_id":id}));
+        let inventory = || call(json!({"action":"peer_inventory", "peer_id":id}));
+        assert_eq!(inventory()["error"]["code"], -32602);
+        assert_eq!(read()["error"]["code"], -32602);
+        let peer = PeerSession::from_transport(
+            dir,
+            &local_node_id(dir).unwrap().to_string(),
+            [1; 32],
+            id,
+            [2; 32],
+        )
+        .unwrap();
+        peer.commit_confirmed(vec![]).unwrap();
+        let grant = peer.granted_permissions().unwrap();
+        for enabled in [true, false] {
+            let current = read()["result"].take();
+            assert_eq!(current["inventory"], !enabled);
+            let result = call(json!({"action":"set_peer_subscription", "peer_id":id,
+                "base_hash":current["base_hash"], "inventory":enabled}));
+            assert_eq!(result["result"]["inventory"], enabled);
+            assert_eq!(result["result"], read()["result"]);
+            assert_eq!(peer.granted_permissions().unwrap(), grant);
+        }
+        assert_eq!(
+            inventory()["result"],
+            json!({"peer_id":id, "peer_fingerprint":"02".repeat(32), "cached_inventory":null})
+        );
+        assert!(!dir.join("cache.db").exists());
+
+        let generation = "5e65b6c6-f775-45d7-a4ad-341870bc7de5";
+        let head = json!({"source_id":id, "source_fingerprint":"02".repeat(32),
+            "generation":generation, "revision":1, "captured_at_unix":100,
+            "root":"828f92ad1e526d6ce3f19d5b01f7480b27f1fe14c07b86f820c4d9ed8e58cd78"});
+        peer.set_inventory_subscription(true).unwrap();
+        let mut cache = getter::storage::CacheDb::open(dir.join("cache.db")).unwrap();
+        let getter::operations::local_settings::grants::InventoryPlan::Refresh(update) = peer
+            .inventory_for(&mut cache, id)
+            .unwrap()
+            .plan(head.clone())
+            .unwrap()
+        else {
+            panic!("expected a fresh inventory")
+        };
+        assert!(update.commit(head, std::iter::empty()).unwrap());
+        drop((peer, cache));
+        assert_eq!(
+            inventory()["result"]["cached_inventory"],
+            json!({"generation":generation, "revision":1, "captured_at_unix":100, "apps":[]})
+        );
+    }
+
+    #[test]
+    fn native_peer_reconcile_interval_shares_the_local_profile() {
+        use getter::operations::local_settings::{execute, Request};
+        let temp = tempfile::tempdir().unwrap();
+        let path = temp.path().to_str().unwrap();
+        let write = r#"{"jsonrpc":"2.0","id":1,"method":"local.settings","params":{"action":"set_peer_reconcile","seconds":120}}"#;
+        let result: Value = serde_json::from_str(&json_rpc(path, write)).unwrap();
+        assert_eq!(result["result"]["seconds"], 120);
+        assert_eq!(
+            execute(temp.path(), Request::PeerReconcile {}).unwrap(),
+            result["result"]
+        );
+        execute(temp.path(), Request::SetPeerReconcile { seconds: 0 }).unwrap();
+        let read = r#"{"jsonrpc":"2.0","id":2,"method":"local.settings","params":{"action":"peer_reconcile"}}"#;
+        let result: Value = serde_json::from_str(&json_rpc(path, read)).unwrap();
+        assert_eq!(result["result"]["seconds"], 0);
+    }
+
+    static TEST_PEER_HOST_LOCK: Mutex<()> = Mutex::new(());
+
+    #[test]
+    fn a_native_review_keeps_its_original_stream_between_calls() {
+        let _peer_host_guard = TEST_PEER_HOST_LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        use getter::operations::local_settings::{
+            grants::PeerSession, local_node_id, pairing::Failure,
+        };
+        use getter::rpc::pairing::Contact;
+        use std::time::Duration;
+        use tokio::{
+            io::{AsyncReadExt, AsyncWriteExt},
+            time::{timeout, Instant},
+        };
+        let profile = tempfile::tempdir().unwrap();
+        let other = tempfile::tempdir().unwrap();
+        let dir = profile.path();
+        let (send, streams) = std::sync::mpsc::sync_channel(2);
+        let limit = Duration::from_secs(5);
+        let remote_runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        let make_host = || {
+            let send = send.clone();
+            let runtime = tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(1)
+                .enable_all()
+                .build()
+                .unwrap();
+            LocalHost::new(
+                dir,
+                runtime,
+                2.try_into().unwrap(),
+                limit,
+                move |dir, target| {
+                    let send = send.clone();
+                    async move {
+                        let (mut stream, remote) = tokio::io::duplex(128);
+                        send.try_send(remote).unwrap();
+                        let (id, key) = if target.address == "desk:7420" {
+                            ("6b7f65f1-d448-44dc-9d14-648efc275752", [2; 32])
+                        } else {
+                            ("ab735623-a091-41d0-8c00-130840ce6712", [4; 32])
+                        };
+                        let peer = Arc::new(
+                            PeerSession::from_transport(
+                                &dir,
+                                &local_node_id(&dir)?.to_string(),
+                                [1; 32],
+                                id,
+                                key,
+                            )?
+                            .with_target(target),
+                        );
+                        let channel = [3; 32];
+                        Ok(Contact::First {
+                            review: Box::new(peer.review(channel)?),
+                            channel,
+                            deadline: Instant::now() + limit,
+                            confirm: async move {
+                                if stream.read_u8().await.ok() != Some(1) {
+                                    return Err(Failure::Unconfirmed.into());
+                                }
+                                Ok((stream, peer))
+                            },
+                        })
+                    }
+                },
+                |mut stream, peer| async move {
+                    while let Ok(2) = stream.read_u8().await {
+                        let grant = peer.granted_permissions().unwrap();
+                        let reply = serde_json::to_vec(&grant.permissions).unwrap();
+                        if stream.write_all(&reply).await.is_err() {
+                            break;
+                        }
+                    }
+                },
+            )
+        };
+        // The bytes below stand in for verified remote confirmation and one read, not a wire protocol.
+        assert!(initialize_bridge(Some(make_host())));
+        let call = |path: &Path, params: Value| -> Value {
+            let input = json!({"jsonrpc":"2.0","id":1,"method":"local.settings","params":params});
+            serde_json::from_str(&json_rpc(path.to_str().unwrap(), &input.to_string())).unwrap()
+        };
+        let add = || call(dir, json!({"action":"peer_save","address":"desk:7420"}));
+        let list = || call(dir, json!({"action":"peer_list"}))["result"]["peers"].take();
+        let first = add();
+        let prompt = &first["result"]["pairing"];
+        assert_eq!(prompt["address"], "desk:7420", "{first}");
+        assert!(initialize_bridge(None));
+        assert!(!initialize_bridge(Some(make_host())));
+        assert_eq!(list(), json!([]));
+        let answer = json!({"action":"peer_decide", "pairing_id":prompt["pairing_id"],
+            "peer_fingerprint":prompt["peer_fingerprint"], "permissions":["inventory"]});
+        assert_eq!(call(other.path(), answer.clone())["error"]["code"], -32014);
+        let waiting = call(dir, json!({"action":"peer_save","address":"tablet:7420"}));
+        let waiting = &waiting["result"]["pairing"];
+        assert_eq!(waiting["address"], "tablet:7420");
+        assert_eq!(add()["error"]["code"], -32014);
+        let mut remote = streams.recv_timeout(limit).unwrap();
+        let mut unanswered = streams.recv_timeout(limit).unwrap();
+        remote_runtime.block_on(remote.write_u8(1)).unwrap();
+        assert_eq!(call(dir, answer.clone())["result"], json!({"paired":true}));
+        assert_eq!(call(dir, answer.clone())["error"]["code"], -32014);
+        assert_eq!(list()[0]["id"], prompt["peer_id"]);
+        remote_runtime.block_on(async {
+            remote.write_u8(2).await.unwrap();
+            let expected = br#"["inventory"]"#;
+            let mut reply = vec![0; expected.len()];
+            timeout(limit, remote.read_exact(&mut reply))
+                .await
+                .unwrap()
+                .unwrap();
+            assert_eq!(&reply, expected);
+        });
+        assert!(stop_peer_host());
+        assert!(!stop_peer_host());
+        remote_runtime.block_on(async {
+            for stream in [&mut remote, &mut unanswered] {
+                assert!(timeout(limit, stream.read_u8()).await.unwrap().is_err());
+            }
+        });
+        let late = json!({"action":"peer_decide", "pairing_id":waiting["pairing_id"],
+            "peer_fingerprint":waiting["peer_fingerprint"], "permissions":[]});
+        assert_eq!(call(dir, late.clone())["error"]["code"], -32014);
+        assert_eq!(list().as_array().unwrap().len(), 1);
+        assert_eq!(call(dir, answer)["error"]["code"], -32014);
+        assert_eq!(add()["error"]["code"], -32001);
+        assert!(initialize_bridge(Some(make_host())));
+        let again = call(dir, json!({"action":"peer_save","address":"tablet:7420"}));
+        let next = &again["result"]["pairing"];
+        assert_eq!(next["address"], "tablet:7420");
+        assert_ne!(next["pairing_id"], waiting["pairing_id"]);
+        assert_eq!(call(dir, late)["error"]["code"], -32014);
+        assert!(stop_peer_host());
+        assert_eq!(list().as_array().unwrap().len(), 1);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn peer_host_wires_network_recovery_and_authenticated_permission_refresh() {
+        use getter::operations::local_settings::{
+            local_node_id,
+            pairing::{Action, Decision, Failure},
+            Error,
+        };
+        use getter::rpc::pairing::{LocalHost, PairingReply};
+        use std::os::unix::fs::PermissionsExt;
+        use std::time::Duration;
+        use tokio::net::{TcpListener, TcpStream};
+
+        let _peer_host_guard = TEST_PEER_HOST_LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        let dir_a = tempfile::tempdir().unwrap();
+        let dir_b = tempfile::tempdir().unwrap();
+        for d in [dir_a.path(), dir_b.path()] {
+            std::fs::set_permissions(d, std::fs::Permissions::from_mode(0o700)).unwrap();
+        }
+        let id_a = local_node_id(dir_a.path()).unwrap().to_string();
+        let id_b = local_node_id(dir_b.path()).unwrap().to_string();
+
+        let call = |path: &Path, params: Value| -> Value {
+            let input = json!({"jsonrpc":"2.0","id":1,"method":"local.settings","params":params});
+            serde_json::from_str(&json_rpc(path.to_str().unwrap(), &input.to_string())).unwrap()
+        };
+
+        // Safe no-op when PEER_HOST is Off.
+        assert_eq!(
+            call(dir_a.path(), json!({"action": "peer_network_recovered"}))["result"]["notified"],
+            false
+        );
+        assert_eq!(
+            call(
+                dir_a.path(),
+                json!({"action": "peer_remote_permissions", "peer_id": id_b})
+            )["result"]["remote_permissions"],
+            Value::Null
+        );
+
+        let tcp_dial = |address: String| async move {
+            let addr: std::net::SocketAddr = address.parse().map_err(|_| Failure::Unreachable)?;
+            assert!(addr.ip().is_loopback());
+            TcpStream::connect(addr)
+                .await
+                .map_err(|_| Error::from(Failure::Unreachable))
+        };
+
+        let rt_b = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(2)
+            .enable_all()
+            .build()
+            .unwrap();
+        let host_b = LocalHost::with_sessions(
+            dir_b.path(),
+            rt_b,
+            4.try_into().unwrap(),
+            Duration::from_secs(5),
+            tcp_dial,
+        )
+        .unwrap();
+        let incoming_b = host_b.incoming();
+        let control_b = host_b.control();
+        let listener_b: TcpListener = host_b
+            .runtime()
+            .block_on(async { TcpListener::bind("127.0.0.1:0").await.unwrap() });
+        let addr_b = listener_b.local_addr().unwrap().to_string();
+
+        let rt_a = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(2)
+            .enable_all()
+            .build()
+            .unwrap();
+        let host_a = LocalHost::with_sessions(
+            dir_a.path(),
+            rt_a,
+            4.try_into().unwrap(),
+            Duration::from_secs(5),
+            tcp_dial,
+        )
+        .unwrap();
+        assert!(initialize_bridge(Some(host_a)));
+
+        // Passive B accepts real TLS connection via Incoming::accept_session.
+        let accept_b = host_b.runtime().spawn(async move {
+            let (stream, addr) = listener_b.accept().await.unwrap();
+            incoming_b.accept_session(addr, stream).await.unwrap()
+        });
+
+        // A initiates real TLS pairing through NativeLib_jsonRpc -> local.settings peer_save.
+        let first = call(
+            dir_a.path(),
+            json!({"action": "peer_save", "address": addr_b}),
+        );
+        let prompt_a = first["result"]["pairing"].clone();
+        let PairingReply::Review(prompt_b, _) = host_b.runtime().block_on(accept_b).unwrap() else {
+            panic!("expected review on passive end B");
+        };
+
+        let dir_a_path = dir_a.path().to_owned();
+        let pid_a = prompt_a["pairing_id"].as_str().unwrap().to_owned();
+        let fp_b = prompt_b.local_fingerprint.clone();
+        let decide_a_thread = std::thread::spawn(move || {
+            let input = json!({
+                "jsonrpc":"2.0","id":1,"method":"local.settings","params":{
+                    "action": "peer_decide",
+                    "pairing_id": pid_a,
+                    "peer_fingerprint": fp_b,
+                    "permissions": ["inventory"],
+                }
+            });
+            serde_json::from_str::<Value>(&json_rpc(
+                dir_a_path.to_str().unwrap(),
+                &input.to_string(),
+            ))
+            .unwrap()
+        });
+        host_b
+            .contact(
+                dir_b.path(),
+                Action::Decide(Decision {
+                    pairing_id: prompt_b.pairing_id,
+                    peer_fingerprint: Some(
+                        prompt_a["local_fingerprint"].as_str().unwrap().to_owned(),
+                    ),
+                    permissions: Some(vec!["control".into()]),
+                }),
+            )
+            .unwrap();
+        assert_eq!(decide_a_thread.join().unwrap()["result"]["paired"], true);
+
+        // Network recovery call returns notified: true while host is running.
+        assert_eq!(
+            call(dir_a.path(), json!({"action": "peer_network_recovered"}))["result"]["notified"],
+            true
+        );
+
+        // Both ends refresh advisory remote permissions over the real TLS PeerSessions stream!
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        loop {
+            let a_view = call(
+                dir_a.path(),
+                json!({"action": "peer_remote_permissions", "peer_id": id_b}),
+            );
+            let b_view = control_b.remote_permissions(&id_a).unwrap();
+            if let Some(b_snap) = b_view {
+                if a_view["result"]["remote_permissions"].is_object() {
+                    assert_eq!(
+                        a_view["result"]["remote_permissions"],
+                        json!({"revision": 1, "permissions": ["control"]})
+                    );
+                    assert_eq!(b_snap.permissions, vec!["inventory"]);
+                    let a_upper = call(
+                        dir_a.path(),
+                        json!({"action": "peer_remote_permissions", "peer_id": id_b.to_ascii_uppercase()}),
+                    );
+                    assert_eq!(a_upper["result"]["peer_id"], id_b);
+                    assert_eq!(
+                        a_upper["result"]["remote_permissions"],
+                        json!({"revision": 1, "permissions": ["control"]})
+                    );
+                    break;
+                }
+            }
+            assert!(
+                std::time::Instant::now() < deadline,
+                "timed out waiting for TLS permission sync"
+            );
+            std::thread::sleep(Duration::from_millis(20));
+        }
+
+        host_b.stop();
+        assert!(stop_peer_host());
+        assert_eq!(
+            call(dir_a.path(), json!({"action": "peer_network_recovered"}))["result"]["notified"],
+            false
+        );
+    }
+
+    #[test]
+    fn native_pairing_presets_are_shared_with_local_operations() {
+        use getter::operations::local_settings::{execute, Request};
+        let temp = tempfile::tempdir().unwrap();
+        let path = temp.path().to_str().unwrap();
+        let write = r#"{"jsonrpc":"2.0","id":1,"method":"local.settings","params":{"action":"set_pairing_permissions","permissions":[]}}"#;
+        let result: Value = serde_json::from_str(&json_rpc(path, write)).unwrap();
+        assert_eq!(result["result"]["permissions"], serde_json::json!([]));
+        let read = Request::PairingPermissions { permissions: None };
+        assert_eq!(execute(temp.path(), read).unwrap(), result["result"]);
+        let once = r#"{"jsonrpc":"2.0","id":2,"method":"local.settings","params":{"action":"peer_save","address":"pc:7420","permissions":["inventory"]}}"#;
+        let result: Value = serde_json::from_str(&json_rpc(path, once)).unwrap();
+        assert_eq!(result["error"]["code"], -32001);
+        assert!(result["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("inventory"));
+        let read = r#"{"jsonrpc":"2.0","id":3,"method":"local.settings","params":{"action":"pairing_permissions"}}"#;
+        let result: Value = serde_json::from_str(&json_rpc(path, read)).unwrap();
+        assert_eq!(result["result"]["permissions"], serde_json::json!([]));
+    }
+
+    #[test]
     fn json_rpc_routes_backup_export_and_restore() {
         let temp = tempfile::tempdir().unwrap();
         let src = temp.path().join("src");
         std::fs::create_dir_all(src.join("var/lib/portage")).unwrap();
         std::fs::create_dir_all(src.join("repo/autogen/android/org.example.gen")).unwrap();
-        std::fs::write(src.join("var/lib/portage/world"), "android/org.example.gen\n").unwrap();
+        std::fs::write(
+            src.join("var/lib/portage/world"),
+            "android/org.example.gen\n",
+        )
+        .unwrap();
         std::fs::write(
             src.join("repo/autogen/android/org.example.gen/metadata.jsonc"),
             "{}\n",
@@ -3045,7 +3688,10 @@ return package_version {
         ))
         .unwrap();
         let bundle = exported["result"]["bundle"].clone();
-        assert!(bundle["files"].is_array(), "backup.export failed: {exported}");
+        assert!(
+            bundle["files"].is_array(),
+            "backup.export failed: {exported}"
+        );
         let paths: Vec<&str> = bundle["files"]
             .as_array()
             .unwrap()
@@ -3062,12 +3708,12 @@ return package_version {
             "method": "backup.restore",
             "params": { "bundle": bundle, "restore_permissions": false },
         });
-        let restored: Value = serde_json::from_str(&json_rpc(
-            &dst.to_string_lossy(),
-            &request.to_string(),
-        ))
-        .unwrap();
-        assert!(restored["result"]["restored"].is_array(), "backup.restore failed: {restored}");
+        let restored: Value =
+            serde_json::from_str(&json_rpc(&dst.to_string_lossy(), &request.to_string())).unwrap();
+        assert!(
+            restored["result"]["restored"].is_array(),
+            "backup.restore failed: {restored}"
+        );
         assert!(dst
             .join("repo/autogen/android/org.example.gen/metadata.jsonc")
             .is_file());
@@ -3277,5 +3923,335 @@ return package_version {
             let parsed = parse_google_play_bridge_response(raw).expect("parse status");
             assert_eq!(parsed.status, expected);
         }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn startup_peer_publication_preserves_shared_inventory_and_handles_degraded_and_healthy_scans()
+    {
+        use getter::operations::device_inventory;
+
+        let empty_stats = || upgradeall_platform_adapter::InstalledInventoryScanStats {
+            total_seen: 0,
+            returned: 0,
+            filtered_system: 0,
+            filtered_self: 0,
+        };
+
+        // A. Degraded empty scan (empty items + diagnostic) must NOT create or clobber
+        // installed-inventory.json and must NOT record a known-empty peer snapshot.
+        let temp_deg = tempfile::tempdir().unwrap();
+        let dir_deg = temp_deg.path().join("degraded");
+        startup_operations::bootstrap_data_dir(&dir_deg).unwrap();
+
+        let deg_out =
+            startup_operation_with_scanner(&json!({ "data_dir": dir_deg }).to_string(), |_opts| {
+                Ok(upgradeall_platform_adapter::InstalledInventoryScanResult {
+                    inventory: upgradeall_platform_adapter::InstalledInventory::new(vec![]),
+                    stats: empty_stats(),
+                    diagnostics: vec![upgradeall_platform_adapter::PlatformDiagnostic {
+                        code: "permission_denied".to_owned(),
+                        message: "simulated permission error".to_owned(),
+                        detail: None,
+                    }],
+                })
+            })
+            .unwrap();
+        assert_eq!(deg_out["diagnostics"].as_array().unwrap().len(), 1);
+        assert!(
+            device_inventory::load_installed_inventory(&dir_deg).is_none(),
+            "degraded empty scan must not create installed-inventory.json"
+        );
+
+        // Save a valid inventory, then run degraded scan again: must NOT overwrite valid inventory.
+        device_inventory::save_installed_inventory(
+            &dir_deg,
+            &getter::core::autogen::InstalledInventory::new(vec![
+                getter::core::autogen::InstalledInventoryItem::AndroidPackage {
+                    package_name: "org.example.valid".to_owned(),
+                    label: Some("Valid".to_owned()),
+                    version_name: Some("1.0".to_owned()),
+                    version_code: Some(1),
+                },
+            ]),
+        )
+        .unwrap();
+        let _ =
+            startup_operation_with_scanner(&json!({ "data_dir": dir_deg }).to_string(), |_opts| {
+                Ok(upgradeall_platform_adapter::InstalledInventoryScanResult {
+                    inventory: upgradeall_platform_adapter::InstalledInventory::new(vec![]),
+                    stats: empty_stats(),
+                    diagnostics: vec![upgradeall_platform_adapter::PlatformDiagnostic {
+                        code: "permission_denied".to_owned(),
+                        message: "simulated permission error".to_owned(),
+                        detail: None,
+                    }],
+                })
+            })
+            .unwrap();
+        let preserved = device_inventory::load_installed_inventory(&dir_deg).unwrap();
+        assert_eq!(
+            preserved.inventory.items.len(),
+            1,
+            "degraded empty scan must not clobber existing installed-inventory.json"
+        );
+
+        // B. Healthy empty scan (empty items, NO diagnostics) does NOT touch installed-inventory.json,
+        // but DOES record the in-memory peer snapshot so starting PEER_HOST publishes known-empty [].
+        let temp_ok = tempfile::tempdir().unwrap();
+        let dir_ok = temp_ok.path().join("healthy");
+        startup_operations::bootstrap_data_dir(&dir_ok).unwrap();
+        {
+            let peer_dir = tempfile::tempdir().unwrap();
+            let id_self = getter::operations::local_settings::local_node_id(&dir_ok)
+                .unwrap()
+                .to_string();
+            let id_peer = getter::operations::local_settings::local_node_id(peer_dir.path())
+                .unwrap()
+                .to_string();
+            let sess = getter::operations::local_settings::grants::PeerSession::from_transport(
+                &dir_ok, &id_self, [11u8; 32], &id_peer, [22u8; 32],
+            )
+            .unwrap();
+            sess.commit_confirmed(vec!["inventory".into(), "cache".into()])
+                .unwrap();
+        }
+
+        let _ =
+            startup_operation_with_scanner(&json!({ "data_dir": dir_ok }).to_string(), |_opts| {
+                Ok(upgradeall_platform_adapter::InstalledInventoryScanResult {
+                    inventory: upgradeall_platform_adapter::InstalledInventory::new(vec![]),
+                    stats: empty_stats(),
+                    diagnostics: vec![],
+                })
+            })
+            .unwrap();
+        assert!(
+            device_inventory::load_installed_inventory(&dir_ok).is_none(),
+            "healthy empty scan must not write shared installed-inventory.json"
+        );
+
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        let host = getter::rpc::pairing::LocalHost::new(
+            &dir_ok,
+            rt,
+            std::num::NonZeroUsize::new(2).unwrap(),
+            std::time::Duration::from_secs(2),
+            |_dir, _target| async move {
+                Err::<
+                    getter::rpc::pairing::Contact<
+                        (
+                            tokio::io::DuplexStream,
+                            std::sync::Arc<getter::operations::local_settings::grants::PeerSession>,
+                        ),
+                        std::future::Ready<
+                            Result<
+                                (
+                                    tokio::io::DuplexStream,
+                                    std::sync::Arc<
+                                        getter::operations::local_settings::grants::PeerSession,
+                                    >,
+                                ),
+                                getter::operations::local_settings::Error,
+                            >,
+                        >,
+                    >,
+                    _,
+                >(getter::operations::local_settings::Error::from(
+                    getter::operations::local_settings::pairing::Failure::Unreachable,
+                ))
+            },
+            |_stream, _peer| async {},
+        );
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while host.inventory_runtime().latest().is_none() && std::time::Instant::now() < deadline {
+            std::thread::sleep(std::time::Duration::from_millis(15));
+        }
+        let published = host.inventory_runtime().latest().expect(
+            "healthy empty scan before LocalHost start should publish via in-memory peer cache",
+        );
+        assert!(published.apps().is_empty());
+        assert!(
+            device_inventory::load_installed_inventory(&dir_ok).is_none(),
+            "peer host startup must not create shared installed-inventory.json"
+        );
+        host.stop();
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn startup_scan_then_device_inventory_set_wins_on_localhost_start_and_clear_invalidates() {
+        let temp = tempfile::tempdir().unwrap();
+        let data_dir = temp.path().join("ordering");
+        let repo_root = temp.path().join("repo");
+        write_static_update_repo(&repo_root);
+        startup_operations::bootstrap_data_dir(&data_dir).unwrap();
+        let repository_id: getter::core::RepositoryId = "official".parse().unwrap();
+        getter::operations::text_state_store::upsert_repository(
+            &data_dir,
+            &repository_id,
+            Some(&repo_root),
+            Some(RepositoryPriority::DEFAULT),
+            None,
+            false,
+        )
+        .unwrap();
+        getter::operations::text_state_store::upsert_tracked_package(
+            &data_dir,
+            &getter::storage::TrackedPackageUpsert {
+                package_id: "android/org.fdroid.fdroid".parse().unwrap(),
+                enabled: true,
+                favorite: false,
+                pin_version: None,
+                repository_id: Some(repository_id),
+                package_resolution:
+                    getter::storage::StoredPackageResolution::OfficialRepositoryPackage,
+            },
+        )
+        .unwrap();
+        {
+            let peer_dir = tempfile::tempdir().unwrap();
+            let id_self = getter::operations::local_settings::local_node_id(&data_dir)
+                .unwrap()
+                .to_string();
+            let id_peer = getter::operations::local_settings::local_node_id(peer_dir.path())
+                .unwrap()
+                .to_string();
+            let sess = getter::operations::local_settings::grants::PeerSession::from_transport(
+                &data_dir, &id_self, [31u8; 32], &id_peer, [42u8; 32],
+            )
+            .unwrap();
+            sess.commit_confirmed(vec!["inventory".into(), "cache".into()])
+                .unwrap();
+        }
+
+        // 1. Scanned startup records S1 (1.0.0) in the shared single source of truth.
+        let _ =
+            startup_operation_with_scanner(&json!({ "data_dir": data_dir }).to_string(), |_opts| {
+                Ok(upgradeall_platform_adapter::InstalledInventoryScanResult {
+                    inventory: upgradeall_platform_adapter::InstalledInventory::new(vec![
+                        upgradeall_platform_adapter::InstalledInventoryItem::AndroidPackage {
+                            package_name: "org.fdroid.fdroid".to_owned(),
+                            label: Some("F-Droid".to_owned()),
+                            version_name: Some("1.0.0".to_owned()),
+                            version_code: Some(1),
+                        },
+                    ]),
+                    stats: upgradeall_platform_adapter::InstalledInventoryScanStats {
+                        total_seen: 1,
+                        returned: 1,
+                        filtered_system: 0,
+                        filtered_self: 0,
+                    },
+                    diagnostics: vec![],
+                })
+            })
+            .unwrap();
+
+        // 2. Newer device.inventory.set writes V2 (2.0.0) via api_proxy JSON-RPC.
+        let set_resp_raw = json_rpc(
+            &data_dir.to_string_lossy(),
+            &json!({
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "device.inventory.set",
+                "params": {
+                    "inventory": serde_json::to_value(getter::core::autogen::InstalledInventory::new(vec![
+                        getter::core::autogen::InstalledInventoryItem::AndroidPackage {
+                            package_name: "org.fdroid.fdroid".to_owned(),
+                            label: Some("F-Droid".to_owned()),
+                            version_name: Some("2.0.0".to_owned()),
+                            version_code: Some(2),
+                        },
+                    ])).unwrap()
+                }
+            })
+            .to_string(),
+        );
+        let set_resp: Value = serde_json::from_str(&set_resp_raw).unwrap();
+        assert!(set_resp.get("result").is_some(), "set failed: {set_resp}");
+
+        // 3. Starting LocalHost must publish V2 (2.0.0), NOT stale S1 (1.0.0).
+        let make_host = || {
+            let rt = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .unwrap();
+            getter::rpc::pairing::LocalHost::new(
+                &data_dir,
+                rt,
+                std::num::NonZeroUsize::new(2).unwrap(),
+                std::time::Duration::from_secs(2),
+                |_dir, _target| async move {
+                    Err::<
+                        getter::rpc::pairing::Contact<
+                            (
+                                tokio::io::DuplexStream,
+                                std::sync::Arc<
+                                    getter::operations::local_settings::grants::PeerSession,
+                                >,
+                            ),
+                            std::future::Ready<
+                                Result<
+                                    (
+                                        tokio::io::DuplexStream,
+                                        std::sync::Arc<
+                                            getter::operations::local_settings::grants::PeerSession,
+                                        >,
+                                    ),
+                                    getter::operations::local_settings::Error,
+                                >,
+                            >,
+                        >,
+                        _,
+                    >(getter::operations::local_settings::Error::from(
+                        getter::operations::local_settings::pairing::Failure::Unreachable,
+                    ))
+                },
+                |_stream, _peer| async {},
+            )
+        };
+
+        let host = make_host();
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while host.inventory_runtime().latest().is_none() && std::time::Instant::now() < deadline {
+            std::thread::sleep(std::time::Duration::from_millis(15));
+        }
+        let published = host.inventory_runtime().latest().unwrap();
+        assert_eq!(
+            published.apps()[0]["installed_version"].as_str(),
+            Some("2.0.0"),
+            "newer device.inventory.set must not be shadowed by stale in-memory startup snapshot"
+        );
+        host.stop();
+
+        // 4. device.inventory.set with clear: true invalidates the source so a restarted host
+        // stays unpublished (None / null) rather than reviving stale S1.
+        let clear_resp_raw = json_rpc(
+            &data_dir.to_string_lossy(),
+            &json!({
+                "jsonrpc": "2.0",
+                "id": 2,
+                "method": "device.inventory.set",
+                "params": { "clear": true }
+            })
+            .to_string(),
+        );
+        let clear_resp: Value = serde_json::from_str(&clear_resp_raw).unwrap();
+        assert!(
+            clear_resp.get("result").is_some(),
+            "clear failed: {clear_resp}"
+        );
+
+        let host2 = make_host();
+        std::thread::sleep(std::time::Duration::from_millis(80));
+        assert!(
+            host2.inventory_runtime().latest().is_none(),
+            "cleared inventory must not revive stale in-memory startup snapshot on restart"
+        );
+        host2.stop();
     }
 }

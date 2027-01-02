@@ -460,6 +460,66 @@ class AppLocalizationsUk extends AppLocalizations {
   String get settingsData => 'Дані та міграція';
 
   @override
+  String get nodeIdTitle => 'ID вузла цього пристрою';
+
+  @override
+  String get nodeIdEdit => 'Переглянути або змінити UUID цього пристрою';
+
+  @override
+  String get nodeIdRandom => 'Згенерувати випадковий ID';
+
+  @override
+  String get nodeIdConfirm => 'Підтвердити';
+
+  @override
+  String get nodeIdInvalid =>
+      'Введіть дійсний UUIDv4 або згенеруйте випадковий ID.';
+
+  @override
+  String get nodeIdUnavailable =>
+      'Не вдалося прочитати поточний ID. Щоб замінити його, підтвердьте новий ID.';
+
+  @override
+  String get nodeIdError =>
+      'Не вдалося виконати операцію з ID вузла. Спробуйте ще раз.';
+
+  @override
+  String get nodeIdSaved => 'ID вузла збережено.';
+
+  @override
+  String get backupNodeIdNote =>
+      'Резервні копії містять ID вузла цього пристрою. Відновлювати його не обов’язково.';
+
+  @override
+  String get restoreNodeId => 'Відновити ID вузла?';
+
+  @override
+  String get restoreNodeIdHelp => 'Коли потрібно відновлювати ID?';
+
+  @override
+  String get restoreNodeIdUse =>
+      'Відновлюйте ID, лише якщо замінюєте старий пристрій або відновлюєте його з резервної копії.';
+
+  @override
+  String get nodeIdWarning =>
+      'Не використовуйте однаковий ID на двох пристроях. Це може призвести до непередбачуваної роботи пристроїв.';
+
+  @override
+  String get restoreBackupTitle => 'Відновити з резервної копії?';
+
+  @override
+  String get restoreBackupAction => 'Відновити';
+
+  @override
+  String get restoreBackupBody =>
+      'Відповідні файли конфігурації Getter буде перезаписано. Файли, яких немає в резервній копії, збережуться.';
+
+  @override
+  String restoreBackupFiles(int count) {
+    return 'Кількість файлів: $count';
+  }
+
+  @override
   String get logs => 'Журнали';
 
   @override
@@ -514,13 +574,224 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get devicesBody =>
-      'Кожен пристрій працює зі своєю копією UpgradeAll: цей телефон або інший пристрій, наприклад комп’ютер чи запасний телефон, до якого ви підключаєтеся через мережу.';
+      'Збереження адреси не встановлює з’єднання з пристроєм. Видалення адреси не скасовує сполучення.';
 
   @override
   String get addDevice => 'Додати пристрій';
 
   @override
+  String get deviceInventory => 'Збережений список застосунків';
+
+  @override
+  String get deviceInventoryUnknown =>
+      'Список застосунків цього пристрою ще не збережено.';
+
+  @override
+  String get deviceInventoryEmpty => 'Збережений список застосунків порожній.';
+
+  @override
+  String get deviceInventoryError =>
+      'Не вдалося прочитати збережений список застосунків.';
+
+  @override
+  String get deviceInventoryStale => 'Ця локальна копія може бути застарілою.';
+
+  @override
+  String deviceInventoryCaptured(String time, int revision) {
+    return 'Час збору: $time · Редакція $revision';
+  }
+
+  @override
+  String deviceInventoryVersions(String installed, String latest) {
+    return 'Установлена версія: $installed · Найновіша: $latest';
+  }
+
+  @override
+  String deviceInventoryEffective(String version) {
+    return 'Установлена версія для порівняння: $version';
+  }
+
+  @override
+  String get deviceUnpair => 'Скасувати сполучення';
+
+  @override
+  String get deviceUnpairWarning =>
+      'Цей пристрій відкличе доступ іншого пристрою та скасує підписку на його список застосунків. За замовчуванням збережені адреси буде видалено.';
+
+  @override
+  String get deviceUnpairKeepAddresses =>
+      'Зберегти адреси в списку пристроїв, що очікують на сполучення';
+
+  @override
+  String get deviceSubscription => 'Підписка на список застосунків';
+
+  @override
+  String get deviceSubscriptionHint =>
+      'Оформте підписку тут, щоб запитати список застосунків сполученого пристрою. На іншому пристрої потрібно окремо дозволити доступ. Після скасування підписки локальна копія збережеться.';
+
+  @override
+  String get deviceSubscribed => 'Підписку оформлено';
+
+  @override
+  String get deviceNotSubscribed => 'Немає підписки';
+
+  @override
+  String get deviceSubscribe => 'Підписатися';
+
+  @override
+  String get deviceUnsubscribe => 'Відписатися';
+
+  @override
+  String get deviceSubscriptionError =>
+      'Не вдалося підтвердити стан підписки. Знову відкрийте налаштування підписки й перевірте її стан.';
+
+  @override
+  String get devicePermissions => 'Дозволи пристрою';
+
+  @override
+  String get devicePermissionsHint =>
+      'Виберіть, які дії сполучений пристрій може виконувати тут. Зніміть усі прапорці, щоб закрити доступ, зберігши сполучення.';
+
+  @override
+  String get devicePermissionsSaveError =>
+      'Не вдалося підтвердити зміну. Знову відкрийте дозволи пристрою й перевірте поточні налаштування.';
+
+  @override
+  String get peerReconcileTitle => 'Інтервал звіряння списків застосунків';
+
+  @override
+  String get peerReconcileHint =>
+      'Періодично звіряти на підключених пристроях списки застосунків, на які ви підписалися. Це налаштування не ініціює з’єднання.';
+
+  @override
+  String get peerReconcileSeconds => 'Інтервал у секундах';
+
+  @override
+  String get peerReconcileOff =>
+      'Введіть 0, щоб вимкнути періодичне звіряння. Списки й надалі звірятимуться під час підключення та після отримання сповіщень про зміни.';
+
+  @override
+  String get peerReconcileInvalid => 'Введіть ціле число від 0 до 4294967295.';
+
+  @override
+  String get peerReconcileError =>
+      'Не вдалося підтвердити інтервал. Знову відкрийте це налаштування й перевірте збережене значення.';
+
+  @override
+  String get pairingDefaults => 'Типові дозволи для сполучення';
+
+  @override
+  String get pairingSelection => 'Перевірка пристрою та дозволів';
+
+  @override
+  String get pairingDefaultsHint =>
+      'Виберіть, які дозволи буде попередньо позначено для нових пристроїв. Чинні дозволи не зміняться.';
+
+  @override
+  String get pairingSelectionHint =>
+      'Звірте обидва відбитки з даними на іншому пристрої. Виберіть, які дії інший пристрій може виконувати тут.';
+
+  @override
+  String get pairingLocalFingerprint => 'Цей пристрій · SHA-256';
+
+  @override
+  String get pairingPeerFingerprint => 'Інший пристрій · SHA-256';
+
+  @override
+  String get pairingScan => 'Сканувати QR-код';
+
+  @override
+  String get pairingScanMatch =>
+      'Відбиток іншого пристрою збігається. Звірте на ньому й свій відбиток.';
+
+  @override
+  String get pairingScanMismatch =>
+      'Код не збігається з відбитком іншого пристрою. Якщо відбитки різні, не створюйте пару.';
+
+  @override
+  String get pairingScanUnavailable =>
+      'Немає результату. Звірте відбитки вручну або повторіть спробу.';
+
+  @override
+  String get pairingVerified =>
+      'Підтверджую, що обидва відбитки звірено на іншому пристрої.';
+
+  @override
+  String get pairingInventory => 'Читати список застосунків цього пристрою';
+
+  @override
+  String get pairingCache => 'Кешувати спільні дані';
+
+  @override
+  String get pairingForward =>
+      'Пересилати дані (лише для сумісності, для маршрутизації не потрібно)';
+
+  @override
+  String get pairingControl => 'Запитувати віддалене виконання дій';
+
+  @override
+  String get pairingContinue => 'Підтвердити сполучення';
+
+  @override
+  String get pairingLoadError =>
+      'Не вдалося завантажити дозволи для сполучення.';
+
+  @override
+  String get pairingSaveError => 'Не вдалося зберегти типові дозволи.';
+
+  @override
   String get deviceName => 'Назва пристрою';
+
+  @override
+  String get deviceAddress => 'Адреса (host:port)';
+
+  @override
+  String get devicePair => 'Сполучити';
+
+  @override
+  String get deviceSaveLater => 'Зберегти лише адресу';
+
+  @override
+  String get editDevice => 'Редагувати пристрій';
+
+  @override
+  String get devicePending => 'Недоступний · Очікує на сполучення';
+
+  @override
+  String get devicePaired => 'Сполучено · Стан з’єднання невідомий';
+
+  @override
+  String get removeDeviceAddress => 'Видалити адресу й зберегти сполучення';
+
+  @override
+  String get devicePairError =>
+      'Сполучення недоступне. Нічого не збережено. Щоб зберегти лише адресу, виберіть «Зберегти лише адресу».';
+
+  @override
+  String get peerUnreachable =>
+      'Не вдалося зв’язатися з пристроєм. Нічого не збережено. Щоб зберегти лише адресу, виберіть «Зберегти лише адресу».';
+
+  @override
+  String get deviceIdentityMismatch =>
+      'Ідентифікаційні дані пристрою не збігаються. Перевірте пристрій і його ключ.';
+
+  @override
+  String get deviceBindingMismatch =>
+      'Записи про сполучення різняться. Ще раз звірте обидва відбитки на кожному пристрої.';
+
+  @override
+  String get deviceUnconfirmed =>
+      'Сполучення не підтверджено. Перед повторною спробою перевірте обидва пристрої.';
+
+  @override
+  String get deviceInvalid => 'Перевірте назву й адресу пристрою (host:port).';
+
+  @override
+  String get deviceLoadError => 'Не вдалося завантажити список пристроїв.';
+
+  @override
+  String get deviceSaveError =>
+      'Не вдалося зберегти зміни в налаштуваннях пристрою.';
 
   @override
   String get deviceRpcUrl => 'Адреса пристрою';

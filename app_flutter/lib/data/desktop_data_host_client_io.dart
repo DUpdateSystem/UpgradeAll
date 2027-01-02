@@ -357,17 +357,11 @@ class DesktopDataHostClient implements DataHostClient {
   @override
   Future<List<RemoteDeviceRecord>?> remoteDevices() async {
     try {
-      final file = _remoteDevicesFile;
-      if (!await file.exists()) return const <RemoteDeviceRecord>[];
-      final decoded = jsonDecode(await file.readAsString());
-      if (decoded is! List) return const <RemoteDeviceRecord>[];
-      return <RemoteDeviceRecord>[
-        for (final item in decoded)
-          if (item is Map)
-            RemoteDeviceRecord.fromJson(item.cast<String, Object?>()),
-      ];
-    } catch (_) {
-      return null;
+      return RemoteDeviceRecord.parseLegacy(
+        await _remoteDevicesFile.readAsString(),
+      );
+    } on PathNotFoundException {
+      return const <RemoteDeviceRecord>[];
     }
   }
 

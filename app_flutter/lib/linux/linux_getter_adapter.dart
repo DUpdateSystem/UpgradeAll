@@ -8,6 +8,7 @@ import 'package:ffi/ffi.dart';
 import 'package:xdg_directories/xdg_directories.dart' as xdg;
 
 import '../app/app_settings.dart';
+import '../data/getter_rpc.dart';
 import '../maintenance/desktop_storage.dart';
 import '../maintenance/macos_uninstall_backend.dart';
 import '../getter_adapter.dart';
@@ -18,6 +19,7 @@ import '../windows/windows_self_tracking.dart';
 import 'appimage_self.dart';
 import 'appimage_self_tracking.dart';
 import 'getter_daemon_config_io.dart';
+import 'peer_review_watch.dart';
 
 const _appId = 'net.xzos.upgradeall';
 typedef _Call =
@@ -82,7 +84,8 @@ Future<String?> readMacOsBuildVersion({String? executablePath}) async {
   }
 }
 
-class LinuxGetterAdapter extends NativeGetterAdapter {
+class LinuxGetterAdapter extends NativeGetterAdapter
+    implements IncomingPairingClient {
   LinuxGetterAdapter({
     String? directory,
     String? libraryPath,
@@ -197,6 +200,13 @@ class LinuxGetterAdapter extends NativeGetterAdapter {
   late final _call = _library.lookup<NativeFunction<_Call>>('upa_call').address;
   late final _free = _library.lookup<NativeFunction<_Free>>('upa_free').address;
   final _events = StreamController<Map<String, Object?>>.broadcast();
+  PeerReviewWatch? _reviews;
+
+  @override
+  Stream<Map<String, Object?>> incomingPairings() {
+    if (!Platform.isLinux) return const Stream.empty();
+    return (_reviews ??= PeerReviewWatch(_directory)).events;
+  }
 
   @override
   bool get supportsLegacyRoomImport => false;

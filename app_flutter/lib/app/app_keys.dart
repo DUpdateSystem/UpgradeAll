@@ -626,6 +626,14 @@ class AppKeys {
   static ValueKey<String> providerSetupPermissions(String providerId) =>
       ValueKey<String>('action.provider_setup_permissions.$providerId');
 
+  static const nodeIdTile = ValueKey<String>('action.node_id');
+  static const nodeIdField = ValueKey<String>('field.node_id');
+  static const nodeIdRandom = ValueKey<String>('action.node_id_random');
+  static const nodeIdConfirm = ValueKey<String>('action.node_id_confirm');
+  static const restoreNodeId = ValueKey<String>('action.restore_node_id');
+  static const restoreNodeIdHelp = ValueKey<String>(
+    'action.restore_node_id_help',
+  );
   static const openBackup = ValueKey<String>('action.open_backup');
   static const dataBackupRoute = ValueKey<String>('route.data_backup');
   static const backupProgress = ValueKey<String>('state.backup_progress');
@@ -649,16 +657,33 @@ class AppKeys {
   static const webdavUpload = ValueKey<String>('action.webdav_upload');
   static const webdavRestore = ValueKey<String>('action.webdav_restore');
   static const webdavList = ValueKey<String>('action.webdav_list');
+  static const peerReconcile = ValueKey<String>('action.peer_reconcile');
+  static const peerReconcileSeconds = ValueKey<String>(
+    'field.peer_reconcile_seconds',
+  );
+  static const peerReconcileSave = ValueKey<String>(
+    'action.peer_reconcile_save',
+  );
+  static const pairingDefaults = ValueKey<String>('action.pairing_defaults');
+  static const pairingVerified = ValueKey<String>('field.pairing_verified');
+  static const pairingContinue = ValueKey<String>('action.pairing_continue');
+  static ValueKey<String> pairingPermission(String id) =>
+      ValueKey<String>('field.pairing_permission.$id');
   static const deviceNameField = ValueKey<String>('field.device_name');
   static const deviceUrlField = ValueKey<String>('field.device_url');
-  static const deviceTokenField = ValueKey<String>('field.device_token');
   static const deviceDialogSave = ValueKey<String>('action.device_save');
-  static const deviceDialogTest = ValueKey<String>('action.device_test');
+  static const deviceSaveLater = ValueKey<String>('action.device_save_later');
   static const deviceDialogStatus = ValueKey<String>('state.device_dialog');
   static ValueKey<String> deviceRow(String id) =>
       ValueKey<String>('row.device.$id');
-  static ValueKey<String> deviceTest(String id) =>
-      ValueKey<String>('action.device_test.$id');
+  static ValueKey<String> devicePermissions(String id) =>
+      ValueKey<String>('action.device_permissions.$id');
+  static ValueKey<String> deviceInventory(String id) =>
+      ValueKey<String>('action.device_inventory.$id');
+  static ValueKey<String> deviceSubscription(String id) =>
+      ValueKey<String>('action.device_subscription.$id');
+  static ValueKey<String> deviceUnpair(String id) =>
+      ValueKey<String>('action.device_unpair.$id');
   static ValueKey<String> deviceEdit(String id) =>
       ValueKey<String>('action.device_edit.$id');
   static ValueKey<String> deviceRemove(String id) =>

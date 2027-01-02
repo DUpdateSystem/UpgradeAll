@@ -425,6 +425,59 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsData => '数据与迁移';
 
   @override
+  String get nodeIdTitle => '本机节点 ID';
+
+  @override
+  String get nodeIdEdit => '查看或更改本机 UUID';
+
+  @override
+  String get nodeIdRandom => '随机生成新 ID';
+
+  @override
+  String get nodeIdConfirm => '确认';
+
+  @override
+  String get nodeIdInvalid => '请输入有效的 UUIDv4，或随机生成新 ID。';
+
+  @override
+  String get nodeIdUnavailable => '无法读取当前 ID。确认新 ID 后将替换原 ID。';
+
+  @override
+  String get nodeIdError => '节点 ID 操作失败，请重试。';
+
+  @override
+  String get nodeIdSaved => '已保存节点 ID。';
+
+  @override
+  String get backupNodeIdNote => '备份默认包含本机节点 ID，还原时可选择是否恢复该 ID。';
+
+  @override
+  String get restoreNodeId => '恢复节点 ID？';
+
+  @override
+  String get restoreNodeIdHelp => '何时需要恢复 ID？';
+
+  @override
+  String get restoreNodeIdUse => '仅在置换旧设备或从备份还原原设备时，才需要恢复旧 ID。';
+
+  @override
+  String get nodeIdWarning => '请勿让两台设备使用相同的 ID，否则会导致不可预测的行为。';
+
+  @override
+  String get restoreBackupTitle => '还原备份？';
+
+  @override
+  String get restoreBackupAction => '还原';
+
+  @override
+  String get restoreBackupBody => '将覆盖本机对应的 Getter 配置文件。备份中没有的文件会保留。';
+
+  @override
+  String restoreBackupFiles(int count) {
+    return '$count 个文件';
+  }
+
+  @override
   String get logs => '日志';
 
   @override
@@ -476,13 +529,200 @@ class AppLocalizationsZh extends AppLocalizations {
   String get devices => '设备';
 
   @override
-  String get devicesBody => '每台设备都运行着自己的 UpgradeAll：本机，或通过网络连接的其他设备（如电脑或备用机）。';
+  String get devicesBody => '仅保存地址不会连接设备。移除地址不会取消配对。';
 
   @override
   String get addDevice => '添加设备';
 
   @override
+  String get deviceInventory => '已保存的清单';
+
+  @override
+  String get deviceInventoryUnknown => '本机尚未保存这台设备的清单。';
+
+  @override
+  String get deviceInventoryEmpty => '已保存的清单为空。';
+
+  @override
+  String get deviceInventoryError => '无法读取已保存的清单。';
+
+  @override
+  String get deviceInventoryStale => '这是本机保存的副本，内容可能已过期。';
+
+  @override
+  String deviceInventoryCaptured(String time, int revision) {
+    return '采集时间：$time · 修订 $revision';
+  }
+
+  @override
+  String deviceInventoryVersions(String installed, String latest) {
+    return '已安装：$installed · 最新：$latest';
+  }
+
+  @override
+  String deviceInventoryEffective(String version) {
+    return '用于比较的已安装版本：$version';
+  }
+
+  @override
+  String get deviceUnpair => '解除配对';
+
+  @override
+  String get deviceUnpairWarning => '本机会撤销对方的访问权限，并停止订阅对方的应用清单。默认删除已保存的地址。';
+
+  @override
+  String get deviceUnpairKeepAddresses => '保留地址，列为待配对设备';
+
+  @override
+  String get deviceSubscription => '清单订阅';
+
+  @override
+  String get deviceSubscriptionHint =>
+      '在本机订阅对方的清单。对方仍需单独授权，本机才能读取清单。退订后保留本机已有的副本。';
+
+  @override
+  String get deviceSubscribed => '已订阅';
+
+  @override
+  String get deviceNotSubscribed => '未订阅';
+
+  @override
+  String get deviceSubscribe => '订阅';
+
+  @override
+  String get deviceUnsubscribe => '退订';
+
+  @override
+  String get deviceSubscriptionError => '无法确认订阅状态。请重新打开清单订阅，核对当前设置。';
+
+  @override
+  String get devicePermissions => '设备权限';
+
+  @override
+  String get devicePermissionsHint => '选择允许对方在本机执行的操作。取消全部勾选可撤销所有权限，仍保留配对。';
+
+  @override
+  String get devicePermissionsSaveError => '无法确认更改是否生效。请重新打开设备权限，核对当前设置。';
+
+  @override
+  String get peerReconcileTitle => '清单对账间隔';
+
+  @override
+  String get peerReconcileHint => '定时核对已连接设备的订阅清单。此设置不会主动连接设备。';
+
+  @override
+  String get peerReconcileSeconds => '间隔（秒）';
+
+  @override
+  String get peerReconcileOff => '输入 0 关闭定时对账。设备上线或收到变更提示时仍会核对清单。';
+
+  @override
+  String get peerReconcileInvalid => '请输入 0 到 4294967295 之间的整数。';
+
+  @override
+  String get peerReconcileError => '无法确认对账间隔。请重新打开此设置，核对已保存的值。';
+
+  @override
+  String get pairingDefaults => '默认配对权限';
+
+  @override
+  String get pairingSelection => '核对设备与本次权限';
+
+  @override
+  String get pairingDefaultsHint => '设置配对新设备时默认勾选的权限，不影响已配对设备。';
+
+  @override
+  String get pairingSelectionHint => '请对照另一台设备核对两个指纹，再选择允许对方在本机执行的操作。';
+
+  @override
+  String get pairingLocalFingerprint => '本机指纹 · SHA-256';
+
+  @override
+  String get pairingPeerFingerprint => '对方指纹 · SHA-256';
+
+  @override
+  String get pairingScan => '扫描二维码';
+
+  @override
+  String get pairingScanMatch => '对方指纹一致。请在另一台设备上核对本机指纹。';
+
+  @override
+  String get pairingScanMismatch => '二维码与对方指纹不符。如果指纹不同，请勿配对。';
+
+  @override
+  String get pairingScanUnavailable => '未获取扫码结果。请手动核对或重试。';
+
+  @override
+  String get pairingVerified => '已在另一台设备上核对两个指纹';
+
+  @override
+  String get pairingInventory => '读取本机软件清单';
+
+  @override
+  String get pairingCache => '缓存共享数据';
+
+  @override
+  String get pairingForward => '转发（仅为兼容保留，数据桥无需此权限）';
+
+  @override
+  String get pairingControl => '请求远程控制';
+
+  @override
+  String get pairingContinue => '确认配对';
+
+  @override
+  String get pairingLoadError => '无法读取配对权限。';
+
+  @override
+  String get pairingSaveError => '无法保存默认配对权限。';
+
+  @override
   String get deviceName => '设备名称';
+
+  @override
+  String get deviceAddress => '地址（主机:端口）';
+
+  @override
+  String get devicePair => '配对';
+
+  @override
+  String get deviceSaveLater => '仅保存地址';
+
+  @override
+  String get editDevice => '编辑设备';
+
+  @override
+  String get devicePending => '不可用 · 等待配对';
+
+  @override
+  String get devicePaired => '已配对 · 连接状态未知';
+
+  @override
+  String get removeDeviceAddress => '移除地址，保留配对';
+
+  @override
+  String get devicePairError => '配对暂不可用，未保存设备。如需保留地址，请选择「仅保存地址」。';
+
+  @override
+  String get peerUnreachable => '无法连接设备，未保存。如需保留地址，请选择「仅保存地址」。';
+
+  @override
+  String get deviceIdentityMismatch => '设备身份不匹配。请检查设备及其密钥。';
+
+  @override
+  String get deviceBindingMismatch => '配对记录不一致。请在两台设备上重新核对双方指纹。';
+
+  @override
+  String get deviceUnconfirmed => '配对尚未确认，请核对两台设备的状态后再试。';
+
+  @override
+  String get deviceInvalid => '请检查设备名称和地址（主机:端口）。';
+
+  @override
+  String get deviceLoadError => '无法加载设备列表。';
+
+  @override
+  String get deviceSaveError => '无法保存设备更改。';
 
   @override
   String get deviceRpcUrl => '设备地址';
@@ -5114,6 +5354,59 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsData => '資料與遷移';
 
   @override
+  String get nodeIdTitle => '本機節點 ID';
+
+  @override
+  String get nodeIdEdit => '查看或變更本機的 UUID';
+
+  @override
+  String get nodeIdRandom => '隨機產生 ID';
+
+  @override
+  String get nodeIdConfirm => '確認';
+
+  @override
+  String get nodeIdInvalid => '請輸入有效的 UUIDv4，或隨機產生 ID。';
+
+  @override
+  String get nodeIdUnavailable => '無法讀取目前的 ID。確認新 ID 後，將取代原本的 ID。';
+
+  @override
+  String get nodeIdError => '節點 ID 操作失敗，請再試一次。';
+
+  @override
+  String get nodeIdSaved => '已儲存節點 ID。';
+
+  @override
+  String get backupNodeIdNote => '備份包含本機的節點 ID。還原時可選擇是否還原此 ID。';
+
+  @override
+  String get restoreNodeId => '要還原節點 ID 嗎？';
+
+  @override
+  String get restoreNodeIdHelp => '何時需要還原 ID？';
+
+  @override
+  String get restoreNodeIdUse => '只有在汰換舊裝置或從備份還原原裝置時，才需要還原 ID。';
+
+  @override
+  String get nodeIdWarning => '請勿在兩台裝置上使用相同的 ID，否則可能發生無法預期的狀況。';
+
+  @override
+  String get restoreBackupTitle => '要還原備份嗎？';
+
+  @override
+  String get restoreBackupAction => '還原';
+
+  @override
+  String get restoreBackupBody => '將覆寫本機對應的 Getter 設定檔。備份中沒有的檔案會保留。';
+
+  @override
+  String restoreBackupFiles(int count) {
+    return '$count 個檔案';
+  }
+
+  @override
   String get logs => '日誌';
 
   @override
@@ -5165,13 +5458,200 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get devices => '裝置';
 
   @override
-  String get devicesBody => '每臺裝置都執行著自己的 UpgradeAll：本機，或透過網路連線的其他裝置（如電腦或備用機）。';
+  String get devicesBody => '儲存位址不會連線到裝置。移除位址也不會取消配對。';
 
   @override
   String get addDevice => '新增裝置';
 
   @override
+  String get deviceInventory => '已儲存的清單';
+
+  @override
+  String get deviceInventoryUnknown => '本機尚未儲存這台裝置的清單。';
+
+  @override
+  String get deviceInventoryEmpty => '已儲存的清單是空的。';
+
+  @override
+  String get deviceInventoryError => '無法讀取已儲存的清單。';
+
+  @override
+  String get deviceInventoryStale => '本機的清單副本可能已過時。';
+
+  @override
+  String deviceInventoryCaptured(String time, int revision) {
+    return '擷取時間：$time · 修訂版次：$revision';
+  }
+
+  @override
+  String deviceInventoryVersions(String installed, String latest) {
+    return '已安裝：$installed · 最新：$latest';
+  }
+
+  @override
+  String deviceInventoryEffective(String version) {
+    return '用於比對的已安裝版本：$version';
+  }
+
+  @override
+  String get deviceUnpair => '解除配對';
+
+  @override
+  String get deviceUnpairWarning => '本機會撤銷對方的存取權限，並停止訂閱對方的應用程式清單。預設會刪除已儲存的位址。';
+
+  @override
+  String get deviceUnpairKeepAddresses => '保留位址，列為待配對裝置';
+
+  @override
+  String get deviceSubscription => '清單訂閱';
+
+  @override
+  String get deviceSubscriptionHint =>
+      '在本機訂閱已配對裝置的清單。對方仍須另行授權，本機才能讀取清單。取消訂閱後，本機已有的副本會保留。';
+
+  @override
+  String get deviceSubscribed => '已訂閱';
+
+  @override
+  String get deviceNotSubscribed => '未訂閱';
+
+  @override
+  String get deviceSubscribe => '訂閱';
+
+  @override
+  String get deviceUnsubscribe => '取消訂閱';
+
+  @override
+  String get deviceSubscriptionError => '無法確認訂閱狀態。請重新開啟「清單訂閱」查看目前的設定。';
+
+  @override
+  String get devicePermissions => '裝置權限';
+
+  @override
+  String get devicePermissionsHint => '選擇允許對方在本機執行的操作。取消勾選所有項目即可撤銷所有權限，並保留配對。';
+
+  @override
+  String get devicePermissionsSaveError => '無法確認變更是否生效。請重新開啟「裝置權限」查看目前的設定。';
+
+  @override
+  String get peerReconcileTitle => '清單核對間隔';
+
+  @override
+  String get peerReconcileHint => '定期核對已連線裝置上訂閱的清單。這項設定不會主動連線到裝置。';
+
+  @override
+  String get peerReconcileSeconds => '間隔（秒）';
+
+  @override
+  String get peerReconcileOff => '輸入 0 可關閉定期核對。裝置連線或收到變更通知時，仍會核對清單。';
+
+  @override
+  String get peerReconcileInvalid => '請輸入 0 到 4294967295 之間的整數。';
+
+  @override
+  String get peerReconcileError => '無法確認核對間隔。請重新開啟這項設定，查看已儲存的值。';
+
+  @override
+  String get pairingDefaults => '預設配對權限';
+
+  @override
+  String get pairingSelection => '核對裝置與權限';
+
+  @override
+  String get pairingDefaultsHint => '選擇配對新裝置時預設勾選的權限。現有權限不會變更。';
+
+  @override
+  String get pairingSelectionHint => '請比對另一台裝置上顯示的兩組指紋，再選擇允許對方在本機執行的操作。';
+
+  @override
+  String get pairingLocalFingerprint => '本機指紋 · SHA-256';
+
+  @override
+  String get pairingPeerFingerprint => '對方指紋 · SHA-256';
+
+  @override
+  String get pairingScan => '掃描 QR 碼';
+
+  @override
+  String get pairingScanMatch => '對方指紋相符。請在另一台裝置上核對本機指紋。';
+
+  @override
+  String get pairingScanMismatch => '此碼與對方指紋不符。如果指紋不同，請勿配對。';
+
+  @override
+  String get pairingScanUnavailable => '未取得掃描結果。請手動核對或重試。';
+
+  @override
+  String get pairingVerified => '我已在另一台裝置上核對兩組指紋。';
+
+  @override
+  String get pairingInventory => '讀取本機的應用程式清單';
+
+  @override
+  String get pairingCache => '快取共用資料';
+
+  @override
+  String get pairingForward => '轉送（僅為相容性保留，路由不需此權限）';
+
+  @override
+  String get pairingControl => '要求執行遠端操作';
+
+  @override
+  String get pairingContinue => '確認配對';
+
+  @override
+  String get pairingLoadError => '無法載入配對權限。';
+
+  @override
+  String get pairingSaveError => '無法儲存預設配對權限。';
+
+  @override
   String get deviceName => '裝置名稱';
+
+  @override
+  String get deviceAddress => '位址（host:port）';
+
+  @override
+  String get devicePair => '配對';
+
+  @override
+  String get deviceSaveLater => '僅儲存位址';
+
+  @override
+  String get editDevice => '編輯裝置';
+
+  @override
+  String get devicePending => '無法使用 · 等待配對';
+
+  @override
+  String get devicePaired => '已配對 · 連線狀態不明';
+
+  @override
+  String get removeDeviceAddress => '移除位址並保留配對';
+
+  @override
+  String get devicePairError => '目前無法配對，未儲存任何資料。如要保留位址，請選擇「僅儲存位址」。';
+
+  @override
+  String get peerUnreachable => '無法連線到裝置，未儲存任何資料。如要保留位址，請選擇「僅儲存位址」。';
+
+  @override
+  String get deviceIdentityMismatch => '裝置身分不符。請檢查裝置及其金鑰。';
+
+  @override
+  String get deviceBindingMismatch => '配對紀錄不一致。請在兩台裝置上重新核對雙方指紋。';
+
+  @override
+  String get deviceUnconfirmed => '尚未確認配對。請檢查兩台裝置後再試一次。';
+
+  @override
+  String get deviceInvalid => '請檢查裝置名稱和位址（host:port）。';
+
+  @override
+  String get deviceLoadError => '無法載入裝置列表。';
+
+  @override
+  String get deviceSaveError => '無法儲存裝置設定的變更。';
 
   @override
   String get deviceRpcUrl => '裝置位址';

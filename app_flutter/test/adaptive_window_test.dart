@@ -11,6 +11,7 @@ import 'package:upgradeall/app/app_settings.dart';
 import 'package:upgradeall/app/app_shell.dart';
 import 'package:upgradeall/app/runtime_tasks_store.dart';
 import 'package:upgradeall/app/services.dart';
+import 'package:upgradeall/data/getter_rpc.dart';
 import 'package:upgradeall/data/source_permission_grants.dart';
 import 'package:upgradeall/getter_adapter.dart';
 import 'package:upgradeall/l10n/gen/app_localizations.dart';
@@ -19,6 +20,22 @@ import 'package:upgradeall/dev/demo_getter_adapter.dart';
 import 'package:upgradeall/shared/window_size.dart';
 
 const _id = 'android/org.fdroid.fdroid';
+
+class _LocalGetter extends FakeGetterAdapter implements LocalGetterRpcClient {
+  const _LocalGetter();
+
+  @override
+  Future<Object?> jsonRpc(
+    String method, [
+    Map<String, Object?> params = const {},
+  ]) async {
+    if (method == 'repo.packages') return {'repositories': [], 'packages': []};
+    if (method == 'local.settings' && params['action'] == 'peer_list') {
+      return {'legacy_imported': true, 'peers': []};
+    }
+    throw GetterRpcException(code: -32601, message: method);
+  }
+}
 
 Future<void> _resize(WidgetTester tester, Size size) async {
   tester.view.physicalSize = size;
@@ -220,7 +237,7 @@ void main() {
           final messenger = tester.binding.defaultBinaryMessenger;
           messenger.setMockMethodCallHandler(channel, (call) async => true);
           addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-          const getter = FakeGetterAdapter();
+          const getter = _LocalGetter();
           final tasks = RuntimeTasksStore(getter)..start();
           final shell = ShellController(getter);
           final grants = SourcePermissionGrantStore();
@@ -252,7 +269,9 @@ void main() {
             ),
           );
         } else {
-          await tester.pumpWidget(UpgradeAllApp(settings: settings));
+          await tester.pumpWidget(
+            UpgradeAllApp(getter: const _LocalGetter(), settings: settings),
+          );
         }
         await tester.pumpAndSettle();
         if (round) {

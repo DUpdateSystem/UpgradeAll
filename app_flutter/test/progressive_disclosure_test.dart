@@ -64,6 +64,9 @@ class _Backend implements GetterRpcClient {
   ]) async {
     calls.add(method);
     switch (method) {
+      case 'local.settings':
+        expect(params['action'], 'peer_list');
+        return {'legacy_imported': true, 'peers': []};
       case 'permissions.list':
         return listJson();
       case 'permissions.grant':
@@ -95,7 +98,7 @@ class _Backend implements GetterRpcClient {
   }
 }
 
-class _Getter extends FakeGetterAdapter implements GetterRpcClient {
+class _Getter extends FakeGetterAdapter implements LocalGetterRpcClient {
   _Getter(this.backend);
 
   final _Backend backend;

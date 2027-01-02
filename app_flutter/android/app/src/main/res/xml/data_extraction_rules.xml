@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
     <cloud-backup>
+        <exclude domain="sharedpref" path="upgradeall_data_backup.xml" />
+        <exclude domain="sharedpref" path="upgradeall_data_backup.xml.bak" />
         <exclude domain="sharedpref" path="upgradeall_host_secrets.xml" />
         <exclude domain="sharedpref" path="upgradeall_host_secrets.xml.bak" />
         <exclude domain="sharedpref" path="net.xzos.upgradeall_preferences.xml" />
@@ -12,8 +14,15 @@
         <exclude domain="database" path="app_metadata_database.db-shm" />
         <exclude domain="database" path="app_metadata_database.db-journal" />
         <exclude domain="file" path="getter-imports/legacy-room" />
+        <exclude domain="file" path="getter/var/lib/getter/peer" />
+        <exclude domain="file" path="getter/cache.db" />
+        <exclude domain="file" path="getter/cache.db-journal" />
+        <exclude domain="file" path="getter/cache.db-wal" />
+        <exclude domain="file" path="getter/cache.db-shm" />
     </cloud-backup>
     <device-transfer>
+        <exclude domain="sharedpref" path="upgradeall_data_backup.xml" />
+        <exclude domain="sharedpref" path="upgradeall_data_backup.xml.bak" />
         <exclude domain="sharedpref" path="upgradeall_host_secrets.xml" />
         <exclude domain="sharedpref" path="upgradeall_host_secrets.xml.bak" />
         <exclude domain="sharedpref" path="net.xzos.upgradeall_preferences.xml" />
@@ -25,5 +34,10 @@
         <exclude domain="database" path="app_metadata_database.db-shm" />
         <exclude domain="database" path="app_metadata_database.db-journal" />
         <exclude domain="file" path="getter-imports/legacy-room" />
+        <exclude domain="file" path="getter/var/lib/getter/peer" />
+        <exclude domain="file" path="getter/cache.db" />
+        <exclude domain="file" path="getter/cache.db-journal" />
+        <exclude domain="file" path="getter/cache.db-wal" />
+        <exclude domain="file" path="getter/cache.db-shm" />
     </device-transfer>
 </data-extraction-rules>

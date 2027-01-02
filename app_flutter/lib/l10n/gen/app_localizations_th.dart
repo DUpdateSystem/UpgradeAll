@@ -449,6 +449,64 @@ class AppLocalizationsTh extends AppLocalizations {
   String get settingsData => 'ข้อมูล & การย้ายข้อมูล';
 
   @override
+  String get nodeIdTitle => 'รหัสโหนดของอุปกรณ์นี้';
+
+  @override
+  String get nodeIdEdit => 'ดูหรือเปลี่ยน UUID ของอุปกรณ์นี้';
+
+  @override
+  String get nodeIdRandom => 'สุ่มรหัสใหม่';
+
+  @override
+  String get nodeIdConfirm => 'ยืนยัน';
+
+  @override
+  String get nodeIdInvalid => 'ป้อน UUIDv4 ที่ถูกต้องหรือสุ่มรหัสใหม่';
+
+  @override
+  String get nodeIdUnavailable =>
+      'อ่านรหัสปัจจุบันไม่ได้ เมื่อยืนยันแล้ว รหัสใหม่จะแทนที่รหัสเดิม';
+
+  @override
+  String get nodeIdError => 'ดำเนินการกับรหัสโหนดไม่สำเร็จ โปรดลองอีกครั้ง';
+
+  @override
+  String get nodeIdSaved => 'บันทึกรหัสโหนดแล้ว';
+
+  @override
+  String get backupNodeIdNote =>
+      'ข้อมูลสำรองมีรหัสโหนดของอุปกรณ์นี้ด้วย คุณเลือกได้ว่าจะกู้คืนรหัสหรือไม่';
+
+  @override
+  String get restoreNodeId => 'กู้คืนรหัสโหนดไหม';
+
+  @override
+  String get restoreNodeIdHelp => 'ควรกู้คืนรหัสเมื่อใด';
+
+  @override
+  String get restoreNodeIdUse =>
+      'กู้คืนรหัสเฉพาะเมื่อเปลี่ยนไปใช้อุปกรณ์ใหม่แทนเครื่องเดิม หรือกู้คืนเครื่องเดิมจากข้อมูลสำรองเท่านั้น';
+
+  @override
+  String get nodeIdWarning =>
+      'อย่าใช้รหัสเดียวกันบนอุปกรณ์สองเครื่อง เพราะอาจทำให้เกิดปัญหาที่คาดไม่ถึง';
+
+  @override
+  String get restoreBackupTitle => 'กู้คืนข้อมูลสำรองไหม';
+
+  @override
+  String get restoreBackupAction => 'กู้คืน';
+
+  @override
+  String get restoreBackupBody =>
+      'ไฟล์การตั้งค่า Getter ที่ตรงกับไฟล์ในข้อมูลสำรองจะถูกเขียนทับ ส่วนไฟล์ที่ไม่มีในข้อมูลสำรองจะยังคงอยู่';
+
+  @override
+  String restoreBackupFiles(int count) {
+    return '$count ไฟล์';
+  }
+
+  @override
   String get logs => 'บันทึก';
 
   @override
@@ -502,13 +560,220 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get devicesBody =>
-      'อุปกรณ์แต่ละเครื่องจะทำงานแบบสำเนาของ UpgradeAll ของตัวเอง: โทรศัพท์เครื่องนี้ หรืออุปกรณ์อื่น เช่น คอมพิวเตอร์ หรือโทรศัพท์สำรองที่คุณเชื่อมต่อผ่านเครือข่าย';
+      'การบันทึกที่อยู่จะไม่เชื่อมต่อกับอุปกรณ์ และการลบที่อยู่จะไม่ยกเลิกการจับคู่';
 
   @override
   String get addDevice => 'เพิ่มอุปกรณ์';
 
   @override
+  String get deviceInventory => 'รายการแอปที่บันทึกไว้';
+
+  @override
+  String get deviceInventoryUnknown => 'ยังไม่ได้บันทึกรายการแอปของอุปกรณ์นี้';
+
+  @override
+  String get deviceInventoryEmpty => 'รายการที่บันทึกไว้ไม่มีแอป';
+
+  @override
+  String get deviceInventoryError => 'อ่านรายการแอปที่บันทึกไว้ไม่ได้';
+
+  @override
+  String get deviceInventoryStale => 'สำเนาในเครื่องนี้อาจไม่เป็นปัจจุบัน';
+
+  @override
+  String deviceInventoryCaptured(String time, int revision) {
+    return 'เก็บข้อมูลเมื่อ $time · ฉบับแก้ไข $revision';
+  }
+
+  @override
+  String deviceInventoryVersions(String installed, String latest) {
+    return 'ติดตั้งแล้ว: $installed · ล่าสุด: $latest';
+  }
+
+  @override
+  String deviceInventoryEffective(String version) {
+    return 'เวอร์ชันที่ติดตั้งซึ่งใช้เปรียบเทียบ: $version';
+  }
+
+  @override
+  String get deviceUnpair => 'เลิกจับคู่';
+
+  @override
+  String get deviceUnpairWarning =>
+      'อุปกรณ์นี้จะเพิกถอนสิทธิ์เข้าถึงของอีกอุปกรณ์และเลิกติดตามรายการแอปของอุปกรณ์นั้น ระบบจะลบที่อยู่ที่บันทึกไว้โดยค่าเริ่มต้น';
+
+  @override
+  String get deviceUnpairKeepAddresses =>
+      'เก็บที่อยู่ไว้เป็นอุปกรณ์ที่รอจับคู่';
+
+  @override
+  String get deviceSubscription => 'การติดตามรายการแอป';
+
+  @override
+  String get deviceSubscriptionHint =>
+      'เลือกติดตามในเครื่องนี้เพื่อขอรายการแอปจากอุปกรณ์ที่จับคู่ไว้ อีกเครื่องต้องอนุญาตให้เข้าถึงแยกต่างหาก เมื่อเลิกติดตาม สำเนาที่มีอยู่ในเครื่องนี้จะยังคงอยู่';
+
+  @override
+  String get deviceSubscribed => 'กำลังติดตาม';
+
+  @override
+  String get deviceNotSubscribed => 'ไม่ได้ติดตาม';
+
+  @override
+  String get deviceSubscribe => 'ติดตาม';
+
+  @override
+  String get deviceUnsubscribe => 'เลิกติดตาม';
+
+  @override
+  String get deviceSubscriptionError =>
+      'ยืนยันสถานะการติดตามไม่ได้ โปรดเปิดการติดตามรายการแอปอีกครั้งเพื่อตรวจสอบสถานะ';
+
+  @override
+  String get devicePermissions => 'สิทธิ์ของอุปกรณ์';
+
+  @override
+  String get devicePermissionsHint =>
+      'เลือกสิ่งที่อุปกรณ์ที่จับคู่ทำได้ในเครื่องนี้ หากต้องการคงการจับคู่ไว้โดยไม่ให้สิทธิ์เข้าถึง ให้ยกเลิกการเลือกทุกข้อ';
+
+  @override
+  String get devicePermissionsSaveError =>
+      'ยืนยันการเปลี่ยนแปลงไม่ได้ โปรดเปิดสิทธิ์ของอุปกรณ์อีกครั้งเพื่อตรวจสอบการตั้งค่าปัจจุบัน';
+
+  @override
+  String get peerReconcileTitle => 'ช่วงเวลาตรวจสอบรายการแอป';
+
+  @override
+  String get peerReconcileHint =>
+      'ตรวจสอบรายการแอปที่ติดตามบนอุปกรณ์ที่เชื่อมต่ออยู่ การตั้งค่านี้จะไม่เริ่มการเชื่อมต่อ';
+
+  @override
+  String get peerReconcileSeconds => 'ช่วงเวลา (วินาที)';
+
+  @override
+  String get peerReconcileOff =>
+      'ป้อน 0 เพื่อปิดการตรวจสอบตามรอบ ระบบจะยังตรวจสอบเมื่อเชื่อมต่อหรือได้รับแจ้งการเปลี่ยนแปลง';
+
+  @override
+  String get peerReconcileInvalid => 'ป้อนจำนวนเต็มตั้งแต่ 0 ถึง 4294967295';
+
+  @override
+  String get peerReconcileError =>
+      'ยืนยันช่วงเวลาไม่ได้ โปรดเปิดการตั้งค่านี้อีกครั้งเพื่อตรวจสอบค่าที่บันทึกไว้';
+
+  @override
+  String get pairingDefaults => 'สิทธิ์เริ่มต้นในการจับคู่';
+
+  @override
+  String get pairingSelection => 'ตรวจสอบอุปกรณ์และสิทธิ์';
+
+  @override
+  String get pairingDefaultsHint =>
+      'เลือกสิทธิ์ที่จะเลือกไว้ล่วงหน้าเมื่อจับคู่อุปกรณ์ใหม่ สิทธิ์เดิมจะไม่เปลี่ยนแปลง';
+
+  @override
+  String get pairingSelectionHint =>
+      'เปรียบเทียบลายนิ้วมือดิจิทัลทั้งสองค่ากับที่แสดงบนอีกเครื่อง แล้วเลือกสิ่งที่อนุญาตให้อีกเครื่องทำได้ในเครื่องนี้';
+
+  @override
+  String get pairingLocalFingerprint => 'เครื่องนี้ · SHA-256';
+
+  @override
+  String get pairingPeerFingerprint => 'อีกเครื่อง · SHA-256';
+
+  @override
+  String get pairingScan => 'สแกนคิวอาร์โค้ด';
+
+  @override
+  String get pairingScanMatch =>
+      'ลายนิ้วมือดิจิทัลของอีกเครื่องตรงกัน โปรดตรวจสอบของคุณบนอีกเครื่องด้วย';
+
+  @override
+  String get pairingScanMismatch =>
+      'รหัสไม่ตรงกับลายนิ้วมือดิจิทัลของอีกเครื่อง หากไม่ตรงกัน อย่าจับคู่';
+
+  @override
+  String get pairingScanUnavailable =>
+      'ไม่มีผลการสแกน โปรดตรวจสอบด้วยตนเองหรือลองอีกครั้ง';
+
+  @override
+  String get pairingVerified =>
+      'ฉันตรวจสอบลายนิ้วมือดิจิทัลทั้งสองค่าบนอีกเครื่องแล้ว';
+
+  @override
+  String get pairingInventory => 'อ่านรายการแอปในเครื่องนี้';
+
+  @override
+  String get pairingCache => 'เก็บข้อมูลที่แชร์ไว้ในแคช';
+
+  @override
+  String get pairingForward =>
+      'ส่งต่อ (เพื่อความเข้ากันได้เท่านั้น ไม่จำเป็นสำหรับการกำหนดเส้นทาง)';
+
+  @override
+  String get pairingControl => 'ขอให้ดำเนินการจากระยะไกล';
+
+  @override
+  String get pairingContinue => 'ยืนยันการจับคู่';
+
+  @override
+  String get pairingLoadError => 'โหลดสิทธิ์ในการจับคู่ไม่ได้';
+
+  @override
+  String get pairingSaveError => 'บันทึกสิทธิ์เริ่มต้นไม่ได้';
+
+  @override
   String get deviceName => 'ชื่ออุปกรณ์';
+
+  @override
+  String get deviceAddress => 'ที่อยู่ (host:port)';
+
+  @override
+  String get devicePair => 'จับคู่';
+
+  @override
+  String get deviceSaveLater => 'บันทึกเฉพาะที่อยู่';
+
+  @override
+  String get editDevice => 'แก้ไขอุปกรณ์';
+
+  @override
+  String get devicePending => 'ไม่พร้อมใช้งาน · รอจับคู่';
+
+  @override
+  String get devicePaired => 'จับคู่แล้ว · ไม่ทราบสถานะการเชื่อมต่อ';
+
+  @override
+  String get removeDeviceAddress => 'ลบที่อยู่แต่คงการจับคู่ไว้';
+
+  @override
+  String get devicePairError =>
+      'ขณะนี้จับคู่ไม่ได้ ยังไม่ได้บันทึกข้อมูลใดๆ หากต้องการเก็บที่อยู่ไว้ ให้เลือก “บันทึกเฉพาะที่อยู่”';
+
+  @override
+  String get peerUnreachable =>
+      'ติดต่ออุปกรณ์ไม่ได้ ยังไม่ได้บันทึกข้อมูลใดๆ หากต้องการเก็บที่อยู่ไว้ ให้เลือก “บันทึกเฉพาะที่อยู่”';
+
+  @override
+  String get deviceIdentityMismatch =>
+      'ข้อมูลระบุตัวตนของอุปกรณ์ไม่ตรงกัน โปรดตรวจสอบอุปกรณ์และคีย์ของอุปกรณ์';
+
+  @override
+  String get deviceBindingMismatch =>
+      'บันทึกการจับคู่ไม่ตรงกัน โปรดตรวจสอบลายนิ้วมือดิจิทัลทั้งสองค่าอีกครั้งบนทั้งสองเครื่อง';
+
+  @override
+  String get deviceUnconfirmed =>
+      'ยังไม่ได้ยืนยันการจับคู่ โปรดตรวจสอบทั้งสองเครื่องก่อนลองอีกครั้ง';
+
+  @override
+  String get deviceInvalid => 'โปรดตรวจสอบชื่อและที่อยู่ของอุปกรณ์ (host:port)';
+
+  @override
+  String get deviceLoadError => 'โหลดรายการอุปกรณ์ไม่ได้';
+
+  @override
+  String get deviceSaveError => 'บันทึกการเปลี่ยนแปลงการตั้งค่าอุปกรณ์ไม่ได้';
 
   @override
   String get deviceRpcUrl => 'ที่อยู่ของอุปกรณ์';

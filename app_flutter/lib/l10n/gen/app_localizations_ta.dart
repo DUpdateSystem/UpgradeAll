@@ -453,6 +453,67 @@ class AppLocalizationsTa extends AppLocalizations {
   String get settingsData => 'தரவு மற்றும் இடமாற்றம்';
 
   @override
+  String get nodeIdTitle => 'இந்தச் சாதனத்தின் முனை ஐடி';
+
+  @override
+  String get nodeIdEdit =>
+      'இந்தச் சாதனத்தின் UUID-ஐப் பார்க்கவும் அல்லது மாற்றவும்';
+
+  @override
+  String get nodeIdRandom => 'சீரற்ற ஐடியை உருவாக்கு';
+
+  @override
+  String get nodeIdConfirm => 'உறுதிசெய்';
+
+  @override
+  String get nodeIdInvalid =>
+      'செல்லுபடியாகும் UUIDv4-ஐ உள்ளிடவும் அல்லது சீரற்ற ஐடியை உருவாக்கவும்.';
+
+  @override
+  String get nodeIdUnavailable =>
+      'தற்போதைய ஐடியைப் படிக்க முடியவில்லை. புதிய ஐடியை உறுதிசெய்தால் பழைய ஐடி மாற்றப்படும்.';
+
+  @override
+  String get nodeIdError =>
+      'முனை ஐடி தொடர்பான செயல் தோல்வியடைந்தது. மீண்டும் முயலவும்.';
+
+  @override
+  String get nodeIdSaved => 'முனை ஐடி சேமிக்கப்பட்டது.';
+
+  @override
+  String get backupNodeIdNote =>
+      'காப்புப்பிரதியில் இந்தச் சாதனத்தின் முனை ஐடியும் இருக்கும். அதை மீட்டெடுப்பது உங்கள் விருப்பம்.';
+
+  @override
+  String get restoreNodeId => 'முனை ஐடியை மீட்டெடுக்கவா?';
+
+  @override
+  String get restoreNodeIdHelp => 'ஐடியை எப்போது மீட்டெடுக்க வேண்டும்?';
+
+  @override
+  String get restoreNodeIdUse =>
+      'பழைய சாதனத்துக்குப் பதிலாகப் புதிய சாதனத்தைப் பயன்படுத்தும்போது அல்லது பழைய சாதனத்தைக் காப்புப்பிரதியிலிருந்து மீட்டெடுக்கும்போது மட்டும் ஐடியை மீட்டெடுக்கவும்.';
+
+  @override
+  String get nodeIdWarning =>
+      'ஒரே ஐடியை இரு சாதனங்களில் பயன்படுத்த வேண்டாம். இது எதிர்பாராத விளைவுகளை ஏற்படுத்தலாம்.';
+
+  @override
+  String get restoreBackupTitle => 'காப்புப்பிரதியை மீட்டெடுக்கவா?';
+
+  @override
+  String get restoreBackupAction => 'மீட்டெடு';
+
+  @override
+  String get restoreBackupBody =>
+      'காப்புப்பிரதியில் உள்ள Getter அமைப்புக் கோப்புகள் இந்தச் சாதனத்தில் உள்ள அதே பெயருடைய கோப்புகளை மாற்றும். மற்ற கோப்புகள் அப்படியே இருக்கும்.';
+
+  @override
+  String restoreBackupFiles(int count) {
+    return '$count கோப்புகள்';
+  }
+
+  @override
   String get logs => 'பதிவுகள்';
 
   @override
@@ -507,13 +568,225 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get devicesBody =>
-      'ஒவ்வொரு சாதனமும் தங்களுடைய UpgradeAll நகலை இயக்குகிறது: இந்த போன், அல்லது நீங்கள் நெட்வொர்க்கில் இணைக்கும் கணினி அல்லது மாற்று தொலைபேசி போன்ற வேறு சாதனம்.';
+      'முகவரியைச் சேமித்தால் சாதனத்துடன் இணைப்பு ஏற்படாது. முகவரியை நீக்கினாலும் இணைசேர்ப்பு நீடிக்கும்.';
 
   @override
   String get addDevice => 'சாதனத்தைச் சேர்க்கவும்';
 
   @override
+  String get deviceInventory => 'சேமித்த செயலிப் பட்டியல்';
+
+  @override
+  String get deviceInventoryUnknown =>
+      'இந்தச் சாதனத்தின் செயலிப் பட்டியல் இன்னும் சேமிக்கப்படவில்லை.';
+
+  @override
+  String get deviceInventoryEmpty => 'சேமித்த செயலிப் பட்டியல் காலியாக உள்ளது.';
+
+  @override
+  String get deviceInventoryError =>
+      'சேமித்த செயலிப் பட்டியலைப் படிக்க முடியவில்லை.';
+
+  @override
+  String get deviceInventoryStale => 'இங்குள்ள நகல் பழையதாக இருக்கலாம்.';
+
+  @override
+  String deviceInventoryCaptured(String time, int revision) {
+    return 'பதிவு நேரம்: $time · திருத்த எண்: $revision';
+  }
+
+  @override
+  String deviceInventoryVersions(String installed, String latest) {
+    return 'நிறுவியது: $installed · சமீபத்தியது: $latest';
+  }
+
+  @override
+  String deviceInventoryEffective(String version) {
+    return 'ஒப்பிடப் பயன்படும் நிறுவப்பட்ட பதிப்பு: $version';
+  }
+
+  @override
+  String get deviceUnpair => 'இணைசேர்ப்பை நீக்கு';
+
+  @override
+  String get deviceUnpairWarning =>
+      'இந்தச் சாதனம் மற்ற சாதனத்தின் அணுகலை ரத்துசெய்து அதன் செயலிப் பட்டியல் சந்தாவை நிறுத்தும். இயல்பாகச் சேமித்த முகவரிகள் நீக்கப்படும்.';
+
+  @override
+  String get deviceUnpairKeepAddresses =>
+      'முகவரிகளை இணைசேர்ப்புக்காகக் காத்திருக்கும் சாதனங்களாக வைத்திரு';
+
+  @override
+  String get deviceSubscription => 'செயலிப் பட்டியல் சந்தா';
+
+  @override
+  String get deviceSubscriptionHint =>
+      'இணைசேர்த்த சாதனத்தின் செயலிப் பட்டியலைக் கோர இங்கே சந்தா சேரவும். அந்தச் சாதனத்தில் தனியாக அனுமதி வழங்க வேண்டும். சந்தாவை ரத்துசெய்தாலும் இங்குள்ள நகல் நீக்கப்படாது.';
+
+  @override
+  String get deviceSubscribed => 'சந்தா உள்ளது';
+
+  @override
+  String get deviceNotSubscribed => 'சந்தா இல்லை';
+
+  @override
+  String get deviceSubscribe => 'சந்தா சேர்';
+
+  @override
+  String get deviceUnsubscribe => 'சந்தாவை ரத்துசெய்';
+
+  @override
+  String get deviceSubscriptionError =>
+      'சந்தா நிலையை உறுதிசெய்ய முடியவில்லை. நிலையைச் சரிபார்க்கச் செயலிப் பட்டியல் சந்தாவை மீண்டும் திறக்கவும்.';
+
+  @override
+  String get devicePermissions => 'சாதன அனுமதிகள்';
+
+  @override
+  String get devicePermissionsHint =>
+      'இணைசேர்த்த சாதனம் இங்கே என்ன செய்யலாம் என்பதைத் தேர்ந்தெடுக்கவும். இணைசேர்ப்பைத் தக்கவைத்து அணுகலை மட்டும் தடுக்க எல்லா அனுமதிகளையும் நீக்கவும்.';
+
+  @override
+  String get devicePermissionsSaveError =>
+      'மாற்றம் செயல்பட்டதா என்பதை உறுதிசெய்ய முடியவில்லை. தற்போதைய அமைப்புகளைச் சரிபார்க்கச் சாதன அனுமதிகளை மீண்டும் திறக்கவும்.';
+
+  @override
+  String get peerReconcileTitle => 'பட்டியல் சரிபார்ப்பு இடைவெளி';
+
+  @override
+  String get peerReconcileHint =>
+      'இணைப்பில் உள்ள சாதனங்களில் சந்தா சேர்ந்த பட்டியல்களைச் சரிபார்க்கும். இந்த அமைப்பு இணைப்பைத் தொடங்காது.';
+
+  @override
+  String get peerReconcileSeconds => 'இடைவெளி (வினாடிகள்)';
+
+  @override
+  String get peerReconcileOff =>
+      'குறிப்பிட்ட இடைவெளியில் சரிபார்ப்பதை நிறுத்த 0 என உள்ளிடவும். இணைப்பு ஏற்படும்போதும் மாற்ற அறிவிப்பு வரும்போதும் சரிபார்ப்பு தொடரும்.';
+
+  @override
+  String get peerReconcileInvalid =>
+      '0 முதல் 4294967295 வரையிலான முழு எண்ணை உள்ளிடவும்.';
+
+  @override
+  String get peerReconcileError =>
+      'இடைவெளியை உறுதிசெய்ய முடியவில்லை. சேமித்த மதிப்பைச் சரிபார்க்க இந்த அமைப்பை மீண்டும் திறக்கவும்.';
+
+  @override
+  String get pairingDefaults => 'இயல்புநிலை இணைசேர்ப்பு அனுமதிகள்';
+
+  @override
+  String get pairingSelection => 'சாதனத்தையும் அனுமதிகளையும் சரிபார்';
+
+  @override
+  String get pairingDefaultsHint =>
+      'புதிய சாதனங்களுக்கு இயல்பாகத் தேர்வாகும் அனுமதிகளைத் தேர்ந்தெடுக்கவும். ஏற்கெனவே உள்ள அனுமதிகள் மாறாது.';
+
+  @override
+  String get pairingSelectionHint =>
+      'இரு கைரேகைகளையும் மற்ற சாதனத்தில் உள்ளவற்றுடன் ஒப்பிடவும். அந்தச் சாதனம் இங்கே என்ன செய்யலாம் என்பதைத் தேர்ந்தெடுக்கவும்.';
+
+  @override
+  String get pairingLocalFingerprint => 'இந்தச் சாதனம் · SHA-256';
+
+  @override
+  String get pairingPeerFingerprint => 'மற்ற சாதனம் · SHA-256';
+
+  @override
+  String get pairingScan => 'QR குறியீட்டை ஸ்கேன் செய்';
+
+  @override
+  String get pairingScanMatch =>
+      'மற்ற சாதனத்தின் கைரேகை பொருந்துகிறது. அந்தச் சாதனத்தில் உங்கள் கைரேகையையும் சரிபார்க்கவும்.';
+
+  @override
+  String get pairingScanMismatch =>
+      'மற்ற சாதனத்தின் கைரேகையுடன் குறியீடு பொருந்தவில்லை. கைரேகைகள் வேறுபட்டால் இணைக்க வேண்டாம்.';
+
+  @override
+  String get pairingScanUnavailable =>
+      'முடிவு இல்லை. கைமுறையாகச் சரிபார்க்கவும் அல்லது மீண்டும் முயலவும்.';
+
+  @override
+  String get pairingVerified =>
+      'மற்ற சாதனத்தில் இரு கைரேகைகளையும் சரிபார்த்தேன்.';
+
+  @override
+  String get pairingInventory => 'இந்தச் சாதனத்தின் செயலிப் பட்டியலைப் படிக்க';
+
+  @override
+  String get pairingCache => 'பகிர்ந்த தரவைத் தற்காலிகமாகச் சேமிக்க';
+
+  @override
+  String get pairingForward =>
+      'முன்னனுப்ப (இணக்கத்துக்கு மட்டும், வழித்தேர்வுக்குத் தேவையில்லை)';
+
+  @override
+  String get pairingControl => 'தொலைவிலிருந்து செயல்களைக் கோர';
+
+  @override
+  String get pairingContinue => 'இணைசேர்ப்பை உறுதிசெய்';
+
+  @override
+  String get pairingLoadError => 'இணைசேர்ப்பு அனுமதிகளை ஏற்ற முடியவில்லை.';
+
+  @override
+  String get pairingSaveError => 'இயல்புநிலை அனுமதிகளைச் சேமிக்க முடியவில்லை.';
+
+  @override
   String get deviceName => 'சாதனத்தின் பெயர்';
+
+  @override
+  String get deviceAddress => 'முகவரி (host:port)';
+
+  @override
+  String get devicePair => 'இணைசேர்';
+
+  @override
+  String get deviceSaveLater => 'முகவரியை மட்டும் சேமி';
+
+  @override
+  String get editDevice => 'சாதனத்தைத் திருத்து';
+
+  @override
+  String get devicePending => 'கிடைக்கவில்லை · இணைசேர்ப்பு நிலுவையில் உள்ளது';
+
+  @override
+  String get devicePaired => 'இணைசேர்க்கப்பட்டது · இணைப்பு நிலை தெரியவில்லை';
+
+  @override
+  String get removeDeviceAddress => 'முகவரியை நீக்கி இணைசேர்ப்பைத் தக்கவை';
+
+  @override
+  String get devicePairError =>
+      'இப்போது இணைசேர்க்க முடியவில்லை. எதுவும் சேமிக்கப்படவில்லை. முகவரியை வைத்திருக்க “முகவரியை மட்டும் சேமி” என்பதைத் தேர்ந்தெடுக்கவும்.';
+
+  @override
+  String get peerUnreachable =>
+      'சாதனத்தைத் தொடர்புகொள்ள முடியவில்லை. எதுவும் சேமிக்கப்படவில்லை. முகவரியை வைத்திருக்க “முகவரியை மட்டும் சேமி” என்பதைத் தேர்ந்தெடுக்கவும்.';
+
+  @override
+  String get deviceIdentityMismatch =>
+      'சாதனத்தின் அடையாளம் பொருந்தவில்லை. சாதனத்தையும் அதன் விசையையும் சரிபார்க்கவும்.';
+
+  @override
+  String get deviceBindingMismatch =>
+      'இணைசேர்ப்புப் பதிவுகள் வேறுபடுகின்றன. இரு சாதனங்களிலும் இரண்டு கைரேகைகளையும் மீண்டும் சரிபார்க்கவும்.';
+
+  @override
+  String get deviceUnconfirmed =>
+      'இணைசேர்ப்பு உறுதிசெய்யப்படவில்லை. மீண்டும் முயலும் முன் இரு சாதனங்களையும் சரிபார்க்கவும்.';
+
+  @override
+  String get deviceInvalid =>
+      'சாதனத்தின் பெயரையும் முகவரியையும் (host:port) சரிபார்க்கவும்.';
+
+  @override
+  String get deviceLoadError => 'சாதனப் பட்டியலை ஏற்ற முடியவில்லை.';
+
+  @override
+  String get deviceSaveError =>
+      'சாதனத்தில் செய்த மாற்றங்களைச் சேமிக்க முடியவில்லை.';
 
   @override
   String get deviceRpcUrl => 'சாதன முகவரி';
