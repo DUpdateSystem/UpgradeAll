@@ -123,9 +123,13 @@ Only `LocalGetterRpcClient` can request these additional `local.settings` action
 | `peer_list` | Optional `legacy` array of `{name, endpoint}` | List pending and paired devices, optionally importing legacy addresses once |
 | `peer_save` | `address`, optional `name`, optional local `key` for edits, `force` (default false), optional `permissions` for ordinary add only | Ordinary add requires pairing. Explicit save for later or editing an existing seed uses `force: true` |
 | `peer_remove` | `key` | Remove one manual address or pending entry. Keep any binding and its permissions |
+| `peer_unpair` | `peer_id` | Preview the current local pairing. Return `peer_id`, `peer_fingerprint`, `addresses` and `base_hash` |
+| `peer_unpair` | `peer_id`, `base_hash`, `confirm: true`, optional `keep_addresses` | Remove this local grant and subscription. Return the updated registry. Keep manual addresses as pending entries only if explicitly selected |
 | `peer_decide` | `pairing_id`, with both `peer_fingerprint` and `permissions` to confirm, or neither to cancel | Answer only the pending prompt for this local connection |
 
 UPA and [Getter CLI](../../../core-getter/src/main/rust/getter/docs/adr/0006-package-centric-cli-command-contract.md#pairing-permission-presets) use the same local defaults. `inventory`, `cache`, `forward` and `control` start checked. Keep the `forward` value for compatibility and label it accordingly. A bridge does not need this option to route data. An explicit `[]` means none. A preset never grants access or changes existing grants. UPA sends the address first, without requesting the preset separately.
+
+For [unpairing](../../../core-getter/src/main/rust/getter/docs/adr/0006-package-centric-cli-command-contract.md#unpair-a-device), validate the preview against the requested peer, display the full fingerprint and addresses, then submit the original hash only on explicit confirmation. Cancellation makes no second call. Never retry a failed confirmation automatically. Do not expose either operation to a remote client or ask the peer to remove its own grant.
 
 Both per-device permission actions return `{peer_id, peer_fingerprint, revision, base_hash, available, permissions}`. Display the bound peer's UUID and fingerprint with the current selection. Submit the returned `base_hash` unchanged with the full new selection. An empty array revokes all permissions without unpairing. A missing binding, stale edit or invalid selection returns `-32602`. Require a new review instead of retrying automatically. The [edit precondition](../../../core-getter/src/main/rust/getter/docs/adr/0004-sqlite-main-db-and-cache-db.md#local-peer-grants) is not a credential. Neither action initiates contact or edits the pairing defaults.
 

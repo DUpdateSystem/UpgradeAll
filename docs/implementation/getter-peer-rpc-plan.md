@@ -619,7 +619,13 @@ A 再退订，关闭运行时并移除 B 的临时配置。A 的本机接口与�
 
 仅一端有记录，或双方确认轮次不同，CLI 和 UPA 提示记录不一致。双方分别核对指纹并选择权限。保留记录的一端先核验旧密钥，预选当前授权，包括空集。丢记录的一端不凭 UUID 或对端声明推定原钥。只有原流确认才可提交；确认前和写入时均核本机权限修订，防止旧答复覆盖并发撤权。取消保留原授权。
 
-[丢回执用例](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/grants.rs)先模拟重核时最后一条应用答复丢失。两端各有记录，但一端仍保留上轮的控制权。只比较是否绑定会静默恢复；改为比较轮次后，两端都重新核对。此验证不是实际丢包测试，也不保证两端原子提交。主动解绑默认移除手动地址，可另选保留为待配对火种，另项实施。
+[丢回执用例](../../core-getter/src/main/rust/getter/tests/peer-session/tests/identity/grants.rs)先模拟重核时最后一条应用答复丢失。两端各有记录，但一端仍保留上轮的控制权。只比较是否绑定会静默恢复；改为比较轮次后，两端都重新核对。此验证不是实际丢包测试，也不保证两端原子提交。
+
+### 4.55 主动解除本机配对（受控宿主）
+
+[CLI](../../core-getter/src/main/rust/getter/docs/adr/0006-package-centric-cli-command-contract.md#unpair-a-device) 与 UPA「来源」「设置」共用本机 `peer_unpair`。先显示 UUID、指纹和手动地址，取消不写入。确认时核对原预览，地址或授权等记录改变则拒绝。默认移除手动地址，显式选择才保留为待配对火种。即使没有地址也可解绑。只删地址仍保留配对。解绑不要求对端在线，也不修改对端的记录。
+
+[授权簿](../../core-getter/src/main/rust/getter/docs/adr/0004-sqlite-main-db-and-cache-db.md#local-unpairing)按设备隔离解绑前后的状态，不轮换整个授权簿。撤销本机授权及订阅后，同 UUID 同钥重配也不能复用旧决定、编辑、清单副本或修订下限。旧缓存不可用不等于物理擦除。[双流用例](../../core-getter/src/main/rust/getter/crates/getter-rpc/tests/pairing.rs)在同一宿主验证 B 的旧流和核对退出、C 仍能收发，以及准入与交接之间解绑的情况。通知只在管理该配置的进程内生效，不监听外部文件编辑，不开启产品联网。
 
 ## 5. 实施顺序、验收与回退
 

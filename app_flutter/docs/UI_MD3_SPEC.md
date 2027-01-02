@@ -150,6 +150,11 @@ own edit and remove actions. Removing an address keeps the pairing. A passive pe
 Do not create a connected endpoint from a stored record. If the read fails, keep the previous list and
 show the load error without asking for confirmation again.
 
+**Unpair:** Offer this separately from removing a manual address, including on peers without addresses.
+Show the reviewed UUID, fingerprint and affected addresses. Explain that local access and the inventory
+subscription end. Remove addresses by default. Offer an unchecked option to keep them as pending devices
+only when addresses exist. Cancel or dismiss without writing. Never retry a stale confirmation.
+
 **Device permissions:** Show one action per paired device in Sources and Settings, even without an address.
 Pending addresses have no permission editor. Each opening reads the current grant from local Getter.
 Show the bound UUID, key fingerprint and editable permissions. Saving an empty selection revokes all
