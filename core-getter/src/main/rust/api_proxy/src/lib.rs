@@ -1418,6 +1418,24 @@ fn json_rpc_at(data_dir_path: &Path, request: &str) -> String {
                 };
                 return json!({"jsonrpc":"2.0","id":id,"result":{"peer_id":peer_id,"discovered_addresses":discovered}}).to_string();
             }
+            if action == Some("peer_inventory_capture") {
+                let Some(host) = host.as_ref() else {
+                    return json!({"jsonrpc":"2.0","id":id,"error":{"code":-32603,"message":"peer host not running"}}).to_string();
+                };
+                return match host.capture_inventory() {
+                    Ok(published) => json!({
+                        "jsonrpc":"2.0",
+                        "id":id,
+                        "result":{
+                            "captured":true,
+                            "root":published.root(),
+                            "apps":published.apps().len()
+                        }
+                    })
+                    .to_string(),
+                    Err(err) => json!({"jsonrpc":"2.0","id":id,"error":{"code":-32603,"message":err.to_string()}}).to_string(),
+                };
+            }
             let Some(host) = host else {
                 return local_settings::handle_json_rpc(data_dir_path, &envelope);
             };
